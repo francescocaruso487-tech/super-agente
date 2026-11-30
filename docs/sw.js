@@ -1,5 +1,5 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v80";
+const VERSIONE = "v81";
 const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "assistenti.js", "ui.js", "theme.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {

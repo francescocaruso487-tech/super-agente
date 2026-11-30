@@ -919,7 +919,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "80"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "81"; window.VERSIONE_APP = VERSIONE_APP;
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;

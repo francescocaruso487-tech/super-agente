@@ -580,3 +580,9 @@ body:not([data-tab="novita"]) #btn-oggi,body:not([data-tab="novita"]) #prof-bar,
 .ass-ph{min-height:44px}.ass-ph b{font-size:20px}
 #sub2:empty{display:none}
 body:not([data-tab="novita"]) #aggiornato{display:none}
+/* v81: titolo compatto, niente spazio vuoto in alto */
+.hero{min-height:0!important;padding:0 22px 12px;margin-top:-50px}
+.hero h1{font-size:32px;max-width:calc(100% - 110px)}
+.top{min-height:50px;pointer-events:none}.top>*{pointer-events:auto}
+body.compatto .top{pointer-events:auto}
+.bottom{background:color-mix(in srgb,var(--card) 93%,transparent)!important}
