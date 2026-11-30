@@ -239,6 +239,7 @@
       add(5, 31, "LIPE 1° trimestre"); add(9, 30, "LIPE 2° trimestre · invio 730"); add(11, 30, "LIPE 3° trimestre · 2° acconto imposte sui redditi e INPS");
       add(6, 16, "IMU acconto"); add(12, 16, "IMU saldo"); add(6, 30, "Saldo e 1° acconto imposte sui redditi (Redditi PF)"); add(7, 31, "Saldo e 1° acconto con maggiorazione 0,4%");
       add(10, 31, "Invio Redditi PF/SC e IRAP · invio 770"); add(12, 27, "Acconto IVA");
+      if (y === 2027) add(2, 28, "Scadono le vecchie deleghe ai servizi online dell'Agenzia delle Entrate: passa alla delega unica");
       for (let m = 1; m <= 12; m++) add(m, new Date(y, m, 0).getDate(), "UniEmens (flusso contributivo del mese precedente)");
       add(2, 16, "Autoliquidazione INAIL"); add(3, 16, "Consegna CU ai dipendenti");
     }

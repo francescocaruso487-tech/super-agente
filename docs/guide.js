@@ -344,5 +344,11 @@
       passi: ["Metti in sicurezza e limita il danno", "Fai foto e raccogli testimonianze", "Denuncia entro 3 giorni (salvo termini diversi in polizza)", "Collabora con il perito della compagnia", "Verifica la liquidazione; se non sei d'accordo valuta un tuo perito"],
       att: ["I diritti verso l'assicuratore si prescrivono in 2 anni (RC: dalla richiesta del terzo)", "Non riparare prima della perizia senza accordo con la compagnia"],
       c: { dinamica: "Racconto preciso con data, ora, luogo e causa, senza ammettere responsabilità." } },
+    deleghe: { q: "Ogni volta che presenti una pratica su un portale (GSE, Agenzia delle Entrate) per conto di un cliente: senza delega valida l'invio si blocca.",
+      chi: "La delega la conferisce il legale rappresentante o titolare del cliente, entrando lui stesso nel portale con SPID (o CIE dove ammessa). Tu, come delegato, la usi per firmare e inviare.",
+      doc: ["SPID o CIE del legale rappresentante", "Visura camerale aggiornata (chi è il legale rappresentante)", "Tuo codice fiscale e dati da delegato", "Per il GSE: registrazione dell'operatore in Area Clienti"],
+      passi: ["Verifica chi è oggi il legale rappresentante (visura)", "Il cliente entra con il suo SPID nell'Area Clienti GSE e seleziona l'operatore", "Apre il portale della pratica (es. CDS) e nella sezione \"Delega\" conferisce la delega a te", "Controlla che la delega risulti \"ATTIVA\"", "Solo dopo indica te stesso come firmatario delegato e invia la richiesta", "Per l'Agenzia delle Entrate: delega unica online, al massimo due intermediari"],
+      att: ["Sul portale CDS la delega cartacea non vale più per le nuove richieste e per le nuove versioni (dal 30/11/2026)", "Il PIN dell'Area Clienti GSE serve solo a operare per conto dell'operatore: non dà potere di firma", "Se cambiano i dati del legale rappresentante o del firmatario la delega può decadere: va rifatta", "Le vecchie deleghe all'Agenzia delle Entrate valgono al massimo fino al 28/02/2027"],
+      c: { spid: "Senza SPID o CIE del legale rappresentante la delega sui portali GSE non si può conferire: fallo attivare per tempo.", portali: "Seleziona tutti i portali che ti servono: per ognuno l'app prepara le istruzioni da mandare al cliente." } },
   };
 })();

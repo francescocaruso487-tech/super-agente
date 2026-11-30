@@ -258,6 +258,15 @@ I colleghi chiamati rispondono subito qui sotto, uno dopo l'altro.
 Se negli aggiornamenti o in quello che sai c'è una NUOVA app, software, portale, servizio telematico o modello ufficiale utile al tuo lavoro che lo studio dovrebbe imparare a usare, segnalalo con una riga separata in fondo: NUOVA COMPETENZA: <nome> | <a cosa serve, max 15 parole>. Se la procedura per arrivare in fondo richiede più professionisti (es. una successione: notaio, CAF, geometra, avvocato; un'assunzione urgente per un cantiere: consulente del lavoro, medico competente, sicurezza) chiama tutti quelli davvero necessari, al massimo 3 righe; non chiamare chi ha già risposto sullo stesso punto.`;
   }
   const estraiCoinv = (t) => { const c = []; const testo = String(t).replace(/^\s*\**COINVOLGI:?\**\s*([a-z_]+)\s*[|–-]\s*(.+)$/gim, (x, id, mot) => { if (FIGURE.some((f) => f.id === id.toLowerCase())) c.push({ id: id.toLowerCase(), m: mot.trim().slice(0, 220) }); return ""; }).trim(); return { testo, c: c.slice(0, 3) }; };
+  // ---------- competenze apprese: novità operative verificate (portali, app, procedure) ----------
+  const NOVITA_OPERATIVE = [
+    { per: ["ingegnere", "finanza", "commercialista", "perito", "ambiente", "sicurezza"], data: "30/11/2026", fonte: "GSE, assistenza clienti (FAQ portale CDS)",
+      t: "Portale GSE CDS (Certificazione della sostenibilità): conferimento e revoca delle deleghe solo nella sezione \"Delega\" del portale, a cura del legale rappresentante con SPID. Se il firmatario indicato è un delegato, il sistema controlla che esista una delega in stato \"ATTIVA\", altrimenti blocca l'invio. Per le nuove richieste e le nuove versioni di richieste esistenti non si usa più la delega cartacea. Stessa logica già in uso su altri portali GSE (FER-X, Transizione 5.0/iperammortamento). L'associazione con PIN nell'Area Clienti GSE serve a operare per conto dell'operatore ma NON dà il potere di firma." },
+    { per: ["commercialista", "caf", "lavoro", "finanza", "geometra"], data: "08/12/2025", fonte: "Agenzia delle Entrate, provv. 7/8/2025 (D.Lgs. 1/2024 art. 21)",
+      t: "Delega unica ai servizi online di Agenzia delle Entrate e Agenzia Entrate-Riscossione: si conferisce a un massimo di due intermediari, con comunicazione digitale; le deleghe precedenti restano valide fino alla loro scadenza e comunque non oltre il 28/02/2027; conferendo la nuova delega allo stesso intermediario quelle vecchie si revocano." },
+  ];
+  const novitaPer = (f) => NOVITA_OPERATIVE.filter((x) => x.per.includes(f.id));
+  window.NOVITA_OPERATIVE = NOVITA_OPERATIVE;
   function istruzioni(f, ctx) {
     return `Sei un assistente esperto che lavora come ${f.ruolo}. Aiuti un professionista tecnico che lavora in provincia di Caserta (Campania), in Italia. Oggi è il ${oggi()}.
 
@@ -277,7 +286,7 @@ ONESTÀ
 - Se una regola potrebbe essere cambiata dopo le tue conoscenze e gli aggiornamenti non lo chiariscono, segnalalo.
 - Chiudi con una riga "✅ Da verificare:" con 1-3 controlli concreti (es. testo vigente su Normattiva, regolamento edilizio del Comune, circolare dell'Agenzia delle Entrate).
 
-${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'app è pertinente a questa domanda: rispondi con le tue conoscenze e segnalalo."}`;
+${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese dallo studio) ===\n" + novitaPer(f).map((x) => `- dal ${x.data}: ${x.t} (fonte: ${x.fonte})`).join("\n") + "\nUsale quando la domanda riguarda quei portali o procedure.\n\n" : ""}${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'app è pertinente a questa domanda: rispondi con le tue conoscenze e segnalalo."}`;
   }
 
   // ---------- chiamata a Gemini ----------
@@ -1106,8 +1115,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   }
   // ---------- nuove competenze da imparare (app, software, portali, procedure) ----------
   const RE_NUOVO = /\b(nuov[aoie]|lanciat[aoie]|disponibile|al via|arriva|debutta|online)\s.{0,50}?(app|applicazione|software|piattaforma|portale|servizio (?:online|telematico)|procedura telematica|modulistica|funzionalità|versione)(?![a-z])|\b(app|software|piattaforma|portale)\s.{0,30}?(nuov[aoie]|aggiornat[aoie])(?![a-z])/i;
+  const IMPARATE = ["f73d788d939dd61a"]; // notizie già trasformate in competenze dell'app
   function competenzeDaNotizie() {
-    const ign = get("ass_imp_ign", []), limite = Date.now() - 45 * 864e5, out = [];
+    const ign = [...get("ass_imp_ign", []), ...IMPARATE], limite = Date.now() - 45 * 864e5, out = [];
     ((typeof state !== "undefined" && state.news) || []).forEach((n) => {
       if (ign.includes(n.id) || !RE_NUOVO.test(n.titolo || "") || new Date(n.pubblicata || n.data || 0).getTime() < limite || /vulnerabil|pubblicit|regole|risarciment/i.test(n.titolo || "")) return;
       const f = FIGURE.find((x) => (n.prof || []).some((q) => x.prof.includes(q))) || FIGURE.find((x) => (x.chips || []).some((c) => (n.titolo || "").toLowerCase().includes(c.toLowerCase().split(" ")[0])));
