@@ -69,6 +69,18 @@
     }
     return [...viste.values()].slice(0, 8);
   }
+  // strumenti di redazione adatti a ciascuna professione
+  const TECN = ["relazione", "parere", "lettera", "istanza", "preventivo", "verbale", "checklist", "controlla"];
+  const STRUMENTI = {
+    commercialista: ["parere", "lettera", "istanza", "preventivo", "checklist", "controlla"],
+    caf: ["lettera", "istanza", "checklist", "controlla"],
+    geometra: TECN, ingegnere: TECN, architetto: TECN,
+    perito: ["relazione", "parere", "lettera", "preventivo", "verbale", "checklist", "controlla"],
+    sicurezza: ["relazione", "lettera", "verbale", "checklist", "controlla", "diffida"],
+    lavoro: ["parere", "lettera", "istanza", "preventivo", "checklist", "controlla"],
+    avvocato: ["parere", "lettera", "diffida", "istanza", "preventivo", "verbale", "controlla"],
+    notaio: ["parere", "lettera", "preventivo", "checklist", "controlla"],
+  };
   const AZIONI = {
     relazione: ["📄 Relazione tecnica", "Redigi una RELAZIONE TECNICA completa e pronta da usare per questa pratica (intestazione, premessa, stato dei luoghi, descrizione dell'intervento, riferimenti normativi, conclusioni, luogo/data/firma)."],
     parere: ["⚖️ Parere", "Redigi un PARERE professionale scritto (quesito, fatti, normativa applicabile con articoli, analisi, conclusioni operative, rischi)."],
@@ -701,15 +713,15 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       <button class="pop-btn" data-ass-salvadati>Salva</button></div>`;
     const D = A.docs[p.id];
     if (D === undefined) caricaDocs(p.id);
-    const MM = Object.entries(MOD()).sort((a, b) => b[1].per.includes(f.id) - a[1].per.includes(f.id));
+    const MM = Object.entries(MOD()).sort((a, b) => b[1].per.includes(f.id) - a[1].per.includes(f.id) || (a[0] === "incarico") - (b[0] === "incarico"));
     const bm = ([k, m]) => `<button class="ass-azb" data-ass-mod="${k}">${m.ic} ${esc(m.nome.split(" – ")[0])}${completezza(p, k) ? `<small> · ${completezza(p, k)}</small>` : ""}</button>`;
     const miei = MM.filter(([, m]) => m.per.includes(f.id)), altri = MM.filter(([, m]) => !m.per.includes(f.id));
-    if (pt === "modelli") h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div>${altri.length ? `<details class="ass-altri"><summary>Altri modelli (${altri.length})</summary><div class="ass-azgrid">${altri.map(bm).join("")}</div></details>` : ""}<small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
+    if (pt === "modelli") h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div><small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
     if (pt === "doc") h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
       ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}</small></span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
       <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
-    if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
+    if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).filter(([k]) => (STRUMENTI[f.id] || Object.keys(AZIONI)).includes(k)).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
     if (pt !== "chat") return h;
     h += `<div class="ass-chat">`;
     if (!M.length) h += `<div class="ass-vuoto"><p>Cartella pronta. Scrivi la prima domanda su questa pratica: la conversazione resta salvata qui.</p>
