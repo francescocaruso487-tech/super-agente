@@ -137,6 +137,29 @@
         if (pl <= 0) return tot("Plusvalenza", "Nessuna");
         return riga("Plusvalenza", eu(pl), 1) + tot("Imposta sostitutiva 26% (opzione in atto)", eu(pl * 0.26)) + `<small class="ass-nota">In alternativa tassazione IRPEF separata in dichiarazione. L'imposta sostitutiva si chiede al notaio, che la versa.</small>`;
       } },
+    { id: "netto", ic: "💶", nome: "Da lordo a netto (dipendente)", per: ["lavoro", "commercialista", "caf"],
+      campi: [["lordo", "Retribuzione lorda annua (€)", "30000"], ["mens", "Mensilità", "13", ["12", "13", "14"]], ["inps", "Contributi INPS a carico del lavoratore %", "9,19"], ["add", "Addizionali regionale + comunale %", "2,5"], ["fam", "Detrazioni per familiari a carico (€/anno, se note)", "0"]],
+      calc: (v) => {
+        const L = n(v.lordo), inps = L * n(v.inps) / 100, R = L - inps;
+        let det = R <= 15000 ? 1955 : R <= 28000 ? 1910 + 1190 * (28000 - R) / 13000 : R <= 50000 ? 1910 * (50000 - R) / 22000 : 0;
+        if (R > 25000 && R <= 35000) det += 65;
+        let somma = 0, detCuneo = 0;
+        if (R <= 8500) somma = L * 0.071; else if (R <= 15000) somma = L * 0.053; else if (R <= 20000) somma = L * 0.048; else if (R <= 32000) detCuneo = 1000; else if (R <= 40000) detCuneo = 1000 * (40000 - R) / 8000;
+        const lorda = irpef(R), netta = Math.max(0, lorda - det - detCuneo - n(v.fam)), add = R * n(v.add) / 100, net = L - inps - netta - add + somma;
+        return riga("Contributi INPS lavoratore", "- " + eu(inps)) + riga("Imponibile IRPEF", eu(R)) + riga("IRPEF lorda 2026", eu(lorda)) + riga("Detrazione lavoro dipendente", "- " + eu(det)) + (detCuneo ? riga("Ulteriore detrazione (taglio cuneo)", "- " + eu(detCuneo)) : "") + (n(v.fam) ? riga("Detrazioni familiari", "- " + eu(n(v.fam))) : "") + riga("IRPEF netta", "- " + eu(netta)) + riga("Addizionali", "- " + eu(add)) + (somma ? riga("Somma esente taglio cuneo", "+ " + eu(somma)) : "") + riga("Netto annuo", eu(net), 1) + tot(`Netto mensile (${v.mens} mensilità)`, eu(net / n(v.mens))) + `<small class="ass-nota">Stima: IRPEF 2026, detrazioni art. 13 TUIR e taglio del cuneo fiscale (L. 207/2024). Non considera trattamento integrativo, bonus, conguagli, ritenute addizionali in acconto e l'1% INPS oltre la prima fascia pensionabile.</small>`;
+      } },
+    { id: "costoaz", ic: "🏢", nome: "Costo aziendale del dipendente", per: ["lavoro", "commercialista"],
+      campi: [["lordo", "Retribuzione lorda annua (€)", "30000"], ["inps", "Contributi INPS a carico azienda %", "30"], ["inail", "Tasso INAIL ‰ (edilizia spesso 60-130‰)", "60"], ["ce", "Cassa Edile / enti bilaterali % (0 se non edilizia)", "0"], ["ore", "Ore lavorabili annue", "1700"]],
+      calc: (v) => { const L = n(v.lordo), inps = L * n(v.inps) / 100, inail = L * n(v.inail) / 1000, ce = L * n(v.ce) / 100, tfr = L / 13.5, tot2 = L + inps + inail + ce + tfr;
+        return riga("Retribuzione lorda", eu(L)) + riga("Contributi INPS azienda", eu(inps)) + riga("Premio INAIL", eu(inail)) + (ce ? riga("Cassa Edile / bilaterali", eu(ce)) : "") + riga("Accantonamento TFR (lordo ÷ 13,5)", eu(tfr)) + riga("Costo annuo", eu(tot2), 1) + riga("Costo mensile (su 12)", eu(tot2 / 12)) + tot("Costo orario", eu(tot2 / (n(v.ore) || 1))) + `<small class="ass-nota">Percentuali indicative: dipendono da CCNL, settore, dimensione e agevolazioni (es. decontribuzioni). Il TFR è una quota accantonata, pagata alla cessazione.</small>`; } },
+    { id: "tfr", ic: "🏦", nome: "TFR maturato", per: ["lavoro", "commercialista", "caf"],
+      campi: [["ral", "Retribuzione annua utile (€)", "28000"], ["anni", "Anni di servizio", "8"], ["infl", "Inflazione media annua % (per la rivalutazione)", "2"]],
+      calc: (v) => { const quota = n(v.ral) / 13.5, anni = Math.round(n(v.anni)), r = (1.5 + 0.75 * n(v.infl)) / 100; let f = 0; for (let i = 0; i < anni; i++) f = f * (1 + r) + quota - quota * 0.005;
+        return riga("Quota annua (÷ 13,5)", eu(quota)) + riga(`Rivalutazione annua (1,5% + 75% inflazione)`, (r * 100).toLocaleString("it-IT", { maximumFractionDigits: 2 }) + "%") + tot(`TFR lordo dopo ${anni} anni`, eu(f)) + `<small class="ass-nota">Stima a retribuzione costante, al netto dello 0,50% (contributo FPLD). Il TFR è soggetto a tassazione separata e all'imposta sostitutiva del 17% sulla rivalutazione.</small>`; } },
+    { id: "ferie", ic: "🏖️", nome: "Ferie e permessi maturati", per: ["lavoro"],
+      campi: [["ferie", "Ferie annue (ore o giorni da CCNL)", "160"], ["perm", "Permessi / ROL annui (stessa unità)", "88"], ["mesi", "Mesi lavorati nell'anno", "11"], ["godf", "Ferie già godute", "40"], ["godp", "Permessi già goduti", "16"]],
+      calc: (v) => { const m = Math.min(12, n(v.mesi)) / 12, mf = n(v.ferie) * m, mp = n(v.perm) * m, f2 = (x) => x.toLocaleString("it-IT", { maximumFractionDigits: 1 });
+        return riga("Ferie maturate", f2(mf)) + riga("Ferie residue", f2(mf - n(v.godf)), 1) + riga("Permessi maturati", f2(mp)) + tot("Permessi residui", f2(mp - n(v.godp))) + `<small class="ass-nota">Maturazione in dodicesimi. Le ferie (minimo 4 settimane) vanno godute almeno 2 settimane nell'anno e il resto entro 18 mesi; non sono monetizzabili salvo cessazione.</small>`; } },
     { id: "iva", ic: "➗", nome: "Scorporo e aggiunta IVA", per: ["commercialista", "caf", "geometra", "ingegnere", "architetto", "perito", "avvocato", "lavoro", "sicurezza", "notaio"],
       campi: [["imp", "Importo (€)", "1220"], ["aliq", "Aliquota IVA", "22", ["22", "10", "5", "4"]], ["modo", "L'importo è", "IVA inclusa", ["IVA inclusa", "IVA esclusa"]]],
       calc: (v) => { const x = n(v.imp), a = n(v.aliq); const imp = v.modo === "IVA inclusa" ? x / (1 + a / 100) : x; return riga("Imponibile", eu(imp)) + riga(`IVA ${a}%`, eu((imp * a) / 100)) + tot("Totale", eu(imp * (1 + a / 100))); } },
@@ -156,6 +179,8 @@
       add(5, 31, "LIPE 1° trimestre"); add(9, 30, "LIPE 2° trimestre · invio 730"); add(11, 30, "LIPE 3° trimestre · 2° acconto imposte sui redditi e INPS");
       add(6, 16, "IMU acconto"); add(12, 16, "IMU saldo"); add(6, 30, "Saldo e 1° acconto imposte sui redditi (Redditi PF)"); add(7, 31, "Saldo e 1° acconto con maggiorazione 0,4%");
       add(10, 31, "Invio Redditi PF/SC e IRAP · invio 770"); add(12, 27, "Acconto IVA");
+      for (let m = 1; m <= 12; m++) add(m, new Date(y, m, 0).getDate(), "UniEmens (flusso contributivo del mese precedente)");
+      add(2, 16, "Autoliquidazione INAIL"); add(3, 16, "Consegna CU ai dipendenti");
     }
     return out.sort((a, b) => a.d - b.d);
   }
