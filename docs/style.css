@@ -477,3 +477,7 @@ body.vista-ass .switch,body.vista-ass #per-te{display:none}
 .ass-totale{font-size:18px;border-top:2px solid var(--ink);margin-top:4px;padding-top:8px!important}
 .ass-mini-in{width:64px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin:0 4px}
 .ass-tot select{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+
+/* v78: gantt e altri modelli */
+.ass-altri summary{font-size:14px;color:var(--mute);min-height:36px;display:flex;align-items:center;cursor:pointer}
+.ass-gantt{margin-top:8px;display:flex;flex-direction:column;gap:4px}.ass-gr{display:grid;grid-template-columns:42% 58%;align-items:center;gap:6px;font-size:13px}.ass-gr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ass-gr svg{width:100%;height:14px;background:var(--bg);border-radius:4px}
