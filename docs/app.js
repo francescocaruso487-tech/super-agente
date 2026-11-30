@@ -308,11 +308,13 @@ function renderNovita() {
   renderPerTe();
   const box = $("#lista-novita");
   document.body.classList.toggle("pol-quadro", state.nicchia === "politica" && state.vistaPol === "quadro");
+  document.body.classList.toggle("vista-ass", state.nicchia === "edilizia" && state.vista === "assistenti");
   if (state.nicchia === "politica" && state.vistaPol === "quadro") { box.innerHTML = renderPolitica(); return; }
   if (state.nicchia === "politica" && state.vistaPol === "atti" && state.atti) { box.innerHTML = renderAtti(); return; }
   if (state.nicchia === "edilizia" && state.vista === "atti" && state.atti) { box.innerHTML = renderAtti(); return; }
   if (state.nicchia === "auto" && state.vistaAuto !== "notizie" && state.news.length) { box.innerHTML = renderOfferte(); return; }
   if (state.nicchia === "edilizia" && state.vista === "bandi" && state.bandi) { box.innerHTML = renderBandi(); return; }
+  if (state.nicchia === "edilizia" && state.vista === "assistenti" && window.renderAssistenti) { box.innerHTML = window.renderAssistenti(); return; }
   if (!state.news.length) { box.innerHTML = vuoto("Ancora nessuna notizia", "Il primo aggiornamento automatico è in arrivo (ogni ora)."); return; }
   const tutteAree = Object.keys(state.aree).filter((a) => a !== "altro" && a !== "locale" && areaNicchia(a));
   let chiavi = ["stelle"];
@@ -902,7 +904,7 @@ function renderProf() {
   }
   if (state.nicchia !== "edilizia" || !ids.length) { el.hidden = true; return; }
   el.hidden = false;
-  let h = `<button class="chip${state.vista === "prof" ? " on" : ""}" data-vista="prof">👤 Per professione</button><button class="chip${state.vista === "arg" ? " on" : ""}" data-vista="arg">📚 Per argomento</button>${state.bandi && state.bandi.bandi ? `<button class="chip${state.vista === "bandi" ? " on" : ""}" data-vista="bandi">🏗️ Bandi <small>${state.bandi.bandi.length}</small></button>` : ""}${state.atti && state.atti.atti ? `<button class="chip${state.vista === "atti" ? " on" : ""}" data-vista="atti">📜 Atti <small>${state.atti.atti.length}</small></button>` : ""}`;
+  let h = `<button class="chip${state.vista === "prof" ? " on" : ""}" data-vista="prof">👤 Per professione</button><button class="chip${state.vista === "arg" ? " on" : ""}" data-vista="arg">📚 Per argomento</button><button class="chip${state.vista === "assistenti" ? " on" : ""}" data-vista="assistenti">🤖 Assistenti</button>${state.bandi && state.bandi.bandi ? `<button class="chip${state.vista === "bandi" ? " on" : ""}" data-vista="bandi">🏗️ Bandi <small>${state.bandi.bandi.length}</small></button>` : ""}${state.atti && state.atti.atti ? `<button class="chip${state.vista === "atti" ? " on" : ""}" data-vista="atti">📜 Atti <small>${state.atti.atti.length}</small></button>` : ""}`;
   if (state.vista === "arg") {
     const base = state.news.filter(inNicchia);
     const conta = (p) => base.filter((n) => (n.prof || []).includes(p)).length;
@@ -913,7 +915,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "69";
+const VERSIONE_APP = "70";
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;

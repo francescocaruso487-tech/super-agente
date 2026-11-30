@@ -405,3 +405,26 @@ body.alm-open{overflow:hidden}
 .switch{min-height:44px;align-items:center}
 .switch input{width:22px;height:22px}
 .th{float:right;width:76px;height:76px;object-fit:cover;border-radius:10px;margin:2px 0 6px 10px;background:var(--line)}
+
+/* v70: assistenti */
+.ass-box,.ass-vuoto{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.ass-box h3{margin:0 0 8px;font-size:18px}.ass-box ol{padding-left:20px}.ass-box li{margin:6px 0}
+.ass-box input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;margin:8px 0}
+.ass-nota{font-size:13px;color:var(--mute);margin:10px 0 0}.ass-err{color:#b42318;font-weight:600;font-size:14px}
+.ass-fig{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}.ass-fig .chip{flex:0 0 auto}
+.ass-vuoto p{margin:6px 0 10px;color:var(--mute)}
+.ass-es{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;min-height:44px}
+.ass-u{background:var(--accent);color:var(--on-accent,#1a1205);border-radius:16px 16px 4px 16px;padding:10px 14px;margin:12px 0 8px auto;max-width:85%;width:fit-content;font-size:15px;white-space:pre-wrap}
+.ass-a{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.5}
+.ass-a h4{margin:12px 0 4px;font-size:16px}.ass-a p{margin:6px 0}.ass-a ul,.ass-a ol{padding-left:20px;margin:6px 0}.ass-a li{margin:4px 0}
+.ass-a code{background:var(--chip);padding:1px 4px;border-radius:4px}
+.ass-cit{display:inline-block;font-size:12px;font-weight:700;background:var(--chip);color:var(--ink-accent);border-radius:6px;padding:0 5px;margin:0 1px;text-decoration:none;cursor:pointer}
+.ass-fonti{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px}
+.ass-fonti a{display:block;padding:6px 0;color:var(--ink-accent);text-decoration:none;cursor:pointer}
+.ass-piede{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.ass-piede small{color:var(--mute)}
+.ass-load{color:var(--mute)}
+.ass-form{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
+.ass-form textarea{flex:1;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.ass-form .pop-btn{flex:0 0 auto}.ass-form .pop-btn[disabled]{opacity:.5}
+.ass-az{display:flex;gap:8px;margin-top:10px}
+body.vista-ass .switch,body.vista-ass #per-te{display:none}
