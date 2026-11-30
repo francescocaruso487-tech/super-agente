@@ -813,7 +813,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     lavoro: ["assum", "licenzi", "busta paga", "buste paga", "dipendent", "operai", "unilav", "durc", "cassa edile", "tfr", "contratto di lavoro", "apprendist", "dimission"],
     medico: ["visita medica", "visite", "idoneit", "sorveglianza sanitaria", "medico competente", "alcol", "droghe"],
     sicurezza: ["ponteggi", "sicurezza", "pos ", "psc", "dpi", "formazione", "rspp", "dvr", "coordinatore", "infortun", "patente a crediti", "linea vita"],
-    caf: ["730", "isee", "imu", "dichiarazione dei redditi", "colf", "badante", "assegno unico", "pension", "cedolare"],
+    caf: ["successione", "eredit", "decesso", "è morto", "morta", "730", "isee", "imu", "dichiarazione dei redditi", "colf", "badante", "assegno unico", "pension", "cedolare"],
     notaio: ["rogito", "compravend", "successione", "donazione", "mutuo", "preliminare", "atto notarile", "eredit"],
     geometra: ["catasto", "docfa", "pregeo", "cila", "scia", "sanatoria", "frazionament", "rilievo", "accatastament", "planimetria", "salva casa", "difformit"],
     ingegnere: ["struttur", "sismic", "collaudo", "calcolo", "antincendio", "vigili del fuoco", "acustic", "ape ", "legge 10", "genio civile", "crepe", "solaio", "fondazion"],
@@ -831,7 +831,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   function smista(testo) {
     const parole = testo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
     const low = " " + testo.toLowerCase() + " ";
-    const pt = FIGURE.map((x) => { const tx = (x.ruolo + " " + (x.comp || "") + " " + x.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return { id: x.id, s: parole.reduce((a, w) => a + (tx.includes(w.slice(0, Math.max(5, w.length - 2))) ? 1 : 0), 0) * 0.5 + (PAROLE[x.id] || []).reduce((a, k) => a + (low.includes(k) ? 3 : 0), 0) }; }).sort((a, b) => b.s - a.s);
+    const pt = FIGURE.map((x) => { const tx = (x.ruolo + " " + (x.comp || "") + " " + x.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return { id: x.id, s: parole.reduce((a, w) => a + (tx.includes(w.slice(0, Math.max(5, w.length - 2))) ? 1 : 0), 0) * 0.3 + (PAROLE[x.id] || []).reduce((a, k) => a + (low.includes(k) ? 5 : 0), 0) }; }).sort((a, b) => b.s - a.s);
     const best = pt[0].s ? pt[0].id : "ingegnere", team = pt[1].s && pt[1].s >= pt[0].s * 0.7 ? [pt[1].id] : [];
     return { fig: best, team };
   }
@@ -903,6 +903,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
           <div class="ass-piede"><small>${esc(m.mod || "")}</small><span><button class="mini" data-ass-voce="${i}">${V.parla === A.aperta + ":" + i ? "⏹ Stop" : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
+        if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
     });
@@ -963,11 +964,12 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (mo) { A.modulo = null; } A.ptab = "chat";
       const ec = estraiCoinv(r.testo); r.testo = ec.testo;
-      if (!opz.intervento && get("ass_auto", true) && ec.c.length) { ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra }; }
+      if (!opz.intervento && get("ass_auto", true) && (ec.c.length || !az)) { ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra, regia: !az }; }
       if (opz.quadro) { const pq = pratica(pid), comp = []; r.testo = r.testo.replace(/^\s*\**COMPITO:?\**\s*([a-z_]+)\s*\|\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, id, t2, q) => { comp.push({ fig: FIGURE.some((f) => f.id === id.toLowerCase()) ? id.toLowerCase() : "", t: t2.trim().slice(0, 160), q: (q || "").trim().slice(0, 60), ok: false }); return ""; }).trim(); if (comp.length && pq) { pq.compiti = [...(pq.compiti || []), ...comp]; r.testo += `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.`; } }
       { const pp = pratica(pid); if (pp) { pp.team = [...new Set([...(pp.team || []), chi])]; } }
       M.push({ r: "a", fig: chi, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (M.length > 300) M.splice(0, M.length - 300);
+      if (autoC) autoC.idx = M.length - 1;
       put("ass_p_" + pid, M);
       if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nella chat, pronto da copiare o scaricare in Word.` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1)); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
@@ -984,7 +986,25 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     A.attesa = false; A.inPratica = null;
     aggiorna();
     if (autoC && !A.annullato && A.aperta === pid && !A.errore) {
-      const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi];
+      const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi], ok = (id) => FIGURE.some((f) => f.id === id) && id !== autoC.chi;
+      if (autoC.regia) {
+        let dec = null;
+        A.attesa = true; A.inPratica = pid; A.inCorso = "🧭 La regia dello studio analizza il caso"; passo("Decide chi deve intervenire adesso e chi più avanti…"); aggiorna();
+        try {
+          const elenco = FIGURE.filter((x) => x.id !== autoC.chi).map((x) => `${x.id}: ${x.nome} (${x.comp || ""})`).join("\n");
+          const rr = await rispondi(`Domanda dell'utente: ${autoC.domanda}\nHa risposto per primo: ${da.nome}.${autoC.coda.length ? "\nColleghi che ha suggerito: " + autoC.coda.map((h) => `${h.id} (${h.m})`).join("; ") : ""}`, { sistema: `Sei la REGIA di uno studio multidisciplinare in provincia di Caserta. Analizza il caso e la risposta già data e decidi quali altri professionisti devono intervenire ADESSO e quali servono PIÙ AVANTI nella procedura. Coinvolgi solo chi serve davvero per portare a termine la pratica correttamente (es. l'avvocato solo se ci sono liti, contestazioni, contratti o rischi legali; il notaio solo se serve un atto notarile). Cerca anche opportunità per far risparmiare il cliente, fargli guadagnare di più o fare prima (bonus, agevolazioni, procedure semplificate, scadenze da sfruttare) e affida la verifica al professionista giusto.\nProfessionisti disponibili:\n${elenco}\nRispondi SOLO con JSON valido: {"subito":[{"id":"...","domanda":"domanda precisa al collega, max 30 parole"}],"dopo":[{"id":"...","quando":"in quale fase servirà, max 12 parole"}],"opportunita":"max 25 parole oppure stringa vuota"}. Al massimo 3 elementi in "subito" e 3 in "dopo". Se non serve nessuno lascia le liste vuote.` });
+          dec = JSON.parse(rr.testo.slice(rr.testo.indexOf("{"), rr.testo.lastIndexOf("}") + 1));
+        } catch (e) { dec = null; }
+        A.attesa = false; A.inPratica = null;
+        if (dec) {
+          const sub = (dec.subito || []).filter((x) => x && ok(x.id)).slice(0, 3), dopo = (dec.dopo || []).filter((x) => x && ok(x.id) && !sub.some((y) => y.id === x.id)).slice(0, 3);
+          autoC.coda = sub.map((x) => ({ id: x.id, m: String(x.domanda || "").slice(0, 220) }));
+          autoC.opp = String(dec.opportunita || "").slice(0, 300);
+          const Mm = msgsDi(pid), main = Mm[autoC.idx];
+          if (main) { main.coinv = [...autoC.coda.map((x) => ({ id: x.id, m: x.m, fatto: true })), ...dopo.map((x) => ({ id: x.id, m: "Più avanti: " + String(x.quando || "").slice(0, 120) }))]; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
+        }
+        aggiorna();
+      }
       while (autoC.coda.length && fatti.length <= 3 && !A.annullato && !A.errore && A.aperta === pid) {
         const c = autoC.coda.shift(); if (fatti.includes(c.id)) continue; fatti.push(c.id);
         const chiama = FIGURE.find((x) => x.id === (c.da || autoC.chi)) || da;
@@ -993,9 +1013,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
         const Ms = msgsDi(pid), ult = Ms[Ms.length - 1];
         if (ult && ult.fig === c.id && ult.coinv) { ult.coinv.forEach((x) => { if (!fatti.includes(x.id) && !autoC.coda.some((y) => y.id === x.id)) { x.fatto = true; autoC.coda.push(Object.assign({ da: c.id }, x)); } }); put("ass_p_" + pid, Ms); }
       }
-      if (fatti.length >= 3 && !A.annullato && !A.errore && A.aperta === pid) {
+      if ((fatti.length >= 3 || (fatti.length >= 2 && autoC.opp)) && !A.annullato && !A.errore && A.aperta === pid) {
         await new Promise((r) => setTimeout(r, 900)); A.fig = autoC.chi;
-        await invia(`Hai sentito i colleghi su: "${autoC.domanda}". Ricomponi il QUADRO FINALE per l'utente: 1) cosa fare subito (oggi/domani) in ordine, 2) il percorso completo passo per passo con chi se ne occupa, 3) documenti da raccogliere, 4) rischi o sanzioni se si salta un passaggio. Breve e operativo. In fondo aggiungi una riga per ogni compito da assegnare, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: autoC.chi, nascondi: true, intervento: "quadro finale", quadro: true });
+        await invia(`Hai sentito i colleghi su: "${autoC.domanda}". Ricomponi il QUADRO FINALE per l'utente: 1) cosa fare subito (oggi/domani) in ordine, 2) il percorso completo passo per passo con chi se ne occupa, 3) documenti da raccogliere, 4) rischi o sanzioni se si salta un passaggio, 5) MIGLIORIE: come far risparmiare il cliente, fargli guadagnare di più o fare prima${autoC.opp ? " (la regia ha segnalato: " + autoC.opp + ")" : ""}. Breve e operativo. In fondo aggiungi una riga per ogni compito da assegnare, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: autoC.chi, nascondi: true, intervento: "quadro finale", quadro: true });
       }
       A.fig = autoC.chi; aggiorna();
     }

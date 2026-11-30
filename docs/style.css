@@ -653,3 +653,4 @@ body.compatto .top{pointer-events:auto}
 /* v94 voce */
 .ass-mic.on{background:#d93025!important;color:#fff!important;animation:micpulse 1.2s ease-in-out infinite}
 @keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,.45)}50%{box-shadow:0 0 0 8px rgba(217,48,37,0)}}
+.ass-opp{margin:6px 0;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,#16a34a 12%,var(--card));line-height:1.4;font-size:14px}
