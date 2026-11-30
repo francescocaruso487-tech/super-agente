@@ -79,6 +79,31 @@
         const ced = c * (conc ? 0.1 : 0.21);
         const base = c * 0.95 * (conc ? 0.7 : 1), irp = irpef(altri + base) - irpef(altri) + (base * n(v.add)) / 100, reg = Math.max(67, c * (conc ? 0.7 : 1) * 0.02) / 2;
         return riga(`Cedolare secca ${conc ? "10" : "21"}%`, eu(ced)) + riga("IRPEF + addizionali sul canone", eu(irp)) + riga("Imposta di registro 2% (metà a carico del locatore, solo IRPEF)", eu(reg)) + tot("Conviene", ced < irp + reg ? `Cedolare (risparmi ${eu(irp + reg - ced)}/anno)` : `IRPEF (risparmi ${eu(ced - irp - reg)}/anno)`) + `<small class="ass-nota">Con la cedolare non si paga registro né bollo e il canone non si può aggiornare ISTAT. IRPEF calcolata sul 95% del canone${conc ? " ridotto del 30% (canone concordato)" : ""}.</small>`; } },
+    { id: "cu", ic: "🏛️", nome: "Contributo unificato", per: ["avvocato"],
+      campi: [["val", "Valore della causa (€)", "10000"], ["ind", "Valore", "Determinato", ["Determinato", "Indeterminabile", "Non dichiarato"]], ["grado", "Grado", "Primo grado", ["Primo grado", "Appello (+50%)", "Cassazione (doppio)"]], ["rid", "Procedimento", "Ordinario", ["Ordinario", "Speciale libro IV c.p.c. (es. decreto ingiuntivo): metà", "Esecuzione / lavoro: verifica le regole speciali"]]],
+      calc: (v) => {
+        const SC = [[1100, 43], [5200, 98], [26000, 237], [52000, 518], [260000, 759], [520000, 1214], [Infinity, 1686]];
+        let base = v.ind === "Indeterminabile" ? 518 : v.ind === "Non dichiarato" ? 1686 : SC.find(([m]) => n(v.val) <= m)[1];
+        const k = /Appello/.test(v.grado) ? 1.5 : /Cassazione/.test(v.grado) ? 2 : 1, r = /metà/.test(v.rid) ? 0.5 : 1;
+        const cu = base * k * r;
+        return riga("Scaglione (primo grado)", eu(base)) + (k !== 1 ? riga("Grado", "× " + String(k).replace(".", ",")) : "") + (r !== 1 ? riga("Riduzione", "metà") : "") + riga("Contributo unificato", eu(cu), 1) + riga("Anticipazione forfettaria (marca)", eu(27)) + tot("Totale all'iscrizione a ruolo", eu(cu + 27)) + `<small class="ass-nota">Scaglioni art. 13 D.P.R. 115/2002 (fino a 1.100 € 43 € · 5.200 € 98 € · 26.000 € 237 € · 52.000 € 518 € · 260.000 € 759 € · 520.000 € 1.214 € · oltre 1.686 €). Regole proprie per lavoro, famiglia, amministrativo e tributario.</small>`;
+      } },
+    { id: "termini", ic: "⏳", nome: "Termini processuali", per: ["avvocato", "perito"],
+      campi: [["da", "Data di partenza (notifica, deposito, udienza)", oggi(), "date"], ["qta", "Durata", "30"], ["unita", "Unità", "giorni", ["giorni", "mesi", "anni"]], ["verso", "Direzione", "In avanti (es. termine per impugnare)", ["In avanti (es. termine per impugnare)", "A ritroso (es. giorni prima dell'udienza)"]], ["fer", "Sospensione feriale 1–31 agosto", "Sì", ["Sì", "No (es. lavoro, cautelari, urgenti)"]]],
+      calc: (v) => {
+        const avanti = /avanti/.test(v.verso), q = Math.round(n(v.qta)); let d = new Date(v.da + "T12:00:00"); if (isNaN(d)) return "";
+        const inAgosto = (x) => x.getMonth() === 7;
+        const FEST = (x) => { const F = ["01-01", "01-06", "04-25", "05-01", "06-02", "08-15", "11-01", "12-08", "12-25", "12-26"]; const y = x.getFullYear(), a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mese = Math.floor((h + l - 7 * m + 114) / 31), gio = ((h + l - 7 * m + 114) % 31) + 1; const pasquetta = new Date(y, mese - 1, gio + 1); return F.includes(x.toISOString().slice(5, 10)) || (x.getMonth() === pasquetta.getMonth() && x.getDate() === pasquetta.getDate()); };
+        const fer = v.fer === "Sì";
+        if (v.unita === "giorni") {
+          let c = 0; while (c < q) { d.setDate(d.getDate() + (avanti ? 1 : -1)); if (fer && inAgosto(d)) continue; c++; }
+        } else { const m = v.unita === "mesi" ? q : q * 12; d.setMonth(d.getMonth() + (avanti ? m : -m)); if (fer) { const da = new Date(v.da + "T12:00:00"); let ag = 0; for (let x = new Date(da); avanti ? x < d : x > d; x.setDate(x.getDate() + (avanti ? 1 : -1))) if (inAgosto(x)) ag++; d.setDate(d.getDate() + (avanti ? ag : -ag)); } }
+        const orig = new Date(d); let spost = "";
+        const nonLav = (x) => x.getDay() === 0 || x.getDay() === 6 || FEST(x);
+        while (nonLav(d)) d.setDate(d.getDate() + (avanti ? 1 : -1));
+        if (d.getTime() !== orig.getTime()) spost = `${orig.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })} è sabato o festivo: ${avanti ? "prorogato al primo giorno lavorativo successivo (art. 155 c.p.c.)" : "anticipato al giorno lavorativo precedente"}.`;
+        return riga("Partenza", new Date(v.da + "T12:00:00").toLocaleDateString("it-IT")) + riga("Durata", `${q} ${v.unita}${fer ? " + sospensione feriale" : ""}`) + tot(avanti ? "Scadenza" : "Ultimo giorno utile", d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + (spost ? `<small class="ass-nota">${spost}</small>` : "") + `<small class="ass-nota">Il giorno di partenza non si conta. Verifica sempre il termine nel caso concreto (riti speciali, termini non sospesi).</small>`;
+      } },
     { id: "iva", ic: "➗", nome: "Scorporo e aggiunta IVA", per: ["commercialista", "caf", "geometra", "ingegnere", "architetto", "perito", "avvocato", "lavoro", "sicurezza", "notaio"],
       campi: [["imp", "Importo (€)", "1220"], ["aliq", "Aliquota IVA", "22", ["22", "10", "5", "4"]], ["modo", "L'importo è", "IVA inclusa", ["IVA inclusa", "IVA esclusa"]]],
       calc: (v) => { const x = n(v.imp), a = n(v.aliq); const imp = v.modo === "IVA inclusa" ? x / (1 + a / 100) : x; return riga("Imponibile", eu(imp)) + riga(`IVA ${a}%`, eu((imp * a) / 100)) + tot("Totale", eu(imp * (1 + a / 100))); } },

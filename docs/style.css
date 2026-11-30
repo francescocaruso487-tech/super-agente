@@ -608,3 +608,4 @@ body.compatto .top{pointer-events:auto}
 /* v85: compensi */
 .ass-sub{display:block;margin:12px 0 2px;font-size:14px}
 .ass-barra{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:8px 0}.ass-barra i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s var(--ease)}
+.ass-scaduto{box-shadow:inset 4px 0 0 #d43f3f,var(--shadow)!important}

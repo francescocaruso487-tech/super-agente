@@ -296,8 +296,11 @@ function renderPerTe() {
   const atti = ((state.atti && state.atti.atti) || []).filter((a) => a.campania && a.data >= tre).slice(0, 3);
   const quarantotto = Date.now() - 48 * 36e5;
   const norm = state.news.filter((n) => inNicchia(n) && profOk(n) && n.normativa && Date.parse(n.pubblicata || n.visto) >= quarantotto).slice(0, 3);
-  if (!bandi.length && !atti.length && !norm.length) { el.innerHTML = ""; return; }
+  let studio = [];
+  try { const PR = JSON.parse(localStorage.getItem("ass_pratiche") || "[]"); PR.filter((p) => p.stato === "aperta").forEach((p) => (p.compiti || []).forEach((c) => { if (!c.ok && c.d && c.d <= limISO) studio.push({ p, c }); })); studio.sort((x, y) => x.c.d.localeCompare(y.c.d)); } catch {}
+  if (!bandi.length && !atti.length && !norm.length && !studio.length) { el.innerHTML = ""; return; }
   let h = `<div class="riepilogo" style="margin:0 0 12px"><b>⭐ Per te oggi</b>`;
+  if (studio.length) h += `<div class="gruppo" style="margin:10px 0 2px">📅 Scadenze dello studio (${studio.length})</div>` + studio.slice(0, 4).map(({ p, c }) => `<div data-goto="studio" style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><b style="font-size:15px;font-weight:600">${esc(c.t)}</b><br><small style="color:${c.d < oggi ? "#d43f3f" : "var(--mute)"}">${new Date(c.d + "T12:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" })}${c.d < oggi ? " · scaduto" : ""} · ${esc(p.titolo)}</small></div>`).join("");
   if (bandi.length) h += `<div class="gruppo" style="margin:10px 0 2px">⏳ Gare in scadenza (${bandi.length})</div>` + bandi.slice(0, 3).map((b) => riga(b, `scade ${b.scadenza.split("-").reverse().join("/")}${b.ente ? " · " + b.ente : ""}`)).join("");
   if (atti.length) h += `<div class="gruppo" style="margin:10px 0 2px">📜 Atti per la Campania</div>` + atti.map((a) => riga(a, `${a.data} · Gazzetta Ufficiale`)).join("");
   if (norm.length) h += `<div class="gruppo" style="margin:10px 0 2px">⚖️ Novità normative (48 ore)</div>` + norm.map((n) => `<div class="card-mini" data-pt="${esc(n.id)}" style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><b style="font-size:14px">${esc(n.titolo.slice(0, 110))}</b><br><small style="color:var(--mute)">${esc(n.fonte_nome || "")}</small></div>`).join("");
@@ -919,7 +922,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "85"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "86"; window.VERSIONE_APP = VERSIONE_APP;
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;
