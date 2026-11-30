@@ -3011,11 +3011,10 @@
     "novita_auto"
    ],
    "gnews": [
-    "OmniAuto novità auto",
-    "OmniAuto prova su strada",
-    "OmniAuto.it"
+    "site:omniauto.it"
    ],
-   "gnews_when": "14d"
+   "gnews_when": "14d",
+   "nota": "Letta tramite Google News (il sito blocca la lettura diretta)."
   },
   {
    "id": "a-motorionline",
@@ -8081,6 +8080,569 @@
     "accise carburanti"
    ],
    "gnews_when": "3d"
+  },
+  {
+   "id": "ord-avv-smcv",
+   "nome": "Ordine Avvocati S. Maria Capua Vetere",
+   "tipo": "ordine",
+   "home": "https://www.ordineavvocatismcv.it/",
+   "aree": [
+    "legale"
+   ],
+   "prof": [
+    "avvocato"
+   ],
+   "luogo": "Caserta",
+   "gnews": [
+    "Ordine Avvocati Santa Maria Capua Vetere",
+    "Tribunale Santa Maria Capua Vetere avvocati novità"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "trib-smcv",
+   "nome": "Tribunale S. Maria C.V.: CTU, aste e cause edilizie",
+   "tipo": "ufficiale",
+   "home": "https://www.tribunale.santamariacapuavetere.giustizia.it/",
+   "aree": [
+    "legale"
+   ],
+   "prof": [
+    "avvocato",
+    "perito",
+    "valutatore",
+    "curatore"
+   ],
+   "luogo": "Caserta",
+   "gnews": [
+    "Tribunale Santa Maria Capua Vetere CTU consulenti",
+    "aste giudiziarie immobili Santa Maria Capua Vetere",
+    "Tribunale Santa Maria Capua Vetere abuso edilizio sentenza"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "odcec-ce",
+   "nome": "Commercialisti di Caserta",
+   "tipo": "ordine",
+   "home": "https://www.odcec.caserta.it/",
+   "aree": [
+    "professione_fisco"
+   ],
+   "prof": [
+    "commercialista",
+    "revisore"
+   ],
+   "luogo": "Caserta",
+   "gnews": [
+    "Ordine commercialisti Caserta",
+    "ODCEC Caserta"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "notai-camp",
+   "nome": "Notai della Campania",
+   "tipo": "ordine",
+   "home": "https://www.notariato.it/",
+   "aree": [
+    "casa_fisco"
+   ],
+   "prof": [
+    "notaio"
+   ],
+   "gnews": [
+    "Consiglio notarile Santa Maria Capua Vetere",
+    "notai Campania novità atti"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "geologi-camp",
+   "nome": "Ordine dei Geologi della Campania",
+   "tipo": "ordine",
+   "home": "https://www.geologicampania.it/",
+   "aree": [
+    "scienze"
+   ],
+   "prof": [
+    "geologo"
+   ],
+   "gnews": [
+    "Ordine Geologi Campania",
+    "geologi Campania rischio idrogeologico"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "agronomi-ce",
+   "nome": "Agronomi e forestali di Caserta e Campania",
+   "tipo": "ordine",
+   "home": "https://www.conaf.it/",
+   "aree": [
+    "scienze"
+   ],
+   "prof": [
+    "agronomo"
+   ],
+   "gnews": [
+    "Ordine Agronomi Caserta",
+    "agronomi forestali Campania novità"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "inu",
+   "nome": "INU – Istituto Nazionale di Urbanistica",
+   "tipo": "ente",
+   "home": "https://www.inu.it/",
+   "aree": [
+    "edilizia"
+   ],
+   "prof": [
+    "architetto",
+    "ingegnere"
+   ],
+   "gnews": [
+    "Istituto Nazionale di Urbanistica",
+    "legge governo del territorio urbanistica riforma"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "acustica",
+   "nome": "Acustica edilizia e tecnici competenti",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "aree": [
+    "norme"
+   ],
+   "prof": [
+    "ingegnere",
+    "architetto",
+    "perito"
+   ],
+   "gnews": [
+    "tecnico competente in acustica ENTECA",
+    "requisiti acustici passivi edifici",
+    "valutazione impatto acustico novità norma"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "antincendio-prof",
+   "nome": "Prevenzione incendi: codice, RTV e professionisti",
+   "tipo": "stampa",
+   "home": "https://www.vigilfuoco.it/",
+   "aree": [
+    "antincendio"
+   ],
+   "prof": [
+    "ingegnere",
+    "architetto",
+    "perito",
+    "geometra"
+   ],
+   "gnews": [
+    "codice prevenzione incendi RTV novità",
+    "professionisti antincendio aggiornamento obbligatorio",
+    "decreto prevenzione incendi Vigili del Fuoco"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "cipag",
+   "nome": "Cassa Geometri (CIPAG)",
+   "tipo": "ordine",
+   "home": "https://www.cassageometri.it/",
+   "aree": [
+    "edilizia"
+   ],
+   "prof": [
+    "geometra"
+   ],
+   "gnews": [
+    "Cassa Geometri CIPAG",
+    "previdenza geometri novità"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "eppi",
+   "nome": "EPPI (cassa periti industriali)",
+   "tipo": "ordine",
+   "home": "https://www.eppi.it/",
+   "aree": [
+    "edilizia"
+   ],
+   "prof": [
+    "perito"
+   ],
+   "gnews": [
+    "EPPI periti industriali previdenza"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "consip",
+   "nome": "Consip, MePA e acquisti della PA",
+   "tipo": "ufficiale",
+   "home": "https://www.acquistinretepa.it/",
+   "aree": [
+    "appalti"
+   ],
+   "prof": [
+    "ingegnere",
+    "architetto",
+    "geometra",
+    "rup"
+   ],
+   "gnews": [
+    "MePA servizi di ingegneria e architettura",
+    "Consip bando professionisti",
+    "Acquisti in rete PA novità MePA"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "asl-ce",
+   "nome": "ASL Caserta: prevenzione e cantieri",
+   "tipo": "ente",
+   "home": "https://www.aslcaserta.it/",
+   "aree": [
+    "cantiere"
+   ],
+   "prof": [
+    "cse",
+    "rspp",
+    "capocantiere"
+   ],
+   "luogo": "Caserta",
+   "gnews": [
+    "ASL Caserta cantieri controlli sicurezza",
+    "ASL Caserta prevenzione lavoro"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "genio-ce",
+   "nome": "Genio Civile di Caserta e autorizzazioni sismiche",
+   "tipo": "ente",
+   "home": "https://www.regione.campania.it/",
+   "aree": [
+    "strutture"
+   ],
+   "prof": [
+    "ingegnere",
+    "geometra",
+    "architetto",
+    "collaudatore"
+   ],
+   "luogo": "Caserta",
+   "gnews": [
+    "Genio Civile Caserta",
+    "autorizzazione sismica Campania novità",
+    "deposito sismico Regione Campania piattaforma"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "sw-tecnici",
+   "nome": "Software tecnici: nuove versioni e app",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "aree": [
+    "norme"
+   ],
+   "prof": [
+    "ingegnere",
+    "architetto",
+    "geometra",
+    "bim"
+   ],
+   "gnews": [
+    "ACCA software nuova versione",
+    "Edilclima aggiornamento software",
+    "Blumatica software novità",
+    "software BIM novità professionisti"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "portali-tecnici",
+   "nome": "Portali tecnici: SUE, catasto, ENEA, sismica",
+   "tipo": "ufficiale",
+   "home": "https://news.google.com/",
+   "aree": [
+    "edilizia"
+   ],
+   "prof": [
+    "ingegnere",
+    "architetto",
+    "geometra"
+   ],
+   "gnews": [
+    "nuovo portale SUE telematico Comune",
+    "Sister catasto nuovo servizio",
+    "portale ENEA detrazioni apertura",
+    "piattaforma telematica Genio Civile Campania"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "t-pa-app",
+   "nome": "App e servizi digitali della PA (IO, SPID, CIE)",
+   "tipo": "ufficiale",
+   "home": "https://io.italia.it/",
+   "nicchia": "tech",
+   "aree": [
+    "software"
+   ],
+   "gnews": [
+    "app IO novità servizi",
+    "SPID CIE novità accesso",
+    "nuovo servizio online INPS Agenzia Entrate"
+   ],
+   "gnews_when": "14d"
+  },
+  {
+   "id": "t-google",
+   "nome": "Google e Gemini: annunci",
+   "tipo": "stampa",
+   "home": "https://blog.google/intl/it-it/",
+   "nicchia": "tech",
+   "aree": [
+    "ai"
+   ],
+   "gnews": [
+    "Google annuncia novità Gemini",
+    "Google Italia novità servizi"
+   ],
+   "gnews_when": "7d"
+  },
+  {
+   "id": "t-microsoft",
+   "nome": "Microsoft: Windows e Copilot",
+   "tipo": "stampa",
+   "home": "https://news.microsoft.com/it-it/",
+   "nicchia": "tech",
+   "aree": [
+    "software"
+   ],
+   "gnews": [
+    "Microsoft Windows novità aggiornamento",
+    "Microsoft Copilot novità"
+   ],
+   "gnews_when": "7d"
+  },
+  {
+   "id": "t-apple",
+   "nome": "Apple: annunci",
+   "tipo": "stampa",
+   "home": "https://www.apple.com/it/newsroom/",
+   "nicchia": "tech",
+   "aree": [
+    "smartphone"
+   ],
+   "gnews": [
+    "Apple annuncia novità",
+    "iOS aggiornamento novità"
+   ],
+   "gnews_when": "7d"
+  },
+  {
+   "id": "t-oneui",
+   "nome": "Samsung One UI: aggiornamenti",
+   "tipo": "stampa",
+   "home": "https://www.samsung.com/it/",
+   "nicchia": "tech",
+   "aree": [
+    "smartphone"
+   ],
+   "gnews": [
+    "One UI aggiornamento Galaxy",
+    "One UI 9 novità",
+    "Galaxy S25 Ultra aggiornamento"
+   ],
+   "gnews_when": "7d"
+  },
+  {
+   "id": "a-case",
+   "nome": "Case auto: annunci ufficiali",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "nicchia": "auto",
+   "aree": [
+    "novita_auto"
+   ],
+   "gnews": [
+    "Volkswagen nuovo modello Italia",
+    "Audi novità modello",
+    "MINI nuova",
+    "Toyota Italia novità modello",
+    "Stellantis nuovo modello Fiat Alfa Romeo"
+   ],
+   "gnews_when": "7d"
+  },
+  {
+   "id": "a-portale-auto",
+   "nome": "Portale dell'Automobilista e Motorizzazione",
+   "tipo": "ufficiale",
+   "home": "https://www.ilportaledellautomobilista.it/",
+   "nicchia": "auto",
+   "aree": [
+    "normativa_auto"
+   ],
+   "gnews": [
+    "Portale dell'Automobilista novità",
+    "Motorizzazione revisione patente novità"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "a-autostrade",
+   "nome": "Autostrade: pedaggi e cantieri",
+   "tipo": "stampa",
+   "home": "https://www.autostrade.it/",
+   "nicchia": "auto",
+   "aree": [
+    "normativa_auto"
+   ],
+   "gnews": [
+    "pedaggi autostrade aumento",
+    "autostrada A1 Caserta chiusura cantiere"
+   ],
+   "gnews_when": "14d"
+  },
+  {
+   "id": "a-bollo-camp",
+   "nome": "Bollo auto Regione Campania",
+   "tipo": "ufficiale",
+   "home": "https://www.regione.campania.it/",
+   "nicchia": "auto",
+   "aree": [
+    "incentivi_auto"
+   ],
+   "gnews": [
+    "bollo auto Regione Campania",
+    "esenzione bollo auto Campania"
+   ],
+   "gnews_when": "60d"
+  },
+  {
+   "id": "p-verita",
+   "nome": "La Verità Politica",
+   "tipo": "stampa",
+   "home": "https://www.laverita.info/",
+   "nicchia": "politica",
+   "aree": [
+    "governo"
+   ],
+   "gnews": [
+    "site:laverita.info politica governo"
+   ],
+   "gnews_when": "3d"
+  },
+  {
+   "id": "p-avvenire",
+   "nome": "Avvenire Politica",
+   "tipo": "stampa",
+   "home": "https://www.avvenire.it/",
+   "nicchia": "politica",
+   "aree": [
+    "governo"
+   ],
+   "gnews": [
+    "site:avvenire.it politica governo"
+   ],
+   "gnews_when": "3d"
+  },
+  {
+   "id": "p-manifesto",
+   "nome": "il manifesto Politica",
+   "tipo": "stampa",
+   "home": "https://ilmanifesto.it/",
+   "nicchia": "politica",
+   "aree": [
+    "governo"
+   ],
+   "gnews": [
+    "site:ilmanifesto.it politica governo"
+   ],
+   "gnews_when": "3d"
+  },
+  {
+   "id": "p-openpolis",
+   "nome": "Openpolis (dati su Parlamento e spesa)",
+   "tipo": "stampa",
+   "home": "https://www.openpolis.it/",
+   "nicchia": "politica",
+   "aree": [
+    "governo"
+   ],
+   "gnews": [
+    "Openpolis"
+   ],
+   "gnews_when": "14d"
+  },
+  {
+   "id": "p-pagella",
+   "nome": "Pagella Politica (verifica dei fatti)",
+   "tipo": "stampa",
+   "home": "https://pagellapolitica.it/",
+   "nicchia": "politica",
+   "aree": [
+    "partiti"
+   ],
+   "gnews": [
+    "Pagella Politica"
+   ],
+   "gnews_when": "14d"
+  },
+  {
+   "id": "p-sondaggi",
+   "nome": "Sondaggi politici (YouTrend, SWG, Ipsos)",
+   "tipo": "stampa",
+   "home": "https://www.youtrend.it/",
+   "nicchia": "politica",
+   "aree": [
+    "partiti"
+   ],
+   "gnews": [
+    "sondaggio intenzioni di voto",
+    "YouTrend sondaggio",
+    "SWG sondaggio politico"
+   ],
+   "gnews_when": "7d"
+  },
+  {
+   "id": "p-cdm",
+   "nome": "Corriere del Mezzogiorno (Campania)",
+   "tipo": "stampa",
+   "home": "https://corrieredelmezzogiorno.corriere.it/",
+   "nicchia": "politica",
+   "aree": [
+    "territorio"
+   ],
+   "gnews": [
+    "site:corrieredelmezzogiorno.corriere.it politica Campania"
+   ],
+   "gnews_when": "3d"
+  },
+  {
+   "id": "p-consiglio-ue",
+   "nome": "Consiglio dell'Unione europea",
+   "tipo": "ufficiale",
+   "home": "https://www.consilium.europa.eu/it/",
+   "nicchia": "politica",
+   "aree": [
+    "europa"
+   ],
+   "gnews": [
+    "Consiglio UE accordo ministri",
+    "Consiglio europeo conclusioni vertice"
+   ],
+   "gnews_when": "7d"
   }
  ]
 }
