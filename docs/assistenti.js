@@ -99,8 +99,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   async function modelli(key) {
     const c = get(K.mod, null);
     if (c && c.k === key.slice(-6) && Date.now() - c.t < 7 * 864e5) return c.lista;
-    let r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
-    if (r.status === 400 || r.status === 401 || r.status === 403) r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
+    let r = await conTempo(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`, {}, 20000);
+    if (r.status === 400 || r.status === 401 || r.status === 403) r = await conTempo(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } }, 20000);
     if (!r.ok) throw new Error(r.status === 400 || r.status === 401 || r.status === 403 ? "CHIAVE" : "Rete " + r.status);
     const d = await r.json();
     const ver = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
@@ -112,10 +112,16 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     put(K.mod, { k: key.slice(-6), t: Date.now(), lista });
     return lista;
   }
+  const conTempo = (url, opz, ms) => {
+    const c = new AbortController(); A.ctrl = c;
+    const t = setTimeout(() => c.abort(), ms);
+    return fetch(url, { ...opz, signal: c.signal }).catch((e) => { const x = new Error(e.name === "AbortError" ? (A.annullato ? "ANNULLATO" : "TEMPO") : e.message); x.stato = e.name === "AbortError" && !A.annullato ? 408 : 0; throw x; }).finally(() => clearTimeout(t));
+  };
+  const passo = (t) => { A.passo = t; aggiorna(); };
   async function chiama(key, modello, corpo) {
     const opz = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) };
-    let r = await fetch(`${API}/models/${modello}:generateContent?key=${encodeURIComponent(key)}`, opz);
-    if (r.status === 401) r = await fetch(`${API}/models/${modello}:generateContent`, { ...opz, headers: { ...opz.headers, "x-goog-api-key": key } });
+    let r = await conTempo(`${API}/models/${modello}:generateContent?key=${encodeURIComponent(key)}`, opz, 90000);
+    if (r.status === 401) r = await conTempo(`${API}/models/${modello}:generateContent`, { ...opz, headers: { ...opz.headers, "x-goog-api-key": key } }, 90000);
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error((d.error && d.error.message) || "Errore " + r.status); e.stato = r.status; throw e; }
     return d;
@@ -129,15 +135,18 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       contents: [...storia, { role: "user", parts: [{ text: domanda }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
+    passo("Collegamento a Google…");
     const lista = await modelli(key);
     const salta = get("ass_skip", {});
     // prima il modello migliore (anche "pro"), poi i flash: il piano gratuito può non includere i pro
-    const ordine = [...lista.filter((m) => !/lite/.test(m)).slice(0, 4), ...lista.filter((m) => /lite/.test(m)).slice(0, 1)].filter((m) => !(salta[m] > Date.now()));
+    const ordine = [...lista.filter((m) => /flash/.test(m) && !/lite/.test(m)).slice(0, 2), ...lista.filter((m) => /pro/.test(m)).slice(0, 1), ...lista.filter((m) => /lite/.test(m)).slice(0, 1)].filter((m) => !(salta[m] > Date.now()));
     if (!ordine.length) ordine.push(...lista.slice(0, 2));
     let ultimo;
     for (const m of ordine) {
-      for (const web of get("ass_noweb", 0) > Date.now() ? [false] : [true, false]) {
+      for (const web of [false]) {
+        if (A.annullato) throw new Error("ANNULLATO");
         try {
+          passo(`Sto scrivendo la risposta (${m}${web ? ", con ricerca web" : ""})…`);
           const d = await chiama(key, m, web ? { ...base, tools: [{ google_search: {} }] } : base);
           const c = (d.candidates || [])[0] || {};
           const testo = ((c.content || {}).parts || []).map((p) => p.text || "").join("").trim();
@@ -146,8 +155,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
           return { testo, modello: m, web: webFonti, trovati };
         } catch (e) {
           ultimo = e;
+          if (e.message === "ANNULLATO") throw e;
           if (e.stato === 401 || (e.stato === 400 && /api key|API_KEY/i.test(e.message))) throw new Error("CHIAVE");
           if (web) { if (e.stato === 429 || e.stato === 400 || e.stato === 403) { put("ass_noweb", Date.now() + 6 * 36e5); continue; } }
+          if (e.stato === 408) { salta[m] = Date.now() + 36e5; put("ass_skip", salta); }
           if (e.stato === 429 || e.stato === 404 || e.stato === 403) { salta[m] = Date.now() + (e.stato === 429 ? 36e5 : 7 * 864e5); put("ass_skip", salta); }
           break; // passa al modello successivo
         }
@@ -209,7 +220,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
           <div class="ass-piede"><small>${esc(m.mod || "")}</small><button class="mini" data-ass-copia="${i}">Copia</button></div></div>`;
       }
     });
-    if (A.attesa) h += `<div class="ass-a ass-load">⏳ Sto cercando negli aggiornamenti e preparando la risposta…</div>`;
+    if (A.attesa) h += `<div class="ass-u">${esc(A.inCorso || "")}</div><div class="ass-a ass-load">⏳ ${esc(A.passo || "Cerco negli aggiornamenti dell'app…")}<br><small>Può volerci fino a un minuto.</small> <button class="mini" data-ass-stop>Annulla</button></div>`;
     if (A.errore) h += `<p class="ass-err">${esc(A.errore)}</p>`;
     h += `</div><div class="ass-form"><textarea id="ass-in" rows="3" placeholder="Scrivi la domanda per ${esc(f.nome.toLowerCase())}…">${esc(A.bozza)}</textarea>
       <button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button></div>
@@ -235,7 +246,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   async function invia(testo) {
     testo = (testo || "").trim();
     if (!testo || A.attesa) return;
-    A.errore = ""; A.bozza = ""; A.attesa = true;
+    A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = testo; A.passo = "";
     const domandaPrima = msgs().slice();
     aggiorna();
     try {
@@ -248,6 +259,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     } catch (e) {
       A.chat[A.fig] = domandaPrima; A.bozza = testo;
       A.errore = e.message === "CHIAVE" ? "Google non accetta la chiave. Controlla di averla copiata intera; se è appena creata aspetta 1-2 minuti e riprova." :
+        e.message === "ANNULLATO" ? "" :
+        e.message === "TEMPO" ? "Google non ha risposto in tempo. Riprova (a volte il servizio gratuito è lento)." :
         e.stato === 429 ? "Hai raggiunto il limite gratuito di Google per ora: riprova tra qualche minuto (o domani)." :
         /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : "Errore: " + e.message;
       if (e.message === "CHIAVE") A.impost = true;
@@ -270,6 +283,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (t.closest("[data-ass-invia]")) { invia(($("#ass-in") || {}).value); return; }
     const es = t.closest("[data-ass-es]");
     if (es) { invia(es.dataset.assEs); return; }
+    if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
     if (t.closest("[data-ass-nuova]")) { A.chat[A.fig] = []; put(K.chat, A.chat); A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
     const cp = t.closest("[data-ass-copia]");

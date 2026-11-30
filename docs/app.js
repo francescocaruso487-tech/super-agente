@@ -904,7 +904,7 @@ function renderProf() {
   }
   if (state.nicchia !== "edilizia" || !ids.length) { el.hidden = true; return; }
   el.hidden = false;
-  let h = `<button class="chip${state.vista === "prof" ? " on" : ""}" data-vista="prof">👤 Per professione</button><button class="chip${state.vista === "arg" ? " on" : ""}" data-vista="arg">📚 Per argomento</button><button class="chip${state.vista === "assistenti" ? " on" : ""}" data-vista="assistenti">🤖 Assistenti</button>${state.bandi && state.bandi.bandi ? `<button class="chip${state.vista === "bandi" ? " on" : ""}" data-vista="bandi">🏗️ Bandi <small>${state.bandi.bandi.length}</small></button>` : ""}${state.atti && state.atti.atti ? `<button class="chip${state.vista === "atti" ? " on" : ""}" data-vista="atti">📜 Atti <small>${state.atti.atti.length}</small></button>` : ""}`;
+  let h = `<button class="chip${state.vista === "assistenti" ? " on" : ""}" data-vista="assistenti">🤖 Assistenti</button><button class="chip${state.vista === "prof" ? " on" : ""}" data-vista="prof">👤 Per professione</button><button class="chip${state.vista === "arg" ? " on" : ""}" data-vista="arg">📚 Per argomento</button>${state.bandi && state.bandi.bandi ? `<button class="chip${state.vista === "bandi" ? " on" : ""}" data-vista="bandi">🏗️ Bandi <small>${state.bandi.bandi.length}</small></button>` : ""}${state.atti && state.atti.atti ? `<button class="chip${state.vista === "atti" ? " on" : ""}" data-vista="atti">📜 Atti <small>${state.atti.atti.length}</small></button>` : ""}`;
   if (state.vista === "arg") {
     const base = state.news.filter(inNicchia);
     const conta = (p) => base.filter((n) => (n.prof || []).includes(p)).length;
@@ -915,7 +915,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "71";
+const VERSIONE_APP = "72";
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;
