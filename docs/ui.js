@@ -12,6 +12,7 @@
       if (k === "tema") document.getElementById("btn-tema").click();
       if (k === "oggi") { window.vaiTab("novita"); const b = document.getElementById("btn-oggi"); if (b) b.click(); }
       if (k === "backup" && window.esportaStudio) window.esportaStudio();
+      if (k === "calcoli" && window.apriCalcoli) { window.apriCalcoli(); window.vaiTab("studio"); }
     }
   });
   // vibrazione leggera sui tasti principali (Android)

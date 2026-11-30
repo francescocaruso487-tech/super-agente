@@ -666,7 +666,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
-    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.rubrica ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.tutte && !A.rubrica ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.rubrica ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.tutte && !A.rubrica && !A.calcoli ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    if (A.calcoli && window.CALCOLI) return h + window.CALCOLI.render(A.tutte ? null : A.fig);
     if (A.rubrica) return h + renderRubrica();
     if (A.aperta && pratica(A.aperta) && A.modulo) return h + renderModulo(f, pratica(A.aperta), A.modulo);
     return h + (A.aperta && pratica(A.aperta) ? renderPratica(f, pratica(A.aperta)) : renderStudio(f));
@@ -738,6 +739,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}</small></span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
       <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
+    if (pt === "modelli" && window.CALCOLI) h += `<details class="ass-azioni"><summary>🧮 Calcolatori</summary>${window.CALCOLI.render(p.fig)}</details>`;
     if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).filter(([k]) => squadra(p).some((id) => (STRUMENTI[id] || Object.keys(AZIONI)).includes(k))).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
     if (pt === "compiti") {
       const C = p.compiti || [];
@@ -905,6 +907,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   const ridisegna = () => { A.sporco = false; const y = window.scrollY; aggiorna(); window.scrollTo(0, y); };
   // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)
   document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (A.sporco && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) ridisegna(); }, 60));
+  window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta();
   document.addEventListener("input", (e) => {
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
@@ -936,8 +939,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   document.addEventListener("click", (e) => {
     const t = e.target;
     const fg = t.closest("[data-ass-fig]");
-    if (t.closest("[data-ass-tutte]")) { A.tutte = true; A.rubrica = false; A.aperta = null; put("ass_tutte", true); aggiorna(); return; }
-    if (fg) { A.tutte = false; put("ass_tutte", false); A.rubrica = false; A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
+    if (t.closest("[data-ass-calc]")) { A.calcoli = true; A.rubrica = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-tutte]")) { A.calcoli = false; A.tutte = true; A.rubrica = false; A.aperta = null; put("ass_tutte", true); aggiorna(); return; }
+    if (fg) { A.calcoli = false; A.tutte = false; put("ass_tutte", false); A.rubrica = false; A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
     if (t.closest("[data-ass-nuovap]")) { A.nuova = true; A.nuovoTit = ""; aggiorna(); const i = $("#ass-tit"); if (i) i.focus(); return; }
     if (t.closest("[data-ass-annn]")) { A.nuova = false; A.nuovoCli = ""; A.tmpImm = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-crea]")) {
@@ -976,7 +980,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (t.closest("[data-ass-arch]")) { const p = pratica(A.aperta); if (p) { p.stato = p.stato === "aperta" ? "archiviata" : "aperta"; salvaLista(); A.filtro = p.stato === "aperta" ? "aperta" : "arch"; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-del]")) { const p = pratica(A.aperta); if (p && confirm(`Eliminare definitivamente la pratica "${p.titolo}", la conversazione e i documenti?`)) { delDocsPratica(p.id).catch(() => {}); PR = PR.filter((x) => x.id !== p.id); salvaLista(); localStorage.removeItem("ass_p_" + p.id); delete A.cache[p.id]; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-export]")) { esporta(); return; }
-    if (t.closest("[data-ass-rub]")) { A.rubrica = true; A.cliEdit = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-rub]")) { A.calcoli = false; A.rubrica = true; A.cliEdit = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-rubl]")) { A.cliEdit = null; aggiorna(); return; }
     if (t.closest("[data-ass-clinuovo]")) { A.cliEdit = "nuovo"; aggiorna(); return; }
     const ce = t.closest("[data-ass-cli]");
