@@ -963,7 +963,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     testo = (testo || "").trim();
     const pid = A.aperta;
     if ((!testo && !opz.azione && !opz.modulo) || A.attesa || !pid) return;
-    if (!opz.intervento) zitto();
+    if (!opz.intervento && !opz.tieniVoce) zitto();
     if (testo && !opz.nascondi && !opz.azione && !opz.modulo) annota(pid, testo);
     const mo = opz.modulo && MOD()[opz.modulo];
     const az = opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
@@ -1046,7 +1046,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   const VI = () => Object.assign({ motore: "auto", gvoce: "Charon", tvoce: "", vel: 1, diverse: true }, get("ass_vimp", {}));
   const GVOCI = [["Charon", "Charon · maschile, informativa"], ["Kore", "Kore · femminile, decisa"], ["Iapetus", "Iapetus · maschile, chiara"], ["Sulafat", "Sulafat · femminile, calda"], ["Achird", "Achird · maschile, cordiale"], ["Aoede", "Aoede · femminile, leggera"], ["Orus", "Orus · maschile, ferma"], ["Schedar", "Schedar · equilibrata"]];
   const VOCE_FIG = { ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
-  const pulisciVoce = (t) => String(t || "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "")
+  const pulisciVoce = (t) => String(t || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "")
     .replace(/^\s*#+\s*(.+)$/gm, "$1.").replace(/^\s*[-•*]\s+(.+?)\s*$/gm, "$1;").replace(/^\s*(\d+)[.)]\s+(.+?)\s*$/gm, "$1) $2.").replace(/\n{2,}/g, ". ").replace(/[*_>`|#]+/g, " ")
     .replace(/\bartt?\.\s/gi, "articolo ").replace(/\bcomma\s(\d)/gi, "comma $1").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.\s?P\.\s?R\.?/g, "D P R").replace(/\bD\.\s?M\.?/g, "decreto ministeriale").replace(/\bL\.\s?(\d)/g, "legge $1").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile")
     .replace(/\bes\.\s/gi, "per esempio ").replace(/\bn\.\s?(\d)/gi, "numero $1").replace(/\bpag\.\s/gi, "pagina ").replace(/\becc\.?/gi, "eccetera").replace(/\bm²|\bmq\b/g, " metri quadri").replace(/\bm³|\bmc\b/g, " metri cubi").replace(/\bkW\b/g, " chilowatt").replace(/%/g, " per cento").replace(/€\s?(\d{1,3}(?:\.\d{3})*(?:,\d+)?)/g, "$1 euro").replace(/€/g, " euro").replace(/\s*→\s*/g, ", poi ").replace(/([a-zà-ù])\s*\/\s*([a-zà-ù])/gi, "$1 o $2").replace(/(\d+)\/(\d{4})\b/g, "$1 del $2")
@@ -1062,8 +1062,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       if (!("speechSynthesis" in window)) return ok();
       const pezzi = (pulisciVoce(testo).match(/[^.!?;:]+[.!?;:]*/g) || []).reduce((a, x) => { const l = a[a.length - 1]; if (l !== undefined && (l + x).length < 200) a[a.length - 1] = l + x; else a.push(x); return a; }, []);
       if (!pezzi.length) return ok();
-      const v = voceIt(), vel = VI().vel;
-      pezzi.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "it-IT"; if (v) u.voice = v; u.rate = vel; u.pitch = 1; if (k === pezzi.length - 1) { u.onend = () => ok(); u.onerror = () => ok(); } speechSynthesis.speak(u); });
+      const v = voceIt(), vel = VI().vel, tot = pezzi.join(" ").length; let fatto = false; const fine = () => { if (!fatto) { fatto = true; ok(); } };
+      setTimeout(fine, (tot * 75) / vel + 4000); // alcuni telefoni non avvisano la fine della lettura
+      pezzi.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "it-IT"; if (v) u.voice = v; u.rate = vel; u.pitch = 1; if (k === pezzi.length - 1) { u.onend = fine; u.onerror = fine; } speechSynthesis.speak(u); });
     });
   }
   // voce di Gemini (naturale, con tono): piano gratuito limitato, poi si passa al telefono
@@ -1218,7 +1219,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     p.titolo = ((cl && cl.nome ? cl.nome + " – " : "") + (ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`; salvaLista();
     V.conv = true; aggiorna(); window.scrollTo(0, 0);
     const fx = FIGURE.find((x) => x.id === sm.fig) || {}; if (V.on) leggi(`Entra ${fx.nome}.`, "annuncio", sm.fig);
-    invia(testo);
+    invia(testo, { tieniVoce: true });
   }
   async function riascolta(pid) {
     if (!V.conv || A.aperta !== pid || A.attesa) return;
