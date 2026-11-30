@@ -24,6 +24,16 @@
       ruolo: "notaio: compravendite, conformità urbanistica e catastale negli atti, ipoteche e mutui, donazioni, successioni, costituzione di società, imposte di registro/ipotecarie/catastali, prima casa" },
     { id: "medico", ic: "🩺", nome: "Medico competente", prof: ["medico", "rspp", "hr", "cse"],
       ruolo: "medico competente (D.Lgs. 81/2008 artt. 25, 38-42): sorveglianza sanitaria e protocollo sanitario per mansione e rischi (rumore, vibrazioni, movimentazione carichi, agenti chimici, silice, amianto, lavori in quota, videoterminali, lavoro notturno), visite preventive, periodiche, su richiesta, al cambio di mansione e al rientro dopo oltre 60 giorni di assenza, giudizi di idoneità e ricorso all'ASL entro 30 giorni, cartella sanitaria e di rischio, sopralluogo annuale degli ambienti, riunione periodica (art. 35), collaborazione al DVR e al primo soccorso (DM 388/2003), comunicazione annuale dei dati aggregati all'INAIL (Allegato 3B), accertamenti su alcol e droghe nelle mansioni a rischio, tutela delle lavoratrici in gravidanza. Dai indicazioni organizzative e normative all'azienda: non fai diagnosi né consigli medici sul singolo lavoratore" },
+    { id: "privacy", ic: "🔐", nome: "Privacy e DPO", prof: ["cyber", "compliance"],
+      ruolo: "consulente privacy e DPO: GDPR (Reg. UE 2016/679) e Codice privacy (D.Lgs. 196/2003 modificato dal D.Lgs. 101/2018), registro dei trattamenti, informative, nomine dei responsabili (art. 28), DPIA, data breach (notifica al Garante entro 72 ore), videosorveglianza e geolocalizzazione dei lavoratori (art. 4 Statuto dei lavoratori: accordo sindacale o autorizzazione dell'Ispettorato), dati sanitari dei lavoratori, siti web e cookie, AI Act per gli strumenti di intelligenza artificiale, NIS2 e sicurezza informatica" },
+    { id: "qualita", ic: "🏅", nome: "Qualità e SOA", prof: ["compliance", "consulente_az"],
+      ruolo: "consulente qualità e attestazione SOA: ISO 9001, ISO 14001, ISO 45001, certificazione della parità di genere UNI/PdR 125, rating di legalità, qualificazione SOA per gli appalti pubblici (categorie OG/OS e classifiche, D.Lgs. 36/2023 e suoi allegati), requisiti di partecipazione alle gare, sistemi di gestione, audit, procedure e manuali" },
+    { id: "ambiente", ic: "♻️", nome: "Ambiente", prof: ["energy", "geologo", "cse"],
+      ruolo: "consulente ambientale: rifiuti da costruzione e demolizione (D.Lgs. 152/2006 parte IV), formulari e RENTRI, registro di carico e scarico, iscrizione all'Albo Gestori Ambientali, terre e rocce da scavo (DPR 120/2017), bonifiche, AUA, emissioni e scarichi, rumore ambientale e autorizzazioni in deroga per i cantieri, CAM edilizia, VIA e VAS" },
+    { id: "broker", ic: "🛡️", nome: "Broker assicurativo", prof: ["finanziario", "compliance"],
+      ruolo: "broker assicurativo: RC professionale, RC dell'impresa e RCO, polizza CAR (tutti i rischi del cantiere), decennale postuma (obbligatoria per alcune nuove costruzioni, D.Lgs. 122/2005), fideiussioni e cauzioni per gare, anticipi e contratti, polizze per eventi catastrofali obbligatorie per le imprese (L. 213/2023), infortuni, gestione di sinistri e denunce, rinnovi e confronto delle offerte" },
+    { id: "finanza", ic: "💰", nome: "Finanza agevolata", prof: ["consulente_az", "commercialista"],
+      ruolo: "consulente di finanza agevolata e bandi: incentivi nazionali e regionali (Invitalia, MIMIT, Transizione 5.0, credito d'imposta ZES Unica Mezzogiorno, Resto al Sud, Nuova Sabatini, fondi della Regione Campania e programmi europei), Fondo di garanzia per le PMI, crediti d'imposta, contributi a fondo perduto, istruttoria delle domande, rendicontazione, controlli e regola de minimis" },
     { id: "costruttore", ic: "👷", nome: "Costruttore", prof: ["impresa", "costruttore", "capocantiere"],
       ruolo: "imprenditore edile e costruttore: preventivi e offerte, computi e prezzario regionale della Campania, organizzazione del cantiere, SAL e contabilità lavori, contratti d'appalto privati, subappalti, DURC e DURC di congruità, patente a crediti, qualificazione SOA, gare pubbliche (D.Lgs 36/2023), garanzie e polizze (decennale postuma), sconto in fattura e bonus edilizi lato impresa, rapporti con fornitori e banche" },
   ];
@@ -31,7 +41,12 @@
   // studio multidisciplinare: ogni figura ha la sua area e le sue competenze
   const PERSONE = {
     ingegnere: ["Ingegneria", ["Strutture", "Sismica", "Collaudi", "Direzione lavori", "Acustica", "Antincendio", "APE e Legge 10", "Urbanistica", "Agronomia", "Perizie assicurative", "Condomini"]],
-    sicurezza: ["Ingegneria", ["Sicurezza cantieri", "Impianti", "Termotecnica"]],
+    sicurezza: ["Ingegneria", ["Sicurezza cantieri", "RSPP e DVR", "Impianti", "Termotecnica"]],
+    ambiente: ["Tecnico", ["Rifiuti e RENTRI", "Terre e rocce da scavo", "Albo Gestori", "Rumore di cantiere"]],
+    privacy: ["Consulenza d'impresa", ["Privacy e GDPR", "Videosorveglianza", "Data breach", "IA e cybersicurezza"]],
+    qualita: ["Consulenza d'impresa", ["ISO 9001", "ISO 45001 e 14001", "Attestazione SOA", "Parità di genere"]],
+    broker: ["Consulenza d'impresa", ["RC e polizze", "CAR e decennale", "Fideiussioni", "Catastrofali"]],
+    finanza: ["Consulenza d'impresa", ["Bandi e incentivi", "Crediti d'imposta", "Fondo di garanzia", "Rendicontazione"]],
     architetto: ["Architettura", ["Progetto", "Paesaggio e vincoli", "Restauro", "Interni", "Bonus edilizi"]],
     geometra: ["Tecnico", ["Pratiche edilizie", "Catasto", "Rilievi", "Sanatorie", "Stime"]],
     perito: ["Tecnico", ["CTU e perizie", "Conformità impianti"]],
@@ -112,6 +127,11 @@
     notaio: ["parere", "lettera", "preventivo", "checklist", "controlla"],
     costruttore: ["preventivo", "lettera", "diffida", "verbale", "istanza", "checklist", "controlla"],
     medico: ["lettera", "verbale", "parere", "checklist", "controlla"],
+    privacy: ["parere", "lettera", "istanza", "checklist", "controlla"],
+    qualita: ["parere", "lettera", "verbale", "checklist", "controlla"],
+    ambiente: ["relazione", "istanza", "lettera", "checklist", "controlla"],
+    broker: ["parere", "lettera", "diffida", "checklist", "controlla"],
+    finanza: ["parere", "istanza", "lettera", "preventivo", "checklist", "controlla"],
   };
   const AZIONI = {
     relazione: ["📄 Relazione tecnica", "Redigi una RELAZIONE TECNICA completa e pronta da usare per questa pratica (intestazione, premessa, stato dei luoghi, descrizione dell'intervento, riferimenti normativi, conclusioni, luogo/data/firma)."],
@@ -234,9 +254,9 @@ Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con l
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
 Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
 COINVOLGI: <id del collega> | <la domanda precisa che gli fai, massimo 25 parole>
-Il primo collega chiamato risponde subito qui sotto. Al massimo 2 righe, solo se serve davvero; non chiamare chi ha già risposto sullo stesso punto.`;
+I colleghi chiamati rispondono subito qui sotto, uno dopo l'altro. Se la procedura per arrivare in fondo richiede più professionisti (es. una successione: notaio, CAF, geometra, avvocato; un'assunzione urgente per un cantiere: consulente del lavoro, medico competente, sicurezza) chiama tutti quelli davvero necessari, al massimo 3 righe; non chiamare chi ha già risposto sullo stesso punto.`;
   }
-  const estraiCoinv = (t) => { const c = []; const testo = String(t).replace(/^\s*\**COINVOLGI:?\**\s*([a-z_]+)\s*[|–-]\s*(.+)$/gim, (x, id, mot) => { if (FIGURE.some((f) => f.id === id.toLowerCase())) c.push({ id: id.toLowerCase(), m: mot.trim().slice(0, 220) }); return ""; }).trim(); return { testo, c: c.slice(0, 2) }; };
+  const estraiCoinv = (t) => { const c = []; const testo = String(t).replace(/^\s*\**COINVOLGI:?\**\s*([a-z_]+)\s*[|–-]\s*(.+)$/gim, (x, id, mot) => { if (FIGURE.some((f) => f.id === id.toLowerCase())) c.push({ id: id.toLowerCase(), m: mot.trim().slice(0, 220) }); return ""; }).trim(); return { testo, c: c.slice(0, 3) }; };
   function istruzioni(f, ctx) {
     return `Sei un assistente esperto che lavora come ${f.ruolo}. Aiuti un professionista tecnico che lavora in provincia di Caserta (Campania), in Italia. Oggi è il ${oggi()}.
 
@@ -780,8 +800,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       ${Object.keys(perCli).length ? `<div class="ass-docs"><b>Per cliente</b>${Object.entries(perCli).sort((a, b) => b[1].inc - a[1].inc).map(([n, x]) => `<div class="ass-comp"><span><b>${esc(n)}</b><small>${x.n} pratiche · incassato ${eur(x.inc)}${x.resta ? " · da incassare " + eur(x.resta) : ""}</small></span></div>`).join("")}</div>` : ""}`;
   }
   function renderAccoglienza() {
-    const ORD = ["Ingegneria", "Architettura", "Tecnico", "Legale", "Impresa", "Medicina del lavoro", "Fisco e lavoro", "Notaio"];
-    const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Medicina del lavoro": "🩺", "Fisco e lavoro": "🧮", Notaio: "✒️" };
+    const ORD = ["Ingegneria", "Architettura", "Tecnico", "Legale", "Impresa", "Medicina del lavoro", "Fisco e lavoro", "Consulenza d'impresa", "Notaio"];
+    const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Medicina del lavoro": "🩺", "Fisco e lavoro": "🧮", "Consulenza d'impresa": "💼", Notaio: "✒️" };
     const aree = {}; FIGURE.forEach((x) => (aree[x.stanza || x.nome] = aree[x.stanza || x.nome] || []).push(x));
     const aperte = (id) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(id)).length;
     return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><div class="ass-form-b"><button class="pop-btn" data-ass-entra>Entra</button><button class="pop-btn sec ass-mic" data-ass-mic="ass-acc-in" aria-label="Detta">🎤 Parla</button></div></div>
@@ -789,9 +809,29 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       ${Object.entries(aree).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(([ar, L]) => { const n = L.reduce((t, x) => t + aperte(x.id), 0);
         return `<div class="ass-area"><div class="ass-area-t"><span>${IC[ar] || "🚪"} ${esc(ar)}</span>${n ? `<small>${n} apert${n === 1 ? "a" : "e"}</small>` : ""}</div><div class="ass-comp-chips">${L.map((x) => (x.chips || [x.nome]).map((c) => `<button class="chip" data-ass-fig="${x.id}">${esc(c)}</button>`).join("")).join("")}</div></div>`; }).join("")}</div>`;
   }
+  const PAROLE = {
+    lavoro: ["assum", "licenzi", "busta paga", "buste paga", "dipendent", "operai", "unilav", "durc", "cassa edile", "tfr", "contratto di lavoro", "apprendist", "dimission"],
+    medico: ["visita medica", "visite", "idoneit", "sorveglianza sanitaria", "medico competente", "alcol", "droghe"],
+    sicurezza: ["ponteggi", "sicurezza", "pos ", "psc", "dpi", "formazione", "rspp", "dvr", "coordinatore", "infortun", "patente a crediti", "linea vita"],
+    caf: ["730", "isee", "imu", "dichiarazione dei redditi", "colf", "badante", "assegno unico", "pension", "cedolare"],
+    notaio: ["rogito", "compravend", "successione", "donazione", "mutuo", "preliminare", "atto notarile", "eredit"],
+    geometra: ["catasto", "docfa", "pregeo", "cila", "scia", "sanatoria", "frazionament", "rilievo", "accatastament", "planimetria", "salva casa", "difformit"],
+    ingegnere: ["struttur", "sismic", "collaudo", "calcolo", "antincendio", "vigili del fuoco", "acustic", "ape ", "legge 10", "genio civile", "crepe", "solaio", "fondazion"],
+    architetto: ["paesaggistic", "vincol", "restauro", "progett", "soprintendenza", "interni", "facciata", "centro storico"],
+    avvocato: ["causa", "ricorso", "diffida", "decreto ingiuntivo", "condomin", "tar ", "abuso", "risarciment", "sfratto", "non paga", "contestazione", "denuncia"],
+    commercialista: ["iva", "fattur", "forfettari", "bilancio", "societ", "tasse", "bonus", "superbonus", "f24", "partita iva", "detrazion"],
+    costruttore: ["preventiv", "sal ", "subappalt", "gara", "impresa", "offerta", "fornitor", "computo"],
+    privacy: ["privacy", "gdpr", "telecamer", "videosorveglianza", "dati personali", "cookie", "data breach"],
+    qualita: ["iso ", "iso 9001", "soa", "certificazione", "qualit"],
+    ambiente: ["rifiut", "rentri", "terre e rocce", "amianto", "scarich", "emission", "rumore", "bonifica"],
+    broker: ["polizz", "assicura", "fideiussion", "sinistr", "decennale", "cauzion"],
+    finanza: ["bando", "bandi", "incentiv", "fondo perduto", "credito d'imposta", "finanziament", "zes", "agevolazion"],
+    perito: ["perizia", "ctu", "stima", "impianto elettrico", "conformit", "dichiarazione di conformit"],
+  };
   function smista(testo) {
     const parole = testo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
-    const pt = FIGURE.map((x) => { const tx = (x.ruolo + " " + (x.comp || "") + " " + x.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return { id: x.id, s: parole.reduce((a, w) => a + (tx.includes(w.slice(0, Math.max(5, w.length - 2))) ? 1 : 0), 0) }; }).sort((a, b) => b.s - a.s);
+    const low = " " + testo.toLowerCase() + " ";
+    const pt = FIGURE.map((x) => { const tx = (x.ruolo + " " + (x.comp || "") + " " + x.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return { id: x.id, s: parole.reduce((a, w) => a + (tx.includes(w.slice(0, Math.max(5, w.length - 2))) ? 1 : 0), 0) * 0.5 + (PAROLE[x.id] || []).reduce((a, k) => a + (low.includes(k) ? 3 : 0), 0) }; }).sort((a, b) => b.s - a.s);
     const best = pt[0].s ? pt[0].id : "ingegnere", team = pt[1].s && pt[1].s >= pt[0].s * 0.7 ? [pt[1].id] : [];
     return { fig: best, team };
   }
@@ -858,7 +898,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
-        h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}"><div class="ass-chi">${m.sintesi ? "🤝 Sintesi della riunione" : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}
+        h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}"><div class="ass-chi">${m.sintesi ? (m.riu ? "🤝 Sintesi della riunione" : `🧭 Quadro finale · ${esc((FIGURE.find((x) => x.id === m.fig) || {}).nome || "")}`) : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
@@ -890,6 +930,11 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       sicurezza: ["Quando è obbligatorio il PSC e il coordinatore?", "Patente a crediti: chi deve averla e come funziona?"],
       lavoro: ["Come assumo un operaio edile per 3 mesi?", "Cosa serve per avere il DURC regolare?"],
       avvocato: ["Il cliente non paga la parcella: quali passi posso fare?", "Ordinanza di demolizione: entro quanto si può fare ricorso?"],
+      privacy: ["Posso mettere telecamere in cantiere?", "Cosa devo fare se perdo un PC con i dati dei clienti?"],
+      qualita: ["Come ottengo l'attestazione SOA OG1 classifica II?", "Mi serve la ISO 9001 per partecipare alle gare?"],
+      ambiente: ["Come gestisco i rifiuti di una demolizione con il RENTRI?", "Le terre di scavo posso riutilizzarle in cantiere?"],
+      broker: ["Quali polizze servono a una piccola impresa edile?", "Quando è obbligatoria la decennale postuma?"],
+      finanza: ["Ci sono bandi per comprare un escavatore in Campania?", "Come funziona il credito d'imposta ZES?"],
       medico: ["Quali visite servono a un muratore appena assunto?", "Ogni quanto va fatto il sopralluogo del medico competente?"],
       costruttore: ["Cosa mi serve per subappaltare parte dei lavori?", "Come preparo il SAL e la fattura con il bonus?"],
       notaio: ["Si può vendere una casa con una piccola difformità catastale?", "Quali imposte paga chi compra la prima casa da privato?"],
@@ -918,12 +963,13 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (mo) { A.modulo = null; } A.ptab = "chat";
       const ec = estraiCoinv(r.testo); r.testo = ec.testo;
-      if (!opz.intervento && get("ass_auto", true) && ec.c[0]) { ec.c[0].fatto = true; autoC = { c: ec.c[0], chi }; }
+      if (!opz.intervento && get("ass_auto", true) && ec.c.length) { ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra }; }
+      if (opz.quadro) { const pq = pratica(pid), comp = []; r.testo = r.testo.replace(/^\s*\**COMPITO:?\**\s*([a-z_]+)\s*\|\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, id, t2, q) => { comp.push({ fig: FIGURE.some((f) => f.id === id.toLowerCase()) ? id.toLowerCase() : "", t: t2.trim().slice(0, 160), q: (q || "").trim().slice(0, 60), ok: false }); return ""; }).trim(); if (comp.length && pq) { pq.compiti = [...(pq.compiti || []), ...comp]; r.testo += `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.`; } }
       { const pp = pratica(pid); if (pp) { pp.team = [...new Set([...(pp.team || []), chi])]; } }
-      M.push({ r: "a", fig: chi, coinv: ec.c.length ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      M.push({ r: "a", fig: chi, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (M.length > 300) M.splice(0, M.length - 300);
       put("ass_p_" + pid, M);
-      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nella chat, pronto da copiare o scaricare in Word.` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1)); }
+      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nella chat, pronto da copiare o scaricare in Word.` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1)); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
@@ -937,11 +983,21 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     }
     A.attesa = false; A.inPratica = null;
     aggiorna();
-    if (autoC && !A.annullato && A.aperta === pid) {
-      const da = FIGURE.find((x) => x.id === autoC.chi), a2 = FIGURE.find((x) => x.id === autoC.c.id);
-      await new Promise((r) => setTimeout(r, 400)); A.fig = autoC.c.id;
-      await invia(`Il collega ${nomeP(da)} ti chiama dalla sua stanza: "${autoC.c.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: autoC.c.id, nascondi: true, intervento: `chiamato da: ${nomeP(da)}` });
-      A.fig = autoC.chi; aggiorna(); if (!a2) return;
+    if (autoC && !A.annullato && A.aperta === pid && !A.errore) {
+      const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi];
+      while (autoC.coda.length && fatti.length <= 3 && !A.annullato && !A.errore && A.aperta === pid) {
+        const c = autoC.coda.shift(); if (fatti.includes(c.id)) continue; fatti.push(c.id);
+        const chiama = FIGURE.find((x) => x.id === (c.da || autoC.chi)) || da;
+        await new Promise((r) => setTimeout(r, 900)); A.fig = c.id;
+        await invia(`Il collega ${nomeP(chiama)} ti chiama dalla sua stanza: "${c.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione e su quanto già detto dai colleghi. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: c.id, nascondi: true, intervento: `chiamato da: ${nomeP(chiama)}` });
+        const Ms = msgsDi(pid), ult = Ms[Ms.length - 1];
+        if (ult && ult.fig === c.id && ult.coinv) { ult.coinv.forEach((x) => { if (!fatti.includes(x.id) && !autoC.coda.some((y) => y.id === x.id)) { x.fatto = true; autoC.coda.push(Object.assign({ da: c.id }, x)); } }); put("ass_p_" + pid, Ms); }
+      }
+      if (fatti.length >= 3 && !A.annullato && !A.errore && A.aperta === pid) {
+        await new Promise((r) => setTimeout(r, 900)); A.fig = autoC.chi;
+        await invia(`Hai sentito i colleghi su: "${autoC.domanda}". Ricomponi il QUADRO FINALE per l'utente: 1) cosa fare subito (oggi/domani) in ordine, 2) il percorso completo passo per passo con chi se ne occupa, 3) documenti da raccogliere, 4) rischi o sanzioni se si salta un passaggio. Breve e operativo. In fondo aggiungi una riga per ogni compito da assegnare, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: autoC.chi, nascondi: true, intervento: "quadro finale", quadro: true });
+      }
+      A.fig = autoC.chi; aggiorna();
     }
   }
   // ---------- voce: ascolta le risposte e detta le domande (gratis, funzioni del telefono) ----------
