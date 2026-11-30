@@ -666,7 +666,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
-    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.rubrica ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.tutte && !A.rubrica && !A.calcoli ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.rubrica ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.incassi ? " on" : ""}" data-ass-inc>💶 Compensi</button><button class="chip${A.tutte && !A.rubrica && !A.calcoli ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    if (A.incassi) return h + renderIncassi();
     if (A.calcoli && window.CALCOLI) return h + window.CALCOLI.render(A.tutte ? null : A.fig);
     if (A.rubrica) return h + renderRubrica();
     if (A.aperta && pratica(A.aperta) && A.modulo) return h + renderModulo(f, pratica(A.aperta), A.modulo);
@@ -694,6 +695,35 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       ${CL.length > 4 ? `<input id="ass-rq" class="ass-cerca" type="search" placeholder="Cerca per nome, C.F., P.IVA, Comune" value="${esc(A.rq || "")}">` : ""}
       ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${PR.filter((p) => p.cliente === c.id).length} pratiche</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
       <p class="ass-nota">I dati dei clienti restano solo su questo telefono (inclusi nella copia di sicurezza). All'IA arrivano solo segnaposto, compilati poi sul telefono.</p>`;
+  }
+  // ---------- compensi della pratica ----------
+  const eur = (x) => (x || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+  const numC = (v) => { const x = parseFloat(String(v ?? "").replace(/\./g, "").replace(",", ".")); return isFinite(x) ? x : 0; };
+  function contiPratica(p) {
+    const c = p.comp || {}, inc = (c.inc || []).reduce((t, x) => t + numC(x.imp), 0), sp = (c.spese || []).reduce((t, x) => t + numC(x.imp), 0), patt = numC(c.patt);
+    return { patt, inc, sp, resta: Math.max(0, patt - inc), margine: inc - sp };
+  }
+  function renderCompensi(p) {
+    const c = p.comp = p.comp || {}, k = contiPratica(p);
+    const lista = (tipo, L) => (L || []).map((x, i) => `<div class="ass-comp"><span><b>${eur(numC(x.imp))}</b><small>${esc(x.data || "")}${x.nota ? " · " + esc(x.nota) : ""}</small></span><button class="mini" data-cdx="${tipo}:${i}">✕</button></div>`).join("");
+    return `<div class="ass-docs"><b>💶 Compensi della pratica</b>
+      <label class="ass-campo"><small>Compenso pattuito (€, oltre IVA e cassa)</small><input inputmode="decimal" data-cpatt value="${esc(c.patt || "")}"></label>
+      <div class="ass-tot">${[["Pattuito", k.patt], ["Incassato", k.inc], ["Da incassare", k.resta], ["Spese anticipate", k.sp]].map(([l, x]) => `<div><span>${l}</span><b>${eur(x)}</b></div>`).join("")}<div class="ass-totale"><span>Margine (incassato − spese)</span><b>${eur(k.margine)}</b></div></div>
+      ${k.patt ? `<div class="ass-barra"><i style="width:${Math.min(100, (k.inc / k.patt) * 100).toFixed(0)}%"></i></div>` : ""}
+      <b class="ass-sub">Incassi</b>${lista("inc", c.inc) || `<p class="ass-nota">Nessun incasso registrato.</p>`}
+      <b class="ass-sub">Spese anticipate (bolli, diritti, visure…)</b>${lista("spese", c.spese) || `<p class="ass-nota">Nessuna spesa.</p>`}
+      <div class="ass-griglia"><label class="ass-campo corto"><small>Importo €</small><input inputmode="decimal" id="cmp-imp"></label><label class="ass-campo corto"><small>Data</small><input type="date" id="cmp-data" value="${new Date().toISOString().slice(0, 10)}"></label><label class="ass-campo"><small>Nota (es. acconto, bonifico, diritti SUE)</small><input id="cmp-nota"></label></div>
+      <div class="ass-az"><button class="pop-btn" data-cadd2="inc">＋ Incasso</button><button class="pop-btn sec" data-cadd2="spese">＋ Spesa</button></div></div>`;
+  }
+  function renderIncassi() {
+    const P = PR.filter((p) => p.comp && (numC(p.comp.patt) || (p.comp.inc || []).length || (p.comp.spese || []).length));
+    const T = P.reduce((t, p) => { const k = contiPratica(p); t.patt += k.patt; t.inc += k.inc; t.resta += k.resta; t.sp += k.sp; return t; }, { patt: 0, inc: 0, resta: 0, sp: 0 });
+    const perCli = {};
+    P.forEach((p) => { const n = (cliente(p.cliente) || {}).nome || "Senza cliente", k = contiPratica(p); const x = (perCli[n] = perCli[n] || { inc: 0, resta: 0, n: 0 }); x.inc += k.inc; x.resta += k.resta; x.n++; });
+    return `<div class="ass-st-top"><b>💶 Compensi dello studio</b></div>
+      <div class="ass-scheda ass-tot">${[["Pattuito", T.patt], ["Incassato", T.inc], ["Spese anticipate", T.sp]].map(([l, x]) => `<div><span>${l}</span><b>${eur(x)}</b></div>`).join("")}<div class="ass-totale"><span>Da incassare</span><b>${eur(T.resta)}</b></div></div>
+      ${P.filter((p) => contiPratica(p).resta > 0).sort((a, b) => contiPratica(b).resta - contiPratica(a).resta).map((p) => { const k = contiPratica(p); return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">💶</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>Da incassare ${eur(k.resta)} · incassato ${eur(k.inc)} di ${eur(k.patt)}</small></span></button>`; }).join("") || `<div class="ass-vuoto"><p>Nessun compenso da incassare. Registra compenso e incassi nella scheda 👤 Dati di ogni pratica.</p></div>`}
+      ${Object.keys(perCli).length ? `<div class="ass-docs"><b>Per cliente</b>${Object.entries(perCli).sort((a, b) => b[1].inc - a[1].inc).map(([n, x]) => `<div class="ass-comp"><span><b>${esc(n)}</b><small>${x.n} pratiche · incassato ${eur(x.inc)}${x.resta ? " · da incassare " + eur(x.resta) : ""}</small></span></div>`).join("")}</div>` : ""}`;
   }
   function renderStudio(f) {
     const mie = PR.filter((p) => A.tutte || squadra(p).includes(f.id)).sort((a, b) => b.agg - a.agg);
@@ -724,6 +754,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📎", "Doc" + (nD ? " " + nD : "")], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
     const cc = cliente(p.cliente);
     if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
+    if (pt === "dati") h += renderCompensi(p);
     if (pt === "dati") h += azioni + `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
       ${((sel) => sel ? formCliente(sel === "nuovo" ? {} : cliente(sel)) + `<small class="ass-nota">Le modifiche valgono per tutte le pratiche di questo cliente (rubrica).</small>` : "")(A.selCli !== undefined ? A.selCli : p.cliente)}
       <div class="ass-griglia"><b>🏠 Immobile / oggetto</b>${campi("i", I_CAMPI, A.tmpImm || p.imm || {})}</div>
@@ -910,9 +941,11 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta();
   document.addEventListener("input", (e) => {
+    if (e.target.dataset && e.target.dataset.cpatt !== undefined) { const p = pratica(A.aperta); if (p) { (p.comp = p.comp || {}).patt = e.target.value; salvaListaPresto(); } return; }
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
   document.addEventListener("change", async (e) => {
+    if (e.target.dataset && e.target.dataset.cpatt !== undefined) { salvaLista(); ridisegna(); return; }
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mc)) { salvaCampoMod(e.target); return; }
     if (e.target.dataset && e.target.dataset.anvoce !== undefined) { A.anVoce = +e.target.value; aggiorna(); return; }
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); salvaLista(); if (A.ctab && A.ctab !== "computo") { if (e.target.tagName === "SELECT") ridisegna(); else A.sporco = true; } else aggiornaComputoDom(); return; }
@@ -939,9 +972,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   document.addEventListener("click", (e) => {
     const t = e.target;
     const fg = t.closest("[data-ass-fig]");
-    if (t.closest("[data-ass-calc]")) { A.calcoli = true; A.rubrica = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
-    if (t.closest("[data-ass-tutte]")) { A.calcoli = false; A.tutte = true; A.rubrica = false; A.aperta = null; put("ass_tutte", true); aggiorna(); return; }
-    if (fg) { A.calcoli = false; A.tutte = false; put("ass_tutte", false); A.rubrica = false; A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
+    if (t.closest("[data-ass-inc]")) { A.incassi = true; A.calcoli = false; A.rubrica = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-calc]")) { A.incassi = false; A.calcoli = true; A.rubrica = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-tutte]")) { A.calcoli = false; A.incassi = false; A.tutte = true; A.rubrica = false; A.aperta = null; put("ass_tutte", true); aggiorna(); return; }
+    if (fg) { A.calcoli = false; A.incassi = false; A.tutte = false; put("ass_tutte", false); A.rubrica = false; A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
     if (t.closest("[data-ass-nuovap]")) { A.nuova = true; A.nuovoTit = ""; aggiorna(); const i = $("#ass-tit"); if (i) i.focus(); return; }
     if (t.closest("[data-ass-annn]")) { A.nuova = false; A.nuovoCli = ""; A.tmpImm = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-crea]")) {
@@ -980,7 +1014,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (t.closest("[data-ass-arch]")) { const p = pratica(A.aperta); if (p) { p.stato = p.stato === "aperta" ? "archiviata" : "aperta"; salvaLista(); A.filtro = p.stato === "aperta" ? "aperta" : "arch"; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-del]")) { const p = pratica(A.aperta); if (p && confirm(`Eliminare definitivamente la pratica "${p.titolo}", la conversazione e i documenti?`)) { delDocsPratica(p.id).catch(() => {}); PR = PR.filter((x) => x.id !== p.id); salvaLista(); localStorage.removeItem("ass_p_" + p.id); delete A.cache[p.id]; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-export]")) { esporta(); return; }
-    if (t.closest("[data-ass-rub]")) { A.calcoli = false; A.rubrica = true; A.cliEdit = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-rub]")) { A.calcoli = false; A.incassi = false; A.rubrica = true; A.cliEdit = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-rubl]")) { A.cliEdit = null; aggiorna(); return; }
     if (t.closest("[data-ass-clinuovo]")) { A.cliEdit = "nuovo"; aggiorna(); return; }
     const ce = t.closest("[data-ass-cli]");
@@ -994,7 +1028,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     }
     if (t.closest("[data-ass-clidel]")) { const c = cliente(A.cliEdit); if (c && confirm(`Eliminare ${c.nome} dalla rubrica? Le pratiche restano, senza committente.`)) { CL = CL.filter((x) => x.id !== c.id); PR.forEach((p) => { if (p.cliente === c.id) delete p.cliente; }); salvaClienti(); salvaLista(); A.cliEdit = null; aggiorna(); } return; }
     const vp = t.closest("[data-ass-vaip]");
-    if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
+    if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.incassi = false; A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
     const mb = t.closest("[data-ass-mod]");
     if (mb) { A.ctab = "computo"; A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-modx]")) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
@@ -1008,6 +1042,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const cd = t.closest("[data-cdel]");
     if (cd) { if (confirm("Eliminare questa voce?")) { datiComputo(pratica(A.aperta)).voci.splice(+cd.dataset.cdel, 1); salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-proponi]")) { proponiVoci(); return; }
+    const ca2 = t.closest("[data-cadd2]");
+    if (ca2) { const p = pratica(A.aperta), imp = ($("#cmp-imp") || {}).value; if (!p || !numC(imp)) { alert("Scrivi l'importo."); return; } const c = p.comp = p.comp || {}; (c[ca2.dataset.cadd2] = c[ca2.dataset.cadd2] || []).push({ imp, data: ($("#cmp-data") || {}).value ? new Date($("#cmp-data").value).toLocaleDateString("it-IT") : "", nota: (($("#cmp-nota") || {}).value || "").slice(0, 80) }); p.agg = Date.now(); salvaLista(); aggiorna(); return; }
+    const cdx = t.closest("[data-cdx]");
+    if (cdx) { const [tipo, i] = cdx.dataset.cdx.split(":"); const p = pratica(A.aperta); if (p && confirm("Eliminare questa voce?")) { p.comp[tipo].splice(+i, 1); salvaLista(); aggiorna(); } return; }
     const ct = t.closest("[data-ctab]");
     if (ct) { salvaLista(); A.ctab = ct.dataset.ctab; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-caadd]")) { const d = datiComputo(pratica(A.aperta)), v = d.voci[Math.min(A.anVoce || 0, d.voci.length - 1)]; (v.an = v.an || []).push({ t: "mo" }); salvaLista(); aggiorna(); return; }

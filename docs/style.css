@@ -605,3 +605,6 @@ body.compatto .top{pointer-events:auto}
 .ass-comp input{width:22px;height:22px;accent-color:var(--accent)}.ass-comp.ok b{text-decoration:line-through;opacity:.6}
 .ass-team{letter-spacing:2px}
 .ass-ptabs{grid-template-columns:repeat(5,1fr)!important}.ass-ptabs button{font-size:11px}.ass-ptabs button span{font-size:17px}
+/* v85: compensi */
+.ass-sub{display:block;margin:12px 0 2px;font-size:14px}
+.ass-barra{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:8px 0}.ass-barra i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s var(--ease)}
