@@ -428,3 +428,15 @@ body.alm-open{overflow:hidden}
 .ass-form .pop-btn{flex:0 0 auto}.ass-form .pop-btn[disabled]{opacity:.5}
 .ass-az{display:flex;gap:8px;margin-top:10px}
 body.vista-ass .switch,body.vista-ass #per-te{display:none}
+
+/* v73: studio con pratiche */
+.ass-studio{margin-top:4px}
+.ass-st-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px}.ass-st-top b{font-size:17px}.ass-st-top .pop-btn{flex:0 0 auto;padding:10px 16px}
+.ass-nuova{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ass-nuova input,.ass-nuova textarea{flex:1 1 100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.ass-filt{display:flex;gap:8px;margin-bottom:10px}
+.ass-faldone{display:flex;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}
+.ass-ic{font-size:26px;line-height:1}.ass-ft{display:flex;flex-direction:column;gap:3px;min-width:0}.ass-ft b{font-size:16px}.ass-ft small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ass-ph{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.ass-ph b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ass-az{flex-wrap:wrap}.ass-imp{display:inline-flex;align-items:center;cursor:pointer}
+.ass-d{display:block;font-size:12px;opacity:.75;margin-top:4px;text-align:right}

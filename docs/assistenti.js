@@ -30,7 +30,20 @@
   const A = { fig: get(K.fig, "geometra"), chat: get(K.chat, {}), bozza: "", attesa: false, errore: "", impost: false };
   const API = "https://generativelanguage.googleapis.com/v1beta";
   const figura = () => FIGURE.find((f) => f.id === A.fig) || FIGURE[0];
-  const msgs = () => (A.chat[A.fig] = A.chat[A.fig] || []);
+  // ---------- archivio pratiche (solo su questo telefono) ----------
+  const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let PR = get("ass_pratiche", null);
+  const salvaLista = () => put("ass_pratiche", PR);
+  if (!PR) {
+    PR = [];
+    for (const [fig, m] of Object.entries(A.chat || {})) if (m && m.length) { const id = nuovoId(); PR.push({ id, fig, titolo: "Prima conversazione", note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: m.length, ult: (m[m.length - 2] || {}).t || "" }); put("ass_p_" + id, m); }
+    salvaLista(); localStorage.removeItem(K.chat);
+  }
+  A.aperta = null; A.cache = {}; A.filtro = "aperta";
+  const msgsDi = (id) => A.cache[id] || (A.cache[id] = get("ass_p_" + id, []));
+  const msgs = () => (A.aperta ? msgsDi(A.aperta) : []);
+  const pratica = (id) => PR.find((p) => p.id === id);
+  const dataB = (t) => new Date(t).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit" });
   const oggi = () => new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
 
   // ---------- ricerca negli aggiornamenti dell'app ----------
@@ -131,7 +144,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const f = figura(), trovati = cerca(domanda);
     const storia = msgs().slice(-8).map((m) => ({ role: m.r === "u" ? "user" : "model", parts: [{ text: m.t }] }));
     const base = {
-      systemInstruction: { parts: [{ text: istruzioni(f, contesto(trovati)) }] },
+      systemInstruction: { parts: [{ text: istruzioni(f, contesto(trovati)) + ((pratica(A.aperta) || {}).note ? "\n\n=== DATI DELLA PRATICA (scritti dall'utente) ===\n" + pratica(A.aperta).note : "") }] },
       contents: [...storia, { role: "user", parts: [{ text: domanda }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
@@ -204,13 +217,34 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   }
   function render() {
     if (!get(K.key, "") || A.impost) return schermataChiave();
-    const f = figura(), M = msgs();
-    let h = `<div class="ass-fig">${FIGURE.map((x) => `<button class="chip${x.id === f.id ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>`;
+    const f = figura();
+    const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
+    let h = `<div class="ass-fig">${FIGURE.map((x) => `<button class="chip${x.id === f.id ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta(x.id) ? ` <small>${conta(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    return h + (A.aperta && pratica(A.aperta) ? renderPratica(f, pratica(A.aperta)) : renderStudio(f));
+  }
+  function renderStudio(f) {
+    const mie = PR.filter((p) => p.fig === f.id).sort((a, b) => b.agg - a.agg);
+    const ap = mie.filter((p) => p.stato === "aperta"), ar = mie.filter((p) => p.stato !== "aperta");
+    const vis = A.filtro === "aperta" ? ap : ar;
+    let h = `<div class="ass-studio"><div class="ass-st-top"><b>${f.ic} Studio ${esc(f.nome)}</b><button class="pop-btn" data-ass-nuovap>＋ Nuova pratica</button></div>`;
+    if (A.nuova) h += `<div class="ass-nuova"><input id="ass-tit" type="text" placeholder="Cliente / oggetto (es. Rossi – CILA bagno)" autocomplete="off" value="${esc(A.nuovoTit || "")}"><button class="pop-btn" data-ass-crea>Apri cartella</button><button class="mini" data-ass-annn>Annulla</button></div>`;
+    h += `<div class="ass-filt"><button class="chip${A.filtro === "aperta" ? " on" : ""}" data-ass-filt="aperta">📂 In corso <small>${ap.length}</small></button><button class="chip${A.filtro !== "aperta" ? " on" : ""}" data-ass-filt="arch">🗄️ Archiviate <small>${ar.length}</small></button></div>`;
+    if (!vis.length) h += `<div class="ass-vuoto"><p>${A.filtro === "aperta" ? `Nessuna pratica in corso. Tocca <b>＋ Nuova pratica</b>: come in uno studio, ogni cliente o lavoro ha la sua cartella con tutta la conversazione.` : "Nessuna pratica archiviata."}</p></div>`;
+    h += vis.map((p) => `<button class="ass-faldone" data-ass-apri="${p.id}"><span class="ass-ic">${p.stato === "aperta" ? "📁" : "🗄️"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc((p.ult || "Nessuna domanda ancora").slice(0, 80))}</small><small>Aperta il ${dataB(p.creata)} · agg. ${dataB(p.agg)} · ${((q) => q === 1 ? "1 domanda" : q + " domande")(Math.floor((p.n || 0) / 2))}</small></span></button>`).join("");
+    h += `</div><div class="ass-az"><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
+      <p class="ass-nota">Le pratiche restano solo su questo telefono: fai ogni tanto una copia di sicurezza. Il nome della cartella non viene inviato all'IA; domande e dati della pratica sì, quindi niente codici fiscali o dati personali.</p>`;
+    return h;
+  }
+  function renderPratica(f, p) {
+    const M = msgs();
+    let h = `<div class="ass-ph"><button class="mini" data-ass-studio>← Studio</button><b>📁 ${esc(p.titolo)}</b></div>
+      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-dati>📝 Dati pratica${p.note ? " ✓" : ""}</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
+    if (A.dati) h += `<div class="ass-nuova"><textarea id="ass-note" rows="4" placeholder="Dati tecnici della pratica, validi per tutte le domande (es. appartamento 2° piano, Caserta, zona B, costruito 1978, regime forfettario…). Niente dati personali.">${esc(p.note || "")}</textarea><button class="pop-btn" data-ass-salvadati>Salva dati</button></div>`;
     h += `<div class="ass-chat">`;
-    if (!M.length) h += `<div class="ass-vuoto"><b>${f.ic} ${esc(f.nome)}</b><p>Fammi una domanda di lavoro: ti rispondo con i passaggi pratici, i riferimenti normativi e le novità che l'app ha raccolto.</p>
+    if (!M.length) h += `<div class="ass-vuoto"><p>Cartella pronta. Scrivi la prima domanda su questa pratica: la conversazione resta salvata qui.</p>
       ${esempi(f).map((e) => `<button class="ass-es" data-ass-es="${esc(e)}">${esc(e)}</button>`).join("")}</div>`;
     M.forEach((m, i) => {
-      if (m.r === "u") h += `<div class="ass-u">${esc(m.t)}</div>`;
+      if (m.r === "u") h += `<div class="ass-u">${esc(m.t)}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}</div>`;
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
@@ -220,11 +254,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
           <div class="ass-piede"><small>${esc(m.mod || "")}</small><button class="mini" data-ass-copia="${i}">Copia</button></div></div>`;
       }
     });
-    if (A.attesa) h += `<div class="ass-u">${esc(A.inCorso || "")}</div><div class="ass-a ass-load">⏳ ${esc(A.passo || "Cerco negli aggiornamenti dell'app…")}<br><small>Può volerci fino a un minuto.</small> <button class="mini" data-ass-stop>Annulla</button></div>`;
+    if (A.attesa && A.inPratica === p.id) h += `<div class="ass-u">${esc(A.inCorso || "")}</div><div class="ass-a ass-load">⏳ ${esc(A.passo || "Cerco negli aggiornamenti dell'app…")}<br><small>Può volerci fino a un minuto.</small> <button class="mini" data-ass-stop>Annulla</button></div>`;
     if (A.errore) h += `<p class="ass-err">${esc(A.errore)}</p>`;
-    h += `</div><div class="ass-form"><textarea id="ass-in" rows="3" placeholder="Scrivi la domanda per ${esc(f.nome.toLowerCase())}…">${esc(A.bozza)}</textarea>
+    h += `</div><div class="ass-form"><textarea id="ass-in" rows="3" placeholder="Domanda per ${esc(f.nome.toLowerCase())} su questa pratica…">${esc(A.bozza)}</textarea>
       <button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button></div>
-      <div class="ass-az"><button class="mini" data-ass-nuova>🗑️ Nuova conversazione</button><button class="mini" data-ass-imp>🔑 Chiave</button></div>
       <p class="ass-nota">Risposte generate dall'IA: utili come primo parere, controlla sempre la norma vigente prima di firmare o presentare.</p>`;
     return h;
   }
@@ -245,19 +278,21 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   function aggiorna() { const box = $("#lista-novita"); if (box && state.vista === "assistenti") { box.innerHTML = render(); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
   async function invia(testo) {
     testo = (testo || "").trim();
-    if (!testo || A.attesa) return;
-    A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = testo; A.passo = "";
-    const domandaPrima = msgs().slice();
+    const pid = A.aperta;
+    if (!testo || A.attesa || !pid) return;
+    A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = testo; A.passo = ""; A.inPratica = pid;
     aggiorna();
     try {
       const r = await rispondi(testo);
-      msgs().push({ r: "u", t: testo });
-      msgs().push({ r: "a", t: r.testo, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
-      A.chat[A.fig] = msgs().slice(-30);
-      put(K.chat, A.chat);
+      const M = msgsDi(pid);
+      M.push({ r: "u", t: testo, d: Date.now() });
+      M.push({ r: "a", t: r.testo, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      if (M.length > 300) M.splice(0, M.length - 300);
+      put("ass_p_" + pid, M);
+      const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
-      A.chat[A.fig] = domandaPrima; A.bozza = testo;
+      if (A.aperta === pid) A.bozza = testo;
       A.errore = e.message === "CHIAVE" ? "Google non accetta la chiave. Controlla di averla copiata intera; se è appena creata aspetta 1-2 minuti e riprova." :
         e.message === "ANNULLATO" ? "" :
         e.message === "TEMPO" ? "Google non ha risposto in tempo. Riprova (a volte il servizio gratuito è lento)." :
@@ -265,16 +300,57 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
         /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : "Errore: " + e.message;
       if (e.message === "CHIAVE") A.impost = true;
     }
-    A.attesa = false;
+    A.attesa = false; A.inPratica = null;
+    aggiorna();
+  }
+  function esporta() {
+    const dati = { app: "Rassegna-assistenti", v: 1, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })) };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dati)], { type: "application/json" }));
+    a.download = `pratiche-assistenti-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  async function importa(file) {
+    try {
+      const d = JSON.parse(await file.text());
+      if (!d || !Array.isArray(d.pratiche)) throw new Error();
+      let n = 0;
+      for (const p of d.pratiche) {
+        if (!p.id || !p.fig || PR.some((x) => x.id === p.id)) continue;
+        const { messaggi, ...meta } = p;
+        put("ass_p_" + p.id, messaggi || []); PR.push(meta); n++;
+      }
+      salvaLista(); alert(`Ripristinate ${n} pratiche.`);
+    } catch { alert("File non valido: scegli una copia di sicurezza delle pratiche."); }
     aggiorna();
   }
 
   window.renderAssistenti = render;
-  document.addEventListener("input", (e) => { if (e.target.id === "ass-in") A.bozza = e.target.value; });
+  document.addEventListener("input", (e) => { if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
+  document.addEventListener("change", (e) => { if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]); });
+  document.addEventListener("keydown", (e) => { if (e.target.id === "ass-tit" && e.key === "Enter") { e.preventDefault(); const b = $("[data-ass-crea]"); if (b) b.click(); } });
   document.addEventListener("click", (e) => {
     const t = e.target;
     const fg = t.closest("[data-ass-fig]");
-    if (fg) { A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; aggiorna(); return; }
+    if (fg) { A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
+    if (t.closest("[data-ass-nuovap]")) { A.nuova = true; A.nuovoTit = ""; aggiorna(); const i = $("#ass-tit"); if (i) i.focus(); return; }
+    if (t.closest("[data-ass-annn]")) { A.nuova = false; aggiorna(); return; }
+    if (t.closest("[data-ass-crea]")) {
+      const tit = (($("#ass-tit") || {}).value || "").trim() || `Pratica del ${dataB(Date.now())}`;
+      const p = { id: nuovoId(), fig: A.fig, titolo: tit.slice(0, 80), note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "" };
+      PR.push(p); salvaLista(); A.nuova = false; A.aperta = p.id; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; aggiorna(); window.scrollTo(0, 0); return;
+    }
+    const fi = t.closest("[data-ass-filt]");
+    if (fi) { A.filtro = fi.dataset.assFilt; aggiorna(); return; }
+    const ap = t.closest("[data-ass-apri]");
+    if (ap) { A.aperta = ap.dataset.assApri; A.bozza = ""; A.errore = ""; A.dati = false; A.scorri = true; aggiorna(); return; }
+    if (t.closest("[data-ass-studio]")) { A.aperta = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); salvaLista(); aggiorna(); } return; }
+    if (t.closest("[data-ass-dati]")) { A.dati = !A.dati; aggiorna(); return; }
+    if (t.closest("[data-ass-salvadati]")) { const p = pratica(A.aperta); if (p) { p.note = (($("#ass-note") || {}).value || "").trim().slice(0, 2000); salvaLista(); } A.dati = false; aggiorna(); return; }
+    if (t.closest("[data-ass-arch]")) { const p = pratica(A.aperta); if (p) { p.stato = p.stato === "aperta" ? "archiviata" : "aperta"; salvaLista(); A.filtro = p.stato === "aperta" ? "aperta" : "arch"; A.aperta = null; aggiorna(); } return; }
+    if (t.closest("[data-ass-del]")) { const p = pratica(A.aperta); if (p && confirm(`Eliminare definitivamente la pratica "${p.titolo}" e tutta la conversazione?`)) { PR = PR.filter((x) => x.id !== p.id); salvaLista(); localStorage.removeItem("ass_p_" + p.id); delete A.cache[p.id]; A.aperta = null; aggiorna(); } return; }
+    if (t.closest("[data-ass-export]")) { esporta(); return; }
     if (t.closest("[data-ass-salva]")) {
       const v = ($("#ass-key").value || "").replace(/\s+/g, "");
       if (!/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }
@@ -284,7 +360,6 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const es = t.closest("[data-ass-es]");
     if (es) { invia(es.dataset.assEs); return; }
     if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
-    if (t.closest("[data-ass-nuova]")) { A.chat[A.fig] = []; put(K.chat, A.chat); A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
     const cp = t.closest("[data-ass-copia]");
     if (cp) { const m = msgs()[+cp.dataset.assCopia]; if (m && navigator.clipboard) navigator.clipboard.writeText(m.t.replace(/\[[NAB]\d+\]/g, "")); cp.textContent = "Copiato ✓"; return; }

@@ -915,7 +915,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "72";
+const VERSIONE_APP = "73";
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;
