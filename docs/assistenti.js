@@ -932,6 +932,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}<div class="ass-form-b"><button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button><button class="pop-btn sec ass-mic" data-ass-mic="ass-in" ${A.attesa ? "disabled" : ""} aria-label="Detta la domanda">🎤 Parla</button><button class="pop-btn sec" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione</button></div></div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
       <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
+      ${pannelloVoce()}
       <label class="ass-prof"><input type="checkbox" id="ass-prof"${A.profondo ? " checked" : ""}><span>🧠 Ragionamento approfondito <small>(più lento, usa il modello migliore se disponibile)</small></span></label>
       <p class="ass-nota">Risposte generate dall'IA: utili come primo parere, controlla sempre la norma vigente prima di firmare o presentare.</p>`;
     return h;
@@ -989,7 +990,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       if (M.length > 300) M.splice(0, M.length - 300);
       if (autoC) autoC.idx = M.length - 1;
       put("ass_p_" + pid, M);
-      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nella chat, pronto da copiare o scaricare in Word.` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1)); }
+      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nella chat, pronto da copiare o scaricare in Word.` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
@@ -1040,17 +1041,91 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (!opz.intervento && V.conv && A.aperta === pid && !A.errore) riascolta(pid);
   }
   // ---------- voce: ascolta le risposte e detta le domande (gratis, funzioni del telefono) ----------
-  const V = { on: get("ass_voce", true), parla: null, rec: null };
-  const pulisciVoce = (t) => String(t || "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "").replace(/[#*_>`|]+/g, " ").replace(/^\s*[-•]\s+/gm, "").replace(/\bartt?\.\s/gi, "articolo ").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.P\.R\./g, "D P R").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile").replace(/€/g, " euro").replace(/\s+/g, " ").trim();
-  function voceIt() { const vs = speechSynthesis.getVoices().filter((v) => /^it/i.test(v.lang)); return vs.find((v) => /google|samsung/i.test(v.name)) || vs[0] || null; }
-  function leggi(testo, id) {
-    if (!("speechSynthesis" in window)) return;
-    const pezzi = (pulisciVoce(testo).match(/[^.!?;:]+[.!?;:]*/g) || []).reduce((a, x) => { const l = a[a.length - 1]; if (l !== undefined && (l + x).length < 220) a[a.length - 1] = l + x; else a.push(x); return a; }, []);
-    const v = voceIt(); V.parla = id;
-    pezzi.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "it-IT"; if (v) u.voice = v; u.rate = 1.05; if (k === pezzi.length - 1) u.onend = () => { if (V.parla === id && !speechSynthesis.speaking) { V.parla = null; aggiorna(); } }; speechSynthesis.speak(u); });
+  const V = { on: get("ass_voce", true), parla: null, rec: null, coda: [], occupato: false, src: null, ctx: null, gen: 0 };
+  // impostazioni voce: motore (auto = Gemini finché c'è quota, poi telefono), voce Gemini, voce del telefono, velocità, voci diverse per professionista
+  const VI = () => Object.assign({ motore: "auto", gvoce: "Charon", tvoce: "", vel: 1, diverse: true }, get("ass_vimp", {}));
+  const GVOCI = [["Charon", "Charon · maschile, informativa"], ["Kore", "Kore · femminile, decisa"], ["Iapetus", "Iapetus · maschile, chiara"], ["Sulafat", "Sulafat · femminile, calda"], ["Achird", "Achird · maschile, cordiale"], ["Aoede", "Aoede · femminile, leggera"], ["Orus", "Orus · maschile, ferma"], ["Schedar", "Schedar · equilibrata"]];
+  const VOCE_FIG = { ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
+  const pulisciVoce = (t) => String(t || "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "")
+    .replace(/^\s*#+\s*(.+)$/gm, "$1.").replace(/^\s*[-•*]\s+(.+?)\s*$/gm, "$1;").replace(/^\s*(\d+)[.)]\s+(.+?)\s*$/gm, "$1) $2.").replace(/\n{2,}/g, ". ").replace(/[*_>`|#]+/g, " ")
+    .replace(/\bartt?\.\s/gi, "articolo ").replace(/\bcomma\s(\d)/gi, "comma $1").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.\s?P\.\s?R\.?/g, "D P R").replace(/\bD\.\s?M\.?/g, "decreto ministeriale").replace(/\bL\.\s?(\d)/g, "legge $1").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile")
+    .replace(/\bes\.\s/gi, "per esempio ").replace(/\bn\.\s?(\d)/gi, "numero $1").replace(/\bpag\.\s/gi, "pagina ").replace(/\becc\.?/gi, "eccetera").replace(/\bm²|\bmq\b/g, " metri quadri").replace(/\bm³|\bmc\b/g, " metri cubi").replace(/\bkW\b/g, " chilowatt").replace(/%/g, " per cento").replace(/€\s?(\d{1,3}(?:\.\d{3})*(?:,\d+)?)/g, "$1 euro").replace(/€/g, " euro").replace(/\s*→\s*/g, ", poi ").replace(/([a-zà-ù])\s*\/\s*([a-zà-ù])/gi, "$1 o $2").replace(/(\d+)\/(\d{4})\b/g, "$1 del $2")
+    .replace(/\s+([;:.,])/g, "$1").replace(/([.;])\s*[.;]+/g, "$1").replace(/\s+/g, " ").trim();
+  function voceIt() {
+    if (!("speechSynthesis" in window)) return null;
+    const vs = speechSynthesis.getVoices().filter((v) => /^it/i.test(v.lang)), scelta = VI().tvoce;
+    return vs.find((v) => v.name === scelta) || vs.find((v) => /natural|neural|enhanced|premium|wavenet/i.test(v.name)) || vs.find((v) => /google/i.test(v.name) && !v.localService) || vs.find((v) => /google|samsung/i.test(v.name)) || vs[0] || null;
   }
-  function zitto() { if ("speechSynthesis" in window) speechSynthesis.cancel(); V.parla = null; }
+  // voce del telefono: una frase alla volta, con piccole pause naturali
+  function parlaTelefono(testo, gen) {
+    return new Promise((ok) => {
+      if (!("speechSynthesis" in window)) return ok();
+      const pezzi = (pulisciVoce(testo).match(/[^.!?;:]+[.!?;:]*/g) || []).reduce((a, x) => { const l = a[a.length - 1]; if (l !== undefined && (l + x).length < 200) a[a.length - 1] = l + x; else a.push(x); return a; }, []);
+      if (!pezzi.length) return ok();
+      const v = voceIt(), vel = VI().vel;
+      pezzi.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "it-IT"; if (v) u.voice = v; u.rate = vel; u.pitch = 1; if (k === pezzi.length - 1) { u.onend = () => ok(); u.onerror = () => ok(); } speechSynthesis.speak(u); });
+    });
+  }
+  // voce di Gemini (naturale, con tono): piano gratuito limitato, poi si passa al telefono
+  async function modelloTTS(key) {
+    const c = get("ass_ttsmod", null); if (c && Date.now() - c.t < 7 * 864e5) return c.m;
+    let m = "gemini-2.5-flash-preview-tts";
+    try { let r = await conTempo(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`, {}, 15000); if (r.status === 401 || r.status === 403) r = await conTempo(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } }, 15000);
+      const d = await r.json(); const L = (d.models || []).map((x) => x.name.replace("models/", "")).filter((n) => /tts/.test(n) && /flash/.test(n) && !/pro/.test(n)).sort((a, b) => parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]) - parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]));
+      if (L.length) m = L[0]; } catch (e) {}
+    put("ass_ttsmod", { m, t: Date.now() }); return m;
+  }
+  const domaniNove = () => { const d = new Date(); d.setDate(d.getDate() + (d.getHours() >= 9 ? 1 : 0)); d.setHours(9, 5, 0, 0); return d.getTime(); };
+  async function audioGemini(testo, fig) {
+    const key = get(K.key, ""), imp = VI(); if (!key || imp.motore !== "auto" || get("ass_tts_skip", 0) > Date.now()) return null;
+    const pul = pulisciVoce(testo); if (!pul || pul.length > 3500) return null;
+    const voce = imp.diverse && VOCE_FIG[fig] ? VOCE_FIG[fig] : imp.gvoce;
+    try {
+      const d = await chiama(key, await modelloTTS(key), { contents: [{ parts: [{ text: `Leggi in italiano con tono calmo, professionale e cordiale, come un collega esperto che spiega in studio, con ritmo naturale e pause giuste tra le frasi e gli elenchi:\n\n${pul}` }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voce } } } } });
+      const part = (((d.candidates || [])[0] || {}).content || {}).parts || [], dato = (part.find((p) => p.inlineData || p.inline_data) || {});
+      const inl = dato.inlineData || dato.inline_data; if (!inl || !inl.data) return null;
+      const rate = +((/rate=(\d+)/.exec(inl.mimeType || inl.mime_type || "") || [0, 24000])[1]);
+      const bin = atob(inl.data), n = bin.length >> 1, f32 = new Float32Array(n);
+      for (let k = 0; k < n; k++) { let x = bin.charCodeAt(2 * k) | (bin.charCodeAt(2 * k + 1) << 8); if (x >= 32768) x -= 65536; f32[k] = x / 32768; }
+      return { f32, rate };
+    } catch (e) { if (e.stato === 429 || e.stato === 403 || e.stato === 404 || e.stato === 400) put("ass_tts_skip", e.stato === 429 ? domaniNove() : Date.now() + 864e5); return null; }
+  }
+  function suona(a) {
+    return new Promise((ok) => {
+      try {
+        V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (V.ctx.state === "suspended") V.ctx.resume();
+        const buf = V.ctx.createBuffer(1, a.f32.length, a.rate); buf.getChannelData(0).set(a.f32);
+        const src = V.ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = Math.min(1.25, Math.max(0.85, VI().vel)); src.connect(V.ctx.destination); src.onended = () => { V.src = null; ok(); }; V.src = src; src.start();
+      } catch (e) { ok(false); }
+    });
+  }
+  async function scorriCoda() {
+    if (V.occupato) return; V.occupato = true; const gen = V.gen;
+    while (V.coda.length && gen === V.gen) {
+      const x = V.coda.shift(); V.parla = x.id;
+      const a = await audioGemini(x.testo, x.fig);
+      if (gen !== V.gen) break;
+      if (a) { const r = await suona(a); if (r === false) await parlaTelefono(x.testo, gen); } else await parlaTelefono(x.testo, gen);
+    }
+    if (gen === V.gen) { V.occupato = false; V.parla = null; aggiorna(); }
+  }
+  function leggi(testo, id, fig) { if (!testo) return; V.coda.push({ testo, id, fig }); V.parla = id; scorriCoda(); }
+  function zitto() { V.gen++; V.coda = []; V.occupato = false; V.parla = null; if (V.src) { try { V.src.stop(); } catch (e) {} V.src = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  const parlando = () => V.occupato || ("speechSynthesis" in window && speechSynthesis.speaking);
   if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+  // il telefono permette l'audio solo dopo un tocco: sblocca al primo tocco
+  document.addEventListener("click", () => { try { V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (V.ctx.state === "suspended") V.ctx.resume(); } catch (e) {} }, { capture: true });
+  function pannelloVoce() {
+    const imp = VI(), tv = "speechSynthesis" in window ? speechSynthesis.getVoices().filter((v) => /^it/i.test(v.lang)) : [], skip = get("ass_tts_skip", 0) > Date.now();
+    return `<details class="ass-vimp"><summary>⚙️ Voce: ${imp.motore === "auto" ? (skip ? "telefono (quota Gemini finita per oggi)" : "Gemini naturale, poi telefono") : "solo telefono"}</summary>
+      <label class="ass-campo"><small>Motore</small><select data-vimp="motore"><option value="auto"${imp.motore === "auto" ? " selected" : ""}>Voce Gemini naturale finché c'è quota, poi voce del telefono</option><option value="tel"${imp.motore === "tel" ? " selected" : ""}>Solo voce del telefono (illimitata)</option></select></label>
+      <label class="ass-check"><label><input type="checkbox" data-vimp="diverse"${imp.diverse ? " checked" : ""}> Una voce diversa per ogni professionista</label></label>
+      <label class="ass-campo"><small>Voce Gemini (se non diverse per professionista)</small><select data-vimp="gvoce">${GVOCI.map(([k, l]) => `<option value="${k}"${k === imp.gvoce ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="ass-campo"><small>Voce del telefono</small><select data-vimp="tvoce"><option value="">Automatica (la migliore installata)</option>${tv.map((v) => `<option${v.name === imp.tvoce ? " selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>
+      <label class="ass-campo"><small>Velocità: ${imp.vel.toFixed(2).replace(".", ",")}×</small><input type="range" min="0.8" max="1.3" step="0.05" value="${imp.vel}" data-vimp="vel"></label>
+      <button class="mini" data-ass-provavoce>▶️ Prova la voce</button>
+      <small class="ass-nota">Gemini legge in modo molto naturale ma il piano gratuito ne concede poche al giorno (circa 15): finita la quota l'app passa da sola alla voce del telefono fino al giorno dopo. Per migliorare la voce del telefono: Impostazioni → Gestione generale → Sintesi vocale → motore Google, voce italiana scaricata.</small></details>`;
+  }
   function detta(idCampo, poi) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
@@ -1142,12 +1217,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo);
     p.titolo = ((cl && cl.nome ? cl.nome + " – " : "") + (ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`; salvaLista();
     V.conv = true; aggiorna(); window.scrollTo(0, 0);
-    const fx = FIGURE.find((x) => x.id === sm.fig) || {}; if (V.on) leggi(`Entra ${fx.nome}.`, "annuncio");
+    const fx = FIGURE.find((x) => x.id === sm.fig) || {}; if (V.on) leggi(`Entra ${fx.nome}.`, "annuncio", sm.fig);
     invia(testo);
   }
   async function riascolta(pid) {
     if (!V.conv || A.aperta !== pid || A.attesa) return;
-    for (let k = 0; k < 240 && "speechSynthesis" in window && speechSynthesis.speaking; k++) await new Promise((r) => setTimeout(r, 500));
+    for (let k = 0; k < 600 && parlando(); k++) await new Promise((r) => setTimeout(r, 500));
     if (!V.conv || A.aperta !== pid || A.attesa || V.rec) return;
     detta("ass-in", (x) => { if (/\b(fine|chiudi(amo)?|termina) (la )?riunione\b|\babbiamo finito\b/i.test(x)) chiudiRiunione(); else invia(x); });
   }
@@ -1251,6 +1326,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && (A.dati || A.ptab === "dati")) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
     if (e.target.dataset && e.target.dataset.comp !== undefined) { const p = pratica(A.aperta); p.compiti[+e.target.dataset.comp].ok = e.target.checked; salvaLista(); aggiorna(); return; }
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
+    if (e.target.dataset && e.target.dataset.vimp) { const k = e.target.dataset.vimp, imp = VI(); imp[k] = e.target.type === "checkbox" ? e.target.checked : k === "vel" ? +e.target.value : e.target.value; put("ass_vimp", imp); if (k === "motore" && imp.motore === "auto") put("ass_tts_skip", 0); const sm2 = e.target.closest("details"); aggiorna(); const d2 = document.querySelector(".ass-vimp"); if (d2 && sm2) d2.open = true; }
     if (e.target.id === "ass-voce") { V.on = e.target.checked; put("ass_voce", V.on); if (!V.on) zitto(); }
     if (e.target.id === "ass-file" && A.aperta) {
       const pid = A.aperta; let tot = (A.docs[pid] || []).reduce((s, d) => s + d.size, 0); const scartati = [];
@@ -1418,8 +1494,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (es) { invia(es.dataset.assEs); return; }
     if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
     if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
+    if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");
-    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (V.parla === id) zitto(); else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id); } aggiorna(); return; }
+    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (V.parla === id) zitto(); else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }
     const mic = t.closest("[data-ass-mic]");
     if (mic) { const id = mic.dataset.assMic; detta(id, id === "ass-in" ? (x) => invia(x) : () => { const b = $("[data-ass-entra]"); if (b) b.click(); }); return; }
     const cp = t.closest("[data-ass-copia]");

@@ -658,3 +658,7 @@ body.compatto .top{pointer-events:auto}
 .ass-verb{margin:6px 0;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:13px;line-height:1.4}
 .ass-nc{width:100%;margin:10px 0 4px}
 .ass-chiudiriu{width:100%;margin:0 0 8px;background:#d93025!important;color:#fff!important}
+.ass-vimp{margin:6px 0 10px;padding:8px 12px;border-radius:16px;background:var(--card)}
+.ass-vimp summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--mute);list-style:none}
+.ass-vimp summary::-webkit-details-marker{display:none}
+.ass-vimp .ass-campo{margin-top:8px}.ass-vimp input[type=range]{width:100%}
