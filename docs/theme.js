@@ -13,11 +13,11 @@
     const v = dark ? {
       "--bg": hsl(h, n * .25, 6), "--card": hsl(h, n * .3, 11.5), "--ink": hsl(h, 15, 94), "--mute": hsl(h, 10, 66),
       "--line": hsl(h, n * .3, 18), "--chip": hsl(h, n * .45, 18), "--accent": hsl(h, s, 74), "--on-accent": hsl(h, 45, 12),
-      "--accent-soft": hsl(h, n * .7, 24), "--brand": hsl(h, s, 74), "--shadow": "none", "--nav": hsl(h, n * .3, 14) + " / .82"
+      "--accent-soft": hsl(h, n * .7, 24), "--ink-accent": hsl(h, s, 74), "--brand": hsl(h, s, 74), "--shadow": "none", "--nav": hsl(h, n * .3, 14) + " / .82"
     } : {
       "--bg": hsl(h, n * .5, 96), "--card": hsl(h, n * .35, 99.3), "--ink": hsl(h, 30, 12), "--mute": hsl(h, 10, 42),
       "--line": hsl(h, n * .35, 91), "--chip": hsl(h, n * .6, 92), "--accent": hsl(h, s, 42), "--on-accent": "#fff",
-      "--accent-soft": hsl(h, n * .9, 88), "--brand": hsl(h, s, 42), "--shadow": "0 1px 2px rgba(0,0,0,.03)", "--nav": hsl(h, n * .35, 99.3) + " / .85"
+      "--accent-soft": hsl(h, n * .9, 88), "--ink-accent": hsl(h, s, 38), "--brand": hsl(h, s, 42), "--shadow": "0 1px 2px rgba(0,0,0,.03)", "--nav": hsl(h, n * .35, 99.3) + " / .85"
     };
     for (const k in v) r.setProperty(k, v[k]);
     r.setProperty("color-scheme", dark ? "dark" : "light");

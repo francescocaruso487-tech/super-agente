@@ -626,3 +626,27 @@ body.compatto .top{pointer-events:auto}
 .ass-area-t small{font-weight:600;opacity:.65}
 .ass-comp-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ass-comp-chips .chip{margin:0}
+
+/* ================= v93: rifinitura One UI (politica, motori, bandi, almanacco) ================= */
+/* titoli di gruppo: grigi, in minuscolo come One UI */
+.giorno,.gruppo,.gruppo-titolo,.pop-sub,.sw-t{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--mute);margin:22px 6px 8px}
+/* frecce: icona a linea, ruota all'apertura */
+.freccia{font-size:0;display:inline-flex;align-items:center;color:var(--mute)}
+.freccia .ic{width:18px;height:18px}
+/* etichette di categoria: tinta tenue invece del colore pieno */
+.badge{background:color-mix(in srgb,var(--c,var(--accent)) 15%,transparent);color:color-mix(in srgb,var(--c,var(--accent)) 75%,var(--ink));font-weight:700}
+/* ministri e persone: lista raggruppata con separatori */
+.pers{background:transparent;border-radius:0;padding:12px 4px;border-bottom:1px solid var(--line)}
+.pers:last-child{border-bottom:0}
+.premier .pers{background:var(--accent-soft);color:var(--ink);border-radius:18px;border:0;padding:12px 14px;margin-bottom:4px}
+.premier .pers span{color:var(--mute);opacity:1}
+.premier .pers em{background:var(--card);color:var(--ink)}
+.pers em{background:var(--chip,var(--bg))}
+/* card in evidenza (consiglio d'acquisto, avvisi) più morbide */
+.stamp.warn{color:color-mix(in srgb,#b45309 70%,var(--ink))}
+.lk{color:var(--ink-accent)}
+/* righe delle sezioni: indicatore colorato più discreto */
+.sez-head .sez-titolo{font-weight:650}
+.badge.luogo{--c:#c2185b;background:color-mix(in srgb,var(--c) 15%,transparent)}
+.badge.prezzo{--c:#d97706;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.badge.pf{background:transparent;color:var(--mute)}

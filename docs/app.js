@@ -204,7 +204,7 @@ function sezione(k, listaTot) {
     <button class="sez-head" data-sez="${k}" aria-expanded="${aperta}">
       <span class="sez-titolo">${esc(titolo)}</span>
       <span class="sez-meta">${nuovi ? `<b class="pill">${nuovi} nuove</b>` : ""}<small>${lista.length}</small></span>
-      <span class="freccia" aria-hidden="true">›</span>
+      <span class="freccia" aria-hidden="true"><svg class="ic ic-s" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span>
     </button>${corpo}</section>`;
 }
 
@@ -342,7 +342,7 @@ function renderNovita() {
     if (html) {
       if (titolo) {
         const aperto = state.gruppiAperti.has(titolo) || keys.some((x) => state.aperte.has(x));
-        out += `<section class="grp-sez${aperto ? " aperto" : ""}"><button class="grp-head" data-grp="${esc(titolo)}" data-keys="${esc(keys.join(","))}" aria-expanded="${aperto}"><span class="sez-titolo">${esc(titolo)}</span><span class="sez-meta"><small>${tot}</small></span><span class="freccia" aria-hidden="true">›</span></button>${aperto ? `<div class="grp-corpo">${html}</div>` : ""}</section>`;
+        out += `<section class="grp-sez${aperto ? " aperto" : ""}"><button class="grp-head" data-grp="${esc(titolo)}" data-keys="${esc(keys.join(","))}" aria-expanded="${aperto}"><span class="sez-titolo">${esc(titolo)}</span><span class="sez-meta"><small>${tot}</small></span><span class="freccia" aria-hidden="true"><svg class="ic ic-s" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></button>${aperto ? `<div class="grp-corpo">${html}</div>` : ""}</section>`;
       } else out += html;
     }
     html = ""; tot = 0; keys = [];
@@ -581,7 +581,7 @@ function aggiornaBoxOggi() {
 state.almAperta = null;
 const AS = (t, corpo, extra) => {
   const k = t.replace(/<[^>]*>/g, "").trim(), ap = state.almAperta === k;
-  return `<section class="sez alm-sez${ap ? " aperta" : ""}" style="--c:var(--accent)" data-asez="${esc(k)}"><button class="sez-head" data-asez-t="${esc(k)}" aria-expanded="${ap}"><span class="sez-titolo">${t}</span><span class="freccia" aria-hidden="true">›</span></button>${ap ? `<div class="sez-corpo alm-s">${corpo}${extra || ""}</div>` : ""}</section>`;
+  return `<section class="sez alm-sez${ap ? " aperta" : ""}" style="--c:var(--accent)" data-asez="${esc(k)}"><button class="sez-head" data-asez-t="${esc(k)}" aria-expanded="${ap}"><span class="sez-titolo">${t}</span><span class="freccia" aria-hidden="true"><svg class="ic ic-s" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span></button>${ap ? `<div class="sez-corpo alm-s">${corpo}${extra || ""}</div>` : ""}</section>`;
 };
 function almRiga(a, b) { return `<div class="alm-r"><b>${esc(a)}</b><span>${esc(b)}</span></div>`; }
 function renderAlmanacco() {
@@ -922,7 +922,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "92"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "93"; window.VERSIONE_APP = VERSIONE_APP;
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;
