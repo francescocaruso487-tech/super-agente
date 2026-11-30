@@ -290,7 +290,7 @@ function renderPerTe() {
   const vista = state.nicchia === "edilizia" && state.vista === "prof";
   if (!vista || !state.news.length) { el.innerHTML = ""; return; }
   const oggi = oggiISO(), lim = new Date(Date.now() + 7 * 864e5), limISO = `${lim.getFullYear()}-${String(lim.getMonth() + 1).padStart(2, "0")}-${String(lim.getDate()).padStart(2, "0")}`;
-  const riga = (x, sub) => `<a href="${esc(x.link)}" target="_blank" rel="noopener" style="display:block;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none"><b style="font-size:14px">${esc(x.titolo.slice(0, 110))}</b><br><small style="color:var(--mute)">${esc(sub)}</small></a>`;
+  const riga = (x, sub) => `<a href="${esc(x.link)}" target="_blank" rel="noopener" style="display:block;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none"><b style="font-size:15px;font-weight:600">${esc(frase(x.titolo).slice(0, 110))}</b><br><small style="color:var(--mute)">${esc(sub)}</small></a>`;
   const bandi = ((state.bandi && state.bandi.bandi) || []).filter((b) => b.scadenza && b.scadenza >= oggi && b.scadenza <= limISO).sort((a, b) => (b.provincia === "Caserta") - (a.provincia === "Caserta") || a.scadenza.localeCompare(b.scadenza));
   const tre = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
   const atti = ((state.atti && state.atti.atti) || []).filter((a) => a.campania && a.data >= tre).slice(0, 3);
@@ -314,7 +314,6 @@ function renderNovita() {
   if (state.nicchia === "edilizia" && state.vista === "atti" && state.atti) { box.innerHTML = renderAtti(); return; }
   if (state.nicchia === "auto" && state.vistaAuto !== "notizie" && state.news.length) { box.innerHTML = renderOfferte(); return; }
   if (state.nicchia === "edilizia" && state.vista === "bandi" && state.bandi) { box.innerHTML = renderBandi(); return; }
-  if (state.nicchia === "edilizia" && state.vista === "assistenti" && window.renderAssistenti) { box.innerHTML = window.renderAssistenti(); return; }
   if (!state.news.length) { box.innerHTML = vuoto("Ancora nessuna notizia", "Il primo aggiornamento automatico è in arrivo (ogni ora)."); return; }
   const tutteAree = Object.keys(state.aree).filter((a) => a !== "altro" && a !== "locale" && areaNicchia(a));
   let chiavi = ["stelle"];
@@ -662,7 +661,12 @@ document.addEventListener("click", (e) => {
 
 // ============ Pop-up (bottom sheet) per tutta l'app ============
 const dec = (s) => { const t = document.createElement("textarea"); t.innerHTML = String(s ?? ""); return t.value.replace(/\\"/g, '"').replace(/\s*\^\^\S+\s*$/, "").replace(/\s*\(\d{1,5}\)\s*$/, "").replace(/^\s*"(.*)"\s*$/, "$1"); };
-const te = (s) => esc(dec(s));
+// titoli tutti in maiuscolo (gare, Gazzetta) resi in forma normale, più leggibili
+function frase(t) {
+  t = String(t ?? ""); const L = t.replace(/[^A-Za-zÀ-ÿ]/g, ""); if (L.length < 12 || L.replace(/[^A-ZÀ-Þ]/g, "").length / L.length < 0.7) return t;
+  return t.toLowerCase().replace(/(^|[.!?]\s+|"\s*)([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(pnrr|asl|sue|suap|inail|inps|iva|cig|cup|ted|ue|dpr|dm|d\.lgs|anac|spa|srl|s\.p\.a\.|s\.r\.l\.)\b/g, (m) => m.toUpperCase());
+}
+const te = (s) => esc(frase(dec(s)));
 state.pop = {}; let popN = 0;
 const reg = (html) => { const k = "p" + (++popN); state.pop[k] = html; return `data-pop="${k}" role="button" tabindex="0"`; };
 let popAperto = false;
@@ -904,7 +908,7 @@ function renderProf() {
   }
   if (state.nicchia !== "edilizia" || !ids.length) { el.hidden = true; return; }
   el.hidden = false;
-  let h = `<button class="chip${state.vista === "assistenti" ? " on" : ""}" data-vista="assistenti">🤖 Assistenti</button><button class="chip${state.vista === "prof" ? " on" : ""}" data-vista="prof">👤 Per professione</button><button class="chip${state.vista === "arg" ? " on" : ""}" data-vista="arg">📚 Per argomento</button>${state.bandi && state.bandi.bandi ? `<button class="chip${state.vista === "bandi" ? " on" : ""}" data-vista="bandi">🏗️ Bandi <small>${state.bandi.bandi.length}</small></button>` : ""}${state.atti && state.atti.atti ? `<button class="chip${state.vista === "atti" ? " on" : ""}" data-vista="atti">📜 Atti <small>${state.atti.atti.length}</small></button>` : ""}`;
+  let h = `<button class="chip${state.vista === "prof" ? " on" : ""}" data-vista="prof">👤 Per professione</button><button class="chip${state.vista === "arg" ? " on" : ""}" data-vista="arg">📚 Per argomento</button>${state.bandi && state.bandi.bandi ? `<button class="chip${state.vista === "bandi" ? " on" : ""}" data-vista="bandi">🏗️ Bandi <small>${state.bandi.bandi.length}</small></button>` : ""}${state.atti && state.atti.atti ? `<button class="chip${state.vista === "atti" ? " on" : ""}" data-vista="atti">📜 Atti <small>${state.atti.atti.length}</small></button>` : ""}`;
   if (state.vista === "arg") {
     const base = state.news.filter(inNicchia);
     const conta = (p) => base.filter((n) => (n.prof || []).includes(p)).length;
@@ -915,7 +919,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "79";
+const VERSIONE_APP = "80"; window.VERSIONE_APP = VERSIONE_APP;
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;
@@ -1022,11 +1026,21 @@ $("#btn-refresh").addEventListener("click", async (e) => {
   const b = e.currentTarget; b.classList.add("spin");
   try { await carica(true); } finally { b.classList.remove("spin"); }
 });
-document.querySelectorAll(".bottom button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".bottom button").forEach((x) => x.classList.toggle("on", x === b));
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === `tab-${b.dataset.tab}`));
+const TITOLI = { novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro", link: "Link utili", fonti: "Fonti" };
+function vaiTab(nome) {
+  const nav = { link: "altro", fonti: "altro" }[nome] || nome;
+  document.querySelectorAll(".bottom button").forEach((x) => x.classList.toggle("on", x.dataset.tab === nav));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === `tab-${nome}`));
+  document.body.dataset.tab = nome;
+  $("#tit").textContent = TITOLI[nome] || "Rassegna"; $("#tit-mini").textContent = TITOLI[nome] || "Rassegna";
+  $("#sub2").textContent = { studio: "Pratiche, rubrica clienti e assistenti", archivio: "Notizie, bandi e atti di tutte le sezioni", altro: "Strumenti e impostazioni", link: "Portali e servizi utili", fonti: "Da dove arrivano le notizie" }[nome] || "";
+  if (nome === "studio" && window.aggiornaStudio) window.aggiornaStudio();
+  if (navigator.vibrate) try { navigator.vibrate(6); } catch {}
   window.scrollTo(0, 0);
-}));
+}
+window.vaiTab = vaiTab;
+document.querySelectorAll(".bottom button").forEach((b) => b.addEventListener("click", () => vaiTab(b.dataset.tab)));
+document.body.dataset.tab = "novita";
 
 carica(false).then(() => store.set("ultimaVisita", new Date().toISOString()));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) carica(true); });

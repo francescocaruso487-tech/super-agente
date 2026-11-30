@@ -328,6 +328,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   const campiMod = (m) => (m.sez || []).flatMap((s) => s.f);
   function completezza(p, mid) {
     const m = MOD()[mid], d = (p.moduli || {})[mid] || {};
+    if (!Object.keys(d).length) return "";
     if (m.computo) return ((d.voci || []).length ? `${d.voci.length} voci` : "");
     const F = campiMod(m), pieni = F.filter((f) => { const v = valore(p, f, d); return Array.isArray(v) ? v.length : String(v).trim(); }).length;
     return pieni ? `${Math.round((pieni / F.length) * 100)}%` : "";
@@ -687,26 +688,29 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   }
   function renderPratica(f, p) {
     const M = msgs();
-    let h = `<div class="ass-ph"><button class="mini" data-ass-studio>← Studio</button><b>📁 ${esc(p.titolo)}</b></div>
-      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-dati>👤 Committente e immobile${cliente(p.cliente) ? " ✓" : ""}</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
+    let h = `<div class="ass-ph"><button class="mini" data-ass-studio>← Studio</button><b>📁 ${esc(p.titolo)}</b></div>`;
+    const azioni = `      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
+    const pt = A.ptab || "chat", nD = (A.docs[p.id] || []).length;
+    h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["modelli", "🧾", "Modelli"], ["doc", "📎", "Documenti" + (nD ? " " + nD : "")], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
     const cc = cliente(p.cliente);
-    if (!A.dati && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
-    if (A.dati) h += `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
+    if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
+    if (pt === "dati") h += azioni + `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
       ${((sel) => sel ? formCliente(sel === "nuovo" ? {} : cliente(sel)) + `<small class="ass-nota">Le modifiche valgono per tutte le pratiche di questo cliente (rubrica).</small>` : "")(A.selCli !== undefined ? A.selCli : p.cliente)}
       <div class="ass-griglia"><b>🏠 Immobile / oggetto</b>${campi("i", I_CAMPI, A.tmpImm || p.imm || {})}</div>
       <label class="ass-campo"><small>Note tecniche (inviate all'IA: niente dati personali)</small><textarea id="ass-note" rows="3" placeholder="es. appartamento 2° piano, zona B, costruito 1978, regime forfettario…">${esc(A.tmpNote !== undefined ? A.tmpNote : p.note || "")}</textarea></label>
-      <button class="pop-btn" data-ass-salvadati>Salva</button><button class="mini" data-ass-dati>Chiudi</button></div>`;
+      <button class="pop-btn" data-ass-salvadati>Salva</button></div>`;
     const D = A.docs[p.id];
     if (D === undefined) caricaDocs(p.id);
     const MM = Object.entries(MOD()).sort((a, b) => b[1].per.includes(f.id) - a[1].per.includes(f.id));
     const bm = ([k, m]) => `<button class="ass-azb" data-ass-mod="${k}">${m.ic} ${esc(m.nome.split(" – ")[0])}${completezza(p, k) ? `<small> · ${completezza(p, k)}</small>` : ""}</button>`;
     const miei = MM.filter(([, m]) => m.per.includes(f.id)), altri = MM.filter(([, m]) => !m.per.includes(f.id));
-    h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div>${altri.length ? `<details class="ass-altri"><summary>Altri modelli (${altri.length})</summary><div class="ass-azgrid">${altri.map(bm).join("")}</div></details>` : ""}<small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
-    h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
+    if (pt === "modelli") h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div>${altri.length ? `<details class="ass-altri"><summary>Altri modelli (${altri.length})</summary><div class="ass-azgrid">${altri.map(bm).join("")}</div></details>` : ""}<small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
+    if (pt === "doc") h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
       ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}</small></span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
-      <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>
-      <details class="ass-azioni"${A.azApert ? " open" : ""}><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
+      <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
+    if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
+    if (pt !== "chat") return h;
     h += `<div class="ass-chat">`;
     if (!M.length) h += `<div class="ass-vuoto"><p>Cartella pronta. Scrivi la prima domanda su questa pratica: la conversazione resta salvata qui.</p>
       ${esempi(f).map((e) => `<button class="ass-es" data-ass-es="${esc(e)}">${esc(e)}</button>`).join("")}</div>`;
@@ -744,7 +748,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       notaio: ["Si può vendere una casa con una piccola difformità catastale?", "Quali imposte paga chi compra la prima casa da privato?"],
     })[f.id] || [];
   }
-  function aggiorna() { const box = $("#lista-novita"); if (box && state.vista === "assistenti") { box.innerHTML = render(); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
+  function aggiorna() { const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { box.innerHTML = render(); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = A.aperta;
@@ -762,7 +766,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       const r = await rispondi(domanda, { parti, istr: az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined });
-      if (mo) { A.modulo = null; }
+      if (mo) { A.modulo = null; } A.ptab = "chat";
       M.push({ r: "a", t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (M.length > 300) M.splice(0, M.length - 300);
       put("ass_p_" + pid, M);
@@ -816,7 +820,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   const ridisegna = () => { A.sporco = false; const y = window.scrollY; aggiorna(); window.scrollTo(0, y); };
   // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)
   document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (A.sporco && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) ridisegna(); }, 60));
-  window.renderAssistenti = render;
+  window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta();
   document.addEventListener("input", (e) => {
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
@@ -826,7 +830,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); salvaLista(); if (A.ctab && A.ctab !== "computo") { if (e.target.tagName === "SELECT") ridisegna(); else A.sporco = true; } else aggiornaComputoDom(); return; }
     if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]);
     if (e.target.classList.contains("ass-tipo")) { const g = e.target.closest(".ass-cli"); if (g) g.className = g.className.replace(/tipo-\w+/, "tipo-" + e.target.value); return; }
-    if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && A.dati) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
+    if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && (A.dati || A.ptab === "dati")) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
     if (e.target.id === "ass-file" && A.aperta) {
       const pid = A.aperta; let tot = (A.docs[pid] || []).reduce((s, d) => s + d.size, 0); const scartati = [];
@@ -853,15 +857,17 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       if (cid === "nuovo") { const c = leggiCampi("c"); if (c.nome) { c.id = nuovoId(); CL.push(c); salvaClienti(); cid = c.id; } else cid = ""; }
       const p = { id: nuovoId(), fig: A.fig, titolo: tit.slice(0, 80), cliente: cid || undefined, imm: leggiCampi("i"), note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "" };
       A.nuovoCli = ""; A.tmpImm = undefined;
-      PR.push(p); salvaLista(); A.nuova = false; A.aperta = p.id; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; aggiorna(); window.scrollTo(0, 0); return;
+      PR.push(p); salvaLista(); A.nuova = false; A.ptab = "chat"; A.aperta = p.id; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; aggiorna(); window.scrollTo(0, 0); return;
     }
     const fi = t.closest("[data-ass-filt]");
     if (fi) { A.filtro = fi.dataset.assFilt; aggiorna(); return; }
     const ap = t.closest("[data-ass-apri]");
-    if (ap) { A.aperta = ap.dataset.assApri; A.bozza = ""; A.errore = ""; A.dati = false; A.scorri = true; aggiorna(); return; }
+    if (ap) { A.ptab = "chat"; A.aperta = ap.dataset.assApri; A.bozza = ""; A.errore = ""; A.dati = false; A.scorri = true; aggiorna(); return; }
     if (t.closest("[data-ass-studio]")) { A.aperta = null; A.modulo = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); salvaLista(); aggiorna(); } return; }
-    if (t.closest("[data-ass-dati]")) { A.dati = !A.dati; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
+    const ptb = t.closest("[data-ptab]");
+    if (ptb) { A.ptab = ptb.dataset.ptab; A.errore = ""; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
+    if (t.closest("[data-ass-dati]")) { A.ptab = "dati"; A.dati = !A.dati; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-salvadati]")) {
       const p = pratica(A.aperta);
       if (p) {
@@ -872,7 +878,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
         salvaClienti();
         p.cliente = sel || undefined; p.imm = leggiCampi("i"); p.note = (($("#ass-note") || {}).value || "").trim().slice(0, 2000); salvaLista();
       }
-      A.dati = false; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return;
+      A.dati = false; A.ptab = "chat"; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return;
     }
     if (t.closest("[data-ass-tec]")) { A.tec = !A.tec; aggiorna(); return; }
     if (t.closest("[data-ass-salvatec]")) { put("ass_tecnico", leggiCampi("t")); A.tec = false; aggiorna(); return; }

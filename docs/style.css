@@ -486,3 +486,97 @@ body.vista-ass .switch,body.vista-ass #per-te{display:none}
 .ass-ctabs{overflow-x:auto;scrollbar-width:none}.ass-ctabs .chip{flex:0 0 auto}
 .ass-agg{border-color:var(--accent);border-width:2px}
 .ass-riga select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+
+/* ================= v80: stile One UI (Samsung) ================= */
+:root{--r:26px;--r2:20px;--ease:cubic-bezier(.22,.9,.28,1);--spring:cubic-bezier(.34,1.4,.64,1)}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.ic-s{width:18px;height:18px;opacity:.55}
+/* barra in alto: trasparente, titolo piccolo compare quando si scorre */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 10px 6px 20px;background:transparent;border:0;transition:background .3s,box-shadow .3s}
+body.compatto .top{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 1px 0 var(--line)}
+.top-mini{font-size:19px;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .35s var(--ease)}
+body.compatto .top-mini{opacity:1;transform:none}
+.icon-btn{background:transparent!important;color:var(--ink)!important;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .35s var(--spring)}
+.icon-btn:active{background:var(--chip)!important;transform:scale(.9)}
+/* titolo grande in stile One UI: in basso, vicino al pollice */
+.hero{max-width:720px;margin:0 auto;min-height:19vh;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 24px 14px;box-sizing:border-box}
+.hero h1{font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.4px;margin:0;transition:opacity .25s,transform .35s var(--ease)}
+.hero .sub{margin:6px 0 0;color:var(--mute);font-size:14px}
+body.compatto .hero h1{opacity:.15;transform:translateY(-6px) scale(.98);transform-origin:left bottom}
+main{padding:0 14px}
+/* sezioni visibili per scheda */
+body:not([data-tab="novita"]) #btn-oggi,body:not([data-tab="novita"]) #prof-bar,body:not([data-tab="novita"]):not([data-tab="archivio"]) #nicchie{display:none!important}
+.tab.active{animation:tabin .4s var(--ease) both}
+/* card "Oggi" */
+.oggi-box{display:flex!important;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:var(--r);padding:14px 16px;margin:0 0 14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:inherit;cursor:pointer;transition:transform .35s var(--spring)}
+.oggi-box[hidden]{display:none!important}
+.oggi-box:active{transform:scale(.97)}
+.oggi-box>i{display:none}
+.oggi-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.oggi-t{display:flex;flex-direction:column;flex:1}.oggi-t small{color:var(--mute);font-size:13px}.oggi-t b{font-size:18px}
+.oggi-cta{display:flex;align-items:center;gap:2px;color:var(--accent);font-size:14px;font-weight:600}
+/* nicchie: controllo segmentato con icone trasparenti */
+.nicchie{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--chip);border-radius:999px;padding:4px;margin:0 0 12px;overflow:visible}
+.nicchie button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px!important;border-radius:999px;font-size:12px!important;font-weight:600;color:var(--mute);background:transparent;transition:background .35s var(--ease),color .25s,transform .35s var(--spring)}
+.nicchie button i{font-style:normal;display:grid;place-items:center;line-height:0}.nicchie button i .ic{width:22px;height:22px}
+.nicchie button.on{background:var(--card)!important;color:var(--accent)!important;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+/* chip */
+.chip{min-height:40px;padding:8px 16px;font-weight:500}
+.chip.on{background:var(--accent-soft)!important;color:var(--accent)!important;font-weight:700}
+.chip:active,.mini:active{transform:scale(.95)}
+/* schede notizie e contenitori: angoli grandi, niente bordi duri */
+.card{border-radius:var(--r);padding:16px 18px 12px}
+.card::before{display:none}
+.riepilogo,.ass-box,.ass-vuoto,.ass-docs,.ass-nuova,.ass-scheda,.ass-azioni,.ass-sez,.ass-a{border:0!important;border-radius:var(--r)!important;box-shadow:var(--shadow);background:var(--card)}
+.ass-riga,.ass-faldone{border:0!important;border-radius:var(--r2)!important;background:var(--card);box-shadow:var(--shadow)}
+.ass-riga{background:var(--bg)}
+.ass-sez .ass-riga,.ass-docs .ass-riga,.ass-nuova .ass-riga{background:var(--bg)}
+.ass-faldone{transition:transform .35s var(--spring),background .2s}.ass-faldone:active{transform:scale(.97)}
+.ass-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:22px}
+.ass-u{border-radius:22px 22px 6px 22px}
+.ass-a{border-radius:22px 22px 22px 6px!important}
+.ass-azb{border:0!important;background:var(--bg)!important;border-radius:18px!important;transition:transform .3s var(--spring)}.ass-azb:active{transform:scale(.96)}
+.ass-campo input,.ass-campo select,.ass-campo textarea,.ass-form textarea,#cerca,#cerca-link,.ass-cerca{border:0!important;background:var(--chip)!important;border-radius:16px!important}
+.ass-campo input:focus,.ass-campo select:focus,.ass-campo textarea:focus,.ass-form textarea:focus,#cerca:focus{outline:2px solid var(--accent);outline-offset:0}
+.pop-btn{border-radius:999px;min-height:48px;transition:transform .3s var(--spring),filter .2s}.pop-btn:active{transform:scale(.96);filter:brightness(.95)}
+.mini{border-radius:999px!important;min-height:38px;transition:transform .3s var(--spring)}
+/* barra in basso fluttuante e trasparente */
+.bottom{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:32px;background:color-mix(in srgb,var(--card) 80%,transparent)!important;-webkit-backdrop-filter:saturate(1.8) blur(22px);backdrop-filter:saturate(1.8) blur(22px);box-shadow:0 8px 30px rgba(0,0,0,.14),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);padding:6px!important;max-width:520px;margin:0 auto}
+.bottom button{padding:6px 0 4px!important;font-size:12px!important;color:var(--mute);gap:2px;border-radius:24px;transition:color .25s}
+.bottom button span{display:grid;place-items:center;width:58px;height:32px;border-radius:16px;font-size:0!important;transition:background .35s var(--ease),transform .35s var(--spring)}
+.bottom button.on{color:var(--ink)!important;font-weight:700}
+.bottom button.on span{background:var(--accent-soft);color:var(--accent);transform:none!important}
+.bottom button:active span{transform:scale(.88)!important}
+/* menu "Altro" a gruppi come nelle Impostazioni Samsung */
+.ui-gruppo{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin:0 0 14px;overflow:hidden}
+.ui-riga{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:inherit;padding:14px 16px;min-height:68px;cursor:pointer;position:relative;transition:background .2s}
+.ui-riga+.ui-riga::before{content:"";position:absolute;left:74px;right:16px;top:0;border-top:1px solid var(--line)}
+.ui-riga:active{background:var(--chip)}
+.ui-riga>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}.ui-riga b{font-size:16px;font-weight:600}.ui-riga small{color:var(--mute);font-size:13px}
+.ui-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.ui-back{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 16px 8px 10px;font:inherit;font-weight:600;margin:0 0 12px;cursor:pointer}
+.ui-ver{text-align:center;color:var(--mute);font-size:13px;margin:18px 0}
+/* fogli (pop-up) con molla */
+.pop-sh{border-radius:30px 30px 0 0!important;transition:transform .5s var(--spring)!important}
+.pop-bg{-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+.sheet-box{border-radius:30px 30px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* interruttori stile One UI */
+.switch,.ass-prof{gap:14px}
+.switch input,.ass-prof input{appearance:none;-webkit-appearance:none;width:52px!important;height:30px!important;border-radius:999px;background:var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .3s var(--ease);margin:0}
+.switch input::after,.ass-prof input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s var(--spring)}
+.switch input:checked,.ass-prof input:checked{background:var(--accent)}
+.switch input:checked::after,.ass-prof input:checked::after{transform:translateX(22px)}
+.switch span{color:var(--ink);font-size:15px}
+.nicchie button.on{background:var(--accent-soft)!important;box-shadow:none}
+.hero{min-height:16vh}
+/* schede interne della pratica */
+.ass-ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--chip);border-radius:999px;padding:4px;margin:0 0 12px;position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:4}
+.ass-ptabs button{border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;font-weight:600;border-radius:999px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:background .35s var(--ease),color .25s,transform .3s var(--spring);cursor:pointer}
+.ass-ptabs button span{font-size:18px;line-height:1.1}
+.ass-ptabs button.on{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ass-ptabs button:active{transform:scale(.94)}
+.ass-ph{min-height:44px}.ass-ph b{font-size:20px}
+#sub2:empty{display:none}
+body:not([data-tab="novita"]) #aggiornato{display:none}

@@ -6,7 +6,7 @@ with sync_playwright() as p:
     pg=b.new_context(viewport={"width":412,"height":915},service_workers="block").new_page()
     pg.set_default_timeout(3000)
     pg.on("pageerror",lambda e: errs.append(str(e)[:100]))
-    pg.goto("http://localhost:8765/"); pg.wait_for_timeout(3000)
+    pg.goto("http://localhost:8773/"); pg.wait_for_timeout(3000)
     for i in range(4):
         pg.locator("#nicchie button").nth(i).click(); pg.wait_for_timeout(700)
         lab=pg.locator("#nicchie button").nth(i).inner_text().strip()[:14]
