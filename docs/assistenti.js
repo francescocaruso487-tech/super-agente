@@ -84,7 +84,25 @@
   let CL = get("ass_clienti", []);
   const salvaClienti = () => put("ass_clienti", CL);
   const cliente = (id) => CL.find((c) => c.id === id);
-  const C_CAMPI = [["nome", "Nome e cognome / ragione sociale"], ["cf", "Codice fiscale"], ["piva", "Partita IVA"], ["nascita", "Nato/a a … il …"], ["indirizzo", "Residenza / sede (via e n.)"], ["cap", "CAP"], ["comune", "Comune"], ["prov", "Prov."], ["tel", "Telefono"], ["email", "Email"], ["pec", "PEC"]];
+  const C_CAMPI = [["nome", "Nome e cognome / ragione sociale", ""], ["forma", "Forma giuridica (s.r.l., s.n.c., ditta individuale…)", "azienda"], ["cf", "Codice fiscale", ""], ["piva", "Partita IVA", ""],
+    ["nascita", "Luogo e data di nascita (es. Caserta, 01/01/1970)", "privato"], ["documento", "Documento d'identità (tipo, numero, rilasciato da, il)", "privato"],
+    ["legalerapp", "Legale rappresentante (nome e cognome)", "azienda"], ["cflegale", "Codice fiscale del legale rappresentante", "azienda"], ["rea", "Iscrizione CCIAA / REA", "azienda"], ["sdi", "Codice destinatario SDI", "azienda"],
+    ["indirizzo", "Residenza / sede legale (via e n.)", ""], ["cap", "CAP", ""], ["comune", "Comune", ""], ["prov", "Prov.", ""], ["tel", "Telefono", ""], ["email", "Email", ""], ["pec", "PEC", ""],
+    ["note", "Altre informazioni da riportare nei documenti (es. comproprietario con…, in qualità di…)", ""]];
+  const TIPI_C = [["privato", "👤 Privato"], ["azienda", "🏢 Impresa / società"], ["ente", "🏛️ Ente / condominio"]];
+  function formCliente(c) {
+    c = c || {}; const tp = c.tipo || "privato";
+    return `<div class="ass-griglia ass-cli tipo-${tp}"><b>👤 Dati del committente</b>
+      <label class="ass-campo"><small>Tipo</small><select data-campo="c.tipo" class="ass-tipo">${TIPI_C.map(([k, l]) => `<option value="${k}"${k === tp ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      ${C_CAMPI.map(([k, l, g]) => `<label class="ass-campo${["cap", "prov"].includes(k) ? " corto" : ""}${g ? " solo-" + g : ""}"><small>${esc(l)}</small>${k === "note" ? `<textarea data-campo="c.note" rows="2">${esc(c.note || "")}</textarea>` : `<input data-campo="c.${k}" type="${k === "email" || k === "pec" ? "email" : k === "tel" ? "tel" : "text"}" value="${esc(c[k] || "")}" autocomplete="off"${k === "cf" || k === "cflegale" ? ' style="text-transform:uppercase"' : ""}>`}</label>`).join("")}</div>`;
+  }
+  function intestazione(c) {
+    if (!c || !c.nome) return "";
+    const sede = residenza(c);
+    if (c.tipo === "azienda") return [`${c.nome}${c.forma && !c.nome.toLowerCase().includes(c.forma.toLowerCase()) ? " " + c.forma : ""}`, sede && `con sede legale in ${sede}`, c.piva && `P.IVA ${c.piva}`, c.cf && c.cf !== c.piva && `C.F. ${c.cf}`, c.rea && `iscritta ${c.rea}`, c.legalerapp && `in persona del legale rappresentante ${c.legalerapp}${c.cflegale ? ` (C.F. ${c.cflegale})` : ""}`].filter(Boolean).join(", ");
+    if (c.tipo === "ente") return [c.nome, sede && `con sede in ${sede}`, c.cf && `C.F. ${c.cf}`, c.legalerapp && `in persona di ${c.legalerapp}`].filter(Boolean).join(", ");
+    return [c.nome, c.nascita && `nato/a a ${c.nascita}`, sede && `residente in ${sede}`, c.cf && `C.F. ${c.cf}`].filter(Boolean).join(", ");
+  }
   const I_CAMPI = [["indirizzo", "Indirizzo dell'immobile"], ["comune", "Comune"], ["foglio", "Foglio"], ["particella", "Particella"], ["sub", "Subalterno"], ["categoria", "Categoria catastale (es. A/2)"]];
   const T_CAMPI = [["nome", "Nome e cognome"], ["titolo", "Titolo (es. Geom., Ing., Arch.)"], ["albo", "Ordine/Collegio e n. iscrizione"], ["cf", "Codice fiscale"], ["piva", "Partita IVA"], ["studio", "Indirizzo dello studio"], ["tel", "Telefono"], ["email", "Email"], ["pec", "PEC"]];
   const tecnico = () => get("ass_tecnico", {});
@@ -95,6 +113,10 @@
     return {
       "CLIENTE.NOME": [c.nome, "nome e cognome o ragione sociale del committente"], "CLIENTE.CF": [c.cf, "codice fiscale del committente"], "CLIENTE.PIVA": [c.piva, "partita IVA del committente"],
       "CLIENTE.NASCITA": [c.nascita, "luogo e data di nascita del committente"], "CLIENTE.RESIDENZA": [residenza(c), "residenza o sede completa del committente"],
+      "CLIENTE.INTESTAZIONE": [intestazione(c), "intestazione completa del committente (nome, nascita o sede, C.F./P.IVA, legale rappresentante)"],
+      "CLIENTE.LEGALERAPP": [c.legalerapp, "legale rappresentante del committente"], "CLIENTE.CFLEGALE": [c.cflegale, "codice fiscale del legale rappresentante"],
+      "CLIENTE.REA": [c.rea, "iscrizione CCIAA/REA del committente"], "CLIENTE.SDI": [c.sdi, "codice SDI del committente"], "CLIENTE.DOCUMENTO": [c.documento, "documento d'identità del committente"],
+      "CLIENTE.NOTE": [c.note, "altre informazioni sul committente"],
       "CLIENTE.TEL": [c.tel, "telefono del committente"], "CLIENTE.EMAIL": [c.email, "email del committente"], "CLIENTE.PEC": [c.pec, "PEC del committente"],
       "IMMOBILE.INDIRIZZO": [im.indirizzo, "indirizzo dell'immobile"], "IMMOBILE.COMUNE": [im.comune, "Comune dell'immobile"],
       "IMMOBILE.CATASTO": [[im.foglio && "foglio " + im.foglio, im.particella && "particella " + im.particella, im.sub && "sub " + im.sub, im.categoria && "cat. " + im.categoria].filter(Boolean).join(", "), "dati catastali dell'immobile"],
@@ -112,7 +134,7 @@
 Questi dati sono salvati sul telefono e NON ti vengono mostrati. Nei documenti e nelle risposte non inventarli: scrivi esattamente questi segnaposto e l'app li sostituirà con i dati veri:
 ${Object.entries(S).map(([k, v]) => `{{${k}}} = ${v[1]}`).join("\n")}
 Già compilati dall'utente: ${pres.join(", ") || "nessuno"}. Ancora vuoti (l'app mostrerà "da compilare"): ${manc.join(", ") || "nessuno"}.
-${p.cliente && (cliente(p.cliente) || {}).piva ? "Il committente ha partita IVA (impresa o professionista).\n" : ""}${im.comune ? `L'immobile si trova nel Comune di ${im.comune}${im.categoria ? `, categoria catastale ${im.categoria}` : ""}: tienine conto per le regole locali.` : ""}`;
+${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", azienda: "un'impresa/società", ente: "un ente o condominio" }[cliente(p.cliente).tipo || "privato"]}${cliente(p.cliente).piva ? " con partita IVA" : ""}. Nelle intestazioni dei documenti usa {{CLIENTE.INTESTAZIONE}}.\n` : ""}${im.comune ? `L'immobile si trova nel Comune di ${im.comune}${im.categoria ? `, categoria catastale ${im.categoria}` : ""}: tienine conto per le regole locali.` : ""}`;
   }
   const dataB = (t) => new Date(t).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "2-digit" });
   const oggi = () => new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
@@ -291,13 +313,32 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (!get(K.key, "") || A.impost) return schermataChiave();
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
-    let h = `<div class="ass-fig">${FIGURE.map((x) => `<button class="chip${x.id === f.id ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta(x.id) ? ` <small>${conta(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    let h = `<div class="ass-fig"><button class="chip${A.rubrica ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta(x.id) ? ` <small>${conta(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    if (A.rubrica) return h + renderRubrica();
     return h + (A.aperta && pratica(A.aperta) ? renderPratica(f, pratica(A.aperta)) : renderStudio(f));
   }
   const campi = (pref, L, o) => L.map(([k, l]) => `<label class="ass-campo${["cap", "prov", "foglio", "particella", "sub"].includes(k) ? " corto" : ""}"><small>${esc(l)}</small><input data-campo="${pref}.${k}" type="${k === "email" || k === "pec" ? "email" : k === "tel" ? "tel" : "text"}" value="${esc((o || {})[k] || "")}" autocomplete="off"></label>`).join("");
-  const leggiCampi = (pref) => { const o = {}; document.querySelectorAll(`[data-campo^="${pref}."]`).forEach((i) => { const v = i.value.trim(); if (v) o[i.dataset.campo.split(".")[1]] = v; }); return o; };
+  const leggiCampi = (pref) => { const o = {}; document.querySelectorAll(`[data-campo^="${pref}."]`).forEach((i) => { const k = i.dataset.campo.split(".")[1]; let v = i.value.trim(); if (["cf", "cflegale", "piva", "sdi"].includes(k)) v = v.replace(/\s+/g, "").toUpperCase(); if (v) o[k] = v; }); return o; };
   function moduloCliente(sel) {
     return `<label class="ass-campo"><small>Committente</small><select id="ass-cli"><option value="">— Nessuno / lo aggiungo dopo —</option><option value="nuovo"${sel === "nuovo" ? " selected" : ""}>＋ Nuovo cliente…</option>${CL.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => `<option value="${c.id}"${c.id === sel ? " selected" : ""}>${esc(c.nome)}${c.cf ? " · " + esc(c.cf) : ""}</option>`).join("")}</select></label>`;
+  }
+  function renderRubrica() {
+    const ic = (c) => ({ azienda: "🏢", ente: "🏛️" }[c.tipo] || "👤");
+    if (A.cliEdit) {
+      const c = A.cliEdit === "nuovo" ? {} : cliente(A.cliEdit);
+      if (!c) { A.cliEdit = null; return renderRubrica(); }
+      const prat = PR.filter((p) => p.cliente === c.id);
+      return `<div class="ass-ph"><button class="mini" data-ass-rubl>← Rubrica</button><b>${A.cliEdit === "nuovo" ? "Nuovo cliente" : ic(c) + " " + esc(c.nome)}</b></div>
+        <div class="ass-nuova">${formCliente(c)}<button class="pop-btn" data-ass-clisalva>Salva</button>${A.cliEdit !== "nuovo" ? `<button class="mini" data-ass-clidel>🗑️ Elimina cliente</button>` : ""}</div>
+        ${prat.length ? `<div class="ass-docs"><b>📁 Pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
+        ${A.cliEdit !== "nuovo" && intestazione(c) ? `<div class="ass-scheda"><small>Come apparirà nei documenti:</small><br>${esc(intestazione(c))}</div>` : ""}`;
+    }
+    const q = (A.rq || "").toLowerCase();
+    const lista = CL.filter((c) => !q || `${c.nome} ${c.cf || ""} ${c.piva || ""} ${c.comune || ""}`.toLowerCase().includes(q)).sort((a, b) => a.nome.localeCompare(b.nome));
+    return `<div class="ass-st-top"><b>📇 Rubrica clienti</b><button class="pop-btn" data-ass-clinuovo>＋ Nuovo cliente</button></div>
+      ${CL.length > 4 ? `<input id="ass-rq" class="ass-cerca" type="search" placeholder="Cerca per nome, C.F., P.IVA, Comune" value="${esc(A.rq || "")}">` : ""}
+      ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${PR.filter((p) => p.cliente === c.id).length} pratiche</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
+      <p class="ass-nota">I dati dei clienti restano solo su questo telefono (inclusi nella copia di sicurezza). All'IA arrivano solo segnaposto, compilati poi sul telefono.</p>`;
   }
   function renderStudio(f) {
     const mie = PR.filter((p) => p.fig === f.id).sort((a, b) => b.agg - a.agg);
@@ -306,7 +347,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     let h = `<div class="ass-studio"><div class="ass-st-top"><b>${f.ic} Studio ${esc(f.nome)}</b><button class="pop-btn" data-ass-nuovap>＋ Nuova pratica</button></div>`;
     if (A.nuova) h += `<div class="ass-nuova"><label class="ass-campo"><small>Nome della cartella</small><input id="ass-tit" type="text" placeholder="es. Rossi – CILA bagno" autocomplete="off" value="${esc(A.nuovoTit || "")}"></label>
       ${moduloCliente(A.nuovoCli || "")}
-      ${A.nuovoCli === "nuovo" ? `<div class="ass-griglia"><b>👤 Dati del committente</b>${campi("c", C_CAMPI, {})}</div>` : ""}
+      ${A.nuovoCli === "nuovo" ? formCliente({}) : ""}
       <div class="ass-griglia"><b>🏠 Immobile / oggetto</b>${campi("i", I_CAMPI, A.tmpImm || {})}</div>
       <button class="pop-btn" data-ass-crea>Apri cartella</button><button class="mini" data-ass-annn>Annulla</button>
       <small class="ass-nota">Tutti i campi sono facoltativi. Nome, codice fiscale e indirizzi restano sul telefono: l'IA vede solo segnaposto, i documenti escono già compilati.</small></div>`;
@@ -325,7 +366,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const cc = cliente(p.cliente);
     if (!A.dati && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
     if (A.dati) h += `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
-      ${(A.selCli !== undefined ? A.selCli : p.cliente) ? `<div class="ass-griglia"><b>👤 Dati del committente</b>${campi("c", C_CAMPI, (A.selCli === "nuovo" ? {} : cliente(A.selCli !== undefined ? A.selCli : p.cliente)) || {})}<small class="ass-nota">Le modifiche valgono per tutte le pratiche di questo cliente.</small></div>` : ""}
+      ${((sel) => sel ? formCliente(sel === "nuovo" ? {} : cliente(sel)) + `<small class="ass-nota">Le modifiche valgono per tutte le pratiche di questo cliente (rubrica).</small>` : "")(A.selCli !== undefined ? A.selCli : p.cliente)}
       <div class="ass-griglia"><b>🏠 Immobile / oggetto</b>${campi("i", I_CAMPI, A.tmpImm || p.imm || {})}</div>
       <label class="ass-campo"><small>Note tecniche (inviate all'IA: niente dati personali)</small><textarea id="ass-note" rows="3" placeholder="es. appartamento 2° piano, zona B, costruito 1978, regime forfettario…">${esc(A.tmpNote !== undefined ? A.tmpNote : p.note || "")}</textarea></label>
       <button class="pop-btn" data-ass-salvadati>Salva</button><button class="mini" data-ass-dati>Chiudi</button></div>`;
@@ -441,9 +482,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   }
 
   window.renderAssistenti = render;
-  document.addEventListener("input", (e) => { if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
+  document.addEventListener("input", (e) => { if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
   document.addEventListener("change", async (e) => {
     if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]);
+    if (e.target.classList.contains("ass-tipo")) { const g = e.target.closest(".ass-cli"); if (g) g.className = g.className.replace(/tipo-\w+/, "tipo-" + e.target.value); return; }
     if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && A.dati) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
     if (e.target.id === "ass-file" && A.aperta) {
@@ -462,7 +504,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   document.addEventListener("click", (e) => {
     const t = e.target;
     const fg = t.closest("[data-ass-fig]");
-    if (fg) { A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
+    if (fg) { A.rubrica = false; A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
     if (t.closest("[data-ass-nuovap]")) { A.nuova = true; A.nuovoTit = ""; aggiorna(); const i = $("#ass-tit"); if (i) i.focus(); return; }
     if (t.closest("[data-ass-annn]")) { A.nuova = false; A.nuovoCli = ""; A.tmpImm = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-crea]")) {
@@ -486,7 +528,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
         let sel = A.selCli !== undefined ? A.selCli : p.cliente || "";
         const c = leggiCampi("c");
         if (sel === "nuovo") { if (c.nome) { c.id = nuovoId(); CL.push(c); sel = c.id; } else sel = ""; }
-        else if (sel && cliente(sel) && document.querySelector('[data-campo^="c."]')) { const vec = cliente(sel); for (const [k] of C_CAMPI) { if (c[k]) vec[k] = c[k]; else delete vec[k]; } if (!vec.nome) vec.nome = "Cliente senza nome"; }
+        else if (sel && cliente(sel) && document.querySelector('[data-campo^="c."]')) { const vec = cliente(sel); for (const [k] of C_CAMPI) { if (c[k]) vec[k] = c[k]; else delete vec[k]; } vec.tipo = c.tipo || "privato"; if (!vec.nome) vec.nome = "Cliente senza nome"; }
         salvaClienti();
         p.cliente = sel || undefined; p.imm = leggiCampi("i"); p.note = (($("#ass-note") || {}).value || "").trim().slice(0, 2000); salvaLista();
       }
@@ -497,6 +539,21 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (t.closest("[data-ass-arch]")) { const p = pratica(A.aperta); if (p) { p.stato = p.stato === "aperta" ? "archiviata" : "aperta"; salvaLista(); A.filtro = p.stato === "aperta" ? "aperta" : "arch"; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-del]")) { const p = pratica(A.aperta); if (p && confirm(`Eliminare definitivamente la pratica "${p.titolo}", la conversazione e i documenti?`)) { delDocsPratica(p.id).catch(() => {}); PR = PR.filter((x) => x.id !== p.id); salvaLista(); localStorage.removeItem("ass_p_" + p.id); delete A.cache[p.id]; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-export]")) { esporta(); return; }
+    if (t.closest("[data-ass-rub]")) { A.rubrica = true; A.cliEdit = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-rubl]")) { A.cliEdit = null; aggiorna(); return; }
+    if (t.closest("[data-ass-clinuovo]")) { A.cliEdit = "nuovo"; aggiorna(); return; }
+    const ce = t.closest("[data-ass-cli]");
+    if (ce) { A.cliEdit = ce.dataset.assCli; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-clisalva]")) {
+      const c = leggiCampi("c");
+      if (!c.nome) { alert("Scrivi almeno il nome o la ragione sociale."); return; }
+      if (A.cliEdit === "nuovo") { c.id = nuovoId(); CL.push(c); A.cliEdit = c.id; }
+      else { const v = cliente(A.cliEdit); if (v) { for (const k of Object.keys(v)) if (k !== "id") delete v[k]; Object.assign(v, c); } }
+      salvaClienti(); aggiorna(); return;
+    }
+    if (t.closest("[data-ass-clidel]")) { const c = cliente(A.cliEdit); if (c && confirm(`Eliminare ${c.nome} dalla rubrica? Le pratiche restano, senza committente.`)) { CL = CL.filter((x) => x.id !== c.id); PR.forEach((p) => { if (p.cliente === c.id) delete p.cliente; }); salvaClienti(); salvaLista(); A.cliEdit = null; aggiorna(); } return; }
+    const vp = t.closest("[data-ass-vaip]");
+    if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
     const az = t.closest("[data-ass-az]");
     if (az) { A.azApert = false; invia(($("#ass-in") || {}).value, { azione: az.dataset.assAz }); return; }
     const dd = t.closest("[data-ass-docdel]");

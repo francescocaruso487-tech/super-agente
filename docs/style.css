@@ -459,3 +459,7 @@ body.vista-ass .switch,body.vista-ass #per-te{display:none}
 .ass-campo small{font-size:12px;color:var(--mute)}
 .ass-campo input,.ass-campo select,.ass-campo textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;min-height:44px}
 .ass-scheda{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:15px}.ass-scheda small{color:var(--mute)}
+
+/* v76: rubrica */
+.ass-cli.tipo-privato .solo-azienda,.ass-cli.tipo-azienda .solo-privato,.ass-cli.tipo-ente .solo-privato,.ass-cli.tipo-ente .solo-azienda{display:none}
+.ass-cerca{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;margin-bottom:10px}
