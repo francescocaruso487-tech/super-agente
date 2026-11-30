@@ -26,19 +26,19 @@
       ruolo: "imprenditore edile e costruttore: preventivi e offerte, computi e prezzario regionale della Campania, organizzazione del cantiere, SAL e contabilità lavori, contratti d'appalto privati, subappalti, DURC e DURC di congruità, patente a crediti, qualificazione SOA, gare pubbliche (D.Lgs 36/2023), garanzie e polizze (decennale postuma), sconto in fattura e bonus edilizi lato impresa, rapporti con fornitori e banche" },
   ];
 
-  // lo studio-appartamento: ogni figura è una persona con nome, stanza e più titoli
+  // studio multidisciplinare: ogni figura ha la sua area e le sue competenze
   const PERSONE = {
-    ingegnere: ["Ing. Marco Ferri", "Ingegneria", "strutture e sismica, collaudi, direzione lavori, acustica, antincendio, certificazione energetica, urbanistica, agronomia, perizie assicurative, condomini"],
-    sicurezza: ["Ing. Paolo Riva", "Ingegneria", "sicurezza nei cantieri (CSE/RSPP), impianti, termotecnica"],
-    architetto: ["Arch. Giulia Neri", "Architettura", "progettazione, paesaggio e vincoli, restauro, interni, urbanistica, bonus edilizi"],
-    geometra: ["Geom. Luca Sarti", "Stanza tecnica", "pratiche edilizie, catasto, rilievi e topografia, stime, sanatorie"],
-    perito: ["Per. Ind. Andrea Valli", "Stanza tecnica", "perizie e CTU, stime, impianti e conformità"],
-    avvocato: ["Avv. Elena Conte", "Legale", "civile e contratti, condominio (anche come amministratore), appalti, abusi edilizi e TAR, recupero crediti"],
-    commercialista: ["Dott.ssa Sara Gallo", "Fisco e lavoro", "fisco, IVA, bonus edilizi, società, bilanci"],
-    caf: ["Anna Leone (CAF)", "Fisco e lavoro", "730, ISEE, IMU, successioni, locazioni"],
-    lavoro: ["Dott. Davide Russo", "Fisco e lavoro", "assunzioni, buste paga, DURC, Cassa Edile, INAIL"],
-    costruttore: ["Rocco Esposito", "Impresa", "preventivi, cantiere, SAL, DURC, patente a crediti, subappalti, gare, fornitori"],
-    notaio: ["Notaio Franco De Luca", "Notaio (esterno)", "compravendite, conformità negli atti, successioni, mutui, società"],
+    ingegnere: ["Ingegneria", ["Strutture", "Sismica", "Collaudi", "Direzione lavori", "Acustica", "Antincendio", "APE e Legge 10", "Urbanistica", "Agronomia", "Perizie assicurative", "Condomini"]],
+    sicurezza: ["Ingegneria", ["Sicurezza cantieri", "Impianti", "Termotecnica"]],
+    architetto: ["Architettura", ["Progetto", "Paesaggio e vincoli", "Restauro", "Interni", "Bonus edilizi"]],
+    geometra: ["Tecnico", ["Pratiche edilizie", "Catasto", "Rilievi", "Sanatorie", "Stime"]],
+    perito: ["Tecnico", ["CTU e perizie", "Conformità impianti"]],
+    avvocato: ["Legale", ["Contratti", "Condominio", "Appalti", "Abusi e TAR", "Recupero crediti"]],
+    costruttore: ["Impresa", ["Preventivi", "Cantiere e SAL", "DURC e patente a crediti", "Subappalti", "Gare"]],
+    commercialista: ["Fisco e lavoro", ["Fisco e IVA", "Bonus fiscali", "Società e bilanci"]],
+    caf: ["Fisco e lavoro", ["730", "ISEE", "IMU", "Successioni", "Locazioni"]],
+    lavoro: ["Fisco e lavoro", ["Assunzioni", "Buste paga", "DURC e Cassa Edile"]],
+    notaio: ["Notaio", ["Compravendite", "Successioni e donazioni", "Mutui"]],
   };
   const EXTRA_RUOLO = {
     ingegnere: ". Hai anche molti altri titoli: tecnico competente in acustica (L. 447/1995, DPCM 5/12/1997 requisiti acustici passivi, impatto e clima acustico), professionista antincendio negli elenchi del Ministero dell'Interno (DPR 151/2011, Codice di prevenzione incendi DM 3/8/2015, valutazione progetto e SCIA ai Vigili del Fuoco), certificatore energetico (APE, Legge 10, DM 26/6/2015), urbanista (PUC, piani attuativi, standard), agronomo (zone agricole, IAP, piani aziendali, stime fondiarie), perito assicurativo (sinistri, danni da acqua, incendio, sisma) e consulente tecnico di condomini (manutenzioni, riparto spese, tabelle millesimali)",
@@ -46,8 +46,8 @@
     avvocato: ". Sei anche amministratore di condominio (art. 1129 c.c., L. 220/2012) e conosci il diritto penale edilizio (art. 44 DPR 380/2001)",
     architetto: ". Ti occupi anche di restauro e beni vincolati (D.Lgs 42/2004), interni e direzione lavori",
   };
-  FIGURE.forEach((f) => { const P = PERSONE[f.id]; if (P) { f.persona = P[0]; f.stanza = P[1]; f.comp = P[2]; } if (EXTRA_RUOLO[f.id]) f.ruolo += EXTRA_RUOLO[f.id]; });
-  const nomeP = (x) => (x && x.persona ? x.persona : (x || {}).nome || "");
+  FIGURE.forEach((f) => { const P = PERSONE[f.id]; if (P) { f.stanza = P[0]; f.chips = P[1]; f.comp = P[1].join(", ").toLowerCase(); } if (EXTRA_RUOLO[f.id]) f.ruolo += EXTRA_RUOLO[f.id]; });
+  const nomeP = (x) => (x || {}).nome || "";
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
   if (window.CALCOLI) window.CALCOLI.CALC.forEach((c) => { if (["iva", "interessi", "combinazioni", "trave", "costoaz"].includes(c.id) && !c.per.includes("costruttore")) c.per.push("costruttore"); });
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
@@ -226,9 +226,9 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     const p = pratica(A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id);
     return `\n\n=== STUDIO ASSOCIATO ===
-Sei ${nomeP(f)} e lavori nella stanza "${f.stanza || f.nome}" di uno studio-appartamento con le porte aperte: ogni collega è nella sua stanza e lo chiami per nome. Colleghi (id = nome, titoli): ${altri.map((x) => `${x.id} = ${nomeP(x)} (${x.nome}: ${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
+Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
-Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'Avv. Conte"), e in fondo alla risposta aggiungi una riga separata esattamente così
+Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
 COINVOLGI: <id del collega> | <la domanda precisa che gli fai, massimo 25 parole>
 Il primo collega chiamato risponde subito qui sotto. Al massimo 2 righe, solo se serve davvero; non chiamare chi ha già risposto sullo stesso punto.`;
   }
@@ -439,7 +439,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       <b>👣 Passaggi</b>${lista(G.passi)}
       ${G.att && G.att.length ? `<b>⚠️ Attenzione</b><ul>${G.att.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       <small class="ass-nota">Tocca <b>?</b> accanto ai campi per sapere cosa scrivere.</small>
-      <button class="pop-btn" data-ass-guida="${mid}">🤖 Chiedi a ${esc(nomeP(f))} come procedere nel tuo caso</button></details>`;
+      <button class="pop-btn" data-ass-guida="${mid}">🤖 Come procedo nel mio caso? (${esc(f.nome)})</button></details>`;
   }
   function renderModulo(f, p, mid) {
     const m = MOD()[mid]; if (!m) { A.modulo = null; return renderPratica(f, p); }
@@ -776,12 +776,14 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       ${Object.keys(perCli).length ? `<div class="ass-docs"><b>Per cliente</b>${Object.entries(perCli).sort((a, b) => b[1].inc - a[1].inc).map(([n, x]) => `<div class="ass-comp"><span><b>${esc(n)}</b><small>${x.n} pratiche · incassato ${eur(x.inc)}${x.resta ? " · da incassare " + eur(x.resta) : ""}</small></span></div>`).join("")}</div>` : ""}`;
   }
   function renderAccoglienza() {
-    const ORD = ["Ingegneria", "Architettura", "Stanza tecnica", "Legale", "Impresa", "Fisco e lavoro", "Notaio (esterno)"];
-    const stanze = {}; FIGURE.forEach((x) => (stanze[x.stanza || x.nome] = stanze[x.stanza || x.nome] || []).push(x));
-    return `<div class="ass-studio"><div class="ass-st-top"><b>🚪 Sala d'attesa</b></div>
-      <div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? La segreteria chiama la persona giusta</small><textarea id="ass-acc-in" rows="3" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><button class="pop-btn" data-ass-entra>Entra nello studio</button></div>
-      <small class="ass-nota">Si apre una cartella con il professionista più adatto; se serve, lui chiama da solo i colleghi delle altre stanze.</small>
-      ${Object.entries(stanze).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(([st, L]) => `<div class="ass-docs"><b>🚪 ${esc(st)}</b>${L.map((x) => { const k = PR.filter((p) => p.stato === "aperta" && squadra(p).includes(x.id)).length; return `<button class="ass-faldone" data-ass-fig="${x.id}"><span class="ass-ic">${x.ic}</span><span class="ass-ft"><b>${esc(nomeP(x))}</b><small>${esc(x.nome)} · ${esc(x.comp || "")}${k ? ` · ${k} pratiche aperte` : ""}</small></span></button>`; }).join("")}</div>`).join("")}</div>`;
+    const ORD = ["Ingegneria", "Architettura", "Tecnico", "Legale", "Impresa", "Fisco e lavoro", "Notaio"];
+    const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Fisco e lavoro": "🧮", Notaio: "✒️" };
+    const aree = {}; FIGURE.forEach((x) => (aree[x.stanza || x.nome] = aree[x.stanza || x.nome] || []).push(x));
+    const aperte = (id) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(id)).length;
+    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><button class="pop-btn" data-ass-entra>Entra</button></div>
+      <div class="ass-st-top"><b>Di cosa ti occupi oggi?</b></div>
+      ${Object.entries(aree).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(([ar, L]) => { const n = L.reduce((t, x) => t + aperte(x.id), 0);
+        return `<div class="ass-area"><div class="ass-area-t"><span>${IC[ar] || "🚪"} ${esc(ar)}</span>${n ? `<small>${n} apert${n === 1 ? "a" : "e"}</small>` : ""}</div><div class="ass-comp-chips">${L.map((x) => (x.chips || [x.nome]).map((c) => `<button class="chip" data-ass-fig="${x.id}">${esc(c)}</button>`).join("")).join("")}</div></div>`; }).join("")}</div>`;
   }
   function smista(testo) {
     const parole = testo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
@@ -852,12 +854,12 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
-        h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}"><div class="ass-chi">${m.sintesi ? "🤝 Sintesi della riunione" : `${fm.ic} ${esc(nomeP(fm))} <small>${esc(fm.nome)}</small>`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}
+        h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}"><div class="ass-chi">${m.sintesi ? "🤝 Sintesi della riunione" : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
           <div class="ass-piede"><small>${esc(m.mod || "")}</small><span><button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
-        (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato ${esc(nomeP(fc))}` : `Bussa ${esc(nomeP(fc))} (${esc(fc.nome)})`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
+        (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
     });
     if (A.attesa && A.inPratica === p.id) h += `<div class="ass-u">${esc(A.inCorso || "")}</div><div class="ass-a ass-load">⏳ ${esc(A.passo || "Cerco negli aggiornamenti dell'app…")}<br><small>Può volerci fino a un minuto.</small> <button class="mini" data-ass-stop>Annulla</button></div>`;
@@ -930,7 +932,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (autoC && !A.annullato && A.aperta === pid) {
       const da = FIGURE.find((x) => x.id === autoC.chi), a2 = FIGURE.find((x) => x.id === autoC.c.id);
       await new Promise((r) => setTimeout(r, 400)); A.fig = autoC.c.id;
-      await invia(`${nomeP(da)} ti chiama dalla sua stanza: "${autoC.c.m}". Rispondi direttamente a ${nomeP(da)} e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: autoC.c.id, nascondi: true, intervento: `chiamato da ${nomeP(da)}` });
+      await invia(`Il collega ${nomeP(da)} ti chiama dalla sua stanza: "${autoC.c.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: autoC.c.id, nascondi: true, intervento: `chiamato da: ${nomeP(da)}` });
       A.fig = autoC.chi; aggiorna(); if (!a2) return;
     }
   }
