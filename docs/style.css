@@ -609,3 +609,15 @@ body.compatto .top{pointer-events:auto}
 .ass-sub{display:block;margin:12px 0 2px;font-size:14px}
 .ass-barra{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:8px 0}.ass-barra i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s var(--ease)}
 .ass-scaduto{box-shadow:inset 4px 0 0 #d43f3f,var(--shadow)!important}
+
+/* v91 procedure spiegate */
+.ass-guida{background:var(--card,#fff);border-radius:20px;padding:12px 16px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ass-guida summary{font-weight:700;cursor:pointer;list-style:none;padding:4px 0}
+.ass-guida summary::-webkit-details-marker{display:none}
+.ass-guida p{margin:8px 0;line-height:1.45}
+.ass-guida ul,.ass-guida ol{margin:6px 0 10px;padding-left:20px;line-height:1.45}
+.ass-guida li{margin:3px 0}
+.ass-guida .pop-btn{width:100%;margin-top:8px}
+.ass-q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:rgba(56,113,224,.15);color:#3871e0;font-weight:700;font-size:12px;margin-left:4px;cursor:pointer;vertical-align:middle}
+.ass-hint{display:block;background:rgba(56,113,224,.08);border-radius:10px;padding:6px 8px;margin:4px 0;line-height:1.4}
+.ass-hint[hidden]{display:none}

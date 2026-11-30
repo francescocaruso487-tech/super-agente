@@ -415,7 +415,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     return L.join("\n");
   }
   function campoMod(p, f, d) {
-    const v = valore(p, f, d), lab = `<small>${esc(f.l)}${f.p ? " 🔒" : ""}</small>`;
+    const G = (window.GUIDE || {})[A.modulo] || {}, hint = (G.c || {})[f.k];
+    const v = valore(p, f, d), lab = `<small>${esc(f.l)}${f.p ? " 🔒" : ""}${hint ? ` <span class="ass-q" data-ass-q role="button" aria-label="Spiegazione">?</span>` : ""}</small>${hint ? `<small class="ass-hint" hidden>💡 ${esc(hint)}</small>` : ""}`;
     if (f.tipo === "rub") return `<label class="ass-campo">${lab}<select data-mf="${f.k}"><option value="">—</option>${CL.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => `<option value="${c.id}"${c.id === v ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></label>`;
     if (f.tipo === "a") return `<label class="ass-campo">${lab}<textarea data-mf="${f.k}" rows="3">${esc(v)}</textarea></label>`;
     if (f.tipo === "s") return `<label class="ass-campo">${lab}<select data-mf="${f.k}"><option value="">—</option>${f.o.map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
@@ -429,12 +430,24 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const fine = Math.max(...F.map((r) => (r.s - 1) * 7 + r.d)), W = 300, sc = W / fine;
     return `<div class="ass-gantt"><small>Cronoprogramma (settimane d'inizio e giorni di durata) · totale circa ${Math.ceil(fine)} giorni</small>${F.map((r) => `<div class="ass-gr"><span>${esc(r.n.slice(0, 26))}</span><svg viewBox="0 0 ${W} 14" preserveAspectRatio="none"><rect x="${((r.s - 1) * 7 * sc).toFixed(1)}" y="2" width="${Math.max(2, r.d * sc).toFixed(1)}" height="10" rx="3" fill="var(--accent)"/></svg></div>`).join("")}</div>`;
   }
+  function guida(mid, f, aperta) {
+    const G = (window.GUIDE || {})[mid]; if (!G) return "";
+    const lista = (L) => `<ol>${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    return `<details class="ass-guida"${aperta ? " open" : ""}><summary>📘 Come si fa</summary>
+      <p><b>Quando serve.</b> ${esc(G.q)}</p><p><b>Chi lo fa e dove va.</b> ${esc(G.chi)}</p>
+      <b>📎 Cosa ti serve prima</b><ul>${G.doc.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <b>👣 Passaggi</b>${lista(G.passi)}
+      ${G.att && G.att.length ? `<b>⚠️ Attenzione</b><ul>${G.att.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <small class="ass-nota">Tocca <b>?</b> accanto ai campi per sapere cosa scrivere.</small>
+      <button class="pop-btn" data-ass-guida="${mid}">🤖 Chiedi a ${esc(nomeP(f))} come procedere nel tuo caso</button></details>`;
+  }
   function renderModulo(f, p, mid) {
     const m = MOD()[mid]; if (!m) { A.modulo = null; return renderPratica(f, p); }
     if (m.computo) return renderComputo(p);
     const d = datiMod(p, mid);
     return `<div class="ass-ph"><button class="mini" data-ass-modx>← Pratica</button><b>${m.ic} ${esc(m.nome)}</b></div>
       ${m.norma ? `<p class="ass-nota">Riferimento: ${esc(m.norma)} · compilato ${completezza(p, mid) || "0%"}</p>` : ""}
+      ${guida(mid, f, !completezza(p, mid) || completezza(p, mid) === "0%")}
       ${m.sez.map((s, i) => `<details class="ass-sez"${i === (A.secAperta ?? 0) ? " open" : ""} data-msez="${i}"><summary>${i + 1}. ${esc(s.t)}</summary><div class="ass-griglia">${s.f.map((x) => campoMod(p, x, d)).join("")}</div></details>`).join("")}
       ${A.attesa ? `<div class="ass-a ass-load">⏳ ${esc(A.passo || "Preparo il documento…")} <button class="mini" data-ass-stop>Annulla</button></div>` : `<button class="pop-btn ass-genera" data-ass-genera="${mid}">📄 Genera il documento completo</button>`}
       ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
@@ -889,7 +902,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       const docs = (A.docs[pid] || []).filter((d) => !d.escluso);
       let parti = [];
       if (docs.length) { passo(`Leggo ${docs.length} document${docs.length === 1 ? "o" : "i"} della pratica…`); for (const d of docs) parti.push({ inline_data: { mime_type: d.mime, data: await b64(d.blob) } }); }
-      const domanda = az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo;
+      const domanda = az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo + (opz.extra ? "\n\n" + opz.extra : "");
       const chi = opz.fig || A.fig;
       const r = await rispondi(domanda, { fig: chi, parti, istr: az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
@@ -1150,6 +1163,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     }
     const pl = t.closest("[data-ass-parla]");
     if (pl) { A.fig = pl.dataset.assParla; put(K.fig, A.fig); aggiorna(); const i = $("#ass-in"); if (i) i.focus(); return; }
+    if (t.closest("[data-ass-q]")) { e.preventDefault(); const h = t.closest(".ass-campo").querySelector(".ass-hint"); if (h) h.hidden = !h.hidden; return; }
+    const gu = t.closest("[data-ass-guida]");
+    if (gu) { const mid = gu.dataset.assGuida, m = MOD()[mid], p = pratica(A.aperta); if (!m || !p) return; A.modulo = null;
+      invia(`Spiegami come procedere nel mio caso per: ${m.nome}`, { extra: `Sto compilando il modello "${m.nome}" (${m.norma || ""}). Spiegami passo passo come procedere nel MIO caso con i dati inseriti finora: cosa manca e quali dati raccogliere, cosa verificare prima, a quale ufficio e come si presenta, tempi, costi, errori da evitare. Spiega i termini tecnici di altre professioni in modo semplice ma senza banalizzare: chi legge è un tecnico edile esperto, non del settore specifico.\nDati inseriti:\n${datiPerIA(p, mid)}` }); return; }
     if (t.closest("[data-ass-auto]")) { put("ass_auto", !get("ass_auto", true)); aggiorna(); return; }
     if (t.closest("[data-ass-chiama]")) { A.chiama = !A.chiama; aggiorna(); return; }
     const ag = t.closest("[data-ass-aggiungi]");
