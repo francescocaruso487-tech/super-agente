@@ -650,3 +650,6 @@ body.compatto .top{pointer-events:auto}
 .badge.luogo{--c:#c2185b;background:color-mix(in srgb,var(--c) 15%,transparent)}
 .badge.prezzo{--c:#d97706;background:color-mix(in srgb,var(--c) 18%,transparent)}
 .badge.pf{background:transparent;color:var(--mute)}
+/* v94 voce */
+.ass-mic.on{background:#d93025!important;color:#fff!important;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,48,37,.45)}50%{box-shadow:0 0 0 8px rgba(217,48,37,0)}}

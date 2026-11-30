@@ -22,6 +22,8 @@
       ruolo: "avvocato civilista e amministrativista: contratti, appalti privati, vizi e difformità, condominio, locazioni, recupero crediti, ricorsi al TAR contro atti comunali, abusi edilizi, responsabilità professionale, termini processuali" },
     { id: "notaio", ic: "✒️", nome: "Notaio", prof: ["notaio", "agente_imm", "mutui"],
       ruolo: "notaio: compravendite, conformità urbanistica e catastale negli atti, ipoteche e mutui, donazioni, successioni, costituzione di società, imposte di registro/ipotecarie/catastali, prima casa" },
+    { id: "medico", ic: "🩺", nome: "Medico competente", prof: ["medico", "rspp", "hr", "cse"],
+      ruolo: "medico competente (D.Lgs. 81/2008 artt. 25, 38-42): sorveglianza sanitaria e protocollo sanitario per mansione e rischi (rumore, vibrazioni, movimentazione carichi, agenti chimici, silice, amianto, lavori in quota, videoterminali, lavoro notturno), visite preventive, periodiche, su richiesta, al cambio di mansione e al rientro dopo oltre 60 giorni di assenza, giudizi di idoneità e ricorso all'ASL entro 30 giorni, cartella sanitaria e di rischio, sopralluogo annuale degli ambienti, riunione periodica (art. 35), collaborazione al DVR e al primo soccorso (DM 388/2003), comunicazione annuale dei dati aggregati all'INAIL (Allegato 3B), accertamenti su alcol e droghe nelle mansioni a rischio, tutela delle lavoratrici in gravidanza. Dai indicazioni organizzative e normative all'azienda: non fai diagnosi né consigli medici sul singolo lavoratore" },
     { id: "costruttore", ic: "👷", nome: "Costruttore", prof: ["impresa", "costruttore", "capocantiere"],
       ruolo: "imprenditore edile e costruttore: preventivi e offerte, computi e prezzario regionale della Campania, organizzazione del cantiere, SAL e contabilità lavori, contratti d'appalto privati, subappalti, DURC e DURC di congruità, patente a crediti, qualificazione SOA, gare pubbliche (D.Lgs 36/2023), garanzie e polizze (decennale postuma), sconto in fattura e bonus edilizi lato impresa, rapporti con fornitori e banche" },
   ];
@@ -34,6 +36,7 @@
     geometra: ["Tecnico", ["Pratiche edilizie", "Catasto", "Rilievi", "Sanatorie", "Stime"]],
     perito: ["Tecnico", ["CTU e perizie", "Conformità impianti"]],
     avvocato: ["Legale", ["Contratti", "Condominio", "Appalti", "Abusi e TAR", "Recupero crediti"]],
+    medico: ["Medicina del lavoro", ["Sorveglianza sanitaria", "Idoneità alla mansione", "Protocollo sanitario", "Visite e scadenze", "Alcol e droghe", "Primo soccorso"]],
     costruttore: ["Impresa", ["Preventivi", "Cantiere e SAL", "DURC e patente a crediti", "Subappalti", "Gare"]],
     commercialista: ["Fisco e lavoro", ["Fisco e IVA", "Bonus fiscali", "Società e bilanci"]],
     caf: ["Fisco e lavoro", ["730", "ISEE", "IMU", "Successioni", "Locazioni"]],
@@ -108,6 +111,7 @@
     avvocato: ["parere", "lettera", "diffida", "istanza", "preventivo", "verbale", "controlla"],
     notaio: ["parere", "lettera", "preventivo", "checklist", "controlla"],
     costruttore: ["preventivo", "lettera", "diffida", "verbale", "istanza", "checklist", "controlla"],
+    medico: ["lettera", "verbale", "parere", "checklist", "controlla"],
   };
   const AZIONI = {
     relazione: ["📄 Relazione tecnica", "Redigi una RELAZIONE TECNICA completa e pronta da usare per questa pratica (intestazione, premessa, stato dei luoghi, descrizione dell'intervento, riferimenti normativi, conclusioni, luogo/data/firma)."],
@@ -776,11 +780,11 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       ${Object.keys(perCli).length ? `<div class="ass-docs"><b>Per cliente</b>${Object.entries(perCli).sort((a, b) => b[1].inc - a[1].inc).map(([n, x]) => `<div class="ass-comp"><span><b>${esc(n)}</b><small>${x.n} pratiche · incassato ${eur(x.inc)}${x.resta ? " · da incassare " + eur(x.resta) : ""}</small></span></div>`).join("")}</div>` : ""}`;
   }
   function renderAccoglienza() {
-    const ORD = ["Ingegneria", "Architettura", "Tecnico", "Legale", "Impresa", "Fisco e lavoro", "Notaio"];
-    const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Fisco e lavoro": "🧮", Notaio: "✒️" };
+    const ORD = ["Ingegneria", "Architettura", "Tecnico", "Legale", "Impresa", "Medicina del lavoro", "Fisco e lavoro", "Notaio"];
+    const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Medicina del lavoro": "🩺", "Fisco e lavoro": "🧮", Notaio: "✒️" };
     const aree = {}; FIGURE.forEach((x) => (aree[x.stanza || x.nome] = aree[x.stanza || x.nome] || []).push(x));
     const aperte = (id) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(id)).length;
-    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><button class="pop-btn" data-ass-entra>Entra</button></div>
+    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><div class="ass-form-b"><button class="pop-btn" data-ass-entra>Entra</button><button class="pop-btn sec ass-mic" data-ass-mic="ass-acc-in" aria-label="Detta">🎤 Parla</button></div></div>
       <div class="ass-st-top"><b>Di cosa ti occupi oggi?</b></div>
       ${Object.entries(aree).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(([ar, L]) => { const n = L.reduce((t, x) => t + aperte(x.id), 0);
         return `<div class="ass-area"><div class="ass-area-t"><span>${IC[ar] || "🚪"} ${esc(ar)}</span>${n ? `<small>${n} apert${n === 1 ? "a" : "e"}</small>` : ""}</div><div class="ass-comp-chips">${L.map((x) => (x.chips || [x.nome]).map((c) => `<button class="chip" data-ass-fig="${x.id}">${esc(c)}</button>`).join("")).join("")}</div></div>`; }).join("")}</div>`;
@@ -858,7 +862,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
-          <div class="ass-piede"><small>${esc(m.mod || "")}</small><span><button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
+          <div class="ass-piede"><small>${esc(m.mod || "")}</small><span><button class="mini" data-ass-voce="${i}">${V.parla === A.aperta + ":" + i ? "⏹ Stop" : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
     });
@@ -868,8 +872,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${get("ass_auto", true) ? " on" : ""}" data-ass-auto title="I colleghi chiamati rispondono subito">🚪 Porte aperte</button></div>
       ${A.chiama ? `<div class="ass-fig ass-chiama">${FIGURE.filter((x) => !sq.includes(x.id)).map((x) => `<button class="chip" data-ass-aggiungi="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>` : ""}</div>
       <div class="ass-form"><textarea id="ass-in" rows="3" placeholder="Domanda per ${esc(f.nome.toLowerCase())} su questa pratica…">${esc(A.bozza)}</textarea>
-      <div class="ass-form-b"><button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button><button class="pop-btn sec" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione</button></div></div>
+      <div class="ass-form-b"><button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button><button class="pop-btn sec ass-mic" data-ass-mic="ass-in" ${A.attesa ? "disabled" : ""} aria-label="Detta la domanda">🎤 Parla</button><button class="pop-btn sec" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione</button></div></div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
+      <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
       <label class="ass-prof"><input type="checkbox" id="ass-prof"${A.profondo ? " checked" : ""}><span>🧠 Ragionamento approfondito <small>(più lento, usa il modello migliore se disponibile)</small></span></label>
       <p class="ass-nota">Risposte generate dall'IA: utili come primo parere, controlla sempre la norma vigente prima di firmare o presentare.</p>`;
     return h;
@@ -885,6 +890,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       sicurezza: ["Quando è obbligatorio il PSC e il coordinatore?", "Patente a crediti: chi deve averla e come funziona?"],
       lavoro: ["Come assumo un operaio edile per 3 mesi?", "Cosa serve per avere il DURC regolare?"],
       avvocato: ["Il cliente non paga la parcella: quali passi posso fare?", "Ordinanza di demolizione: entro quanto si può fare ricorso?"],
+      medico: ["Quali visite servono a un muratore appena assunto?", "Ogni quanto va fatto il sopralluogo del medico competente?"],
       costruttore: ["Cosa mi serve per subappaltare parte dei lavori?", "Come preparo il SAL e la fattura con il bonus?"],
       notaio: ["Si può vendere una casa con una piccola difformità catastale?", "Quali imposte paga chi compra la prima casa da privato?"],
     })[f.id] || [];
@@ -894,6 +900,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     testo = (testo || "").trim();
     const pid = A.aperta;
     if ((!testo && !opz.azione && !opz.modulo) || A.attesa || !pid) return;
+    if (!opz.intervento) zitto();
     const mo = opz.modulo && MOD()[opz.modulo];
     const az = opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
     const mostra = az ? `${az[0]}${testo ? " — " + testo : ""}` : testo;
@@ -916,6 +923,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       M.push({ r: "a", fig: chi, coinv: ec.c.length ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (M.length > 300) M.splice(0, M.length - 300);
       put("ass_p_" + pid, M);
+      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nella chat, pronto da copiare o scaricare in Word.` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1)); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
@@ -935,6 +943,30 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       await invia(`Il collega ${nomeP(da)} ti chiama dalla sua stanza: "${autoC.c.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: autoC.c.id, nascondi: true, intervento: `chiamato da: ${nomeP(da)}` });
       A.fig = autoC.chi; aggiorna(); if (!a2) return;
     }
+  }
+  // ---------- voce: ascolta le risposte e detta le domande (gratis, funzioni del telefono) ----------
+  const V = { on: get("ass_voce", true), parla: null, rec: null };
+  const pulisciVoce = (t) => String(t || "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "").replace(/[#*_>`|]+/g, " ").replace(/^\s*[-•]\s+/gm, "").replace(/\bartt?\.\s/gi, "articolo ").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.P\.R\./g, "D P R").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile").replace(/€/g, " euro").replace(/\s+/g, " ").trim();
+  function voceIt() { const vs = speechSynthesis.getVoices().filter((v) => /^it/i.test(v.lang)); return vs.find((v) => /google|samsung/i.test(v.name)) || vs[0] || null; }
+  function leggi(testo, id) {
+    if (!("speechSynthesis" in window)) return;
+    const pezzi = (pulisciVoce(testo).match(/[^.!?;:]+[.!?;:]*/g) || []).reduce((a, x) => { const l = a[a.length - 1]; if (l !== undefined && (l + x).length < 220) a[a.length - 1] = l + x; else a.push(x); return a; }, []);
+    const v = voceIt(); V.parla = id;
+    pezzi.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "it-IT"; if (v) u.voice = v; u.rate = 1.05; if (k === pezzi.length - 1) u.onend = () => { if (V.parla === id && !speechSynthesis.speaking) { V.parla = null; aggiorna(); } }; speechSynthesis.speak(u); });
+  }
+  function zitto() { if ("speechSynthesis" in window) speechSynthesis.cancel(); V.parla = null; }
+  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+  function detta(idCampo, poi) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
+    if (V.rec) { V.rec.stop(); return; }
+    zitto();
+    const r = new SR(), el = $("#" + idCampo), base = el ? el.value.trim() : ""; let fin = "";
+    r.lang = "it-IT"; r.interimResults = true; r.continuous = false;
+    r.onresult = (ev) => { let tmp = ""; for (let k = ev.resultIndex; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript; else tmp += x[0].transcript; } const e2 = $("#" + idCampo); if (e2) e2.value = (base ? base + " " : "") + fin + tmp; };
+    r.onerror = (ev) => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") A.errore = "Consenti all'app l'uso del microfono per dettare."; };
+    r.onend = () => { V.rec = null; document.querySelectorAll("[data-ass-mic]").forEach((b) => b.classList.remove("on")); const e2 = $("#" + idCampo), txt = e2 ? e2.value.trim() : ""; if (fin.trim() && txt) poi(txt); else if (A.errore) aggiorna(); };
+    V.rec = r; r.start(); document.querySelectorAll(`[data-ass-mic="${idCampo}"]`).forEach((b) => b.classList.add("on"));
   }
   function scaricaWord(testo) {
     const p = pratica(A.aperta) || { titolo: "documento" };
@@ -1031,6 +1063,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && (A.dati || A.ptab === "dati")) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
     if (e.target.dataset && e.target.dataset.comp !== undefined) { const p = pratica(A.aperta); p.compiti[+e.target.dataset.comp].ok = e.target.checked; salvaLista(); aggiorna(); return; }
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
+    if (e.target.id === "ass-voce") { V.on = e.target.checked; put("ass_voce", V.on); if (!V.on) zitto(); }
     if (e.target.id === "ass-file" && A.aperta) {
       const pid = A.aperta; let tot = (A.docs[pid] || []).reduce((s, d) => s + d.size, 0); const scartati = [];
       for (const f of e.target.files) {
@@ -1190,6 +1223,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (es) { invia(es.dataset.assEs); return; }
     if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
     if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
+    const vb = t.closest("[data-ass-voce]");
+    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (V.parla === id) zitto(); else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id); } aggiorna(); return; }
+    const mic = t.closest("[data-ass-mic]");
+    if (mic) { const id = mic.dataset.assMic; detta(id, id === "ass-in" ? (x) => invia(x) : () => { const b = $("[data-ass-entra]"); if (b) b.click(); }); return; }
     const cp = t.closest("[data-ass-copia]");
     if (cp) { const m = msgs()[+cp.dataset.assCopia]; if (m && navigator.clipboard) navigator.clipboard.writeText(compila(m.t, A.aperta, m.mid).replace(/\s?\[[NAB]\d+\]/g, "")); cp.textContent = "Copiato ✓"; return; }
     const an = t.closest("[data-anews]");

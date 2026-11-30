@@ -248,5 +248,17 @@
       passi: ["Parti dalla retribuzione lorda del livello", "Aggiungi contributi INPS a carico ditta e INAIL", "Aggiungi TFR, ratei e Cassa Edile se edilizia", "Dividi per le ore lavorate"],
       att: ["Usa il calcolatore 'Costo aziendale' per una stima rapida"],
       c: { settore: "Il settore decide il tasso INAIL: in edilizia è molto più alto." } },
+    protocollo: { q: "In ogni azienda in cui la valutazione dei rischi fa emergere l'obbligo di sorveglianza sanitaria (in edilizia praticamente sempre).",
+      chi: "Il medico competente, nominato dal datore di lavoro, sulla base del DVR; va aggiornato quando cambiano mansioni o rischi.",
+      doc: ["DVR e valutazioni specifiche (rumore, vibrazioni, chimico, MMC)", "Elenco lavoratori con mansioni", "Nomina del medico competente"],
+      passi: ["Leggi il DVR e individua le mansioni esposte", "Per ogni mansione scegli accertamenti e periodicità", "Condividi il protocollo con datore di lavoro e RSPP", "Programma le visite e tieni lo scadenzario", "Riesamina in riunione periodica (sopra i 15 lavoratori) e dopo ogni cambio"],
+      att: ["Senza DVR il protocollo non regge", "Il sopralluogo negli ambienti va fatto almeno una volta l'anno (o con cadenza diversa indicata nel DVR)", "Entro il 31 marzo vanno trasmessi all'INAIL i dati aggregati (Allegato 3B)"],
+      c: { mansioni: "Una riga per mansione: es. 'muratore – 4 – rumore, vibrazioni, MMC, silice, lavori in quota'." } },
+    idoneita: { q: "Dopo ogni visita del medico competente: preventiva, periodica, su richiesta, per cambio mansione o al rientro dopo più di 60 giorni di assenza per salute.",
+      chi: "Il medico competente lo consegna per iscritto al lavoratore e al datore di lavoro.",
+      doc: ["Cartella sanitaria e di rischio", "Protocollo sanitario della mansione", "Esiti degli accertamenti"],
+      passi: ["Indica tipo di visita e mansione", "Esprimi il giudizio", "Scrivi prescrizioni o limitazioni in termini operativi", "Fissa la prossima visita", "Consegna copia alle due parti e conserva la ricevuta"],
+      att: ["Nel giudizio non vanno dati clinici o diagnosi", "Contro il giudizio si può ricorrere all'ASL entro 30 giorni", "Il datore deve rispettare prescrizioni e limitazioni, se serve cambiando mansione"],
+      c: { prescrizioni: "In termini operativi, es. 'evitare sollevamenti oltre 15 kg', 'uso obbligatorio di otoprotettori'." } },
   };
 })();

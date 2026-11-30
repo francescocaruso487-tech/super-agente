@@ -292,4 +292,15 @@
       "Calcola il COSTO AZIENDALE ANNUO E ORARIO del lavoratore con i dati indicati: retribuzione lorda (mensilità), contributi INPS a carico ditta, INAIL indicativo per la voce di tariffa, TFR, ratei, e per l'edilizia accantonamenti e contributi Cassa Edile; mostra il calcolo in tabella e il netto indicativo in busta.",
       [{ t: "Lavoratore", f: [F("ccnl", "CCNL e livello"), F("lordo", "Retribuzione lorda mensile (€)", "n"), F("mensilita", "Mensilità", "n", { v: "13" }), F("ore", "Ore settimanali", "n", { v: "40" }), F("settore", "Settore / rischio INAIL")] }]),
   });
+  // ===== medico competente =====
+  Object.assign(window.MODELLI, {
+    protocollo: M("Protocollo sanitario per mansione", "🩺", "D.Lgs. 81/2008 artt. 25 e 41", ["medico", "sicurezza", "lavoro", "costruttore"],
+      "Redigi il PROTOCOLLO DI SORVEGLIANZA SANITARIA dell'azienda: per ogni mansione indica rischi, accertamenti (visita medica, audiometria, spirometria, esami, test alcol/droghe se mansione a rischio), periodicità e riferimenti normativi; poi l'elenco degli adempimenti del datore di lavoro e del medico (nomina, sopralluogo annuale, riunione periodica, Allegato 3B). Non inventare dati clinici.",
+      [{ t: "Azienda", f: [CLI, F("settore", "Settore e attività"), F("dimensione", "Numero di lavoratori", "n")] },
+       { t: "Mansioni", f: [F("mansioni", "Mansioni", "tab", { col: [{ k: "mansione", l: "Mansione" }, { k: "n", l: "Lavoratori (n.)" }, { k: "rischi", l: "Rischi principali" }] }), F("dvr", "Valutazioni dei rischi disponibili", "c", { o: ["DVR generale", "Rumore", "Vibrazioni", "Movimentazione carichi", "Agenti chimici", "Silice / polveri", "Amianto", "Videoterminali", "Lavoro notturno"] })] }]),
+    idoneita: M("Giudizio di idoneità alla mansione", "✅", "D.Lgs. 81/2008 art. 41", ["medico", "lavoro"],
+      "Redigi la COMUNICAZIONE DEL GIUDIZIO DI IDONEITÀ al lavoratore e al datore di lavoro, con tipo di visita, mansione, esito, eventuali prescrizioni o limitazioni operative (senza dati clinici), data della prossima visita e l'avviso del ricorso all'organo di vigilanza ASL entro 30 giorni.",
+      [{ t: "Visita", f: [CLI, P("lavoratore", "Lavoratore"), F("mansione", "Mansione"), F("tipo", "Tipo di visita", "s", { o: ["Preventiva", "Preassuntiva", "Periodica", "Su richiesta del lavoratore", "Cambio mansione", "Rientro dopo oltre 60 giorni di assenza", "Cessazione del rapporto"] }), F("data", "Data della visita", "d"),
+        F("esito", "Esito", "s", { o: ["Idoneo", "Idoneo con prescrizioni", "Idoneo con limitazioni", "Temporaneamente non idoneo", "Non idoneo"] }), F("prescrizioni", "Prescrizioni o limitazioni (senza dati clinici)", "a"), F("prossima", "Prossima visita", "d")] }]),
+  });
 })();
