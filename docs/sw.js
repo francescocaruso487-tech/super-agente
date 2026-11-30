@@ -1,6 +1,6 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v76";
-const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "assistenti.js", "theme.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const VERSIONE = "v77";
+const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "assistenti.js", "theme.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

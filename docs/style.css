@@ -463,3 +463,17 @@ body.vista-ass .switch,body.vista-ass #per-te{display:none}
 /* v76: rubrica */
 .ass-cli.tipo-privato .solo-azienda,.ass-cli.tipo-azienda .solo-privato,.ass-cli.tipo-ente .solo-privato,.ass-cli.tipo-ente .solo-azienda{display:none}
 .ass-cerca{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;margin-bottom:10px}
+
+/* v77: modelli guidati e computo */
+.ass-azb.sec{opacity:.75}.ass-azb small{color:var(--mute)}
+.ass-sez{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ass-sez summary{font-weight:700;font-size:16px;min-height:36px;display:flex;align-items:center;cursor:pointer}
+.ass-check{display:flex;flex-direction:column;gap:2px}.ass-check label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}.ass-check input{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto}
+.ass-riga{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.ass-riga-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ass-voce .ass-riga-top span{margin-left:auto;font-weight:700}
+.ass-genera{width:100%;margin:6px 0}
+.ass-tot div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}.ass-tot hr{border:0;border-top:1px solid var(--line)}
+.ass-totale{font-size:18px;border-top:2px solid var(--ink);margin-top:4px;padding-top:8px!important}
+.ass-mini-in{width:64px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin:0 4px}
+.ass-tot select{padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}

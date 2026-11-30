@@ -126,7 +126,7 @@
       "DATA.OGGI": [new Date().toLocaleDateString("it-IT"), "data di oggi"],
     };
   }
-  const compila = (testo, pid) => { const S = segnaposto(pid); return String(testo).replace(/\{\{\s*([A-Z]+\.[A-Z]+)\s*\}\}/g, (x, k) => (S[k] ? (S[k][0] || `[${S[k][1]}]`) : x)); };
+  const compila = (testo, pid, mid) => { const S = segnaposto(pid), p = pratica(pid); return String(testo).replace(/\{\{\s*([A-Z]+\.[A-Za-z0-9_.]+)\s*\}\}/g, (x, k) => { if (k.startsWith("MOD.") && p && mid) { const r = risolviMod(p, mid, k.slice(4)); return r ? r[0] || `[${r[1]}]` : x; } return S[k] ? S[k][0] || `[${S[k][1]}]` : x; }); };
   function istrAnagrafica(pid) {
     const p = pratica(pid) || {}, im = p.imm || {}, S = segnaposto(pid);
     const pres = Object.entries(S).filter(([, v]) => v[0]).map(([k]) => k), manc = Object.entries(S).filter(([, v]) => !v[0]).map(([k]) => k);
@@ -309,12 +309,189 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       <p class="ass-nota">La chiave resta solo su questo telefono. Nel piano gratuito Google può usare le domande per migliorare i suoi servizi: non scrivere nomi, codici fiscali o dati personali dei clienti.</p>
       ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}</div>`;
   }
+  // ---------- modelli guidati ----------
+  const MOD = () => window.MODELLI || {};
+  const numIt = (v) => { const x = parseFloat(String(v ?? "").replace(/\./g, (m, i, s) => (s.includes(",") ? "" : m)).replace(",", ".")); return isFinite(x) ? x : 0; };
+  const euro = (x) => x.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+  const n2 = (x) => x.toLocaleString("it-IT", { maximumFractionDigits: 2 });
+  const datiMod = (p, mid) => ((p.moduli = p.moduli || {})[mid] = p.moduli[mid] || {});
+  function valore(p, f, d) {
+    if (d[f.k] !== undefined) return d[f.k];
+    if (f.da === "imm.indirizzo") return (p.imm || {}).indirizzo || "";
+    if (f.da === "imm.comune") return (p.imm || {}).comune || "";
+    if (f.da === "cliente") return p.cliente || "";
+    if (f.da === "tecnico") { const t = tecnico(); return [t.titolo, t.nome].filter(Boolean).join(" "); }
+    if (f.da === "oggi") return new Date().toISOString().slice(0, 10);
+    return f.v !== undefined ? f.v : f.tipo === "c" ? [] : f.tipo === "tab" ? [] : "";
+  }
+  const campiMod = (m) => (m.sez || []).flatMap((s) => s.f);
+  function completezza(p, mid) {
+    const m = MOD()[mid], d = (p.moduli || {})[mid] || {};
+    if (m.computo) return ((d.voci || []).length ? `${d.voci.length} voci` : "");
+    const F = campiMod(m), pieni = F.filter((f) => { const v = valore(p, f, d); return Array.isArray(v) ? v.length : String(v).trim(); }).length;
+    return pieni ? `${Math.round((pieni / F.length) * 100)}%` : "";
+  }
+  function risolviMod(p, mid, chiave) {
+    const m = MOD()[mid]; if (!m) return null;
+    const d = (p.moduli || {})[mid] || {}, parti = chiave.split(".");
+    const f = campiMod(m).find((x) => x.k === parti[0]); if (!f) return null;
+    const v = valore(p, f, d);
+    if (f.tipo === "rub") { const c = cliente(v); if (!c) return ["", f.l]; return [parti[1] === "nome" ? c.nome : intestazione(c), f.l]; }
+    if (f.tipo === "tab") { const r = (v || [])[+parti[1] - 1] || {}; const col = (f.col || []).find((c) => c.k === parti[2]) || {}; return [r[parti[2]] || "", `${col.l || parti[2]} riga ${parti[1]}`]; }
+    return [Array.isArray(v) ? v.join(", ") : v, f.l];
+  }
+  function datiPerIA(p, mid) {
+    const m = MOD()[mid], d = datiMod(p, mid), L = [];
+    for (const s of m.sez) {
+      L.push(`\n## ${s.t}`);
+      for (const f of s.f) {
+        const v = valore(p, f, d);
+        if (f.tipo === "rub") { const c = cliente(v); L.push(`- ${f.l}: ${c ? `{{MOD.${f.k}}} (intestazione completa) / {{MOD.${f.k}.nome}} (solo nome) — ${({ azienda: "impresa/società", ente: "ente/condominio" })[c.tipo] || "persona privata"}` : "(non compilato)"}`); }
+        else if (f.tipo === "c") L.push(`- ${f.l}: ${(v || []).length ? v.join("; ") : "(nessuna selezione)"}`);
+        else if (f.tipo === "tab") {
+          const R = (v || []).filter((r) => Object.values(r).some((x) => String(x).trim()));
+          L.push(`- ${f.l}: ${R.length ? "" : "(nessuna riga)"}`);
+          R.forEach((r, i) => L.push(`  ${i + 1}. ` + f.col.map((c) => `${c.l}: ${c.p ? (r[c.k] ? `{{MOD.${f.k}.${i + 1}.${c.k}}}` : "(vuoto)") : r[c.k] || "(vuoto)"}`).join(" | ")));
+        } else if (f.p) L.push(`- ${f.l}: ${String(v).trim() ? `{{MOD.${f.k}}}` : "(non compilato: lascia [segnaposto])"}`);
+        else L.push(`- ${f.l}: ${String(v).trim() || "(non compilato)"}`);
+      }
+    }
+    return L.join("\n");
+  }
+  function campoMod(p, f, d) {
+    const v = valore(p, f, d), lab = `<small>${esc(f.l)}${f.p ? " 🔒" : ""}</small>`;
+    if (f.tipo === "rub") return `<label class="ass-campo">${lab}<select data-mf="${f.k}"><option value="">—</option>${CL.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map((c) => `<option value="${c.id}"${c.id === v ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></label>`;
+    if (f.tipo === "a") return `<label class="ass-campo">${lab}<textarea data-mf="${f.k}" rows="3">${esc(v)}</textarea></label>`;
+    if (f.tipo === "s") return `<label class="ass-campo">${lab}<select data-mf="${f.k}"><option value="">—</option>${f.o.map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+    if (f.tipo === "c") return `<div class="ass-campo">${lab}<div class="ass-check">${f.o.map((o) => `<label><input type="checkbox" data-mc="${f.k}" value="${esc(o)}"${(v || []).includes(o) ? " checked" : ""}> ${esc(o)}</label>`).join("")}</div></div>`;
+    if (f.tipo === "tab") return `<div class="ass-campo">${lab}${(v || []).map((r, i) => `<div class="ass-riga"><div class="ass-riga-top"><b>${i + 1}</b><button class="mini" data-mtdel="${f.k}:${i}">✕</button></div>${f.col.map((c) => `<label class="ass-campo"><small>${esc(c.l)}${c.p ? " 🔒" : ""}</small><input data-mt="${f.k}" data-r="${i}" data-c="${c.k}" value="${esc(r[c.k] || "")}"></label>`).join("")}</div>`).join("")}<button class="mini" data-mtadd="${f.k}">＋ Aggiungi riga</button></div>`;
+    return `<label class="ass-campo">${lab}<input data-mf="${f.k}" type="${f.tipo === "d" ? "date" : "text"}"${f.tipo === "n" ? ' inputmode="decimal"' : ""} value="${esc(v)}"></label>`;
+  }
+  function renderModulo(f, p, mid) {
+    const m = MOD()[mid]; if (!m) { A.modulo = null; return renderPratica(f, p); }
+    if (m.computo) return renderComputo(p);
+    const d = datiMod(p, mid);
+    return `<div class="ass-ph"><button class="mini" data-ass-modx>← Pratica</button><b>${m.ic} ${esc(m.nome)}</b></div>
+      ${m.norma ? `<p class="ass-nota">Riferimento: ${esc(m.norma)} · compilato ${completezza(p, mid) || "0%"}</p>` : ""}
+      ${m.sez.map((s, i) => `<details class="ass-sez"${i === (A.secAperta ?? 0) ? " open" : ""} data-msez="${i}"><summary>${i + 1}. ${esc(s.t)}</summary><div class="ass-griglia">${s.f.map((x) => campoMod(p, x, d)).join("")}</div></details>`).join("")}
+      ${A.attesa ? `<div class="ass-a ass-load">⏳ ${esc(A.passo || "Preparo il documento…")} <button class="mini" data-ass-stop>Annulla</button></div>` : `<button class="pop-btn ass-genera" data-ass-genera="${mid}">📄 Genera il documento completo</button>`}
+      ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
+      <p class="ass-nota">Si salva da solo mentre scrivi. I campi con 🔒 restano sul telefono: l'IA vede solo segnaposto e il documento esce già compilato. Il documento comparirà nella conversazione della pratica, scaricabile in Word.</p>`;
+  }
+  function salvaCampoMod(el) {
+    const p = pratica(A.aperta); if (!p || !A.modulo) return;
+    const d = datiMod(p, A.modulo), m = MOD()[A.modulo];
+    if (el.dataset.mf) d[el.dataset.mf] = el.value;
+    else if (el.dataset.mc) d[el.dataset.mc] = [...document.querySelectorAll(`[data-mc="${el.dataset.mc}"]:checked`)].map((x) => x.value);
+    else if (el.dataset.mt) { const f = campiMod(m).find((x) => x.k === el.dataset.mt); const T = (d[el.dataset.mt] = d[el.dataset.mt] || valore(p, f, {}).slice()); (T[+el.dataset.r] = T[+el.dataset.r] || {})[el.dataset.c] = el.value; }
+    p.agg = Date.now(); salvaListaPresto();
+  }
+  let tSalva = 0; const salvaListaPresto = () => { clearTimeout(tSalva); tSalva = setTimeout(salvaLista, 400); };
+
+  // ---------- computo metrico ----------
+  const UM = ["m", "m²", "m³", "kg", "t", "cad", "a corpo", "ore", "l", "%"];
+  const datiComputo = (p) => { const d = datiMod(p, "computo"); d.voci = d.voci || []; d.iva = d.iva ?? "10"; d.sicT = d.sicT || "%"; d.sicV = d.sicV ?? ""; return d; };
+  function quantita(v) { const fatt = [v.n, v.l, v.b, v.h].filter((x) => String(x ?? "").trim() !== "").map(numIt); return fatt.length ? fatt.reduce((a, b) => a * b, 1) : numIt(v.q); }
+  function totaliComputo(d) {
+    const caps = {}; let lav = 0;
+    d.voci.forEach((v) => { const imp = quantita(v) * numIt(v.pu); lav += imp; const c = v.cap || "Senza capitolo"; caps[c] = (caps[c] || 0) + imp; });
+    const sic = d.sicT === "%" ? (lav * numIt(d.sicV)) / 100 : numIt(d.sicV);
+    const imp = lav + sic, iva = (imp * numIt(d.iva)) / 100;
+    return { caps, lav, sic, imp, iva, tot: imp + iva };
+  }
+  function renderComputo(p) {
+    const d = datiComputo(p), T = totaliComputo(d);
+    return `<div class="ass-ph"><button class="mini" data-ass-modx>← Pratica</button><b>🧮 Computo metrico estimativo</b></div>
+      <div class="ass-nuova"><label class="ass-campo"><small>Descrivi i lavori (per farti proporre le voci dall'IA)</small><textarea data-cs="descr" rows="3" placeholder="es. rifacimento bagno 6 m²: demolizione pavimento e rivestimenti, nuovi impianti, posa gres, sanitari">${esc(d.descr || "")}</textarea></label>
+      ${A.attesa ? `<div class="ass-load">⏳ ${esc(A.passo || "Preparo le voci…")} <button class="mini" data-ass-stop>Annulla</button></div>` : `<button class="pop-btn" data-ass-proponi>✨ Proponi le voci con l'IA</button>`}</div>
+      ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
+      ${d.voci.map((v, i) => { const q = quantita(v), imp = q * numIt(v.pu); return `<div class="ass-riga ass-voce"><div class="ass-riga-top"><b>${i + 1}${v.cap ? " · " + esc(v.cap) : ""}</b><span data-imp="${i}">${euro(imp)}</span><button class="mini" data-cdel="${i}">✕</button></div>
+        <div class="ass-griglia">
+        <label class="ass-campo corto"><small>Capitolo</small><input data-cv="${i}:cap" value="${esc(v.cap || "")}"></label><label class="ass-campo corto"><small>Codice prezzario</small><input data-cv="${i}:cod" value="${esc(v.cod || "")}"></label>
+        <label class="ass-campo"><small>Descrizione</small><textarea data-cv="${i}:descr" rows="2">${esc(v.descr || "")}</textarea></label>
+        <label class="ass-campo corto"><small>U.M.</small><select data-cv="${i}:um">${UM.map((u) => `<option${u === v.um ? " selected" : ""}>${u}</option>`).join("")}</select></label>
+        <label class="ass-campo corto"><small>Parti uguali</small><input inputmode="decimal" data-cv="${i}:n" value="${esc(v.n ?? "")}"></label><label class="ass-campo corto"><small>Lungh.</small><input inputmode="decimal" data-cv="${i}:l" value="${esc(v.l ?? "")}"></label>
+        <label class="ass-campo corto"><small>Largh.</small><input inputmode="decimal" data-cv="${i}:b" value="${esc(v.b ?? "")}"></label><label class="ass-campo corto"><small>H / peso</small><input inputmode="decimal" data-cv="${i}:h" value="${esc(v.h ?? "")}"></label>
+        <label class="ass-campo corto"><small>Quantità${[v.n, v.l, v.b, v.h].some((x) => String(x ?? "").trim()) ? " (calcolata)" : ""}</small><input inputmode="decimal" data-cv="${i}:q" value="${[v.n, v.l, v.b, v.h].some((x) => String(x ?? "").trim()) ? n2(q) : esc(v.q ?? "")}"${[v.n, v.l, v.b, v.h].some((x) => String(x ?? "").trim()) ? " readonly" : ""}></label>
+        <label class="ass-campo corto"><small>Prezzo unit. €</small><input inputmode="decimal" data-cv="${i}:pu" value="${esc(v.pu ?? "")}"></label></div>${v.nota ? `<small class="ass-nota">${esc(v.nota)}</small>` : ""}</div>`; }).join("")}
+      <button class="mini" data-cadd>＋ Aggiungi voce</button>
+      <div class="ass-scheda ass-tot"><div data-tcap class="ass-tcap">${capsHtml(T)}</div>
+        <div><span>Importo lavori</span><b data-t="lav">${euro(T.lav)}</b></div>
+        <div><span>Oneri sicurezza <input class="ass-mini-in" inputmode="decimal" data-cs="sicV" value="${esc(d.sicV)}"><select data-cs="sicT"><option${d.sicT === "%" ? " selected" : ""}>%</option><option${d.sicT === "€" ? " selected" : ""}>€</option></select></span><span data-t="sic">${euro(T.sic)}</span></div>
+        <div><span>Totale imponibile</span><b data-t="imp">${euro(T.imp)}</b></div>
+        <div><span>IVA <input class="ass-mini-in" inputmode="decimal" data-cs="iva" value="${esc(d.iva)}"> %</span><span data-t="iva">${euro(T.iva)}</span></div>
+        <div class="ass-totale"><span>TOTALE</span><b data-t="tot">${euro(T.tot)}</b></div></div>
+      <div class="ass-az"><button class="mini" data-cexp="xls">⬇️ Excel</button><button class="mini" data-cexp="doc">⬇️ Word</button></div>
+      <p class="ass-nota">I prezzi proposti dall'IA sono indicativi: controllali sul Prezzario della Regione Campania in vigore e inserisci il codice della voce.</p>`;
+  }
+  const capsHtml = (T) => (Object.keys(T.caps).length > 1 ? Object.entries(T.caps).map(([c, x]) => `<div><span>${esc(c)}</span><span>${euro(x)}</span></div>`).join("") + "<hr>" : "");
+  function aggiornaComputoDom() {
+    const p = pratica(A.aperta); if (!p) return; const d = datiComputo(p), T = totaliComputo(d);
+    d.voci.forEach((v, i) => {
+      const calc = [v.n, v.l, v.b, v.h].some((x) => String(x ?? "").trim()), q = quantita(v);
+      const qi = document.querySelector(`[data-cv="${i}:q"]`);
+      if (qi) { if (calc) { qi.value = n2(q); qi.readOnly = true; } else if (qi.readOnly) { qi.readOnly = false; qi.value = v.q ?? ""; } }
+      const im = document.querySelector(`[data-imp="${i}"]`); if (im) im.textContent = euro(q * numIt(v.pu));
+    });
+    for (const k of ["lav", "sic", "imp", "iva", "tot"]) { const e = document.querySelector(`[data-t="${k}"]`); if (e) e.textContent = euro(T[k]); }
+    const c = document.querySelector("[data-tcap]"); if (c) c.innerHTML = capsHtml(T);
+  }
+  function salvaCampoComputo(el) {
+    const p = pratica(A.aperta); if (!p) return; const d = datiComputo(p);
+    if (el.dataset.cs) d[el.dataset.cs] = el.value;
+    if (el.dataset.cv) { const [i, k] = el.dataset.cv.split(":"); if (d.voci[+i]) d.voci[+i][k] = el.value; }
+    p.agg = Date.now(); salvaListaPresto();
+  }
+  function tabellaComputo(p, xls) {
+    const d = datiComputo(p), T = totaliComputo(d), td = (x, num) => `<td${num ? ' style="text-align:right' + (xls ? ";mso-number-format:'0.00'" : "") + '"' : ""}>${x}</td>`;
+    const fmt = (x) => (xls ? x.toFixed(2) : n2(x));
+    let rows = "", cap = null;
+    d.voci.forEach((v, i) => {
+      if ((v.cap || "") !== cap) { cap = v.cap || ""; if (cap) rows += `<tr><td colspan="7" style="background:#eee;font-weight:bold">${esc(cap)}</td></tr>`; }
+      const q = quantita(v);
+      rows += `<tr>${td(i + 1)}${td(esc(v.cod || ""))}${td(esc(v.descr || "") + ([v.n, v.l, v.b, v.h].some((x) => String(x ?? "").trim()) ? `<br><small>${[v.n, v.l, v.b, v.h].map((x) => String(x ?? "").trim() || "–").join(" × ")}</small>` : ""))}${td(esc(v.um || ""))}${td(fmt(q), 1)}${td(fmt(numIt(v.pu)), 1)}${td(fmt(q * numIt(v.pu)), 1)}</tr>`;
+    });
+    const tr = (l, x) => `<tr><td colspan="6" style="text-align:right;font-weight:bold">${l}</td>${td(fmt(x), 1)}</tr>`;
+    return `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:10pt"><tr style="background:#ddd"><th>N.</th><th>Codice</th><th>Descrizione</th><th>U.M.</th><th>Quantità</th><th>Prezzo €</th><th>Importo €</th></tr>${rows}
+      ${tr("Importo lavori", T.lav)}${tr(`Oneri della sicurezza${d.sicT === "%" ? ` (${d.sicV || 0}%)` : ""}`, T.sic)}${tr("Totale imponibile", T.imp)}${tr(`IVA ${d.iva || 0}%`, T.iva)}${tr("TOTALE", T.tot)}</table>`;
+  }
+  function esportaComputo(tipo) {
+    const p = pratica(A.aperta); if (!p) return;
+    const S = segnaposto(p.id), v = (k) => S[k][0] || "";
+    const testa = `<h2>COMPUTO METRICO ESTIMATIVO</h2><p><b>Committente:</b> ${esc(v("CLIENTE.INTESTAZIONE") || "")}<br><b>Lavori:</b> ${esc(p.titolo)}${v("IMMOBILE.INDIRIZZO") || v("IMMOBILE.COMUNE") ? `<br><b>Immobile:</b> ${esc([v("IMMOBILE.INDIRIZZO"), v("IMMOBILE.COMUNE")].filter(Boolean).join(", "))}${v("IMMOBILE.CATASTO") ? " – " + esc(v("IMMOBILE.CATASTO")) : ""}` : ""}<br><b>Data:</b> ${new Date().toLocaleDateString("it-IT")}</p>`;
+    const firma = `<p style="margin-top:30pt">Il tecnico<br>${esc(v("TECNICO.NOME"))}${v("TECNICO.ALBO") ? "<br>" + esc(v("TECNICO.ALBO")) : ""}</p>`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial;font-size:11pt}</style></head><body>${testa}${tabellaComputo(p, tipo === "xls")}${firma}</body></html>`;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + html], { type: tipo === "xls" ? "application/vnd.ms-excel" : "application/msword" }));
+    a.download = `Computo - ${p.titolo.replace(/[^\w\- àèéìòù]+/gi, "").trim().slice(0, 40)}.${tipo}`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  async function proponiVoci() {
+    const p = pratica(A.aperta); if (!p || A.attesa) return;
+    const d = datiComputo(p);
+    if (!String(d.descr || "").trim()) { A.errore = "Scrivi prima una descrizione dei lavori."; aggiorna(); return; }
+    A.errore = ""; A.attesa = true; A.annullato = false; A.inPratica = p.id; aggiorna();
+    try {
+      const r = await rispondi(`Lavori da computare: ${d.descr}\n${(p.imm || {}).comune ? "Comune: " + p.imm.comune : ""}\nVoci già presenti: ${d.voci.map((v) => v.descr).filter(Boolean).join("; ") || "nessuna"}`, {
+        istr: "Prepara le voci di un COMPUTO METRICO ESTIMATIVO per questi lavori, nell'ordine di esecuzione, raggruppate in capitoli (es. Demolizioni, Impianti, Finiture). Rispondi SOLO con un array JSON valido, senza testo prima o dopo e senza ```, con oggetti: {\"cap\": capitolo, \"descr\": descrizione tecnica completa della voce come in un prezzario, \"um\": una tra m, m², m³, kg, t, cad, a corpo, ore, l, \"q\": quantità stimata (numero), \"pu\": prezzo unitario indicativo in euro (numero) coerente con il Prezzario Regione Campania, \"nota\": come hai stimato la quantità}. Non inventare codici prezzario.",
+        cerca: d.descr });
+      const j = r.testo.slice(r.testo.indexOf("["), r.testo.lastIndexOf("]") + 1);
+      const voci = JSON.parse(j).filter((v) => v && v.descr);
+      if (!voci.length) throw new Error("Nessuna voce proposta");
+      voci.forEach((v) => d.voci.push({ cap: v.cap || "", descr: String(v.descr), um: UM.includes(v.um) ? v.um : "cad", q: String(v.q ?? "").replace(".", ","), pu: String(v.pu ?? "").replace(".", ","), nota: v.nota ? "IA: " + v.nota + " — prezzo da verificare" : "Prezzo da verificare" }));
+      p.agg = Date.now(); salvaLista();
+    } catch (e) {
+      A.errore = e.message === "ANNULLATO" ? "" : e instanceof SyntaxError ? "L'IA non ha restituito voci leggibili: riprova." : e.stato === 429 ? "Limite gratuito di Google raggiunto: riprova più tardi." : "Errore: " + e.message;
+    }
+    A.attesa = false; A.inPratica = null; aggiorna();
+  }
   function render() {
     if (!get(K.key, "") || A.impost) return schermataChiave();
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     let h = `<div class="ass-fig"><button class="chip${A.rubrica ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta(x.id) ? ` <small>${conta(x.id)}</small>` : ""}</button>`).join("")}</div>`;
     if (A.rubrica) return h + renderRubrica();
+    if (A.aperta && pratica(A.aperta) && A.modulo) return h + renderModulo(f, pratica(A.aperta), A.modulo);
     return h + (A.aperta && pratica(A.aperta) ? renderPratica(f, pratica(A.aperta)) : renderStudio(f));
   }
   const campi = (pref, L, o) => L.map(([k, l]) => `<label class="ass-campo${["cap", "prov", "foglio", "particella", "sub"].includes(k) ? " corto" : ""}"><small>${esc(l)}</small><input data-campo="${pref}.${k}" type="${k === "email" || k === "pec" ? "email" : k === "tel" ? "tel" : "text"}" value="${esc((o || {})[k] || "")}" autocomplete="off"></label>`).join("");
@@ -372,6 +549,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       <button class="pop-btn" data-ass-salvadati>Salva</button><button class="mini" data-ass-dati>Chiudi</button></div>`;
     const D = A.docs[p.id];
     if (D === undefined) caricaDocs(p.id);
+    const MM = Object.entries(MOD()).sort((a, b) => b[1].per.includes(f.id) - a[1].per.includes(f.id));
+    h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${MM.map(([k, m]) => `<button class="ass-azb${m.per.includes(f.id) ? "" : " sec"}" data-ass-mod="${k}">${m.ic} ${esc(m.nome.split(" – ")[0])}${completezza(p, k) ? `<small> · ${completezza(p, k)}</small>` : ""}</button>`).join("")}</div><small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
     h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
       ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}</small></span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
@@ -385,7 +564,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
-        h += `<div class="ass-a">${md(compila(m.t, p.id), tr)}
+        h += `<div class="ass-a">${md(compila(m.t, p.id, m.mid), tr)}
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
@@ -418,8 +597,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = A.aperta;
-    if ((!testo && !opz.azione) || A.attesa || !pid) return;
-    const az = opz.azione && AZIONI[opz.azione];
+    if ((!testo && !opz.azione && !opz.modulo) || A.attesa || !pid) return;
+    const mo = opz.modulo && MOD()[opz.modulo];
+    const az = opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
     const mostra = az ? `${az[0]}${testo ? " — " + testo : ""}` : testo;
     A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid;
     aggiorna();
@@ -431,7 +611,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       const r = await rispondi(domanda, { parti, istr: az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined });
-      M.push({ r: "a", t: r.testo, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      if (mo) { A.modulo = null; }
+      M.push({ r: "a", t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (M.length > 300) M.splice(0, M.length - 300);
       put("ass_p_" + pid, M);
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
@@ -482,8 +663,12 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   }
 
   window.renderAssistenti = render;
-  document.addEventListener("input", (e) => { if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
+  document.addEventListener("input", (e) => {
+    if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
+    if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
   document.addEventListener("change", async (e) => {
+    if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mc)) { salvaCampoMod(e.target); return; }
+    if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs)) { salvaCampoComputo(e.target); salvaLista(); aggiornaComputoDom(); return; }
     if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]);
     if (e.target.classList.contains("ass-tipo")) { const g = e.target.closest(".ass-cli"); if (g) g.className = g.className.replace(/tipo-\w+/, "tipo-" + e.target.value); return; }
     if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && A.dati) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
@@ -519,7 +704,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (fi) { A.filtro = fi.dataset.assFilt; aggiorna(); return; }
     const ap = t.closest("[data-ass-apri]");
     if (ap) { A.aperta = ap.dataset.assApri; A.bozza = ""; A.errore = ""; A.dati = false; A.scorri = true; aggiorna(); return; }
-    if (t.closest("[data-ass-studio]")) { A.aperta = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-studio]")) { A.aperta = null; A.modulo = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-dati]")) { A.dati = !A.dati; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-salvadati]")) {
@@ -554,12 +739,27 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (t.closest("[data-ass-clidel]")) { const c = cliente(A.cliEdit); if (c && confirm(`Eliminare ${c.nome} dalla rubrica? Le pratiche restano, senza committente.`)) { CL = CL.filter((x) => x.id !== c.id); PR.forEach((p) => { if (p.cliente === c.id) delete p.cliente; }); salvaClienti(); salvaLista(); A.cliEdit = null; aggiorna(); } return; }
     const vp = t.closest("[data-ass-vaip]");
     if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
+    const mb = t.closest("[data-ass-mod]");
+    if (mb) { A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-modx]")) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
+    const gen = t.closest("[data-ass-genera]");
+    if (gen) { salvaLista(); invia("", { modulo: gen.dataset.assGenera }); return; }
+    const ta = t.closest("[data-mtadd]");
+    if (ta) { const p = pratica(A.aperta), m = MOD()[A.modulo], fk = ta.dataset.mtadd, ff = campiMod(m).find((x) => x.k === fk), d = datiMod(p, A.modulo); (d[fk] = d[fk] || valore(p, ff, {}).slice()).push({}); A.secAperta = +ta.closest("[data-msez]").dataset.msez; salvaLista(); aggiorna(); return; }
+    const tdl = t.closest("[data-mtdel]");
+    if (tdl) { const [fk, i] = tdl.dataset.mtdel.split(":"); const d = datiMod(pratica(A.aperta), A.modulo); (d[fk] || []).splice(+i, 1); A.secAperta = +tdl.closest("[data-msez]").dataset.msez; salvaLista(); aggiorna(); return; }
+    if (t.closest("[data-cadd]")) { datiComputo(pratica(A.aperta)).voci.push({ um: "m²" }); salvaLista(); aggiorna(); const v = document.querySelectorAll(".ass-voce"); if (v.length) v[v.length - 1].scrollIntoView({ block: "center" }); return; }
+    const cd = t.closest("[data-cdel]");
+    if (cd) { if (confirm("Eliminare questa voce?")) { datiComputo(pratica(A.aperta)).voci.splice(+cd.dataset.cdel, 1); salvaLista(); aggiorna(); } return; }
+    if (t.closest("[data-ass-proponi]")) { proponiVoci(); return; }
+    const ce2 = t.closest("[data-cexp]");
+    if (ce2) { salvaLista(); esportaComputo(ce2.dataset.cexp); return; }
     const az = t.closest("[data-ass-az]");
     if (az) { A.azApert = false; invia(($("#ass-in") || {}).value, { azione: az.dataset.assAz }); return; }
     const dd = t.closest("[data-ass-docdel]");
     if (dd) { delDoc(dd.dataset.assDocdel).then(() => caricaDocs(A.aperta)); return; }
     const wd = t.closest("[data-ass-word]");
-    if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta)); return; }
+    if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta, m.mid)); return; }
     if (t.closest("[data-ass-salva]")) {
       const v = ($("#ass-key").value || "").replace(/\s+/g, "");
       if (!/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }
@@ -571,7 +771,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
     if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
     const cp = t.closest("[data-ass-copia]");
-    if (cp) { const m = msgs()[+cp.dataset.assCopia]; if (m && navigator.clipboard) navigator.clipboard.writeText(compila(m.t, A.aperta).replace(/\s?\[[NAB]\d+\]/g, "")); cp.textContent = "Copiato ✓"; return; }
+    if (cp) { const m = msgs()[+cp.dataset.assCopia]; if (m && navigator.clipboard) navigator.clipboard.writeText(compila(m.t, A.aperta, m.mid).replace(/\s?\[[NAB]\d+\]/g, "")); cp.textContent = "Copiato ✓"; return; }
     const an = t.closest("[data-anews]");
     if (an) { e.preventDefault(); const n = state.news.find((x) => x.id === an.dataset.anews); if (n) apriNews(n); }
   });
