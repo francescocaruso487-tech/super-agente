@@ -104,6 +104,39 @@
         if (d.getTime() !== orig.getTime()) spost = `${orig.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })} è sabato o festivo: ${avanti ? "prorogato al primo giorno lavorativo successivo (art. 155 c.p.c.)" : "anticipato al giorno lavorativo precedente"}.`;
         return riga("Partenza", new Date(v.da + "T12:00:00").toLocaleDateString("it-IT")) + riga("Durata", `${q} ${v.unita}${fer ? " + sospensione feriale" : ""}`) + tot(avanti ? "Scadenza" : "Ultimo giorno utile", d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + (spost ? `<small class="ass-nota">${spost}</small>` : "") + `<small class="ass-nota">Il giorno di partenza non si conta. Verifica sempre il termine nel caso concreto (riti speciali, termini non sospesi).</small>`;
       } },
+    { id: "compravendita", ic: "🏡", nome: "Imposte compravendita casa", per: ["notaio", "commercialista", "caf", "geometra"],
+      campi: [["vend", "Venditore", "Privato", ["Privato", "Impresa con vendita esente IVA", "Impresa con IVA (costruttrice entro 5 anni o opzione)"]], ["prezzo", "Prezzo dichiarato (€)", "180000"], ["rendita", "Rendita catastale abitazione + pertinenze (€)", "650"], ["cat", "Categoria", "A/2 – A/7 (non di lusso)", ["A/2 – A/7 (non di lusso)", "A/1, A/8, A/9 (lusso)"]], ["prima", "Agevolazione prima casa", "Sì", ["Sì", "No"]], ["pv", "Acquirente persona fisica che usa il prezzo-valore", "Sì", ["Sì", "No"]]],
+      calc: (v) => {
+        const prezzo = n(v.prezzo), lusso = /^A\/1/.test(v.cat), prima = v.prima === "Sì" && !lusso, iva = /IVA \(/.test(v.vend);
+        const valCat = n(v.rendita) * 1.05 * (prima ? 110 : 120);
+        if (iva) { const a = prima ? 4 : lusso ? 22 : 10; return riga(`IVA ${a}%`, eu(prezzo * a / 100)) + riga("Registro", eu(200)) + riga("Ipotecaria", eu(200)) + riga("Catastale", eu(200)) + tot("Totale imposte", eu(prezzo * a / 100 + 600)) + `<small class="ass-nota">Con IVA il prezzo-valore non si applica: le imposte si calcolano sul prezzo.</small>`; }
+        const base = v.pv === "Sì" && !lusso ? Math.max(valCat, 0) : prezzo, aliq = prima ? 2 : 9, reg = Math.max(1000, base * aliq / 100);
+        return riga(v.pv === "Sì" && !lusso ? `Base imponibile: valore catastale (rendita × 1,05 × ${prima ? 110 : 120})` : "Base imponibile: prezzo", eu(base)) + riga(`Registro ${aliq}% (minimo 1.000 €)`, eu(reg)) + riga("Ipotecaria", eu(50)) + riga("Catastale", eu(50)) + tot("Totale imposte", eu(reg + 100)) + `<small class="ass-nota">Prezzo-valore (L. 266/2005): solo per abitazioni e pertinenze, acquirente persona fisica che non agisce nell'attività d'impresa, su richiesta in atto. ${prima ? "Prima casa: verifica i requisiti (residenza entro 18 mesi, nessun'altra casa nel Comune, nessuna agevolata in Italia salvo vendita entro 2 anni)." : ""} Esclusi onorario e spese del notaio.</small>`;
+      } },
+    { id: "successione", ic: "🕊️", nome: "Imposta di successione / donazione", per: ["notaio", "caf", "commercialista"],
+      campi: [["tipo", "Atto", "Successione", ["Successione", "Donazione"]], ["quota", "Valore ricevuto da questo beneficiario (€)", "400000"], ["par", "Parentela con il defunto / donante", "Coniuge, figli, genitori (linea retta)", ["Coniuge, figli, genitori (linea retta)", "Fratelli e sorelle", "Altri parenti fino al 4° grado, affini", "Altri soggetti"]], ["dis", "Beneficiario con disabilità grave (L. 104/1992)", "No", ["No", "Sì"]], ["imm", "Di cui immobili: valore catastale (€)", "150000"], ["pc", "Agevolazione prima casa sugli immobili", "No", ["No", "Sì"]]],
+      calc: (v) => {
+        const T = { "Coniuge, figli, genitori (linea retta)": [4, 1e6], "Fratelli e sorelle": [6, 1e5], "Altri parenti fino al 4° grado, affini": [6, 0], "Altri soggetti": [8, 0] }[v.par];
+        const fr = v.dis === "Sì" ? 1.5e6 : T[1], imp = Math.max(0, n(v.quota) - fr) * T[0] / 100, im = n(v.imm), pc = v.pc === "Sì";
+        const ipo = im ? (pc ? 200 : im * 0.02) : 0, cat = im ? (pc ? 200 : im * 0.01) : 0;
+        return riga(`Franchigia`, eu(fr)) + riga(`Imposta di ${v.tipo.toLowerCase()} ${T[0]}% sull'eccedenza`, eu(imp)) + (im ? riga(`Ipotecaria ${pc ? "(fissa)" : "2%"}`, eu(ipo)) + riga(`Catastale ${pc ? "(fissa)" : "1%"}`, eu(cat)) : "") + tot("Totale imposte", eu(imp + ipo + cat)) + `<small class="ass-nota">Aliquote e franchigie art. 7 D.Lgs. 346/1990 (4% oltre 1 milione per coniuge e linea retta, 6% oltre 100.000 € per fratelli, 6% e 8% senza franchigia). Dal 2026 le franchigie di donazioni e successioni si calcolano separatamente. In successione la dichiarazione va presentata entro 12 mesi; sono dovuti anche bollo e tributi speciali.</small>`;
+      } },
+    { id: "usufrutto", ic: "👴", nome: "Usufrutto e nuda proprietà", per: ["notaio", "caf", "commercialista", "geometra"],
+      campi: [["val", "Valore della piena proprietà (€)", "200000"], ["eta", "Età dell'usufruttuario (anni compiuti)", "70"]],
+      calc: (v) => {
+        const e = n(v.eta), F = [[20, 95], [30, 90], [40, 85], [45, 80], [50, 75], [53, 70], [56, 65], [60, 60], [63, 55], [66, 50], [69, 45], [72, 40], [75, 35], [78, 30], [82, 25], [86, 20], [92, 15], [99, 10]];
+        const p = (F.find(([m]) => e <= m) || [0, 10])[1], val = n(v.val);
+        return riga("Percentuale usufrutto", p + "%") + riga("Valore usufrutto", eu(val * p / 100), 1) + tot("Valore nuda proprietà", eu(val * (100 - p) / 100)) + `<small class="ass-nota">Coefficienti 2026 (D.Lgs. 139/2024, confermati dal D.M. 24/12/2025, tasso di riferimento 2,5%). Per usufrutto a tempo determinato il calcolo è diverso.</small>`;
+      } },
+    { id: "plusvalenza", ic: "📈", nome: "Plusvalenza vendita immobile", per: ["notaio", "commercialista", "caf"],
+      campi: [["vend", "Prezzo di vendita (€)", "220000"], ["acq", "Prezzo di acquisto o valore dichiarato in successione/donazione (€)", "180000"], ["spese", "Spese incrementative documentate e oneri di acquisto (€)", "10000"], ["anni", "Anni di possesso", "3"], ["princ", "Abitazione principale per la maggior parte del periodo", "No", ["No", "Sì"]], ["orig", "Provenienza", "Acquisto", ["Acquisto", "Successione", "Donazione (conta il possesso del donante)"]]],
+      calc: (v) => {
+        const pl = n(v.vend) - n(v.acq) - n(v.spese);
+        if (/Successione/.test(v.orig)) return `<p class="ass-nota">Immobile ricevuto in successione: la plusvalenza non è tassata.</p>`;
+        if (n(v.anni) > 5 || v.princ === "Sì") return riga("Plusvalenza", eu(Math.max(0, pl))) + tot("Imposta", "Non dovuta") + `<small class="ass-nota">Vendita dopo 5 anni dall'acquisto o casa adibita ad abitazione principale per la maggior parte del periodo: plusvalenza non tassata (art. 67 TUIR). Attenzione: regole diverse per immobili con interventi Superbonus.</small>`;
+        if (pl <= 0) return tot("Plusvalenza", "Nessuna");
+        return riga("Plusvalenza", eu(pl), 1) + tot("Imposta sostitutiva 26% (opzione in atto)", eu(pl * 0.26)) + `<small class="ass-nota">In alternativa tassazione IRPEF separata in dichiarazione. L'imposta sostitutiva si chiede al notaio, che la versa.</small>`;
+      } },
     { id: "iva", ic: "➗", nome: "Scorporo e aggiunta IVA", per: ["commercialista", "caf", "geometra", "ingegnere", "architetto", "perito", "avvocato", "lavoro", "sicurezza", "notaio"],
       campi: [["imp", "Importo (€)", "1220"], ["aliq", "Aliquota IVA", "22", ["22", "10", "5", "4"]], ["modo", "L'importo è", "IVA inclusa", ["IVA inclusa", "IVA esclusa"]]],
       calc: (v) => { const x = n(v.imp), a = n(v.aliq); const imp = v.modo === "IVA inclusa" ? x / (1 + a / 100) : x; return riga("Imponibile", eu(imp)) + riga(`IVA ${a}%`, eu((imp * a) / 100)) + tot("Totale", eu(imp * (1 + a / 100))); } },
