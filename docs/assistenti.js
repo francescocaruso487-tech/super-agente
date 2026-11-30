@@ -99,8 +99,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   async function modelli(key) {
     const c = get(K.mod, null);
     if (c && c.k === key.slice(-6) && Date.now() - c.t < 7 * 864e5) return c.lista;
-    const r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
-    if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? "CHIAVE" : "Rete " + r.status);
+    let r = await fetch(`${API}/models?pageSize=200&key=${encodeURIComponent(key)}`);
+    if (r.status === 400 || r.status === 401 || r.status === 403) r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
+    if (!r.ok) throw new Error(r.status === 400 || r.status === 401 || r.status === 403 ? "CHIAVE" : "Rete " + r.status);
     const d = await r.json();
     const ver = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
     const lista = (d.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
@@ -112,9 +113,9 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     return lista;
   }
   async function chiama(key, modello, corpo) {
-    const r = await fetch(`${API}/models/${modello}:generateContent?key=${encodeURIComponent(key)}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo),
-    });
+    const opz = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) };
+    let r = await fetch(`${API}/models/${modello}:generateContent?key=${encodeURIComponent(key)}`, opz);
+    if (r.status === 401) r = await fetch(`${API}/models/${modello}:generateContent`, { ...opz, headers: { ...opz.headers, "x-goog-api-key": key } });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error((d.error && d.error.message) || "Errore " + r.status); e.stato = r.status; throw e; }
     return d;
@@ -145,7 +146,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
           return { testo, modello: m, web: webFonti, trovati };
         } catch (e) {
           ultimo = e;
-          if (e.stato === 400 && /api key|API_KEY/i.test(e.message)) throw new Error("CHIAVE");
+          if (e.stato === 401 || (e.stato === 400 && /api key|API_KEY/i.test(e.message))) throw new Error("CHIAVE");
           if (web) { if (e.stato === 429 || e.stato === 400 || e.stato === 403) { put("ass_noweb", Date.now() + 6 * 36e5); continue; } }
           if (e.stato === 429 || e.stato === 404 || e.stato === 403) { salta[m] = Date.now() + (e.stato === 429 ? 36e5 : 7 * 864e5); put("ass_skip", salta); }
           break; // passa al modello successivo
@@ -185,7 +186,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       <ol><li>Apri <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a> con il tuo account Google.</li>
       <li>Tocca <b>Crea chiave API</b> (Create API key) e copiala.</li>
       <li>Incollala qui sotto e tocca Salva.</li></ol>
-      <input id="ass-key" type="password" placeholder="Incolla la chiave (inizia con AIza…)" autocomplete="off">
+      <input id="ass-key" type="password" placeholder="Incolla la chiave (inizia con AQ. o AIza)" autocomplete="off">
       <button class="pop-btn" data-ass-salva>Salva la chiave</button>
       <p class="ass-nota">La chiave resta solo su questo telefono. Nel piano gratuito Google può usare le domande per migliorare i suoi servizi: non scrivere nomi, codici fiscali o dati personali dei clienti.</p>
       ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}</div>`;
@@ -246,7 +247,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
       A.scorri = true;
     } catch (e) {
       A.chat[A.fig] = domandaPrima; A.bozza = testo;
-      A.errore = e.message === "CHIAVE" ? "La chiave non è valida: controllala e salvala di nuovo." :
+      A.errore = e.message === "CHIAVE" ? "Google non accetta la chiave. Controlla di averla copiata intera; se è appena creata aspetta 1-2 minuti e riprova." :
         e.stato === 429 ? "Hai raggiunto il limite gratuito di Google per ora: riprova tra qualche minuto (o domani)." :
         /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : "Errore: " + e.message;
       if (e.message === "CHIAVE") A.impost = true;
@@ -262,8 +263,8 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const fg = t.closest("[data-ass-fig]");
     if (fg) { A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-salva]")) {
-      const v = ($("#ass-key").value || "").trim();
-      if (!/^AIza[\w-]{20,}$/.test(v)) { A.errore = "La chiave non sembra corretta: deve iniziare con AIza."; aggiorna(); return; }
+      const v = ($("#ass-key").value || "").replace(/\s+/g, "");
+      if (!/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }
       put(K.key, v); localStorage.removeItem(K.mod); A.impost = false; A.errore = ""; aggiorna(); return;
     }
     if (t.closest("[data-ass-invia]")) { invia(($("#ass-in") || {}).value); return; }

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     pg.screenshot(path="../replica/screens/ass_chiave.png")
     pg.fill("#ass-key","sbagliata"); pg.locator("[data-ass-salva]").click(); pg.wait_for_timeout(200)
     print("errore chiave:", pg.locator(".ass-err").inner_text())
-    pg.fill("#ass-key","AIza"+"x"*35); pg.locator("[data-ass-salva]").click(); pg.wait_for_timeout(300)
+    pg.fill("#ass-key","AQ.Ab8RN6"+"x"*40); pg.locator("[data-ass-salva]").click(); pg.wait_for_timeout(300)
     print("figure:", pg.locator("[data-ass-fig]").count(), "esempi:", pg.locator("[data-ass-es]").count())
     pg.fill("#ass-in","Che pratica serve per aprire una finestra? superbonus cila")
     pg.locator("[data-ass-invia]").click(); pg.wait_for_timeout(1500)
