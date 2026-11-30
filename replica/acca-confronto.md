@@ -25,17 +25,17 @@ Metodo: clean-room. Si prendono le funzioni e i flussi, non testi, archivi o cod
 | Stima incidenza manodopera | PriMus | no | sì |
 | Stima incidenza sicurezza | PriMus | parziale | sì |
 | Disciplinare tecnico | PriMus | no | sì (IA dal computo) |
-| Quadro comparativo offerte | PriMus | no | no |
-| Analisi prezzi | PriMus-A | no | no |
-| Contabilità / SAL (D.M. 49/2018) | PriMus | no | no |
+| Quadro comparativo offerte | PriMus | no | sì (v79) |
+| Analisi prezzi | PriMus-A | no | sì (v79, con proposta IA) |
+| Contabilità / SAL | PriMus | no | sì per lavori privati (v79): libretto misure, SAL, certificato di pagamento |
 | Prezzari regionali integrati | PriMus | no | skip: dati non disponibili in modo libero e affidabile |
 | BIM / IFC, layout 3D | HSBIM | no | skip |
 
-Punteggio parità (sì=1, parziale=0,5): prima 5/24, v78 19,5/24.
+Punteggio parità (sì=1, parziale=0,5): prima 5/24, v78 19,5/24, v79 22,5/24.
 
 ## Cosa dicono gli utenti (PriMus, Capterra)
 Piace: completezza, tutto in un programma, export PDF ordinato. Non piace: curva di apprendimento ripida, inserimento dati manuale e lento, prezzo.
 Per noi: vantaggio da difendere = precompilazione dalla pratica e dalla rubrica + proposte dell'IA (meno dati da inserire a mano) + interfaccia semplice.
 
 ## Prossimi passi
-Quadro comparativo offerte, analisi prezzi, contabilità SAL; poi ridisegno grafico (architect, design, build).
+Ridisegno grafico (architect, design, build). Restano fuori: prezzari regionali integrati e BIM.

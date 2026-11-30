@@ -410,9 +410,120 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const B = impr + tec + cassa + iva + ivaTec + altre;
     return { caps, lav, sic, imp, iva, tot: imp + iva, mo, moPerc: lav ? (mo / lav) * 100 : 0, qe: { impr, tec, cassa, ivaTec, altre, B, tot: imp + B } };
   }
+  // ---------- schede del computo: analisi prezzi, offerte, contabilità ----------
+  const SCHEDE_C = [["computo", "🧮 Computo"], ["analisi", "🔬 Analisi prezzi"], ["offerte", "⚖️ Offerte"], ["sal", "📈 Contabilità SAL"]];
+  const tabsComputo = () => `<div class="ass-filt ass-ctabs">${SCHEDE_C.map(([k, l]) => `<button class="chip${(A.ctab || "computo") === k ? " on" : ""}" data-ctab="${k}">${l}</button>`).join("")}</div>`;
+  const testaComputo = (t) => `<div class="ass-ph"><button class="mini" data-ass-modx>← Pratica</button><b>${t}</b></div>${tabsComputo()}`;
+  const TIPI_AN = [["mo", "Manodopera"], ["mat", "Materiali"], ["noli", "Noli"], ["tr", "Trasporti"]];
+  function calcAnalisi(v) {
+    const R = v.an || [], sg = numIt(v.sg ?? 15), ut = numIt(v.ut ?? 10), rif = numIt(v.rif) || 1;
+    const per = {}; let tot = 0; R.forEach((r) => { const x = numIt(r.q) * numIt(r.pu); tot += x; per[r.t || "mat"] = (per[r.t || "mat"] || 0) + x; });
+    const conSg = tot * (1 + sg / 100), conUt = conSg * (1 + ut / 100), prezzo = conUt / rif;
+    return { tot, per, conSg, conUt, prezzo, moPerc: conUt ? ((per.mo || 0) / conUt) * 100 : 0 };
+  }
+  function renderAnalisi(p) {
+    const d = datiComputo(p);
+    if (!d.voci.length) return testaComputo("🔬 Analisi prezzi") + `<div class="ass-vuoto"><p>Aggiungi prima le voci nel computo.</p></div>`;
+    const i = Math.min(A.anVoce || 0, d.voci.length - 1), v = d.voci[i], c = calcAnalisi(v);
+    return testaComputo("🔬 Analisi prezzi") + `<label class="ass-campo"><small>Voce da analizzare</small><select data-anvoce>${d.voci.map((x, k) => `<option value="${k}"${k === i ? " selected" : ""}>${k + 1}. ${esc((x.descr || "voce senza descrizione").slice(0, 60))}</option>`).join("")}</select></label>
+      <p class="ass-nota">Analisi per <input class="ass-mini-in" inputmode="decimal" data-ca="rif" value="${esc(v.rif ?? "1")}"> ${esc(v.um || "")} · prezzo attuale nel computo: ${euro(numIt(v.pu))}</p>
+      ${(v.an || []).map((r, k) => `<div class="ass-riga"><div class="ass-riga-top"><select data-car="${k}:t">${TIPI_AN.map(([t, l]) => `<option value="${t}"${(r.t || "mat") === t ? " selected" : ""}>${l}</option>`).join("")}</select><span>${euro(numIt(r.q) * numIt(r.pu))}</span><button class="mini" data-cardel="${k}">✕</button></div>
+        <div class="ass-griglia"><label class="ass-campo"><small>Descrizione (es. operaio specializzato, cemento 325)</small><input data-car="${k}:d" value="${esc(r.d || "")}"></label>
+        <label class="ass-campo corto"><small>U.M.</small><input data-car="${k}:um" value="${esc(r.um || "")}"></label><label class="ass-campo corto"><small>Quantità</small><input inputmode="decimal" data-car="${k}:q" value="${esc(r.q ?? "")}"></label><label class="ass-campo corto"><small>Prezzo €</small><input inputmode="decimal" data-car="${k}:pu" value="${esc(r.pu ?? "")}"></label></div></div>`).join("")}
+      <div class="ass-az"><button class="mini" data-caadd>＋ Elemento</button>${A.attesa ? `<span class="ass-load">⏳ ${esc(A.passo || "")}</span>` : `<button class="mini" data-ass-anai>✨ Proponi analisi con l'IA</button>`}</div>
+      ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
+      <div class="ass-scheda ass-tot">${TIPI_AN.map(([t, l]) => `<div><span>${l}</span><span>${euro(c.per[t] || 0)}</span></div>`).join("")}
+        <div><span>Totale costi</span><b>${euro(c.tot)}</b></div>
+        <div><span>Spese generali <input class="ass-mini-in" inputmode="decimal" data-ca="sg" value="${esc(v.sg ?? "15")}"> %</span><span>${euro(c.conSg - c.tot)}</span></div>
+        <div><span>Utile d'impresa <input class="ass-mini-in" inputmode="decimal" data-ca="ut" value="${esc(v.ut ?? "10")}"> %</span><span>${euro(c.conUt - c.conSg)}</span></div>
+        <div class="ass-totale"><span>Prezzo per ${esc(v.um || "unità")}</span><b>${euro(c.prezzo)}</b></div><small class="ass-nota">Incidenza manodopera ${n2(c.moPerc)}%</small></div>
+      <button class="pop-btn ass-genera" data-caapplica>Usa questo prezzo nel computo</button>`;
+  }
+  // offerte
+  const prezzoOff = (o, v, i) => (o.modo === "voci" ? numIt((o.prezzi || {})[i]) : numIt(v.pu) * (1 - numIt(o.ribasso) / 100));
+  function totOfferta(d, o) { return d.voci.reduce((t, v, i) => t + quantita(v) * prezzoOff(o, v, i), 0); }
+  function renderOfferte(p) {
+    const d = datiComputo(p); d.offerte = d.offerte || [];
+    const base = totaliComputo(d).lav;
+    if (!d.voci.length) return testaComputo("⚖️ Offerte") + `<div class="ass-vuoto"><p>Aggiungi prima le voci nel computo: è la base su cui confrontare le offerte.</p></div>`;
+    const cl = (o) => (cliente(o.imp) || {}).nome || o.nome || "Impresa senza nome";
+    const classifica = d.offerte.map((o, k) => [k, totOfferta(d, o)]).filter((x) => x[1] > 0).sort((a, b) => a[1] - b[1]);
+    return testaComputo("⚖️ Quadro comparativo offerte") + `<p class="ass-nota">Importo a base (computo, senza sicurezza): <b>${euro(base)}</b></p>
+      ${d.offerte.map((o, k) => { const t = totOfferta(d, o), rib = base ? (1 - t / base) * 100 : 0; return `<div class="ass-riga${d.agg === k ? " ass-agg" : ""}"><div class="ass-riga-top"><b>${k + 1}. ${esc(cl(o))}${d.agg === k ? " ✓ aggiudicata" : ""}</b><button class="mini" data-codel="${k}">✕</button></div>
+        <div class="ass-griglia"><label class="ass-campo"><small>Impresa (rubrica)</small><select data-co="${k}:imp"><option value="">— scrivi il nome sotto —</option>${CL.filter((c) => c.tipo === "azienda" || o.imp === c.id).map((c) => `<option value="${c.id}"${c.id === o.imp ? " selected" : ""}>${esc(c.nome)}</option>`).join("")}</select></label>
+        ${o.imp ? "" : `<label class="ass-campo"><small>Nome impresa</small><input data-co="${k}:nome" value="${esc(o.nome || "")}"></label>`}
+        <label class="ass-campo corto"><small>Offerta come</small><select data-co="${k}:modo"><option value="rib"${o.modo !== "voci" ? " selected" : ""}>Ribasso unico %</option><option value="voci"${o.modo === "voci" ? " selected" : ""}>Prezzi per voce</option></select></label>
+        ${o.modo === "voci" ? d.voci.map((v, i) => `<label class="ass-campo"><small>${i + 1}. ${esc((v.descr || "").slice(0, 50))} (${esc(v.um || "")}, base ${n2(numIt(v.pu))})</small><input inputmode="decimal" data-cop="${k}:${i}" value="${esc((o.prezzi || {})[i] ?? "")}"></label>`).join("") : `<label class="ass-campo corto"><small>Ribasso %</small><input inputmode="decimal" data-co="${k}:ribasso" value="${esc(o.ribasso ?? "")}"></label>`}</div>
+        <div class="ass-riga-top"><span>Totale offerto: <b>${euro(t)}</b> · ribasso ${n2(rib)}%</span><button class="mini" data-coagg="${k}">${d.agg === k ? "Annulla" : "Aggiudica"}</button></div></div>`; }).join("")}
+      <button class="mini" data-coadd>＋ Aggiungi offerta</button>
+      ${classifica.length > 1 ? `<div class="ass-scheda ass-tot"><b>🏆 Classifica</b>${classifica.map(([k, t], n) => `<div><span>${n + 1}. ${esc(cl(d.offerte[k]))}</span><span>${euro(t)}</span></div>`).join("")}<small class="ass-nota">Differenza tra prima e seconda: ${euro(classifica[1][1] - classifica[0][1])}</small></div>` : ""}
+      ${d.offerte.length ? `<div class="ass-az"><button class="mini" data-cexp="qc">⬇️ Quadro comparativo (Word)</button></div>` : ""}`;
+  }
+  // contabilità SAL
+  const prezzoContratto = (d, v, i) => (d.agg !== undefined && d.offerte && d.offerte[d.agg] ? prezzoOff(d.offerte[d.agg], v, i) : numIt(v.pu));
+  function calcSal(d, k) {
+    const s = d.sal[k], T = totaliComputo(d);
+    const contr = d.voci.reduce((t, v, i) => t + quantita(v) * prezzoContratto(d, v, i), 0);
+    const esec = d.voci.reduce((t, v, i) => t + numIt((s.q || {})[i]) * prezzoContratto(d, v, i), 0);
+    const av = contr ? esec / contr : 0, sic = T.sic * av, lordo = esec + sic, rit = (lordo * numIt(d.ritenuta ?? 0)) / 100;
+    const prec = d.sal.slice(0, k).reduce((t, x, j) => t + calcSalNetto(d, j), 0);
+    const netto = lordo - rit, cert = netto - prec, iva = (cert * numIt(d.iva)) / 100;
+    return { contr, esec, av, sic, lordo, rit, prec, cert, iva, tot: cert + iva };
+  }
+  function calcSalNetto(d, k) { const c = calcSal(d, k); return c.lordo - c.rit; }
+  function renderSal(p) {
+    const d = datiComputo(p); d.sal = d.sal || [];
+    if (!d.voci.length) return testaComputo("📈 Contabilità lavori") + `<div class="ass-vuoto"><p>Aggiungi prima le voci nel computo.</p></div>`;
+    const k = Math.min(A.salN ?? d.sal.length - 1, d.sal.length - 1), s = d.sal[k];
+    let h = testaComputo("📈 Contabilità lavori (SAL)") + `<p class="ass-nota">Prezzi: ${d.agg !== undefined && d.offerte && d.offerte[d.agg] ? "dell'offerta aggiudicata" : "del computo (nessuna offerta aggiudicata)"} · Ritenuta a garanzia <input class="ass-mini-in" inputmode="decimal" data-cs="ritenuta" value="${esc(d.ritenuta ?? "0")}"> %</p>
+      <div class="ass-filt">${d.sal.map((x, j) => `<button class="chip${j === k ? " on" : ""}" data-saln="${j}">SAL ${j + 1}</button>`).join("")}<button class="chip" data-saladd>＋ Nuovo SAL</button></div>`;
+    if (!s) return h + `<div class="ass-vuoto"><p>Nessuno stato di avanzamento. Tocca <b>＋ Nuovo SAL</b> e inserisci le quantità eseguite fino a quella data.</p></div>`;
+    const c = calcSal(d, k);
+    h += `<label class="ass-campo corto"><small>Data del SAL ${k + 1}</small><input type="date" data-sal="${k}:data" value="${esc(s.data || "")}"></label>
+      <p class="ass-nota">Inserisci le quantità eseguite <b>dall'inizio dei lavori</b> (cumulative).</p>
+      ${d.voci.map((v, i) => { const qt = quantita(v), qe = numIt((s.q || {})[i]); return `<div class="ass-riga"><div class="ass-riga-top"><span>${i + 1}. ${esc((v.descr || "").slice(0, 60))}</span><small>${qt ? Math.round((qe / qt) * 100) : 0}%</small></div>
+        <div class="ass-griglia"><label class="ass-campo corto"><small>Eseguito (${esc(v.um || "")}) su ${n2(qt)}</small><input inputmode="decimal" data-salq="${k}:${i}" value="${esc((s.q || {})[i] ?? "")}"></label><button class="mini" data-salall="${k}:${i}">100%</button></div></div>`; }).join("")}
+      <div class="ass-scheda ass-tot"><div><span>Lavori eseguiti</span><span>${euro(c.esec)}</span></div><div><span>Sicurezza (quota ${n2(c.av * 100)}%)</span><span>${euro(c.sic)}</span></div>
+        <div><span>Totale a oggi</span><b>${euro(c.lordo)}</b></div><div><span>Ritenuta a garanzia</span><span>- ${euro(c.rit)}</span></div><div><span>Certificati precedenti</span><span>- ${euro(c.prec)}</span></div>
+        <div><span>Importo del certificato</span><b>${euro(c.cert)}</b></div><div><span>IVA ${esc(d.iva)}%</span><span>${euro(c.iva)}</span></div><div class="ass-totale"><span>DA PAGARE</span><b>${euro(c.tot)}</b></div></div>
+      <div class="ass-az"><button class="mini" data-cexp="sal">⬇️ Libretto, SAL e certificato (Word)</button><button class="mini" data-saldel="${k}">🗑️ Elimina SAL ${k + 1}</button></div>`;
+    return h;
+  }
+  function htmlQuadroComparativo(p) {
+    const d = datiComputo(p), O = d.offerte || [], cl = (o) => esc((cliente(o.imp) || {}).nome || o.nome || "Impresa");
+    const tot = O.map((o) => totOfferta(d, o)), base = totaliComputo(d).lav, min = Math.min(...tot.filter((x) => x > 0));
+    return `<h2>QUADRO COMPARATIVO DELLE OFFERTE</h2><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:9pt"><tr style="background:#ddd"><th>N.</th><th>Descrizione</th><th>U.M.</th><th>Q.tà</th><th>Base €</th>${O.map((o) => `<th>${cl(o)} €</th>`).join("")}</tr>
+      ${d.voci.map((v, i) => `<tr><td>${i + 1}</td><td>${esc(v.descr || "")}</td><td>${esc(v.um || "")}</td><td style="text-align:right">${n2(quantita(v))}</td><td style="text-align:right">${n2(numIt(v.pu))}</td>${O.map((o) => `<td style="text-align:right">${n2(prezzoOff(o, v, i))}</td>`).join("")}</tr>`).join("")}
+      <tr style="font-weight:bold"><td colspan="4" style="text-align:right">TOTALE</td><td style="text-align:right">${n2(base)}</td>${tot.map((t) => `<td style="text-align:right${t === min ? ";background:#d8f5d8" : ""}">${n2(t)}</td>`).join("")}</tr>
+      <tr><td colspan="4" style="text-align:right">Ribasso</td><td></td>${tot.map((t) => `<td style="text-align:right">${n2(base ? (1 - t / base) * 100 : 0)}%</td>`).join("")}</tr></table>${d.agg !== undefined && O[d.agg] ? `<p>Offerta aggiudicata: <b>${cl(O[d.agg])}</b>.</p>` : ""}`;
+  }
+  function htmlSal(p) {
+    const d = datiComputo(p), k = Math.min(A.salN ?? d.sal.length - 1, d.sal.length - 1), s = d.sal[k], c = calcSal(d, k), dt = s.data ? new Date(s.data).toLocaleDateString("it-IT") : "";
+    const r = (l, x, b) => `<tr><td${b ? ' style="font-weight:bold"' : ""}>${l}</td><td style="text-align:right${b ? ";font-weight:bold" : ""}">${n2(x)}</td></tr>`;
+    return `<h2>LIBRETTO DELLE MISURE – SAL N. ${k + 1}${dt ? " al " + dt : ""}</h2><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:9pt"><tr style="background:#ddd"><th>N.</th><th>Descrizione</th><th>U.M.</th><th>Q.tà contratto</th><th>Q.tà eseguita</th><th>Prezzo €</th><th>Importo €</th></tr>
+      ${d.voci.map((v, i) => { const q = numIt((s.q || {})[i]); return `<tr><td>${i + 1}</td><td>${esc(v.descr || "")}</td><td>${esc(v.um || "")}</td><td style="text-align:right">${n2(quantita(v))}</td><td style="text-align:right">${n2(q)}</td><td style="text-align:right">${n2(prezzoContratto(d, v, i))}</td><td style="text-align:right">${n2(q * prezzoContratto(d, v, i))}</td></tr>`; }).join("")}</table>
+      <h2>STATO DI AVANZAMENTO LAVORI N. ${k + 1}</h2><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:10pt">${r("Lavori eseguiti a tutto il " + (dt || "…"), c.esec)}${r(`Oneri della sicurezza (quota ${n2(c.av * 100)}%)`, c.sic)}${r("Totale lavori a oggi", c.lordo, 1)}${r(`Ritenuta a garanzia (${d.ritenuta || 0}%)`, -c.rit)}${r("Certificati precedenti", -c.prec)}${r("Importo del presente certificato", c.cert, 1)}${r(`IVA ${d.iva}%`, c.iva)}${r("TOTALE DA PAGARE", c.tot, 1)}</table>
+      <h2>CERTIFICATO DI PAGAMENTO N. ${k + 1}</h2><p>Il sottoscritto direttore dei lavori certifica che, in base allo stato di avanzamento n. ${k + 1}${dt ? " del " + dt : ""}, all'impresa può essere corrisposta la somma di <b>€ ${n2(c.cert)}</b> oltre IVA (${d.iva}%), per un totale di <b>€ ${n2(c.tot)}</b>.</p>`;
+  }
+  async function proponiAnalisi() {
+    const p = pratica(A.aperta); if (!p || A.attesa) return;
+    const d = datiComputo(p), i = Math.min(A.anVoce || 0, d.voci.length - 1), v = d.voci[i];
+    A.errore = ""; A.attesa = true; A.annullato = false; A.inPratica = p.id; aggiorna();
+    try {
+      const r = await rispondi(`Voce: ${v.descr} (unità di misura ${v.um})${(p.imm || {}).comune ? "\nComune: " + p.imm.comune : ""}`, { istr: `Prepara l'ANALISI DEL PREZZO per 1 ${v.um || "unità"} di questa lavorazione. Rispondi SOLO con un array JSON valido, senza testo e senza \`\`\`, con oggetti {"t": "mo" per manodopera | "mat" materiali | "noli" | "tr" trasporti, "d": descrizione (es. "Operaio specializzato", "Cemento 32.5R"), "um": unità (ore, kg, m³…), "q": quantità per 1 ${v.um || "unità"}, "pu": costo unitario indicativo in euro coerente con i costi della manodopera edile e i prezzi di mercato in Campania}.`, cerca: v.descr });
+      const R = JSON.parse(r.testo.slice(r.testo.indexOf("["), r.testo.lastIndexOf("]") + 1)).filter((x) => x && x.d);
+      if (!R.length) throw new Error("Nessun elemento proposto");
+      v.an = R.map((x) => ({ t: ["mo", "mat", "noli", "tr"].includes(x.t) ? x.t : "mat", d: String(x.d), um: x.um || "", q: String(x.q ?? "").replace(".", ","), pu: String(x.pu ?? "").replace(".", ",") }));
+      v.rif = "1"; p.agg = Date.now(); salvaLista();
+    } catch (e) { A.errore = e.message === "ANNULLATO" ? "" : e instanceof SyntaxError ? "L'IA non ha restituito un'analisi leggibile: riprova." : e.stato === 429 ? "Limite gratuito raggiunto: riprova più tardi." : "Errore: " + e.message; }
+    A.attesa = false; A.inPratica = null; aggiorna();
+  }
   function renderComputo(p) {
+    if (A.ctab === "analisi") return renderAnalisi(p);
+    if (A.ctab === "offerte") return renderOfferte(p);
+    if (A.ctab === "sal") return renderSal(p);
     const d = datiComputo(p), T = totaliComputo(d);
-    return `<div class="ass-ph"><button class="mini" data-ass-modx>← Pratica</button><b>🧮 Computo metrico estimativo</b></div>
+    return testaComputo("🧮 Computo metrico estimativo") + `
       <div class="ass-nuova"><label class="ass-campo"><small>Descrivi i lavori (per farti proporre le voci dall'IA)</small><textarea data-cs="descr" rows="3" placeholder="es. rifacimento bagno 6 m²: demolizione pavimento e rivestimenti, nuovi impianti, posa gres, sanitari">${esc(d.descr || "")}</textarea></label>
       ${A.attesa ? `<div class="ass-load">⏳ ${esc(A.passo || "Preparo le voci…")} <button class="mini" data-ass-stop>Annulla</button></div>` : `<button class="pop-btn" data-ass-proponi>✨ Proponi le voci con l'IA</button>`}</div>
       ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
@@ -459,6 +570,13 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
   }
   function salvaCampoComputo(el) {
     const p = pratica(A.aperta); if (!p) return; const d = datiComputo(p);
+    const vA = () => d.voci[Math.min(A.anVoce || 0, d.voci.length - 1)];
+    if (el.dataset.ca) vA()[el.dataset.ca] = el.value;
+    if (el.dataset.car) { const [k, f] = el.dataset.car.split(":"); (vA().an[+k] || {})[f] = el.value; }
+    if (el.dataset.co) { const [k, f] = el.dataset.co.split(":"); d.offerte[+k][f] = el.value; }
+    if (el.dataset.cop) { const [k, i] = el.dataset.cop.split(":"); (d.offerte[+k].prezzi = d.offerte[+k].prezzi || {})[i] = el.value; }
+    if (el.dataset.sal) { const [k, f] = el.dataset.sal.split(":"); d.sal[+k][f] = el.value; }
+    if (el.dataset.salq) { const [k, i] = el.dataset.salq.split(":"); (d.sal[+k].q = d.sal[+k].q || {})[i] = el.value; }
     if (el.dataset.cs) d[el.dataset.cs] = el.value;
     if (el.dataset.cq) (d.qe = d.qe || {})[el.dataset.cq] = el.value;
     if (el.dataset.cv) { const [i, k] = el.dataset.cv.split(":"); if (d.voci[+i]) d.voci[+i][k] = el.value; }
@@ -491,10 +609,10 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const S = segnaposto(p.id), v = (k) => S[k][0] || "";
     const testa = `<h2>${titoli[tipo] || "COMPUTO METRICO ESTIMATIVO"}</h2><p><b>Committente:</b> ${esc(v("CLIENTE.INTESTAZIONE") || "")}<br><b>Lavori:</b> ${esc(p.titolo)}${v("IMMOBILE.INDIRIZZO") || v("IMMOBILE.COMUNE") ? `<br><b>Immobile:</b> ${esc([v("IMMOBILE.INDIRIZZO"), v("IMMOBILE.COMUNE")].filter(Boolean).join(", "))}${v("IMMOBILE.CATASTO") ? " – " + esc(v("IMMOBILE.CATASTO")) : ""}` : ""}<br><b>Data:</b> ${new Date().toLocaleDateString("it-IT")}</p>`;
     const firma = `<p style="margin-top:30pt">Il tecnico<br>${esc(v("TECNICO.NOME"))}${v("TECNICO.ALBO") ? "<br>" + esc(v("TECNICO.ALBO")) : ""}</p>`;
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial;font-size:11pt}</style></head><body>${testa}${tipo === "ep" ? tabellaSemplice(p, true) : tipo === "rdo" ? `<p>Si richiede la migliore offerta per l'esecuzione delle lavorazioni sotto elencate, indicando i prezzi unitari e gli importi. Oneri della sicurezza non soggetti a ribasso: € ${n2(totaliComputo(datiComputo(p)).sic)}.</p>` + tabellaSemplice(p, false) + `<p>Data ______ &nbsp; Timbro e firma dell'impresa ____________________</p>` : tabellaComputo(p, tipo === "xls") + (tipo === "doc" ? quadroHtml(p) : "")}${tipo === "rdo" ? "" : firma}</body></html>`;
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial;font-size:11pt}</style></head><body>${tipo === "qc" ? testa.replace(/<h2>.*?<\/h2>/, "") + htmlQuadroComparativo(p) : tipo === "sal" ? testa.replace(/<h2>.*?<\/h2>/, "") + htmlSal(p) + firma.replace("Il tecnico", "Il direttore dei lavori") : ""}${tipo === "qc" || tipo === "sal" ? "" : testa}${tipo === "qc" || tipo === "sal" ? "" : tipo === "ep" ? tabellaSemplice(p, true) : tipo === "rdo" ? `<p>Si richiede la migliore offerta per l'esecuzione delle lavorazioni sotto elencate, indicando i prezzi unitari e gli importi. Oneri della sicurezza non soggetti a ribasso: € ${n2(totaliComputo(datiComputo(p)).sic)}.</p>` + tabellaSemplice(p, false) + `<p>Data ______ &nbsp; Timbro e firma dell'impresa ____________________</p>` : tabellaComputo(p, tipo === "xls") + (tipo === "doc" ? quadroHtml(p) : "")}${tipo === "rdo" || tipo === "qc" || tipo === "sal" ? (tipo === "qc" ? firma : "") : firma}</body></html>`;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + html], { type: tipo === "xls" ? "application/vnd.ms-excel" : "application/msword" }));
-    a.download = `${{ ep: "Elenco prezzi", rdo: "Richiesta di offerta" }[tipo] || "Computo"} - ${p.titolo.replace(/[^\w\- àèéìòù]+/gi, "").trim().slice(0, 40)}.${tipo === "xls" ? "xls" : "doc"}`;
+    a.download = `${{ ep: "Elenco prezzi", rdo: "Richiesta di offerta", qc: "Quadro comparativo", sal: `SAL ${(Math.min(A.salN ?? 99, (datiComputo(p).sal || []).length - 1)) + 1}` }[tipo] || "Computo"} - ${p.titolo.replace(/[^\w\- àèéìòù]+/gi, "").trim().slice(0, 40)}.${tipo === "xls" ? "xls" : "doc"}`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   async function proponiVoci() {
@@ -695,13 +813,17 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     aggiorna();
   }
 
+  const ridisegna = () => { A.sporco = false; const y = window.scrollY; aggiorna(); window.scrollTo(0, y); };
+  // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)
+  document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (A.sporco && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) ridisegna(); }, 60));
   window.renderAssistenti = render;
   document.addEventListener("input", (e) => {
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
-    if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
+    if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
   document.addEventListener("change", async (e) => {
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mc)) { salvaCampoMod(e.target); return; }
-    if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq)) { salvaCampoComputo(e.target); salvaLista(); aggiornaComputoDom(); return; }
+    if (e.target.dataset && e.target.dataset.anvoce !== undefined) { A.anVoce = +e.target.value; aggiorna(); return; }
+    if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); salvaLista(); if (A.ctab && A.ctab !== "computo") { if (e.target.tagName === "SELECT") ridisegna(); else A.sporco = true; } else aggiornaComputoDom(); return; }
     if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]);
     if (e.target.classList.contains("ass-tipo")) { const g = e.target.closest(".ass-cli"); if (g) g.className = g.className.replace(/tipo-\w+/, "tipo-" + e.target.value); return; }
     if (e.target.id === "ass-cli") { A.tmpImm = leggiCampi("i"); if ($("#ass-note")) A.tmpNote = $("#ass-note").value; if (A.aperta && A.dati) A.selCli = e.target.value; else { A.nuovoCli = e.target.value; A.nuovoTit = ($("#ass-tit") || {}).value || A.nuovoTit; } aggiorna(); }
@@ -773,7 +895,7 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const vp = t.closest("[data-ass-vaip]");
     if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
     const mb = t.closest("[data-ass-mod]");
-    if (mb) { A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
+    if (mb) { A.ctab = "computo"; A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-modx]")) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     const gen = t.closest("[data-ass-genera]");
     if (gen) { salvaLista(); invia("", { modulo: gen.dataset.assGenera }); return; }
@@ -785,6 +907,25 @@ ${ctx ? "=== AGGIORNAMENTI DALL'APP ===\n" + ctx : "Nessun aggiornamento dell'ap
     const cd = t.closest("[data-cdel]");
     if (cd) { if (confirm("Eliminare questa voce?")) { datiComputo(pratica(A.aperta)).voci.splice(+cd.dataset.cdel, 1); salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-proponi]")) { proponiVoci(); return; }
+    const ct = t.closest("[data-ctab]");
+    if (ct) { salvaLista(); A.ctab = ct.dataset.ctab; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-caadd]")) { const d = datiComputo(pratica(A.aperta)), v = d.voci[Math.min(A.anVoce || 0, d.voci.length - 1)]; (v.an = v.an || []).push({ t: "mo" }); salvaLista(); aggiorna(); return; }
+    const cad = t.closest("[data-cardel]");
+    if (cad) { const d = datiComputo(pratica(A.aperta)), v = d.voci[Math.min(A.anVoce || 0, d.voci.length - 1)]; v.an.splice(+cad.dataset.cardel, 1); salvaLista(); aggiorna(); return; }
+    if (t.closest("[data-ass-anai]")) { proponiAnalisi(); return; }
+    if (t.closest("[data-caapplica]")) { const d = datiComputo(pratica(A.aperta)), v = d.voci[Math.min(A.anVoce || 0, d.voci.length - 1)], c = calcAnalisi(v); if (c.prezzo > 0) { v.pu = n2(c.prezzo).replace(/\./g, ""); v.mo = n2(c.moPerc).replace(/\./g, ""); salvaLista(); A.ctab = "computo"; aggiorna(); } else { A.errore = "L'analisi è vuota."; aggiorna(); } return; }
+    if (t.closest("[data-coadd]")) { const d = datiComputo(pratica(A.aperta)); (d.offerte = d.offerte || []).push({ modo: "rib" }); salvaLista(); aggiorna(); return; }
+    const cod = t.closest("[data-codel]");
+    if (cod) { const d = datiComputo(pratica(A.aperta)); if (confirm("Eliminare questa offerta?")) { d.offerte.splice(+cod.dataset.codel, 1); if (d.agg !== undefined && d.agg >= d.offerte.length) delete d.agg; salvaLista(); aggiorna(); } return; }
+    const cag = t.closest("[data-coagg]");
+    if (cag) { const d = datiComputo(pratica(A.aperta)), k = +cag.dataset.coagg; if (d.agg === k) delete d.agg; else d.agg = k; salvaLista(); aggiorna(); return; }
+    if (t.closest("[data-saladd]")) { const d = datiComputo(pratica(A.aperta)); d.sal = d.sal || []; const prec = d.sal[d.sal.length - 1]; d.sal.push({ data: new Date().toISOString().slice(0, 10), q: prec ? { ...prec.q } : {} }); A.salN = d.sal.length - 1; salvaLista(); aggiorna(); return; }
+    const sn = t.closest("[data-saln]");
+    if (sn) { A.salN = +sn.dataset.saln; aggiorna(); return; }
+    const sa = t.closest("[data-salall]");
+    if (sa) { const [k, i] = sa.dataset.salall.split(":"); const d = datiComputo(pratica(A.aperta)); (d.sal[+k].q = d.sal[+k].q || {})[i] = n2(quantita(d.voci[+i])).replace(/\./g, ""); salvaLista(); const y = window.scrollY; aggiorna(); window.scrollTo(0, y); return; }
+    const sd = t.closest("[data-saldel]");
+    if (sd) { const d = datiComputo(pratica(A.aperta)); if (confirm("Eliminare questo SAL?")) { d.sal.splice(+sd.dataset.saldel, 1); A.salN = d.sal.length - 1; salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-disc]")) { const d = datiComputo(pratica(A.aperta)); if (!d.voci.length) { A.errore = "Aggiungi prima le voci del computo."; aggiorna(); return; } A.modulo = null; aggiorna(); invia("", { azione: "disciplinare", extra: "VOCI DEL COMPUTO:\n" + d.voci.map((v, i) => `${i + 1}. [${v.cap || "-"}] ${v.descr} (${v.um})`).join("\n") }); return; }
     const ce2 = t.closest("[data-cexp]");
     if (ce2) { salvaLista(); esportaComputo(ce2.dataset.cexp); return; }
