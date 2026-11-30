@@ -440,3 +440,15 @@ body.vista-ass .switch,body.vista-ass #per-te{display:none}
 .ass-ph{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.ass-ph b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ass-az{flex-wrap:wrap}.ass-imp{display:inline-flex;align-items:center;cursor:pointer}
 .ass-d{display:block;font-size:12px;opacity:.75;margin-top:4px;text-align:right}
+
+/* v74: documenti e strumenti */
+.ass-docs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.ass-docs b small{color:var(--mute);font-weight:600}
+.ass-doc{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.ass-doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ass-doc small{color:var(--mute)}
+.ass-docs .ass-imp{align-self:flex-start}
+.ass-azioni{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ass-azioni summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.ass-azgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.ass-azb{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-size:14px;text-align:left;min-height:44px;cursor:pointer}
+.ass-prof{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--ink);margin-top:8px}.ass-prof input{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto}.ass-prof small{color:var(--mute);font-size:12px}
+.ass-piede span{display:flex;gap:6px}
