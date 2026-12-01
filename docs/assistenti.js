@@ -765,7 +765,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       const prat = PR.filter((p) => p.cliente === c.id);
       return `<div class="ass-ph"><button class="mini" data-ass-rubl>← Rubrica</button><b>${A.cliEdit === "nuovo" ? "Nuovo cliente" : ic(c) + " " + esc(c.nome)}</b></div>
         <div class="ass-nuova">${formCliente(c)}<button class="pop-btn" data-ass-clisalva>Salva</button>${A.cliEdit !== "nuovo" ? `<button class="mini" data-ass-clidel>🗑️ Elimina cliente</button>` : ""}</div>
-        ${prat.length ? `<div class="ass-docs"><b>📁 Pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
+        ${A.cliEdit !== "nuovo" ? `<button class="pop-btn ass-nc" data-ass-npcli="${c.id}">＋ Nuova pratica per questo cliente</button>` : ""}${prat.length ? `<div class="ass-docs"><b>📁 Fascicolo: pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
         ${A.cliEdit !== "nuovo" && intestazione(c) ? `<div class="ass-scheda"><small>Come apparirà nei documenti:</small><br>${esc(intestazione(c))}</div>` : ""}`;
     }
     const q = (A.rq || "").toLowerCase();
@@ -909,6 +909,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ${esempi(f).map((e) => `<button class="ass-es" data-ass-es="${esc(e)}">${esc(e)}</button>`).join("")}</div>`;
     M.forEach((m, i) => {
       const fm = FIGURE.find((x) => x.id === (m.fig || p.fig)) || f;
+      if (m.r === "v" && m.k === "ripreso") { h += `<div class="ass-verb">📂 <b>${esc(m.t)}</b> <small>· ${dataB(m.d)}</small></div>`; return; }
       if (m.r === "v") { h += `<div class="ass-verb">📝 <b>Annotato</b> ${esc((m.t || []).join(", "))} <small>· salvato in rubrica e nei dati della pratica, solo sul telefono</small></div>`; return; }
       if (m.r === "u") h += `<div class="ass-u">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}</div>`;
       else {
@@ -964,7 +965,11 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const pid = A.aperta;
     if ((!testo && !opz.azione && !opz.modulo) || A.attesa || !pid) return;
     if (!opz.intervento && !opz.tieniVoce) zitto();
-    if (testo && !opz.nascondi && !opz.azione && !opz.modulo) annota(pid, testo);
+    if (testo && !opz.nascondi && !opz.azione && !opz.modulo) {
+      annota(pid, testo);
+      const pp = pratica(pid); // pratica aperta dal fascicolo: alla prima richiesta va al professionista giusto
+      if (pp && / – nuova pratica$/.test(pp.titolo) && !msgsDi(pid).some((m) => m.r === "u")) { const sm = smista(testo), cl = cliente(pp.cliente), ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo); pp.fig = sm.fig; pp.team = sm.team; A.fig = sm.fig; pp.titolo = `${cl ? cl.nome + " – " : ""}${ogg ? ogg[1] : testo.slice(0, 50)}`; salvaLista(); }
+    }
     const mo = opz.modulo && MOD()[opz.modulo];
     const az = opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
     const mostra = az ? `${az[0]}${testo ? " — " + testo : ""}` : testo;
@@ -1144,7 +1149,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   const RE_CF = /\b[A-Z]{6}\d{2}[A-EHLMPRST]\d{2}[A-Z]\d{3}[A-Z]\b/;
   function estraiDati(testo) {
     const t = " " + String(testo || "").replace(/\s+/g, " ") + " ", d = {}, c = {}, im = {};
-    const nm = /(?:nuov[oa] client[ea]|client[ea]|si chiama|il signor[ea]?|la signora|nome e cognome)\s*(?:è|e)?\s*:?\s*([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:de|di|del|della|la|lo|d')?\s*[A-ZÀ-Ý][a-zà-ÿ']+){1,3})/.exec(t);
+    const nm = /(?:[Nn]uov[oa] [Cc]lient[ea]|[Cc]lient[ea]|[Ss]i chiama|[Mm]i chiamo|(?:[Ii]o )?[Ss]ono(?: di nuovo| ancora)?|[Ii]l signor[ea]?|[Ll]a signora|[Nn]ome e cognome)\s*(?:è|e)?\s*:?\s*([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:de|di|del|della|la|lo|d')?\s*[A-ZÀ-Ý][a-zà-ÿ']+){1,3})/.exec(t);
     if (nm) c.nome = nm[1].trim();
     const dn = /nat[oa]\s+(?:a\s+([A-ZÀ-Ý][\wà-ÿ' ]{1,30}?)\s+)?(?:il\s+)?(\d{1,2})(?:\s+|\/|-|\.)(\d{1,2}|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+|\/|-|\.)(\d{4})/i.exec(t);
     if (dn) { const mm = isNaN(+dn[3]) ? MESI[dn[3].toLowerCase()] : +dn[3]; const data = `${String(dn[2]).padStart(2, "0")}/${String(mm).padStart(2, "0")}/${dn[4]}`; c.nascita = (dn[1] ? dn[1].trim() + ", " : "") + data; d.dataNascita = dn[0]; }
@@ -1210,17 +1215,51 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ${L.length ? L.map((x, i) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-area"><div class="ass-area-t"><span>${f.ic || "🆕"} ${esc(f.nome || "")}</span><small>${x.da === "notizie" ? "dalle notizie" : "segnalata in chat"}</small></div><p style="margin:4px 0 8px;line-height:1.4"><b>${esc(x.t)}</b>${x.m ? `<br><small>${esc(x.m)}</small>` : ""}</p>${x.link ? `<a class="lk" href="${esc(x.link)}" target="_blank" rel="noopener">Apri la fonte</a>` : ""}<div class="ass-form-b" style="flex-direction:row;margin-top:8px"><button class="pop-btn" data-ass-impcopia="${i}">📋 Prepara la richiesta</button><button class="pop-btn sec" data-ass-impign="${i}">Ignora</button></div></div>`; }).join("") : `<p class="ass-vuoto">Per ora nessuna novità pratica da imparare.</p>`}</div>`;
   }
   // ---------- riunione a voce ----------
-  function nuovoClienteVoce(testo) {
-    const sm = smista(testo), p = { id: nuovoId(), fig: sm.fig, team: sm.team, titolo: "", note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} };
-    PR.push(p); salvaLista(); A.acc = false; A.imparare = false; A.fig = sm.fig; A.ptab = "chat"; A.aperta = p.id; A.bozza = ""; A.errore = ""; A.filtro = "aperta";
+  // ---------- accoglienza: riconosce il cliente, riprende il suo fascicolo o apre una nuova pratica nel posto giusto ----------
+  const normN = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  function trovaCliente(c) {
+    if (c.cf) { const x = CL.find((y) => (y.cf || "").toUpperCase() === c.cf); if (x) return x; }
+    if (!c.nome) return null;
+    const n = normN(c.nome), inv = n.split(" ").reverse().join(" ");
+    return CL.find((y) => { const m = normN(y.nome); return m === n || m === inv; }) || null;
+  }
+  function trovaPratica(cl, testo) {
+    const aperte = PR.filter((p) => p.cliente === cl.id && p.stato === "aperta");
+    if (!aperte.length) return null;
+    const parole = normN(testo).split(" ").filter((w) => w.length > 4 && !STOP.has(w)), nomeCl = normN(cl.nome).split(" ");
+    const sc = aperte.map((p) => { const tx = normN(p.titolo + " " + (p.note || "") + " " + msgsDi(p.id).filter((m) => m.r === "u").slice(0, 3).map((m) => m.t).join(" ")); return { p, s: parole.filter((w) => !nomeCl.includes(w) && tx.includes(w.slice(0, Math.max(5, w.length - 2)))).length }; }).sort((a, b) => b.s - a.s || b.p.agg - a.p.agg);
+    if (sc[0].s >= 2) return sc[0].p;
+    if (aperte.length === 1 && /\b(stessa pratica|di prima|pratica di|modific|cambiar|aggiorn|integr|ancora per|torno per|di nuovo)/i.test(testo)) return aperte[0];
+    return null;
+  }
+  function accogli(testo, opz = {}) {
+    const { c } = estraiDati(testo), cl = trovaCliente(c), ripresa = cl ? trovaPratica(cl, testo) : null;
+    A.acc = false; A.imparare = false; A.ptab = "chat"; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; A.accTesto = "";
+    let p = ripresa, annuncio;
+    if (p) {
+      A.aperta = p.id; A.fig = p.fig;
+      const M = msgsDi(p.id); M.push({ r: "v", k: "ripreso", t: `Fascicolo ripreso: ${p.titolo.includes(cl.nome) ? p.titolo : cl.nome + " · " + p.titolo}`, d: Date.now() }); put("ass_p_" + p.id, M);
+      annuncio = `Bentornato. Riprendo la pratica: ${p.titolo.replace(cl.nome + " – ", "")}.`;
+    } else {
+      const sm = smista(testo); p = { id: nuovoId(), fig: sm.fig, team: sm.team, titolo: "", note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} };
+      if (cl) p.cliente = cl.id;
+      PR.push(p); salvaLista(); A.aperta = p.id; A.fig = sm.fig;
+      if (cl) { const M = msgsDi(p.id); const n = PR.filter((x) => x.cliente === cl.id).length; M.push({ r: "v", k: "ripreso", t: `Nuova pratica nel fascicolo di ${cl.nome} (${n} in tutto)`, d: Date.now() }); put("ass_p_" + p.id, M); }
+      annuncio = `Entra ${(FIGURE.find((x) => x.id === sm.fig) || {}).nome}.`;
+    }
     annota(p.id, testo);
-    const cl = cliente(p.cliente), resto = maschera(testo, p.id).replace(/\{\{CLIENTE\.NOME\}\}|\[nome\]/g, "").replace(/^\W*(nuov[oa] client[ea])\W*/i, "").trim();
-    const ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo);
-    p.titolo = ((cl && cl.nome ? cl.nome + " – " : "") + (ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`; salvaLista();
-    V.conv = true; aggiorna(); window.scrollTo(0, 0);
-    const fx = FIGURE.find((x) => x.id === sm.fig) || {}; if (V.on) leggi(`Entra ${fx.nome}.`, "annuncio", sm.fig);
+    if (!ripresa) {
+      const cl2 = cliente(p.cliente), resto = maschera(testo, p.id).replace(/\{\{CLIENTE\.NOME\}\}|\[nome\]/g, "").replace(/^\W*(nuov[oa] client[ea])\W*/i, "").trim();
+      const ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo);
+      p.titolo = ((cl2 && cl2.nome ? cl2.nome + " – " : "") + (ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`;
+    }
+    p.agg = Date.now(); salvaLista();
+    if (opz.voce) V.conv = true;
+    aggiorna(); window.scrollTo(0, 0);
+    if (V.on) leggi(annuncio, "annuncio", p.fig);
     invia(testo, { tieniVoce: true });
   }
+  const nuovoClienteVoce = (testo) => accogli(testo, { voce: true });
   async function riascolta(pid) {
     if (!V.conv || A.aperta !== pid || A.attesa) return;
     for (let k = 0; k < 600 && parlando(); k++) await new Promise((r) => setTimeout(r, 500));
@@ -1351,13 +1390,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const ig = t.closest("[data-ass-impign]");
     if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
     if (t.closest("[data-ass-chiudiriu]")) { chiudiRiunione(); return; }
+    const npc = t.closest("[data-ass-npcli]");
+    if (npc) { const cl = cliente(npc.dataset.assNpcli); if (!cl) return; const p = { id: nuovoId(), fig: A.fig || "geometra", team: [], cliente: cl.id, titolo: `${cl.nome} – nuova pratica`, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); A.rubrica = false; A.cliEdit = null; A.acc = false; A.aperta = p.id; A.ptab = "chat"; aggiorna(); window.scrollTo(0, 0); const i = $("#ass-in"); if (i) { i.placeholder = "Cosa deve fare il cliente? (la pratica verrà assegnata al professionista giusto)"; i.focus(); } return; }
     if (t.closest("[data-ass-acc]")) { A.imparare = false; A.acc = true; A.aperta = null; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-fig],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-tutte],[data-ass-vaip]")) { A.acc = false; A.imparare = false; }
     if (t.closest("[data-ass-entra]")) {
       const testo = (($("#ass-acc-in") || {}).value || "").trim(); if (!testo) { const i = $("#ass-acc-in"); if (i) i.focus(); return; }
-      const sm = smista(testo), p = { id: nuovoId(), fig: sm.fig, team: sm.team, titolo: testo.replace(/\s+/g, " ").slice(0, 60), note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "" };
-      PR.push(p); salvaLista(); A.acc = false; A.accTesto = ""; A.fig = sm.fig; A.ptab = "chat"; A.aperta = p.id; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; aggiorna(); window.scrollTo(0, 0);
-      invia(testo); return;
+      accogli(testo); return;
     }
     const fg = t.closest("[data-ass-fig]");
     if (t.closest("[data-ass-age]")) { A.agenda = true; A.incassi = false; A.calcoli = false; A.rubrica = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }

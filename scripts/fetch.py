@@ -816,7 +816,8 @@ def send_digest(news, aree_cfg, ultimo=None):
     # promemoria gare in scadenza (entro 7 giorni)
     try:
         bf = ROOT / "docs" / "data" / "bandi.json"
-        if bf.exists():
+        # per ora lo studio osserva i bandi senza partecipare: promemoria spento (GARE_PROMEMORIA=1 per riattivarlo)
+        if bf.exists() and os.environ.get("GARE_PROMEMORIA") == "1":
             oggi = now_utc().date()
             lim = oggi + timedelta(days=7)
             sc = []

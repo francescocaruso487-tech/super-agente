@@ -12,10 +12,13 @@
       if (k === "tema") document.getElementById("btn-tema").click();
       if (k === "oggi") { window.vaiTab("novita"); const b = document.getElementById("btn-oggi"); if (b) b.click(); }
       if (k === "backup" && window.esportaStudio) window.esportaStudio();
+      if (k === "gare") { window.vaiTab("novita"); const n = document.querySelector('[data-n="edilizia"]'); if (n) n.click(); setTimeout(() => { const b = document.querySelector('[data-vista="bandi"]'); if (b) b.click(); window.scrollTo(0, 0); }, 150); }
       if (k === "calcoli" && window.apriCalcoli) { window.apriCalcoli(); window.vaiTab("studio"); }
     }
   });
   // vibrazione leggera sui tasti principali (Android)
   document.addEventListener("pointerdown", (e) => { if (e.target.closest(".nicchie button, .chip, .pop-btn, .ass-faldone") && navigator.vibrate) try { navigator.vibrate(4); } catch {} }, { passive: true });
+  const gh = document.getElementById("gare-home");
+  if (gh) { gh.checked = localStorage.getItem("gare_home") === "1"; gh.addEventListener("change", () => { localStorage.setItem("gare_home", gh.checked ? "1" : "0"); if (window.renderTutto) window.renderTutto(); }); }
   const v = document.getElementById("ui-ver"); if (v) setTimeout(() => { v.textContent = "Rassegna · versione " + (window.VERSIONE_APP || ""); }, 800);
 })();
