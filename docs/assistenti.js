@@ -920,7 +920,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
-          <div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${V.parla === A.aperta + ":" + i ? "⏹ Stop" : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
+          <div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${V.parla === A.aperta + ":" + i ? "⏹ Stop" : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
         if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
@@ -1028,21 +1028,15 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           autoC.coda = sub.map((x) => ({ id: x.id, m: String(x.domanda || "").slice(0, 220) }));
           autoC.opp = String(dec.opportunita || "").slice(0, 300);
           const Mm = msgsDi(pid), main = Mm[autoC.idx];
-          if (main) { main.coinv = [...autoC.coda.map((x) => ({ id: x.id, m: x.m, fatto: true })), ...dopo.map((x) => ({ id: x.id, m: "Più avanti: " + String(x.quando || "").slice(0, 120) }))]; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
+          if (main) { main.coinv = [...dopo.map((x) => ({ id: x.id, m: "Più avanti: " + String(x.quando || "").slice(0, 120) }))]; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
         }
         aggiorna();
       }
-      while (autoC.coda.length && fatti.length <= 3 && !A.annullato && !A.errore && A.aperta === pid) {
-        const c = autoC.coda.shift(); if (fatti.includes(c.id)) continue; fatti.push(c.id);
-        const chiama = FIGURE.find((x) => x.id === (c.da || autoC.chi)) || da;
-        await new Promise((r) => setTimeout(r, 900)); A.fig = c.id;
-        await invia(`Il collega ${nomeP(chiama)} ti chiama dalla sua stanza: "${c.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione e su quanto già detto dai colleghi. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: c.id, nascondi: true, intervento: `chiamato da: ${nomeP(chiama)}` });
-        const Ms = msgsDi(pid), ult = Ms[Ms.length - 1];
-        if (ult && ult.fig === c.id && ult.coinv) { ult.coinv.forEach((x) => { if (!fatti.includes(x.id) && !autoC.coda.some((y) => y.id === x.id)) { x.fatto = true; autoC.coda.push(Object.assign({ da: c.id }, x)); } }); put("ass_p_" + pid, Ms); }
-      }
-      if ((fatti.length >= 3 || (fatti.length >= 2 && autoC.opp)) && !A.annullato && !A.errore && A.aperta === pid) {
-        await new Promise((r) => setTimeout(r, 900)); A.fig = autoC.chi;
-        await invia(`Hai sentito i colleghi su: "${autoC.domanda}". Ricomponi il QUADRO FINALE per l'utente: 1) cosa fare subito (oggi/domani) in ordine, 2) il percorso completo passo per passo con chi se ne occupa, 3) documenti da raccogliere, 4) rischi o sanzioni se si salta un passaggio, 5) MIGLIORIE: come far risparmiare il cliente, fargli guadagnare di più o fare prima${autoC.opp ? " (la regia ha segnalato: " + autoC.opp + ")" : ""}. Breve e operativo. In fondo aggiungi una riga per ogni compito da assegnare, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: autoC.chi, nascondi: true, intervento: "quadro finale", quadro: true });
+      // i colleghi non entrano da soli: chiedono il permesso, uno alla volta
+      const pg = pratica(pid);
+      if (pg && autoC.coda.length) {
+        pg.giro = { coda: autoC.coda.filter((c, k, L) => ok(c.id) && L.findIndex((y) => y.id === c.id) === k).slice(0, 3).map((c) => ({ id: c.id, m: c.m, da: c.da || autoC.chi })), entrati: 0, chi: autoC.chi, domanda: autoC.domanda, opp: autoC.opp || "" };
+        salvaLista(); mostraIngresso(pid);
       }
       A.fig = autoC.chi; aggiorna();
     }
@@ -1237,6 +1231,47 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ${L.length ? L.map((x, i) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-area"><div class="ass-area-t"><span>${f.ic || "🆕"} ${esc(f.nome || "")}</span><small>${x.da === "notizie" ? "dalle notizie" : "segnalata in chat"}</small></div><p style="margin:4px 0 8px;line-height:1.4"><b>${esc(x.t)}</b>${x.m ? `<br><small>${esc(x.m)}</small>` : ""}</p>${x.link ? `<a class="lk" href="${esc(x.link)}" target="_blank" rel="noopener">Apri la fonte</a>` : ""}<div class="ass-form-b" style="flex-direction:row;margin-top:8px"><button class="pop-btn" data-ass-impcopia="${i}">📋 Prepara la richiesta</button><button class="pop-btn sec" data-ass-impign="${i}">Ignora</button></div></div>`; }).join("") : `<p class="ass-vuoto">Per ora nessuna novità pratica da imparare.</p>`}</div>`;
   }
   // ---------- riunione a voce ----------
+  // ---------- RICHIESTE DI INGRESSO: ogni collega chiede il permesso prima di parlare ----------
+  function chiediIngresso(pid, req, testo) {
+    const M = msgsDi(pid); M.push({ r: "a", fig: req.fig, req: Object.assign({ stato: "attesa" }, req), t: testo, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
+    if (V.on) leggi(testo.replace(/^\S+\s/, ""), pid + ":" + (M.length - 1), req.fig);
+  }
+  function mostraIngresso(pid) {
+    const p = pratica(pid); if (!p || !p.giro) return; const g = p.giro;
+    if (g.coda.length) { const x = g.coda[0]; chiediIngresso(pid, { tipo: "entra", modo: "chat", fig: x.id, da: x.da }, `🚪 ${nomeFig(x.id)} bussa: «Posso entrare? ${x.m}»`); return; }
+    if (g.entrati >= 1) chiediIngresso(pid, { tipo: "quadro", modo: "chat", fig: g.chi }, `🧭 ${nomeFig(g.chi)}: «Ho sentito i colleghi. Faccio il quadro finale con chi fa cosa?»`);
+    else { delete p.giro; salvaLista(); }
+  }
+  async function rispondiIngresso(pid, i, scelta) {
+    const p = pratica(pid), M = msgsDi(pid), m = M[i]; if (!p || !m || !m.req || m.req.stato !== "attesa" || A.attesa) return;
+    m.req.stato = scelta; put("ass_p_" + pid, M); zitto(); aggiorna();
+    const q = m.req;
+    if (q.modo === "colloquio") {
+      const c = p.coll; if (!c) return;
+      if (q.tipo === "quadro") { if (scelta === "si") chiudiColloquio(pid); else { c.attiva = false; salvaLista(); } return; }
+      const nx = c.colleghi.find((x) => x.id === q.fig);
+      if (scelta === "si" && nx) { const ok = await apriColloquio(pid, nx.id, sintesiCaso(pid), nomeFig(nx.da)); if (!ok) { c.fatti.push(nx.id); prossimaDomanda(pid); } return; }
+      if (!c.fatti.includes(q.fig)) c.fatti.push(q.fig);
+      if (scelta === "dopo") { M.push({ r: "a", fig: q.fig, coinv: [{ id: q.fig, m: "Più avanti: " + (nx ? nx.motivo : "") }], t: `⏳ ${nomeFig(q.fig)} interverrà più avanti.`, d: Date.now() }); put("ass_p_" + pid, M); }
+      salvaLista(); prossimaDomanda(pid); return;
+    }
+    const g = p.giro; if (!g) return;
+    if (q.tipo === "quadro") {
+      delete p.giro; salvaLista();
+      if (scelta === "si") { A.fig = g.chi; await invia(`Hai sentito i colleghi su: "${g.domanda}". Ricomponi il QUADRO FINALE per l'utente: 1) cosa fare subito (oggi/domani) in ordine, 2) il percorso completo passo per passo con chi se ne occupa, 3) documenti da raccogliere, 4) rischi o sanzioni se si salta un passaggio, 5) MIGLIORIE: come far risparmiare il cliente, fargli guadagnare di più o fare prima${g.opp ? " (la regia ha segnalato: " + g.opp + ")" : ""}. Breve e operativo. In fondo aggiungi una riga per ogni compito da assegnare, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: g.chi, nascondi: true, intervento: "quadro finale", quadro: true }); }
+      return;
+    }
+    const x = g.coda.shift(); salvaLista();
+    if (scelta === "si" && x) {
+      A.fig = x.id;
+      await invia(`Il collega ${nomeFig(x.da)} ti ha fatto entrare nella stanza: "${x.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione e su quanto già detto dai colleghi. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: x.id, nascondi: true, intervento: `fatto entrare da: ${nomeFig(x.da)}` });
+      g.entrati++;
+      const Ms = msgsDi(pid), ult = Ms[Ms.length - 1];
+      if (ult && ult.fig === x.id && ult.coinv) ult.coinv.forEach((y) => { if (y.id !== g.chi && !g.coda.some((z) => z.id === y.id) && g.coda.length < 3) { y.fatto = true; g.coda.push({ id: y.id, m: y.m, da: x.id }); } });
+      put("ass_p_" + pid, Ms); A.fig = g.chi; salvaLista();
+    } else if (scelta === "dopo" && x) { M.push({ r: "a", fig: x.id, coinv: [{ id: x.id, m: x.m }], t: `⏳ ${nomeFig(x.id)} interverrà più avanti.`, d: Date.now() }); put("ass_p_" + pid, M); }
+    mostraIngresso(pid);
+  }
   // ---------- COLLOQUIO GUIDATO: il professionista fa domande al cliente e compila i documenti con le risposte ----------
   const nomeFig = (id) => (FIGURE.find((x) => x.id === id) || {}).nome || "Assistente";
   function campiCandidati(fig, p) {
@@ -1304,12 +1339,11 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     }
     const nx = c.attiva && c.colleghi.find((x) => !c.fatti.includes(x.id));
     if (nx) {
-      M.push({ r: "v", k: "nota", t: `${nomeFig(nx.da)} chiama ${nomeFig(nx.id)}: ${nx.motivo}`, d: Date.now() }); put("ass_p_" + pid, M); aggiorna();
-      if (V.on) leggi(`${nomeFig(nx.da)} chiama ${nomeFig(nx.id)}.`, "annuncio", nx.da);
-      apriColloquio(pid, nx.id, sintesiCaso(pid), nomeFig(nx.da)).then((ok) => { if (!ok) { c.fatti.push(nx.id); prossimaDomanda(pid); } });
+      if (M.some((m) => m.req && m.req.stato === "attesa" && m.req.fig === nx.id)) return; // già in attesa di risposta
+      chiediIngresso(pid, { tipo: "entra", modo: "colloquio", fig: nx.id, da: nx.da }, `🚪 ${nomeFig(nx.id)} bussa: «Posso entrare? ${nx.motivo || "Ho alcune domande per completare la pratica."}»`);
       return;
     }
-    if (c.attiva) chiudiColloquio(pid);
+    if (c.attiva && !M.some((m) => m.req && m.req.stato === "attesa" && m.req.tipo === "quadro")) chiediIngresso(pid, { tipo: "quadro", modo: "colloquio", fig: p.fig }, `🧭 ${nomeFig(p.fig)}: «Ho le informazioni che servono. Faccio il quadro finale con chi fa cosa?»`);
   }
   function rispostaColloquio(pid, testo) {
     const p = pratica(pid), c = p.coll, d = c.coda.shift(), M = msgsDi(pid);
@@ -1527,6 +1561,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const ig = t.closest("[data-ass-impign]");
     if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
     if (t.closest("[data-ass-chiudiriu]")) { chiudiRiunione(); return; }
+    const rq = t.closest("[data-ass-req]");
+    if (rq) { if (A.aperta) rispondiIngresso(A.aperta, +rq.dataset.assReq, rq.dataset.scelta); return; }
     if (t.closest("[data-ass-salta]")) { if (A.aperta) rispostaColloquio(A.aperta, "salta"); return; }
     if (t.closest("[data-ass-bastadom]")) { if (A.aperta) rispostaColloquio(A.aperta, "basta domande"); return; }
     if (t.closest("[data-ass-colloquio]")) { const p = pratica(A.aperta); if (!p || A.attesa) return; if (p.coll) { p.coll.fatti = []; p.coll.colleghi = []; } apriColloquio(p.id, A.fig || p.fig, sintesiCaso(p.id) || p.titolo).then((ok) => { if (!ok) { A.errore = A.errore || "Non sono riuscito ad avviare il colloquio: riprova tra poco."; aggiorna(); } }); return; }

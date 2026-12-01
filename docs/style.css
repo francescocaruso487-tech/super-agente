@@ -690,3 +690,5 @@ body.compatto .top{pointer-events:auto}
 .wa-hint{display:block;margin:6px 6px 0;color:#d93025;font-size:13px}
 .ass-azioni-sec{display:flex;justify-content:center;margin:4px 0 10px}
 .ass-nuova .wa-bar{margin-top:6px}
+.mini.ass-si{background:var(--accent);color:#fff}
+.ass-reqok{color:var(--mute);font-size:12px;margin-right:6px}
