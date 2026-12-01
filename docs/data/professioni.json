@@ -368,6 +368,26 @@
    "nome": "Curatore museale e storico dell'arte",
    "emoji": "🏛️",
    "gruppo": "dig"
+  },
+  "acustico": {
+   "nome": "Tecnico competente in acustica",
+   "emoji": "🔊",
+   "gruppo": "prog"
+  },
+  "archeologo": {
+   "nome": "Archeologo",
+   "emoji": "🏺",
+   "gruppo": "prog"
+  },
+  "antincendio": {
+   "nome": "Professionista antincendio",
+   "emoji": "🔥",
+   "gruppo": "prog"
+  },
+  "digitale": {
+   "nome": "Esperto digitale (SPID, PEC, firma)",
+   "emoji": "💻",
+   "gruppo": "dig"
   }
  }
 }
