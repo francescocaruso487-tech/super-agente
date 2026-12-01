@@ -818,8 +818,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Medicina del lavoro": "🩺", "Fisco e lavoro": "🧮", "Consulenza d'impresa": "💼", Notaio: "✒️" };
     const aree = {}; FIGURE.forEach((x) => (aree[x.stanza || x.nome] = aree[x.stanza || x.nome] || []).push(x));
     const aperte = (id) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(id)).length;
-    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><div class="ass-azioni ass-azioni2"><button class="pop-btn ass-mic" data-ass-mic="ass-acc-in" aria-label="Parla">🎤 Parla</button><button class="pop-btn" data-ass-entra>Entra</button></div></div>
-      <small class="ass-nota">🎤 Tocca <b>Parla</b> e presentati come al banco: "Buongiorno, sono Mario Rossi…", poi cosa devi fare (e, se vuoi, codice fiscale, via, foglio, particella). Quando hai finito tocca <b>Ho finito</b>. Se sei già in rubrica riprendo il tuo fascicolo. I dati restano sul telefono e finiscono nei documenti.</small>
+    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small></label>${barraMsg("ass-acc-in", A.accTesto, "Presentati e di' cosa ti serve…")}</div>
+      <small class="ass-nota">Come su WhatsApp: tocca 🎤 e presentati ("Buongiorno, sono Mario Rossi…", cosa devi fare, e se vuoi codice fiscale, via, foglio, particella), tocca ⏹ quando hai finito, rileggi o correggi e tocca ➤ per inviare. Puoi anche scrivere. Se sei già in rubrica riprendo il tuo fascicolo; i dati restano sul telefono e finiscono nei documenti.</small>
       ${(() => { const n = competenze().length; return n ? `<button class="ass-faldone" data-ass-impara><span class="ass-ic">🆕</span><span class="ass-ft"><b>Da imparare: ${n} novità</b><small>Nuove app, software e procedure per lo studio</small></span></button>` : ""; })()}
       <div class="ass-st-top"><b>Di cosa ti occupi oggi?</b></div>
       ${Object.entries(aree).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(([ar, L]) => { const n = L.reduce((t, x) => t + aperte(x.id), 0);
@@ -930,9 +930,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const sq = squadra(p);
     h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${get("ass_auto", true) ? " on" : ""}" data-ass-auto title="I colleghi chiamati rispondono subito">🚪 Porte aperte</button><button class="chip" data-ass-colloquio title="Il professionista ti fa le domande per compilare i documenti">🗣️ Colloquio</button></div>
       ${A.chiama ? `<div class="ass-fig ass-chiama">${FIGURE.filter((x) => !sq.includes(x.id)).map((x) => `<button class="chip" data-ass-aggiungi="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>` : ""}</div>
-      <div class="ass-scrivi"><textarea id="ass-in" rows="3" placeholder="${((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda: scrivi oppure tocca Parla" : `Scrivi a ${esc(f.nome.toLowerCase())}, oppure tocca Parla`}">${esc(A.bozza)}</textarea>
-      <div class="ass-azioni"><button class="pop-btn ass-mic" data-ass-mic="ass-in" ${A.attesa ? "disabled" : ""} aria-label="Parla">${V.rec && V.recCampo === "ass-in" ? "⏹ Ho finito" : "🎤 Parla"}</button><button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button><button class="pop-btn sec" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione</button></div>
-      ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}</div>
+      ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}
+      <div class="wa-dock">${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
+      <div class="ass-azioni-sec"><button class="mini" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione con i colleghi</button></div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
       <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
       ${pannelloVoce()}
@@ -1011,7 +1011,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       if (e.message === "CHIAVE") A.impost = true;
     }
     A.attesa = false; A.inPratica = null;
-    aggiorna();
+    aggiorna(); if (A.aperta === pid) vaiUltimo();
     if (autoC && !A.annullato && A.aperta === pid && !A.errore) {
       const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi], ok = (id) => FIGURE.some((f) => f.id === id) && id !== autoC.chi;
       if (autoC.regia) {
@@ -1134,11 +1134,24 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <button class="mini" data-ass-provavoce>▶️ Prova la voce</button>
       <small class="ass-nota">Gemini legge in modo molto naturale ma il piano gratuito ne concede poche al giorno (circa 15): finita la quota l'app passa da sola alla voce del telefono fino al giorno dopo. Per migliorare la voce del telefono: Impostazioni → Gestione generale → Sintesi vocale → motore Google, voce italiana scaricata.</small></details>`;
   }
+  // ---------- barra messaggi stile WhatsApp: scrivi o detta, rileggi, poi invia tu ----------
+  const ICO = { mic: '<svg viewBox="0 0 24 24" class="wa-ic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>', invia: '<svg viewBox="0 0 24 24" class="wa-ic"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>', stop: '<svg viewBox="0 0 24 24" class="wa-ic"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' };
+  // porta in vista l'ultimo messaggio, sopra la barra di scrittura
+  function vaiUltimo() { setTimeout(() => { const L = document.querySelectorAll("#studio-box .ass-a, #studio-box .ass-u"), x = L[L.length - 1]; if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
+  function barraMsg(id, testo, ph) {
+    const reg = V.rec && V.recCampo === id, modo = reg ? "stop" : String(testo || "").trim() ? "invia" : "mic";
+    return `<div class="wa-bar${reg ? " wa-reg" : ""}"><textarea id="${id}" rows="1" placeholder="${esc(ph)}">${esc(testo || "")}</textarea><button class="wa-btn wa-${modo}" data-ass-wa="${id}" aria-label="${modo === "mic" ? "Parla" : modo === "stop" ? "Ho finito di parlare" : "Invia"}" ${A.attesa && modo === "invia" ? "disabled" : ""}>${ICO[modo]}</button></div>${reg ? `<small class="wa-hint">🔴 Ti sto ascoltando… tocca ⏹ quando hai finito: il testo resta qui da rileggere prima di inviarlo.</small>` : ""}`;
+  }
+  function aggiornaBarra(el) {
+    if (!el || !el.id) return; const b = document.querySelector(`[data-ass-wa="${el.id}"]`); if (!b || (V.rec && V.recCampo === el.id)) return;
+    const modo = el.value.trim() ? "invia" : "mic"; b.className = "wa-btn wa-" + modo; b.innerHTML = ICO[modo]; b.setAttribute("aria-label", modo === "mic" ? "Parla" : "Invia");
+    el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 160) + "px";
+  }
   // dettatura "premi per parlare": tocchi Parla, parli quanto vuoi, tocchi "Ho finito" e parte. Nessun riavvio automatico del microfono.
   function detta(idCampo, poi) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
-    if (V.rec) { V.invia = true; try { V.rec.stop(); } catch (e) {} return; }
+    if (V.rec) { try { V.rec.stop(); } catch (e) {} return; }
     zitto();
     const r = new SR(), el = $("#" + idCampo), base = el ? el.value.trim() : ""; let fin = "";
     r.lang = "it-IT"; r.interimResults = true; r.continuous = true; V.invia = false;
@@ -1147,11 +1160,11 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     r.onend = () => {
       V.rec = null; const e2 = $("#" + idCampo), txt = e2 ? e2.value.trim() : "";
       if (idCampo === "ass-in") A.bozza = txt; else A.accTesto = txt;
-      if (V.invia && txt) { V.invia = false; if (idCampo === "ass-in") A.bozza = ""; else A.accTesto = ""; poi(txt); }
-      else aggiorna(); // si è fermato da solo: il testo resta nel riquadro, puoi correggerlo, continuare a parlare o toccare Invia
+      aggiorna(); // il testo resta nel riquadro: lo rileggi, lo correggi e tocchi Invia (oppure parli ancora)
+      const e3 = $("#" + idCampo); if (e3) { aggiornaBarra(e3); }
     };
     V.rec = r; V.recCampo = idCampo; r.start();
-    document.querySelectorAll(`[data-ass-mic="${idCampo}"]`).forEach((b) => { b.classList.add("on"); b.innerHTML = "⏹ Ho finito"; });
+    aggiorna();
   }
   // ---------- il verbalizzante: dati del cliente presi dalla voce, SUL TELEFONO (all'IA vanno solo segnaposto) ----------
   const MESI = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
@@ -1284,7 +1297,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   function prossimaDomanda(pid) {
     const p = pratica(pid); if (!p || !p.coll) return; const c = p.coll, M = msgsDi(pid);
     if (c.attiva && c.coda.length) {
-      const d = c.coda[0]; M.push({ r: "a", fig: d.fig, t: "❓ " + d.q, dom: true, d: Date.now() }); put("ass_p_" + pid, M); aggiorna();
+      const d = c.coda[0]; M.push({ r: "a", fig: d.fig, t: "❓ " + d.q, dom: true, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
       if (V.on) leggi(d.q, pid + ":" + (M.length - 1), d.fig);
       const i = $("#ass-in"); if (i && !V.on) i.focus();
       return;
@@ -1459,6 +1472,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta();
   document.addEventListener("input", (e) => {
+    if (e.target.id === "ass-in" || e.target.id === "ass-acc-in") { if (e.target.id === "ass-in") A.bozza = e.target.value; else A.accTesto = e.target.value; aggiornaBarra(e.target); return; }
     if (e.target.dataset && e.target.dataset.cpatt !== undefined) { const p = pratica(A.aperta); if (p) { (p.comp = p.comp || {}).patt = e.target.value; salvaListaPresto(); } return; }
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
@@ -1648,6 +1662,15 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");
     if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (V.parla === id) zitto(); else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }
+    const wa = t.closest("[data-ass-wa]");
+    if (wa) {
+      const id = wa.dataset.assWa, el = $("#" + id), txt = el ? el.value.trim() : "";
+      if (V.rec && V.recCampo === id) { try { V.rec.stop(); } catch (e2) {} return; }
+      if (!txt) { detta(id, () => {}); return; }
+      if (id === "ass-in") { if (/^\s*(fine|chiudi(amo)?|termina) (la )?riunione\b/i.test(txt)) { A.bozza = ""; chiudiRiunione(); } else { A.bozza = ""; invia(txt); } }
+      else { A.accTesto = ""; accogli(txt, { voce: V.on }); }
+      return;
+    }
     const mic = t.closest("[data-ass-mic]");
     if (mic) { const id = mic.dataset.assMic; detta(id, id === "ass-in" ? (x) => { if (/\b(fine|chiudi(amo)?|termina) (la )?riunione\b|\babbiamo finito\b/i.test(x)) chiudiRiunione(); else invia(x); } : (x) => accogli(x, { voce: true })); return; }
     const cp = t.closest("[data-ass-copia]");

@@ -676,3 +676,17 @@ body.compatto .top{pointer-events:auto}
 .ass-azioni .ass-mic.on{background:#d93025!important;color:#fff!important}
 .ass-chiudiriu{display:block;width:100%;margin:4px 0 10px}
 .ass-nuova textarea#ass-acc-in{width:100%;box-sizing:border-box;min-height:90px;resize:none;font-size:17px}
+/* v105 barra messaggi stile WhatsApp */
+.wa-dock{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:5;padding:8px 0 6px;background:linear-gradient(to bottom,transparent,var(--bg) 30%)}
+.wa-bar{display:flex;align-items:flex-end;gap:8px}
+.wa-bar textarea{flex:1;min-width:0;min-height:48px;max-height:160px;padding:13px 18px;border:0;border-radius:24px;background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.08);color:var(--ink);font:inherit;font-size:17px;line-height:1.35;resize:none;overflow-y:auto}
+.wa-bar textarea:focus{outline:2px solid var(--accent)}
+.wa-reg textarea{outline:2px solid #d93025}
+.wa-btn{flex:none;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s var(--spring,ease),background .2s}
+.wa-btn:active{transform:scale(.9)}.wa-btn[disabled]{opacity:.45}
+.wa-btn.wa-stop{background:#d93025;animation:micpulse 1.2s ease-in-out infinite}
+.wa-ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wa-invia .wa-ic{fill:currentColor;stroke-width:1.5}
+.wa-hint{display:block;margin:6px 6px 0;color:#d93025;font-size:13px}
+.ass-azioni-sec{display:flex;justify-content:center;margin:4px 0 10px}
+.ass-nuova .wa-bar{margin-top:6px}
