@@ -64,3 +64,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 🐟 Revisione a mente fresca: sotto ogni documento, un revisore esterno senza storia della chat controlla errori, ipotesi, norme, parti mancanti e rischi; verdetto «Pronto da inviare / Da correggere».
 - ⚠️ Documento da aggiornare: impronta di cliente, immobile e dati del modulo salvata col documento; se cambiano compare l'avviso con 🔄 Rigenera.
 - Test: replica/test/e2e/revisione_drift.py
+
+## v128 – 🎓 Fammi studiare (idea da amosblomqvist/learnharness, nessun codice copiato: AGPL)
+- Studio → «🎓 Fammi studiare»: argomento + docente. Test d'ingresso (una domanda alla volta, con chip di sicurezza 😎/🤔/🎲 e «perché»), mappa TAPPA (fatto/ora/dopo), lezione con previsione, esercizi.
+- APPRESO: <concetto> | <fonte> → localStorage ass_appreso. Se esce una notizia sull'argomento dopo lo studio: avviso «Novità su quello che hai studiato» e 🔁 Cosa cambia?
+- Test: replica/test/e2e/corso.py

@@ -1008,7 +1008,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const mie = PR.filter((p) => A.tutte || squadra(p).includes(f.id)).sort((a, b) => b.agg - a.agg);
     const ap = mie.filter((p) => p.stato === "aperta"), ar = mie.filter((p) => p.stato !== "aperta");
     const vis = A.filtro === "aperta" ? ap : ar;
-    let h = `<div class="ass-studio">${A.tutte ? "" : pannelloFigura(f)}<div class="ass-st-top"><b>${A.tutte ? "🏢 Studio associato" : `${f.ic} Pratiche con ${esc(f.nome)}`}</b><button class="pop-btn" data-ass-nuovap>＋ Nuova pratica</button></div>`;
+    let h = `<div class="ass-studio">${A.tutte ? "" : pannelloFigura(f)}<div class="ass-st-top"><b>${A.tutte ? "🏢 Studio associato" : `${f.ic} Pratiche con ${esc(f.nome)}`}</b><span><button class="mini" data-ass-corso>🎓 Fammi studiare</button> <button class="pop-btn" data-ass-nuovap>＋ Nuova pratica</button></span></div>`;
+    if (A.nuovoCorso) h += `<div class="ass-nuova"><label class="ass-campo"><small>Cosa vuoi imparare?</small><input id="ass-corso-arg" type="text" placeholder="es. Salva Casa e tolleranze, computo con PriMus, CILA" autocomplete="off"></label><label class="ass-campo"><small>Chi ti fa da docente</small><select id="ass-corso-fig">${FIGURE.map((x) => `<option value="${x.id}"${x.id === f.id ? " selected" : ""}>${x.ic} ${esc(x.nome)}</option>`).join("")}</select></label><button class="pop-btn" data-ass-corso-via>🎓 Inizia il test d'ingresso</button><button class="mini" data-ass-corso-no>Annulla</button><small class="ass-nota">Prima capisce cosa sai già, poi ti fa un percorso a tappe con lezioni ed esercizi. Quello che impari resta salvato e ti avvisa se esce una novità.</small></div>`;
     if (A.nuova) h += `<div class="ass-nuova"><label class="ass-campo"><small>Nome della cartella</small><input id="ass-tit" type="text" placeholder="es. Rossi – CILA bagno" autocomplete="off" value="${esc(A.nuovoTit || "")}"></label>
       <label class="ass-campo"><small>Professionista titolare</small><select id="ass-tito">${FIGURE.map((x) => `<option value="${x.id}"${x.id === (A.nuovoTito || f.id) ? " selected" : ""}>${x.ic} ${esc(x.nome)}</option>`).join("")}</select></label>
       <div class="ass-campo"><small>Colleghi da coinvolgere subito (facoltativo)</small><div class="ass-check ass-check2">${FIGURE.map((x) => `<label><input type="checkbox" data-team="${x.id}"${(A.nuovoTeam || []).includes(x.id) ? " checked" : ""}> ${x.ic} ${esc(x.nome)}</label>`).join("")}</div></div>
@@ -1159,6 +1160,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     }
     if (pt !== "chat") return h;
     h += `<div class="ass-chat">`;
+    if (p.corso) h += pannelloCorso(p);
     if (!M.length) h += `<div class="ass-vuoto"><p>Cartella pronta. Scrivi la prima domanda su questa pratica: la conversazione resta salvata qui.</p>
       ${esempi(f).map((e) => `<button class="ass-es" data-ass-es="${esc(e)}">${esc(e)}</button>`).join("")}</div>`;
     M.forEach((m, i) => {
@@ -1185,7 +1187,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${get("ass_auto", true) ? " on" : ""}" data-ass-auto title="I colleghi chiamati rispondono subito">🚪 Porte aperte</button><button class="chip" data-ass-colloquio title="Il professionista ti fa le domande per compilare i documenti">🗣️ Colloquio</button></div>
       ${A.chiama ? `<div class="ass-fig ass-chiama">${FIGURE.filter((x) => !sq.includes(x.id)).map((x) => `<button class="chip" data-ass-aggiungi="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>` : ""}</div>
       ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}
-      <div class="wa-dock">${barraLettura()}${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
+      ${p.corso && !A.attesa ? `<div class="ass-fig ass-sicuro"><small>Quanto sei sicuro?</small><button class="chip" data-ass-sicuro="Sicuro">😎 Sicuro</button><button class="chip" data-ass-sicuro="Così così">🤔 Così così</button><button class="chip" data-ass-sicuro="Tiro a indovinare">🎲 Tiro a indovinare</button></div>` : ""}<div class="wa-dock">${barraLettura()}${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
       <div class="ass-azioni-sec"><button class="mini" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione con i colleghi</button></div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
       <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
@@ -1225,6 +1227,33 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     })[f.id] || [];
   }
   function aggiorna() { controllaUscita(); const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { box.innerHTML = render(); setTimeout(() => segna(false), 0); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
+  // ---------- 🎓 Fammi studiare: test d'ingresso, percorso a tappe, lezioni, esercizi, cose imparate ----------
+  const appresoDi = (pid) => get("ass_appreso", []).filter((x) => x.pid === pid);
+  function istrCorso(p) {
+    const c = p.corso || {}, T = c.tappe || [], ap = appresoDi(p.id);
+    return `Sei il DOCENTE di un percorso di studio per il tecnico che usa l'app (non è un cliente). Argomento: «${c.arg}». Insegni in italiano semplice, con esempi di cantiere e di pratiche reali, citando le norme solo se ne sei certo o se sono nelle fonti dello studio.
+Metodo, in quest'ordine:
+1. TEST D'INGRESSO (se il percorso non ha ancora tappe): fai UNA domanda alla volta (al massimo 5 in tutto) sui prerequisiti dell'argomento. A ogni domanda chiedi anche «Quanto sei sicuro? e perché?». Dalle risposte, dalla sicurezza dichiarata e dal ragionamento capisci DOVE si blocca davvero la comprensione (una risposta giusta data tirando a indovinare non è ancora una cosa saputa).
+2. PERCORSO: dopo il test scrivi la mappa delle tappe, dalla base all'obiettivo, una per riga nel formato esatto «TAPPA: <numero> | <titolo breve> | <fatto|ora|dopo>» (fatto = già la sa, ora = quella che si fa adesso, dopo = da fare). Riscrivi TUTTE le righe TAPPA ogni volta che lo stato cambia.
+3. LEZIONE della tappa «ora»: prima chiedi di PROVARE A PREVEDERE la risposta a una situazione concreta, poi spiega in breve, poi una domanda di verifica. Se emerge un equivoco correggilo SUBITO, prima di andare avanti.
+4. ESERCIZI: quando la tappa è capita, proponi 1-2 casi pratici di cantiere/pratica diversi tra loro, adattati a come ragiona; dai un suggerimento solo se lo chiede o sbaglia.
+5. Quando una cosa è capita davvero, scrivi una riga «APPRESO: <la regola o il concetto in una frase> | <fonte: norma, notizia o documento>» e aggiorna le TAPPE.
+Una cosa alla volta: messaggi brevi, adatti al telefono, sempre con una domanda finale.
+${T.length ? "Mappa attuale: " + T.map((t) => `${t.n}. ${t.t} (${t.s})`).join("; ") + "." : "Il percorso non ha ancora tappe: inizia o continua il test d'ingresso."}
+${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; ") + "." : ""}`;
+  }
+  function novitaCorso(p) {
+    const ap = appresoDi(p.id); if (!ap.length || typeof state === "undefined" || !state.news) return [];
+    const da = Math.max(Math.min(...ap.map((x) => x.d)), p.corso.visto || 0), w = [...new Set(normQ(p.corso.arg).match(/[a-z0-9]{5,}/g) || [])].map((x) => x.slice(0, -1));
+    if (!w.length) return [];
+    return state.news.filter((n) => Date.parse(n.pubblicata || n.visto || 0) > da && w.some((x) => normQ(n.titolo).includes(x))).slice(0, 3);
+  }
+  function pannelloCorso(p) {
+    const T = (p.corso || {}).tappe || [], N = novitaCorso(p), ap = appresoDi(p.id);
+    return `<div class="ass-corso"><b>🎓 ${esc(p.corso.arg)}</b>${T.length ? `<ol class="ass-tappe">${T.map((t) => `<li class="t-${t.s}">${t.s === "fatto" ? "✅" : t.s === "ora" ? "👉" : "🔒"} ${esc(t.t)}</li>`).join("")}</ol><small>${T.filter((t) => t.s === "fatto").length}/${T.length} tappe · ${ap.length} cose imparate</small>` : `<small>Prima un breve test d'ingresso: rispondi e di' anche quanto sei sicuro e perché.</small>`}
+      ${N.length ? `<div class="ass-drift">⚠️ <b>Novità su quello che hai studiato:</b> ${N.map((n) => esc(n.titolo)).join(" · ")} <button class="mini ass-si" data-ass-ripassa>🔁 Cosa cambia?</button></div>` : ""}</div>`;
+  }
+
   // ---------- 🐟 revisione a mente fresca + ⚠️ documento da aggiornare ----------
   const hashS = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   function impronta(p, m) {
@@ -1273,7 +1302,7 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
       if (docs.length) { passo(`Leggo ${docs.length} document${docs.length === 1 ? "o" : "i"} della pratica…`); for (const d of docs) parti.push({ inline_data: { mime_type: d.mime, data: await b64(d.blob) } }); }
       const domanda = az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo + (opz.extra ? "\n\n" + opz.extra : "");
       const chi = opz.fig || A.fig;
-      const r = await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, istr: opz.cliente && !az ? ISTR_CLIENTE : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
+      const r = await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (mo) { A.modulo = null; } A.ptab = "chat";
@@ -1282,6 +1311,10 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
       if (opz.quadro || opz.compiti) { const pq = pratica(pid), comp = []; r.testo = r.testo.replace(/^\s*\**COMPITO:?\**\s*([a-z_]+)\s*\|\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, id, t2, q) => { comp.push({ fig: FIGURE.some((f) => f.id === id.toLowerCase()) ? id.toLowerCase() : "", t: t2.trim().slice(0, 160), q: (q || "").trim().slice(0, 60), ok: false }); return ""; }).trim(); if (comp.length && pq) { pq.compiti = [...(pq.compiti || []), ...comp]; r.testo += `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.`; } }
       { const pp = pratica(pid); if (pp) { pp.team = [...new Set([...(pp.team || []), chi])]; } }
       if (opz.azione === "lezioni") { const pl = pratica(pid), nuove = []; r.testo.replace(/^\s*\**LEZIONE:?\**\s*(.+)$/gim, (x, t2) => { nuove.push({ t: t2.trim().slice(0, 240), fig: chi, team: (pl && pl.team) || [], d: Date.now(), pid }); return x; }); if (nuove.length) { put("ass_lezioni", [...get("ass_lezioni", []).filter((x) => x.pid !== pid), ...nuove].slice(-150)); r.testo += `\n\n📚 **${nuove.length} lezioni** salvate nell'esperienza dello studio: i colleghi le useranno nelle pratiche simili.`; } }
+      { const pc = pratica(pid); if (pc && pc.corso) { const T = [], AP = []; r.testo = r.testo.replace(/^\s*\**TAPPA:?\**\s*(\d+)\s*\|\s*([^|\n]+?)\s*\|\s*(fatto|ora|dopo)\b.*$/gim, (x, n, t2, st) => { T.push({ n: +n, t: t2.trim().slice(0, 90), s: st.toLowerCase() }); return ""; }).replace(/^\s*\**APPRESO:?\**\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, t2, fo) => { AP.push({ t: t2.trim().slice(0, 220), fonte: (fo || "").trim().slice(0, 140) }); return ""; }).trim();
+        if (T.length) pc.corso.tappe = T.sort((a, b) => a.n - b.n).slice(0, 15);
+        if (AP.length) { const L = get("ass_appreso", []); AP.forEach((x) => { if (!L.some((y) => y.pid === pid && y.t === x.t)) L.push({ ...x, arg: pc.corso.arg, fig: chi, pid, d: Date.now() }); }); put("ass_appreso", L.slice(-300)); r.testo += `\n\n🧠 **Imparato:** ${AP.map((x) => x.t).join("; ")}`; }
+        if (T.length || AP.length) salvaLista(); } }
       const calc = []; r.testo = r.testo.replace(/^\s*\**CALCOLO:?\**\s*([a-z0-9_]+)\s*\|?\s*(.*)$/gim, (x, id, args) => { const k = eseguiCalcolo(id.toLowerCase(), args); if (k) calc.push(k); return ""; }).trim();
       const docProp = []; r.testo = r.testo.replace(/^\s*\**DOCUMENTO:?\**\s*([a-z0-9_]+).*$/gim, (x, id) => { if (MOD()[id.toLowerCase()] && MOD()[id.toLowerCase()].sez) docProp.push(id.toLowerCase()); return ""; }).trim();
       { const pf = pratica(pid), nuovi = [], perCli = []; r.testo = r.testo.replace(/^\s*\**FATTO( CLIENTE)?:?\**\s*(.+)$/gim, (x, cl2, t2) => { (cl2 ? perCli : nuovi).push(t2.trim().slice(0, 200)); return ""; }).trim();
@@ -1490,6 +1523,7 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
   window.indietroStudio = () => {
     if (V.rec) { try { V.rec.stop(); } catch (e) {} return true; }
     if (A.nuova) { A.nuova = false; aggiorna(); return true; }
+    if (A.nuovoCorso) { A.nuovoCorso = false; aggiorna(); return true; }
     if (A.impost) { A.impost = false; aggiorna(); return true; }
     if (A.aperta) {
       if (A.modulo) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return true; }
@@ -2058,6 +2092,17 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-calc]")) { A.agenda = false; A.incassi = false; A.calcoli = true; A.rubrica = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-tutte]")) { A.calcoli = false; A.incassi = false; A.agenda = false; A.tutte = true; A.rubrica = false; A.aperta = null; put("ass_tutte", true); aggiorna(); return; }
     if (fg) { A.calcoli = false; A.incassi = false; A.agenda = false; A.tutte = false; put("ass_tutte", false); A.rubrica = false; A.fig = fg.dataset.assFig; put(K.fig, A.fig); A.errore = ""; A.aperta = null; A.nuova = false; A.dati = false; aggiorna(); return; }
+    if (t.closest("[data-ass-corso]")) { A.nuovoCorso = true; A.nuova = false; aggiorna(); const i = $("#ass-corso-arg"); if (i) i.focus(); return; }
+    if (t.closest("[data-ass-corso-no]")) { A.nuovoCorso = false; aggiorna(); return; }
+    if (t.closest("[data-ass-corso-via]")) {
+      const arg = (($("#ass-corso-arg") || {}).value || "").trim(); if (!arg) { const i = $("#ass-corso-arg"); if (i) i.focus(); return; }
+      const fg2 = ($("#ass-corso-fig") || {}).value || A.fig;
+      const p = { id: nuovoId(), fig: fg2, team: [], titolo: ("🎓 " + arg).slice(0, 80), corso: { arg: arg.slice(0, 120), tappe: [] }, imm: {}, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "" };
+      PR.push(p); salvaLista(); A.nuovoCorso = false; A.homeFig = A.fig; A.fig = fg2; A.ptab = "chat"; A.aperta = p.id; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; aggiorna(); window.scrollTo(0, 0);
+      invia(`🎓 Voglio studiare: ${arg}`, { fig: fg2 }); return;
+    }
+    const sc = t.closest("[data-ass-sicuro]"); if (sc) { const i = $("#ass-in"); if (i) { const v = i.value.replace(/\s*— Sicurezza:.*$/s, "").trim(); i.value = `${v}${v ? " " : ""}— Sicurezza: ${sc.dataset.assSicuro}. Perché: `; A.bozza = i.value; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; }
+    if (t.closest("[data-ass-ripassa]")) { const pc = pratica(A.aperta); if (pc && pc.corso) { const NN = novitaCorso(pc); pc.corso.visto = Date.now(); salvaLista(); invia("🔁 Cosa cambia con le novità?", { extra: `Sono uscite queste NOVITÀ sull'argomento che ho studiato: ${NN.map((n) => "«" + n.titolo + "»" + (n.fonte ? " (" + n.fonte + ")" : "")).join("; ")}. Dimmi in breve se cambiano qualcosa di quello che ho imparato (elencato sopra): per ogni cosa «resta valido» oppure «⚠️ cambia così…». Se una cosa cambia, riscrivila con una nuova riga APPRESO e fammi una domanda di verifica.` }); } return; }
     if (t.closest("[data-ass-nuovap]")) { A.nuova = true; A.nuovoTit = ""; aggiorna(); const i = $("#ass-tit"); if (i) i.focus(); return; }
     if (t.closest("[data-ass-annn]")) { A.nuova = false; A.nuovoCli = ""; A.tmpImm = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-crea]")) {

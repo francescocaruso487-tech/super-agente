@@ -739,3 +739,9 @@ body.compatto .top{pointer-events:auto}
 .ass-drift{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:#fff4d6;color:#6b4a00;font-size:.85rem;line-height:1.35;overflow-wrap:anywhere}
 @media (prefers-color-scheme:dark){.ass-drift{background:#3a2e10;color:#ffd98a}}
 .ass-drift .mini{margin-left:4px}
+/* v128 – Fammi studiare */
+.ass-corso{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:var(--card,#f4f6fb);border:1px solid rgba(127,127,127,.25);overflow-wrap:anywhere}
+.ass-tappe{margin:6px 0 4px;padding-left:4px;list-style:none;font-size:.9rem;line-height:1.5}
+.ass-tappe .t-ora{font-weight:700}.ass-tappe .t-dopo{opacity:.6}
+.ass-sicuro{flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}.ass-sicuro small{width:100%;opacity:.75}
+.ass-st-top>span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
