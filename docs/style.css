@@ -701,3 +701,12 @@ body.compatto .top{pointer-events:auto}
 .ass-calcres{margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,#16a34a 9%,var(--card));border:1px solid color-mix(in srgb,#16a34a 25%,transparent)}
 .ass-calcres-t{font-weight:700;margin-bottom:6px}.ass-calcres-t small{font-weight:400;color:var(--mute)}
 .ass-stato-az{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+/* v111 attrezzi */
+.ass-ptabs{grid-template-columns:repeat(6,1fr)!important}.ass-ptabs button{font-size:10px}.ass-ptabs button span{font-size:16px}
+.ass-attr{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ass-tbox{display:flex;gap:6px;align-items:flex-start}.ass-tbox textarea{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:var(--card);color:var(--fg);resize:vertical}
+.ass-mict{width:44px;height:44px;border-radius:50%!important;padding:0!important;font-size:18px;flex:none}.ass-mict.on{background:#dc2626;color:#fff}
+.ass-tabw{overflow-x:auto}.ass-ril{width:100%;border-collapse:collapse;font-size:13px}.ass-ril th,.ass-ril td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.ass-ril th:first-child,.ass-ril td:first-child{text-align:left}.ass-ril td small{display:block;color:var(--mute);font-size:11px}
+.calc-riga{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}.calc-riga span{color:var(--mute)}
+.ass-foto{display:grid;grid-template-columns:84px 1fr auto;gap:8px;align-items:start}.ass-foto img,.ass-foto-x{width:84px;height:84px;object-fit:cover;border-radius:12px;background:var(--chip);display:grid;place-items:center;font-size:12px}
+.ass-imp.on{align-self:flex-start}
