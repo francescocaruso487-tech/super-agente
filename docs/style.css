@@ -698,3 +698,6 @@ body.compatto .top{pointer-events:auto}
 .ass-stato summary{font-weight:700;cursor:pointer;list-style:none}.ass-stato summary::-webkit-details-marker{display:none}
 .ass-stato ul{margin:4px 0 8px;padding-left:18px}.ass-stato b{display:block;margin-top:8px}
 .ass-sosp{color:#b45309!important}
+.ass-calcres{margin:10px 0 4px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,#16a34a 9%,var(--card));border:1px solid color-mix(in srgb,#16a34a 25%,transparent)}
+.ass-calcres-t{font-weight:700;margin-bottom:6px}.ass-calcres-t small{font-weight:400;color:var(--mute)}
+.ass-stato-az{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
