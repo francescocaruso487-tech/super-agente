@@ -41,7 +41,10 @@
     "CPI SCIA antincendio novità"
    ],
    "gnews_when": "60d",
-   "nota": "Il sito dei VVF blocca i lettori automatici: uso titoli indicizzati dal sito e dalla stampa che riporta le circolari."
+   "nota": "Il sito dei VVF blocca i lettori automatici: uso titoli indicizzati dal sito e dalla stampa che riporta le circolari.",
+   "prof": [
+    "antincendio"
+   ]
   },
   {
    "id": "ade",
@@ -326,7 +329,10 @@
     "Comando Vigili del Fuoco Caserta prevenzione incendi",
     "vigili del fuoco Caserta seminario antincendio"
    ],
-   "gnews_when": "30d"
+   "gnews_when": "30d",
+   "prof": [
+    "antincendio"
+   ]
   },
   {
    "id": "stampa-ce",
@@ -782,7 +788,10 @@
    "aree": [
     "ambiente"
    ],
-   "luogo": "Caserta"
+   "luogo": "Caserta",
+   "prof": [
+    "archeologo"
+   ]
   },
   {
    "id": "arpac",
@@ -5016,7 +5025,8 @@
     "sviluppatore",
     "data",
     "cyber",
-    "ux"
+    "ux",
+    "digitale"
    ],
    "gnews": [
     "AgID novità linee guida",
@@ -8220,7 +8230,8 @@
    "prof": [
     "ingegnere",
     "architetto",
-    "perito"
+    "perito",
+    "acustico"
    ],
    "gnews": [
     "tecnico competente in acustica ENTECA",
@@ -8241,7 +8252,8 @@
     "ingegnere",
     "architetto",
     "perito",
-    "geometra"
+    "geometra",
+    "antincendio"
    ],
    "gnews": [
     "codice prevenzione incendi RTV novità",
@@ -8643,6 +8655,100 @@
     "Consiglio europeo conclusioni vertice"
    ],
    "gnews_when": "7d"
+  },
+  {
+   "id": "pq-archeologo",
+   "nome": "Notizie: Archeologia preventiva e Soprintendenze",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "aree": [
+    "scienze"
+   ],
+   "prof": [
+    "archeologo"
+   ],
+   "gnews": [
+    "verifica preventiva interesse archeologico",
+    "scavi archeologici Campania scoperta",
+    "Soprintendenza archeologia novità",
+    "archeologi professionisti novità"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "pq-digitale",
+   "nome": "Notizie: PEC, SPID, firma digitale e fatture elettroniche",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "aree": [
+    "digitale"
+   ],
+   "prof": [
+    "digitale",
+    "cyber"
+   ],
+   "gnews": [
+    "PEC domicilio digitale INAD novità",
+    "firma digitale novità",
+    "fatturazione elettronica novità Agenzia Entrate",
+    "SPID CIE novità professionisti"
+   ],
+   "gnews_when": "14d"
+  },
+  {
+   "id": "pq-acustico",
+   "nome": "Notizie: Acustica e rumore",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "aree": [
+    "norme"
+   ],
+   "prof": [
+    "acustico"
+   ],
+   "gnews": [
+    "inquinamento acustico normativa",
+    "classificazione acustica comunale",
+    "rumore cantiere deroga novità"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "pq-antincendio",
+   "nome": "Notizie: Prevenzione incendi",
+   "tipo": "stampa",
+   "home": "https://news.google.com/",
+   "aree": [
+    "antincendio"
+   ],
+   "prof": [
+    "antincendio"
+   ],
+   "gnews": [
+    "prevenzione incendi novità decreto",
+    "SCIA antincendio novità",
+    "Vigili del fuoco controlli attività soggette"
+   ],
+   "gnews_when": "30d"
+  },
+  {
+   "id": "pq-gse-cer",
+   "nome": "GSE: comunità energetiche e Conto Termico",
+   "tipo": "stampa",
+   "home": "https://www.gse.it/",
+   "aree": [
+    "energia"
+   ],
+   "prof": [
+    "energy",
+    "certificatore"
+   ],
+   "gnews": [
+    "GSE comunità energetiche portale novità",
+    "Conto Termico 3.0 GSE domande",
+    "GSE autoconsumo diffuso regole"
+   ],
+   "gnews_when": "14d"
   }
  ]
 }

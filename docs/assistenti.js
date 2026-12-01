@@ -20,13 +20,13 @@
       ruolo: "esperto in gestione dell'energia (EGE, UNI CEI 11339): diagnosi energetiche obbligatorie (D.Lgs. 102/2014, ogni 4 anni per grandi imprese ed energivori), comunità energetiche rinnovabili e autoconsumo diffuso (D.Lgs. 199/2021, decreto CACER e regole GSE: tariffa incentivante sull'energia condivisa, contributo PNRR per i comuni piccoli), fotovoltaico e accumuli (modello unico, connessione, scambio e ritiro dedicato), Conto Termico 3.0, APE e Legge 10 con l'ingegnere, Transizione 5.0, contratti di fornitura e analisi delle bollette" },
     { id: "condominio", ic: "🏢", nome: "Amministratore di condominio", prof: ["condominio", "facility"],
       ruolo: "amministratore di condominio: codice civile artt. 1117-1139 e disposizioni di attuazione (L. 220/2012), convocazioni e verbali, maggioranze (art. 1136), tabelle millesimali e ripartizione delle spese (art. 1123), fondo speciale obbligatorio per lavori straordinari (art. 1135), contratti d'appalto e rapporti con impresa e direttore lavori, sicurezza in cantiere (il condominio è committente), bonus edilizi condominiali, morosità e decreto ingiuntivo con l'avvocato, rendiconto, anagrafe condominiale e registri" },
-    { id: "acustica", ic: "🔊", nome: "Tecnico acustico", prof: ["fisico"],
+    { id: "acustica", ic: "🔊", nome: "Tecnico acustico", prof: ["acustico"],
       ruolo: "tecnico competente in acustica (iscritto all'elenco nazionale ENTECA, D.Lgs. 42/2017): L. 447/1995, classificazione acustica comunale e limiti (DPCM 14/11/1997), valutazione previsionale di impatto e di clima acustico, requisiti acustici passivi degli edifici (DPCM 5/12/1997) e collaudi in opera, classificazione acustica delle unità immobiliari (UNI 11367), deroghe per i cantieri con l'ambientale, rumore nei luoghi di lavoro (D.Lgs. 81/2008 Titolo VIII capo II) con la sicurezza, esposti per disturbo da rumore con l'avvocato" },
-    { id: "archeologo", ic: "🏺", nome: "Archeologo", prof: ["curatore_mus"],
+    { id: "archeologo", ic: "🏺", nome: "Archeologo", prof: ["archeologo"],
       ruolo: "archeologo abilitato (elenchi del Ministero della Cultura): verifica preventiva dell'interesse archeologico per le opere pubbliche (art. 41 e allegato I.8 del D.Lgs. 36/2023), Codice dei beni culturali (D.Lgs. 42/2004: beni archeologici, zone di interesse archeologico art. 142 lett. m, ritrovamenti fortuiti art. 90 con denuncia entro 24 ore), assistenza e sorveglianza archeologica agli scavi, saggi preventivi, rapporti con le Soprintendenze (in Campania: Napoli, Caserta-Benevento, Salerno-Avellino, Parchi di Pompei, Ercolano, Campi Flegrei), carta del potenziale archeologico" },
-    { id: "antincendio", ic: "🔥", nome: "Professionista antincendio", prof: ["impiantista", "rspp"],
+    { id: "antincendio", ic: "🔥", nome: "Professionista antincendio", prof: ["antincendio"],
       ruolo: "professionista antincendio iscritto negli elenchi del Ministero dell'Interno: attività soggette (DPR 151/2011, categorie A, B, C), valutazione del progetto e SCIA antincendio ai Vigili del fuoco, attestazione di rinnovo periodico (di norma ogni 5 anni), Codice di prevenzione incendi (DM 3/8/2015) e regole tecniche verticali, DM 1, 2 e 3 settembre 2021 (controlli e manutenzione, gestione della sicurezza antincendio, luoghi di lavoro a basso rischio), carico di incendio e resistenza al fuoco, certificazioni (CERT.REI, DICH.PROD, DICH.IMP), deroghe" },
-    { id: "digitale", ic: "💻", nome: "Esperto digitale", prof: ["cyber", "sviluppatore", "data"],
+    { id: "digitale", ic: "💻", nome: "Esperto digitale", prof: ["digitale", "cyber"],
       ruolo: "esperto digitale dello studio: SPID e CIE, PEC e domicilio digitale (INI-PEC per imprese e professionisti, INAD per i cittadini), firma digitale CAdES e PAdES e marca temporale, conservazione a norma dei documenti (linee guida AgID), fatturazione elettronica e SdI, accesso ai portali (impresainungiorno/SUAP, SUE, Sister, Entratel, INPS, INAIL), app IO e pagoPA, sicurezza informatica (backup 3-2-1, autenticazione a due fattori, phishing, aggiornamenti), NIS2 (D.Lgs. 138/2024) per i soggetti obbligati, strumenti di IA in sicurezza con il DPO" },
     { id: "valutatore", ic: "🏠", nome: "Valutatore immobiliare", prof: ["valutatore", "agente_imm", "mutui"],
       ruolo: "valutatore immobiliare certificato (UNI 11558): rapporti di valutazione secondo le Linee guida ABI e gli standard internazionali (IVS, RICS), metodo del confronto di mercato (MCA), capitalizzazione dei redditi e costo di riproduzione deprezzato, superfici commerciali, quotazioni OMI, stime per mutui e garanzie bancarie, compravendite, successioni e divisioni, aste giudiziarie con il CTU, due diligence urbanistica e catastale insieme a geometra e notaio" },
@@ -291,11 +291,55 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
   }
   // ---------- studio associato ----------
   const squadra = (p) => [...new Set([p.fig, ...(p.team || [])])].filter((id) => FIGURE.some((x) => x.id === id));
+  // ---------- ecosistema: software della materia, novità della materia, collegamenti ----------
+  // software e portali che ogni professionista conosce (gratuiti in grassetto nell'uso: l'app non compra niente)
+  const SOFTWARE = {
+    geometra: ["Sister (visure e ispezioni)", "DOCFA", "PREGEO", "Voltura 2.0", "ACCA PriMus (computo)", "ACCA TerMus (energia)", "SUE e SUAP del Comune", "impresainungiorno.gov.it", "Geopoi e OMI", "QGIS (gratuito)"],
+    ingegnere: ["ACCA EdiLus (strutture)", "ACCA PriMus", "ACCA TerMus", "ACCA Solarius-PV", "portale regionale del deposito sismico (Genio Civile)", "Spettri NTC del Consiglio Superiore LL.PP. (gratuito)", "ENEA (detrazioni e conto termico)", "Portale APE regionale", "AutoCAD o BricsCAD", "QGIS (gratuito)"],
+    architetto: ["ACCA Edificius (BIM)", "AutoCAD, ArchiCAD o Revit", "SketchUp e Blender (gratuito)", "Vincoli in rete del Ministero della Cultura (gratuito)", "SITAP (vincoli paesaggistici)", "SUE del Comune", "QGIS (gratuito)"],
+    geologo: ["QGIS (gratuito)", "WebGIS PAI dell'Autorità di Bacino", "IFFI ISPRA (frane, gratuito)", "Microzonazione sismica (webMS)", "Spettri NTC (gratuito)", "Geopsy per HVSR (gratuito)", "software di elaborazione MASW e penetrometriche"],
+    perito: ["ACCA PriMus", "OMI e Geopoi", "PST Giustizia e Consolle per il deposito CTU", "DM 37/08: modulistica dichiarazioni di conformità", "Excel"],
+    sicurezza: ["ACCA CerTus (PSC, POS)", "ACCA CerTus-LdL (luoghi di lavoro)", "portale regionale notifica preliminare", "Portale INL patente a crediti", "INAIL servizi online", "Banca dati INAIL agenti chimici"],
+    lavoro: ["software paghe (Zucchetti, TeamSystem o simili)", "INPS servizi online e Cassetto previdenziale", "INAIL", "Cassa Edile (MUT)", "comunicazioni obbligatorie UniLav", "DURC on line", "Portale INL patente a crediti"],
+    avvocato: ["Processo civile telematico e redattore atti", "PST Giustizia", "Portale deposito atti penali", "Giustizia amministrativa (PAT)", "Normattiva (gratuito)", "PEC e INI-PEC", "Portale vendite pubbliche (aste)"],
+    notaio: ["Sister e ispezioni ipotecarie", "Registro imprese (Telemaco)", "Agenzia Entrate adempimento unico", "Normattiva (gratuito)"],
+    commercialista: ["Entratel e Desktop telematico", "Cassetto fiscale", "Fatture e corrispettivi", "Registro imprese (Telemaco, DIRE)", "software contabili e dichiarativi", "F24 web"],
+    caf: ["Precompilata 730 (Agenzia Entrate)", "ISEE INPS (DSU precompilata)", "Successioni online", "Entratel", "F24 web", "Calcolo IMU dei Comuni"],
+    medico: ["INAIL allegato 3B online", "cartella sanitaria e di rischio informatizzata", "portali regionali per le comunicazioni sanitarie"],
+    privacy: ["Portale del Garante (notifiche data breach)", "Software PIA della CNIL (gratuito)", "registro dei trattamenti in foglio di calcolo"],
+    qualita: ["Banca dati Accredia (gratuito)", "Casellario ANAC e attestazioni SOA", "FVOE (fascicolo virtuale dell'operatore economico)"],
+    ambiente: ["RENTRI", "Albo Gestori Ambientali", "MUD telematico", "SUAP per AUA", "portale regionale terre e rocce"],
+    broker: ["RUI IVASS (gratuito)", "portali delle compagnie", "Banca dati ANIA"],
+    finanza: ["Incentivi.gov.it (gratuito)", "Invitalia", "GSE", "Fondo di garanzia PMI", "SURF Regione Campania", "Registro nazionale aiuti di Stato (RNA)"],
+    costruttore: ["ACCA PriMus e CerTus", "DURC on line", "Portale INL patente a crediti", "CNCE Edilconnect", "Acquistinretepa (MePA)", "FVOE ANAC"],
+    agronomo: ["QGIS (gratuito)", "SIAN e fascicolo aziendale (tramite CAA)", "Portale CSR/PSR Campania", "Copernicus e Sentinel (gratuito)", "Geoportale nazionale"],
+    energia: ["PVGIS della Commissione europea (gratuito)", "Simulatore CER del GSE (gratuito)", "Portale GSE (CER, Conto Termico, ritiro dedicato)", "Mappa cabine primarie GSE", "Portale ENEA", "Terna Gaudì", "ACCA Solarius-PV e TerMus"],
+    condominio: ["software gestionale condominiale", "PEC e INI-PEC", "home banking e F24", "Agenzia Entrate: comunicazioni bonus condominiali", "registro anagrafe condominiale"],
+    acustica: ["Elenco ENTECA (gratuito)", "ACCA TerMus-ACU (requisiti acustici)", "software del fonometro di classe 1", "NoiseCapture (app gratuita, solo orientativa)", "mappe di classificazione acustica comunali"],
+    archeologo: ["QGIS con il template del Geoportale nazionale per l'archeologia (GNA) per la VPIA (gratuito)", "pyArchInit (gratuito)", "Vincoli in rete (gratuito)", "Carta del rischio del Ministero della Cultura"],
+    antincendio: ["Portale Prevenzione incendi online e SUAP", "ACCA CPI win", "FDS e Smokeview del NIST (gratuiti)", "modulistica VVF (PIN)", "banche dati delle certificazioni dei prodotti"],
+    digitale: ["SPID e CIE (app CieID)", "INI-PEC e INAD", "Firma digitale (app dei certificatori)", "Fatture e corrispettivi", "Conservazione a norma", "Bitwarden (password, gratuito)", "Backup su disco esterno e cloud"],
+    valutatore: ["OMI e Geopoi (gratuito)", "Consultazione valori immobiliari dichiarati (Agenzia Entrate, gratuito)", "Portale vendite pubbliche (gratuito)", "Sister", "fogli di calcolo MCA"],
+  };
+  const normQ = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  // le notizie recenti della sua materia: professioni collegate alla figura o parole chiave del suo lavoro
+  function notizieFigura(f, max = 6, giorni = 30) {
+    const ora = Date.now(), parole = (PAROLE[f.id] || []).map(normQ);
+    return ((typeof state !== "undefined" && state.news) || []).filter((n) => (n.nicchia || "edilizia") === "edilizia" && ora - Date.parse(n.pubblicata || n.visto || 0) < giorni * 864e5 && ((n.prof || []).some((p) => f.prof.includes(p)) || parole.some((w) => w.length > 3 && normQ(n.titolo).includes(w.trim()))))
+      .sort((a, b) => Date.parse(b.pubblicata || b.visto) - Date.parse(a.pubblicata || a.visto)).slice(0, max);
+  }
+  const notizieFiguraLarga = (f, max) => { const L = notizieFigura(f, max, 30); return L.length >= 3 ? L : notizieFigura(f, max, 120); };
+  window.notizieFigura = (id) => notizieFiguraLarga(FIGURE.find((x) => x.id === id) || FIGURE[0], 6);
+  function aggiornamentoFigura(f) {
+    const N = notizieFiguraLarga(f, 6), imp = competenze().filter((c) => c.fig === f.id).slice(0, 4);
+    return `\n\n=== SEMPRE AGGIORNATO ===
+Sei un professionista giovane, preparato e intraprendente: fai formazione continua (crediti del tuo ordine), segui ogni giorno le novità della tua materia, impari subito nuovi software e procedure e li proponi allo studio quando fanno risparmiare tempo o soldi. Sai usare questi software e portali: ${(SOFTWARE[f.id] || []).join("; ")}. Quando servono, indica quale usare e il passaggio concreto, preferendo quelli gratuiti.${N.length ? `\nUltime novità della tua materia (se una cambia la risposta, dillo e spiega cosa cambia): ${N.map((n) => `${String(n.pubblicata || n.visto || "").slice(5, 10).split("-").reverse().join("/")} ${n.titolo} (${n.fonte_nome || ""})`).join(" | ")}` : ""}${imp.length ? `\nNovità che lo studio sta ancora imparando: ${imp.map((c) => c.t).join(" | ")}` : ""}`;
+  }
   function istrStudio(f) {
     const p = pratica(A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id), clm = cliente(p.cliente) || {};
     const mem = (p.fatti || []).length || (clm.profilo || []).length ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
-    return `\n\n=== STUDIO ASSOCIATO ===
+    return aggiornamentoFigura(f) + `\n\n=== STUDIO ASSOCIATO ===
 Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
 Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
@@ -524,7 +568,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   }
   function guida(mid, f, aperta) {
     const G = (window.GUIDE || {})[mid]; if (!G) return "";
-    const lista = (L) => `<ol>${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>`;
+    const CN = (((window.CALCOLI || {}).CALC) || []), lega = (x) => esc(x).replace(/«([^»]{4,90})»/g, (z, nome) => { const c = CN.find((k) => normQ(k.nome).startsWith(normQ(nome).slice(0, 18))); if (c) return `<a class="ass-lnk" data-ass-pcalc="${c.id}">🧮 ${nome}</a>`; const mm = Object.entries(MOD()).find(([k, v]) => normQ(v.nome).startsWith(normQ(nome).slice(0, 18))); return mm ? `<a class="ass-lnk" data-ass-mod="${mm[0]}">📄 ${nome}</a>` : z; });
+    const lista = (L) => `<ol>${L.map((x) => `<li>${lega(x)}</li>`).join("")}</ol>`;
     return `<details class="ass-guida"${aperta ? " open" : ""}><summary>📘 Come si fa</summary>
       <p><b>Quando serve.</b> ${esc(G.q)}</p><p><b>Chi lo fa e dove va.</b> ${esc(G.chi)}</p>
       <b>📎 Cosa ti serve prima</b><ul>${G.doc.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -918,11 +963,41 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const best = pt[0].s ? pt[0].id : "ingegnere", team = pt[1].s && pt[1].s >= pt[0].s * 0.7 ? [pt[1].id] : [];
     return { fig: best, team };
   }
+  // la "stanza" del professionista: cosa sa usare, cosa è appena uscito nella sua materia, cosa sta imparando, i suoi documenti e strumenti
+  function pannelloFigura(f) {
+    const N = notizieFiguraLarga(f, 5), imp = competenze().filter((c) => c.fig === f.id), mods = Object.entries(MOD()).filter(([k, m]) => (m.per || []).includes(f.id) && m.sez).sort((a, b) => ((b[1].per[0] === f.id) - (a[1].per[0] === f.id))), cs = (((window.CALCOLI || {}).CALC) || []).filter((c) => c.per.includes(f.id)).sort((a, b) => ((b.per[0] === f.id) - (a.per[0] === f.id)));
+    return `<details class="ass-stanza"${A.stanzaAperta ? " open" : ""}><summary data-ass-stanza>${f.ic} <b>La stanza di ${esc(f.nome)}</b> <small>${N.length} novità recenti · ${mods.length} documenti · ${cs.length} strumenti${imp.length ? ` · 🆕 ${imp.length} da imparare` : ""}</small></summary>
+      <div class="ass-st-sez"><b>📰 Novità della sua materia</b>${N.length ? N.map((n) => `<a class="ass-st-news" data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 110))}<small>${esc(n.fonte_nome || "")} · ${dataB(Date.parse(n.pubblicata || n.visto))}</small></a>`).join("") : `<small class="ass-nota">Nessuna novità negli ultimi mesi: le fonti della materia sono seguite ogni 20 minuti.</small>`}</div>
+      ${imp.length ? `<div class="ass-st-sez"><b>🆕 Sta imparando</b>${imp.slice(0, 4).map((c) => `<small class="ass-st-imp">• ${esc(c.t)}</small>`).join("")}<button class="mini" data-ass-impara>Vedi «Da imparare»</button></div>` : ""}
+      <div class="ass-st-sez"><b>💻 Software e portali che usa</b><div class="ass-st-chips">${(SOFTWARE[f.id] || []).map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>
+      <div class="ass-st-sez"><b>📄 Documenti</b> <small>(tocca per iniziare una pratica da quel documento)</small><div class="ass-st-chips">${mods.map(([k, m]) => `<button class="chip" data-ass-damod="${k}">${m.ic || "📄"} ${esc(m.nome)}</button>`).join("")}</div></div>
+      <div class="ass-st-sez"><b>🧮 Strumenti</b><div class="ass-st-chips">${cs.map((c) => `<button class="chip" data-ass-vcalc="${c.id}">${c.ic} ${esc(c.nome)}</button>`).join("")}</div></div>
+    </details>`;
+  }
+  // collegamenti di un messaggio: documenti e strumenti dello stesso argomento, da aprire con un tocco
+  function collegati(m, p) {
+    const sq = squadra(p), testo = normQ(m.t || ""), parole = (nome) => normQ(nome).split(/[^a-z0-9]+/).filter((w) => w.length > 4 && !/^(della|delle|degli|dello|nella|sulla|verifica|calcolo|scheda|relazione|richiesta|istanza|piano|quanto|costruire)$/.test(w));
+    const punta = (nome) => parole(nome).reduce((s, w) => s + (testo.includes(w.slice(0, Math.max(5, w.length - 2))) ? 1 : 0), 0);
+    const mods = Object.entries(MOD()).filter(([k, mm]) => mm.sez && (mm.per || []).some((x) => sq.includes(x))).map(([k, mm]) => [punta(mm.nome) + (m.req && m.req.mid === k ? 3 : 0), k, mm]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 2);
+    const fatti = new Set((m.calc || []).map((c) => c.id)), cs = (((window.CALCOLI || {}).CALC) || []).filter((c) => !fatti.has(c.id) && c.per.some((x) => sq.includes(x))).map((c) => [punta(c.nome), c]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 2);
+    if (!mods.length && !cs.length) return "";
+    return `<div class="ass-coll"><small>🔗 Collegati</small>${mods.map(([, k, mm]) => `<button class="chip" data-ass-mod="${k}" data-ass-dachat>${mm.ic || "📄"} ${esc(mm.nome)}</button>`).join("")}${cs.map(([, c]) => `<button class="chip" data-ass-pcalc="${c.id}">${c.ic} ${esc(c.nome)}</button>`).join("")}</div>`;
+  }
+  // dalle notizie allo Studio: la domanda arriva al professionista giusto, pronta da inviare
+  window.chiediAlloStudio = (id) => {
+    const n = ((typeof state !== "undefined" && state.news) || []).find((x) => x.id === id); if (!n) return;
+    const fi = FIGURE.find((x) => (n.prof || []).some((q) => x.prof.includes(q))) || FIGURE.find((x) => smista(n.titolo).fig === x.id) || FIGURE[0];
+    const q = `Ho letto questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}, ${String(n.pubblicata || n.visto || "").slice(0, 10).split("-").reverse().join("/")}). Cosa cambia per lo studio e per i nostri clienti? Cosa dobbiamo fare e con quali strumenti?`;
+    let p = PR.find((x) => x.stato === "aperta" && x.note === "Aperta da una notizia: " + (n.link || "") && n.link);
+    if (!p) { p = { id: nuovoId(), fig: fi.id, team: [], cliente: "", titolo: "📰 " + n.titolo.slice(0, 70), note: "Aperta da una notizia: " + (n.link || ""), stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); }
+    A.aperta = p.id; A.fig = p.fig; A.ptab = "chat"; A.modulo = null; A.acc = false; A.imparare = false; A.rubrica = false; A.calcoli = false; A.bozza = q;
+    if (window.vaiTab) window.vaiTab("studio"); aggiorna(); vaiUltimo();
+  };
   function renderStudio(f) {
     const mie = PR.filter((p) => A.tutte || squadra(p).includes(f.id)).sort((a, b) => b.agg - a.agg);
     const ap = mie.filter((p) => p.stato === "aperta"), ar = mie.filter((p) => p.stato !== "aperta");
     const vis = A.filtro === "aperta" ? ap : ar;
-    let h = `<div class="ass-studio"><div class="ass-st-top"><b>${A.tutte ? "🏢 Studio associato" : `${f.ic} Pratiche con ${esc(f.nome)}`}</b><button class="pop-btn" data-ass-nuovap>＋ Nuova pratica</button></div>`;
+    let h = `<div class="ass-studio">${A.tutte ? "" : pannelloFigura(f)}<div class="ass-st-top"><b>${A.tutte ? "🏢 Studio associato" : `${f.ic} Pratiche con ${esc(f.nome)}`}</b><button class="pop-btn" data-ass-nuovap>＋ Nuova pratica</button></div>`;
     if (A.nuova) h += `<div class="ass-nuova"><label class="ass-campo"><small>Nome della cartella</small><input id="ass-tit" type="text" placeholder="es. Rossi – CILA bagno" autocomplete="off" value="${esc(A.nuovoTit || "")}"></label>
       <label class="ass-campo"><small>Professionista titolare</small><select id="ass-tito">${FIGURE.map((x) => `<option value="${x.id}"${x.id === (A.nuovoTito || f.id) ? " selected" : ""}>${x.ic} ${esc(x.nome)}</option>`).join("")}</select></label>
       <div class="ass-campo"><small>Colleghi da coinvolgere subito (facoltativo)</small><div class="ass-check ass-check2">${FIGURE.map((x) => `<label><input type="checkbox" data-team="${x.id}"${(A.nuovoTeam || []).includes(x.id) ? " checked" : ""}> ${x.ic} ${esc(x.nome)}</label>`).join("")}</div></div>
@@ -992,7 +1067,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function scadenzarioCliente(cl) {
     if (!cl || !cl.id) return ""; const L = scadenzeCliente(cl.id); if (!L.length) return "";
     const oggi = new Date().toISOString().slice(0, 10);
-    return `<div class="ass-docs"><b>📅 Scadenze di questo cliente (${L.length})</b>${L.map(({ c, p, i }) => `<div class="ass-doc${c.d < oggi ? " ass-scaduta" : ""}"><span><b>${new Date(c.d + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" })}</b> · ${esc(compila(c.t, p.id))}<small> · ${esc(p.titolo || "")}${c.d < oggi ? " · ⚠️ scaduta" : ""}</small></span><button class="mini" data-ass-ics="${i}" data-pid="${p.id}" aria-label="Aggiungi al calendario">📅</button></div>`).join("")}<button class="mini" data-ass-icscli="${cl.id}">📅 Metti tutte nel calendario</button></div>`;
+    return `<div class="ass-docs"><b>📅 Scadenze di questo cliente (${L.length})</b>${L.map(({ c, p, i }) => `<div class="ass-doc${c.d < oggi ? " ass-scaduta" : ""}"><span><b>${new Date(c.d + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" })}</b> · ${esc(compila(c.t, p.id))}<small> · <a class="ass-lnk" data-ass-vaip="${p.id}">📁 ${esc(p.titolo || "")}</a>${c.d < oggi ? " · ⚠️ scaduta" : ""}</small></span><button class="mini" data-ass-ics="${i}" data-pid="${p.id}" aria-label="Aggiungi al calendario">📅</button></div>`).join("")}<button class="mini" data-ass-icscli="${cl.id}">📅 Metti tutte nel calendario</button></div>`;
   }
   function icsCompito(c, p) { icsEventi([[c, p]]); }
   function icsEventi(L) {
@@ -1063,7 +1138,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
       <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
     if (pt === "attrezzi") h += renderAttrezzi(p);
-    if (pt === "modelli" && window.CALCOLI) h += `<details class="ass-azioni"><summary>🧮 Calcolatori</summary>${window.CALCOLI.render(p.fig)}</details>`;
+    if (pt === "modelli" && window.CALCOLI) h += `<details class="ass-azioni" id="ass-calcdet"${A.calcFocus ? " open" : ""}><summary>🧮 Calcolatori</summary>${window.CALCOLI.render(p.fig)}</details>`;
     if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).filter(([k]) => squadra(p).some((id) => (STRUMENTI[id] || Object.keys(AZIONI)).includes(k))).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
     if (pt === "compiti") {
       const C = p.compiti || [];
@@ -1087,6 +1162,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
+          ${m.sintesi || m.k ? "" : collegati(m, p)}
           <div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${L && L.pid === A.aperta && L.mi === i ? (L.stato === "pausa" ? "▶️ Riprendi" : "⏸ Pausa") : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
         if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
@@ -1882,6 +1958,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-lnext]")) { saltaFrase(1); return; }
     if (t.closest("[data-ass-lstop]")) { zitto(); aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    if (t.closest("[data-ass-stanza]")) { A.stanzaAperta = !t.closest("details").open; return; }
+    const dm = t.closest("[data-ass-damod]"); if (dm) { const mid = dm.dataset.assDamod, mm = MOD()[mid], fg = (FIGURE.find((x) => x.id === A.fig) || FIGURE[0]).id; const p = { id: nuovoId(), fig: fg, team: [], cliente: "", titolo: `${mm.nome} – da compilare`, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); A.aperta = p.id; A.ptab = "modelli"; A.modulo = mid; A.bozza = ""; aggiorna(); window.scrollTo(0, 0); return; }
+    const vc = t.closest("[data-ass-vcalc]"); if (vc) { window._calcAperto = vc.dataset.assVcalc; A.agenda = false; A.incassi = false; A.calcoli = true; A.rubrica = false; A.aperta = null; A.acc = false; aggiorna(); window.scrollTo(0, 0); return; }
+    const pc = t.closest("[data-ass-pcalc]"); if (pc) { window._calcAperto = pc.dataset.assPcalc; if (A.aperta) { A.ptab = "modelli"; A.modulo = null; A.calcFocus = true; aggiorna(); setTimeout(() => { const d = $("#ass-calcdet"); if (d) d.scrollIntoView({ block: "start", behavior: "smooth" }); A.calcFocus = false; }, 60); } else { A.calcoli = true; A.rubrica = false; A.acc = false; aggiorna(); window.scrollTo(0, 0); } return; }
     const iv = t.closest("[data-ass-intervista]"); if (iv) { intervistaModello(A.aperta, iv.dataset.assIntervista); return; }
     if (t.closest("[data-ass-ril]")) { calcolaRilievo(); return; }
     if (t.closest("[data-ass-rilcanc]")) { const p = pratica(A.aperta); if (p && p.imm) { delete p.imm.rilievo; p.fatti = (p.fatti || []).filter((f) => !f.ril); salvaLista(); } A.campi["ass-t-ril"] = ""; aggiorna(); return; }
@@ -1975,7 +2055,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const vp = t.closest("[data-ass-vaip]");
     if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.agenda = false; A.incassi = false; A.ptab = "chat"; A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
     const mb = t.closest("[data-ass-mod]");
-    if (mb) { A.ctab = "computo"; A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
+    if (mb) { if (A.aperta) A.ptab = "modelli"; A.ctab = "computo"; A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-modx]")) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     const gen = t.closest("[data-ass-genera]");
     if (gen) { salvaLista(); invia("", { modulo: gen.dataset.assGenera }); return; }

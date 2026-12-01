@@ -37,3 +37,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Calcolatori: zona agricola, fotovoltaico/CER, quorum condominiali (art. 1136), rumore (somma, distanza, limiti), rischio archeologico, carico di incendio (S.2 DM 3/8/2015), scadenze digitali, stima MCA/capitalizzazione.
 - Modelli e calcolatori esistenti assegnati anche alle nuove figure; fattura con cassa 2%; titoli delle pratiche dall'accoglienza ripuliti ("Sono ," tolto).
 - Test nuove_figure.py: 9/9 figure riconosciute dall'accoglienza, calcoli in chat ok.
+
+## v122 (1 dic 2026) — ecosistema
+- Notizie per professione: nuove professioni acustico, archeologo, antincendio, digitale (aree.json) e fonti dedicate (archeologia preventiva, PEC/SPID/firma, acustica, prevenzione incendi, GSE CER); figure collegate.
+- Ogni assistente: blocco "SEMPRE AGGIORNATO" nel prompt (profilo giovane e intraprendente, formazione continua, software e portali della materia, ultime novità della materia, cose da imparare).
+- "La stanza" di ogni professionista: novità della materia, cosa sta imparando, software, documenti (avviano una pratica), strumenti.
+- Collegamenti: chip "🔗 Collegati" sotto le risposte (documenti e strumenti dello stesso argomento), guide con link «…» a strumenti e modelli, scadenze del cliente con link alla pratica, notizia → "Chiedi allo Studio cosa cambia" (pratica 📰 con domanda pronta).

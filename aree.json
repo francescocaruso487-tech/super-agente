@@ -339,7 +339,8 @@
    "prof": [
     "ingegnere",
     "perito",
-    "dl"
+    "dl",
+    "antincendio"
    ]
   },
   "catasto": {
@@ -4072,7 +4073,8 @@
     "agronomo",
     "chimico",
     "biologo",
-    "fisico"
+    "fisico",
+    "archeologo"
    ],
    "sotto": {
     "geologia": {
@@ -4539,7 +4541,8 @@
    "prof": [
     "sviluppatore",
     "data",
-    "cyber"
+    "cyber",
+    "digitale"
    ],
    "sotto": {
     "sicurezza_it": {
@@ -5038,7 +5041,98 @@
    "distretto dell'appennino meridionale"
   ]
  },
- "urgenti": ["decreto", "d.l.", "dl ", "d.lgs", "dlgs", "legge", "dpr", "d.p.r.", "d.m.", "dm ", "circolare", "nota ", "provvedimento", "regolamento", "direttiva", "gazzetta ufficiale", "in vigore", "entra in vigore", "scadenza", "proroga", "obbligo", "obblighi", "nuove regole", "nuova norma", "novità", "novita", "sentenza", "consiglio di stato", "cassazione", "tar ", "disegno di legge", "ddl", "legge delega", "approvato", "pubblicato", "pubblicata", "pubblicati", "pubblicate", "chiarimenti", "faq", "risoluzione", "interpello", "legge di bilancio", "manovra", "decreto attuativo", "aliquota", "aliquote", "click day", "click-day", "domande dal", "apertura sportello", "bando", "avviso pubblico", "contributi", "bonus", "superbonus", "detrazione", "detrazioni", "transizione 5.0", "zes unica", "invitalia", "incentivi", "accordo", "intesa", "ispettorato", "inail", "norma iso", "norme iso", "salva casa", "conto termico", "testo unico", "sanatoria", "codice appalti", "codice dei contratti", "pnrr", "sismabonus", "ecobonus", "cila", "scia", "ntc", "docfa", "catasto", "durc", "equo compenso", "inarcassa", "cassa geometri", "antincendio", "prevenzione incendi", "milleproroghe", "decreto flussi"],
+ "urgenti": [
+  "decreto",
+  "d.l.",
+  "dl ",
+  "d.lgs",
+  "dlgs",
+  "legge",
+  "dpr",
+  "d.p.r.",
+  "d.m.",
+  "dm ",
+  "circolare",
+  "nota ",
+  "provvedimento",
+  "regolamento",
+  "direttiva",
+  "gazzetta ufficiale",
+  "in vigore",
+  "entra in vigore",
+  "scadenza",
+  "proroga",
+  "obbligo",
+  "obblighi",
+  "nuove regole",
+  "nuova norma",
+  "novità",
+  "novita",
+  "sentenza",
+  "consiglio di stato",
+  "cassazione",
+  "tar ",
+  "disegno di legge",
+  "ddl",
+  "legge delega",
+  "approvato",
+  "pubblicato",
+  "pubblicata",
+  "pubblicati",
+  "pubblicate",
+  "chiarimenti",
+  "faq",
+  "risoluzione",
+  "interpello",
+  "legge di bilancio",
+  "manovra",
+  "decreto attuativo",
+  "aliquota",
+  "aliquote",
+  "click day",
+  "click-day",
+  "domande dal",
+  "apertura sportello",
+  "bando",
+  "avviso pubblico",
+  "contributi",
+  "bonus",
+  "superbonus",
+  "detrazione",
+  "detrazioni",
+  "transizione 5.0",
+  "zes unica",
+  "invitalia",
+  "incentivi",
+  "accordo",
+  "intesa",
+  "ispettorato",
+  "inail",
+  "norma iso",
+  "norme iso",
+  "salva casa",
+  "conto termico",
+  "testo unico",
+  "sanatoria",
+  "codice appalti",
+  "codice dei contratti",
+  "pnrr",
+  "sismabonus",
+  "ecobonus",
+  "cila",
+  "scia",
+  "ntc",
+  "docfa",
+  "catasto",
+  "durc",
+  "equo compenso",
+  "inarcassa",
+  "cassa geometri",
+  "antincendio",
+  "prevenzione incendi",
+  "milleproroghe",
+  "decreto flussi"
+ ],
  "professioni": {
   "ingegnere": {
    "nome": "Ingegnere",
@@ -6118,6 +6212,81 @@
     "soprintendenza",
     "patrimonio culturale",
     "restauro"
+   ]
+  },
+  "acustico": {
+   "nome": "Tecnico competente in acustica",
+   "emoji": "🔊",
+   "gruppo": "prog",
+   "parole": [
+    "tecnico competente in acustica",
+    "enteca",
+    "acustica edilizia",
+    "requisiti acustici",
+    "inquinamento acustico",
+    "impatto acustico",
+    "clima acustico",
+    "zonizzazione acustica",
+    "classificazione acustica",
+    "fonometr",
+    "isolamento acustico"
+   ]
+  },
+  "archeologo": {
+   "nome": "Archeologo",
+   "emoji": "🏺",
+   "gruppo": "prog",
+   "parole": [
+    "archeologo",
+    "archeologi",
+    "archeologia",
+    "archeologic",
+    "reperti",
+    "scavi archeologici",
+    "scavo archeologico",
+    "verifica preventiva dell'interesse archeologico",
+    "sorveglianza archeologica",
+    "necropoli"
+   ]
+  },
+  "antincendio": {
+   "nome": "Professionista antincendio",
+   "emoji": "🔥",
+   "gruppo": "prog",
+   "parole": [
+    "prevenzione incendi",
+    "antincendio",
+    "vigili del fuoco",
+    "scia antincendio",
+    "certificato di prevenzione incendi",
+    "codice di prevenzione incendi",
+    "regola tecnica verticale",
+    "resistenza al fuoco",
+    "professionista antincendio"
+   ]
+  },
+  "digitale": {
+   "nome": "Esperto digitale (SPID, PEC, firma)",
+   "emoji": "💻",
+   "gruppo": "dig",
+   "parole": [
+    "spid",
+    "cie ",
+    "carta d'identità elettronica",
+    "pec",
+    "domicilio digitale",
+    "inad",
+    "ini-pec",
+    "firma digitale",
+    "firma elettronica",
+    "conservazione digitale",
+    "conservazione a norma",
+    "fatturazione elettronica",
+    "fattura elettronica",
+    "app io",
+    "pagopa",
+    "agid",
+    "identità digitale"
    ]
   }
  },
