@@ -131,6 +131,23 @@ def data_da_url(url):
         return None
 
 
+MESI_IT = {"gennaio": 1, "febbraio": 2, "marzo": 3, "aprile": 4, "maggio": 5, "giugno": 6, "luglio": 7, "agosto": 8,
+           "settembre": 9, "ottobre": 10, "novembre": 11, "dicembre": 12}
+
+
+def data_da_titolo(titolo):
+    """Data all'inizio del titolo (es. '08 maggio 2026 Milano: ...'): tipica delle pagine news degli ordini."""
+    m = re.match(r"\W{0,3}(\d{1,2})[\s/.-]+(\d{1,2}|" + "|".join(MESI_IT) + r")[\s/.-]+(20\d\d)\b", (titolo or "")[:30], re.I)
+    if not m:
+        return None
+    mese = int(m.group(2)) if m.group(2).isdigit() else MESI_IT[m.group(2).lower()]
+    try:
+        d = datetime(int(m.group(3)), mese, int(m.group(1)), 6, tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    return d if d <= datetime.now(timezone.utc) + timedelta(days=1) else None
+
+
 def data_da_pagina(url):
     """Data di pubblicazione dichiarata nella pagina (meta, JSON-LD, tag time)."""
     try:
@@ -925,6 +942,15 @@ def main():
         for it in items:
             if not it["pubblicata"] and date_trovate.get(it["link"]):
                 it["pubblicata"] = iso(date_trovate[it["link"]])
+            if not it["pubblicata"]:
+                dt = data_da_titolo(it["titolo"])
+                if dt:
+                    it["pubblicata"] = iso(dt)
+    for r in known.values():
+        if not r.get("pubblicata"):
+            dt = data_da_titolo(r.get("titolo"))
+            if dt:
+                r["pubblicata"] = iso(dt)
 
     new_items, statuses = [], []
     for src, (items, metodo, err) in zip(sources, results):

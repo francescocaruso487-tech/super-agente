@@ -295,7 +295,7 @@ function renderPerTe() {
   const tre = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
   const atti = ((state.atti && state.atti.atti) || []).filter((a) => a.campania && a.data >= tre).slice(0, 3);
   const quarantotto = Date.now() - 48 * 36e5;
-  const norm = state.news.filter((n) => inNicchia(n) && profOk(n) && n.normativa && Date.parse(n.pubblicata || n.visto) >= quarantotto).slice(0, 3);
+  const norm = state.news.filter((n) => inNicchia(n) && profOk(n) && n.normativa && !(n.aree || []).every((x) => x === "altro") && Date.parse(n.pubblicata || n.visto) >= quarantotto).slice(0, 3);
   let studio = [];
   try { const PR = JSON.parse(localStorage.getItem("ass_pratiche") || "[]"); PR.filter((p) => p.stato === "aperta").forEach((p) => (p.compiti || []).forEach((c) => { if (!c.ok && c.d && c.d <= limISO) studio.push({ p, c }); })); studio.sort((x, y) => x.c.d.localeCompare(y.c.d)); } catch {}
   if (!bandi.length && !atti.length && !norm.length && !studio.length) { el.innerHTML = ""; return; }
@@ -922,7 +922,16 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "99"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "100"; window.VERSIONE_APP = VERSIONE_APP;
+// articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
+const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
+function dataDalTitolo(t) {
+  const m = /^\W{0,3}(\d{1,2})[\s/.-]+(\d{1,2}|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)[\s/.-]+(20\d\d)\b/i.exec(String(t || "").slice(0, 30));
+  if (!m) return null;
+  const mese = isNaN(+m[2]) ? MESI_IT[m[2].toLowerCase()] : +m[2], d = new Date(Date.UTC(+m[3], mese - 1, +m[1], 6));
+  return isNaN(d) || d > Date.now() + 864e5 ? null : d.toISOString();
+}
+function conDataDalTitolo(n) { if (!n.pubblicata) { const d = dataDalTitolo(n.titolo); if (d) n.pubblicata = d; } return n; }
 
 async function carica(forza) {
   const q = `?t=${Date.now()}`;
@@ -942,7 +951,7 @@ async function carica(forza) {
     if (!Array.isArray(state.modelli)) state.modelli = [...(state.profilo.modelli || [])];
     state.professioni = prof.professioni || {}; state.gruppiProf = prof.gruppi || [];
     if (!Array.isArray(news.notizie)) throw new Error("dati non validi");
-    state.news = news.notizie; state.aree = aree; state.status = status;
+    state.news = news.notizie.map(conDataDalTitolo); state.aree = aree; state.status = status;
     $("#aggiornato").textContent = (news.aggiornato ? `Aggiornato ${fa(new Date(news.aggiornato))}` : "Rassegna") + ` · v${VERSIONE_APP}`;
     renderTutto();
   } catch (err) {
