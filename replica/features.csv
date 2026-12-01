@@ -30,3 +30,17 @@ BURC Campania e albi dei Comuni,Professioni,could,no,no,skip: non leggibile in m
 Riquadro In pratica sulle norme (prima/dopo),Professioni,should,no,no,serve IA a pagamento
 Note ed etichette sulle salvate,Generale,could,no,no,proposta
 Segna come letto,Generale,could,no,no,proposta
+Calcoli in chat fatti dal telefono,Studio,must,no,yes,v110
+Documenti proposti quando i dati bastano,Studio,must,no,yes,v110
+Scadenze automatiche e calendario (.ics),Studio,must,no,yes,v110-v112
+Richiesta documenti al cliente WhatsApp/email,Studio,should,no,yes,v110
+Rilievo a voce (superfici volumi commerciale),Studio,should,no,yes,v111
+Sopralluogo con foto e verbale Word,Studio,should,no,yes,v111
+Lettura documenti con fotocamera (OCR sul telefono),Studio,should,no,yes,v111-v116 lettore dentro l'app
+Tolleranze Salva Casa,Studio,should,no,yes,v111
+Compilazione modelli a voce (intervista),Studio,must,no,yes,v112
+Scadenzario per cliente,Studio,should,no,yes,v112
+Lettore vocale con segno pausa e riprendi,Generale,must,no,yes,v117
+Tasto Indietro a livelli con conferma uscita,Generale,must,no,yes,v117
+Competenze da notizie: Sarno; alloggi UE; IMU rendita; scuole,Studio,should,no,yes,v113-v118
+Scorciatoie sull'icona dell'app,Generale,could,no,yes,v119

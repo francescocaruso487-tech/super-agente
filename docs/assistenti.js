@@ -28,7 +28,7 @@
       ruolo: "consulente privacy e DPO: GDPR (Reg. UE 2016/679) e Codice privacy (D.Lgs. 196/2003 modificato dal D.Lgs. 101/2018), registro dei trattamenti, informative, nomine dei responsabili (art. 28), DPIA, data breach (notifica al Garante entro 72 ore), videosorveglianza e geolocalizzazione dei lavoratori (art. 4 Statuto dei lavoratori: accordo sindacale o autorizzazione dell'Ispettorato), dati sanitari dei lavoratori, siti web e cookie, AI Act per gli strumenti di intelligenza artificiale, NIS2 e sicurezza informatica" },
     { id: "qualita", ic: "🏅", nome: "Qualità e SOA", prof: ["compliance", "consulente_az"],
       ruolo: "consulente qualità e attestazione SOA: ISO 9001, ISO 14001, ISO 45001, certificazione della parità di genere UNI/PdR 125, rating di legalità, qualificazione SOA per gli appalti pubblici (categorie OG/OS e classifiche, D.Lgs. 36/2023 e suoi allegati), requisiti di partecipazione alle gare, sistemi di gestione, audit, procedure e manuali" },
-    { id: "ambiente", ic: "♻️", nome: "Ambiente", prof: ["energy", "geologo", "cse"],
+    { id: "ambiente", ic: "♻️", nome: "Ambiente", prof: ["energy", "cse"],
       ruolo: "consulente ambientale: rifiuti da costruzione e demolizione (D.Lgs. 152/2006 parte IV), formulari e RENTRI, registro di carico e scarico, iscrizione all'Albo Gestori Ambientali, terre e rocce da scavo (DPR 120/2017), bonifiche, AUA, emissioni e scarichi, rumore ambientale e autorizzazioni in deroga per i cantieri, CAM edilizia, VIA e VAS" },
     { id: "broker", ic: "🛡️", nome: "Broker assicurativo", prof: ["finanziario", "compliance"],
       ruolo: "broker assicurativo: RC professionale, RC dell'impresa e RCO, polizza CAR (tutti i rischi del cantiere), decennale postuma (obbligatoria per alcune nuove costruzioni, D.Lgs. 122/2005), fideiussioni e cauzioni per gare, anticipi e contratti, polizze per eventi catastrofali obbligatorie per le imprese (L. 213/2023), infortuni, gestione di sinistri e denunce, rinnovi e confronto delle offerte" },
@@ -279,7 +279,7 @@ MEMORIA: se nella conversazione emergono fatti IMPORTANTI e stabili della pratic
       t: "Delega unica ai servizi online di Agenzia delle Entrate e Agenzia Entrate-Riscossione: si conferisce a un massimo di due intermediari, con comunicazione digitale; le deleghe precedenti restano valide fino alla loro scadenza e comunque non oltre il 28/02/2027; conferendo la nuova delega allo stesso intermediario quelle vecchie si revocano." },
     { per: ["geometra", "caf", "commercialista", "notaio", "perito"], data: "01/12/2026", fonte: "MEF, notizie di stampa (ItaliaOggi, Fiscomania) sulla piattaforma IMU precompilata",
       t: "IMU precompilata: la piattaforma digitale del MEF è pronta e debutta con il SALDO IMU di dicembre 2027 (non con l'acconto di giugno 2027). Il contribuente vedrà gli immobili collegati al suo codice fiscale, sceglierà esenzioni e riduzioni a cui ha diritto, troverà l'importo calcolato (precompilata modificabile) e pagherà con F24 o con il codice PagoPA/QR, con avviso sull'app IO. La precompilata si basa sulle banche dati (catasto, titolarità): rendite, categorie, quote di possesso e intestazioni non aggiornate producono importi sbagliati, quindi conviene verificare in anticipo visure e planimetrie e correggere con DOCFA/voltura. Fino ad allora (saldo dicembre 2026 e acconto giugno 2027) si calcola e si versa con le modalità ordinarie (F24). La dichiarazione IMU diventa solo telematica (art. 26 D.Lgs. 147/2026; scadenza 30 giugno dell'anno successivo): resta da chiarire come si integrerà con la precompilata. Per far vedere al cliente quanto pesa una rendita errata usa lo strumento \"IMU precompilata: quanto costa una rendita sbagliata\"; per pagamenti in ritardo il \"Ravvedimento operoso\"." },
-    { per: ["ambiente", "avvocato", "geologo", "ingegnere"], data: "01/12/2026", fonte: "ANSA Campania e Il Mattino, 1/12/2026",
+    { per: ["ambiente", "avvocato", "ingegnere"], data: "01/12/2026", fonte: "ANSA Campania e Il Mattino, 1/12/2026",
       t: "\"Occhi sul Sarno\": nuova app civica promossa da Acarbio (riserva di biosfera della Costiera Amalfitana) e dall'associazione Controcorrente di Nocera Inferiore, presentata il 12/11/2026 e provata dai volontari del Corpo europeo di solidarietà. Permette ai cittadini di segnalare degrado e inquinamento del fiume Sarno e degli affluenti con foto e posizione, per costruire una mappa condivisa dello stato del bacino. Non sostituisce le segnalazioni formali: per controlli e indagini si scrive a Comune/Polizia municipale e ARPAC, ai Carabinieri (NOE o forestali) per gli scarichi abusivi, al gestore della fognatura per gli scarichi in rete, e si presenta esposto in Procura se ci sono indizi di reato (dal 17/12/2025 è attivo un protocollo d'intesa tra Procure, forze di polizia ed enti tecnici contro l'inquinamento del Sarno); in emergenza 112. Usa il modello \"Segnalazione di inquinamento di un corso d'acqua\" e lo strumento \"Inquinamento: a chi segnalarlo\". Non conosciamo ancora link di download né chi riceve le segnalazioni dell'app: non inventarli." },
     { per: ["ingegnere", "architetto", "geometra", "finanza", "costruttore"], data: "01/12/2026", fonte: "Rinnovabili.it e ANSA Europa 1/12/2026; Commissione UE (housing.ec.europa.eu); BEI (ELENA)",
       t: "Piattaforma paneuropea di investimento per alloggi accessibili e sostenibili, lanciata dalla Commissione europea il 1/12/2026 nell'ambito del Piano europeo per gli alloggi a prezzi accessibili: unisce autorità pubbliche e investitori privati, con il Gruppo BEI, la CEB, la BERS e le banche di promozione nazionali (in Italia CDP); insieme ai programmi UE valgono circa 100 miliardi di euro l'anno di finanziamenti per la casa. Offre informazioni sulle opportunità di finanziamento, buone pratiche, casi di studio e una mappa interattiva dei finanziamenti per Stato membro; seguiranno semplificazioni normative. Fabbisogno stimato: oltre 2 milioni di nuove abitazioni l'anno fino al 2035. Non è un bando con scadenza: il progetto va presentato alla banca o al programma scelto. Assistenza tecnica gratuita: ELENA (BEI) copre fino al 90% dei costi di preparazione di programmi di efficienza energetica degli edifici, di norma sopra 30 milioni di investimento; InvestEU Advisory Hub (es. supporto BEI al piano casa del Comune di Firenze). Usa il modello \"Scheda progetto per alloggi a prezzi accessibili\" e lo strumento \"Alloggi accessibili: conti del progetto\" (canone non oltre il 30% del reddito, DSCR almeno 1,2). Non inventare requisiti, importi o scadenze: rimanda ai siti ufficiali." },
@@ -1192,17 +1192,6 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const vs = speechSynthesis.getVoices().filter((v) => /^it/i.test(v.lang)), scelta = VI().tvoce;
     return vs.find((v) => v.name === scelta) || vs.find((v) => /natural|neural|enhanced|premium|wavenet/i.test(v.name)) || vs.find((v) => /google/i.test(v.name) && !v.localService) || vs.find((v) => /google|samsung/i.test(v.name)) || vs[0] || null;
   }
-  // voce del telefono: una frase alla volta, con piccole pause naturali
-  function parlaTelefono(testo, gen) {
-    return new Promise((ok) => {
-      if (!("speechSynthesis" in window)) return ok();
-      const pezzi = (pulisciVoce(testo).match(/[^.!?;:]+[.!?;:]*/g) || []).reduce((a, x) => { const l = a[a.length - 1]; if (l !== undefined && (l + x).length < 200) a[a.length - 1] = l + x; else a.push(x); return a; }, []);
-      if (!pezzi.length) return ok();
-      const v = voceIt(), vel = VI().vel, tot = pezzi.join(" ").length; let fatto = false; const fine = () => { if (!fatto) { fatto = true; ok(); } };
-      setTimeout(fine, (tot * 75) / vel + 4000); // alcuni telefoni non avvisano la fine della lettura
-      pezzi.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = "it-IT"; if (v) u.voice = v; u.rate = vel; u.pitch = 1; if (k === pezzi.length - 1) { u.onend = fine; u.onerror = fine; } speechSynthesis.speak(u); });
-    });
-  }
   // voce di Gemini (naturale, con tono): piano gratuito limitato, poi si passa al telefono
   async function modelloTTS(key) {
     const c = get("ass_ttsmod", null); if (c && Date.now() - c.t < 7 * 864e5) return c.m;
@@ -1226,15 +1215,6 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       for (let k = 0; k < n; k++) { let x = bin.charCodeAt(2 * k) | (bin.charCodeAt(2 * k + 1) << 8); if (x >= 32768) x -= 65536; f32[k] = x / 32768; }
       return { f32, rate };
     } catch (e) { if (e.stato === 429 || e.stato === 403 || e.stato === 404 || e.stato === 400) put("ass_tts_skip", e.stato === 429 ? domaniNove() : Date.now() + 864e5); return null; }
-  }
-  function suona(a) {
-    return new Promise((ok) => {
-      try {
-        V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (V.ctx.state === "suspended") V.ctx.resume();
-        const buf = V.ctx.createBuffer(1, a.f32.length, a.rate); buf.getChannelData(0).set(a.f32);
-        const src = V.ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = Math.min(1.25, Math.max(0.85, VI().vel)); src.connect(V.ctx.destination); src.onended = () => { V.src = null; ok(); }; V.src = src; src.start();
-      } catch (e) { ok(false); }
-    });
   }
   // ---------- LETTORE: una frase alla volta, con segno, pausa/riprendi, si ferma se esci dalla chat ----------
   // L = lettura in corso: { x:{testo,id,fig}, pid, mi, u:[{t,riga}], k, modo:"tel"|"gem", stato:"play"|"pausa"|"prep", tok, fine(), gem:{buf,pos,t0,src,dur,cum} }
@@ -1445,10 +1425,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const p = pratica(pid) || {}, cl = cliente(p.cliente) || {};
     const sost = (val, seg) => { if (val && String(val).length > 2) t = t.split(String(val)).join(seg); };
     sost(cl.cf, "{{CLIENTE.CF}}"); sost(cl.nome, "{{CLIENTE.NOME}}"); sost(cl.tel, "[telefono]"); sost(cl.email, "[email]");
+    // altri dati personali: campi "personali" dei modelli compilati (firmatari, testimoni, PEC…) e nomi degli altri clienti in rubrica
+    Object.entries(p.moduli || {}).forEach(([mid, d]) => { const m = MOD()[mid]; if (!m || !m.sez || !d) return; m.sez.forEach((s2) => s2.f.forEach((f) => { if (f && f.p && d[f.k] && typeof d[f.k] === "string") sost(d[f.k].trim(), "[dato personale]"); })); });
+    CL.forEach((c) => { if (c.id !== cl.id && c.nome && /\s/.test(c.nome.trim())) sost(c.nome.trim(), "[altro cliente]"); });
     if (cl.nome) cl.nome.split(/\s+/).filter((w) => w.length > 3).forEach((w) => { t = t.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), "[nome]"); });
     const { d } = estraiDati(t); if (d.dataNascita) t = t.split(d.dataNascita).join("nato/a il [data di nascita]");
     t = t.replace(new RegExp(RE_CF.source, "g"), "[codice fiscale]").replace(/\b[A-Z]{3}\s?[A-Z]{3}\s?\d{2}\s?[A-Z]\s?\d{2}\s?[A-Z]\s?\d{3}\s?[A-Z]\b/g, "[codice fiscale]");
-    t = t.replace(/[\w.+-]+@[\w-]+\.[a-z]{2,6}/gi, "[email]").replace(/(?:\+?39\s?)?3\d{2}[\s.]?\d{3}[\s.]?\d{3,4}/g, "[telefono]");
+    t = t.replace(/\bIT\s?\d{2}\s?[A-Z]\s?(?:\d\s?){10}(?:[0-9A-Z]\s?){12}\b/g, "[IBAN]").replace(/[\w.+-]+@[\w-]+\.[a-z]{2,6}/gi, "[email]").replace(/(?:\+?39\s?)?3\d{2}[\s.]?\d{3}[\s.]?\d{3,4}/g, "[telefono]");
     return t;
   }
   // ---------- nuove competenze da imparare (app, software, portali, procedure) ----------
