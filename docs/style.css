@@ -692,3 +692,5 @@ body.compatto .top{pointer-events:auto}
 .ass-nuova .wa-bar{margin-top:6px}
 .mini.ass-si{background:var(--accent);color:#fff}
 .ass-reqok{color:var(--mute);font-size:12px;margin-right:6px}
+.ass-backup{margin:8px 0 12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,#f59e0b 14%,var(--card));font-size:14px;line-height:1.45}
+.ass-backup .mini{margin-left:6px}

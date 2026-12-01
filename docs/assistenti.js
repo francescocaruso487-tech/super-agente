@@ -71,7 +71,16 @@
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
   const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello" };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-  const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  // salvataggio: se la memoria dell'app è piena non perdiamo dati in silenzio
+  const put = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch (e) {
+      try { // libera spazio: accorcia le chat delle pratiche chiuse (restano gli ultimi 40 messaggi) e riprova
+        Object.keys(localStorage).filter((x) => x.startsWith("ass_p_")).forEach((x) => { const pid = x.slice(6), pr = (JSON.parse(localStorage.getItem("ass_pratiche") || "[]") || []).find((p) => p.id === pid); if (pr && pr.stato !== "aperta") { const M = JSON.parse(localStorage.getItem(x) || "[]"); if (M.length > 40) localStorage.setItem(x, JSON.stringify(M.slice(-40))); } });
+        localStorage.setItem(k, JSON.stringify(v)); return true;
+      } catch (e2) { window.__memPiena = true; try { const el = document.getElementById("studio-box"); if (el && !document.getElementById("mem-piena")) el.insertAdjacentHTML("afterbegin", '<div id="mem-piena" class="ass-err">⚠️ Memoria dell\'app piena: fai subito la copia di sicurezza (Altro → Backup) e archivia le pratiche chiuse, altrimenti le ultime modifiche non vengono salvate.</div>'); } catch (e3) {} return false; }
+    }
+  };
   const A = { acc: true, fig: get(K.fig, "geometra"), chat: get(K.chat, {}), bozza: "", attesa: false, errore: "", impost: false };
   const API = "https://generativelanguage.googleapis.com/v1beta";
   const figura = () => FIGURE.find((f) => f.id === A.fig) || FIGURE[0];
@@ -371,7 +380,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const cit = (s) => s.replace(/\[([NAB])(\d+)\]/g, (x, k, i) => {
       const L = k === "N" ? trovati.news : k === "A" ? trovati.atti : trovati.bandi, o = L && L[i - 1];
       if (!o) return "";
-      return k === "N" ? `<a class="ass-cit" data-anews="${esc(o.id)}">${k}${i}</a>` : `<a class="ass-cit" href="${esc(o.link)}" target="_blank" rel="noopener">${k}${i}</a>`;
+      return k === "N" ? `<a class="ass-cit" data-anews="${esc(o.id)}">${k}${i}</a>` : (/^https?:\/\//i.test(o.link || "") ? `<a class="ass-cit" href="${esc(o.link)}" target="_blank" rel="noopener">${k}${i}</a>` : `${k}${i}`);
     });
     const inl = (s) => cit(esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>"));
     const out = []; let lista = null;
@@ -745,6 +754,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
     let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.acc ? " on" : ""}" data-ass-acc>🚪 Accoglienza</button><button class="chip${A.rubrica && !A.acc ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.incassi ? " on" : ""}" data-ass-inc>💶 Compensi</button><button class="chip${A.agenda ? " on" : ""}" data-ass-age>📅 Agenda</button><button class="chip${A.tutte && !A.rubrica && !A.calcoli && !A.acc ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte && !A.acc ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    { const ub = get("ass_ultimo_backup", 0), gg = Math.floor((Date.now() - ub) / 864e5); if (PR.length && (!ub || gg >= 7) && !A.aperta) h += `<div class="ass-backup">💾 ${ub ? `Ultima copia di sicurezza ${gg} giorni fa` : "Non hai ancora fatto una copia di sicurezza"}: pratiche, clienti e documenti esistono solo su questo telefono. <button class="mini ass-si" data-ass-backup>Fai la copia ora</button></div>`; }
     if (A.imparare && !(A.aperta && pratica(A.aperta))) return h + renderImparare();
     if (A.acc && !(A.aperta && pratica(A.aperta))) return h + renderAccoglienza();
     if (A.agenda) return h + renderAgenda();
@@ -1080,7 +1090,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   const domaniNove = () => { const d = new Date(); d.setDate(d.getDate() + (d.getHours() >= 9 ? 1 : 0)); d.setHours(9, 5, 0, 0); return d.getTime(); };
   async function audioGemini(testo, fig) {
     const key = get(K.key, ""), imp = VI(); if (!key || imp.motore !== "auto" || get("ass_tts_skip", 0) > Date.now()) return null;
-    const pul = pulisciVoce(testo); if (!pul || pul.length > 3500) return null;
+    const pul = pulisciVoce(maschera(testo, A.aperta).replace(/\[nome\]|\{\{CLIENTE\.NOME\}\}/g, "il cliente").replace(/\[codice fiscale\]|\[telefono\]|\[email\]|\[data di nascita\]/g, "")); if (!pul || pul.length > 3500) return null; // a Google non arrivano nomi, codici fiscali, telefoni
     const voce = imp.diverse && VOCE_FIG[fig] ? VOCE_FIG[fig] : imp.gvoce;
     try {
       const d = await chiama(key, await modelloTTS(key), { contents: [{ parts: [{ text: `Leggi in italiano con tono calmo, professionale e cordiale, come un collega esperto che spiega in studio, con ritmo naturale e pause giuste tra le frasi e gli elenchi:\n\n${pul}` }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voce } } } } });
@@ -1491,8 +1501,13 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     }
     A.attesa = false; A.inPratica = null; aggiorna();
   }
-  function esporta() {
-    const dati = { app: "Rassegna-assistenti", v: 1, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico() };
+  const daBlob = (b) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(b); });
+  async function esporta() {
+    const docs = [];
+    try { for (const p of PR) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); } } catch (e) {}
+    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_coll"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
+    const dati = { app: "Rassegna-assistenti", v: 2, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico(), documenti: docs, impostazioni: imp };
+    put("ass_ultimo_backup", Date.now());
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dati)], { type: "application/json" }));
     a.download = `pratiche-assistenti-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1509,6 +1524,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
         put("ass_p_" + p.id, messaggi || []); PR.push(meta); n++;
       }
       for (const c of d.clienti || []) if (c.id && !cliente(c.id)) CL.push(c);
+      for (const x of d.documenti || []) { try { if (!x.dataUrl) continue; const b = await (await fetch(x.dataUrl)).blob(); const { dataUrl, ...m } = x; await addDoc({ ...m, blob: b }); } catch (e) {} }
+      Object.entries(d.impostazioni || {}).forEach(([k, v]) => { if (localStorage.getItem(k) == null) localStorage.setItem(k, v); });
       salvaClienti(); if (d.tecnico && !Object.keys(tecnico()).length) put("ass_tecnico", d.tecnico);
       salvaLista(); alert(`Ripristinate ${n} pratiche.`);
     } catch { alert("File non valido: scegli una copia di sicurezza delle pratiche."); }
@@ -1519,7 +1536,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)
   document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (A.sporco && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) ridisegna(); }, 60));
   window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
-  window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta();
+  window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta().then(() => aggiorna());
   document.addEventListener("input", (e) => {
     if (e.target.id === "ass-in" || e.target.id === "ass-acc-in") { if (e.target.id === "ass-in") A.bozza = e.target.value; else A.accTesto = e.target.value; aggiornaBarra(e.target); return; }
     if (e.target.dataset && e.target.dataset.cpatt !== undefined) { const p = pratica(A.aperta); if (p) { (p.comp = p.comp || {}).patt = e.target.value; salvaListaPresto(); } return; }
@@ -1561,6 +1578,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const ig = t.closest("[data-ass-impign]");
     if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
     if (t.closest("[data-ass-chiudiriu]")) { chiudiRiunione(); return; }
+    if (t.closest("[data-ass-backup]")) { esporta().then(() => aggiorna()); return; }
     const rq = t.closest("[data-ass-req]");
     if (rq) { if (A.aperta) rispondiIngresso(A.aperta, +rq.dataset.assReq, rq.dataset.scelta); return; }
     if (t.closest("[data-ass-salta]")) { if (A.aperta) rispostaColloquio(A.aperta, "salta"); return; }
