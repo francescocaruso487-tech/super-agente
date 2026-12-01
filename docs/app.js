@@ -641,13 +641,11 @@ function disegnaAlm() { const c = document.getElementById("alm-corpo"); c.innerH
 function apriAlm() {
   if (!state.alm) return; const ov = document.getElementById("alm"); state.almKey = almGiornoCorrente(); state.almAperta = null; disegnaAlm();
   ov.hidden = false; document.body.classList.add("alm-open"); requestAnimationFrame(() => ov.classList.add("on"));
-  if (!almAperto) history.pushState({ alm: 1 }, ""); almAperto = true;
+  almAperto = true;
 }
 function chiudiAlm(daStorico) {
   if (!almAperto) return; almAperto = false; const ov = document.getElementById("alm"); ov.classList.remove("on"); document.body.classList.remove("alm-open"); setTimeout(() => { if (!almAperto) ov.hidden = true; }, 250);
-  if (!daStorico && history.state && history.state.alm) history.back();
 }
-window.addEventListener("popstate", () => { if (almAperto && !(history.state && history.state.alm)) chiudiAlm(true); });
 document.addEventListener("click", (e) => {
   if (e.target.closest("#btn-oggi")) { apriAlm(); return; }
   if (e.target.closest("[data-alm-back]")) { chiudiAlm(); return; }
@@ -676,7 +674,6 @@ let popAperto = false;
 function chiudiPop(daStorico) {
   const ov = document.getElementById("pop"); if (!ov || !popAperto) return;
   popAperto = false; ov.classList.remove("on"); document.body.classList.remove("pop-open");
-  if (!daStorico && history.state && history.state.pop) history.back();
 }
 function apriPop(html) {
   let ov = document.getElementById("pop");
@@ -690,11 +687,9 @@ function apriPop(html) {
     sh.addEventListener("touchend", () => { if (y0 === null) return; sh.style.transition = ""; sh.style.transform = ""; if (dy > 110) chiudiPop(); y0 = null; });
   }
   ov.querySelector(".pop-c").innerHTML = html; ov.querySelector(".pop-c").scrollTop = 0;
-  if (!popAperto) { history.pushState({ pop: 1 }, ""); }
   popAperto = true; document.body.classList.add("pop-open");
   requestAnimationFrame(() => ov.classList.add("on"));
 }
-window.addEventListener("popstate", () => chiudiPop(true));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") chiudiPop(); if ((e.key === "Enter" || e.key === " ") && e.target.dataset && e.target.dataset.pop) { e.preventDefault(); apriPop(state.pop[e.target.dataset.pop] || ""); } });
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-pop-x]")) { chiudiPop(); return; }
@@ -922,7 +917,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "116"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "117"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1047,6 +1042,7 @@ function vaiTab(nome) {
   $("#tit").textContent = TITOLI[nome] || "Rassegna"; $("#tit-mini").textContent = TITOLI[nome] || "Rassegna";
   $("#sub2").textContent = { studio: "Pratiche, rubrica clienti e assistenti", archivio: "Notizie, bandi e atti di tutte le sezioni", altro: "Strumenti e impostazioni", link: "Portali e servizi utili", fonti: "Da dove arrivano le notizie" }[nome] || "";
   if (nome === "studio" && window.aggiornaStudio) window.aggiornaStudio();
+  if (nome !== "studio" && window.pausaVoceStudio) window.pausaVoceStudio();
   if (navigator.vibrate) try { navigator.vibrate(6); } catch {}
   window.scrollTo(0, 0);
 }
@@ -1063,3 +1059,41 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
 }
 window.renderTutto = renderTutto;
+
+// ============ Tasto Indietro del telefono ============
+// Ogni "indietro" torna alla schermata precedente; dalla schermata principale chiede se chiudere l'app.
+// Funziona con una "sentinella" nella cronologia: il tasto la consuma, l'app fa un passo indietro e la rimette.
+let uscitaAperta = false;
+function armaIndietro() { if (uscitaAperta) return; if (!(history.state && history.state.rbg)) history.pushState({ rbg: 1 }, ""); }
+function unPassoIndietro() {
+  if (popAperto) { chiudiPop(true); return true; }
+  if (almAperto) { chiudiAlm(true); return true; }
+  const tab = document.body.dataset.tab || "novita";
+  if (tab === "studio" && window.indietroStudio && window.indietroStudio()) return true;
+  if (tab === "link" || tab === "fonti") { vaiTab("altro"); return true; }
+  if (tab !== "novita") { vaiTab("novita"); return true; }
+  if (window.scrollY > 600) { window.scrollTo({ top: 0, behavior: "smooth" }); return true; }
+  return false;
+}
+function mostraUscita() {
+  let ov = document.getElementById("uscita");
+  if (!ov) { ov = document.createElement("div"); ov.id = "uscita"; ov.className = "uscita"; ov.innerHTML = `<div class="uscita-box" role="alertdialog" aria-modal="true" aria-labelledby="uscita-t"><b id="uscita-t">Vuoi chiudere l'app?</b><p class="uscita-p">Premi di nuovo Indietro oppure tocca «Sì, chiudi».</p><div class="uscita-az"><button class="pop-btn" data-uscita="no">No, resto</button><button class="pop-btn uscita-si" data-uscita="si">Sì, chiudi</button></div></div>`; document.body.appendChild(ov); }
+  ov.querySelector(".uscita-p").textContent = "Premi di nuovo Indietro oppure tocca «Sì, chiudi».";
+  uscitaAperta = true; ov.hidden = false; requestAnimationFrame(() => ov.classList.add("on"));
+}
+function chiudiUscita() { const ov = document.getElementById("uscita"); uscitaAperta = false; if (ov) { ov.classList.remove("on"); ov.hidden = true; } }
+window.addEventListener("popstate", () => {
+  if (history.state && history.state.rbg) return;
+  if (uscitaAperta) { chiudiUscita(); armaIndietro(); return; }
+  if (unPassoIndietro()) { armaIndietro(); return; }
+  mostraUscita(); // niente sentinella: un altro Indietro chiude davvero l'app
+});
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#uscita")) armaIndietro(); }, { capture: true });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-uscita]"); if (!b) return;
+  if (b.dataset.uscita === "no") { chiudiUscita(); armaIndietro(); return; }
+  try { window.close(); } catch (er) {}
+  setTimeout(() => { const p = document.querySelector("#uscita .uscita-p"); if (p) p.textContent = "Se l'app non si è chiusa, premi Indietro un'altra volta."; }, 400);
+});
+try { history.replaceState({ rbbase: 1 }, ""); armaIndietro(); } catch (e) {}
+window.indietroApp = () => { if (uscitaAperta) { chiudiUscita(); return "chiusa-uscita"; } if (unPassoIndietro()) return "passo"; mostraUscita(); return "uscita"; };

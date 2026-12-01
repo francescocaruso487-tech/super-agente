@@ -1035,11 +1035,11 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
-        h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}"><div class="ass-chi">${m.sintesi ? (m.riu ? "🤝 Sintesi della riunione" : m.verbale ? "📝 Verbale della riunione" : `🧭 Quadro finale · ${esc((FIGURE.find((x) => x.id === m.fig) || {}).nome || "")}`) : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}${(m.calc || []).map((k) => `<div class="ass-calcres"><div class="ass-calcres-t">${k.ic || "🧮"} ${esc(k.nome)} <small>calcolato dal telefono</small></div>${k.html}<small class="ass-nota">Dati usati: ${esc(k.dati)}</small></div>`).join("")}
+        h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}" data-mi="${i}"><div class="ass-chi">${m.sintesi ? (m.riu ? "🤝 Sintesi della riunione" : m.verbale ? "📝 Verbale della riunione" : `🧭 Quadro finale · ${esc((FIGURE.find((x) => x.id === m.fig) || {}).nome || "")}`) : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}${(m.calc || []).map((k) => `<div class="ass-calcres"><div class="ass-calcres-t">${k.ic || "🧮"} ${esc(k.nome)} <small>calcolato dal telefono</small></div>${k.html}<small class="ass-nota">Dati usati: ${esc(k.dati)}</small></div>`).join("")}
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
-          <div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${V.parla === A.aperta + ":" + i ? "⏹ Stop" : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
+          <div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${L && L.pid === A.aperta && L.mi === i ? (L.stato === "pausa" ? "▶️ Riprendi" : "⏸ Pausa") : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
         if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
@@ -1050,7 +1050,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${get("ass_auto", true) ? " on" : ""}" data-ass-auto title="I colleghi chiamati rispondono subito">🚪 Porte aperte</button><button class="chip" data-ass-colloquio title="Il professionista ti fa le domande per compilare i documenti">🗣️ Colloquio</button></div>
       ${A.chiama ? `<div class="ass-fig ass-chiama">${FIGURE.filter((x) => !sq.includes(x.id)).map((x) => `<button class="chip" data-ass-aggiungi="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>` : ""}</div>
       ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}
-      <div class="wa-dock">${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
+      <div class="wa-dock">${barraLettura()}${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
       <div class="ass-azioni-sec"><button class="mini" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione con i colleghi</button></div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
       <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
@@ -1080,7 +1080,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       notaio: ["Si può vendere una casa con una piccola difformità catastale?", "Quali imposte paga chi compra la prima casa da privato?"],
     })[f.id] || [];
   }
-  function aggiorna() { const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { box.innerHTML = render(); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
+  function aggiorna() { controllaUscita(); const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { box.innerHTML = render(); setTimeout(() => segna(false), 0); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = A.aperta;
@@ -1234,19 +1234,124 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       } catch (e) { ok(false); }
     });
   }
+  // ---------- LETTORE: una frase alla volta, con segno, pausa/riprendi, si ferma se esci dalla chat ----------
+  // L = lettura in corso: { x:{testo,id,fig}, pid, mi, u:[{t,riga}], k, modo:"tel"|"gem", stato:"play"|"pausa"|"prep", tok, fine(), gem:{buf,pos,t0,src,dur,cum} }
+  let L = null;
+  const normT = (s) => String(s || "").toLowerCase().replace(/\{\{[^}]+\}\}/g, " ").replace(/[*_#>`\[\]()|]+/g, " ").replace(/^\s*(?:[-•]|\d+[.)])\s+/, "").replace(/[^a-zà-ÿ0-9]+/g, " ").trim();
+  function unita(testo) {
+    const out = [];
+    String(testo || "").split(/\n+/).forEach((riga) => { const r = riga.trim(); if (!r) return;
+      const fr = (r.match(/[^.!?;]+(?:[.!?;]+|$)\s*/g) || [r]).reduce((a, x) => { const l = a[a.length - 1]; if (l !== undefined && (l + x).length < 180) a[a.length - 1] = l + x; else a.push(x); return a; }, []);
+      fr.forEach((f) => { const v = pulisciVoce(f); if (v.replace(/[^\wà-ÿ]/g, "").length > 1) out.push({ t: v, riga: r }); }); });
+    return out;
+  }
+  // il blocco (paragrafo, punto dell'elenco) del messaggio che si sta leggendo
+  function bloccoDi(u) {
+    if (!L || L.mi == null || A.aperta !== L.pid || document.body.dataset.tab !== "studio") return null;
+    const bub = document.querySelector(`#studio-box .ass-a[data-mi="${L.mi}"]`); if (!bub) return null;
+    const n = normT(u.riga), keys = [n.slice(0, 26), n.slice(-26)].filter((k) => k.length > 6);
+    const els = [...bub.querySelectorAll("p,li,h1,h2,h3,h4,h5,td,blockquote")].filter((e) => !e.querySelector("p,li"));
+    return els.find((e) => { const z = normT(e.textContent); return keys.some((k) => z.includes(k)); }) || null;
+  }
+  function segna(scorri = true) {
+    document.querySelectorAll("#studio-box .ass-leggo").forEach((e) => e.classList.remove("ass-leggo"));
+    if (!L || !L.u.length) return; const u = L.u[Math.min(L.k, L.u.length - 1)], el = bloccoDi(u);
+    const bar = $("#ass-lbar"); if (bar) { const t = bar.querySelector(".ass-lbar-t"), pr = bar.querySelector(".ass-lbar-p i"), pl = bar.querySelector("[data-ass-lplay]"); if (t) t.textContent = `${L.stato === "pausa" ? "⏸ In pausa" : L.stato === "prep" ? "⏳ Preparo la voce" : "🔊 Leggo"} · frase ${Math.min(L.k + 1, L.u.length)} di ${L.u.length}`; if (pr) pr.style.width = Math.round((L.k / Math.max(1, L.u.length)) * 100) + "%"; if (pl) { pl.textContent = L.stato === "pausa" ? "▶️" : "⏸"; pl.setAttribute("aria-label", L.stato === "pausa" ? "Riprendi" : "Pausa"); } }
+    if (!el) return; el.classList.add("ass-leggo");
+    if (scorri && L.stato === "play") { const r = el.getBoundingClientRect(), basso = window.innerHeight - 190; if (r.top < 90 || r.bottom > basso) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  }
+  function barraLettura() {
+    if (!L || L.pid !== A.aperta) return "";
+    return `<div class="ass-lbar" id="ass-lbar"><div class="ass-lbar-p"><i style="width:${Math.round((L.k / Math.max(1, L.u.length)) * 100)}%"></i></div><div class="ass-lbar-r"><span class="ass-lbar-t">${L.stato === "pausa" ? "⏸ In pausa" : "🔊 Leggo"} · frase ${Math.min(L.k + 1, L.u.length)} di ${L.u.length}</span>
+      <button class="mini" data-ass-lprev aria-label="Frase prima">⏮</button><button class="mini ass-lplay" data-ass-lplay aria-label="${L.stato === "pausa" ? "Riprendi" : "Pausa"}">${L.stato === "pausa" ? "▶️" : "⏸"}</button><button class="mini" data-ass-lnext aria-label="Frase dopo">⏭</button><button class="mini" data-ass-lvai aria-label="Vai al punto">📍</button><button class="mini" data-ass-lstop aria-label="Ferma">⏹</button></div></div>`;
+  }
+  // voce del telefono: una frase alla volta (così si può mettere in pausa e riprendere dal punto giusto)
+  function parlaDa() {
+    if (!L || L.stato !== "play" || L.modo !== "tel") return; const tok = ++L.tok;
+    if (L.k >= L.u.length) { finisci(); return; }
+    if (!("speechSynthesis" in window)) { finisci(); return; }
+    const u = new SpeechSynthesisUtterance(L.u[L.k].t), v = voceIt(), vel = VI().vel; u.lang = "it-IT"; if (v) u.voice = v; u.rate = vel;
+    let fatto = false; const dopo = () => { if (fatto || !L || tok !== L.tok) return; fatto = true; L.k++; segna(); parlaDa(); };
+    u.onend = dopo; u.onerror = (e) => { if (e && (e.error === "interrupted" || e.error === "canceled")) return; dopo(); };
+    setTimeout(dopo, (L.u[L.k].t.length * 80) / vel + 3500); // alcuni telefoni non avvisano la fine
+    segna(); speechSynthesis.speak(u);
+  }
+  // voce Gemini: un unico audio, il segno avanza con il tempo
+  function gemPlay() {
+    const g = L.gem; try { V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (V.ctx.state === "suspended") V.ctx.resume(); } catch (e) { L.modo = "tel"; parlaDa(); return; }
+    const src = V.ctx.createBufferSource(), rate = Math.min(1.25, Math.max(0.85, VI().vel)); src.buffer = g.buf; src.playbackRate.value = rate; src.connect(V.ctx.destination);
+    const tok = ++L.tok; src.onended = () => { if (L && tok === L.tok && L.stato === "play") finisci(); };
+    g.src = src; g.t0 = V.ctx.currentTime; g.rate = rate; V.src = src; src.start(0, Math.min(g.pos, g.dur - 0.05));
+  }
+  function gemPos() { const g = L && L.gem; if (!g) return 0; return L.stato === "play" && g.src ? g.pos + (V.ctx.currentTime - g.t0) * g.rate : g.pos; }
+  function gemFerma() { const g = L && L.gem; if (!g || !g.src) return; g.pos = gemPos(); L.tok++; try { g.src.stop(); } catch (e) {} g.src = null; V.src = null; }
+  const kDaPos = (pos) => { const g = L.gem, f = pos / g.dur * g.cum[g.cum.length - 1]; let k = g.cum.findIndex((c) => c > f); return k < 0 ? L.u.length - 1 : k; };
+  const posDaK = (k) => { const g = L.gem, tot = g.cum[g.cum.length - 1]; return k <= 0 ? 0 : (g.cum[k - 1] / tot) * g.dur; };
+  setInterval(() => { if (L && L.modo === "gem" && L.stato === "play") { const k = kDaPos(gemPos()); if (k !== L.k) { L.k = k; segna(); } } }, 250);
+  function finisci() { if (!L) return; const f = L.fine; L = null; segna(false); const b = $("#ass-lbar"); if (b) b.remove(); if (f) f(); }
+  function riproduci(x, gen) {
+    return new Promise(async (ok) => {
+      const m = /^(.+):(\d+)$/.exec(x.id || "");
+      L = { x, pid: m ? m[1] : A.aperta, mi: m ? +m[2] : null, u: unita(x.testo), k: 0, modo: "tel", stato: V.rec || x.pausa ? "pausa" : "prep", tok: 0, fine: ok };
+      if (!L.u.length) { finisci(); return; }
+      if (A.aperta === L.pid && !$("#ass-lbar")) aggiorna();
+      const a = await audioGemini(x.testo, x.fig);
+      if (gen !== V.gen || !L || L.x !== x) return ok();
+      if (a) { const buf = (() => { try { V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); const b = V.ctx.createBuffer(1, a.f32.length, a.rate); b.getChannelData(0).set(a.f32); return b; } catch (e) { return null; } })();
+        if (buf) { let s = 0; L.modo = "gem"; L.gem = { buf, pos: 0, dur: buf.duration, cum: L.u.map((u) => (s += u.t.length + 2)) }; } }
+      if (L.stato === "prep") L.stato = "play";
+      segna(); if (L.stato === "play") L.modo === "gem" ? gemPlay() : parlaDa();
+    });
+  }
   async function scorriCoda() {
     if (V.occupato) return; V.occupato = true; const gen = V.gen;
-    while (V.coda.length && gen === V.gen) {
-      const x = V.coda.shift(); V.parla = x.id;
-      const a = await audioGemini(x.testo, x.fig);
-      if (gen !== V.gen) break;
-      if (a) { const r = await suona(a); if (r === false) await parlaTelefono(x.testo, gen); } else await parlaTelefono(x.testo, gen);
-    }
+    while (V.coda.length && gen === V.gen) { const x = V.coda.shift(); V.parla = x.id; await riproduci(x, gen); }
     if (gen === V.gen) { V.occupato = false; V.parla = null; aggiorna(); }
   }
-  function leggi(testo, id, fig) { if (!testo) return; V.coda.push({ testo, id, fig }); V.parla = id; scorriCoda(); }
-  function zitto() { V.gen++; V.coda = []; V.occupato = false; V.parla = null; if (V.src) { try { V.src.stop(); } catch (e) {} V.src = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  function leggi(testo, id, fig, opz = {}) { if (!testo) return; V.coda.push({ testo, id, fig, pausa: !!opz.pausa }); V.parla = id; scorriCoda(); }
+  function pausaLettura() {
+    if (!L || L.stato === "pausa") return; const era = L.stato; L.stato = "pausa";
+    if (L.modo === "gem" && era === "play") gemFerma(); else { L.tok++; if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+    segna(false);
+  }
+  function riprendiLettura() {
+    if (!L || L.stato !== "pausa") return; L.stato = "play";
+    if (L.modo === "gem" && L.gem) gemPlay(); else if (L.modo === "gem") L.stato = "prep"; else parlaDa();
+    segna();
+  }
+  function saltaFrase(d) {
+    if (!L) return; const k = Math.max(0, Math.min(L.u.length - 1, L.k + d)), suona = L.stato === "play";
+    if (L.modo === "gem" && L.gem) { if (suona) gemFerma(); L.gem.pos = posDaK(k); L.k = k; if (suona) gemPlay(); }
+    else { L.tok++; if ("speechSynthesis" in window) speechSynthesis.cancel(); L.k = k; if (suona) parlaDa(); }
+    segna();
+  }
+  function zitto() {
+    V.gen++; V.coda = []; V.occupato = false; V.parla = null;
+    if (L) { const f = L.fine; L.tok++; if (L.gem && L.gem.src) { try { L.gem.src.stop(); } catch (e) {} } L = null; if (f) f(); }
+    if (V.src) { try { V.src.stop(); } catch (e) {} V.src = null; } if ("speechSynthesis" in window) speechSynthesis.cancel();
+    document.querySelectorAll("#studio-box .ass-leggo").forEach((e) => e.classList.remove("ass-leggo"));
+  }
   const parlando = () => V.occupato || ("speechSynthesis" in window && speechSynthesis.speaking);
+  // se esci dalla chat (altra pratica, altra sezione, app in secondo piano) la lettura va in pausa: la riprendi quando torni
+  function controllaUscita() { if (L && L.stato !== "pausa" && (A.aperta !== L.pid || document.body.dataset.tab !== "studio" || document.hidden)) { if (L.mi == null) zitto(); else pausaLettura(); } }
+  document.addEventListener("visibilitychange", controllaUscita);
+  window.pausaVoceStudio = controllaUscita;
+  // tasto Indietro dentro lo Studio: un livello alla volta, fino a «Tutte»
+  window.indietroStudio = () => {
+    if (V.rec) { try { V.rec.stop(); } catch (e) {} return true; }
+    if (A.nuova) { A.nuova = false; aggiorna(); return true; }
+    if (A.impost) { A.impost = false; aggiorna(); return true; }
+    if (A.aperta) {
+      if (A.modulo) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return true; }
+      if (A.ptab && A.ptab !== "chat") { A.ptab = "chat"; A.dati = false; aggiorna(); return true; }
+      if (A.homeFig) A.fig = A.homeFig; A.aperta = null; A.modulo = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return true;
+    }
+    if (A.rubrica && A.cliEdit) { A.cliEdit = null; aggiorna(); return true; }
+    if (A.acc || A.imparare || A.rubrica || A.calcoli || A.incassi || A.agenda || !A.tutte) {
+      A.acc = false; A.imparare = false; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; A.cliEdit = null; A.tutte = true; put("ass_tutte", true); A.errore = ""; aggiorna(); window.scrollTo(0, 0); return true;
+    }
+    return false;
+  };
   if ("speechSynthesis" in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
   // il telefono permette l'audio solo dopo un tocco: sblocca al primo tocco
   document.addEventListener("click", () => { try { V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (V.ctx.state === "suspended") V.ctx.resume(); } catch (e) {} }, { capture: true });
@@ -1279,7 +1384,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
     if (V.rec) { try { V.rec.stop(); } catch (e) {} return; }
-    zitto();
+    pausaLettura();
     const r = new SR(), el = $("#" + idCampo), base = el ? el.value.trim() : ""; let fin = "";
     r.lang = "it-IT"; r.interimResults = true; r.continuous = true; V.invia = false;
     r.onresult = (ev) => { let tmp = ""; fin = ""; for (let k = 0; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript + " "; else tmp += x[0].transcript; } const e2 = $("#" + idCampo); if (e2) e2.value = ((base ? base + " " : "") + fin + tmp).replace(/\s+/g, " ").trimStart(); };
@@ -1918,6 +2023,11 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
     if (t.closest("[data-ass-chiudiriu]")) { chiudiRiunione(); return; }
     const dt = t.closest("[data-ass-dt]"); if (dt) { detta(dt.dataset.assDt, () => {}); aggiorna(); return; }
+    if (t.closest("[data-ass-lplay]")) { if (L) L.stato === "pausa" ? riprendiLettura() : pausaLettura(); return; }
+    if (t.closest("[data-ass-lprev]")) { saltaFrase(-1); return; }
+    if (t.closest("[data-ass-lnext]")) { saltaFrase(1); return; }
+    if (t.closest("[data-ass-lstop]")) { zitto(); aggiorna(); return; }
+    if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const iv = t.closest("[data-ass-intervista]"); if (iv) { intervistaModello(A.aperta, iv.dataset.assIntervista); return; }
     if (t.closest("[data-ass-ril]")) { calcolaRilievo(); return; }
     if (t.closest("[data-ass-rilcanc]")) { const p = pratica(A.aperta); if (p && p.imm) { delete p.imm.rilievo; p.fatti = (p.fatti || []).filter((f) => !f.ril); salvaLista(); } A.campi["ass-t-ril"] = ""; aggiorna(); return; }
@@ -2088,7 +2198,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
     if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");
-    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (V.parla === id) zitto(); else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }
+    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (L && L.pid === A.aperta && L.mi === i) { L.stato === "pausa" ? riprendiLettura() : pausaLettura(); } else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }
     const wa = t.closest("[data-ass-wa]");
     if (wa) {
       const id = wa.dataset.assWa, el = $("#" + id), txt = el ? el.value.trim() : "";
