@@ -734,3 +734,4 @@ body.compatto .top{pointer-events:auto}
 .ass-coll{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 2px}.ass-coll>small{color:var(--mute);font-size:12px;width:100%}.ass-coll .chip{font-size:12.5px}
 .ass-lnk{color:var(--accent);text-decoration:underline;cursor:pointer}
 .ass-st-chips .chip,.ass-coll .chip{white-space:normal;text-align:left;max-width:100%;height:auto;line-height:1.25;padding-top:6px;padding-bottom:6px}
+.ass-piede2{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.ass-piede2 .mini{font-size:12px}

@@ -49,3 +49,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Durante il colloquio: una domanda del cliente riceve risposta completa e la domanda in sospeso viene riproposta.
 - Regola generale: più domande nello stesso messaggio → risposta a tutte.
 - "Collegati" non compare sotto le domande del colloquio e i messaggi brevi.
+
+## v125 (1 dic 2026) — idee da mattpocock/skills, rifatte da zero
+- Sotto le risposte: 🤔 Più semplice (wait-what), 📋 In compiti (to-tickets → COMPITO con date).
+- Strumenti della pratica: 📋 Aiutami a decidere (to-questionnaire), 🎓 Insegnami a puntate (teach), 🧐 Controlla il piano (grill-me), 📝 Passaggio di consegne (handoff), 🩺 Diagnosi di un difetto (diagnosing-bugs), 📚 Cosa abbiamo imparato (retro) → lezioni salvate in ass_lezioni e usate nei prompt delle pratiche simili.
