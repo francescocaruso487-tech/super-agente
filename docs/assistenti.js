@@ -375,6 +375,7 @@ COME RISPONDERE
 - Rispondi in italiano, in modo concreto e operativo, come un collega esperto: non limitarti a "rivolgiti a un professionista".
 - Struttura: prima la risposta diretta in 1-3 frasi; poi i passaggi pratici numerati (cosa fare, in che ordine, quali moduli/pratiche, a quale ufficio, documenti da preparare, scadenze, costi e sanzioni quando li conosci); poi i riferimenti normativi precisi (legge, decreto, articolo, comma).
 - Se mancano dati decisivi (es. tipo di immobile, regime fiscale, date, Comune), dai comunque la risposta per il caso più probabile e alla fine fai al massimo 2 domande per precisare.
+- Se nel messaggio ci sono più domande, rispondi a TUTTE, una per una: nessuna resta senza risposta. Ogni informazione data bene è un servizio dello studio e porta lavoro.
 - Considera le regole della Regione Campania e del Comune quando contano.
 
 AGGIORNAMENTI DELL'APP
@@ -1162,7 +1163,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
-          ${m.sintesi || m.k ? "" : collegati(m, p)}
+          ${m.sintesi || m.k || m.dom || (m.t || "").length < 200 ? "" : collegati(m, p)}
           <div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${L && L.pid === A.aperta && L.mi === i ? (L.stato === "pausa" ? "▶️ Riprendi" : "⏸ Pausa") : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div></div>`;
         if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
@@ -1222,7 +1223,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (testo && !opz.nascondi && !opz.azione && !opz.modulo) {
       annota(pid, testo);
       const pp = pratica(pid); // pratica aperta dal fascicolo: alla prima richiesta va al professionista giusto
-      if (pp && pp.coll && pp.coll.attiva && pp.coll.coda.length && !opz.intervento) { A.bozza = ""; const i0 = $("#ass-in"); if (i0) i0.value = ""; rispostaColloquio(pid, testo); return; }
+      if (pp && pp.coll && pp.coll.attiva && pp.coll.coda.length && !opz.intervento && !opz.dentroColloquio) { A.bozza = ""; const i0 = $("#ass-in"); if (i0) i0.value = ""; rispostaColloquio(pid, testo); return; }
       if (pp && / – nuova pratica$/.test(pp.titolo) && !msgsDi(pid).some((m) => m.r === "u")) { const sm = smista(testo), cl = cliente(pp.cliente), ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo); pp.fig = sm.fig; pp.team = sm.team; A.fig = sm.fig; pp.titolo = `${cl ? cl.nome + " – " : ""}${ogg ? ogg[1] : testo.slice(0, 50)}`; salvaLista(); }
     }
     const mo = opz.modulo && MOD()[opz.modulo];
@@ -1237,7 +1238,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       if (docs.length) { passo(`Leggo ${docs.length} document${docs.length === 1 ? "o" : "i"} della pratica…`); for (const d of docs) parti.push({ inline_data: { mime_type: d.mime, data: await b64(d.blob) } }); }
       const domanda = az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo + (opz.extra ? "\n\n" + opz.extra : "");
       const chi = opz.fig || A.fig;
-      const r = await rispondi(domanda, { fig: chi, parti, istr: az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
+      const r = await rispondi(domanda, { fig: chi, parti, istr: opz.cliente && !az ? ISTR_CLIENTE : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Dopo il documento aggiungi una breve nota con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (mo) { A.modulo = null; } A.ptab = "chat";
@@ -1655,12 +1656,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (f.tipo === "c" && f.o) { const lx = x.toLowerCase(); const sel = f.o.filter((o) => o.toLowerCase().split(/\W+/).filter((w) => w.length > 3).some((w) => lx.includes(w))); return sel.length ? sel : [x]; }
     return x;
   }
-  async function apriColloquio(pid, fig, testo, daChi) {
+  async function apriColloquio(pid, fig, testo, daChi, giaRisposto) {
     const p = pratica(pid); if (!p) return false;
     p.coll = p.coll || { coda: [], colleghi: [], fatti: [], modelli: [] };
     const cand = campiCandidati(fig, p), altri = FIGURE.filter((x) => x.id !== fig && !p.coll.fatti.includes(x.id)).map((x) => `${x.id}: ${x.nome}`).join("; ");
     const prompt = `${daChi ? `Il collega ${daChi} ti ha chiamato nella stanza dove sta parlando con il cliente.` : "Il cliente è appena arrivato in studio e parla con te."} Quello che il cliente ha detto finora: "${testo}".
-Conduci il COLLOQUIO come in uno studio vero: ascolti, inquadri e fai domande per avere i dati che servono a compilare i documenti.
+Conduci il COLLOQUIO come in uno studio vero: ascolti, inquadri e fai domande per avere i dati che servono a compilare i documenti.${giaRisposto ? "\nHAI GIÀ RISPOSTO in modo completo alle sue domande: nella \"risposta\" non ripetere le informazioni, digli solo in una frase che per preparare la pratica ora gli fai qualche domanda." : ""}
 1) "risposta": 2-4 frasi parlate rivolte al cliente (accoglilo, inquadra la pratica, digli che ora gli fai qualche domanda). Niente elenchi.
 2) "modelli": gli id dei documenti da preparare, scelti SOLO tra quelli sotto.
 3) "domande": al massimo 8 domande brevi e chiare, una alla volta come le faresti a voce, solo per dati che servono davvero e che non sono già noti, nell'ordine giusto. Collega ognuna al campo con "mid" e "k" presi dall'elenco; se è una domanda di inquadramento senza campo usa "mid":"" e "k":"".
@@ -1723,6 +1724,12 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (c.attiva && !M.some((m) => m.req && m.req.stato === "attesa" && m.req.tipo === "quadro")) chiediIngresso(pid, { tipo: "quadro", modo: "colloquio", fig: p.fig }, `🧭 ${nomeFig(p.fig)}: «Ho le informazioni che servono. Faccio il quadro finale con chi fa cosa?»`);
   }
   function rispostaColloquio(pid, testo) {
+    const p0 = pratica(pid);
+    if (p0 && p0.coll && eDomandaForte(testo) && !/^\s*(non (lo )?so|salta|passa|basta)/i.test(testo)) {
+      // il cliente chiede qualcosa: rispondo per bene e poi riprendo la domanda lasciata in sospeso
+      invia(testo, { dentroColloquio: true, cliente: true, tieniVoce: true }).then(() => { const M2 = msgsDi(pid); if (p0.coll.attiva && p0.coll.coda.length) { M2.push({ r: "v", k: "nota", t: "↩️ Riprendiamo il colloquio da dove eravamo", d: Date.now() }); put("ass_p_" + pid, M2); prossimaDomanda(pid); } });
+      return;
+    }
     const p = pratica(pid), c = p.coll, d = c.coda.shift(), M = msgsDi(pid);
     M.push({ r: "u", t: testo, d: Date.now() });
     if (/\b(basta|fine|chiudi(amo)?) (con le )?(domande|colloquio)\b/i.test(testo)) { c.coda = []; c.colleghi = []; }
@@ -1775,6 +1782,12 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (aperte.length === 1 && /\b(stessa pratica|di prima|pratica di|modific|cambiar|aggiorn|integr|ancora per|torno per|di nuovo)/i.test(testo)) return aperte[0];
     return null;
   }
+  // il cliente fa domande? (non solo "apri la pratica"): allora prima si risponde, in modo completo
+  const RE_DOM = /\b(come (si fa|faccio|funziona|posso|devo)|quanto (costa|costano|pago|ci vuole|tempo|si paga|si risparmia)|quanti|quale|quali|quando|perch[eé]|posso|possiamo|si pu[oò]|serve|servono|devo|dobbiamo|bisogna|conviene|cosa (devo|serve|succede|cambia|comporta|rischio)|[eè]'? possibile|ho diritto|mi spetta|spetta|rischio|rischia|mi spieg|vorrei (sapere|capire)|mi dica|mi dite|che differenza|meglio)\b/i;
+  const eDomanda = (t) => /\?/.test(t) || RE_DOM.test(t);
+  // durante il colloquio: è una domanda del cliente solo se ha il punto interrogativo o comincia come una domanda
+  const eDomandaForte = (t) => /\?\s*$|\?\s/.test(t) || /^\s*(ma\s+|e\s+|scusi,?\s+|senta,?\s+)?(come|quanto|quanti|quale|quali|quando|perch[eé]|posso|possiamo|si pu[oò]|serve|devo|dobbiamo|bisogna|conviene|cosa|[eè]'? possibile|ho diritto|mi spieg|vorrei (sapere|capire)|che differenza)\b/i.test(t);
+  const ISTR_CLIENTE = "IL CLIENTE TI HA FATTO DELLE DOMANDE. Rispondi direttamente al cliente, dandogli del lei, in modo ESAUSTIVO e COMPLETO: individua tutte le domande (anche quelle implicite) e rispondi a ognuna, numerandole se sono più di una; spiega con parole semplici (se usi un termine tecnico spiegalo), con esempi concreti, cosa si può fare e cosa no, tempi, costi indicativi (tasse, diritti, onorari tipici se li conosci), rischi e sanzioni, documenti da preparare, enti coinvolti e alternative. Non rimandare la risposta e non sostituirla con domande: se mancano dati, rispondi per i casi più probabili e chiedi alla fine al massimo 2 dati. Chiudi con 'Come possiamo aiutarla noi': cosa fa lo studio per lui, quali professionisti coinvolgiamo e il primo passo concreto, con tono cordiale e senza insistere.";
   function accogli(testo, opz = {}) {
     const { c } = estraiDati(testo), cl = trovaCliente(c), ripresa = cl ? trovaPratica(cl, testo) : null;
     A.acc = false; A.imparare = false; A.ptab = "chat"; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; A.accTesto = "";
@@ -1801,10 +1814,14 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (opz.voce) V.conv = true;
     aggiorna(); window.scrollTo(0, 0);
     if (V.on) leggi(annuncio, "annuncio", p.fig);
-    if (!ripresa && get("ass_coll", true) && get(K.key, "")) {
+    const domanda = eDomanda(testo);
+    if (domanda && get(K.key, "")) {
+      // prima la risposta completa alle domande del cliente, poi (se attivo) il colloquio per raccogliere i dati
+      invia(testo, { tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true); });
+    } else if (!ripresa && get("ass_coll", true) && get(K.key, "")) {
       const M = msgsDi(p.id); M.push({ r: "u", t: testo, d: Date.now() }); put("ass_p_" + p.id, M); aggiorna();
       apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { M.pop(); put("ass_p_" + p.id, M); invia(testo, { tieniVoce: true }); } });
-    } else invia(testo, { tieniVoce: true });
+    } else invia(testo, { tieniVoce: true, cliente: domanda });
   }
   const nuovoClienteVoce = (testo) => accogli(testo, { voce: true });
   async function riascolta(pid) {

@@ -43,3 +43,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Ogni assistente: blocco "SEMPRE AGGIORNATO" nel prompt (profilo giovane e intraprendente, formazione continua, software e portali della materia, ultime novità della materia, cose da imparare).
 - "La stanza" di ogni professionista: novità della materia, cosa sta imparando, software, documenti (avviano una pratica), strumenti.
 - Collegamenti: chip "🔗 Collegati" sotto le risposte (documenti e strumenti dello stesso argomento), guide con link «…» a strumenti e modelli, scadenze del cliente con link alla pratica, notizia → "Chiedi allo Studio cosa cambia" (pratica 📰 con domanda pronta).
+
+## v124 (1 dic 2026) — domande dei clienti
+- Accoglienza: se il cliente fa domande, prima risposta completa (ISTR_CLIENTE: tutte le domande, parole semplici, costi, tempi, rischi, documenti, "Come possiamo aiutarla noi"), poi il colloquio, che sa di non dover ripetere.
+- Durante il colloquio: una domanda del cliente riceve risposta completa e la domanda in sospeso viene riproposta.
+- Regola generale: più domande nello stesso messaggio → risposta a tutte.
+- "Collegati" non compare sotto le domande del colloquio e i messaggi brevi.
