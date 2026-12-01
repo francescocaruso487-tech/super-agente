@@ -1011,7 +1011,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const sqm = squadra(p), miei = MM.filter(([, m]) => m.per.some((x) => sqm.includes(x))), altri = [];
     if (pt === "modelli") h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div><small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
     if (pt === "doc") h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
-      ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}${d.priv ? " · 🔒 solo telefono" : ""}</small>${/word/.test(d.mime) ? `<button class="mini" data-ass-docget="${d.id}">⬇️</button>` : ""}</span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
+      ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}${d.priv ? " · 🔒 solo telefono" : ""}</small>${/word/.test(d.mime) ? `<button class="mini" data-ass-docget="${d.id}">⬇️</button>` : ""}${/^image\//.test(d.mime) ? `<button class="mini" data-ass-dococr="${d.id}" title="Leggi i dati dalla foto">🔎 Leggi</button>` : ""}</span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
       <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
     if (pt === "attrezzi") h += renderAttrezzi(p);
@@ -1307,11 +1307,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const cf = RE_CF.test(cfc) ? cfc : (RE_CF.exec(t.toUpperCase()) || [])[0]; if (cf) c.cf = cf;
     const tel = /(?:telefono|cellulare|numero di telefono|cell)\D{0,12}((?:\+?39\s?)?3\d{2}[\s.]?\d{3}[\s.]?\d{3,4})/i.exec(t); if (tel) c.tel = tel[1].replace(/[\s.]/g, "");
     const em = /([\w.+-]+)\s*(?:@|chiocciola)\s*([\w-]+)\s*(?:\.|punto)\s*([a-z]{2,6})/i.exec(t); if (em) c.email = `${em[1]}@${em[2]}.${em[3]}`.toLowerCase();
-    const via = /\b(via|viale|vico|vicolo|piazza|corso|largo|località|contrada|traversa|strada)\s+([A-ZÀ-Ýa-zà-ÿ'.]+(?:\s+[A-ZÀ-Ýa-zà-ÿ'.]+){0,4}?)(?:\s*,?\s*(?:numero|n\.?|civico)?\s*(\d+[a-zA-Z]?))?(?=\s*[,.;]|\s+(?:a|in|nel|al|comune|foglio|particella|che|dove)\b|\s*$)/i.exec(t);
+    const via = /\b(via|viale|vico|vicolo|piazza|corso|largo|località|contrada|traversa|strada)\s+([A-ZÀ-Ýa-zà-ÿ'.]+(?:\s+[A-ZÀ-Ýa-zà-ÿ'.]+){0,4}?)(?:\s*,?\s*(?:numero|n\.?|civico)?\s*(\d+[a-zA-Z]?))?(?=\s*[,.;]|\s+(?:a|in|nel|al|comune|foglio|particella|che|dove|piano|scala|interno|int|rendita|categoria|classe)\b|\s*$)/i.exec(t);
     if (via) im.indirizzo = `${via[1][0].toUpperCase() + via[1].slice(1).toLowerCase()} ${via[2]}${via[3] ? " " + via[3] : ""}`.trim();
     if (via) { const dopo = /^\s*,?\s*(?:a|in)\s+([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:di|de|del)?\s*[A-ZÀ-Ý][a-zà-ÿ']+)?)/.exec(t.slice(via.index + via[0].length)); if (dopo) im.comune = dopo[1].trim(); }
-    const com = /(?:comune di|nel comune di|situat[oa] a|si trova a|immobile a|casa a|terreno a)\s+([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:di|de|del|a|al)?\s*[A-ZÀ-Ý][a-zà-ÿ']+){0,3})/.exec(t); if (com && !im.comune) im.comune = com[1].trim();
+    const com = /(?:[Cc]omune di|nel comune di|situat[oa] a|si trova a|immobile a|casa a|terreno a)\s+([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:di|de|del|a|al)?\s*[A-ZÀ-Ý][a-zà-ÿ']+){0,3})/.exec(t); if (com && !im.comune) im.comune = com[1].trim();
     const fo = /foglio\s*(?:n\.?|numero)?\s*(\d+)/i.exec(t), pa = /(?:particella|mappale)\s*(?:n\.?|numero)?\s*(\d+)/i.exec(t), su = /\bsub(?:alterno)?\s*(?:n\.?|numero)?\s*(\d+)/i.exec(t), ca = /categoria\s*(?:catastale)?\s*([A-F])\s*\/?\s*(\d{1,2})/i.exec(t);
+    const rd = /rendita\s*(?:catastale)?\s*:?\s*(?:euro|eur|€)?\s*:?\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+(?:,\d{1,2})?)/i.exec(t); if (rd) im.rendita = rd[1];
     if (fo) im.foglio = fo[1]; if (pa) im.particella = pa[1]; if (su) im.sub = su[1]; if (ca) im.categoria = ca[1].toUpperCase() + "/" + ca[2];
     return { c, im, d };
   }
@@ -1690,9 +1691,11 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     return [{ titolo }, { tab: [["Pratica", p.titolo || ""], ["Cliente", cl.nome || ""], ["Immobile", [im.indirizzo, im.comune].filter(Boolean).join(", ") || "—"], ["Dati catastali", [im.foglio && "foglio " + im.foglio, im.particella && "particella " + im.particella, im.sub && "sub " + im.sub, im.categoria].filter(Boolean).join(" · ") || "—"], ["Data", new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })]], testa: false }];
   }
   // --- lettura di un documento con la fotocamera (OCR sul telefono) ---
+  // lettore OCR ospitato dentro l'app (vendor/ocr): niente servizi esterni, funziona anche offline dopo il primo uso
+  const OCR_DIR = () => new URL("vendor/ocr/", location.href).href;
   function caricaTesseract() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
-    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; s.onload = () => ok(window.Tesseract); s.onerror = () => ko(new Error("rete")); document.head.appendChild(s); });
+    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = OCR_DIR() + "tesseract.min.js"; s.onload = () => ok(window.Tesseract); s.onerror = () => ko(new Error("rete")); document.head.appendChild(s); });
   }
   function prepOCR(t) {
     const s = String(t || "").replace(/[|_]+/g, " ").replace(/[ \t]+/g, " "), L = s.split(/\n/).map((x) => x.trim()).filter(Boolean);
@@ -1702,27 +1705,33 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     let extra = cg && nm && /^[A-ZÀ-Ý' ]+$/.test(cg + nm) ? ` Nome e cognome ${tc(nm)} ${tc(cg)}.` : "";
     const ln = /^([A-ZÀ-Ý' ]{2,30}?)\s*(?:\([A-Z]{2}\))?\s*(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/.exec(val(/^LUOGO E DATA DI NASCITA\b(?:\s*\/\s*PLACE AND DATE OF BIRTH)?/i));
     if (ln) extra += ` Nato a ${tc(ln[1])} il ${ln[2]}/${ln[3]}/${ln[4]}.`;
-    return L.join(" ") + extra;
+    // maiuscolo dei documenti (VIA ROMA, NOCERA INFERIORE) → iniziali maiuscole, lasciando sigle e codici
+    return L.join(" ").replace(/\b[A-ZÀ-Ý]{3,}(?:'[A-ZÀ-Ý]+)?\b/g, (w) => /^(SPID|PEC|IBAN|INPS|INAIL|IMU|IVA|ATECO|DURC|SNC|SAS|SRL|SPA|APE|SCIA|CILA)$/.test(w) ? w : tc(w)) + extra;
   }
   async function leggiDocumento(file) {
     const pid = A.aperta; if (!pid) return;
     A.ocr = { stato: "Preparo la foto…" }; aggiorna();
     try {
       const { blob, w, h } = await rimpicciolisci(file, 2200);
-      A.ocr = { stato: "Leggo il documento sul telefono… (la prima volta scarico il dizionario italiano, serve internet)", blob, w, h }; aggiorna();
-      const T = await caricaTesseract(), wk = await T.createWorker("ita"); const r = await wk.recognize(blob); await wk.terminate();
+      A.ocr = { stato: "Preparo il lettore… (la prima volta ci vuole qualche secondo in più)", blob, w, h, pid }; aggiorna();
+      const T = await caricaTesseract(), D = OCR_DIR();
+      const avanza = (m) => { if (!A.ocr || !A.ocr.stato) return; const pc = Math.round((m.progress || 0) * 100), fase = /recogniz/.test(m.status || "") ? `Leggo il testo… ${pc}%` : /load|initializ/.test(m.status || "") ? "Preparo il lettore…" : ""; if (fase && fase !== A.ocr.stato) { A.ocr.stato = fase; const el = $("#ass-ocr-stato"); if (el) el.textContent = "⏳ " + fase; } };
+      const lavoro = (async () => { const wk = await T.createWorker("ita", 1, { workerPath: D + "worker.min.js", corePath: D, langPath: D, gzip: true, logger: avanza }); try { return await wk.recognize(blob); } finally { wk.terminate(); } })();
+      const r = await Promise.race([lavoro, new Promise((_, ko) => setTimeout(() => ko(new Error("tempo")), 180000))]);
       const testo = ((r && r.data && r.data.text) || "").trim();
+      if (!testo) throw new Error("vuoto");
       A.ocr = { blob, w, h, testo, pid }; A.campi["ass-t-ocrtxt"] = testo;
-    } catch (e) { A.ocr = null; A.errore = e.message === "rete" ? "Per leggere i documenti la prima volta serve internet (scarico il lettore gratuito)." : "Non riesco a leggere questa foto: riprova con più luce e il documento dritto."; }
+    } catch (e) { A.ocr = null; A.errore = e.message === "rete" ? "Non riesco ad aprire il lettore: controlla la connessione e riprova (serve solo la prima volta)." : e.message === "tempo" ? "La lettura ci mette troppo: riprova con una foto più vicina al documento." : "Non riesco a leggere questa foto: riprova con più luce e il documento dritto."; }
+    if (A.ocr && !A.ocr.testo && !A.ocr.stato) A.ocr = null;
     aggiorna();
   }
   async function salvaOCR() {
     const o = A.ocr, p = pratica(A.aperta); if (!o || !p) return;
     const testo = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo;
     const fatti = annota(p.id, prepOCR(testo));
-    await addDoc({ id: nuovoId(), pid: p.id, nome: `Documento letto ${new Date().toLocaleDateString("it-IT")}.jpg`, mime: "image/jpeg", size: o.blob.size, blob: o.blob, creato: Date.now(), escluso: true, priv: true, testo });
+    if (!A.ocrDa) await addDoc({ id: nuovoId(), pid: p.id, nome: `Documento letto ${new Date().toLocaleDateString("it-IT")}.jpg`, mime: "image/jpeg", size: o.blob.size, blob: o.blob, creato: Date.now(), escluso: true, priv: true, testo });
     (p.fatti = p.fatti || []).push({ t: "Letto un documento con la fotocamera" + (fatti.length ? ": registrati " + fatti.join(", ") : "") + " (foto conservata solo sul telefono)", fig: p.fig, d: Date.now() });
-    salvaLista(); A.ocr = null; delete A.campi["ass-t-ocrtxt"]; caricaDocs(p.id);
+    salvaLista(); A.ocr = null; A.ocrDa = null; delete A.campi["ass-t-ocrtxt"]; caricaDocs(p.id);
   }
   function micT(id) { return `<button class="mini ass-mict${V.rec && V.recCampo === id ? " on" : ""}" data-ass-dt="${id}" aria-label="Detta">${V.rec && V.recCampo === id ? "⏹" : "🎤"}</button>`; }
   function renderAttrezzi(p) {
@@ -1741,10 +1750,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     h += `<div class="ass-stato-az"><button class="mini" data-ass-soprai ${A.attesa ? "disabled" : ""}>✨ Scrivi il verbale in bella</button><button class="mini on" data-ass-soprdoc>📝 Verbale Word con foto</button></div></div>`;
     h += `<div class="ass-docs ass-attr"><b>🔎 Leggi un documento</b><small class="ass-nota">Fotografa carta d'identità, codice fiscale, visura o atto: il testo viene letto sul telefono e i dati vanno nel fascicolo del cliente. Niente viene inviato all'IA.</small>`;
     if (!o) h += `<label class="mini ass-imp on">📷 Fotografa il documento<input type="file" accept="image/*" capture="environment" id="ass-t-ocr" hidden></label>`;
-    else if (o.stato) h += `<p class="ass-nota">⏳ ${esc(o.stato)}</p>`;
+    else if (o.stato) h += `<p class="ass-nota ass-ocr-wait" id="ass-ocr-stato">⏳ ${esc(o.stato)}</p>`;
     else { const tx = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo, ed = estraiDati(prepOCR(tx)), L = [...Object.entries(ed.c), ...Object.entries(ed.im)];
       h += `<small class="ass-nota">Testo letto (correggi se serve):</small><div class="ass-tbox"><textarea id="ass-t-ocrtxt" rows="6">${esc(tx)}</textarea></div>
-      <div class="ass-calcres"><div class="ass-calcres-t">Dati riconosciuti</div>${L.length ? L.map(([k, v]) => `<div class="calc-riga"><span>${esc(({ nome: "Nome", nascita: "Nascita", cf: "Codice fiscale", tel: "Telefono", email: "Email", indirizzo: "Indirizzo", comune: "Comune", foglio: "Foglio", particella: "Particella", sub: "Subalterno", categoria: "Categoria" })[k] || k)}</span><b>${esc(v)}</b></div>`).join("") : `<p class="ass-nota">Nessun dato riconosciuto: correggi il testo o salva solo la foto.</p>`}</div>
+      <div class="ass-calcres"><div class="ass-calcres-t">Dati riconosciuti</div>${L.length ? L.map(([k, v]) => `<div class="calc-riga"><span>${esc(({ nome: "Nome", nascita: "Nascita", rendita: "Rendita (€)", cf: "Codice fiscale", tel: "Telefono", email: "Email", indirizzo: "Indirizzo", comune: "Comune", foglio: "Foglio", particella: "Particella", sub: "Subalterno", categoria: "Categoria" })[k] || k)}</span><b>${esc(v)}</b></div>`).join("") : `<p class="ass-nota">Nessun dato riconosciuto: correggi il testo o salva solo la foto.</p>`}</div>
       <div class="ass-stato-az"><button class="mini on" data-ass-ocrok>✅ Salva nel fascicolo</button><button class="mini" data-ass-ocrno>Annulla</button></div>`; }
     return h + `</div>`;
   }
@@ -1877,7 +1886,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); salvaLista(); if (A.ctab && A.ctab !== "computo") { if (e.target.tagName === "SELECT") ridisegna(); else A.sporco = true; } else aggiornaComputoDom(); return; }
     if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]);
     if (e.target.id === "ass-t-foto" && e.target.files.length) { aggiungiFotoSopr([...e.target.files]); return; }
-    if (e.target.id === "ass-t-ocr" && e.target.files[0]) { leggiDocumento(e.target.files[0]); return; }
+    if (e.target.id === "ass-t-ocr" && e.target.files[0]) { A.ocrDa = null; leggiDocumento(e.target.files[0]); return; }
     if (e.target.classList.contains("ass-tipo")) { const g = e.target.closest(".ass-cli"); if (g) g.className = g.className.replace(/tipo-\w+/, "tipo-" + e.target.value); return; }
     if (e.target.id === "ass-tito") { A.nuovoTito = e.target.value; return; }
     if (e.target.dataset && e.target.dataset.team) { A.nuovoTeam = [...document.querySelectorAll("[data-team]:checked")].map((x) => x.dataset.team); return; }
@@ -1916,8 +1925,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-soprai]")) { verbaleInBella(); return; }
     if (t.closest("[data-ass-soprdoc]")) { verbaleSopralluogo(); return; }
     const fd = t.closest("[data-ass-fotodel]"); if (fd) { const p = pratica(A.aperta); if (p) { sopr(p).foto = sopr(p).foto.filter((f) => f.id !== fd.dataset.assFotodel); salvaLista(); delDoc(fd.dataset.assFotodel).then(() => caricaDocs(p.id)); } return; }
+    const dco = t.closest("[data-ass-dococr]"); if (dco) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dco.dataset.assDococr); if (d) { A.ptab = "attrezzi"; A.ocrDa = d.id; leggiDocumento(d.blob); setTimeout(() => { const el = $("#ass-ocr-stato"); if (el) el.scrollIntoView({ block: "center" }); }, 100); } return; }
     if (t.closest("[data-ass-ocrok]")) { salvaOCR(); return; }
-    if (t.closest("[data-ass-ocrno]")) { A.ocr = null; aggiorna(); return; }
+    if (t.closest("[data-ass-ocrno]")) { A.ocr = null; A.ocrDa = null; aggiorna(); return; }
     const dg = t.closest("[data-ass-docget]"); if (dg) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dg.dataset.assDocget); if (d) { const a = document.createElement("a"); a.href = URL.createObjectURL(d.blob); a.download = d.nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } return; }
     const icl = t.closest("[data-ass-icscli]"); if (icl) { const L = scadenzeCliente(icl.dataset.assIcscli); if (L.length) icsEventi(L.map((x) => [x.c, x.p])); return; }
     const ics = t.closest("[data-ass-ics]");
