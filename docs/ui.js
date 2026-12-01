@@ -17,7 +17,8 @@
     }
   });
   // vibrazione leggera sui tasti principali (Android)
-  document.addEventListener("pointerdown", (e) => { if (e.target.closest(".nicchie button, .chip, .pop-btn, .ass-faldone") && navigator.vibrate) try { navigator.vibrate(4); } catch {} }, { passive: true });
+  document.addEventListener("pointerdown", (e) => { if (localStorage.getItem("vibra") === "1" && e.target.closest(".nicchie button, .pop-btn") && navigator.vibrate) try { navigator.vibrate(4); } catch {} }, { passive: true });
+  const vb = document.getElementById("vibra"); if (vb) { vb.checked = localStorage.getItem("vibra") === "1"; vb.addEventListener("change", () => { localStorage.setItem("vibra", vb.checked ? "1" : "0"); if (vb.checked && navigator.vibrate) try { navigator.vibrate(8); } catch {} }); }
   const gh = document.getElementById("gare-home");
   if (gh) { gh.checked = localStorage.getItem("gare_home") === "1"; gh.addEventListener("change", () => { localStorage.setItem("gare_home", gh.checked ? "1" : "0"); if (window.renderTutto) window.renderTutto(); }); }
   const v = document.getElementById("ui-ver"); if (v) setTimeout(() => { v.textContent = "Rassegna · versione " + (window.VERSIONE_APP || ""); }, 800);

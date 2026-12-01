@@ -919,7 +919,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "122"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "123"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1045,7 +1045,7 @@ function vaiTab(nome) {
   $("#sub2").textContent = { studio: "Pratiche, rubrica clienti e assistenti", archivio: "Notizie, bandi e atti di tutte le sezioni", altro: "Strumenti e impostazioni", link: "Portali e servizi utili", fonti: "Da dove arrivano le notizie" }[nome] || "";
   if (nome === "studio" && window.aggiornaStudio) window.aggiornaStudio();
   if (nome !== "studio" && window.pausaVoceStudio) window.pausaVoceStudio();
-  if (navigator.vibrate) try { navigator.vibrate(6); } catch {}
+  if (localStorage.getItem("vibra") === "1" && navigator.vibrate) try { navigator.vibrate(6); } catch {}
   window.scrollTo(0, 0);
 }
 window.vaiTab = vaiTab;
