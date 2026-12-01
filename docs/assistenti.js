@@ -774,7 +774,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const lista = CL.filter((c) => !q || `${c.nome} ${c.cf || ""} ${c.piva || ""} ${c.comune || ""}`.toLowerCase().includes(q)).sort((a, b) => a.nome.localeCompare(b.nome));
     return `<div class="ass-st-top"><b>📇 Rubrica clienti</b><button class="pop-btn" data-ass-clinuovo>＋ Nuovo cliente</button></div>
       ${CL.length > 4 ? `<input id="ass-rq" class="ass-cerca" type="search" placeholder="Cerca per nome, C.F., P.IVA, Comune" value="${esc(A.rq || "")}">` : ""}
-      ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${PR.filter((p) => p.cliente === c.id).length} pratiche</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
+      ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${((k) => k === 1 ? "1 pratica" : k + " pratiche")(PR.filter((p) => p.cliente === c.id).length)}</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
       <p class="ass-nota">I dati dei clienti restano solo su questo telefono (inclusi nella copia di sicurezza). All'IA arrivano solo segnaposto, compilati poi sul telefono.</p>`;
   }
   // ---------- compensi della pratica ----------
@@ -1195,7 +1195,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const { c, im } = estraiDati(testo), fatti = [];
     if (Object.keys(c).length) {
       let cl = cliente(p.cliente);
-      if (!cl && c.nome) { cl = { id: nuovoId(), tipo: "privato" }; CL.push(cl); p.cliente = cl.id; }
+      if (!cl && (c.nome || c.cf)) { cl = trovaCliente(c); if (cl) { p.cliente = cl.id; fatti.push("cliente già in rubrica"); } else if (c.nome) { cl = { id: nuovoId(), tipo: "privato" }; CL.push(cl); p.cliente = cl.id; } }
       if (cl) Object.entries(c).forEach(([k, v]) => { if (!cl[k]) { cl[k] = v; fatti.push(({ nome: "nome", nascita: "nascita", cf: "codice fiscale", tel: "telefono", email: "email" })[k] || k); } });
       salvaClienti();
     }
@@ -1334,6 +1334,21 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   (() => { const NO = /^(devo|deve|dobbiamo|vorrei|volevo|vuole|ho|abbiamo|avrei|per|sono|buongiorno|buonasera|salve|grazie|allora|quindi|chiedo|serve|vengo)$/i; let cambi = false;
     CL.forEach((c) => { const w = String(c.nome || "").trim().split(/\s+/), vecchio = c.nome; while (w.length > 2 && NO.test(w[w.length - 1])) w.pop(); if (w.join(" ") !== vecchio) { c.nome = w.join(" "); cambi = true; PR.forEach((p) => { if (p.cliente === c.id && p.titolo.startsWith(vecchio)) p.titolo = c.nome + p.titolo.slice(vecchio.length).replace(/^\s*[–-]?\s*fare\s*$/i, " – pratica"); }); } });
     if (cambi) { salvaClienti(); salvaLista(); } })();
+  setTimeout(() => { if (unisciDoppioni()) aggiorna(); }, 0);
+  // nessun doppione in rubrica: stessa persona = stesso nome (anche invertito) e codice fiscale uguale o mancante
+  function unisciDoppioni() {
+    let uniti = 0;
+    for (let i = 0; i < CL.length; i++) for (let j = CL.length - 1; j > i; j--) {
+      const a = CL[i], b = CL[j], na = normN(a.nome), nb = normN(b.nome);
+      const stessoNome = na && (na === nb || na === nb.split(" ").reverse().join(" ")), cfOk = !a.cf || !b.cf || a.cf.toUpperCase() === b.cf.toUpperCase();
+      if (!(stessoNome && cfOk) && !(a.cf && b.cf && a.cf.toUpperCase() === b.cf.toUpperCase())) continue;
+      Object.keys(b).forEach((k) => { if (k !== "id" && !a[k] && b[k]) a[k] = b[k]; });
+      PR.forEach((p) => { if (p.cliente === b.id) p.cliente = a.id; });
+      CL.splice(j, 1); uniti++;
+    }
+    if (uniti) { salvaClienti(); salvaLista(); }
+    return uniti;
+  }
   function trovaCliente(c) {
     if (c.cf) { const x = CL.find((y) => (y.cf || "").toUpperCase() === c.cf); if (x) return x; }
     if (!c.nome) return null;
