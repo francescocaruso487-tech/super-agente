@@ -818,9 +818,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const IC = { Ingegneria: "🏗️", Architettura: "🏛️", Tecnico: "📐", Legale: "⚖️", Impresa: "👷", "Medicina del lavoro": "🩺", "Fisco e lavoro": "🧮", "Consulenza d'impresa": "💼", Notaio: "✒️" };
     const aree = {}; FIGURE.forEach((x) => (aree[x.stanza || x.nome] = aree[x.stanza || x.nome] || []).push(x));
     const aperte = (id) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(id)).length;
-    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><div class="ass-form-b"><button class="pop-btn" data-ass-entra>Entra</button><button class="pop-btn sec ass-mic" data-ass-mic="ass-acc-in" aria-label="Detta">🎤 Parla</button></div></div>
-      <button class="pop-btn ass-mic ass-nc" data-ass-nuovovoce>🎙️ Nuovo cliente a voce</button>
-      <small class="ass-nota">Parla come al banco: nome, data di nascita, codice fiscale, dove si trova l'immobile (via, foglio, particella, sub) e cosa deve fare. I dati restano sul telefono e finiscono nei documenti; poi entrano i professionisti e la riunione continua a voce finché dici "fine riunione".</small>
+    return `<div class="ass-studio"><div class="ass-nuova"><label class="ass-campo"><small>Di cosa hai bisogno? Si apre la pratica con il professionista giusto</small><textarea id="ass-acc-in" rows="2" placeholder="es. Il condominio rifà la facciata con il bonus e un condomino contesta la spesa">${esc(A.accTesto || "")}</textarea></label><div class="ass-azioni ass-azioni2"><button class="pop-btn ass-mic" data-ass-mic="ass-acc-in" aria-label="Parla">🎤 Parla</button><button class="pop-btn" data-ass-entra>Entra</button></div></div>
+      <small class="ass-nota">🎤 Tocca <b>Parla</b> e presentati come al banco: "Buongiorno, sono Mario Rossi…", poi cosa devi fare (e, se vuoi, codice fiscale, via, foglio, particella). Quando hai finito tocca <b>Ho finito</b>. Se sei già in rubrica riprendo il tuo fascicolo. I dati restano sul telefono e finiscono nei documenti.</small>
       ${(() => { const n = competenze().length; return n ? `<button class="ass-faldone" data-ass-impara><span class="ass-ic">🆕</span><span class="ass-ft"><b>Da imparare: ${n} novità</b><small>Nuove app, software e procedure per lo studio</small></span></button>` : ""; })()}
       <div class="ass-st-top"><b>Di cosa ti occupi oggi?</b></div>
       ${Object.entries(aree).sort((a, b) => ORD.indexOf(a[0]) - ORD.indexOf(b[0])).map(([ar, L]) => { const n = L.reduce((t, x) => t + aperte(x.id), 0);
@@ -931,8 +930,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const sq = squadra(p);
     h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${get("ass_auto", true) ? " on" : ""}" data-ass-auto title="I colleghi chiamati rispondono subito">🚪 Porte aperte</button><button class="chip" data-ass-colloquio title="Il professionista ti fa le domande per compilare i documenti">🗣️ Colloquio</button></div>
       ${A.chiama ? `<div class="ass-fig ass-chiama">${FIGURE.filter((x) => !sq.includes(x.id)).map((x) => `<button class="chip" data-ass-aggiungi="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>` : ""}</div>
-      <div class="ass-form"><textarea id="ass-in" rows="3" placeholder="Domanda per ${esc(f.nome.toLowerCase())} su questa pratica…">${esc(A.bozza)}</textarea>
-      ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}<div class="ass-form-b"><button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button><button class="pop-btn sec ass-mic" data-ass-mic="ass-in" ${A.attesa ? "disabled" : ""} aria-label="Detta la domanda">🎤 Parla</button><button class="pop-btn sec" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione</button></div></div>
+      <div class="ass-scrivi"><textarea id="ass-in" rows="3" placeholder="${((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda: scrivi oppure tocca Parla" : `Scrivi a ${esc(f.nome.toLowerCase())}, oppure tocca Parla`}">${esc(A.bozza)}</textarea>
+      <div class="ass-azioni"><button class="pop-btn ass-mic" data-ass-mic="ass-in" ${A.attesa ? "disabled" : ""} aria-label="Parla">${V.rec && V.recCampo === "ass-in" ? "⏹ Ho finito" : "🎤 Parla"}</button><button class="pop-btn" data-ass-invia ${A.attesa ? "disabled" : ""}>Invia</button><button class="pop-btn sec" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione</button></div>
+      ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}</div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
       <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
       ${pannelloVoce()}
@@ -1046,7 +1046,6 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       }
       A.fig = autoC.chi; aggiorna();
     }
-    if ((!opz.intervento || opz.quadro) && !opz.verbale && V.conv && A.aperta === pid && !A.errore) riascolta(pid);
   }
   // ---------- voce: ascolta le risposte e detta le domande (gratis, funzioni del telefono) ----------
   const V = { on: get("ass_voce", true), parla: null, rec: null, coda: [], occupato: false, src: null, ctx: null, gen: 0 };
@@ -1135,17 +1134,24 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <button class="mini" data-ass-provavoce>▶️ Prova la voce</button>
       <small class="ass-nota">Gemini legge in modo molto naturale ma il piano gratuito ne concede poche al giorno (circa 15): finita la quota l'app passa da sola alla voce del telefono fino al giorno dopo. Per migliorare la voce del telefono: Impostazioni → Gestione generale → Sintesi vocale → motore Google, voce italiana scaricata.</small></details>`;
   }
+  // dettatura "premi per parlare": tocchi Parla, parli quanto vuoi, tocchi "Ho finito" e parte. Nessun riavvio automatico del microfono.
   function detta(idCampo, poi) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
-    if (V.rec) { V.rec.stop(); return; }
+    if (V.rec) { V.invia = true; try { V.rec.stop(); } catch (e) {} return; }
     zitto();
     const r = new SR(), el = $("#" + idCampo), base = el ? el.value.trim() : ""; let fin = "";
-    r.lang = "it-IT"; r.interimResults = true; r.continuous = false;
-    r.onresult = (ev) => { let tmp = ""; for (let k = ev.resultIndex; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript; else tmp += x[0].transcript; } const e2 = $("#" + idCampo); if (e2) e2.value = (base ? base + " " : "") + fin + tmp; };
+    r.lang = "it-IT"; r.interimResults = true; r.continuous = true; V.invia = false;
+    r.onresult = (ev) => { let tmp = ""; fin = ""; for (let k = 0; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript + " "; else tmp += x[0].transcript; } const e2 = $("#" + idCampo); if (e2) e2.value = ((base ? base + " " : "") + fin + tmp).replace(/\s+/g, " ").trimStart(); };
     r.onerror = (ev) => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") A.errore = "Consenti all'app l'uso del microfono per dettare."; };
-    r.onend = () => { V.rec = null; document.querySelectorAll("[data-ass-mic]").forEach((b) => b.classList.remove("on")); const e2 = $("#" + idCampo), txt = e2 ? e2.value.trim() : ""; if (fin.trim() && txt) poi(txt); else if (A.errore) aggiorna(); };
-    V.rec = r; r.start(); document.querySelectorAll(`[data-ass-mic="${idCampo}"]`).forEach((b) => b.classList.add("on"));
+    r.onend = () => {
+      V.rec = null; const e2 = $("#" + idCampo), txt = e2 ? e2.value.trim() : "";
+      if (idCampo === "ass-in") A.bozza = txt; else A.accTesto = txt;
+      if (V.invia && txt) { V.invia = false; if (idCampo === "ass-in") A.bozza = ""; else A.accTesto = ""; poi(txt); }
+      else aggiorna(); // si è fermato da solo: il testo resta nel riquadro, puoi correggerlo, continuare a parlare o toccare Invia
+    };
+    V.rec = r; V.recCampo = idCampo; r.start();
+    document.querySelectorAll(`[data-ass-mic="${idCampo}"]`).forEach((b) => { b.classList.add("on"); b.innerHTML = "⏹ Ho finito"; });
   }
   // ---------- il verbalizzante: dati del cliente presi dalla voce, SUL TELEFONO (all'IA vanno solo segnaposto) ----------
   const MESI = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
@@ -1153,7 +1159,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function estraiDati(testo) {
     const t = " " + String(testo || "").replace(/\s+/g, " ") + " ", d = {}, c = {}, im = {};
     const nm = /(?:[Nn]uov[oa] [Cc]lient[ea]|[Cc]lient[ea]|[Ss]i chiama|[Mm]i chiamo|(?:[Ii]o )?[Ss]ono(?: di nuovo| ancora)?|[Ii]l signor[ea]?|[Ll]a signora|[Nn]ome e cognome)\s*(?:è|e)?\s*:?\s*([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:de|di|del|della|la|lo|d')?\s*[A-ZÀ-Ý][a-zà-ÿ']+){1,3})/.exec(t);
-    if (nm) c.nome = nm[1].trim();
+    if (nm) { const NO = /^(devo|deve|dobbiamo|vorrei|volevo|vuole|ho|abbiamo|avrei|per|e|ed|sono|mi|ci|la|il|lo|le|buongiorno|buonasera|salve|grazie|allora|quindi|perché|perche|siamo|abito|vivo|chiedo|serve|bisogna|vengo|sto|stiamo)$/i; const w = nm[1].trim().split(/\s+/); while (w.length > 1 && NO.test(w[w.length - 1])) w.pop(); if (w.length >= 2) c.nome = w.join(" "); }
     const dn = /nat[oa]\s+(?:a\s+([A-ZÀ-Ý][\wà-ÿ' ]{1,30}?)\s+)?(?:il\s+)?(\d{1,2})(?:\s+|\/|-|\.)(\d{1,2}|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+|\/|-|\.)(\d{4})/i.exec(t);
     if (dn) { const mm = isNaN(+dn[3]) ? MESI[dn[3].toLowerCase()] : +dn[3]; const data = `${String(dn[2]).padStart(2, "0")}/${String(mm).padStart(2, "0")}/${dn[4]}`; c.nascita = (dn[1] ? dn[1].trim() + ", " : "") + data; d.dataNascita = dn[0]; }
     else { const ln = /nat[oa]\s+a\s+([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+[A-ZÀ-Ý][a-zà-ÿ']+)?)/.exec(t); if (ln) c.nascita = ln[1]; }
@@ -1280,7 +1286,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (c.attiva && c.coda.length) {
       const d = c.coda[0]; M.push({ r: "a", fig: d.fig, t: "❓ " + d.q, dom: true, d: Date.now() }); put("ass_p_" + pid, M); aggiorna();
       if (V.on) leggi(d.q, pid + ":" + (M.length - 1), d.fig);
-      if (V.conv) riascolta(pid); else { const i = $("#ass-in"); if (i) i.focus(); }
+      const i = $("#ass-in"); if (i && !V.on) i.focus();
       return;
     }
     const nx = c.attiva && c.colleghi.find((x) => !c.fatti.includes(x.id));
@@ -1311,11 +1317,15 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   }
   // ---------- accoglienza: riconosce il cliente, riprende il suo fascicolo o apre una nuova pratica nel posto giusto ----------
   const normN = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  // pulizia una tantum: nomi salvati con una parola di troppo presa dal parlato (es. "Pasquale Manna Devo")
+  (() => { const NO = /^(devo|deve|dobbiamo|vorrei|volevo|vuole|ho|abbiamo|avrei|per|sono|buongiorno|buonasera|salve|grazie|allora|quindi|chiedo|serve|vengo)$/i; let cambi = false;
+    CL.forEach((c) => { const w = String(c.nome || "").trim().split(/\s+/), vecchio = c.nome; while (w.length > 2 && NO.test(w[w.length - 1])) w.pop(); if (w.join(" ") !== vecchio) { c.nome = w.join(" "); cambi = true; PR.forEach((p) => { if (p.cliente === c.id && p.titolo.startsWith(vecchio)) p.titolo = c.nome + p.titolo.slice(vecchio.length).replace(/^\s*[–-]?\s*fare\s*$/i, " – pratica"); }); } });
+    if (cambi) { salvaClienti(); salvaLista(); } })();
   function trovaCliente(c) {
     if (c.cf) { const x = CL.find((y) => (y.cf || "").toUpperCase() === c.cf); if (x) return x; }
     if (!c.nome) return null;
     const n = normN(c.nome), inv = n.split(" ").reverse().join(" ");
-    return CL.find((y) => { const m = normN(y.nome); return m === n || m === inv; }) || null;
+    return CL.find((y) => { const m = normN(y.nome); return m === n || m === inv; }) || CL.find((y) => { const m = normN(y.nome); return n.split(" ").length >= 2 && (m.startsWith(n + " ") || n.startsWith(m + " ")); }) || null;
   }
   function trovaPratica(cl, testo) {
     const aperte = PR.filter((p) => p.cliente === cl.id && p.stato === "aperta");
@@ -1552,8 +1562,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       const c = leggiCampi("c");
       if (!c.nome) { alert("Scrivi almeno il nome o la ragione sociale."); return; }
       if (A.cliEdit === "nuovo") { c.id = nuovoId(); CL.push(c); A.cliEdit = c.id; }
-      else { const v = cliente(A.cliEdit); if (v) { for (const k of Object.keys(v)) if (k !== "id") delete v[k]; Object.assign(v, c); } }
-      salvaClienti(); aggiorna(); return;
+      else { const v = cliente(A.cliEdit); if (v) { const vecchio = v.nome; for (const k of Object.keys(v)) if (k !== "id") delete v[k]; Object.assign(v, c); if (vecchio && vecchio !== c.nome) { PR.forEach((p) => { if (p.cliente === v.id && p.titolo.startsWith(vecchio)) p.titolo = c.nome + p.titolo.slice(vecchio.length).replace(/^\s*[–-]?\s*fare\b/i, " –"); }); salvaLista(); } } }
+      salvaClienti(); aggiorna(); const sb = $("[data-ass-clisalva]"); if (sb) { sb.textContent = "Salvato ✓"; setTimeout(() => { const b2 = $("[data-ass-clisalva]"); if (b2) b2.textContent = "Salva"; }, 1800); } return;
     }
     if (t.closest("[data-ass-clidel]")) { const c = cliente(A.cliEdit); if (c && confirm(`Eliminare ${c.nome} dalla rubrica? Le pratiche restano, senza committente.`)) { CL = CL.filter((x) => x.id !== c.id); PR.forEach((p) => { if (p.cliente === c.id) delete p.cliente; }); salvaClienti(); salvaLista(); A.cliEdit = null; aggiorna(); } return; }
     const vp = t.closest("[data-ass-vaip]");
@@ -1639,7 +1649,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const vb = t.closest("[data-ass-voce]");
     if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (V.parla === id) zitto(); else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }
     const mic = t.closest("[data-ass-mic]");
-    if (mic) { const id = mic.dataset.assMic; detta(id, id === "ass-in" ? (x) => invia(x) : () => { const b = $("[data-ass-entra]"); if (b) b.click(); }); return; }
+    if (mic) { const id = mic.dataset.assMic; detta(id, id === "ass-in" ? (x) => { if (/\b(fine|chiudi(amo)?|termina) (la )?riunione\b|\babbiamo finito\b/i.test(x)) chiudiRiunione(); else invia(x); } : (x) => accogli(x, { voce: true })); return; }
     const cp = t.closest("[data-ass-copia]");
     if (cp) { const m = msgs()[+cp.dataset.assCopia]; if (m && navigator.clipboard) navigator.clipboard.writeText(compila(m.t, A.aperta, m.mid).replace(/\s?\[[NAB]\d+\]/g, "")); cp.textContent = "Copiato ✓"; return; }
     const an = t.closest("[data-anews]");
