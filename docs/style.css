@@ -723,3 +723,7 @@ body.compatto .top{pointer-events:auto}
 .ass-parla .ass-fig{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}.ass-parla .ass-fig::-webkit-scrollbar{display:none}.ass-parla{max-width:100%;min-width:0}
 .ass-a,.ass-u,.ass-verb,.ass-doc span,.calc-riga b{overflow-wrap:anywhere;word-break:break-word}
 [data-ass-studio]{white-space:nowrap}
+/* v120 foto con data/GPS e firme */
+.ass-fmeta{display:block;font-size:11.5px;color:var(--mute);margin:0 0 4px}.ass-fmeta a{color:var(--accent)}
+.ass-firme{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.ass-firma{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:8px;border:1px dashed var(--line);border-radius:14px}.ass-firma small{color:var(--mute)}.ass-firma img{width:100%;height:60px;object-fit:contain;background:#fff;border-radius:8px}
+.ass-firma-box{width:min(94vw,520px)}.ass-firma-box canvas{width:100%;height:auto;aspect-ratio:600/220;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:none;margin-bottom:12px}

@@ -917,7 +917,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "119"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "120"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1066,6 +1066,7 @@ window.renderTutto = renderTutto;
 let uscitaAperta = false;
 function armaIndietro() { if (uscitaAperta) return; if (!(history.state && history.state.rbg)) history.pushState({ rbg: 1 }, ""); }
 function unPassoIndietro() {
+  if (window.chiudiFirma && window.chiudiFirma()) return true;
   if (popAperto) { chiudiPop(true); return true; }
   if (almAperto) { chiudiAlm(true); return true; }
   const tab = document.body.dataset.tab || "novita";

@@ -12,6 +12,8 @@
       ruolo: "ingegnere civile e strutturista: NTC 2018 e circolare 2019, sismica e deposito/autorizzazione al Genio Civile (in Campania), collaudi, direzione lavori, impianti, efficienza energetica (APE, Legge 10), antincendio, appalti pubblici e codice dei contratti" },
     { id: "architetto", ic: "🏛️", nome: "Architetto", prof: ["architetto"],
       ruolo: "architetto: progettazione, urbanistica, PUC e strumenti urbanistici, vincoli paesaggistici e autorizzazione paesaggistica, beni culturali, Testo unico edilizia, pratiche edilizie, superbonus e bonus edilizi" },
+    { id: "geologo", ic: "🪨", nome: "Geologo", prof: ["geologo"],
+      ruolo: "geologo: relazione geologica e modello geologico del sito (NTC 2018 par. 6.2.1 e circolare 2019 n. 7), piano e direzione delle indagini geognostiche e geofisiche (sondaggi, prove penetrometriche, MASW, HVSR, down-hole, prove di laboratorio), categoria di sottosuolo e categoria topografica, risposta sismica locale e microzonazione sismica, liquefazione, frane e rischio idrogeologico (PAI dell'Autorità di Bacino distrettuale, in Campania Appennino Meridionale), vincolo idrogeologico (R.D. 3267/1923) e relativo nulla osta, acque sotterranee, pozzi e sorgenti, compatibilità geologica degli strumenti urbanistici, terre e rocce da scavo (DPR 120/2017) e siti contaminati insieme all'ambientale; lavora con ingegnere (geotecnica e fondazioni) e geometra (pratiche)" },
     { id: "perito", ic: "🔍", nome: "Perito / CTU", prof: ["perito", "valutatore", "impiantista"],
       ruolo: "perito estimatore, perito industriale e consulente tecnico (CTU/CTP): stime immobiliari, perizie giurate, accertamento tecnico, impianti (DM 37/08, dichiarazioni di conformità), sinistri e danni" },
     { id: "sicurezza", ic: "🦺", nome: "Sicurezza (CSE/RSPP)", prof: ["cse", "rspp", "capocantiere"],
@@ -49,6 +51,7 @@
     finanza: ["Consulenza d'impresa", ["Bandi e incentivi", "Crediti d'imposta", "Fondo di garanzia", "Rendicontazione"]],
     architetto: ["Architettura", ["Progetto", "Paesaggio e vincoli", "Restauro", "Interni", "Bonus edilizi"]],
     geometra: ["Tecnico", ["Pratiche edilizie", "Catasto", "Rilievi", "Sanatorie", "Stime"]],
+    geologo: ["Ingegneria", ["Relazione geologica", "Indagini e prove", "Categoria di sottosuolo", "Frane e PAI", "Vincolo idrogeologico", "Pozzi e falda"]],
     perito: ["Tecnico", ["CTU e perizie", "Conformità impianti"]],
     avvocato: ["Legale", ["Contratti", "Condominio", "Appalti", "Abusi e TAR", "Recupero crediti"]],
     medico: ["Medicina del lavoro", ["Sorveglianza sanitaria", "Idoneità alla mansione", "Protocollo sanitario", "Visite e scadenze", "Alcol e droghe", "Primo soccorso"]],
@@ -129,6 +132,7 @@
     commercialista: ["parere", "lettera", "istanza", "preventivo", "checklist", "controlla"],
     caf: ["lettera", "istanza", "checklist", "controlla"],
     geometra: TECN, ingegnere: TECN, architetto: TECN,
+    geologo: ["relazione", "parere", "preventivo", "istanza", "checklist", "controlla"],
     perito: ["relazione", "parere", "lettera", "preventivo", "verbale", "checklist", "controlla"],
     sicurezza: ["relazione", "lettera", "verbale", "checklist", "controlla", "diffida"],
     lavoro: ["parere", "lettera", "istanza", "preventivo", "checklist", "controlla"],
@@ -279,7 +283,7 @@ MEMORIA: se nella conversazione emergono fatti IMPORTANTI e stabili della pratic
       t: "Delega unica ai servizi online di Agenzia delle Entrate e Agenzia Entrate-Riscossione: si conferisce a un massimo di due intermediari, con comunicazione digitale; le deleghe precedenti restano valide fino alla loro scadenza e comunque non oltre il 28/02/2027; conferendo la nuova delega allo stesso intermediario quelle vecchie si revocano." },
     { per: ["geometra", "caf", "commercialista", "notaio", "perito"], data: "01/12/2026", fonte: "MEF, notizie di stampa (ItaliaOggi, Fiscomania) sulla piattaforma IMU precompilata",
       t: "IMU precompilata: la piattaforma digitale del MEF è pronta e debutta con il SALDO IMU di dicembre 2027 (non con l'acconto di giugno 2027). Il contribuente vedrà gli immobili collegati al suo codice fiscale, sceglierà esenzioni e riduzioni a cui ha diritto, troverà l'importo calcolato (precompilata modificabile) e pagherà con F24 o con il codice PagoPA/QR, con avviso sull'app IO. La precompilata si basa sulle banche dati (catasto, titolarità): rendite, categorie, quote di possesso e intestazioni non aggiornate producono importi sbagliati, quindi conviene verificare in anticipo visure e planimetrie e correggere con DOCFA/voltura. Fino ad allora (saldo dicembre 2026 e acconto giugno 2027) si calcola e si versa con le modalità ordinarie (F24). La dichiarazione IMU diventa solo telematica (art. 26 D.Lgs. 147/2026; scadenza 30 giugno dell'anno successivo): resta da chiarire come si integrerà con la precompilata. Per far vedere al cliente quanto pesa una rendita errata usa lo strumento \"IMU precompilata: quanto costa una rendita sbagliata\"; per pagamenti in ritardo il \"Ravvedimento operoso\"." },
-    { per: ["ambiente", "avvocato", "ingegnere"], data: "01/12/2026", fonte: "ANSA Campania e Il Mattino, 1/12/2026",
+    { per: ["ambiente", "avvocato", "geologo", "ingegnere"], data: "01/12/2026", fonte: "ANSA Campania e Il Mattino, 1/12/2026",
       t: "\"Occhi sul Sarno\": nuova app civica promossa da Acarbio (riserva di biosfera della Costiera Amalfitana) e dall'associazione Controcorrente di Nocera Inferiore, presentata il 12/11/2026 e provata dai volontari del Corpo europeo di solidarietà. Permette ai cittadini di segnalare degrado e inquinamento del fiume Sarno e degli affluenti con foto e posizione, per costruire una mappa condivisa dello stato del bacino. Non sostituisce le segnalazioni formali: per controlli e indagini si scrive a Comune/Polizia municipale e ARPAC, ai Carabinieri (NOE o forestali) per gli scarichi abusivi, al gestore della fognatura per gli scarichi in rete, e si presenta esposto in Procura se ci sono indizi di reato (dal 17/12/2025 è attivo un protocollo d'intesa tra Procure, forze di polizia ed enti tecnici contro l'inquinamento del Sarno); in emergenza 112. Usa il modello \"Segnalazione di inquinamento di un corso d'acqua\" e lo strumento \"Inquinamento: a chi segnalarlo\". Non conosciamo ancora link di download né chi riceve le segnalazioni dell'app: non inventarli." },
     { per: ["ingegnere", "architetto", "geometra", "finanza", "costruttore"], data: "01/12/2026", fonte: "Rinnovabili.it e ANSA Europa 1/12/2026; Commissione UE (housing.ec.europa.eu); BEI (ELENA)",
       t: "Piattaforma paneuropea di investimento per alloggi accessibili e sostenibili, lanciata dalla Commissione europea il 1/12/2026 nell'ambito del Piano europeo per gli alloggi a prezzi accessibili: unisce autorità pubbliche e investitori privati, con il Gruppo BEI, la CEB, la BERS e le banche di promozione nazionali (in Italia CDP); insieme ai programmi UE valgono circa 100 miliardi di euro l'anno di finanziamenti per la casa. Offre informazioni sulle opportunità di finanziamento, buone pratiche, casi di studio e una mappa interattiva dei finanziamenti per Stato membro; seguiranno semplificazioni normative. Fabbisogno stimato: oltre 2 milioni di nuove abitazioni l'anno fino al 2035. Non è un bando con scadenza: il progetto va presentato alla banca o al programma scelto. Assistenza tecnica gratuita: ELENA (BEI) copre fino al 90% dei costi di preparazione di programmi di efficienza energetica degli edifici, di norma sopra 30 milioni di investimento; InvestEU Advisory Hub (es. supporto BEI al piano casa del Comune di Firenze). Usa il modello \"Scheda progetto per alloggi a prezzi accessibili\" e lo strumento \"Alloggi accessibili: conti del progetto\" (canone non oltre il 30% del reddito, DSCR almeno 1,2). Non inventare requisiti, importi o scadenze: rimanda ai siti ufficiali." },
@@ -864,6 +868,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     ambiente: ["fognatur", "rifiut", "rentri", "terre e rocce", "amianto", "scarich", "emission", "rumore", "bonifica"],
     broker: ["polizz", "assicura", "fideiussion", "sinistr", "decennale", "cauzion"],
     finanza: ["bando", "bandi", "incentiv", "fondo perduto", "credito d'imposta", "finanziament", "zes", "agevolazion"],
+    geologo: ["geolog", "frana", "frane", "dissesto", "smottament", "vincolo idrogeologico", "pai ", "sondagg", "indagini geo", "masw", "microzonazione", "categoria di sottosuolo", "falda", "pozzo", "sorgent", "liquefazion", "cedimento del terreno", "voragin"],
     perito: ["perizia", "ctu", "stima", "impianto elettrico", "conformit", "dichiarazione di conformit"],
   };
   function smista(testo) {
@@ -904,7 +909,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function eseguiCalcolo(id, args) {
     const c = ((window.CALCOLI || {}).CALC || []).find((x) => x.id === id); if (!c) return null;
     const v = {}; c.campi.forEach((x) => { v[x[0]] = x[2]; });
-    String(args || "").split(/;/).forEach((kv) => { const m = /^\s*([a-z0-9_]+)\s*=\s*(.+?)\s*$/i.exec(kv); if (m && m[1] in v) { let val = pulito(m[2]); const def = c.campi.find((x) => x[0] === m[1]); if (Array.isArray(def[3])) val = def[3].find((o) => o.toLowerCase() === val.toLowerCase()) || def[3].find((o) => o.toLowerCase().includes(val.toLowerCase()) || val.toLowerCase().includes(o.toLowerCase().split(" ")[0])) || def[2]; v[m[1]] = val; } });
+    // un pezzo senza "campo=" continua il valore precedente (es. strati "2 160; 8 280")
+    String(args || "").split(/;/).reduce((acc, x) => { if (acc.length && !/^\s*[a-z0-9_]+\s*=/i.test(x)) acc[acc.length - 1] += ";" + x; else acc.push(x); return acc; }, []).forEach((kv) => { const m = /^\s*([a-z0-9_]+)\s*=\s*(.+?)\s*$/i.exec(kv); if (m && m[1] in v) { let val = pulito(m[2]); const def = c.campi.find((x) => x[0] === m[1]); if (Array.isArray(def[3])) val = def[3].find((o) => o.toLowerCase() === val.toLowerCase()) || def[3].find((o) => o.toLowerCase().includes(val.toLowerCase()) || val.toLowerCase().includes(o.toLowerCase().split(" ")[0])) || def[2]; v[m[1]] = val; } });
     try { return { id, nome: c.nome, ic: c.ic, html: c.calc(v), dati: c.campi.map((x) => `${x[1]}: ${v[x[0]]}`).join(" · ") }; } catch (e) { return null; }
   }
   // ---------- scadenze automatiche ----------
@@ -1013,7 +1019,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const sqm = squadra(p), miei = MM.filter(([, m]) => m.per.some((x) => sqm.includes(x))), altri = [];
     if (pt === "modelli") h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div><small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
     if (pt === "doc") h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
-      ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}${d.priv ? " · 🔒 solo telefono" : ""}</small>${/word/.test(d.mime) ? `<button class="mini" data-ass-docget="${d.id}">⬇️</button>` : ""}${/^image\//.test(d.mime) ? `<button class="mini" data-ass-dococr="${d.id}" title="Leggi i dati dalla foto">🔎 Leggi</button>` : ""}</span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
+      ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}${d.priv ? " · 🔒 solo telefono" : ""}</small>${/word/.test(d.mime) ? `<button class="mini" data-ass-docget="${d.id}">⬇️</button>` : ""}${/^image\/|pdf/.test(d.mime) ? `<button class="mini" data-ass-dococr="${d.id}" title="Leggi i dati dalla foto">🔎 Leggi</button>` : ""}</span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
       <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
       <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
     if (pt === "attrezzi") h += renderAttrezzi(p);
@@ -1068,6 +1074,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       geometra: ["Che pratica serve per aprire una finestra in Campania?", "Come si sana una piccola difformità con il Salva casa?"],
       ingegnere: ["Quando serve l'autorizzazione sismica al Genio Civile in Campania?", "Cosa devo depositare per un intervento locale su una muratura?"],
       architetto: ["Serve l'autorizzazione paesaggistica per il cappotto termico?", "Cambio di destinazione d'uso da ufficio ad abitazione: cosa serve?"],
+      geologo: ["Il terreno è in zona di frana del PAI: posso costruire?", "Che indagini servono per una casa di due piani in zona sismica 2?"],
       perito: ["Come imposto una stima di un appartamento per una successione?", "Quando serve la dichiarazione di conformità dell'impianto elettrico?"],
       sicurezza: ["Quando è obbligatorio il PSC e il coordinatore?", "Patente a crediti: chi deve averla e come funziona?"],
       lavoro: ["Come assumo un operaio edile per 3 mesi?", "Cosa serve per avere il DURC regolare?"],
@@ -1181,7 +1188,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   // impostazioni voce: motore (auto = Gemini finché c'è quota, poi telefono), voce Gemini, voce del telefono, velocità, voci diverse per professionista
   const VI = () => Object.assign({ motore: "auto", gvoce: "Charon", tvoce: "", vel: 1, diverse: true }, get("ass_vimp", {}));
   const GVOCI = [["Charon", "Charon · maschile, informativa"], ["Kore", "Kore · femminile, decisa"], ["Iapetus", "Iapetus · maschile, chiara"], ["Sulafat", "Sulafat · femminile, calda"], ["Achird", "Achird · maschile, cordiale"], ["Aoede", "Aoede · femminile, leggera"], ["Orus", "Orus · maschile, ferma"], ["Schedar", "Schedar · equilibrata"]];
-  const VOCE_FIG = { ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
+  const VOCE_FIG = { geologo: "Orus", ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
   const pulisciVoce = (t) => String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "")
     .replace(/^\s*#+\s*(.+)$/gm, "$1.").replace(/^\s*[-•*]\s+(.+?)\s*$/gm, "$1;").replace(/^\s*(\d+)[.)]\s+(.+?)\s*$/gm, "$1) $2.").replace(/\n{2,}/g, ". ").replace(/[*_>`|#]+/g, " ")
     .replace(/\bartt?\.\s/gi, "articolo ").replace(/\bcomma\s(\d)/gi, "comma $1").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.\s?P\.\s?R\.?/g, "D P R").replace(/\bD\.\s?M\.?/g, "decreto ministeriale").replace(/\bL\.\s?(\d)/g, "legge $1").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile")
@@ -1687,196 +1694,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     await invia(`Fine della riunione. Redigi il VERBALE come un verbalizzante attento, senza perdere nulla di quanto detto: 1) dati e fatti dichiarati dal cliente (usa i segnaposto per i dati personali e dell'immobile), 2) cosa chiede il cliente e obiettivi, 3) decisioni prese e soluzione scelta (procedura, norma, tecnica più adatta, enti coinvolti: catasto, Agenzia delle Entrate, Comune, Genio Civile…), 4) per OGNI professionista che ha partecipato: la sua checklist di cosa fare e cosa deve preparare per il collega dell'altra stanza, 5) documenti da chiedere al cliente, 6) dati ancora mancanti. In fondo una riga per ogni compito, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: p.fig, nascondi: true, intervento: "verbale della riunione", quadro: true, verbale: true });
     if (V.on) leggi("Riunione chiusa. Il verbale e le checklist di ognuno sono nella pratica.", "chiusura");
   }
-  // ---------- ATTREZZI DI CANTIERE: rilievo a voce, sopralluogo con foto, lettura documenti (tutto sul telefono) ----------
-  A.campi = {}; A.url = {}; A.ocr = null;
-  const CATR = [[/balcon|terrazz|loggi|veranda scoperta/, "bal"], [/cantin|soffitt|sottotett|deposit|lavanderia est|ripostiglio est|locale tecnico/, "acc"], [/giardin|cortil|area scopert|corte|lastrico/, "sco"], [/box|garage|autorimess|posto auto/, "box"]];
-  function parseRilievo(testo) {
-    const num = (s) => parseFloat(String(s).replace(",", "."));
-    let t = " " + String(testo || "").toLowerCase().replace(/(\d+) e mezzo/g, "$1,5").replace(/(\d+) virgola (\d+)/g, "$1,$2").replace(/metri quadr[iao]t?[iao]?|\bmq\b|m²|\bm2\b/g, " mq ").replace(/\b(metri|metro|mt|m|cm)\b/g, " ").replace(/\s+/g, " ");
-    const N = "(\\d+(?:[.,]\\d+)?)", righe = []; let hDef = 0;
-    t.split(/[;\n]|\.\s|,\s(?=[a-zà-ÿ])/).forEach((seg) => {
-      const hm = new RegExp(`(?:altezza|alt\\.|alto|alta|\\bh)\\s*(?:media |interna |netta |dei locali |di |è |e |:)*${N}`).exec(seg), h = hm ? num(hm[1]) : 0;
-      const s2 = hm ? seg.replace(hm[0], " ") : seg;
-      const dm = new RegExp(`${N}\\s*(?:per|x|×|\\*)\\s*${N}`).exec(s2), am = new RegExp(`${N}\\s*mq`).exec(s2);
-      const nome = (s2.split(/\d/)[0] || "").replace(/\b(poi|il|la|lo|l'|un|una|uno|c'è|ce|abbiamo|e|ed|di|che|misura|misurano|è|sono|da)\b/g, " ").replace(/[:,.]/g, " ").replace(/\s+/g, " ").trim();
-      if (!dm && !am) { if (h && !nome) hDef = h; return; }
-      const a = dm ? num(dm[1]) : 0, b = dm ? num(dm[2]) : 0, area = dm ? a * b : num(am[1]);
-      if (!(area > 0) || area > 5000) return;
-      const cat = (CATR.find(([re]) => re.test(nome)) || [0, "pri"])[1];
-      righe.push({ nome: nome ? nome[0].toUpperCase() + nome.slice(1) : "Vano " + (righe.length + 1), a, b, area, h, cat });
-    });
-    righe.forEach((r) => { if (!r.h && r.cat === "pri") r.h = hDef; });
-    const S = (c) => righe.filter((r) => r.cat === c).reduce((s, r) => s + r.area, 0);
-    const pri = S("pri"), bal = S("bal"), acc = S("acc"), sco = S("sco"), box = S("box");
-    const comm = pri + Math.min(bal, 25) * 0.3 + Math.max(bal - 25, 0) * 0.1 + acc * 0.25 + Math.min(sco, pri) * 0.1 + Math.max(sco - pri, 0) * 0.02;
-    const vol = righe.filter((r) => r.cat === "pri" && r.h).reduce((s, r) => s + r.area * r.h, 0);
-    return { righe, tot: { pri, bal, acc, sco, box, comm, vol } };
-  }
-  window.parseRilievo = parseRilievo;
-  const f2r = (x) => (Math.round(x * 100) / 100).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const CATN = { pri: "Vani principali", bal: "Balconi e terrazzi", acc: "Accessori (cantina, soffitta)", sco: "Aree scoperte", box: "Box / posto auto" };
-  function righeRilievo(R) { return R.righe.map((r) => [r.nome, r.a ? `${f2r(r.a)} × ${f2r(r.b)}` : "—", f2r(r.area), r.h ? f2r(r.h) : "—", r.h ? f2r(r.area * r.h) : "—", CATN[r.cat].split(" (")[0]]); }
-  function totRilievo(R) { const T = R.tot; return [["Superficie utile netta (vani principali)", f2r(T.pri) + " m²"], ["Volume vani principali", T.vol ? f2r(T.vol) + " m³" : "manca l'altezza"], T.bal ? ["Balconi e terrazzi", f2r(T.bal) + " m²"] : 0, T.acc ? ["Accessori", f2r(T.acc) + " m²"] : 0, T.sco ? ["Aree scoperte", f2r(T.sco) + " m²"] : 0, T.box ? ["Box / posto auto (unità a sé, escluso)", f2r(T.box) + " m²"] : 0, ["Superficie commerciale (DPR 138/98, su netta)", f2r(T.comm) + " m²"], ["… con muri (+10% sui vani)", f2r(T.comm + T.pri * 0.1) + " m²"]].filter(Boolean); }
-  const sopr = (p) => (p.sopr = p.sopr || { foto: [], note: "", testo: "" });
-  function salvaCampo(id, v) {
-    A.campi[id] = v; const p = pratica(A.aperta); if (!p) return;
-    if (id === "ass-t-snote") { sopr(p).note = v; salvaListaPresto(); }
-    else if (id.startsWith("ass-t-fn-")) { const f = sopr(p).foto.find((x) => x.id === id.slice(9)); if (f) { f.nota = v; salvaListaPresto(); } }
-    else if (id === "ass-t-stesto") { sopr(p).testo = v; salvaListaPresto(); }
-    else if (id === "ass-t-ocrtxt" && A.ocr) A.ocr.testo = v;
-  }
-  const urlDoc = (d) => A.url[d.id] || (A.url[d.id] = URL.createObjectURL(d.blob));
-  function rimpicciolisci(file, max = 1600) {
-    return new Promise((ok, ko) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => b ? ok({ blob: b, w: c.width, h: c.height }) : ko(new Error("foto")), "image/jpeg", 0.82); }; img.onerror = () => { URL.revokeObjectURL(u); ko(new Error("foto")); }; img.src = u; });
-  }
-  // --- Word vero (.docx) creato sul telefono, con tabelle e foto ---
-  const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-  const crc32 = (u) => { let c = ~0; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
-  function zipStore(files, tipo) {
-    const enc = new TextEncoder(), parti = [], cen = []; let off = 0; const dd = ((new Date().getFullYear() - 1980) << 9) | ((new Date().getMonth() + 1) << 5) | new Date().getDate();
-    for (const f of files) {
-      const nm = enc.encode(f.nome), d = typeof f.dati === "string" ? enc.encode(f.dati) : f.dati, crc = crc32(d);
-      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true);
-      parti.push(new Uint8Array(h.buffer), nm, d);
-      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
-      cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + d.length;
-    }
-    const sz = cen.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, sz, true); e.setUint32(16, off, true);
-    return new Blob([...parti, ...cen, new Uint8Array(e.buffer)], { type: tipo });
-  }
-  async function creaDocx(blocchi) {
-    const x = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
-    const run = (t, o = {}) => `<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>${o.b ? "<w:b/>" : ""}${o.i ? "<w:i/>" : ""}<w:sz w:val="${(o.size || 11) * 2}"/></w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
-    const par = (t, o = {}) => `<w:p><w:pPr><w:spacing w:after="${o.after == null ? 120 : o.after}"/>${o.center ? '<w:jc w:val="center"/>' : ""}</w:pPr>${String(t).split(/(\*\*[^*]+\*\*)/).map((s) => /^\*\*.+\*\*$/.test(s) ? run(s.slice(2, -2), { ...o, b: true }) : run(s, o)).join("")}</w:p>`;
-    const media = [], rels = []; let body = "", nImg = 0;
-    for (const b of blocchi) {
-      if (b.titolo) body += par(b.titolo, { b: true, size: 16, center: true, after: 200 });
-      else if (b.h) body += par(b.h, { b: true, size: 13, after: 80 });
-      else if (b.p != null) String(b.p).split(/\n/).forEach((r) => { const L = r.replace(/^#+\s*/, "").replace(/^[-•*]\s+/, "• "); body += par(L, { b: /^#/.test(r), i: b.i, size: b.size }); });
-      else if (b.tab) { const n = b.tab[0].length, w = Math.floor(9600 / n); const bd = ["top", "left", "bottom", "right", "insideH", "insideV"].map((k) => `<w:${k} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join("");
-        body += `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${bd}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${b.tab[0].map(() => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${b.tab.map((r, i) => `<w:tr>${r.map((c) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${i === 0 && b.testa !== false ? '<w:shd w:val="clear" w:color="auto" w:fill="E8EEF7"/>' : ""}</w:tcPr>${par(c, { b: i === 0 && b.testa !== false, size: 10, after: 0 })}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>` + par("", { after: 120 }); }
-      else if (b.img) { nImg++; const id = "rIdImg" + nImg, k = Math.min(1, 5400000 / (b.img.w * 9525), 7000000 / (b.img.h * 9525)), cx = Math.round(b.img.w * 9525 * k), cy = Math.round(b.img.h * 9525 * k);
-        media.push({ nome: `word/media/foto${nImg}.jpeg`, dati: new Uint8Array(await b.img.blob.arrayBuffer()) }); rels.push(`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/foto${nImg}.jpeg"/>`);
-        body += `<w:p><w:pPr><w:jc w:val="center"/><w:keepNext/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${nImg}" name="Foto ${nImg}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${nImg}" name="foto${nImg}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
-        if (b.didascalia) body += par(b.didascalia, { i: true, size: 10, center: true, after: 240 }); }
-    }
-    const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
-    return zipStore([
-      { nome: "[Content_Types].xml", dati: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>` },
-      { nome: "_rels/.rels", dati: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>` },
-      { nome: "word/document.xml", dati: doc },
-      { nome: "word/_rels/document.xml.rels", dati: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join("")}</Relationships>` },
-      ...media,
-    ], "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-  }
-  window.creaDocx = creaDocx;
-  async function consegnaDocx(pid, nome, blocchi) {
-    const blob = await creaDocx(blocchi), file = `${nome} - ${new Date().toISOString().slice(0, 10)}.docx`;
-    await addDoc({ id: nuovoId(), pid, nome: file, mime: blob.type, size: blob.size, blob, creato: Date.now(), escluso: true, priv: true });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    caricaDocs(pid);
-  }
-  function intestaDocx(p, titolo) {
-    const cl = cliente(p.cliente) || {}, im = p.imm || {};
-    return [{ titolo }, { tab: [["Pratica", p.titolo || ""], ["Cliente", cl.nome || ""], ["Immobile", [im.indirizzo, im.comune].filter(Boolean).join(", ") || "—"], ["Dati catastali", [im.foglio && "foglio " + im.foglio, im.particella && "particella " + im.particella, im.sub && "sub " + im.sub, im.categoria].filter(Boolean).join(" · ") || "—"], ["Data", new Date().toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })]], testa: false }];
-  }
-  // --- lettura di un documento con la fotocamera (OCR sul telefono) ---
-  // lettore OCR ospitato dentro l'app (vendor/ocr): niente servizi esterni, funziona anche offline dopo il primo uso
-  const OCR_DIR = () => new URL("vendor/ocr/", location.href).href;
-  function caricaTesseract() {
-    if (window.Tesseract) return Promise.resolve(window.Tesseract);
-    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = OCR_DIR() + "tesseract.min.js"; s.onload = () => ok(window.Tesseract); s.onerror = () => ko(new Error("rete")); document.head.appendChild(s); });
-  }
-  function prepOCR(t) {
-    const s = String(t || "").replace(/[|_]+/g, " ").replace(/[ \t]+/g, " "), L = s.split(/\n/).map((x) => x.trim()).filter(Boolean);
-    const tc = (w) => w.toLowerCase().replace(/(^|[\s'-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()).trim();
-    const val = (re) => { const i = L.findIndex((x) => re.test(x)); if (i < 0) return ""; const resto = L[i].replace(re, "").replace(/^[\s:\/.]*(?:[A-Z ]+?\s*\/\s*)?[A-Z]*?(?:SURNAME|NAME|BIRTH)?[\s:\/.]*/i, "").trim(); return resto.length > 1 ? resto : L[i + 1] || ""; };
-    const cg = val(/^COGNOME\b(?:\s*\/\s*SURNAME)?/i), nm = val(/^NOME\b(?:\s*\/\s*NAME)?/i);
-    let extra = cg && nm && /^[A-ZÀ-Ý' ]+$/.test(cg + nm) ? ` Nome e cognome ${tc(nm)} ${tc(cg)}.` : "";
-    const ln = /^([A-ZÀ-Ý' ]{2,30}?)\s*(?:\([A-Z]{2}\))?\s*(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/.exec(val(/^LUOGO E DATA DI NASCITA\b(?:\s*\/\s*PLACE AND DATE OF BIRTH)?/i));
-    if (ln) extra += ` Nato a ${tc(ln[1])} il ${ln[2]}/${ln[3]}/${ln[4]}.`;
-    // maiuscolo dei documenti (VIA ROMA, NOCERA INFERIORE) → iniziali maiuscole, lasciando sigle e codici
-    return L.join(" ").replace(/\b[A-ZÀ-Ý]{3,}(?:'[A-ZÀ-Ý]+)?\b/g, (w) => /^(SPID|PEC|IBAN|INPS|INAIL|IMU|IVA|ATECO|DURC|SNC|SAS|SRL|SPA|APE|SCIA|CILA)$/.test(w) ? w : tc(w)) + extra;
-  }
-  async function leggiDocumento(file) {
-    const pid = A.aperta; if (!pid) return;
-    A.ocr = { stato: "Preparo la foto…" }; aggiorna();
-    try {
-      const { blob, w, h } = await rimpicciolisci(file, 2200);
-      A.ocr = { stato: "Preparo il lettore… (la prima volta ci vuole qualche secondo in più)", blob, w, h, pid }; aggiorna();
-      const T = await caricaTesseract(), D = OCR_DIR();
-      const avanza = (m) => { if (!A.ocr || !A.ocr.stato) return; const pc = Math.round((m.progress || 0) * 100), fase = /recogniz/.test(m.status || "") ? `Leggo il testo… ${pc}%` : /load|initializ/.test(m.status || "") ? "Preparo il lettore…" : ""; if (fase && fase !== A.ocr.stato) { A.ocr.stato = fase; const el = $("#ass-ocr-stato"); if (el) el.textContent = "⏳ " + fase; } };
-      const lavoro = (async () => { const wk = await T.createWorker("ita", 1, { workerPath: D + "worker.min.js", corePath: D, langPath: D, gzip: true, logger: avanza }); try { return await wk.recognize(blob); } finally { wk.terminate(); } })();
-      const r = await Promise.race([lavoro, new Promise((_, ko) => setTimeout(() => ko(new Error("tempo")), 180000))]);
-      const testo = ((r && r.data && r.data.text) || "").trim();
-      if (!testo) throw new Error("vuoto");
-      A.ocr = { blob, w, h, testo, pid }; A.campi["ass-t-ocrtxt"] = testo;
-    } catch (e) { A.ocr = null; A.errore = e.message === "rete" ? "Non riesco ad aprire il lettore: controlla la connessione e riprova (serve solo la prima volta)." : e.message === "tempo" ? "La lettura ci mette troppo: riprova con una foto più vicina al documento." : "Non riesco a leggere questa foto: riprova con più luce e il documento dritto."; }
-    if (A.ocr && !A.ocr.testo && !A.ocr.stato) A.ocr = null;
-    aggiorna();
-  }
-  async function salvaOCR() {
-    const o = A.ocr, p = pratica(A.aperta); if (!o || !p) return;
-    const testo = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo;
-    const fatti = annota(p.id, prepOCR(testo));
-    if (!A.ocrDa) await addDoc({ id: nuovoId(), pid: p.id, nome: `Documento letto ${new Date().toLocaleDateString("it-IT")}.jpg`, mime: "image/jpeg", size: o.blob.size, blob: o.blob, creato: Date.now(), escluso: true, priv: true, testo });
-    (p.fatti = p.fatti || []).push({ t: "Letto un documento con la fotocamera" + (fatti.length ? ": registrati " + fatti.join(", ") : "") + " (foto conservata solo sul telefono)", fig: p.fig, d: Date.now() });
-    salvaLista(); A.ocr = null; A.ocrDa = null; delete A.campi["ass-t-ocrtxt"]; caricaDocs(p.id);
-  }
-  function micT(id) { return `<button class="mini ass-mict${V.rec && V.recCampo === id ? " on" : ""}" data-ass-dt="${id}" aria-label="Detta">${V.rec && V.recCampo === id ? "⏹" : "🎤"}</button>`; }
-  function renderAttrezzi(p) {
-    const D = A.docs[p.id] || [], R = (p.imm || {}).rilievo, S = sopr(p), o = A.ocr && (!A.ocr.pid || A.ocr.pid === p.id) ? A.ocr : null;
-    const vRil = A.campi["ass-t-ril"] != null ? A.campi["ass-t-ril"] : (R && R.testo) || "";
-    let h = `<div class="ass-docs ass-attr"><b>📏 Rilievo a voce</b>
-      <small class="ass-nota">Detta i vani con le misure, ad esempio: «altezza 2,70; soggiorno 5 per 4; cucina 3,5 per 3; bagno 6 metri quadri; balcone 1,5 per 4; cantina 3 per 2».</small>
-      <div class="ass-tbox"><textarea id="ass-t-ril" rows="3" placeholder="Vani e misure…">${esc(vRil)}</textarea>${micT("ass-t-ril")}</div>
-      <div class="ass-stato-az"><button class="mini on" data-ass-ril>🧮 Calcola superfici e volumi</button>${R ? `<button class="mini" data-ass-rilw>📝 Word</button><button class="mini" data-ass-rilcanc>Svuota</button>` : ""}</div>`;
-    if (R) h += `<div class="ass-tabw"><table class="ass-ril"><tr><th>Vano</th><th>Misure</th><th>m²</th><th>h</th><th>m³</th></tr>${righeRilievo(R).map((r) => `<tr><td>${esc(r[0])}<small>${esc(r[5])}</small></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table></div><div class="ass-calcres">${totRilievo(R).map(([k, v]) => `<div class="calc-riga"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}<small class="ass-nota">Misure nette dettate. Superficie commerciale indicativa secondo il DPR 138/1998 (balconi 30% fino a 25 m², accessori 25%, aree scoperte 10%): per la perizia usa le misure lorde.</small></div>`;
-    h += `</div><div class="ass-docs ass-attr"><b>📸 Sopralluogo</b><small class="ass-nota">Scatta le foto e detta una nota per ognuna: l'app prepara il verbale di sopralluogo in Word con le foto. Le foto restano solo sul telefono.</small>
-      <label class="mini ass-imp on">📷 Scatta o scegli foto<input type="file" accept="image/*" capture="environment" multiple id="ass-t-foto" hidden></label>`;
-    S.foto.forEach((f, i) => { const d = D.find((x) => x.id === f.id); h += `<div class="ass-foto">${d ? `<img src="${urlDoc(d)}" alt="Foto ${i + 1}">` : `<div class="ass-foto-x">foto ${i + 1}</div>`}<div class="ass-tbox"><textarea id="ass-t-fn-${f.id}" rows="2" placeholder="Nota sulla foto ${i + 1} (cosa si vede, difetti, misure)…">${esc(f.nota || "")}</textarea>${micT("ass-t-fn-" + f.id)}</div><button class="mini" data-ass-fotodel="${f.id}" aria-label="Togli la foto">✕</button></div>`; });
-    h += `<div class="ass-tbox"><textarea id="ass-t-snote" rows="3" placeholder="Note generali del sopralluogo (presenti, condizioni, cosa fare)…">${esc(S.note || "")}</textarea>${micT("ass-t-snote")}</div>`;
-    if (S.testo) h += `<small class="ass-nota">✨ Testo del verbale (puoi correggerlo):</small><div class="ass-tbox"><textarea id="ass-t-stesto" rows="6">${esc(S.testo)}</textarea></div>`;
-    h += `<div class="ass-stato-az"><button class="mini" data-ass-soprai ${A.attesa ? "disabled" : ""}>✨ Scrivi il verbale in bella</button><button class="mini on" data-ass-soprdoc>📝 Verbale Word con foto</button></div></div>`;
-    h += `<div class="ass-docs ass-attr"><b>🔎 Leggi un documento</b><small class="ass-nota">Fotografa carta d'identità, codice fiscale, visura o atto: il testo viene letto sul telefono e i dati vanno nel fascicolo del cliente. Niente viene inviato all'IA.</small>`;
-    if (!o) h += `<label class="mini ass-imp on">📷 Fotografa il documento<input type="file" accept="image/*" capture="environment" id="ass-t-ocr" hidden></label>`;
-    else if (o.stato) h += `<p class="ass-nota ass-ocr-wait" id="ass-ocr-stato">⏳ ${esc(o.stato)}</p>`;
-    else { const tx = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo, ed = estraiDati(prepOCR(tx)), L = [...Object.entries(ed.c), ...Object.entries(ed.im)];
-      h += `<small class="ass-nota">Testo letto (correggi se serve):</small><div class="ass-tbox"><textarea id="ass-t-ocrtxt" rows="6">${esc(tx)}</textarea></div>
-      <div class="ass-calcres"><div class="ass-calcres-t">Dati riconosciuti</div>${L.length ? L.map(([k, v]) => `<div class="calc-riga"><span>${esc(({ nome: "Nome", nascita: "Nascita", rendita: "Rendita (€)", cf: "Codice fiscale", tel: "Telefono", email: "Email", indirizzo: "Indirizzo", comune: "Comune", foglio: "Foglio", particella: "Particella", sub: "Subalterno", categoria: "Categoria" })[k] || k)}</span><b>${esc(v)}</b></div>`).join("") : `<p class="ass-nota">Nessun dato riconosciuto: correggi il testo o salva solo la foto.</p>`}</div>
-      <div class="ass-stato-az"><button class="mini on" data-ass-ocrok>✅ Salva nel fascicolo</button><button class="mini" data-ass-ocrno>Annulla</button></div>`; }
-    return h + `</div>`;
-  }
-  async function aggiungiFotoSopr(files) {
-    const p = pratica(A.aperta); if (!p) return; const S = sopr(p); let n = 0;
-    for (const f of files) { if (!/^image\//.test(f.type)) continue; try { const { blob, w, h } = await rimpicciolisci(f); const id = nuovoId(); await addDoc({ id, pid: p.id, nome: `Sopralluogo foto ${S.foto.length + 1}.jpg`, mime: "image/jpeg", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true }); S.foto.push({ id, nota: "", d: Date.now() }); n++; } catch (e) {} }
-    if (!n) A.errore = "Non riesco ad aprire queste foto."; salvaLista(); caricaDocs(p.id);
-  }
-  async function verbaleSopralluogo() {
-    const p = pratica(A.aperta); if (!p) return; const S = sopr(p), D = A.docs[p.id] || [];
-    if (!S.foto.length && !S.note && !S.testo) { A.errore = "Aggiungi almeno una foto o una nota."; aggiorna(); return; }
-    const bl = [...intestaDocx(p, "Verbale di sopralluogo")];
-    if (S.testo) bl.push({ p: compila(S.testo, p.id) }); else if (S.note) bl.push({ h: "Note" }, { p: S.note });
-    if (S.foto.length) { bl.push({ h: "Documentazione fotografica" }); S.foto.forEach((f, i) => { const d = D.find((x) => x.id === f.id); if (d) bl.push({ img: { blob: d.blob, w: d.w || 1200, h: d.h || 900 }, didascalia: `Foto ${i + 1}${f.nota ? " – " + f.nota : ""}` }); }); }
-    bl.push({ p: "\n\nIl tecnico ____________________\t\tIl committente ____________________" });
-    await consegnaDocx(p.id, "Verbale sopralluogo " + (p.titolo || ""), bl);
-  }
-  async function verbaleInBella() {
-    const p = pratica(A.aperta); if (!p || A.attesa) return; const S = sopr(p);
-    const note = [S.note && "Note generali: " + S.note, ...S.foto.map((f, i) => f.nota && `Foto ${i + 1}: ${f.nota}`)].filter(Boolean).join("\n");
-    if (!note) { A.errore = "Detta prima qualche nota (generale o sulle foto)."; aggiorna(); return; }
-    A.attesa = true; A.errore = ""; aggiorna();
-    try { const r = await rispondi(`Appunti del sopralluogo:\n${note}`, { sistema: "Sei un tecnico (geometra/ingegnere) che redige il VERBALE DI SOPRALLUOGO partendo dagli appunti dettati in cantiere. Scrivi in italiano formale e asciutto, senza inventare nulla che non sia negli appunti: 1) Premessa (scopo del sopralluogo), 2) Stato dei luoghi, 3) Criticità e difformità rilevate (rimanda alle foto numerate), 4) Indicazioni e prossimi passi. Per i dati personali usa i segnaposto ricevuti così come sono. Niente titolo, niente firma." }); S.testo = r.testo; salvaLista(); }
-    catch (e) { A.errore = e.message === "CHIAVE" ? "Serve la chiave gratuita di Google nelle impostazioni dello Studio." : "Non sono riuscito a scrivere il verbale ora: riprova tra poco."; }
-    A.attesa = false; aggiorna();
-  }
-  function calcolaRilievo() {
-    const p = pratica(A.aperta); if (!p) return; const testo = (A.campi["ass-t-ril"] != null ? A.campi["ass-t-ril"] : (($("#ass-t-ril") || {}).value || "")).trim();
-    const R = parseRilievo(testo); if (!R.righe.length) { A.errore = "Non trovo misure: detta il nome del vano e le misure, es. «cucina 3,5 per 3»."; aggiorna(); return; }
-    p.imm = p.imm || {}; p.imm.rilievo = { testo, ...R, d: Date.now() };
-    p.fatti = (p.fatti || []).filter((f) => !f.ril); p.fatti.push({ t: `Rilievo: superficie utile netta ${f2r(R.tot.pri)} m², volume ${R.tot.vol ? f2r(R.tot.vol) + " m³" : "n.d."}, superficie commerciale circa ${f2r(R.tot.comm)} m² (${R.righe.length} vani)`, fig: p.fig, d: Date.now(), ril: true });
-    salvaLista(); A.errore = ""; aggiorna();
-  }
+  // ---------- ATTREZZI DI CANTIERE (modulo attrezzi.js) ----------
+  const { aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
   function scaricaWord(testo) {
     const p = pratica(A.aperta) || { titolo: "documento" };
     const corpo = md(testo.replace(/\s?\[[NAB]\d+\]/g, ""), { news: [], atti: [], bandi: [] });
@@ -1975,8 +1794,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.dataset && e.target.dataset.anvoce !== undefined) { A.anVoce = +e.target.value; aggiorna(); return; }
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); salvaLista(); if (A.ctab && A.ctab !== "computo") { if (e.target.tagName === "SELECT") ridisegna(); else A.sporco = true; } else aggiornaComputoDom(); return; }
     if (e.target.id === "ass-import" && e.target.files[0]) importa(e.target.files[0]);
-    if (e.target.id === "ass-t-foto" && e.target.files.length) { aggiungiFotoSopr([...e.target.files]); return; }
-    if (e.target.id === "ass-t-ocr" && e.target.files[0]) { A.ocrDa = null; leggiDocumento(e.target.files[0]); return; }
+    if ((e.target.id === "ass-t-foto" || e.target.id === "ass-t-fotog") && e.target.files.length) { aggiungiFotoSopr([...e.target.files]); return; }
+    if (e.target.dataset && e.target.dataset.assTimbro !== undefined) { const p = pratica(A.aperta); if (p) { sopr(p).timbro = e.target.checked; salvaLista(); } return; }
+    if ((e.target.id === "ass-t-ocr" || e.target.id === "ass-t-ocrf") && e.target.files[0]) { A.ocrDa = null; leggiDocumento(e.target.files[0]); return; }
     if (e.target.classList.contains("ass-tipo")) { const g = e.target.closest(".ass-cli"); if (g) g.className = g.className.replace(/tipo-\w+/, "tipo-" + e.target.value); return; }
     if (e.target.id === "ass-tito") { A.nuovoTito = e.target.value; return; }
     if (e.target.dataset && e.target.dataset.team) { A.nuovoTeam = [...document.querySelectorAll("[data-team]:checked")].map((x) => x.dataset.team); return; }
@@ -2021,6 +1841,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-soprdoc]")) { verbaleSopralluogo(); return; }
     const fd = t.closest("[data-ass-fotodel]"); if (fd) { const p = pratica(A.aperta); if (p) { sopr(p).foto = sopr(p).foto.filter((f) => f.id !== fd.dataset.assFotodel); salvaLista(); delDoc(fd.dataset.assFotodel).then(() => caricaDocs(p.id)); } return; }
     const dco = t.closest("[data-ass-dococr]"); if (dco) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dco.dataset.assDococr); if (d) { A.ptab = "attrezzi"; A.ocrDa = d.id; leggiDocumento(d.blob); setTimeout(() => { const el = $("#ass-ocr-stato"); if (el) el.scrollIntoView({ block: "center" }); }, 100); } return; }
+    const fbt = t.closest("[data-ass-firma]"); if (fbt) { apriFirma(fbt.dataset.assFirma); return; }
     if (t.closest("[data-ass-ocrok]")) { salvaOCR(); return; }
     if (t.closest("[data-ass-ocrno]")) { A.ocr = null; A.ocrDa = null; aggiorna(); return; }
     const dg = t.closest("[data-ass-docget]"); if (dg) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dg.dataset.assDocget); if (d) { const a = document.createElement("a"); a.href = URL.createObjectURL(d.blob); a.download = d.nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } return; }

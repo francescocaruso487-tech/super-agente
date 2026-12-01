@@ -21,3 +21,11 @@ Parità stimata sulle funzioni utili a uno studio piccolo: 7/10. Fuori ambito pe
 - v110: calcoli in chat (CALCOLO:), documenti proposti (DOCUMENTO: + ≥60%), scadenze automatiche con .ics, richiesta documenti WhatsApp/email, preventivo dalla pratica.
 - v111: scheda 🧰 Attrezzi: rilievo a voce (superfici, volumi, commerciale DPR 138/98) con Word; sopralluogo con foto → verbale .docx vero (zip creato sul telefono); lettura documenti con OCR Tesseract sul telefono (niente all'IA); calcolatore tolleranze Salva Casa (art. 34-bis).
 - v112: "Compilalo a voce" per ogni modello (POS anche per costruttore e geometra); scadenzario nella scheda cliente con "metti tutte nel calendario". Il SAL dal computo esisteva già (contabilità lavori).
+
+## v120 (1 dic 2026)
+- Geologo: figura completa (ruolo, accoglienza, voce, parole chiave, esempi), modelli Relazione geologica, Piano delle indagini, Istanza vincolo idrogeologico (con Come si fa), calcolatori Vs,eq e categoria di sottosuolo (Ss, Cc, St, amax) e Pendenza/categoria topografica; aggiunto a terre e rocce, segnalazione inquinamento, app Sarno.
+- Visura PDF letta sul telefono (pdf.js 3.11 in vendor/pdf, isEvalSupported=false); PDF scansionati letti con OCR.
+- Foto del sopralluogo con data e GPS (EXIF della foto o posizione del telefono), stampate sulla foto e nel verbale con link alla mappa.
+- Firma col dito di tecnico e committente, inserita nel Word.
+- Attrezzi spostati nel modulo attrezzi.js (creaAttrezzi), assistenti.js più piccolo.
+- Marcatore CALCOLO: i valori possono contenere ";" (strati).
