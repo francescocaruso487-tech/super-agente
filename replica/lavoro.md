@@ -16,3 +16,8 @@ Riferimenti di mercato (funzioni pubbliche): Zucchetti Paghe/HR, TeamSystem HR, 
 | Presenze/timbrature | no | eventuale estensione futura |
 
 Parità stimata sulle funzioni utili a uno studio piccolo: 7/10. Fuori ambito per scelta: invii telematici e banche dati CCNL a pagamento.
+
+## v110–v112 (1 dic 2026)
+- v110: calcoli in chat (CALCOLO:), documenti proposti (DOCUMENTO: + ≥60%), scadenze automatiche con .ics, richiesta documenti WhatsApp/email, preventivo dalla pratica.
+- v111: scheda 🧰 Attrezzi: rilievo a voce (superfici, volumi, commerciale DPR 138/98) con Word; sopralluogo con foto → verbale .docx vero (zip creato sul telefono); lettura documenti con OCR Tesseract sul telefono (niente all'IA); calcolatore tolleranze Salva Casa (art. 34-bis).
+- v112: "Compilalo a voce" per ogni modello (POS anche per costruttore e geometra); scadenzario nella scheda cliente con "metti tutte nel calendario". Il SAL dal computo esisteva già (contabilità lavori).
