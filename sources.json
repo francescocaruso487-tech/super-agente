@@ -8749,6 +8749,152 @@
     "GSE autoconsumo diffuso regole"
    ],
    "gnews_when": "14d"
+  },
+  {
+   "id": "yt-acca",
+   "nome": "ACCA software – video tutorial",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "video": "NE-Qw8ZN9fQ"
+   },
+   "aree": [
+    "software"
+   ],
+   "prof": [
+    "geometra",
+    "ingegnere",
+    "architetto",
+    "certificatore",
+    "rspp"
+   ]
+  },
+  {
+   "id": "yt-cni",
+   "nome": "CNI – Consiglio Nazionale Ingegneri (video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UCfI6Z7sgKwS3mkF8PzRIkXg"
+   },
+   "aree": [
+    "norme"
+   ],
+   "prof": [
+    "ingegnere"
+   ]
+  },
+  {
+   "id": "yt-geometri",
+   "nome": "Geometri in Rete (CNGeGL e Cassa, video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UCpycVUywQm18-AXgOia2VPg"
+   },
+   "aree": [
+    "catasto"
+   ],
+   "prof": [
+    "geometra"
+   ]
+  },
+  {
+   "id": "yt-geologi",
+   "nome": "Consiglio Nazionale Geologi (video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UCwGe9z6Lsguwi9Y_RciO_Aw"
+   },
+   "aree": [
+    "scienze"
+   ],
+   "prof": [
+    "geologo"
+   ]
+  },
+  {
+   "id": "yt-entrate",
+   "nome": "Agenzia delle Entrate – Entrate in video",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "utente": "entrateinvideo"
+   },
+   "aree": [
+    "casa_fisco"
+   ],
+   "prof": [
+    "commercialista",
+    "caf",
+    "geometra"
+   ],
+   "filtra": true
+  },
+  {
+   "id": "yt-enea",
+   "nome": "ENEA Eventi (video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UCOhhJy5sh1bu_r1quAhhApQ"
+   },
+   "aree": [
+    "energia"
+   ],
+   "prof": [
+    "certificatore",
+    "energy"
+   ],
+   "filtra": true
+  },
+  {
+   "id": "yt-gse",
+   "nome": "GSE – Gestore Servizi Energetici (video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UC-6D880ygge0Uuupz9ZqVSQ"
+   },
+   "aree": [
+    "energia"
+   ],
+   "prof": [
+    "energy",
+    "certificatore"
+   ]
+  },
+  {
+   "id": "yt-inail",
+   "nome": "INAIL (video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UC-Iy9FSj6vvQ4mTWwWlvaxg"
+   },
+   "aree": [
+    "sicurezza"
+   ],
+   "prof": [
+    "rspp"
+   ],
+   "filtra": true
+  },
+  {
+   "id": "yt-prevenzioneincendi",
+   "nome": "Prevenzione Incendi Italia (video)",
+   "tipo": "video",
+   "home": "https://www.youtube.com/",
+   "youtube": {
+    "canale": "UCc-s8pDJdZOw02BiH05xbfA"
+   },
+   "aree": [
+    "antincendio"
+   ],
+   "prof": [
+    "antincendio"
+   ]
   }
  ]
 }

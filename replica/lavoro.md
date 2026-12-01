@@ -53,3 +53,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v125 (1 dic 2026) — idee da mattpocock/skills, rifatte da zero
 - Sotto le risposte: 🤔 Più semplice (wait-what), 📋 In compiti (to-tickets → COMPITO con date).
 - Strumenti della pratica: 📋 Aiutami a decidere (to-questionnaire), 🎓 Insegnami a puntate (teach), 🧐 Controlla il piano (grill-me), 📝 Passaggio di consegne (handoff), 🩺 Diagnosi di un difetto (diagnosing-bugs), 📚 Cosa abbiamo imparato (retro) → lezioni salvate in ass_lezioni e usate nei prompt delle pratiche simili.
+
+## v126 (1 dic 2026) — video YouTube (feed ufficiali, gratis)
+- fetch.py: fonti con "youtube": canale (UC…), utente, o video da cui ricavare il canale; tipo "video".
+- 9 canali verificati: ACCA (dal video NE-Qw8ZN9fQ), CNI, Geometri in Rete, Consiglio Nazionale Geologi, Entrate in video, ENEA Eventi, GSE, INAIL, Prevenzione Incendi Italia.
+- App: 🎬 nelle notizie, "▶️ Guarda il video", sezione "🎬 Video per imparare" nella stanza.
+- Valutati e scartati: REA (reverse engineering, licenze), Agent Reach (sessioni copiate, regole delle piattaforme).

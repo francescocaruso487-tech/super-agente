@@ -285,10 +285,45 @@ def try_feed(url):
     return items
 
 
+YT_CACHE = {}
+
+
+def youtube_feed(yt):
+    """Feed ufficiale e gratuito dei nuovi video di un canale YouTube (nessun account, nessuno scraping dei video).
+    yt = {"canale": "UC..."} oppure {"utente": "nome"} oppure {"video": "<id di un video del canale>"} per ricavare il canale."""
+    if yt.get("canale"):
+        return "https://www.youtube.com/feeds/videos.xml?channel_id=" + yt["canale"]
+    if yt.get("utente"):
+        return "https://www.youtube.com/feeds/videos.xml?user=" + yt["utente"]
+    vid = yt.get("video")
+    if vid:
+        if vid not in YT_CACHE:
+            try:
+                html = get("https://www.youtube.com/watch?v=" + vid).text
+                m = re.search(r'"channelId":"(UC[\w-]{22})"', html) or re.search(r'itemprop="channelId" content="(UC[\w-]{22})"', html)
+                YT_CACHE[vid] = m.group(1) if m else None
+            except Exception:  # noqa: BLE001
+                YT_CACHE[vid] = None
+        if YT_CACHE[vid]:
+            return "https://www.youtube.com/feeds/videos.xml?channel_id=" + YT_CACHE[vid]
+    return None
+
+
 def read_direct(src):
     """Lettura diretta: RSS, ricerca del feed, scraping. Ritorna (items, metodo, errore)."""
     errors = []
     tried = set()
+    if src.get("youtube"):
+        url = youtube_feed(src["youtube"])
+        if not url:
+            return [], "nessuno", "canale YouTube non trovato"
+        try:
+            items = try_feed(url)
+            for it in items:
+                it["video"] = True
+            return items, "youtube", None if items else "nessun video"
+        except Exception as ex:  # noqa: BLE001
+            return [], "nessuno", f"youtube: {type(ex).__name__}"
     if src.get("feed"):
         tried.add(src["feed"])
         try:

@@ -109,7 +109,7 @@ function card(n) {
     <div class="riga">${badge}${n.prezzo ? `<span class="badge prezzo">${esc(n.prezzo)}</span>` : ""}${(n.prof || []).slice(0, 3).map((p) => state.professioni[p] ? `<span class="badge pf" title="${esc(state.professioni[p].nome)}">${state.professioni[p].emoji} ${esc(state.professioni[p].nome)}</span>` : "").join("")}${n.tradotto ? '<span class="badge pf" title="Fonte straniera, titolo tradotto automaticamente">🌐 Tradotto</span>' : ""}${n.normativa ? `<span class="badge norm">${["edilizia"].includes(n.nicchia || "edilizia") ? "Normativa" : "Ufficiale"}</span>` : ""}${nuovo ? '<span class="nuovo" title="Nuova"></span>' : ""}</div>
     ${imgCard(n)}<h3 class="titolo">${esc(n.titolo)}</h3>
     ${n.sintesi ? `<p class="sintesi">${esc(n.sintesi)}</p>` : ""}
-    <div class="piede"><span>${esc(n.fonte_nome)}${(n.altre_fonti || []).length ? ` +${n.altre_fonti.length}` : ""} · ${fa(dataDi(n))}</span><span class="ver ${verifica(n).liv}">${verifica(n).ic} ${esc(verifica(n).corto)}</span>
+    <div class="piede"><span>${n.tipo === "video" ? "🎬 " : ""}${esc(n.fonte_nome)}${(n.altre_fonti || []).length ? ` +${n.altre_fonti.length}` : ""} · ${fa(dataDi(n))}</span><span class="ver ${verifica(n).liv}">${verifica(n).ic} ${esc(verifica(n).corto)}</span>
       <button class="stella${stella ? " on" : ""}" data-star="${n.id}" aria-label="Salva">${stella ? "★" : "☆"}</button></div>
   </article>`;
 }
@@ -716,7 +716,7 @@ function collegate(n) {
   out.sort((p, q) => q[0] - p[0] || dataDi(q[1]) - dataDi(p[1]));
   return out.slice(0, 3).map((x) => x[1]);
 }
-const TIPO_FONTE = { ufficiale: "Fonte ufficiale", ente: "Ente", ordine: "Ordine / associazione", stampa: "Testata giornalistica" };
+const TIPO_FONTE = { ufficiale: "Fonte ufficiale", ente: "Ente", ordine: "Ordine / associazione", stampa: "Testata giornalistica", video: "🎬 Video (canale YouTube)" };
 function apriNews(n) {
   const stella = state.stelle.has(n.id), an = (state.anteprime || {})[n.id] || {}, v = verifica(n);
   const badge = (n.luogo ? `<span class="badge luogo">📍 ${esc(n.luogo)}</span>` : "") + n.aree.map((x) => `<span class="badge" style="--c:${colore(x)}">${esc(nome(x))}</span>`).join("");
@@ -735,7 +735,7 @@ function apriNews(n) {
     <div class="pop-box">${pRiga("Fonte", esc(n.fonte_nome))}${pRiga("Tipo", TIPO_FONTE[n.tipo] || "")}${pRiga("Pubblicata", `${fa(d)} · ${esc(quando)}`)}${(n.altre_fonti || []).length ? pRiga("Riportata anche da", esc(n.altre_fonti.join(", "))) : ""}${pRiga("Affidabilità", `<a href="#" data-metodo>${v.ic} ${esc(v.corto)}</a>`)}${n.tradotto ? pRiga("Titolo", "tradotto automaticamente") : ""}</div>
     ${rel.length ? `<div class="pop-sub">Se ne parla anche</div>${rel.map((x) => `<button class="pop-rel" data-rel="${x.id}">${te(x.titolo)}<small>${esc(x.fonte_nome)} · ${fa(dataDi(x))}</small></button>`).join("")}` : ""}
     ${window.chiediAlloStudio ? `<div class="pop-az"><button class="pop-btn" data-chiedi-studio="${n.id}">💬 Chiedi allo Studio cosa cambia</button></div>` : ""}
-    <div class="pop-az">${pBtn(n.link, "Apri la fonte ↗")}<button class="pop-btn sec" data-star="${n.id}">${stella ? "★ Salvata" : "☆ Salva"}</button></div>
+    <div class="pop-az">${pBtn(n.link, n.tipo === "video" ? "▶️ Guarda il video" : "Apri la fonte ↗")}<button class="pop-btn sec" data-star="${n.id}">${stella ? "★ Salvata" : "☆ Salva"}</button></div>
     ${navigator.share ? `<div class="pop-az"><button class="pop-btn sec" data-share="${n.id}">Condividi</button></div>` : ""}`);
 }
 
@@ -919,7 +919,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "125"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "126"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
