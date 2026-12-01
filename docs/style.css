@@ -694,3 +694,7 @@ body.compatto .top{pointer-events:auto}
 .ass-reqok{color:var(--mute);font-size:12px;margin-right:6px}
 .ass-backup{margin:8px 0 12px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,#f59e0b 14%,var(--card));font-size:14px;line-height:1.45}
 .ass-backup .mini{margin-left:6px}
+.ass-stato{margin:8px 0 10px;padding:10px 14px;border-radius:18px;background:color-mix(in srgb,var(--accent) 8%,var(--card));font-size:14px;line-height:1.45}
+.ass-stato summary{font-weight:700;cursor:pointer;list-style:none}.ass-stato summary::-webkit-details-marker{display:none}
+.ass-stato ul{margin:4px 0 8px;padding-left:18px}.ass-stato b{display:block;margin-top:8px}
+.ass-sosp{color:#b45309!important}
