@@ -59,3 +59,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 9 canali verificati: ACCA (dal video NE-Qw8ZN9fQ), CNI, Geometri in Rete, Consiglio Nazionale Geologi, Entrate in video, ENEA Eventi, GSE, INAIL, Prevenzione Incendi Italia.
 - App: 🎬 nelle notizie, "▶️ Guarda il video", sezione "🎬 Video per imparare" nella stanza.
 - Valutati e scartati: REA (reverse engineering, licenze), Agent Reach (sessioni copiate, regole delle piattaforme).
+
+## v127 – idee da google/elephant-goldfish-model
+- 🐟 Revisione a mente fresca: sotto ogni documento, un revisore esterno senza storia della chat controlla errori, ipotesi, norme, parti mancanti e rischi; verdetto «Pronto da inviare / Da correggere».
+- ⚠️ Documento da aggiornare: impronta di cliente, immobile e dati del modulo salvata col documento; se cambiano compare l'avviso con 🔄 Rigenera.
+- Test: replica/test/e2e/revisione_drift.py
