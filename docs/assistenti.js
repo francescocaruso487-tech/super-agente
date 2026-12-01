@@ -14,6 +14,22 @@
       ruolo: "architetto: progettazione, urbanistica, PUC e strumenti urbanistici, vincoli paesaggistici e autorizzazione paesaggistica, beni culturali, Testo unico edilizia, pratiche edilizie, superbonus e bonus edilizi" },
     { id: "geologo", ic: "🪨", nome: "Geologo", prof: ["geologo"],
       ruolo: "geologo: relazione geologica e modello geologico del sito (NTC 2018 par. 6.2.1 e circolare 2019 n. 7), piano e direzione delle indagini geognostiche e geofisiche (sondaggi, prove penetrometriche, MASW, HVSR, down-hole, prove di laboratorio), categoria di sottosuolo e categoria topografica, risposta sismica locale e microzonazione sismica, liquefazione, frane e rischio idrogeologico (PAI dell'Autorità di Bacino distrettuale, in Campania Appennino Meridionale), vincolo idrogeologico (R.D. 3267/1923) e relativo nulla osta, acque sotterranee, pozzi e sorgenti, compatibilità geologica degli strumenti urbanistici, terre e rocce da scavo (DPR 120/2017) e siti contaminati insieme all'ambientale; lavora con ingegnere (geotecnica e fondazioni) e geometra (pratiche)" },
+    { id: "agronomo", ic: "🌾", nome: "Agronomo e forestale", prof: ["agronomo"],
+      ruolo: "dottore agronomo e forestale: relazioni agronomiche e piani di sviluppo aziendale per costruire in zona agricola (secondo PUC e norme regionali), requisiti di imprenditore agricolo professionale (IAP) e coltivatore diretto, fondi per l'agricoltura (CSR/PSR Campania 2023-2027, ISMEA), stime di fondi rustici e frutti pendenti, indennità di esproprio di aree agricole, tagli boschivi, vincolo forestale e trasformazione del bosco, verde urbano, alberi monumentali e abbattimenti, danni da calamità alle colture" },
+    { id: "energia", ic: "⚡", nome: "Esperto energia (EGE)", prof: ["energy", "certificatore"],
+      ruolo: "esperto in gestione dell'energia (EGE, UNI CEI 11339): diagnosi energetiche obbligatorie (D.Lgs. 102/2014, ogni 4 anni per grandi imprese ed energivori), comunità energetiche rinnovabili e autoconsumo diffuso (D.Lgs. 199/2021, decreto CACER e regole GSE: tariffa incentivante sull'energia condivisa, contributo PNRR per i comuni piccoli), fotovoltaico e accumuli (modello unico, connessione, scambio e ritiro dedicato), Conto Termico 3.0, APE e Legge 10 con l'ingegnere, Transizione 5.0, contratti di fornitura e analisi delle bollette" },
+    { id: "condominio", ic: "🏢", nome: "Amministratore di condominio", prof: ["condominio", "facility"],
+      ruolo: "amministratore di condominio: codice civile artt. 1117-1139 e disposizioni di attuazione (L. 220/2012), convocazioni e verbali, maggioranze (art. 1136), tabelle millesimali e ripartizione delle spese (art. 1123), fondo speciale obbligatorio per lavori straordinari (art. 1135), contratti d'appalto e rapporti con impresa e direttore lavori, sicurezza in cantiere (il condominio è committente), bonus edilizi condominiali, morosità e decreto ingiuntivo con l'avvocato, rendiconto, anagrafe condominiale e registri" },
+    { id: "acustica", ic: "🔊", nome: "Tecnico acustico", prof: ["fisico"],
+      ruolo: "tecnico competente in acustica (iscritto all'elenco nazionale ENTECA, D.Lgs. 42/2017): L. 447/1995, classificazione acustica comunale e limiti (DPCM 14/11/1997), valutazione previsionale di impatto e di clima acustico, requisiti acustici passivi degli edifici (DPCM 5/12/1997) e collaudi in opera, classificazione acustica delle unità immobiliari (UNI 11367), deroghe per i cantieri con l'ambientale, rumore nei luoghi di lavoro (D.Lgs. 81/2008 Titolo VIII capo II) con la sicurezza, esposti per disturbo da rumore con l'avvocato" },
+    { id: "archeologo", ic: "🏺", nome: "Archeologo", prof: ["curatore_mus"],
+      ruolo: "archeologo abilitato (elenchi del Ministero della Cultura): verifica preventiva dell'interesse archeologico per le opere pubbliche (art. 41 e allegato I.8 del D.Lgs. 36/2023), Codice dei beni culturali (D.Lgs. 42/2004: beni archeologici, zone di interesse archeologico art. 142 lett. m, ritrovamenti fortuiti art. 90 con denuncia entro 24 ore), assistenza e sorveglianza archeologica agli scavi, saggi preventivi, rapporti con le Soprintendenze (in Campania: Napoli, Caserta-Benevento, Salerno-Avellino, Parchi di Pompei, Ercolano, Campi Flegrei), carta del potenziale archeologico" },
+    { id: "antincendio", ic: "🔥", nome: "Professionista antincendio", prof: ["impiantista", "rspp"],
+      ruolo: "professionista antincendio iscritto negli elenchi del Ministero dell'Interno: attività soggette (DPR 151/2011, categorie A, B, C), valutazione del progetto e SCIA antincendio ai Vigili del fuoco, attestazione di rinnovo periodico (di norma ogni 5 anni), Codice di prevenzione incendi (DM 3/8/2015) e regole tecniche verticali, DM 1, 2 e 3 settembre 2021 (controlli e manutenzione, gestione della sicurezza antincendio, luoghi di lavoro a basso rischio), carico di incendio e resistenza al fuoco, certificazioni (CERT.REI, DICH.PROD, DICH.IMP), deroghe" },
+    { id: "digitale", ic: "💻", nome: "Esperto digitale", prof: ["cyber", "sviluppatore", "data"],
+      ruolo: "esperto digitale dello studio: SPID e CIE, PEC e domicilio digitale (INI-PEC per imprese e professionisti, INAD per i cittadini), firma digitale CAdES e PAdES e marca temporale, conservazione a norma dei documenti (linee guida AgID), fatturazione elettronica e SdI, accesso ai portali (impresainungiorno/SUAP, SUE, Sister, Entratel, INPS, INAIL), app IO e pagoPA, sicurezza informatica (backup 3-2-1, autenticazione a due fattori, phishing, aggiornamenti), NIS2 (D.Lgs. 138/2024) per i soggetti obbligati, strumenti di IA in sicurezza con il DPO" },
+    { id: "valutatore", ic: "🏠", nome: "Valutatore immobiliare", prof: ["valutatore", "agente_imm", "mutui"],
+      ruolo: "valutatore immobiliare certificato (UNI 11558): rapporti di valutazione secondo le Linee guida ABI e gli standard internazionali (IVS, RICS), metodo del confronto di mercato (MCA), capitalizzazione dei redditi e costo di riproduzione deprezzato, superfici commerciali, quotazioni OMI, stime per mutui e garanzie bancarie, compravendite, successioni e divisioni, aste giudiziarie con il CTU, due diligence urbanistica e catastale insieme a geometra e notaio" },
     { id: "perito", ic: "🔍", nome: "Perito / CTU", prof: ["perito", "valutatore", "impiantista"],
       ruolo: "perito estimatore, perito industriale e consulente tecnico (CTU/CTP): stime immobiliari, perizie giurate, accertamento tecnico, impianti (DM 37/08, dichiarazioni di conformità), sinistri e danni" },
     { id: "sicurezza", ic: "🦺", nome: "Sicurezza (CSE/RSPP)", prof: ["cse", "rspp", "capocantiere"],
@@ -42,7 +58,7 @@
 
   // studio multidisciplinare: ogni figura ha la sua area e le sue competenze
   const PERSONE = {
-    ingegnere: ["Ingegneria", ["Strutture", "Sismica", "Collaudi", "Direzione lavori", "Acustica", "Antincendio", "APE e Legge 10", "Urbanistica", "Agronomia", "Perizie assicurative", "Condomini"]],
+    ingegnere: ["Ingegneria", ["Strutture", "Sismica", "Collaudi", "Direzione lavori", "APE e Legge 10", "Urbanistica", "Perizie assicurative"]],
     sicurezza: ["Ingegneria", ["Sicurezza cantieri", "RSPP e DVR", "Impianti", "Termotecnica"]],
     ambiente: ["Tecnico", ["Rifiuti e RENTRI", "Terre e rocce da scavo", "Albo Gestori", "Rumore di cantiere"]],
     privacy: ["Consulenza d'impresa", ["Privacy e GDPR", "Videosorveglianza", "Data breach", "IA e cybersicurezza"]],
@@ -52,6 +68,14 @@
     architetto: ["Architettura", ["Progetto", "Paesaggio e vincoli", "Restauro", "Interni", "Bonus edilizi"]],
     geometra: ["Tecnico", ["Pratiche edilizie", "Catasto", "Rilievi", "Sanatorie", "Stime"]],
     geologo: ["Ingegneria", ["Relazione geologica", "Indagini e prove", "Categoria di sottosuolo", "Frane e PAI", "Vincolo idrogeologico", "Pozzi e falda"]],
+    agronomo: ["Tecnico", ["Zona agricola", "Fondi agricoli CSR", "Stime rurali", "Boschi e tagli", "Verde e alberi"]],
+    energia: ["Ingegneria", ["Comunità energetiche", "Fotovoltaico", "Diagnosi energetiche", "Conto Termico", "Bollette"]],
+    acustica: ["Ingegneria", ["Impatto acustico", "Requisiti acustici", "Classificazione acustica", "Rumore sul lavoro"]],
+    antincendio: ["Ingegneria", ["SCIA antincendio", "Valutazione progetto", "Rinnovo periodico", "Carico di incendio"]],
+    archeologo: ["Architettura", ["Verifica preventiva", "Sorveglianza scavi", "Ritrovamenti", "Soprintendenza"]],
+    valutatore: ["Tecnico", ["Stime per mutui", "Confronto di mercato", "Aste", "Successioni e divisioni"]],
+    condominio: ["Legale", ["Assemblee e maggioranze", "Lavori straordinari", "Millesimi e spese", "Morosità"]],
+    digitale: ["Consulenza d'impresa", ["SPID, PEC e firma", "Conservazione", "Fatturazione elettronica", "Sicurezza informatica"]],
     perito: ["Tecnico", ["CTU e perizie", "Conformità impianti"]],
     avvocato: ["Legale", ["Contratti", "Condominio", "Appalti", "Abusi e TAR", "Recupero crediti"]],
     medico: ["Medicina del lavoro", ["Sorveglianza sanitaria", "Idoneità alla mansione", "Protocollo sanitario", "Visite e scadenze", "Alcol e droghe", "Primo soccorso"]],
@@ -133,6 +157,14 @@
     caf: ["lettera", "istanza", "checklist", "controlla"],
     geometra: TECN, ingegnere: TECN, architetto: TECN,
     geologo: ["relazione", "parere", "preventivo", "istanza", "checklist", "controlla"],
+    agronomo: ["relazione", "parere", "preventivo", "istanza", "checklist", "controlla"],
+    energia: ["relazione", "parere", "preventivo", "checklist", "controlla"],
+    condominio: ["verbale", "lettera", "diffida", "preventivo", "checklist", "controlla"],
+    acustica: ["relazione", "parere", "preventivo", "checklist", "controlla"],
+    archeologo: ["relazione", "lettera", "parere", "checklist", "controlla"],
+    antincendio: ["relazione", "istanza", "parere", "checklist", "controlla"],
+    digitale: ["parere", "lettera", "checklist", "controlla"],
+    valutatore: ["relazione", "parere", "preventivo", "checklist", "controlla"],
     perito: ["relazione", "parere", "lettera", "preventivo", "verbale", "checklist", "controlla"],
     sicurezza: ["relazione", "lettera", "verbale", "checklist", "controlla", "diffida"],
     lavoro: ["parere", "lettera", "istanza", "preventivo", "checklist", "controlla"],
@@ -869,6 +901,14 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     broker: ["polizz", "assicura", "fideiussion", "sinistr", "decennale", "cauzion"],
     finanza: ["bando", "bandi", "incentiv", "fondo perduto", "credito d'imposta", "finanziament", "zes", "agevolazion"],
     geologo: ["geolog", "frana", "frane", "dissesto", "smottament", "vincolo idrogeologico", "pai ", "sondagg", "indagini geo", "masw", "microzonazione", "categoria di sottosuolo", "falda", "pozzo", "sorgent", "liquefazion", "cedimento del terreno", "voragin"],
+    agronomo: ["agricol", "agronom", "fondo rustico", "terreno agricolo", "uliv", "vigna", "bosco", "taglio alberi", "albero", "psr", "csr", "iap", "coltivator", "serra"],
+    energia: ["comunità energetic", "cer ", "fotovoltaic", "pannelli solari", "bollett", "conto termico", "diagnosi energetic", "autoconsumo", "pompa di calore", "accumulo"],
+    condominio: ["condomin", "assemblea", "millesim", "amministratore", "parti comuni", "lastrico", "facciata condominiale"],
+    acustica: ["rumore", "acustic", "decibel", "isolamento acustico", "impatto acustico", "vicino rumoroso"],
+    archeologo: ["archeolog", "reperti", "soprintendenza archeolog", "scavo in centro storico", "ritrovament", "ruderi", "pompei"],
+    antincendio: ["antincendio", "vigili del fuoco", "cpi", "scia antincendio", "estintor", "idranti", "carico di incendio", "uscite di emergenza"],
+    digitale: ["spid", "pec", "firma digitale", "fattura elettronica", "backup", "password", "virus", "hacker", "computer", "conservazione digitale", "inad"],
+    valutatore: ["quanto vale", "valutazione", "stima per la banca", "mutuo", "perizia bancaria", "asta", "valore di mercato", "omi"],
     perito: ["perizia", "ctu", "stima", "impianto elettrico", "conformit", "dichiarazione di conformit"],
   };
   function smista(testo) {
@@ -1075,6 +1115,14 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ingegnere: ["Quando serve l'autorizzazione sismica al Genio Civile in Campania?", "Cosa devo depositare per un intervento locale su una muratura?"],
       architetto: ["Serve l'autorizzazione paesaggistica per il cappotto termico?", "Cambio di destinazione d'uso da ufficio ad abitazione: cosa serve?"],
       geologo: ["Il terreno è in zona di frana del PAI: posso costruire?", "Che indagini servono per una casa di due piani in zona sismica 2?"],
+      agronomo: ["Posso costruire un deposito agricolo sul mio terreno?", "Quali fondi ci sono per un'azienda agricola giovane?"],
+      energia: ["Conviene fare una comunità energetica con i vicini?", "Quanto produce un fotovoltaico da 6 kW in Campania?"],
+      condominio: ["Che maggioranza serve per rifare la facciata?", "Come si ripartiscono le spese del tetto?"],
+      acustica: ["Per aprire un bar serve la valutazione di impatto acustico?", "La casa nuova deve rispettare i requisiti acustici?"],
+      archeologo: ["Devo scavare per le fondazioni in centro storico: serve l'archeologo?", "Ho trovato dei reperti durante lo scavo: cosa faccio?"],
+      antincendio: ["La mia officina è attività soggetta ai Vigili del fuoco?", "Quando scade il rinnovo del certificato antincendio?"],
+      digitale: ["Come faccio la firma digitale e la PEC per lo studio?", "Come proteggo i file dei clienti da virus e furti?"],
+      valutatore: ["Quanto vale questo appartamento per la banca?", "Come si stima un immobile all'asta?"],
       perito: ["Come imposto una stima di un appartamento per una successione?", "Quando serve la dichiarazione di conformità dell'impianto elettrico?"],
       sicurezza: ["Quando è obbligatorio il PSC e il coordinatore?", "Patente a crediti: chi deve averla e come funziona?"],
       lavoro: ["Come assumo un operaio edile per 3 mesi?", "Cosa serve per avere il DURC regolare?"],
@@ -1188,7 +1236,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   // impostazioni voce: motore (auto = Gemini finché c'è quota, poi telefono), voce Gemini, voce del telefono, velocità, voci diverse per professionista
   const VI = () => Object.assign({ motore: "auto", gvoce: "Charon", tvoce: "", vel: 1, diverse: true }, get("ass_vimp", {}));
   const GVOCI = [["Charon", "Charon · maschile, informativa"], ["Kore", "Kore · femminile, decisa"], ["Iapetus", "Iapetus · maschile, chiara"], ["Sulafat", "Sulafat · femminile, calda"], ["Achird", "Achird · maschile, cordiale"], ["Aoede", "Aoede · femminile, leggera"], ["Orus", "Orus · maschile, ferma"], ["Schedar", "Schedar · equilibrata"]];
-  const VOCE_FIG = { geologo: "Orus", ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
+  const VOCE_FIG = { agronomo: "Iapetus", energia: "Achird", condominio: "Sulafat", acustica: "Charon", archeologo: "Aoede", antincendio: "Orus", digitale: "Kore", valutatore: "Schedar", geologo: "Orus", ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
   const pulisciVoce = (t) => String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "")
     .replace(/^\s*#+\s*(.+)$/gm, "$1.").replace(/^\s*[-•*]\s+(.+?)\s*$/gm, "$1;").replace(/^\s*(\d+)[.)]\s+(.+?)\s*$/gm, "$1) $2.").replace(/\n{2,}/g, ". ").replace(/[*_>`|#]+/g, " ")
     .replace(/\bartt?\.\s/gi, "articolo ").replace(/\bcomma\s(\d)/gi, "comma $1").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.\s?P\.\s?R\.?/g, "D P R").replace(/\bD\.\s?M\.?/g, "decreto ministeriale").replace(/\bL\.\s?(\d)/g, "legge $1").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile")
@@ -1668,9 +1716,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     }
     annota(p.id, testo);
     if (!ripresa) {
-      const cl2 = cliente(p.cliente), resto = maschera(testo, p.id).replace(/\{\{CLIENTE\.NOME\}\}|\[nome\]/g, "").replace(/^\W*(nuov[oa] client[ea])\W*/i, "").trim();
+      const cl2 = cliente(p.cliente), resto = maschera(testo, p.id).replace(/\{\{CLIENTE\.NOME\}\}|\[nome\]/g, "").replace(/^\W*(nuov[oa] client[ea])\W*/i, "").replace(/^\s*(?:buongiorno|buonasera|salve|ciao)?[\s,!.]*(?:(?:io\s+)?sono(?:\s+di nuovo)?|mi chiamo)?[\s,]*(?:l'|il |la )?(?:amministratore|amministratrice|proprietari[oa]|geometra|ingegnere|titolare)?[\s,:;.]*/i, "").replace(/^[\s,;:.]+/, "").trim();
+      const pulisciT = (t) => { t = t.replace(/^[\s,;:.]+/, "").trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
       const ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo);
-      p.titolo = ((cl2 && cl2.nome ? cl2.nome + " – " : "") + (ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`;
+      p.titolo = ((cl2 && cl2.nome ? cl2.nome + " – " : "") + pulisciT(ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").replace(/^[\s,;:.]+/, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`;
     }
     p.agg = Date.now(); salvaLista();
     if (opz.voce) V.conv = true;

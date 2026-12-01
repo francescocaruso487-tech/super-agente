@@ -29,3 +29,11 @@ Parità stimata sulle funzioni utili a uno studio piccolo: 7/10. Fuori ambito pe
 - Firma col dito di tecnico e committente, inserita nel Word.
 - Attrezzi spostati nel modulo attrezzi.js (creaAttrezzi), assistenti.js più piccolo.
 - Marcatore CALCOLO: i valori possono contenere ";" (strati).
+
+## v121 (1 dic 2026) — 8 nuove figure
+Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecnico acustico, Archeologo, Professionista antincendio, Esperto digitale, Valutatore immobiliare (26 figure in tutto).
+- Ogni figura: ruolo con norme, area e specialità, azioni, parole chiave per l'accoglienza, esempi, voce.
+- Modelli con Come si fa: relazione agronomica zona agricola, scheda CER, assemblea di condominio, impatto acustico, VPIA, denuncia ritrovamento (art. 90), SCIA antincendio, piano digitale, rapporto di valutazione.
+- Calcolatori: zona agricola, fotovoltaico/CER, quorum condominiali (art. 1136), rumore (somma, distanza, limiti), rischio archeologico, carico di incendio (S.2 DM 3/8/2015), scadenze digitali, stima MCA/capitalizzazione.
+- Modelli e calcolatori esistenti assegnati anche alle nuove figure; fattura con cassa 2%; titoli delle pratiche dall'accoglienza ripuliti ("Sono ," tolto).
+- Test nuove_figure.py: 9/9 figure riconosciute dall'accoglienza, calcoli in chat ok.
