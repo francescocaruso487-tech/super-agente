@@ -11,7 +11,7 @@
   window.MODELLI = {
     pos: {
       nome: "POS – Piano operativo di sicurezza", ic: "🦺", norma: "D.Lgs. 81/2008, art. 89 e Allegato XV punto 3.2.1",
-      per: ["sicurezza"],
+      per: ["sicurezza", "costruttore", "geometra"],
       istr: "Redigi il PIANO OPERATIVO DI SICUREZZA (POS) completo secondo l'Allegato XV punto 3.2.1 del D.Lgs. 81/2008: dati identificativi dell'impresa (con datore di lavoro, RSPP, medico competente, RLS, addetti emergenze), mansioni di sicurezza in cantiere, descrizione dell'attività di cantiere e delle modalità organizzative e dei turni, elenco di ponteggi/opere provvisionali/macchine/impianti, elenco sostanze pericolose con schede di sicurezza, esito della valutazione del rumore, misure preventive integrative al PSC; per OGNI lavorazione selezionata una scheda con fasi, attrezzature, rischi (con valutazione probabilità × danno), misure di prevenzione e DPI; procedure di emergenza, documentazione formazione e informazione, elenco documenti da tenere in cantiere, firme.",
       sez: [
         { t: "Impresa esecutrice", f: [

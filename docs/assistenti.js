@@ -498,6 +498,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     return `<div class="ass-ph"><button class="mini" data-ass-modx>← Pratica</button><b>${m.ic} ${esc(m.nome)}</b></div>
       ${m.norma ? `<p class="ass-nota">Riferimento: ${esc(m.norma)} · compilato ${completezza(p, mid) || "0%"}</p>` : ""}
       ${guida(mid, f, !completezza(p, mid) || completezza(p, mid) === "0%")}
+      ${A.attesa ? "" : `<button class="pop-btn ass-intervista" data-ass-intervista="${mid}">🎙️ Compilalo a voce: ti faccio le domande io</button>`}
       ${m.sez.map((s, i) => `<details class="ass-sez"${i === (A.secAperta ?? 0) ? " open" : ""} data-msez="${i}"><summary>${i + 1}. ${esc(s.t)}</summary><div class="ass-griglia">${s.f.map((x) => campoMod(p, x, d)).join("")}</div></details>`).join("")}
       ${A.attesa ? `<div class="ass-a ass-load">⏳ ${esc(A.passo || "Preparo il documento…")} <button class="mini" data-ass-stop>Annulla</button></div>` : `<button class="pop-btn ass-genera" data-ass-genera="${mid}">📄 Genera il documento completo</button>`}
       ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
@@ -781,7 +782,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       const prat = PR.filter((p) => p.cliente === c.id);
       return `<div class="ass-ph"><button class="mini" data-ass-rubl>← Rubrica</button><b>${A.cliEdit === "nuovo" ? "Nuovo cliente" : ic(c) + " " + esc(c.nome)}</b></div>
         <div class="ass-nuova">${formCliente(c)}<button class="pop-btn" data-ass-clisalva>Salva</button>${A.cliEdit !== "nuovo" ? `<button class="mini" data-ass-clidel>🗑️ Elimina cliente</button>` : ""}</div>
-        ${(c.profilo || []).length ? `<div class="ass-docs"><b>🧠 Cosa sappiamo di questo cliente</b><ul>${c.profilo.slice(-12).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></div>` : ""}${A.cliEdit !== "nuovo" ? `<button class="pop-btn ass-nc" data-ass-npcli="${c.id}">＋ Nuova pratica per questo cliente</button>` : ""}${prat.length ? `<div class="ass-docs"><b>📁 Fascicolo: pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
+        ${scadenzarioCliente(c)}${(c.profilo || []).length ? `<div class="ass-docs"><b>🧠 Cosa sappiamo di questo cliente</b><ul>${c.profilo.slice(-12).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></div>` : ""}${A.cliEdit !== "nuovo" ? `<button class="pop-btn ass-nc" data-ass-npcli="${c.id}">＋ Nuova pratica per questo cliente</button>` : ""}${prat.length ? `<div class="ass-docs"><b>📁 Fascicolo: pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
         ${A.cliEdit !== "nuovo" && intestazione(c) ? `<div class="ass-scheda"><small>Come apparirà nei documenti:</small><br>${esc(intestazione(c))}</div>` : ""}`;
     }
     const q = (A.rq || "").toLowerCase();
@@ -935,10 +936,19 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     return null;
   }
   // promemoria nel calendario del telefono (file .ics con avviso)
-  function icsCompito(c, p) {
-    const d = c.d ? new Date(c.d + "T09:00:00") : dataDaTesto(c.q) || new Date(), f2 = (x) => x.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", fine = new Date(d.getTime() + 36e5);
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rassegna//Studio//IT", "BEGIN:VEVENT", "UID:" + nuovoId() + "@rassegna", "DTSTAMP:" + f2(new Date()), "DTSTART:" + f2(d), "DTEND:" + f2(fine), "SUMMARY:" + (c.t || "").replace(/[\n,;]/g, " "), "DESCRIPTION:" + ("Pratica: " + (p ? p.titolo : "")).replace(/[\n,;]/g, " "), "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Promemoria", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "promemoria.ics"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  function scadenzeCliente(cid) { const L = []; PR.filter((p) => p.cliente === cid && p.stato !== "chiusa").forEach((p) => (p.compiti || []).forEach((c, i) => { if (!c.ok && c.d) L.push({ c, p, i }); })); return L.sort((a, b) => a.c.d.localeCompare(b.c.d)); }
+  function scadenzarioCliente(cl) {
+    if (!cl || !cl.id) return ""; const L = scadenzeCliente(cl.id); if (!L.length) return "";
+    const oggi = new Date().toISOString().slice(0, 10);
+    return `<div class="ass-docs"><b>📅 Scadenze di questo cliente (${L.length})</b>${L.map(({ c, p, i }) => `<div class="ass-doc${c.d < oggi ? " ass-scaduta" : ""}"><span><b>${new Date(c.d + "T12:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" })}</b> · ${esc(compila(c.t, p.id))}<small> · ${esc(p.titolo || "")}${c.d < oggi ? " · ⚠️ scaduta" : ""}</small></span><button class="mini" data-ass-ics="${i}" data-pid="${p.id}" aria-label="Aggiungi al calendario">📅</button></div>`).join("")}<button class="mini" data-ass-icscli="${cl.id}">📅 Metti tutte nel calendario</button></div>`;
+  }
+  function icsCompito(c, p) { icsEventi([[c, p]]); }
+  function icsEventi(L) {
+    const f2 = (x) => x.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", ev = [];
+    L.forEach(([c, p]) => { const d = c.d ? new Date(c.d + "T09:00:00") : dataDaTesto(c.q) || new Date(), f2 = (x) => x.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", fine = new Date(d.getTime() + 36e5);
+    ev.push(...["BEGIN:VEVENT", "UID:" + nuovoId() + "@rassegna", "DTSTAMP:" + f2(new Date()), "DTSTART:" + f2(d), "DTEND:" + f2(fine), "SUMMARY:" + (c.t || "").replace(/[\n,;]/g, " "), "DESCRIPTION:" + ("Pratica: " + (p ? p.titolo : "")).replace(/[\n,;]/g, " "), "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Promemoria", "END:VALARM", "END:VEVENT"]); });
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rassegna//Studio//IT", ...ev, "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = L.length > 1 ? "scadenze.ics" : "promemoria.ics"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   // ---------- richiesta documenti al cliente (WhatsApp o email) ----------
   function messaggioDocumenti(p) {
@@ -1449,6 +1459,24 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     prossimaDomanda(pid);
     return true;
   }
+  // intervista guidata su un modello: domande sui campi vuoti, senza IA
+  function domandaCampo(f) {
+    const l = f.l.replace(/\s*\(.*?\)\s*/g, " ").trim();
+    if (f.tipo === "s" && f.o) return `${l}: ${f.o.join(", ")}?`;
+    if (f.tipo === "c" && f.o) return `${l}? Dimmi quali, ad esempio ${f.o.slice(0, 4).map((o) => o.toLowerCase().split(/[,(]/)[0].trim()).join(", ")}…`;
+    if (f.tipo === "d") return `${l}? Dimmi la data.`;
+    return `${l}?`;
+  }
+  function intervistaModello(pid, mid) {
+    const p = pratica(pid), m = MOD()[mid]; if (!p || !m || !m.sez) return;
+    const d = datiMod(p, mid), coda = [];
+    m.sez.forEach((s2) => s2.f.forEach((f) => { if (!f || f.tipo === "tab" || f.tipo === "rub" || f.da || f.v) return; const v = d[f.k]; if (v != null && String(v).trim() && !(Array.isArray(v) && !v.length)) return; coda.push({ fig: (m.per || [])[0] || p.fig, mid, k: f.k, q: domandaCampo(f) }); }));
+    if (!coda.length) { A.errore = "Questo modello è già compilato: puoi generarlo."; aggiorna(); return; }
+    p.coll = p.coll || { coda: [], colleghi: [], fatti: [], modelli: [] };
+    p.coll.attiva = true; p.coll.solo = mid; p.coll.coda = coda.slice(0, 25); if (!p.coll.modelli.includes(mid)) p.coll.modelli.push(mid);
+    const M = msgsDi(pid); M.push({ r: "a", fig: coda[0].fig, t: `🎙️ Compiliamo insieme ${m.nome}: ti faccio ${p.coll.coda.length} domande, una alla volta. Rispondi a voce o scrivendo; di' «salta» se un dato non lo sai e «basta domande» per fermarti.`, d: Date.now() });
+    put("ass_p_" + pid, M); salvaLista(); A.modulo = null; A.ptab = "chat"; prossimaDomanda(pid);
+  }
   function prossimaDomanda(pid) {
     const p = pratica(pid); if (!p || !p.coll) return; const c = p.coll, M = msgsDi(pid);
     if (c.attiva && c.coda.length) {
@@ -1457,6 +1485,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       const i = $("#ass-in"); if (i && !V.on) i.focus();
       return;
     }
+    if (c.attiva && c.solo) { const mid = c.solo; c.attiva = false; delete c.solo; salvaLista(); if (MOD()[mid]) chiediIngresso(pid, { tipo: "doc", modo: "chat", fig: (MOD()[mid].per || [])[0] || p.fig, mid }, `📄 ${nomeFig((MOD()[mid].per || [])[0] || p.fig)}: «Abbiamo finito le domande per ${MOD()[mid].nome} (compilato ${completezza(p, mid) || "0%"}). Lo preparo?»`); return; }
     const nx = c.attiva && c.colleghi.find((x) => !c.fatti.includes(x.id));
     if (nx) {
       if (M.some((m) => m.req && m.req.stato === "attesa" && m.req.fig === nx.id)) return; // già in attesa di risposta
@@ -1874,6 +1903,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
     if (t.closest("[data-ass-chiudiriu]")) { chiudiRiunione(); return; }
     const dt = t.closest("[data-ass-dt]"); if (dt) { detta(dt.dataset.assDt, () => {}); aggiorna(); return; }
+    const iv = t.closest("[data-ass-intervista]"); if (iv) { intervistaModello(A.aperta, iv.dataset.assIntervista); return; }
     if (t.closest("[data-ass-ril]")) { calcolaRilievo(); return; }
     if (t.closest("[data-ass-rilcanc]")) { const p = pratica(A.aperta); if (p && p.imm) { delete p.imm.rilievo; p.fatti = (p.fatti || []).filter((f) => !f.ril); salvaLista(); } A.campi["ass-t-ril"] = ""; aggiorna(); return; }
     if (t.closest("[data-ass-rilw]")) { const p = pratica(A.aperta), R = p && (p.imm || {}).rilievo; if (R) consegnaDocx(p.id, "Rilievo " + (p.titolo || ""), [...intestaDocx(p, "Rilievo dell'unità immobiliare"), { h: "Vani rilevati" }, { tab: [["Vano", "Misure (m)", "Superficie (m²)", "Altezza (m)", "Volume (m³)", "Tipo"], ...righeRilievo(R)] }, { h: "Riepilogo" }, { tab: totRilievo(R), testa: false }, { p: "Misure nette rilevate in sopralluogo. Superficie commerciale indicativa secondo il DPR 138/1998, allegato C.", i: true, size: 9 }]); return; }
@@ -1883,6 +1913,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-ocrok]")) { salvaOCR(); return; }
     if (t.closest("[data-ass-ocrno]")) { A.ocr = null; aggiorna(); return; }
     const dg = t.closest("[data-ass-docget]"); if (dg) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dg.dataset.assDocget); if (d) { const a = document.createElement("a"); a.href = URL.createObjectURL(d.blob); a.download = d.nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } return; }
+    const icl = t.closest("[data-ass-icscli]"); if (icl) { const L = scadenzeCliente(icl.dataset.assIcscli); if (L.length) icsEventi(L.map((x) => [x.c, x.p])); return; }
     const ics = t.closest("[data-ass-ics]");
     if (ics) { const p = pratica(ics.dataset.pid || A.aperta), c = p && (p.compiti || [])[+ics.dataset.assIcs]; if (c) icsCompito(c, p); return; }
     const rdoc = t.closest("[data-ass-richdoc]");
