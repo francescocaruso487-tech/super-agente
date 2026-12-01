@@ -264,6 +264,8 @@ Se negli aggiornamenti o in quello che sai c'è una NUOVA app, software, portale
       t: "Portale GSE CDS (Certificazione della sostenibilità): conferimento e revoca delle deleghe solo nella sezione \"Delega\" del portale, a cura del legale rappresentante con SPID. Se il firmatario indicato è un delegato, il sistema controlla che esista una delega in stato \"ATTIVA\", altrimenti blocca l'invio. Per le nuove richieste e le nuove versioni di richieste esistenti non si usa più la delega cartacea. Stessa logica già in uso su altri portali GSE (FER-X, Transizione 5.0/iperammortamento). L'associazione con PIN nell'Area Clienti GSE serve a operare per conto dell'operatore ma NON dà il potere di firma." },
     { per: ["commercialista", "caf", "lavoro", "finanza", "geometra"], data: "08/12/2025", fonte: "Agenzia delle Entrate, provv. 7/8/2025 (D.Lgs. 1/2024 art. 21)",
       t: "Delega unica ai servizi online di Agenzia delle Entrate e Agenzia Entrate-Riscossione: si conferisce a un massimo di due intermediari, con comunicazione digitale; le deleghe precedenti restano valide fino alla loro scadenza e comunque non oltre il 28/02/2027; conferendo la nuova delega allo stesso intermediario quelle vecchie si revocano." },
+    { per: ["geometra", "caf", "commercialista", "notaio", "perito"], data: "01/12/2026", fonte: "MEF, notizie di stampa (ItaliaOggi, Fiscomania) sulla piattaforma IMU precompilata",
+      t: "IMU precompilata: la piattaforma digitale del MEF è pronta e debutta con il SALDO IMU di dicembre 2027 (non con l'acconto di giugno 2027). Il contribuente vedrà gli immobili collegati al suo codice fiscale, sceglierà esenzioni e riduzioni a cui ha diritto, troverà l'importo calcolato (precompilata modificabile) e pagherà con F24 o con il codice PagoPA/QR, con avviso sull'app IO. La precompilata si basa sulle banche dati (catasto, titolarità): rendite, categorie, quote di possesso e intestazioni non aggiornate producono importi sbagliati, quindi conviene verificare in anticipo visure e planimetrie e correggere con DOCFA/voltura. Dal 2027 la dichiarazione IMU va presentata solo in via telematica (scadenza 30 giugno dell'anno successivo)." },
   ];
   const novitaPer = (f) => NOVITA_OPERATIVE.filter((x) => x.per.includes(f.id));
   window.NOVITA_OPERATIVE = NOVITA_OPERATIVE;
@@ -1197,7 +1199,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   }
   // ---------- nuove competenze da imparare (app, software, portali, procedure) ----------
   const RE_NUOVO = /\b(nuov[aoie]|lanciat[aoie]|disponibile|al via|arriva|debutta|online)\s.{0,50}?(app|applicazione|software|piattaforma|portale|servizio (?:online|telematico)|procedura telematica|modulistica|funzionalità|versione)(?![a-z])|\b(app|software|piattaforma|portale)\s.{0,30}?(nuov[aoie]|aggiornat[aoie])(?![a-z])/i;
-  const IMPARATE = ["f73d788d939dd61a"]; // notizie già trasformate in competenze dell'app
+  const IMPARATE = ["f73d788d939dd61a", "a09b29089c2e39d2"]; // notizie già trasformate in competenze dell'app
   function competenzeDaNotizie() {
     const ign = [...get("ass_imp_ign", []), ...IMPARATE], limite = Date.now() - 45 * 864e5, out = [];
     ((typeof state !== "undefined" && state.news) || []).forEach((n) => {
