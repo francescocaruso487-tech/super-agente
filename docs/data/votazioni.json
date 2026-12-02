@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-01T15:13:29Z",
+ "aggiornato": "2026-12-02T09:01:06Z",
  "voti": [
   {
    "id": "vs19_753_001",
@@ -343,10 +343,6 @@
     }
    ],
    "scheda": "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=747_53&tipo=dettaglio",
-   "atto": {
-    "titolo": "S. 1004. - Senatori ROMEO ed altri: &quot;Disposizioni per il contrasto all&rsquo;antisemitismo e per l&rsquo;adozione della definizione operativa di antisemitismo&quot; &lt;em&gt;(approvata dal Senato) &lt;/em&gt;(2830) ^^http://www.w3.org/2001/XMLSchema#string",
-    "iniziativa": "Parlamentare"
-   },
    "scheda_atto": "https://www.camera.it/leg19/126?leg=19&idDocumento=2830"
   },
   {
@@ -1039,6 +1035,10 @@
     }
    ],
    "scheda": "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=731_4&tipo=dettaglio",
+   "atto": {
+    "titolo": "GRIBAUDO ed altri: \\\"Modifica all&rsquo;articolo 76 del testo unico di cui al decreto del Presidente della Repubblica 30 maggio 2002, n. 115, in materia di patrocinio a spese dello Stato in favore delle persone offese da reati commessi con violazione delle norme per la prevenzione degli infortuni sul lavoro, da cui consegua totale inabilit&agrave; o decesso\\\" (2904) ^^http://www.w3.org/2001/XMLSchema#string",
+    "iniziativa": "Parlamentare"
+   },
    "scheda_atto": "https://www.camera.it/leg19/126?leg=19&idDocumento=2904"
   },
   {
