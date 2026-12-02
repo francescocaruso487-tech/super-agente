@@ -1,0 +1,372 @@
+### WMS layers
+      1 <CRS>EPSG:25832</CRS>
+      1 <CRS>EPSG:25833</CRS>
+      1 <CRS>EPSG:25834</CRS>
+      1 <CRS>EPSG:3044</CRS>
+      1 <CRS>EPSG:3045</CRS>
+      1 <CRS>EPSG:3046</CRS>
+      1 <CRS>EPSG:4258</CRS>
+      1 <CRS>EPSG:6706</CRS>
+      1 <Format>BLANK</Format>
+      1 <Format>INIMAGE</Format>
+      1 <Format>XML</Format>
+      9 <Format>application/vnd.ogc.csw.capabilities.response_xml</Format>
+      1 <Format>application/vnd.ogc.gml</Format>
+      1 <Format>image/jpeg</Format>
+     12 <Format>image/png</Format>
+      1 <Format>text/html</Format>
+      1 <Format>text/plain</Format>
+      2 <Format>text/xml</Format>
+      1 <Name>CP.CadastralParcel</Name>
+      1 <Name>CP.CadastralZoning</Name>
+      1 <Name>Cartografia_Catastale</Name>
+      1 <Name>WMS</Name>
+      1 <Name>acque</Name>
+      1 <Name>codice_plla</Name>
+      1 <Name>copyright</Name>
+     11 <Name>default</Name>
+      1 <Name>fabbricati</Name>
+      1 <Name>province</Name>
+      1 <Name>simbolo_graffa</Name>
+      1 <Name>strade</Name>
+      1 <Name>vestizioni</Name>
+<Fees>CC BY 4.0
+<AccessConstraints>Dato pubblico
+### GetMap particelle (EPSG:4258)
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Content-Type: image/png
+bytes: 118999
+‰PNG
+
+IHDRôxÔú	pHYsÄÄ•+ IDATxœ
+
+### GetMap EPSG:3857
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Content-Type: text/xml
+bytes: 395
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?><Serv
+
+### GetFeatureInfo html
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Content-Type: text/html
+bytes: 27
+Content-Type: text/html
+
+
+
+### GetFeatureInfo xml
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Content-Type: application/vnd.ogc.gml
+bytes: 212
+<?xml version="1.0" encoding="UTF-8"?>
+
+<msGMLOutput 
+	 xmlns:gml="http://www.opengis.net/gml"
+	 xmlns:xlink="http://www.w3.org/1999/xlink"
+	 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+</msGMLOutput>
+
+
+### GetFeatureInfo json
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Content-Type: text/xml
+bytes: 436
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?><ServiceExceptionReport version="1.1.1"><ServiceException code="InvalidFormat"><![CDATA[Richiesta SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=CP.CadastralParcel&QUERY_LAYERS=CP.CadastralParcel&STYLES=&CRS=EPSG:4258&BBOX=41.031,14.295,41.033,14.297&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/json non valida]]></ServiceException></ServiceExceptionReport>
+
+### GetFeatureInfo Mappe (foglio)
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Content-Type: text/html
+bytes: 2275
+
+<title>Strato CP.CadastralZoning</title>
+<!--link rel="stylesheet" type="text/css" href="tables.css"-->
+<style type="text/css">
+table.wmstable {
+	border:#4e95f4 1px solid;
+	font-family: Verdana,sans-serif;
+	font-size: 15px;
+	color: #613d2d;
+} 
+table.wmstable th { 
+	font-style:bold; 
+	background-color:#b8d1f3;
+	padding:6px;
+}
+table.wmstable td {   
+	background-color:#dae5f4;
+	padding:6px;
+}
+</style>
+
+<table class="wmstable" border="0">
+<tbody>
+<tr><th class="wmstable" colspan=7>Strato CP.CadastralZoning 'Mappe'</th></tr>	
+<tr><th class="wmstable" scope="col">InspireId localId</th><td>IT.AGE.MAP.E932_0005Z0</td></tr>
+<tr><th class="wmstable" scope="col">InspireId_namespace</th><td>IT.AGE.MAP</td></tr>
+<tr><th class="wmstable" scope="col">Label</th><td>5Z</td></tr>
+<tr><th class="wmstable" scope="col">NationalCadastralZoningReference</th><td>E932_0005Z0</td></tr>
+<tr><th class="wmstable" scope="col">beginLifespanVersion</th><td>04/08/2023</td></tr>
+<tr><th class="wmstable" scope="col">endLifeSpanVersion</th><td></td></tr>
+<!--20/11/2017 07:58 accuratezza posizionale esclusa come da telefonata con ing. Ferrante do 19 nov 18:43
+tr><th scope="col">estimatedAccuracy</th><td>1,53</td></tr>
+<tr><th scope="col">estimatedAccuracyuom</th><td>m</td></tr
+-->
+<tr><th class="wmstable" scope="col">level</th><td>3rdOrder</td></tr>
+<tr><th class="wmstable" scope="col">levelName</th><td>Mappa Catastale</td></tr>
+<tr><th class="wmstable" scope="col">levelname_locale</th><td>it</td></tr>
+<tr><th class="wmstable" scope="col">originalMapscaleDenominator</th><td>2000</td></tr>
+
+<!--
+<th scope="col">InspireId_namespace</th>
+<th scope="col">Label</th>
+<th scope="col">NationalCadastralReference</th>
+<th scope="col">beginLifespanVersion</th>
+<th scope="col">endLifeSpanVersion</th>
+<th scope="col">estimatedAccuracy</th>
+<th scope="col">estimatedAccuracyuom</th>
+<th scope="col">level</th>
+<th scope="col">levelName</th>
+<th scope="col">levelname_locale</th>
+<th scope="col">originalMapscaleDenominator</th>
+</tr>
+<tr>
+<td>IT.AGE.MAP.E932_0005Z0</td>
+<td>IT.AGE.MAP</td>
+<td>5Z</td>
+<td>[NATIONALCADASTRALREFERENCE]</td>
+<td>04/08/2023</td>
+<td></td>
+<td>1,53</td>
+<td>m</td>
+<td>3rdOrder</td>
+<td>Mappa Catastale</td>
+<td>it</td>
+<td>2000</td>
+</tr>
+-->
+</tbody>
+</table>
+
+
+### WFS
+      1 <Name>CP:CadastralParcel
+      1 <Name>CP:CadastralZoning
+      1 <ows:Constraint name="ImplementsBasicWFS"
+      1 <ows:Constraint name="ImplementsFeatureVersioning"
+      1 <ows:Constraint name="ImplementsInheritance"
+      1 <ows:Constraint name="ImplementsLockingWFS"
+      1 <ows:Constraint name="ImplementsRemoteResolve"
+      1 <ows:Constraint name="ImplementsResultPaging"
+      1 <ows:Constraint name="ImplementsSpatialJoins"
+      1 <ows:Constraint name="ImplementsStandardJoins"
+      1 <ows:Constraint name="ImplementsTemporalJoins"
+      1 <ows:Constraint name="ImplementsTransactionalWFS"
+      1 <ows:Constraint name="KVPEncoding"
+      1 <ows:Constraint name="ManageStoredQueries"
+      1 <ows:Constraint name="PagingIsTransactionSafe"
+      1 <ows:Constraint name="SOAPEncoding"
+      1 <ows:Constraint name="XMLEncoding"
+      1 <ows:Operation name="DescribeFeatureType"
+      1 <ows:Operation name="GetCapabilities"
+      1 <ows:Operation name="GetFeature"
+      2 <ows:Value>1.1.0
+      2 <ows:Value>2.0.0
+      1 <ows:Value>FeatureTypeList
+      1 <ows:Value>OperationsMetadata
+      1 <ows:Value>ServiceIdentification
+      1 <ows:Value>ServiceProvider
+      2 <ows:Value>application/gml+xml; version=3.2
+      1 <ows:Value>text/html
+      1 <ows:Value>text/xml
+      2 <ows:Value>text/xml; subtype=gml/2.1.2
+      2 <ows:Value>text/xml; subtype=gml/3.1.1
+      2 <ows:Value>text/xml; subtype=gml/3.2.1
+      2 DefaultCRS>urn:ogc:def:crs:EPSG::6706
+### WFS GetFeature bbox
+HTTP/2 200 
+content-type: application/xml
+x-content-type-options: nosniff
+content-length: 5555
+bytes: 5555
+<?xml version='1.0' encoding="UTF-8" ?>
+<wfs:FeatureCollection
+   xmlns:CP="http://mapserver.gis.umn.edu/mapserver"
+   xmlns:gml="http://www.opengis.net/gml/3.2"
+   xmlns:wfs="http://www.opengis.net/wfs/2.0"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="http://mapserver.gis.umn.edu/mapserver https://wfs.cartografia.agenziaentrate.gov.it/inspire/wfs/owfs01.php?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;TYPENAME=CP:CadastralParcel&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B%20version%3D3.2 http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd"
+   timeStamp="2026-12-02T21:12:41" numberMatched="unknown" numberReturned="3"
+   next="https://wfs.cartografia.agenziaentrate.gov.it/inspire/wfs/owfs01.php?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=GetFeature&amp;TYPENAMES=CP%3ACadastralParcel&amp;COUNT=3&amp;BBOX=41.031%2C14.295%2C41.033%2C14.297%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A4258&amp;STARTINDEX=3">
+      <wfs:boundedBy>
+      	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::6706">
+      		<gml:lowerCorner>41.032731 14.295365</gml:lowerCorner>
+      		<gml:upperCorner>41.033114 14.296991</gml:upperCorner>
+      	</gml:Envelope>
+      </wfs:boundedBy>
+    <wfs:member>
+      <CP:CadastralParcel gml:id="CadastralParcel.IT.AGE.PLA.E932_0005Z0.1009">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::6706">
+        		<gml:lowerCorner>41.032731 14.295365</gml:lowerCorner>
+        		<gml:upperCorner>41.032930 14.295683</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <CP:msGeometry>
+          <gml:Polygon gml:id="CadastralParcel.IT.AGE.PLA.E932_0005Z0.1009.1" srsName="urn:ogc:def:crs:EPSG::6706">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">41.03287689 14.29537368 41.03273068 14.29536542 41.03273343 14.29567534 41.03290626 14.29568267 41.03293049 14.29537788 41.03287689 14.29537368 </gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+        </CP:msGeometry>
+        <CP:INSPIREID_LOCALID>IT.AGE.PLA.E932_0005Z0.1009</CP:INSPIREID_LOCALID>
+        <CP:INSPIREID_NAMESPACE>IT.AGE.PLA.</CP:INSPIREID_NAMESPACE>
+        <CP:LABEL>1009</CP:LABEL>
+        <CP:NATIONALCADASTRALREFERENCE>E932_0005Z0.1009</CP:NATIONALCADASTRALREFERENCE>
+        <CP:ADMINISTRATIVEUNIT>E932</CP:ADMINISTRATIVEUNIT>
+      </CP:CadastralParcel>
+    </wfs:member>
+    <wfs:member>
+      <CP:CadastralParcel gml:id="CadastralParcel.IT.AGE.PLA.E932_0500E0.1208">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::6706">
+        		<gml:lowerCorner>41.032944 14.296234</gml:lowerCorner>
+        		<gml:upperCorner>41.033114 14.296991</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <CP:msGeometry>
+          <gml:Polygon gml:id="CadastralParcel.IT.AGE.PLA.E932_0500E0.1208.1" srsName="urn:ogc:def:crs:EPSG::6706">
+            <gml:exterior>
+              <gml:LinearRing>
+                <gml:posList srsDimension="2">41.03295729 14.29633826 41.03295678 14.29636252 41.03295614 14.29642683 41.03295588 14.29644944 41.03295410 14.29651496 41.03295317 14.29655486 41.03295171 14.29662083 41.03295049 14.29667831 41.03295019 14.29669174 41.03294948 14.29672576 41.03300388 14.29672710 41.03300313 14.29680418 41.03294784 14.29680215 41.03294755 14.29681656 41.03294413 14.29698786 41.03309226 14.29699082 41.03309823 14.29680863 41.03310032 14.29673974 41.03310060 14.29673075 41.03310091 14.29672071 41.03310705 14.29651954 41.03311103 14.29631163 41.03311405 14.29623673 41.03296012 14.29623370 41.03295818 14.29630512 41.03295729 14.29633826 </gml:posList>
+              </gml:LinearRing>
+            </gml:exterior>
+          </gml:Polygon>
+        </CP:msGeometry>
+        <CP:INSPIREID_LOCALID>IT.AGE.PLA.E932_0500E0.1208</CP:INSPIREID_LOCALID
+
+### WFS GetFeature bbox (typename)
+HTTP/2 200 
+content-type: text/xml;charset=UTF-8
+x-content-type-options: nosniff
+content-length: 216
+bytes: 216
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?><ServiceExceptionReport version="1.1.1"><ServiceException code="InvalidFormat"><![CDATA[Richiesta non valida ]]></ServiceException></ServiceExceptionReport>
+
+
+### DescribeFeatureType
+<?xml version="1.0" encoding="ISO-8859-1" standalone="no"?><ServiceExceptionReport version="1.1.1"><ServiceException code="InvalidFormat"><![CDATA[Richiesta non valida ]]></ServiceException></ServiceExceptionReport>
+
+### Geopoi script/url
+src="https://www.geopoi.it/geopoin/v3/geopoi.php?key=eyJrIjoiUVE3VjE2c1dJbXZ3U0hndCIsInUiOiJnZW9wb2kifQ.CO9_0aLAxMzAgQCWrgK1hR1i7zM"
+href="./css/bootstrap-icons.css"
+href="./css/agenzia-entrate.css"
+src="./js/bootstrap.bundle.min.js"
+src="resources/js/jquery.min.js"
+src="./js/cittadino.js"
+src="./js/turf.min.js"
+href="#navbar-menu"
+href="#main"
+href="index.htm"
+href="https://www.agenziaentrate.gov.it/portale/home"
+src="./img/ae_bianco.svg"
+href="#"
+href="#"
+src="./img/ae_bianco.svg"
+href="#"
+href="#"
+-- ./js/bootstrap.bundle.min.js 80426
+.document.body.children))P.off(t,
+.document.body.children))P.on(t,
+document.documentElement&&!this._parent.closest(
+document.documentElement).scrollTop,s=n>=this._previousScrollData.parentScrollTop;this._previousScrollData.parentScrollTop=n;for(const
+document.documentElement)=>[].concat(...Element.prototype.querySelectorAll.call(e,t)),findOne:(t,e=document.documentElement)=>Element.prototype.querySelector.call(e,t),children:(t,e)=>[].concat(...t.children).filter((t=>t.matches(e))),parents(t,e){const
+document.documentElement)for(const
+document.documentElement.attachShadow)return
+document.documentElement.clientHeight,e=this._element.style.overflowY;
+document.documentElement.clientHeight,e=this._scrollBar.getWidth(),i=e>0;if(i&&!t){const
+document.documentElement.clientWidth;return
+document.documentElement.dir,g=t=>{var
+document.documentElement||navigator.maxTouchPoints>0}}const
+https://getbootstrap.com/)
+https://github.com/twbs/bootstrap/blob/main/LICENSE)
+https://github.com/twbs/bootstrap/graphs/contributors)
+https://popper.js.org)
+ownerDocument.documentElement).contains(this._element);if(t.defaultPrevented||!e)return;this._disposePopper();const
+ownerDocument.documentElement.contains(this.tip)||(n.append(i),P.trigger(this._element,this.constructor.eventName(
+t.document)||window.document).documentElement}function
+-- resources/js/jquery.min.js 87532
+.documentElement;return!l.test(t||n&&n.nodeName||
+.done(function(e){o=arguments,a.html(r?ce(
+.done(l.opts.done,l.opts.complete).fail(l.opts.fail).always(l.opts.always),ce.fx.timer(ce.extend(u,{elem:o,anim:l,queue:l.opts.queue})),l}ce.Animation=ce.extend(yt,{tweeners:{
+.done(r.resolve).fail(r.reject):r[t[0]+
+.done(t).fail(n):e&&v(i=e.then)?i.call(e,t,n):t.apply(void
+C.documentElement,K=function(e){return
+C.documentElement.doScroll?ie.setTimeout(ce.ready):(C.addEventListener(
+C.documentMode)return!1;(e=_.get(this,i))||this.addEventListener(i,o),_.set(this,i,(e||0)+1)},trigger:function(){return
+C.documentMode)return!1;(e=_.get(this,i)-1)?_.set(this,i,e):(this.removeEventListener(i,o),_.remove(this,i))},_default:function(e){return
+C.documentMode){var
+T.done(v.success),T.fail(v.error),c=Vt(_t,v,t,T)){if(T.readyState=1,g&&m.trigger(
+e.document&&11!==e.document.nodeType)return
+e.document.documentElement[
+e.document?t(e,!0):function(e){if(!e.document)throw
+e.documentElement,Math.max(e.body[
+e.documentElement.textContent:3===i||4===i?e.nodeValue:n},makeArray:function(e,t){var
+e.jsonp&&(Zt.test(e.url)?
+e.jsonp&&(e.url+=(At.test(e.url)?
+e.jsonp+
+e.jsonpCallback=t.jsonpCallback,Kt.push(r)),o&&v(i)&&i(o[0]),o=i=void
+e.jsonpCallback=v(e.jsonpCallback)?e.jsonpCallback():e.jsonpCallback,a?e[a]=e[a].replace(Zt,
+ie.document,u={type:!0,src:!0,nonce:!0,noModule:!0};function
+n.documentElement&&(r=(T=n).documentElement,C=!ce.isXMLDoc(T),i=r.matches||r.webkitMatchesSelector||r.msMatchesSelector,r.msMatchesSelector&&ye!=T&&(t=T.defaultView)&&t.top!==t&&t.addEventListener(
+n.documentElement;while(e&&(e===n.body||e===n.documentElement)&&
+o.done(a(t)).resolve,o.reject,!n),
+p.done(function(){for(r
+p.done(function(){h.display=l}),null==l&&(c=h.display,l=
+s.done(arguments).fail(arguments),this},
+this.document||this,t=C.documentMode?this:e,n=_.get(t,i)-1;n?_.set(t,i,n):(C.documentMode?this.removeEventListener(i,o):e.removeEventListener(r,o,!0),_.remove(t,i))}}}),ce.each({mouseenter:
+this.document||this,t=C.documentMode?this:e,n=_.get(t,i);n||(C.documentMode?this.addEventListener(i,o):e.addEventListener(r,o,!0)),_.set(t,i,(n||0)+1)},teardown:function(){var
+-- ./js/cittadino.js 57595
+https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/omi/manuali-e-guide
+perimetri.php
+res.json())
+response.json();
+response.json();
+stampaomi.php?
+zoneomi.php?richiesta=1
+zoneomi.php?richiesta=1`)
+zoneomi.php?richiesta=2&prov=${prov}`)
+zoneomi.php?richiesta=2&prov=${selectedProv}`);
+zoneomi.php?richiesta=3&codcom=${codcom}`)
+zoneomi.php?richiesta=3&codcom=${selectedCodcom}`);
+zoneomi.php?richiesta=5
+zoneomi.php?richiesta=6&codcom=${global_codcom}&semestre=${selectedSem}`);
+zoneomi.php?richiesta=8&codcom=${infoPuntoZona.cod_city}&semestre=${semestre}&zo=${infoPuntoZonaStorica.properties[
+-- ./js/turf.min.js 569881
+.doubleValue(),h=Du.valueOf(t.x).selfAdd(Du.valueOf(e.x).selfSubtract(t.x).selfMultiply(c)).doubleValue(),l=Du.valueOf(e.x).selfSubtract(t.x).selfMultiply(Du.valueOf(t.y).selfSubtract(n.y)),p=Du.valueOf(e.y).selfSubtract(t.y).selfMultiply(Du.valueOf(t.x).selfSubtract(n.x)),f=l.subtract(p).selfDivide(s).doubleValue(),g=Du.valueOf(n.y).selfAdd(Du.valueOf(r.y).selfSubtract(n.y).selfMultiply(f)).doubleValue();return
+.json()},t.lineSegment=en,t.lineSplit=function(t,e){if(!t)throw
+Hu.doubleParenComma),r=[],i=0,o=n.length;i<o;++i)e=n[i].replace(Hu.trimParens,
+mu.doubleToLongBits(t);if(this._isFirst)return
+mu.doubleToLongBits(t);return
+mu.doubleToLongBits(this.p0.x);t^=31*mu.doubleToLongBits(this.p0.y);var
+mu.doubleToLongBits(this.p1.x);n^=31*mu.doubleToLongBits(this.p1.y);return
+mu.doubleToLongBits=function(t){return
+n.done;)t.add(n.value),n=e.next();return
+prototype.doubleValue=function(){return
+prototype.json=function(){if(this.geometries.length<=0)return{geometry:{type:
+### Nominatim
+HTTP/2 200 
+content-type: application/json; charset=utf-8
+access-control-allow-origin: *
+content-length: 482
+bytes: 482
+[{"place_id":80313108,"licence":"Data Â© OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"way","osm_id":1020643785,"lat":"41.0369311","lon":"14.2994909","class":"highway","type":"tertiary","place_rank":26,"importance":0.0533927573052567,"addresstype":"tertiary","name":"Via Roma","display_name":"Via Roma, Marcianise, Pagani di Marcianise, Marcianise, Caserta, Campania, 81025, Italia","boundingbox":["41.0343186","41.0395238","14.2994642","14.2996884"]}]
+
+fine Wed Dec  2 20:12:49 UTC 2026

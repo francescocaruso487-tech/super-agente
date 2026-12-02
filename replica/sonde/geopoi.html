@@ -1,0 +1,396 @@
+<!-- OMI AL CITTADINO - VERSIONE HTML EMBED. - FATONE/GIRONI 30/05/2024  -->
+<html lang="it">
+
+	<!-- VARIABILI GLOBALI -->
+	<script>
+		var G_mappa = null;
+		var G_html = null;
+		var G_evt = null;
+		var G_opacity = 40;
+		var G_zoom = 15; //valore ammesso da 1 a 17
+		
+		var simpleGCAC;
+		var positionEvent;
+		var geomZonaDel = []; //array con geometrie zona da cancellare
+		var geomZona = []; //rfatone - array geometrie zona
+		var flagZone = 0;
+		// Inizializza il valore iniziale (10)
+		var currentValueO = 40;
+		var currentValueZ = 24;
+	</script>
+ 
+	<head> 
+		<meta charset="utf-8" />
+		<!--GEOPOI Nuova libreria -->
+		 <script src="https://www.geopoi.it/geopoin/v3/geopoi.php?key=eyJrIjoiUVE3VjE2c1dJbXZ3U0hndCIsInUiOiJnZW9wb2kifQ.CO9_0aLAxMzAgQCWrgK1hR1i7zM"></script>
+		 <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<!-- Bootstrap icons -->
+		<link href="./css/bootstrap-icons.css" rel="stylesheet" />
+		<!-- CSS del tema -->
+		<link href="./css/agenzia-entrate.css" rel="stylesheet" />
+		<!-- Bootstrap JS -->
+		<script src="./js/bootstrap.bundle.min.js"></script>
+
+		<!-- JS per importare jQuery -->
+		<script type="text/javascript" src="resources/js/jquery.min.js"></script>
+		<!-- JS Cittadino Custom -->
+		<script src="./js/cittadino.js"></script>
+		<script src="./js/turf.min.js"></script>
+
+		<script>
+			var G_DEBUG_MODE = 1;
+			
+			if(G_DEBUG_MODE != 2){
+				console.log('is debug mode --');
+			}
+		</script>
+
+		<style>
+  /* Slider opacità - stile compatto */
+  #sliderOpac {
+    max-width: 150px;
+    height: 5px;
+    background: linear-gradient(to right, #0d6efd 0%, #ccc 0%);
+    border-radius: 5px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
+
+  #sliderOpac::-webkit-slider-thumb {
+    background-color: #0d6efd;
+    border: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  #sliderOpac::-moz-range-thumb {
+    background-color: #0d6efd;
+    border: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+</style>
+
+
+		<title>Consultazione quotazioni OMI</title>
+	</head>
+
+	<body>
+		<div id="omi-info-panel" style="
+			display: none; 
+			position: absolute; 
+			left: 50%; 
+			top: 50%; 
+			transform: translate(-50%, -50%); 
+			width: 350px; 
+			background: white; 
+			padding: 15px; 
+			border: 1px solid #ccc; 
+			box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2); 
+			z-index: 1000;
+			border-radius: 10px;
+		">
+			<h5 style="text-align: center; font-weight: bold;">Zona OMI</h5>
+			<p id="omi-info-content">Caricamento...</p>
+			<div style="text-align: center;">
+				<button onclick="document.getElementById('omi-info-panel').style.display='none';" class="btn btn-danger btn-sm">Chiudi</button>
+			</div>
+		</div>
+
+
+		<!-- Pannello Download al centro -->
+		<div id="download-panel" style="
+		display: none; 
+		position: absolute; 
+		left: 50%; 
+		top: 50%; 
+		transform: translate(-50%, -50%); 
+		width: 350px; 
+		background: white; 
+		padding: 15px; 
+		border: 1px solid #ccc; 
+		box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2); 
+		z-index: 1000;
+		border-radius: 10px;">
+		<h5 style="text-align: center; font-weight: bold;" id="download-title">Download</h5>
+		<p id="download-content">Seleziona un'opzione di download</p>
+		<div style="text-align: center;">
+			<button onclick="chiudiDownloadPanel();" class="btn btn-danger btn-sm">Chiudi</button>
+		</div>
+		</div>
+
+  
+		<input type="hidden" id="comune" value="">
+		<input type="hidden" id="selezione" value="0">
+
+
+		<a href="#navbar-menu" class="visually-hidden-focusable m-2">Vai al menu principale</a>
+		<a href="#main" class="visually-hidden-focusable m-2">Vai al contenuto principale</a>
+
+		<!--HEADER -->
+		<header aria-label="Funzioni di servizio">
+			<div class="header-top-dark">
+				<div class="container py-2" style="margin-left: 0;">
+					<div class="row gx-variable align-items-center">
+						<div class="col d-none d-md-block">
+							<a href="index.htm" class="link-white fw-semibold">Agenzia delle Entrate / Geopoi</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="header-dark">
+				<div class="container py-3 py-md-4" style="margin-left: 0;">
+					<div class="row gx-variable align-items-center">
+						<div class="col-auto">
+							<a href="https://www.agenziaentrate.gov.it/portale/home" target="_blank"><img src="./img/ae_bianco.svg" alt="Portale Agenzia Entrate" class="logo" /></a>
+						</div>
+						<div class="col">
+							<h1>Consultazione quotazioni OMI<small></small>
+							</h1>
+						</div>
+					</div>
+				</div>
+			</div>
+		</header>
+
+
+
+		<!-- RFATONE ::: NAVBAR CON ATTIVAZIONE OFFCANVAS -->
+<nav class="navbar navbar-expand-md navbar-light" aria-label="Menu principale">
+	<div class="container-fluid" style="padding-left: 0px !important; padding-right: 0px !important;">
+		<div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvas-navbar-menu" aria-labelledby="offcanvas-navbar-label">
+			<div class="offcanvas-header">
+				<h1 class="offcanvas-title" id="offcanvas-navbar-label">Menu</h1>
+				<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Chiudi menu"></button>
+			</div>
+			<div class="offcanvas-body" style="padding-left: 0px !important; margin-left: 0px !important;">
+				<ul class="navbar-nav" style="padding-left: 0px !important; margin-left: 0px !important;">
+					<li class="nav-item">
+						<!--a class="nav-link" href="#" data-bs-toggle="offcanvas" data-bs-target="#ex-offcanvas" aria-controls="ex-offcanvas">
+							Funzioni
+						</a-->
+	                    <a id="link-offcanvas" class="nav-link" href="#" style="padding-left: 12px !important; margin-left: 0px !important; display: block; text-align: left;" data-bs-toggle="offcanvas" data-bs-target="#ex-offcanvas" aria-controls="ex-offcanvas">
+							<i class="bi bi-list" style="font-size: 1.3rem;"></i>
+<span style="font-size: 0.9rem; margin-left: 6px; position: relative; top: -2px;">Menu</span>
+
+						</a>
+
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</nav>
+
+
+
+
+<!-- RFATONE ::: OFFCANVAS FUNZIONALITÀ -->
+<div id="ex-offcanvas" class="offcanvas offcanvas-start" tabindex="-1" aria-labelledby="ex-offcanvas-label">
+  <div class="offcanvas-header">
+    <h3 id="ex-offcanvas-label" class="offcanvas-title"></h3>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Chiudi finestra di dialogo"></button>
+  </div>
+
+  <!-- CONTENUTO OFFCANVAS IN DUE ACCORDION -->
+  <div class="offcanvas-body">
+    <div class="accordion" id="accordionFunzioni" style="margin: 10px;">
+
+      <!-- ACCORDION 1: RICERCA -->
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingRicerca">
+		
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRicerca" aria-expanded="false" aria-controls="collapseRicerca">
+            Ricerca
+          </button>
+        </h2>
+		
+        <div id="collapseRicerca" class="accordion-collapse collapse" aria-labelledby="headingRicerca" data-bs-parent="#accordionFunzioni">
+
+          <div class="accordion-body">
+
+
+            <div class="mb-3">
+              <label for="ex-input-text" class="form-label">Ricerca per indirizzo:</label>
+              <input id="autocompleteInput" type="text" name="ex-input-text" class="form-control" />
+            </div>
+
+            <fieldset class="fieldset-bordered" style="padding-bottom: 15px;">
+				<legend class="mb-2">Ricerca per zona</legend>
+
+				<div class="mb-3">
+					<label for="prov_omi" class="form-label">Provincia</label>
+					<select name="prov_omi" id="prov_omi" class="form-select" aria-describedby="provinciaHelp">
+					<option value="">Seleziona una provincia</option>
+					</select>
+				</div>
+
+				<div class="mb-3">
+					<label for="com_omi" class="form-label">Comune</label>
+					<select name="com_omi" id="com_omi" class="form-select" aria-describedby="comuneHelp">
+					<option value="">Attendere...</option>
+					</select>
+				</div>
+
+				<div class="mb-1">
+					<label for="select_omi" class="form-label">Zona OMI</label>
+					<select name="select_omi" id="select_omi" class="form-select" aria-describedby="zonaHelp">
+					<option value="">Attendere...</option>
+					</select>
+				</div>
+			</fieldset>
+            <br>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCORDION 2: ALTRO -->
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingAltro">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAltro" aria-expanded="false" aria-controls="collapseAltro">
+            Livelli
+          </button>
+        </h2>
+        <div id="collapseAltro" class="accordion-collapse collapse" aria-labelledby="headingAltro" data-bs-parent="#accordionFunzioni">
+          <div class="accordion-body">
+
+  <!-- LIVELLI -->
+  <fieldset class="fieldset-bordered mb-4 p-3">
+    <legend class="mb-2">Livelli</legend>
+
+    <div class="form-check form-switch mb-3">
+      <input type="checkbox" id="switch-zoneOMI" name="switch-zoneOMI" class="form-check-input" checked />
+      <label for="switch-zoneOMI" class="form-check-label">Visualizza zone OMI</label>
+    </div>
+
+    <div class="form-check form-switch mb-3">
+      <input type="checkbox" id="switch-fasceOMI" name="switch-fasceOMI" class="form-check-input" />
+      <label for="switch-fasceOMI" class="form-check-label">Visualizza fasce OMI</label>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+		
+		
+  		<button id="minusButtonOpac" type="button" class="btn btn-outline-primary btn-sm" aria-label="Diminuisci opacità">-</button>
+
+  		<input type="range" class="form-range mx-2 flex-grow-1" min="0" max="100" step="1" id="sliderOpac"  style="pointer-events: none; background: linear-gradient(to right, #0d6efd 50%, #ccc 50%); height: 6px; border-radius: 5px; max-width: 150px;">
+
+  		<button id="plusButtonOpac" type="button" class="btn btn-outline-primary btn-sm" aria-label="Aumenta opacità">+</button>
+		<label for="minusButtonOpac" class="form-label">Opacit&agrave;</label>
+	</div>
+
+
+  </fieldset>
+
+			<fieldset class="fieldset-bordered">
+              <legend>Semestri</legend>
+              <div class="d-flex gap-2">
+                <select name="sem_storico" id="sem_storico_id" class="form-select w-75">
+                </select>
+              </div>
+            </fieldset>
+			<br>
+</div>
+
+        </div>
+      </div>
+
+
+
+<!-- ACCORDION 3: DOWNLOAD -->
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="headingDownload">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDownload" aria-expanded="false" aria-controls="collapseDownload">
+            Download perimetri
+          </button>
+        </h2>
+        <div id="collapseDownload" class="accordion-collapse collapse" aria-labelledby="headingDownload" data-bs-parent="#accordionFunzioni">
+
+          <div class="accordion-body">
+
+			
+  <!-- DOWNLOAD PERIMETRI -->
+  <fieldset class="fieldset-bordered p-3">
+    <legend class="mb-2">Download perimetri</legend>
+    <div id="location-info" class="mb-3 fw-bold">
+      Roma – Provincia: RM, Comune: Roma (H501)
+    </div>
+    <div class="d-flex gap-2">
+      <button id="btnDownloadComunali" type="button" class="btn btn-primary">Comunali</button>
+      <button id="btnDownloadProvinciali" type="button" class="btn btn-primary">Provinciali</button>
+    </div>
+  </fieldset>
+            <br>
+          </div>
+        </div>
+      </div>
+
+
+
+
+    </div> <!-- .accordion -->
+
+	
+
+	<br>
+           
+              <div class="d-flex gap-2">
+                <button id="guida" type="button" class="btn btn-primary">Guida all'uso</button>
+              </div> 
+            
+
+            <br>
+            <label for="info" class="form-check-label">
+              <b>Per visualizzare le quotazioni OMI interagire con la mappa cliccando con il mouse sulla zona di interesse.</b>
+            </label>
+  </div> <!-- .offcanvas-body -->
+</div>
+
+
+		<div class="tab-content"> 
+			<div id="tab-1" class="tab-pane active">	
+				<div class="row">
+					<!-- Sezione della mappa -->
+					<div class="col-12">
+						<div id="map_1" style="height: 70vh;"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!--FOOTER -->
+		<footer>
+			<div class="footer-dark">
+				<div class="container py-3 py-md-4" style="margin-left: 0;">
+					<div class="row gx-variable">
+						<div class="col-auto">
+							<img src="./img/ae_bianco.svg" alt="" class="logo" />
+						</div>
+						<div class="col">
+							<h1>
+								<span class="visually-hidden">Informazioni su </span>Consultazione quotazioni OMI
+							</h1>
+							<hr />
+							<ul class="list-inline d-inline-block me-3 mb-0">
+								<li class="list-inline-item">
+									<!--a href="#" class="link-white external-link" target="_blank">Dichiarazione di accessibilità<span class="visually-hidden">: apre una nuova finestra</span-->
+									</a>
+								</li>
+								<li class="list-inline-item">
+									<!--a href="#" class="link-white">Cookie</a-->
+								</li>
+							</ul>
+							<!--span class="fw-semibold">Ente appartenenza / Owner</span-->
+						</div>
+					</div>
+				</div>
+			</div>
+		</footer>
+	</body>
+</HTML>
