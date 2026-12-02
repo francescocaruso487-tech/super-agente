@@ -216,5 +216,78 @@
  "proposte": {
   "totale": 15,
   "aggiornato": "2026-12-02T09:09:48Z"
+ },
+ "senato": {
+  "totale": 205,
+  "maggioranza_soglia": 103,
+  "gruppi": [
+   {
+    "sigla": "M5S",
+    "nome": "Movimento 5 Stelle",
+    "n": 25,
+    "blocco": "opp",
+    "colore": "#f59e0b"
+   },
+   {
+    "sigla": "PD",
+    "nome": "Partito Democratico",
+    "n": 35,
+    "blocco": "opp",
+    "colore": "#dc2626"
+   },
+   {
+    "sigla": "IV",
+    "nome": "Italia Viva",
+    "n": 8,
+    "blocco": "opp",
+    "colore": "#c084fc"
+   },
+   {
+    "sigla": "Aut",
+    "nome": "Per le Autonomie",
+    "n": 7,
+    "blocco": "altri",
+    "colore": "#a3a3a3"
+   },
+   {
+    "sigla": "Altri",
+    "nome": "Altri: minoranze, non iscritti",
+    "n": 8,
+    "blocco": "altri",
+    "colore": "#94a3b8"
+   },
+   {
+    "sigla": "Misto",
+    "nome": "Misto (include AVS)",
+    "n": 11,
+    "blocco": "altri",
+    "colore": "#94a3b8"
+   },
+   {
+    "sigla": "FI",
+    "nome": "Forza Italia",
+    "n": 18,
+    "blocco": "magg",
+    "colore": "#0ea5e9"
+   },
+   {
+    "sigla": "FdI",
+    "nome": "Fratelli d'Italia",
+    "n": 63,
+    "blocco": "magg",
+    "colore": "#1e40af"
+   },
+   {
+    "sigla": "Lega",
+    "nome": "Lega",
+    "n": 30,
+    "blocco": "magg",
+    "colore": "#0d9488"
+   }
+  ],
+  "link": "https://www.senato.it/composizione/gruppi-parlamentari/riepilogo-della-composizione",
+  "fonte": "dati aperti del Senato",
+  "nota": "Il totale comprende i senatori a vita. Letto in automatico (dati aperti del Senato), controllato sui gruppi principali e sul totale dei seggi.",
+  "aggiornato": "2026-12-02T13:10:06Z"
  }
 }
