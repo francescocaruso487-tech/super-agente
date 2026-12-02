@@ -131,12 +131,13 @@ def scheda(s, tipo, data, n, nome=""):
     ev = leggi_aggiornamenti(a.text) if a.ok else []
     abrogata = bool(re.search(r"(?i)\batto\s+abrogato\b|\(abrogat[oa]\)", p[:40000])) or any(e.get("tutto") for e in ev)
     anno = data[:4]
+    da = next((f"{e['atto']} (G.U. {e['d']})" for e in ev if e.get("tutto")), "")
     return {
         "k": chiave(tipo, n, anno), "breve": f"{TIPI[tipo][1]} {n}/{anno}", "nome": nome, "titolo": tit[:200],
-        "url": url, "n_mod": len(ev), "abrogata": abrogata,
+        "url": url, "n_mod": len(ev), "abrogata": abrogata, "abrogata_da": da,
         "ultima": ev[-1] if ev else None,
         "eventi": [dict(e, art=e["art"][:15]) for e in ev[-6:]][::-1],
-        "letto": dt.date.today().isoformat(), "v": 4,
+        "letto": dt.date.today().isoformat(), "v": 5,
     }
 
 
@@ -179,7 +180,7 @@ def main():
     for t, d, n, nome in lavori:
         k = chiave(t, n, d[:4])
         vecchia = reg["norme"].get(k)
-        if vecchia and vecchia.get("letto") == oggi and vecchia.get("v") == 4:
+        if vecchia and vecchia.get("letto") == oggi and vecchia.get("v") == 5:
             continue
         try:
             sc = scheda(s, t, d, n, nome or (vecchia or {}).get("nome", ""))
