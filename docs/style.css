@@ -745,3 +745,18 @@ body.compatto .top{pointer-events:auto}
 .ass-tappe .t-ora{font-weight:700}.ass-tappe .t-dopo{opacity:.6}
 .ass-sicuro{flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}.ass-sicuro small{width:100%;opacity:.75}
 .ass-st-top>span{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* v132 – Faldone */
+.ass-fald-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}.ass-fald-top small{opacity:.75;flex:1}
+.ass-fsez{margin:8px 0;padding:8px 10px;border-radius:12px;border:1px solid rgba(127,127,127,.25)}
+.ass-fsez>summary{font-weight:700;cursor:pointer;padding:2px 0}.ass-fsez>summary small{font-weight:400;opacity:.7}
+.ass-fcat{display:block;margin:8px 0 2px;font-weight:700;opacity:.7;text-transform:uppercase;font-size:.72rem;letter-spacing:.03em}
+.ass-fald .ass-doc{flex-wrap:wrap;gap:4px;overflow-wrap:anywhere}.ass-fald .ass-doc>span:first-child{flex:1 1 200px;min-width:0}
+.ass-prod b{display:block;font-size:.92rem}.ass-prod small{display:block}
+.ass-fbtn{display:flex;gap:4px;flex-wrap:wrap}
+.ass-fsel{display:block;margin-top:4px;max-width:100%;font-size:.8rem;padding:3px 6px;border-radius:8px}
+.ass-chk{display:flex;align-items:baseline;gap:6px;width:100%;text-align:left;background:none;border:0;padding:6px 2px;border-bottom:1px solid rgba(127,127,127,.15);font:inherit;color:inherit;overflow-wrap:anywhere}
+.ass-chk span{flex:1}.ass-chk small{opacity:.65;white-space:nowrap}.ass-chk-ok span{opacity:.7}
+.ass-fbar{display:block;width:100%;margin:4px 0 8px;padding:8px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.3);background:var(--card,#f4f6fb);text-align:left;font:inherit;font-size:.88rem;color:inherit;overflow-wrap:anywhere}
+.ass-fald .ass-imp{display:inline-block;margin:6px 6px 0 0}
+.ass-fald .ass-doc span,.ass-prod b{white-space:normal;text-overflow:clip;overflow:visible}
+.ass-fsez .ass-nota{display:block;margin-top:6px}.ass-fsez [data-ass-chiedidoc]{margin-top:8px}

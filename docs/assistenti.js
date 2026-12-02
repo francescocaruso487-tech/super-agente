@@ -348,7 +348,7 @@ Sei un professionista giovane, preparato e intraprendente: fai formazione contin
     const p = pratica(A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id), clm = cliente(p.cliente) || {};
     const mem = (p.fatti || []).length || (clm.profilo || []).length ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
-    return aggiornamentoFigura(f) + `\n\n=== STUDIO ASSOCIATO ===
+    return aggiornamentoFigura(f) + istrFaldone(p) + `\n\n=== STUDIO ASSOCIATO ===
 Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
 Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
@@ -1135,7 +1135,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     let h = `<div class="ass-ph"><button class="mini" data-ass-studio>← Studio</button><b>📁 ${esc(p.titolo)}</b></div>`;
     const azioni = `      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
     const pt = A.ptab || "chat", nD = (A.docs[p.id] || []).length;
-    h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📎", "Doc" + (nD ? " " + nD : "")], ["attrezzi", "🧰", "Attrezzi"], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
+    h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📁", "Faldone" + (nD ? " " + nD : "")], ["attrezzi", "🧰", "Attrezzi"], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
     const cc = cliente(p.cliente);
     if (pt === "chat") h += statoPratica(p);
     if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
@@ -1151,10 +1151,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const bm = ([k, m]) => `<button class="ass-azb" data-ass-mod="${k}">${m.ic} ${esc(m.nome.split(" – ")[0])}${completezza(p, k) ? `<small> · ${completezza(p, k)}</small>` : ""}</button>`;
     const sqm = squadra(p), miei = MM.filter(([, m]) => m.per.some((x) => sqm.includes(x))), altri = [];
     if (pt === "modelli") h += `<div class="ass-docs"><b>🧾 Modelli guidati</b><div class="ass-azgrid">${miei.map(bm).join("")}</div><small class="ass-nota">Moduli precompilati con i dati della pratica: completi le informazioni e l'app produce il documento.</small></div>`;
-    if (pt === "doc") h += `<div class="ass-docs"><b>📎 Documenti della pratica ${D && D.length ? `<small>${D.length}</small>` : ""}</b>
-      ${(D || []).map((d) => `<div class="ass-doc"><span>${/pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : "🖼️"} ${esc(d.nome)} <small>${MB(d.size)}${d.priv ? " · 🔒 solo telefono" : ""}</small>${/word/.test(d.mime) ? `<button class="mini" data-ass-docget="${d.id}">⬇️</button>` : ""}${/^image\/|pdf/.test(d.mime) ? `<button class="mini" data-ass-dococr="${d.id}" title="Leggi i dati dalla foto">🔎 Leggi</button>` : ""}</span><button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></div>`).join("")}
-      <label class="mini ass-imp">＋ Aggiungi PDF o foto<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
-      <small class="ass-nota">L'assistente legge questi documenti a ogni domanda (contratti, perizie, visure, avvisi, planimetrie…). Max 15 MB in tutto.</small></div>`;
+    if (pt === "doc") h += renderFaldone(p);
     if (pt === "attrezzi") h += renderAttrezzi(p);
     if (pt === "modelli" && window.CALCOLI) h += `<details class="ass-azioni" id="ass-calcdet"${A.calcFocus ? " open" : ""}><summary>🧮 Calcolatori</summary>${window.CALCOLI.render(p.fig)}</details>`;
     if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).filter(([k]) => ["decidi", "insegna", "piano", "consegne", "lezioni"].includes(k) || (k === "diagnosi" && squadra(p).some((id) => ["geometra", "ingegnere", "architetto", "perito", "geologo", "costruttore", "condominio", "valutatore", "antincendio", "acustica", "energia"].includes(id))) || squadra(p).some((id) => (STRUMENTI[id] || Object.keys(AZIONI)).includes(k))).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
@@ -1167,6 +1164,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (pt !== "chat") return h;
     h += `<div class="ass-chat">`;
     if (p.corso) h += pannelloCorso(p);
+    { const cf = contaFaldone(p); if (cf.car || cf.prep || cf.C.length) h += `<button class="ass-fbar" data-ptab="doc">📁 Faldone: ${cf.car} caricati · ${cf.prep} preparati${cf.C.length ? ` · ${cf.manca ? "❌ " + cf.manca + " mancano" : "✅ completo"}` : ""}</button>`; }
     if (!M.length) h += `<div class="ass-vuoto"><p>Cartella pronta. Scrivi la prima domanda su questa pratica: la conversazione resta salvata qui.</p>
       ${esempi(f).map((e) => `<button class="ass-es" data-ass-es="${esc(e)}">${esc(e)}</button>`).join("")}</div>`;
     M.forEach((m, i) => {
@@ -1233,6 +1231,92 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     })[f.id] || [];
   }
   function aggiorna() { controllaUscita(); const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { box.innerHTML = render(); setTimeout(() => segna(false), 0); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u) u.scrollIntoView({ block: "start" }); } } }
+  // ---------- 📁 FALDONE della pratica: caricati da te, preparati dallo Studio, da software, cosa manca ----------
+  const CAT_DOC = ["Identità e deleghe", "Catasto", "Titoli edilizi e urbanistica", "Contratti e atti", "Progetto, disegni e calcoli", "Foto e sopralluogo", "Certificazioni e impianti", "Corrispondenza ed enti", "Da software", "Altro"];
+  const STATI_DOC = { bozza: "✏️ In preparazione", rivedere: "🔁 Da rivedere: manca qualcosa", inviato: "📤 Inviato" };
+  function catDa(d) {
+    if (d.cat) return d.cat; const n = normQ(d.nome || "");
+    if (d.sw || (!/pdf|image\/|word/.test(d.mime || "") && !/\.(pdf|jpe?g|png|docx?)$/.test(n))) return "Da software";
+    if (/identit|carta d|patente|passaporto|delega|procura|codice fiscale|tessera/.test(n)) return "Identità e deleghe";
+    if (/visura|planimetri|catast|docfa|pregeo|estratto di mappa|mappa/.test(n)) return "Catasto";
+    if (/cila|scia|permesso|condono|sanatoria|concessione|licenza|agibilit|prg|puc|urbanistic|cdu/.test(n)) return "Titoli edilizi e urbanistica";
+    if (/contratt|rogito|atto|compravendit|preliminare|successione|comodato|locazion/.test(n)) return "Contratti e atti";
+    if (/progett|tavol|pianta|prospett|sezion|computo|relazion|calcol|dwg|dxf/.test(n)) return "Progetto, disegni e calcoli";
+    if (/ape|conformit|certific|collaudo|dichiarazion|impiant|cpi/.test(n)) return "Certificazioni e impianti";
+    if (/pec|lettera|comunicazion|richiesta|diffida|verbale|protocoll/.test(n)) return "Corrispondenza ed enti";
+    if (/^image\//.test(d.mime || "") || /foto|img|sopralluog/.test(n)) return "Foto e sopralluogo";
+    return "Altro";
+  }
+  const softwareTeam = (p) => { const L = [], v = new Set(); squadra(p).forEach((id) => (SOFTWARE[id] || []).forEach((sw) => { if (!v.has(sw)) { v.add(sw); L.push({ sw, fig: id }); } })); return L; };
+  const titoloDoc = (m) => m.sw ? "🧰 " + m.sw + (m.swc ? " – " + m.swc : "") : m.mid ? ((MOD()[m.mid] || {}).ic || "📄") + " " + (MOD()[m.mid] || {}).nome : m.az && AZIONI[m.az] ? AZIONI[m.az][0] : "📄 " + String(m.t || "").split("\n").find((x) => x.trim()).replace(/[#*]/g, "").trim().slice(0, 70);
+  function prodotti(pid) { const M = msgsDi(pid); return M.map((m, i) => ({ m, i, d: m.d || (M[i - 1] || {}).d || 0 })).filter((x) => eDoc(x.m)); }
+  const GENERICHE = new Set(["eventuale", "eventuali", "comune", "copia", "rilasciata", "aggiornata", "aggiornate", "aggiornati", "necessari", "presenti", "documenti", "proprietario", "cliente", "committente", "richiesta", "tecnico", "dichiarazione"]);
+  const chiaveDoc = (t) => normQ(t).replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
+  function checklistDoc(p) {
+    const M = msgsDi(p.id), mids = [...new Set([...M.filter((m) => m.mid).map((m) => m.mid), ...docInCorso(p).map((d) => d.mid), ...(p.proposti || [])])].filter((mid) => (window.GUIDE || {})[mid]);
+    const SIN = { "Foto e sopralluogo": "fotografica fotografie", "Catasto": "catastale planimetria visura", "Identità e deleghe": "documento identita delega" };
+    const D = (A.docs[p.id] || []).map((d) => normQ(d.nome + " " + catDa(d) + " " + (SIN[catDa(d)] || "") + " " + (d.sw || ""))).join(" | "), out = [], visti = new Set();
+    mids.forEach((mid) => (window.GUIDE[mid].doc || []).forEach((t) => { const k = chiaveDoc(t); if (visti.has(k)) return; visti.add(k);
+      const man = (p.chk || {})[k], parole = (normQ(t).match(/[a-z]{6,}/g) || []).filter((w) => !GENERICHE.has(w)).map((w) => w.slice(0, -2));
+      const auto = parole.some((w) => new RegExp("(^|[^a-z])" + w).test(D)) ? "ok" : "manca";
+      out.push({ k, t, mid, st: man || auto, man: !!man }); }));
+    return out;
+  }
+  function contaFaldone(p) { const D = A.docs[p.id] || [], C = checklistDoc(p); return { car: D.length, prep: prodotti(p.id).length, manca: C.filter((c) => c.st === "manca").length, C }; }
+  function istrFaldone(p) {
+    const D = A.docs[p.id] || [], P = prodotti(p.id), C = checklistDoc(p); if (!D.length && !P.length && !C.length) return "";
+    return maschera(`\n\n=== FALDONE DELLA PRATICA ===
+Caricati dall'utente: ${D.length ? D.map((d) => `${d.nome} [${catDa(d)}${d.sw ? ", " + d.sw : ""}]`).join("; ") : "nessuno"}.
+Preparati dallo studio: ${P.length ? P.map((x) => `${titoloDoc(x.m)} (${STATI_DOC[x.m.st || "bozza"]})`).join("; ") : "nessuno"}.
+${C.length ? `Documenti che servono: ${C.map((c) => `${c.t} = ${c.st === "ok" ? "c'è" : c.st === "studio" ? "lo prepara lo studio" : "MANCA"}`).join("; ")}.
+Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo chiaramente e indica a chi chiederlo.` : ""}`, p.id);
+  }
+  const swPrompt = (sw, cosa) => `Prepara l'ELABORATO che lo studio produce con il software «${sw}» per questa pratica${cosa ? ": " + cosa : ""}. Riproduci struttura, sezioni, tabelle, codici e campi tipici di quello che esce da quel software (intestazioni, voci, riepiloghi, quadri), con contenuti completi e specifici per questa pratica. Se il software lavora con dati in tabella (voci di computo, elenchi, quantità, parametri), aggiungi una TABELLA in formato | colonna | colonna | pronta da copiare in Excel e importare nel software. Dove mancano dati usa segnaposto tra parentesi quadre. In fondo scrivi «Da completare in ${sw}:» con i passaggi pratici (cosa inserire, controllare, stampare, firmare, trasmettere): l'elaborato ufficiale va generato, firmato e trasmesso con il software o il portale originale. Non dire di aver usato davvero il software.`;
+  function htmlWord(testo, titolo) {
+    const corpo = md(String(testo).replace(/\s?\[[NAB]\d+\]/g, ""), { news: [], atti: [], bandi: [] });
+    return `\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(titolo || "documento")}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.4}h4{font-size:13pt;margin:14pt 0 4pt}</style></head><body>${corpo}</body></html>`;
+  }
+  const nomeFile = (t) => String(t || "documento").replace(/[\\/:*?"<>|#{}]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 70) || "documento";
+  async function zipFaldone(pid) {
+    const p = pratica(pid); if (!p) return; await caricaDocs(pid);
+    const enc = new TextEncoder(), files = [], idx = [`FALDONE: ${p.titolo}`, `Creato il ${new Date().toLocaleString("it-IT")}`, ""];
+    const D = A.docs[pid] || [];
+    idx.push("01 CARICATI DA TE"); for (const d of D) { const cat = catDa(d); try { files.push({ nome: `01 Caricati da te/${cat}/${nomeFile(d.nome)}`, dati: new Uint8Array(await d.blob.arrayBuffer()) }); idx.push(`- [${cat}] ${d.nome}${d.sw ? " (" + d.sw + ")" : ""}`); } catch (e) {} }
+    idx.push("", "02 PREPARATI DALLO STUDIO");
+    prodotti(pid).forEach((x, k) => { const t = titoloDoc(x.m).replace(/^\S+\s/, ""), dir = x.m.sw ? "03 Elaborati come da software" : "02 Preparati dallo Studio";
+      files.push({ nome: `${dir}/${String(k + 1).padStart(2, "0")} ${nomeFile(t)}.doc`, dati: enc.encode(htmlWord(compila(x.m.t, pid, x.m.mid), t)) });
+      idx.push(`- ${t} · ${nomeFig(x.m.fig)} · ${x.d ? dataB(x.d) : ""} · ${STATI_DOC[x.m.st || "bozza"]}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}`); });
+    const C = checklistDoc(p); if (C.length) { idx.push("", "COSA SERVE"); C.forEach((c) => idx.push(`${c.st === "ok" ? "[x]" : c.st === "studio" ? "[S]" : "[ ]"} ${c.t}`)); }
+    files.unshift({ nome: "00 Indice del faldone.txt", dati: enc.encode(idx.join("\r\n")) });
+    const blob = zipStore(files, "application/zip"), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `Faldone - ${nomeFile(p.titolo)} - ${new Date().toISOString().slice(0, 10)}.zip`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    window.__ultimoZip = { n: files.length, nomi: files.map((f) => f.nome), indice: idx.join("\n") };
+  }
+  function renderFaldone(p) {
+    const D = A.docs[p.id] || [], P = prodotti(p.id), C = checklistDoc(p), sw = softwareTeam(p), gruppi = {};
+    D.forEach((d) => { (gruppi[catDa(d)] = gruppi[catDa(d)] || []).push(d); });
+    const ic = (d) => /pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : /^image/.test(d.mime) ? "🖼️" : "🧰";
+    const mancano = C.filter((c) => c.st === "manca");
+    let h = `<div class="ass-docs ass-fald"><div class="ass-fald-top"><b>📁 Faldone</b><small>${D.length} caricati · ${P.length} preparati${C.length ? ` · ${mancano.length} mancano` : ""}</small>${D.length || P.length ? `<button class="mini" data-ass-zip>⬇️ Scarica tutto (ZIP)</button>` : ""}</div>`;
+    if (C.length) h += `<details class="ass-fsez" open><summary>📋 Cosa serve <small>${C.length - mancano.length}/${C.length}</small></summary>${C.map((c) => `<button class="ass-chk ass-chk-${c.st}" data-ass-chk="${esc(c.k)}">${c.st === "ok" ? "✅" : c.st === "studio" ? "📄" : "❌"} <span>${esc(c.t)}</span><small>${c.st === "ok" ? (c.man ? "c'è" : "trovato tra i caricati") : c.st === "studio" ? "lo prepara lo Studio" : "manca"}</small></button>`).join("")}
+      ${mancano.length ? `<button class="mini ass-si" data-ass-chiedidoc>📨 Messaggio al cliente con ciò che manca</button>` : ""}<small class="ass-nota">Dalle guide dei documenti in corso. Tocca una voce per cambiarla: ❌ manca → ✅ c'è → 📄 lo prepara lo Studio.</small></details>`;
+    h += `<details class="ass-fsez" open><summary>📥 Caricati da te <small>${D.length}</small></summary>${Object.keys(gruppi).sort((a, b) => CAT_DOC.indexOf(a) - CAT_DOC.indexOf(b)).map((g) => `<div class="ass-fgr"><small class="ass-fcat">${esc(g)}</small>${gruppi[g].map((d) => `<div class="ass-doc"><span>${ic(d)} ${esc(d.nome)} <small>${MB(d.size)}${d.sw ? " · " + esc(d.sw) : ""}${d.priv ? " · 🔒 solo telefono" : ""}${d.escluso && !d.priv ? " · non letto dall'IA" : ""}</small>
+        <select class="ass-fsel" data-docat="${d.id}" aria-label="Categoria">${CAT_DOC.map((c) => `<option${c === catDa(d) ? " selected" : ""}>${c}</option>`).join("")}</select>${catDa(d) === "Da software" ? `<select class="ass-fsel" data-dosw="${d.id}" aria-label="Software"><option value="">Quale software?</option>${sw.map((x) => `<option${x.sw === d.sw ? " selected" : ""}>${esc(x.sw)}</option>`).join("")}</select>` : ""}</span>
+        <span class="ass-fbtn"><button class="mini" data-ass-docget="${d.id}" aria-label="Scarica">⬇️</button>${/^image\/|pdf/.test(d.mime) ? `<button class="mini" data-ass-dococr="${d.id}" title="Leggi i dati dalla foto">🔎</button>` : ""}<button class="mini" data-ass-docdel="${d.id}" aria-label="Rimuovi">✕</button></span></div>`).join("")}</div>`).join("") || `<p class="ass-nota">Nessun documento caricato.</p>`}
+      <label class="mini ass-imp">＋ PDF o foto (li legge l'assistente)<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
+      <label class="mini ass-imp">＋ File dai software (PriMus, TerMus, CAD, Excel, XML…)<input type="file" multiple id="ass-file-sw" hidden></label>
+      <small class="ass-nota">PDF e foto vengono letti dall'assistente a ogni domanda (max 15 MB). I file dei software restano nel faldone e nello ZIP.</small></details>`;
+    h += `<details class="ass-fsez" open><summary>📄 Preparati dallo Studio <small>${P.length}</small></summary>${P.map((x) => { const fm = FIGURE.find((y) => y.id === x.m.fig) || {}; return `<div class="ass-doc ass-prod"><span><b>${esc(titoloDoc(x.m))}</b><small>${fm.ic || ""} ${esc(fm.nome || "")}${x.d ? " · " + dataB(x.d) : ""}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}</small>
+        <select class="ass-fsel" data-docst="${x.i}" aria-label="Stato">${Object.entries(STATI_DOC).map(([k, v]) => `<option value="${k}"${(x.m.st || "bozza") === k ? " selected" : ""}>${v}</option>`).join("")}</select></span>
+        <span class="ass-fbtn"><button class="mini" data-ass-vaimsg="${x.i}" aria-label="Apri nella chat">👁</button><button class="mini" data-ass-word="${x.i}" aria-label="Scarica Word">⬇️</button><button class="mini" data-ass-pesce="${x.i}" title="Revisione a mente fresca">🐟</button>${superato(p, x.m) && (x.m.mid || x.m.az || x.m.sw) ? `<button class="mini" data-ass-rigen="${x.i}" title="Rigenera">🔄</button>` : ""}</span></div>`; }).join("") || `<p class="ass-nota">Ancora nessuno. Li prepari da 🧾 Modelli, con gli strumenti o qui sotto con i software.</p>`}</details>`;
+    h += `<details class="ass-fsez"${P.length ? "" : " open"}><summary>🧰 Prepara come con i software dello Studio</summary>
+      <label class="ass-campo"><small>Software</small><select id="ass-swsel">${squadra(p).map((id) => { const f = FIGURE.find((y) => y.id === id); return `<optgroup label="${esc(f.ic + " " + f.nome)}">${sw.filter((x) => x.fig === id).map((x) => `<option value="${esc(x.fig + "|" + x.sw)}">${esc(x.sw)}</option>`).join("")}</optgroup>`; }).join("")}</select></label>
+      <label class="ass-campo"><small>Cosa ti serve</small><input id="ass-swcosa" type="text" placeholder="es. computo dei lavori del bagno, POS del cantiere, legge 10" autocomplete="off"></label>
+      <button class="pop-btn" data-ass-swvai ${A.attesa ? "disabled" : ""}>🧰 Prepara l'elaborato</button>
+      <small class="ass-nota">Ogni professionista prepara l'elaborato con la struttura del suo software (sezioni, tabelle, voci da importare) e ti dice cosa completare nel programma: quello ufficiale va generato e firmato con il software originale. Per altri software chiama il collega dalla chat.</small></details></div>`;
+    return h;
+  }
+
   // ---------- 🎓 Fammi studiare: test d'ingresso, percorso a tappe, lezioni, esercizi, cose imparate ----------
   const appresoDi = (pid) => get("ass_appreso", []).filter((x) => x.pid === pid);
   function istrCorso(p) {
@@ -1269,7 +1353,7 @@ ${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; "
     return hashS(JSON.stringify({ c: cc, i: p.imm || {}, d: m.mid ? (p.moduli || {})[m.mid] || {} : null }));
   }
   const eDoc = (m) => m && m.r === "a" && (m.mid || m.doc) && !m.rev;
-  const superato = (p, m) => eDoc(m) && m.imp && impronta(p, m) !== m.imp;
+  const superato = (p, m) => !!(eDoc(m) && m.imp && impronta(p, m) !== m.imp);
   function sistemaRevisore(pid, info) {
     const p = pratica(pid) || {};
     return `Sei un REVISORE ESTERNO e indipendente dello studio tecnico: un professionista esperto che NON ha partecipato alla conversazione e vede questo documento per la prima volta, «a mente fresca».
@@ -1288,16 +1372,16 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = A.aperta;
-    if ((!testo && !opz.azione && !opz.modulo) || A.attesa || !pid) return;
+    if ((!testo && !opz.azione && !opz.modulo && !opz.swDoc) || A.attesa || !pid) return;
     if (!opz.intervento && !opz.tieniVoce) zitto();
-    if (testo && !opz.nascondi && !opz.azione && !opz.modulo) {
+    if (testo && !opz.nascondi && !opz.azione && !opz.modulo && !opz.swDoc) {
       annota(pid, testo);
       const pp = pratica(pid); // pratica aperta dal fascicolo: alla prima richiesta va al professionista giusto
       if (pp && pp.coll && pp.coll.attiva && pp.coll.coda.length && !opz.intervento && !opz.dentroColloquio) { A.bozza = ""; const i0 = $("#ass-in"); if (i0) i0.value = ""; rispostaColloquio(pid, testo); return; }
       if (pp && / – nuova pratica$/.test(pp.titolo) && !msgsDi(pid).some((m) => m.r === "u")) { const sm = smista(testo), cl = cliente(pp.cliente), ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo); pp.fig = sm.fig; pp.team = sm.team; A.fig = sm.fig; pp.titolo = `${cl ? cl.nome + " – " : ""}${ogg ? ogg[1] : testo.slice(0, 50)}`; salvaLista(); }
     }
     const mo = opz.modulo && MOD()[opz.modulo];
-    const az = opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
+    const az = opz.swDoc ? [`🧰 ${opz.swDoc}`, swPrompt(opz.swDoc, testo)] : opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
     const mostra = az ? `${az[0]}${testo ? " — " + testo : ""}` : testo;
     A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid;
     aggiorna();
@@ -1327,7 +1411,8 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
         if (pf && nuovi.length) { pf.fatti = pf.fatti || []; nuovi.forEach((t2) => { if (!pf.fatti.some((y) => y.t.toLowerCase() === t2.toLowerCase())) pf.fatti.push({ t: t2, fig: chi, d: Date.now() }); }); pf.fatti = pf.fatti.slice(-60); salvaLista(); }
         const cf2 = pf && cliente(pf.cliente); if (cf2 && perCli.length) { cf2.profilo = cf2.profilo || []; perCli.forEach((t2) => { if (!cf2.profilo.some((y) => y.t.toLowerCase() === t2.toLowerCase())) cf2.profilo.push({ t: t2, d: Date.now() }); }); cf2.profilo = cf2.profilo.slice(-40); salvaClienti(); } }
       { const nc = []; r.testo = r.testo.replace(/^\s*\**NUOVA COMPETENZA:?\**\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, t2, m2) => { nc.push({ id: nuovoId(), fig: chi, t: t2.trim().slice(0, 140), m: (m2 || "").trim().slice(0, 160), da: "chat" }); return ""; }).trim(); if (nc.length) { const L = get("ass_imparare", []); nc.forEach((x) => { if (!L.some((y) => y.t === x.t)) L.push(x); }); put("ass_imparare", L.slice(-60)); r.testo += `\n\n🆕 **Nuova competenza da imparare:** ${nc.map((x) => x.t).join("; ")} (in Accoglienza → Da imparare).`; } }
-      M.push({ r: "a", fig: chi, calc: calc.length ? calc : undefined, verbale: opz.verbale || undefined, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", az: opz.azione || undefined, rev: opz.revisione ? true : undefined, imp: az && opz.azione !== "checklist" && opz.azione !== "controlla" ? impronta(pratica(pid), { mid: opz.modulo }) : undefined, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      M.push({ r: "a", fig: chi, calc: calc.length ? calc : undefined, verbale: opz.verbale || undefined, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", az: opz.azione || undefined, sw: opz.swDoc || undefined, swc: opz.swDoc ? testo.slice(0, 80) || undefined : undefined, d: Date.now(), rev: opz.revisione ? true : undefined, imp: az && opz.azione !== "checklist" && opz.azione !== "controlla" ? impronta(pratica(pid), { mid: opz.modulo }) : undefined, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      if (opz.revisione && opz.revisione.i != null && M[opz.revisione.i] && eDoc(M[opz.revisione.i])) { if (/da correggere/i.test(r.testo)) M[opz.revisione.i].st = "rivedere"; }
       if (M.length > 300) M.splice(0, M.length - 300);
       if (autoC) autoC.idx = M.length - 1;
       { const pq = pratica(pid); if (pq) { if (aggiornaScadenze(pq)) salvaLista();
@@ -2023,8 +2108,16 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
     if (e.target.dataset && e.target.dataset.vimp) { const k = e.target.dataset.vimp, imp = VI(); imp[k] = e.target.type === "checkbox" ? e.target.checked : k === "vel" ? +e.target.value : e.target.value; put("ass_vimp", imp); if (k === "motore" && imp.motore === "auto") put("ass_tts_skip", 0); const sm2 = e.target.closest("details"); aggiorna(); const d2 = document.querySelector(".ass-vimp"); if (d2 && sm2) d2.open = true; }
     if (e.target.id === "ass-voce") { V.on = e.target.checked; put("ass_voce", V.on); if (!V.on) zitto(); }
+    if (e.target.dataset && e.target.dataset.docst != null && A.aperta) { const M = msgsDi(A.aperta), m = M[+e.target.dataset.docst]; if (m) { m.st = e.target.value; put("ass_p_" + A.aperta, M); aggiorna(); } return; }
+    if (e.target.dataset && (e.target.dataset.docat || e.target.dataset.dosw) && A.aperta) { const d = (A.docs[A.aperta] || []).find((x) => x.id === (e.target.dataset.docat || e.target.dataset.dosw)); if (d) { if (e.target.dataset.docat) d.cat = e.target.value; else d.sw = e.target.value || undefined; await addDoc(d); caricaDocs(A.aperta); } return; }
+    if (e.target.id === "ass-file-sw" && A.aperta) {
+      const pid = A.aperta; let tot = (A.docs[pid] || []).filter((d) => d.escluso).reduce((s, d) => s + d.size, 0); const scartati = [];
+      for (const f of e.target.files) { if (tot + f.size > 40 * 1048576) { scartati.push(f.name + " (troppo grande)"); continue; } tot += f.size;
+        await addDoc({ id: nuovoId(), pid, nome: f.name, mime: f.type || "application/octet-stream", size: f.size, blob: f, creato: Date.now(), escluso: true, cat: "Da software" }); }
+      A.errore = scartati.length ? "Non aggiunti: " + scartati.join(", ") + ". Max 40 MB per i file dei software." : ""; caricaDocs(pid); return;
+    }
     if (e.target.id === "ass-file" && A.aperta) {
-      const pid = A.aperta; let tot = (A.docs[pid] || []).reduce((s, d) => s + d.size, 0); const scartati = [];
+      const pid = A.aperta; let tot = (A.docs[pid] || []).filter((d) => !d.escluso).reduce((s, d) => s + d.size, 0); const scartati = [];
       for (const f of e.target.files) {
         if (!/pdf|image\//.test(f.type)) { scartati.push(f.name + " (formato)"); continue; }
         if (tot + f.size > 15 * 1048576) { scartati.push(f.name + " (troppo grande)"); continue; }
@@ -2051,8 +2144,13 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-lnext]")) { saltaFrase(1); return; }
     if (t.closest("[data-ass-lstop]")) { zitto(); aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-    const pz = t.closest("[data-ass-pesce]"); if (pz) { const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
-    const rg = t.closest("[data-ass-rigen]"); if (rg) { const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; if (m.mid) invia("", { modulo: m.mid, fig: m.fig }); else if (m.az) invia("", { azione: m.az, fig: m.fig }); } return; }
+    const pz = t.closest("[data-ass-pesce]"); if (pz) { const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
+    const rg = t.closest("[data-ass-rigen]"); if (rg) { const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; if (m.mid) invia("", { modulo: m.mid, fig: m.fig }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig }); else if (m.az) invia("", { azione: m.az, fig: m.fig }); } return; }
+    if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
+    const ck = t.closest("[data-ass-chk]"); if (ck) { const pc = pratica(A.aperta), it = checklistDoc(pc).find((c) => c.k === ck.dataset.assChk); if (it) { pc.chk = pc.chk || {}; pc.chk[it.k] = { manca: "ok", ok: "studio", studio: "manca" }[it.st]; salvaLista(); aggiorna(); } return; }
+    if (t.closest("[data-ass-chiedidoc]")) { const pc = pratica(A.aperta), man = checklistDoc(pc).filter((c) => c.st === "manca").map((c) => c.t); if (man.length) invia("📨 Messaggio al cliente: documenti che mancano", { extra: `Scrivi un MESSAGGIO BREVE E CORTESE per il cliente (da mandare su WhatsApp o per email), dandogli del lei, con l'elenco puntato dei documenti che ci servono per la pratica e, per ognuno, in una riga dove trovarlo o chi lo rilascia. Chiudi chiedendo di inviarli anche come foto leggibili. Niente altro testo.\n\nDOCUMENTI CHE MANCANO:\n${man.map((x) => "- " + x).join("\n")}` }); return; }
+    const vm = t.closest("[data-ass-vaimsg]"); if (vm) { A.ptab = "chat"; aggiorna(); setTimeout(() => { const el = document.querySelector(`.ass-a[data-mi="${vm.dataset.assVaimsg}"]`); if (el) el.scrollIntoView({ block: "start" }); }, 60); return; }
+    if (t.closest("[data-ass-swvai]")) { const v = (($("#ass-swsel") || {}).value || "").split("|"), cosa = (($("#ass-swcosa") || {}).value || "").trim(); if (v[1]) invia(cosa, { swDoc: v.slice(1).join("|"), fig: v[0] }); return; }
     const sm = t.closest("[data-ass-semplice]"); if (sm) { const M = msgsDi(A.aperta), m = M[+sm.dataset.assSemplice]; if (m) invia("🤔 Non ho capito bene: me lo spieghi in modo più semplice?", { extra: `Rispiega la tua risposta qui sotto IN MODO MOLTO SEMPLICE, come a una persona che non è del mestiere: frasi brevi, niente sigle (o spiegale), un esempio concreto della vita di tutti i giorni, e alla fine «In pratica:» con 2-3 cose da fare. Non aggiungere argomenti nuovi.\n\nRISPOSTA DA RISPIEGARE:\n${String(m.t).slice(0, 6000)}`, fig: m.fig }); return; }
     const icp = t.closest("[data-ass-incompiti]"); if (icp) { const M = msgsDi(A.aperta), m = M[+icp.dataset.assIncompiti]; if (m) invia("📋 Trasforma questa risposta in compiti", { compiti: true, extra: `Trasforma la risposta qui sotto in COMPITI concreti per lo studio, in ordine, uno per riga, usando ESATTAMENTE il formato «COMPITO: <id del professionista> | <cosa fare, chiaro e breve> | <quando: es. entro 7 giorni, entro il 15 gennaio, subito>». Indica chi lo fa scegliendo tra i professionisti della squadra. Prima dei compiti scrivi una frase di riepilogo. Niente altro testo.\n\nRISPOSTA:\n${String(m.t).slice(0, 6000)}`, fig: m.fig }); return; }
     if (t.closest("[data-ass-stanza]")) { A.stanzaAperta = !t.closest("details").open; return; }
