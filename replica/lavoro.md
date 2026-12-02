@@ -104,3 +104,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Strumenti parlati (decidi, insegna, piano, diagnosi, lezioni, decisioni, quale) restano in chat, non nel Faldone.
 - Corretto: i calcolatori dentro la pratica allargavano la pagina.
 - Test: replica/test/e2e/ricerca_decisioni.py
+
+## v137 – idee da msitarzewski/agency-agents (MIT, nessun codice copiato)
+- 🪪 Scheda professionale per tutte le 26 figure (missione, cosa consegna, regole comuni dello Studio, come misura un lavoro fatto bene, stile): nella stanza e nel prompt.
+- 📊 Sintesi per il cliente (strumento, nel Faldone, senza scaletta; usa compiti e decisioni).
+- 🚦 Controllo prima di inviare: quando un elaborato passa a Inviato verifica revisione 🐟, dati cambiati, segnaposto vuoti, documenti mancanti, dati cliente non inseriti; Correggi / Rigenera / Invia lo stesso.
+- Test: replica/test/e2e/scheda_sintesi_gate.py
