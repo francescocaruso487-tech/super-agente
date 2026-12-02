@@ -96,3 +96,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Word degli elaborati ora .docx vero (titoli, tabelle, grassetti) anche nello ZIP.
 - 📑 Prima la scaletta (interruttore in Modelli, attivo di base): per elaborati/modelli/software prima l indice da approvare, cambiare o lasciare; poi il documento segue la scaletta.
 - Test: replica/test/e2e/carta_scaletta.py (docx verificato con python-docx e LibreOffice).
+
+## v136 – altre idee da mattpocock/skills (research, wayfinder, ask-matt), rifatte da zero
+- 🔎 Ricerca su fonti ufficiali: nota di ricerca con fonti per ogni affermazione, nel Faldone (salta la scaletta).
+- 🗺️ Mappa delle decisioni: DECISIONE: chi | domanda | cosa sapere | cosa blocca → p.decisioni in ✅ Compiti, una alla volta (💬 Parliamone, ✅ Decisa → memoria della pratica).
+- 🧭 Quale strumento mi serve? (in 🧾 Modelli): APRI: modello|calcolo|strumento → pulsanti che aprono; id non esistenti scartati.
+- Strumenti parlati (decidi, insegna, piano, diagnosi, lezioni, decisioni, quale) restano in chat, non nel Faldone.
+- Corretto: i calcolatori dentro la pratica allargavano la pagina.
+- Test: replica/test/e2e/ricerca_decisioni.py
