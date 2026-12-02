@@ -1,0 +1,165 @@
+### zone 5
+{"type": "Feature", "id": "RWDfc5qshQmt", "style": {"LineStyle": {"color": "A0000000", "width": "1"}, "PolyStyle": {"color": "A03B3366"}}, "properties": {"descZona": "MARCIANISE Zona: B2 Semestre: 2025/1", "codCom": "E932", "zona": "B2"}}
+vertici 1672
+### OMI r8 B2
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Length: 120
+Content-Type: text/html; charset=UTF-8
+bytes: 120
+[{"LINK_ZONA":"CE00003549","DESCR_TIPOLOGIA":"Residenziale"},{"LINK_ZONA":"CE00003549","DESCR_TIPOLOGIA":"Commerciale"}]
+
+### OMI r7
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=UTF-8
+bytes: 47613
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+xsi:schemaLocation="http://www.opengis.net/kml/2.2 
+http://schemas.opengis.net/kml/2.2.0/ogckml22.xsd">
+<Document>
+<name>MARCIANISE (CE) Anno/Semestre 2025/1 generato il 13/10/2025 15:33</name>
+<Style id="style_160_102-51-59_0-0-0_1">
+<LineStyle>
+<color>A0000000</color>
+<width>1</width>
+</LineStyle>
+<PolyStyle>
+<color>A03B3366</color>
+</PolyStyle>
+</Style>
+<Style id="style_160_230-230-36_0-0-0_1">
+<LineStyle>
+<color>A0000000</color>
+<width>1</width>
+</LineStyle>
+<PolyStyle>
+<color>A024E6E6</color>
+</PolyStyle>
+</Style>
+<Style id="style_160_26-166-26_0-0-0_1">
+<LineStyle>
+<color>A0000000</color>
+<width>1</width>
+</LineStyle>
+<PolyStyle>
+<color>A01AA61A</
+
+### OMI r4
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Length: 4
+Content-Type: text/html; charset=UTF-8
+bytes: 4
+null
+
+link_zona=CE00003549
+### stampaomi R
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: text/html; charset=UTF-8
+bytes: 13220
+<html>
+	<head>
+		<title>Geopoi</title>
+<script type="text/javascript" src="https://www.geopoi.it/geopoin/v3/geopoi.php?key=eyJrIjoiUVE3VjE2c1dJbXZ3U0hndCIsInUiOiJnZW9wb2kifQ.CO9_0aLAxMzAgQCWrgK1hR1i7zM"></script>			<meta charset="utf-8" />
+			<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+			<!-- Bootstrap icons -->
+			<link href="./css/bootstrap-icons.css" rel="stylesheet" />
+
+			<!-- CSS del tema -->
+			<link href="./css/agenzia-entrate.css" rel="stylesheet" />
+
+			<!-- jQuery -->
+			<script src="resources/js/jquery.min.js"></script>
+
+		</head>
+	<body>
+
+		
+		<!--HEADER -->
+		<header aria-label="Funzioni di servizio">
+			<div class="header-top-dark">
+				<div class="container py-2" style="margin-left: 0;">
+					<div class="row gx-variable align-items-center">
+						<div class="col d-none d-md-block">
+							<a href="index.htm" class="link-white fw-semibold">Agenzia delle Entrate / Geopoi</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="header-dark">
+				<div class="container py-3 py-md-4" style="margin-left: 0;">
+					<div class="row gx-variable align-items-center">
+						<div class="col-auto">
+							<a href="https://www.agenziaentrate.gov.it/portale/home" target="_blank"><img src="./img/ae_bianco.svg" alt="Portale Agenzia Entrate" class="logo" /></a>
+						</div>
+						<div class="col">
+							<h1>Consultazione quotazioni OMI<small></small>
+							</h1>
+						</div>
+					</div>
+				</div>
+			</div>
+		</header>
+
+
+		<div class="tab-content">
+			<div id="tab-1" class="tab-pane active">	
+				<div class="row">
+					<div class="col-sm-9"> 
+						<!-- MAIN CONTENUTO START -->
+						<div class="container my-4">
+							<h2 class="mb-3">Banca dati delle quotazioni immobiliari - Risultato</h2>
+							
+							<h4>
+								Risultato interrogazione:
+    								Anno 2025   								 - Semestre 1							</h4>
+
+							<div class="my-3">
+								<div class="mt-3"><p class="mb-2"><strong>Provincia:</strong> <span style="color: black">CASERTA</span></p><p class="mb-2"><strong>Comune:</strong> <span style="color: black">MARCIANISE (E932)</span></p><p class="mb-2"><strong>Fascia:</strong> <span style="color: black">Centrale</span></p><p class="mb-2"><strong>Zona:</strong> <span style="color: black">CENTRO STORICO</span></p><p class="mb-2"><strong>Codice zona:</strong> <span style="color: black">B2</span></p><p class="mb-2"><strong>Destinazione:</strong> <span style="color: black">Residenziale</span></p><p class="mb-2"><strong>Tipologia prevalente:</strong> <span style="color: black">Abitazioni di tipo economico</span></p><p class="mb-2"><strong>Destinazione prevalente:</strong> <span style="color: black">Residenziale</span></p></div>							</div>
+
+							<div class="table-responsive">
+																<table class="table table-bordered" summary="La tabella riporta i valori delle quotazioni del mercato immobiliare per il semestre selezionato">
+									<tr style="background-color: #F2F2F2">
+										<th rowspan="2">Tipologia</th>
+										<th rowspan="2">Stato conservativo</th>
+										<th colspan="2">Valori compravendita (&euro;/mq)</th>
+										<th rowspan="2">Superficie (L/N)</th>
+										<th colspan="2">Valori locazione (&euro;/mq per mese)</th>
+										<th rowspan="2">Superficie (L/N)</th>
+									</tr>
+									<tr style="background-color: #F2F2F2">
+										<th>Min</th>
+										<th>Max</th>
+										<th>Min</th>
+										<th>Max</th>
+									</tr>
+									<tr><td id='sin'>Abitazioni civili&nbsp;</td><td id='sin'>Scadente&nbsp;</td><td id='dx' headers='vm vmmin' style='text-align: right'>450&nbsp;</td><td id='dx' headers='vm vmmax' style='text-align: right'>600&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td><td id='dx' headers='vl vlmin' style='text-align: right'>1,1&nbsp;</td><td id='dx' headers='vl vlmax' style='text-align: right'>1,6&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td></tr><tr><td id='sin'>Abitazioni civili&nbsp;</td><td id='sin'>NORMALE&nbsp;</td><td id='dx' headers='vm vmmin' style='text-align: right'>600&nbsp;</td><td id='dx' headers='vm vmmax' style='text-align: right'>900&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td><td id='dx' headers='vl vlmin' style='text-align: right'>2&nbsp;</td><td id='dx' headers='vl vlmax' style='text-align: right'>3&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td></tr><tr><td id='sin'>Abitazioni civili&nbsp;</td><td id='sin'>Ottimo&nbsp;</td><td id='dx' headers='vm vmmin' style='text-align: right'>900&nbsp;</td><td id='dx' headers='vm vmmax' style='text-align: right'>1250&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td><td id='dx' headers='vl vlmin' style='text-align: right'>2,4&nbsp;</td><td id='dx' headers='vl vlmax' style='text-align: right'>3,5&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td></tr><tr><td id='sin'>Abitazioni di tipo economico&nbsp;</td><td id='sin'>NORMALE&nbsp;</td><td id='dx' headers='vm vmmin' style='text-align: right'>450&nbsp;</td><td id='dx' headers='vm vmmax' style='text-align: right'>600&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td><td id='dx' headers='vl vlmin' style='text-align: right'>1,1&nbsp;</td><td id='dx' headers='vl vlmax' style='text-align: right'>1,6&nbsp;</td><td id='center' style='text-align: right'>L&nbsp;</td></tr>									<tr style="background-color: #F2F2F2">
+										<td colspan="4">
+											<a href="#" class="link-primary" onclick="window.print()">Stampa</a>
+										</td>
+										<td colspan="4" class="text-end">
+											<!--a href="legenda.htm" target="legenda" onclick="window.open('legenda.htm','legenda','width=400,height=200,scrollbars=yes,resizable=yes'); return false;" class="link-primary">Legenda</a-->
+											<a href="javascript:void(0)" onclick="mostraLegenda()">Legenda</a>
+
+										</td>
+									</tr>
+																	</table
+
+### perimetri kml
+HTTP/1.1 500 Internal Server Error
+Access-Control-Allow-Origin: *
+Content-Length: 34
+Content-Type: text/html; charset=UTF-8
+bytes: 34
+Impossibile creare l'archivio ZIP.
+
+WFS lato 0.002: sec 14 bytes 175159 membri 105 next=0
+WFS lato 0.004: sec 0 bytes 216 membri 0 next=0
+WFS lato 0.006: sec 17 bytes 1143375 membri 781 next=0
+WFS lato 0.01: sec 9 bytes 3151165 membri 2187 next=0
+fine Wed Dec  2 20:17:12 UTC 2026
