@@ -787,3 +787,8 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-scheda p{margin:4px 0;font-size:.9rem}.ass-scheda ul{margin:2px 0 6px 18px;padding:0;font-size:.88rem}
 .ass-gate{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#5b3d00;overflow-wrap:anywhere}.ass-gate>small{display:block;opacity:.8}.ass-gate ul{margin:6px 0 4px 18px;padding:0}
 @media (prefers-color-scheme:dark){.ass-gate{background:#3a2e10;color:#ffe2a6}}
+/* v138 – timer, uso, istruzioni, conflitti */
+.ass-ph{flex-wrap:wrap}.ass-timer{margin-left:auto;white-space:nowrap}.ass-timer.on{background:#dcfce7;color:#166534}
+.ass-uso-warn{background:#fff4d6!important;color:#6b4a00!important}.ass-usobox p{font-size:.9rem}
+.ass-istrp textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:8px;border-radius:10px;margin:4px 0}
+.ass-conf a{text-decoration:underline;cursor:pointer}.ass-comp-b{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left}
