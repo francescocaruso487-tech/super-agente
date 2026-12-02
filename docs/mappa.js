@@ -1,0 +1,315 @@
+// 🗺️ Mappa: OpenStreetMap + cartografia catastale (Agenzia delle Entrate, CC BY 4.0) + zone e quotazioni OMI.
+// Tutto gratuito e senza account. Il catasto si vede come immagine (servizio WMS); per riconoscere
+// e cercare le particelle l'app usa l'indice per comune che il bot prepara (docs/data/catasto/CCCC.json).
+(() => {
+  "use strict";
+  const WMS = "https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php";
+  const OMI = "https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/";
+  const NOM = "https://nominatim.openstreetmap.org/";
+  const ZMIN = 16; // sotto questo zoom il catasto non si chiede (immagine troppo grande)
+  const MP = { aperta: false };
+  let mis = null; // 📏 misura: { pts: [[la, lo]], layer }
+  let map = null, img = null, sel = null, vicini = null, omiL = null, ctx = {}, idx = {}, comuni = null, omiCache = {}, ultimo = null, strati = null;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9/ ]/g, " ").replace(/\s+/g, " ").trim();
+  const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, put: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const titolo = (s) => String(s || "").toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (x) => x.toUpperCase());
+  const fmt = (n, d = 0) => Number(n).toLocaleString("it-IT", { maximumFractionDigits: d });
+
+  function caricaLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    return new Promise((ok, ko) => {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/leaflet/leaflet.css"; document.head.appendChild(l);
+      const s = document.createElement("script"); s.src = "vendor/leaflet/leaflet.js"; s.onload = () => ok(window.L); s.onerror = ko; document.head.appendChild(s);
+    });
+  }
+
+  // ---------- comuni (nome → codice catastale) ----------
+  async function elencoComuni() {
+    if (comuni) return comuni;
+    try { const r = await fetch("data/comuni.json"); comuni = r.ok ? await r.json() : []; } catch (e) { comuni = []; }
+    if (!Array.isArray(comuni)) comuni = [];
+    return comuni;
+  }
+  async function comuneDaNome(nome) {
+    const L = await elencoComuni(), n = norm(nome); if (!n) return null;
+    return L.find((c) => norm(c[0]) === n) || L.find((c) => norm(c[0]).startsWith(n + " ")) || null;
+  }
+  async function comuneNelTesto(t) {
+    const L = await elencoComuni(), n = " " + norm(t) + " "; let best = null;
+    for (const c of L) { const k = norm(c[0]); if (k.length > 2 && n.includes(" " + k + " ") && (!best || k.length > norm(best[0]).length)) best = c; }
+    return best;
+  }
+
+  // ---------- indice delle particelle ----------
+  const fogDi = (fo) => { const m = /^([A-Z]?)(\d{4})(.)(.)$/.exec(fo || "") || []; return { sez: m[1] || "", n: +(m[2] || 0), all: m[3] || "", sv: m[4] || "" }; };
+  const nomeFoglio = (fo) => { const f = fogDi(fo); return `${f.sez ? "sez. " + f.sez + " · " : ""}foglio ${f.n}`; };
+  const chiave = (sez, f, p) => `${sez || ""}${+f}|${String(p).toUpperCase()}`;
+  async function indice(cod) {
+    if (idx[cod] !== undefined) return idx[cod];
+    try {
+      const r = await fetch(`data/catasto/${cod}.json`); if (!r.ok) throw new Error("no");
+      const d = await r.json(); if (!d.p) throw new Error("vuoto");
+      const P = d.p.map(([fo, num, fl]) => {
+        let y = d.o[0], x = d.o[1]; const pts = []; const b = [90, 180, -90, -180];
+        for (let i = 0; i < fl.length; i += 2) { y += fl[i]; x += fl[i + 1]; const la = y / d.q, lo = x / d.q; pts.push([la, lo]); if (la < b[0]) b[0] = la; if (lo < b[1]) b[1] = lo; if (la > b[2]) b[2] = la; if (lo > b[3]) b[3] = lo; }
+        return { fo, num, pts, b };
+      });
+      const per = new Map(); P.forEach((p) => { const f = fogDi(p.fo), k = chiave(f.sez, f.n, p.num); if (!per.has(k)) per.set(k, []); per.get(k).push(p); });
+      const fogli = {}; Object.entries(d.f || {}).forEach(([fo, b]) => { const f = fogDi(fo), k = (f.sez || "") + f.n, bb = [(b[0] + d.o[0]) / d.q, (b[1] + d.o[1]) / d.q, (b[2] + d.o[0]) / d.q, (b[3] + d.o[1]) / d.q]; fogli[k] = fogli[k] ? [Math.min(fogli[k][0], bb[0]), Math.min(fogli[k][1], bb[1]), Math.max(fogli[k][2], bb[2]), Math.max(fogli[k][3], bb[3])] : bb; });
+      const B = P.reduce((a, p) => [Math.min(a[0], p.b[0]), Math.min(a[1], p.b[1]), Math.max(a[2], p.b[2]), Math.max(a[3], p.b[3])], [90, 180, -90, -180]);
+      idx[cod] = { c: d.c, n: d.n, d: d.d, fonte: d.fonte, P, per, fogli, B };
+    } catch (e) { idx[cod] = null; }
+    return idx[cod];
+  }
+  function dentro(pt, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [yi, xi] = poly[i], [yj, xj] = poly[j]; if ((yi > pt[0]) !== (yj > pt[0]) && pt[1] < ((xj - xi) * (pt[0] - yi)) / (yj - yi) + xi) c = !c; } return c; }
+  function misure(pts) {
+    const la0 = pts.reduce((s, p) => s + p[0], 0) / pts.length, kx = 111320 * Math.cos((la0 * Math.PI) / 180), ky = 110540;
+    let a = 0, per = 0;
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], x1 = p[1] * kx, y1 = p[0] * ky, x2 = q[1] * kx, y2 = q[0] * ky; a += x1 * y2 - x2 * y1; per += Math.hypot(x2 - x1, y2 - y1); }
+    return { area: Math.abs(a) / 2, per };
+  }
+
+  // ---------- richiesta al bot di preparare un comune ----------
+  async function chiediComune(cod) {
+    const fatti = ls.get("mappa_chiesti", {}); if (fatti[cod] && Date.now() - fatti[cod] < 6 * 3600e3) return "già";
+    try {
+      const cfg = await (await fetch("data/catasto/config.json")).json(); if (!cfg.topic) throw new Error("no");
+      const r = await fetch("https://ntfy.sh/" + cfg.topic, { method: "POST", body: cod }); if (!r.ok) throw new Error("no");
+      fatti[cod] = Date.now(); ls.put("mappa_chiesti", fatti); return "ok";
+    } catch (e) { return "no"; }
+  }
+
+  // ---------- OMI: zone e quotazioni (servizio pubblico, nessun account) ----------
+  async function omiJson(q) { const r = await fetch(OMI + "zoneomi.php?" + q); return r.json(); }
+  async function zoneOmi(cod) {
+    if (omiCache[cod]) return omiCache[cod];
+    const sem = (await omiJson("richiesta=5").catch(() => [])).map((x) => x.SEMESTRE);
+    for (const s of sem.slice(0, 3)) {
+      try { const d = await omiJson(`richiesta=6&codcom=${cod}&semestre=${s}`); const F = (d.dat || {}).features || []; if (F.length) { const zon = await omiJson(`richiesta=3&codcom=${cod}`).catch(() => []); return (omiCache[cod] = { sem: s, F, zon }); } } catch (e) {}
+    }
+    return (omiCache[cod] = { sem: null, F: [], zon: [] });
+  }
+  function zonaInPunto(Z, la, lo) {
+    for (const f of Z.F) { const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []; for (const pg of polys) { if (dentro([la, lo], pg[0].map(([x, y]) => [y, x])) && !pg.slice(1).some((h) => dentro([la, lo], h.map(([x, y]) => [y, x])))) return f.properties || {}; } }
+    return null;
+  }
+  async function quotazioni(cod, sem, zona, la, lo) {
+    const T = await omiJson(`richiesta=8&codcom=${cod}&semestre=${sem}&zo=${zona}`).catch(() => []), out = [];
+    for (const t of (T || []).slice(0, 4)) {
+      try {
+        const h = await (await fetch(`${OMI}stampaomi.php?${cod}/${t.LINK_ZONA}/${sem}/${t.DESCR_TIPOLOGIA[0]}/${zona}/${lo.toFixed(6)}/${la.toFixed(6)}`)).text();
+        const doc = new DOMParser().parseFromString(h, "text/html");
+        doc.querySelectorAll("table tr").forEach((tr) => { const td = [...tr.querySelectorAll("td")].map((x) => x.textContent.replace(/ /g, " ").trim()); if (td.length >= 7 && /\d/.test(td[2])) out.push({ dest: t.DESCR_TIPOLOGIA, tip: td[0], stato: td[1], vmin: td[2], vmax: td[3], sup: td[4], lmin: td[5], lmax: td[6] }); });
+      } catch (e) {}
+    }
+    return out;
+  }
+
+  // ---------- geocodifica (OpenStreetMap Nominatim, uso leggero) ----------
+  async function geocodifica(q) { const r = await fetch(`${NOM}search?format=json&limit=1&countrycodes=it&q=${encodeURIComponent(q)}`, { headers: { "Accept-Language": "it" } }); const d = await r.json(); return d[0] ? { la: +d[0].lat, lo: +d[0].lon, nome: d[0].display_name } : null; }
+  async function comuneInPunto(la, lo) {
+    for (const ix of Object.values(idx)) if (ix && la >= ix.B[0] && la <= ix.B[2] && lo >= ix.B[1] && lo <= ix.B[3] && ix.P.some((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts))) return [ix.n, ix.c];
+    try { const r = await fetch(`${NOM}reverse?format=json&zoom=10&lat=${la}&lon=${lo}`, { headers: { "Accept-Language": "it" } }); const a = (await r.json()).address || {}; return await comuneDaNome(a.city || a.town || a.village || a.municipality || ""); } catch (e) { return null; }
+  }
+
+  // ---------- lettura della richiesta (scritta o dettata) ----------
+  function leggi(t) {
+    const n = norm(window.correggiDettatura ? window.correggiDettatura(t) : t);
+    const fo = /\b(?:foglio|fg|f)\s*(?:n\s*)?(\d{1,4})\b/.exec(n), pa = /\b(?:particella|particelle|mappale|mapp|part|p lla|plla|numero)\s*(?:n\s*)?(\d{1,5}[a-z]?)\b/.exec(n);
+    const sub = /\b(?:sub|subalterno)\s*(?:n\s*)?(\d{1,4})\b/.exec(n), sez = /\bsezione\s*([a-z])\b/.exec(n), br = !fo && !/\b(via|viale|piazza|corso|vico|vicolo|strada|largo|contrada|localita|traversa)\b/.test(n) && /\b(\d{1,4})\s*\/\s*(\d{1,5}[a-z]?)\b/.exec(n);
+    return { foglio: fo ? +fo[1] : br ? +br[1] : null, part: pa ? pa[1].toUpperCase() : br ? br[2].toUpperCase() : null, sub: sub ? sub[1] : null, sez: sez ? sez[1].toUpperCase() : "", n };
+  }
+
+  // ---------- disegno ----------
+  const STRATI = { part: ["CP.CadastralParcel", "codice_plla", "simbolo_graffa"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"] };
+  function aggiornaWms() {
+    if (!map) return;
+    if (img) { map.removeLayer(img); img = null; }
+    const z = map.getZoom(), av = $("#mp-avviso");
+    if (av) av.textContent = z < ZMIN ? "Avvicinati per vedere le particelle" : "";
+    const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]); if (z < ZMIN || !L.length) return;
+    const b = map.getBounds(), s = map.getSize(), r = Math.min(2, window.devicePixelRatio || 1), w = Math.min(2048, Math.round(s.x * r)), h = Math.min(2048, Math.round(s.y * r));
+    const url = `${WMS}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${L.join(",")}&STYLES=&CRS=EPSG:4258&BBOX=${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}&WIDTH=${w}&HEIGHT=${h}&FORMAT=image/png&TRANSPARENT=TRUE`;
+    img = window.L.imageOverlay(url, b, { opacity: 0.9, interactive: false, className: "mp-wms" }).addTo(map);
+  }
+  async function disegnaOmi() {
+    if (omiL) { map.removeLayer(omiL); omiL = null; }
+    if (!strati.omi || !ultimo || !ultimo.cod) return;
+    const Z = await zoneOmi(ultimo.cod); if (!Z.F.length) return;
+    omiL = window.L.geoJSON({ type: "FeatureCollection", features: Z.F.map((f) => ({ type: "Feature", geometry: f.geometry, properties: f.properties })) }, { style: { color: "#7c3aed", weight: 2, fillOpacity: 0.06, dashArray: "6 4" }, interactive: false, onEachFeature: (f, l) => l.bindTooltip("OMI " + ((f.properties || {}).zona || ""), { permanent: map.getZoom() >= 14, direction: "center", className: "mp-omi-lab" }) }).addTo(map);
+  }
+  function evidenzia(P) {
+    if (sel) map.removeLayer(sel);
+    sel = window.L.featureGroup(P.map((p) => window.L.polygon(p.pts, { color: "#f97316", weight: 4, fillOpacity: 0.25 }))).addTo(map);
+  }
+
+  // ---------- pannello informazioni ----------
+  function pannello(html) { const el = $("#mp-info"); if (el) { el.innerHTML = html; el.hidden = !html; } }
+  async function mostra(info) {
+    ultimo = info;
+    const { P, cod, comune, la, lo, sub } = info;
+    let h = "";
+    if (P && P.length) {
+      const m = P.map((p) => misure(p.pts)).reduce((a, x) => ({ area: a.area + x.area, per: a.per + x.per }), { area: 0, per: 0 });
+      info.area = m.area; info.per = m.per; info.foglio = fogDi(P[0].fo).n; info.sez = fogDi(P[0].fo).sez; info.part = P[0].num;
+      h += `<b>📍 ${esc(comune || "")} · ${esc(nomeFoglio(P[0].fo))} · particella ${esc(P[0].num)}${sub ? " · sub " + esc(sub) : ""}</b>
+        <small>Superficie grafica ≈ ${fmt(m.area)} m² · perimetro ≈ ${fmt(m.per)} m <i>(misura indicativa dalla mappa, non è la superficie catastale)</i></small>`;
+      if (sub) h += `<small>ℹ️ Il subalterno è un'unità dentro il fabbricato: sulla mappa si vede la particella; il sub si verifica in visura o nell'elaborato planimetrico.</small>`;
+    } else {
+      h += `<b>📍 ${esc(comune || "Punto scelto")}</b><small>${info.noIdx ? "Questo comune non è ancora pronto per riconoscere le particelle al tocco: leggi il numero sulla mappa. " + (info.chiesto === "ok" || info.chiesto === "già" ? "Ho chiesto di prepararlo: sarà pronto entro circa un'ora." : "") : "Qui non c'è una particella (strada, acqua o fuori mappa)."}</small>`;
+    }
+    h += `<div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div class="mp-az">`;
+    if (P && P.length) {
+      if (ctx.usa) h += `<button class="pop-btn" data-mp="usa">📁 Metti nella pratica</button>`;
+      if (ctx.faldone) h += `<button class="pop-btn sec" data-mp="estratto">📎 Estratto nel Faldone</button>`;
+      if (ctx.nuova) h += `<button class="pop-btn" data-mp="nuova">➕ Apri una pratica qui</button>`;
+      h += `<button class="pop-btn sec" data-mp="copia">📋 Copia i dati</button>`;
+    }
+    h += `<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">🧭 Portami qui</a></div>`;
+    pannello(h);
+    if (cod) {
+      const Z = await zoneOmi(cod), z = Z.F.length ? zonaInPunto(Z, la, lo) : null, el = $("#mp-omi");
+      if (!el || ultimo !== info) return;
+      if (!z) { el.innerHTML = `<small>Zona OMI: non trovata per questo punto.</small>`; return; }
+      const zd = (Z.zon || []).find((x) => x.ZONA === z.zona) || {};
+      info.omi = { zona: z.zona, nome: zd.DIZIONE || "", fascia: zd.FASCIA || "", sem: Z.sem };
+      el.innerHTML = `<small>🏷️ Zona OMI <b>${esc(z.zona)}</b> ${esc(zd.DIZIONE || "")} · semestre ${esc(String(Z.sem).slice(0, 4))}/${esc(String(Z.sem).slice(4))} · ⏳ quotazioni…</small>`;
+      const Qv = await quotazioni(cod, Z.sem, z.zona, la, lo); if (ultimo !== info) return;
+      info.omi.q = Qv;
+      el.innerHTML = `<small>🏷️ Zona OMI <b>${esc(z.zona)}</b> ${esc(zd.DIZIONE || "")} · ${esc(String(Z.sem).slice(0, 4))}/${esc(String(Z.sem).slice(4))}</small>` + (Qv.length ? `<div class="mp-q">${Qv.map((q) => `<div><span>${esc(q.tip)} · ${esc(q.stato.toLowerCase())}</span><b>${esc(q.vmin)}–${esc(q.vmax)} €/m²</b><small>affitto ${esc(q.lmin)}–${esc(q.lmax)} €/m² al mese</small></div>`).join("")}</div><small class="mp-nota">Fonte: Agenzia delle Entrate – OMI. Sono un aiuto alla stima, non la sostituiscono.</small>` : `<small>Quotazioni non disponibili per questa zona.</small>`);
+    }
+  }
+
+  // ---------- estratto vettoriale (dati CC BY dell'indice: si può salvare come immagine) ----------
+  function estrattoSVG(info) {
+    const ix = idx[info.cod]; if (!ix || !info.P) return null;
+    const S = info.P.reduce((a, p) => [Math.min(a[0], p.b[0]), Math.min(a[1], p.b[1]), Math.max(a[2], p.b[2]), Math.max(a[3], p.b[3])], [90, 180, -90, -180]);
+    const la0 = (S[0] + S[2]) / 2, kx = 111320 * Math.cos((la0 * Math.PI) / 180), ky = 110540;
+    const lato = Math.max(80, (S[2] - S[0]) * ky * 2.2, (S[3] - S[1]) * kx * 2.2), dla = lato / ky / 2, dlo = lato / kx / 2, cy = la0, cx = (S[1] + S[3]) / 2;
+    const B = [cy - dla, cx - dlo, cy + dla, cx + dlo], W = 800, X = (lo) => ((lo - B[1]) * kx) / lato * W, Y = (la) => ((B[2] - la) * ky) / lato * W;
+    const V = ix.P.filter((p) => p.b[2] >= B[0] && p.b[0] <= B[2] && p.b[3] >= B[1] && p.b[1] <= B[3]);
+    const poly = (p, st) => `<polygon points="${p.pts.map(([la, lo]) => X(lo).toFixed(1) + "," + Y(la).toFixed(1)).join(" ")}" ${st}/>`;
+    const lab = (p, big) => { const c = p.pts.reduce((a, q) => [a[0] + q[0] / p.pts.length, a[1] + q[1] / p.pts.length], [0, 0]); const x = X(c[1]), y = Y(c[0]); return x > 10 && x < W - 10 && y > 10 && y < W - 10 ? `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${big ? 22 : 13}" font-weight="${big ? 700 : 400}" text-anchor="middle" fill="${big ? "#9a3412" : "#334155"}">${esc(p.num)}</text>` : ""; };
+    const scala = [10, 20, 50, 100, 200].find((m) => (m / lato) * W > 90) || 200, sw = (scala / lato) * W;
+    const oggi = new Date().toLocaleDateString("it-IT");
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W + 90}" viewBox="0 0 ${W} ${W + 90}" font-family="Arial">
+      <rect width="100%" height="100%" fill="#fff"/><g clip-path="url(#c)"><clipPath id="c"><rect width="${W}" height="${W}"/></clipPath>
+      ${V.filter((p) => !info.P.includes(p)).map((p) => poly(p, 'fill="none" stroke="#64748b" stroke-width="1.2"')).join("")}
+      ${info.P.map((p) => poly(p, 'fill="#fed7aa" stroke="#ea580c" stroke-width="3"')).join("")}
+      ${V.filter((p) => !info.P.includes(p)).map((p) => lab(p, false)).join("")}${info.P.map((p) => lab(p, true)).join("")}</g>
+      <rect x="0.5" y="0.5" width="${W - 1}" height="${W - 1}" fill="none" stroke="#0f172a"/>
+      <g transform="translate(${W - 50},50)"><polygon points="0,-30 10,8 0,0 -10,8" fill="#0f172a"/><text y="26" text-anchor="middle" font-size="16" font-weight="700">N</text></g>
+      <g transform="translate(20,${W - 24})"><rect width="${sw.toFixed(0)}" height="8" fill="#0f172a"/><text y="-6" font-size="13">${scala} m</text></g>
+      <text x="16" y="${W + 30}" font-size="18" font-weight="700">${esc(info.comune || "")} – ${esc(nomeFoglio(info.P[0].fo))} – particella ${esc(info.P[0].num)}${info.sub ? " – sub " + esc(info.sub) : ""}</text>
+      <text x="16" y="${W + 54}" font-size="13">Superficie grafica ≈ ${fmt(info.area || 0)} m² (indicativa). Estratto non ufficiale, solo orientativo.</text>
+      <text x="16" y="${W + 76}" font-size="12" fill="#475569">Fonte: Agenzia delle Entrate – cartografia catastale (CC BY 4.0), dati del ${esc(ix.d)} · elaborato il ${oggi}</text></svg>`;
+  }
+  function svgInPng(svg, scala = 2) { return new Promise((ok, ko) => { const im = new Image(), u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width * scala; c.height = im.height * scala; const g = c.getContext("2d"); g.scale(scala, scala); g.drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob((b) => ok({ blob: b, w: c.width, h: c.height }), "image/png"); }; im.onerror = ko; im.src = u; }); }
+
+  // ---------- ricerca ----------
+  function msg(t) { const el = $("#mp-msg"); if (el) { el.textContent = t || ""; el.hidden = !t; } }
+  async function cerca(testo) {
+    testo = String(testo || "").trim(); if (!testo) return;
+    msg("⏳ Cerco…");
+    const r = leggi(testo);
+    let c = await comuneNelTesto(r.n);
+    if (!c && ctx.comune) c = await comuneDaNome(ctx.comune);
+    if (!c && ultimo && ultimo.cod) c = [ultimo.comune, ultimo.cod];
+    if (c && r.foglio != null) {
+      const ix = await indice(c[1]);
+      if (!ix) {
+        const ch = await chiediComune(c[1]);
+        msg(`${c[0]} non è ancora pronto per la ricerca per foglio e particella. ${ch === "no" ? "Non riesco a chiederne la preparazione ora: riprova più tardi." : "L'ho chiesto: sarà pronto entro circa un'ora."} Intanto ti porto sul comune.`);
+        const g = await geocodifica(c[0] + ", Italia"); if (g) map.setView([g.la, g.lo], 14);
+        return;
+      }
+      if (r.part) {
+        const P = ix.per.get(chiave(r.sez, r.foglio, r.part));
+        if (!P) { msg(`Non trovo foglio ${r.foglio} particella ${r.part} a ${c[0]}. Controlla il numero (forse è stata soppressa o frazionata).`); const fb = ix.fogli[(r.sez || "") + r.foglio]; if (fb) map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); return; }
+        msg(""); evidenzia(P); map.fitBounds(sel.getBounds(), { maxZoom: 19, padding: [40, 40] });
+        const cen = sel.getBounds().getCenter(); mostra({ P, cod: c[1], comune: titolo(c[0]), la: cen.lat, lo: cen.lng, sub: r.sub }); disegnaOmi(); return;
+      }
+      const fb = ix.fogli[(r.sez || "") + r.foglio];
+      if (fb) { msg(`${c[0]}, foglio ${r.foglio}: tocca una particella.`); map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); } else msg(`Il foglio ${r.foglio} non risulta a ${c[0]}.`);
+      return;
+    }
+    const g = await geocodifica(testo);
+    if (!g) { msg("Non trovo questo indirizzo. Prova con via, numero e comune."); return; }
+    msg(""); map.setView([g.la, g.lo], 18); tocco(g.la, g.lo);
+  }
+  async function tocco(la, lo) {
+    const c = await comuneInPunto(la, lo); if (!c) { mostra({ la, lo }); return; }
+    const ix = await indice(c[1]);
+    let P = null;
+    if (ix) { const p = ix.P.find((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts)); if (p) { const f = fogDi(p.fo); P = ix.per.get(chiave(f.sez, f.n, p.num)); } }
+    if (P) evidenzia(P); else if (sel) { map.removeLayer(sel); sel = null; }
+    const info = { P, cod: c[1], comune: ix ? titolo(ix.n) : c[0], la, lo, noIdx: !ix };
+    if (!ix) info.chiesto = await chiediComune(c[1]);
+    mostra(info); disegnaOmi();
+  }
+
+  // ---------- 📏 misura su mappa: distanze, superficie e perimetro di un poligono ----------
+  function disegnaMisura() {
+    if (mis.layer) map.removeLayer(mis.layer);
+    const P = mis.pts; if (!P.length) { pannello(`<b>📏 Misura</b><small>Tocca la mappa per mettere i punti. Con 3 punti o più calcolo anche la superficie.</small><div class="mp-az"><button class="pop-btn sec" data-mp="misura">Fine</button></div>`); return; }
+    mis.layer = window.L.featureGroup([P.length >= 3 ? window.L.polygon(P, { color: "#0ea5e9", weight: 3, fillOpacity: 0.15 }) : window.L.polyline(P, { color: "#0ea5e9", weight: 3 }), ...P.map((p) => window.L.circleMarker(p, { radius: 5, color: "#0369a1" }))]).addTo(map);
+    let lin = 0; for (let i = 1; i < P.length; i++) lin += misure([P[i - 1], P[i]]).per / 2;
+    const m = P.length >= 3 ? misure(P) : null;
+    pannello(`<b>📏 Misura</b><small>${P.length} punti · lunghezza ${fmt(lin, 1)} m${m ? ` · superficie ≈ ${fmt(m.area)} m² · perimetro ≈ ${fmt(m.per, 1)} m` : ""}</small><small class="mp-nota">Misura indicativa sulla mappa, non sostituisce il rilievo.</small><div class="mp-az"><button class="pop-btn sec" data-mp="misu-annulla">↩️ Togli l'ultimo</button><button class="pop-btn" data-mp="misura">Fine</button></div>`);
+  }
+  function puntoMisura(la, lo) { mis.pts.push([la, lo]); disegnaMisura(); }
+
+  // ---------- apertura ----------
+  async function apri(opz = {}) {
+    ctx = opz; strati = ls.get("mappa_strati", { part: true, fabb: true, fogli: false, omi: true });
+    let el = $("#mappa-sheet"); if (el) el.remove();
+    el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
+    el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
+      <div class="mp-strati">${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"]].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button><button class="chip" data-mp="qui">📍 Dove sono</button></div>
+      <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
+      <div class="mp-attr">Catasto © Agenzia delle Entrate (CC BY 4.0) · OMI © Agenzia delle Entrate · Mappa © OpenStreetMap</div>`;
+    document.body.appendChild(el); MP.aperta = true;
+    try { await caricaLeaflet(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
+    map = window.L.map("mp-map", { zoomControl: true, attributionControl: false }).setView([41.9, 12.5], 6);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 20, maxNativeZoom: 19 }).addTo(map);
+    map.on("moveend", aggiornaWms);
+    map.on("click", (e) => (mis ? puntoMisura(e.latlng.lat, e.latlng.lng) : tocco(e.latlng.lat, e.latlng.lng)));
+    el.addEventListener("click", clic);
+    $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
+    const im = opz.imm || {};
+    if (opz.cerca) { $("#mp-q").value = opz.cerca; cerca(opz.cerca); }
+    else if (im.comune && im.foglio && im.particella) { const q = `${im.comune} foglio ${im.foglio} particella ${im.particella}${im.sub ? " sub " + im.sub : ""}`; $("#mp-q").value = q; cerca(q); }
+    else if (im.indirizzo) { const q = `${im.indirizzo}${im.comune ? ", " + im.comune : ""}`; $("#mp-q").value = q; cerca(q); }
+    else if (im.comune) cerca(im.comune);
+    else { const g = ls.get("mappa_vista", null); if (g) map.setView([g[0], g[1]], g[2]); }
+    map.on("moveend", () => { const c = map.getCenter(); ls.put("mappa_vista", [c.lat, c.lng, map.getZoom()]); });
+  }
+  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; if (map) { map.remove(); map = null; } img = sel = omiL = null; mis = null; el.remove(); MP.aperta = false; return true; }
+  async function clic(e) {
+    const t = e.target, st = t.closest("[data-mp-strato]");
+    if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else aggiornaWms(); return; }
+    const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;
+    if (az === "chiudi") { chiudi(); return; }
+    if (az === "vai") return cerca($("#mp-q").value);
+    if (az === "misura") { if (mis) { if (mis.layer) map.removeLayer(mis.layer); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
+    if (az === "misu-annulla") { if (mis) { mis.pts.pop(); disegnaMisura(); } return; }
+    if (az === "qui") { if (!navigator.geolocation) return msg("Il telefono non dà la posizione."); msg("⏳ Cerco la tua posizione…"); navigator.geolocation.getCurrentPosition((p) => { msg(""); map.setView([p.coords.latitude, p.coords.longitude], 18); tocco(p.coords.latitude, p.coords.longitude); }, () => msg("Posizione non disponibile: controlla il permesso."), { enableHighAccuracy: true, timeout: 15000 }); return; }
+    if (az === "mic") {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return msg("La dettatura non è disponibile su questo browser.");
+      const r = new SR(); r.lang = "it-IT"; r.interimResults = false; b.textContent = "⏺️";
+      r.onresult = (ev) => { const tx = [...ev.results].map((x) => x[0].transcript).join(" "); const v = window.correggiDettatura ? window.correggiDettatura(tx) : tx; $("#mp-q").value = v; cerca(v); };
+      r.onend = () => { b.textContent = "🎙️"; }; r.onerror = () => { b.textContent = "🎙️"; }; r.start(); return;
+    }
+    const I = ultimo; if (!I || !I.P) return;
+    const dati = { comune: I.comune, cod: I.cod, foglio: String(I.foglio), particella: I.part, sub: I.sub || "", sezione: I.sez || "", superficie: Math.round(I.area || 0), la: I.la, lo: I.lo, omi: I.omi || null };
+    if (az === "copia") { const tx = `${dati.comune} – foglio ${dati.foglio} – particella ${dati.particella}${dati.sub ? " – sub " + dati.sub : ""} (superficie grafica ≈ ${dati.superficie} m²)${dati.omi ? ` – zona OMI ${dati.omi.zona}` : ""}`; try { await navigator.clipboard.writeText(tx); b.textContent = "Copiato ✓"; } catch (x) { prompt("Copia:", tx); } return; }
+    if (az === "usa" && ctx.usa) { ctx.usa(dati); b.textContent = "Messo nella pratica ✓"; return; }
+    if (az === "nuova" && ctx.nuova) { chiudi(); ctx.nuova(dati); return; }
+    if (az === "estratto" && ctx.faldone) { const svg = estrattoSVG(I); if (!svg) return; b.textContent = "⏳…"; try { const pn = await svgInPng(svg); await ctx.faldone(pn, `Estratto di mappa - ${dati.comune} Fg ${dati.foglio} Part ${dati.particella}.png`, dati); b.textContent = "Nel Faldone ✓"; } catch (x) { b.textContent = "Non riuscito"; } }
+  }
+
+  Object.assign(MP, { apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo });
+  window.Mappa = MP;
+})();

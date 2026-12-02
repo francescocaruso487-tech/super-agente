@@ -143,3 +143,13 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 📖 Dizionario della dettatura (CILA, SCIA, DOCFA, DURC, … + correzioni tue). 🌍 Istruzioni per la squadra in 12 lingue (traduzione + ritraduzione di controllo, voce Gemini o del telefono, WhatsApp).
 - ♻️ Cache delle risposte: riassunto video, «cosa cambia» e traduzioni non si ripagano (60 giorni, 40 voci).
 - Test: frasi_orari_farsi, bacheca_verifiche, dettatura_lingue_cache.
+
+## v143 – 🗺️ Mappa catastale (gratis, senza account)
+- docs/mappa.js + Leaflet 1.9.4 (BSD-2, docs/vendor/leaflet). Dallo Studio (chip 🗺️ Mappa) e dalla pratica (🗺️ in testa, bottone in Dati).
+- Strati: particelle con numeri, fabbricati, fogli (WMS Agenzia Entrate CC BY 4.0, come immagine), zone OMI (Geopoi). Base OpenStreetMap.
+- Ricerca scritta o dettata: indirizzo (Nominatim) oppure «comune foglio X particella Y [sub Z]», anche «5/1009». Tocco → particella, superficie grafica e perimetro, zona OMI con quotazioni €/m² (vendita e affitto).
+- «Metti nella pratica» (comune, foglio, particella, sub, superficie grafica, OMI nei Dati e nei fatti), «Estratto nel Faldone» (SVG dai dati CC BY → PNG, categoria Catasto), «Apri una pratica qui», «Copia», «Portami qui», 📏 Misura.
+- Dettatura nella chat: «foglio 7 particella 12 sub 3» riempie i dati dell'immobile.
+- Bot scripts/catasto.py (workflow catasto.yml): indice per comune dal WFS a riquadri; le richieste arrivano dall'app via ntfy; elenco comuni con codice catastale in data/comuni.json.
+- Limiti: subalterni e punti fiduciali non disponibili gratis; ogni comune nuovo è pronto entro ~1 ora dalla prima ricerca.
+- Analisi con le 11 skill: replica/recon-mappa.md. Sonde dei servizi: replica/sonde/. Test: replica/test/e2e/mappa.py.

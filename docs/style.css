@@ -835,3 +835,20 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-sq-out{background:var(--card,#f4f4f6);border-radius:10px;padding:10px;margin:8px 0;font-size:1.05rem;line-height:1.5;overflow-wrap:anywhere}
 .ass-diz .ass-form{flex-wrap:wrap}.ass-diz .ass-form input{flex:1 1 140px;min-width:0}
 .ass-sq .ass-form{flex-wrap:wrap}.ass-sq .ass-form select{flex:1 1 140px;min-width:0}.ass-sq .ass-form .pop-btn{flex:0 0 auto}
+/* v143 – mappa catastale */
+#mappa-sheet{position:fixed;inset:0;z-index:9000;background:var(--bg,#fff);display:flex;flex-direction:column}
+#mappa-sheet .mp-top{display:flex;gap:6px;padding:8px;align-items:center;padding-top:max(8px,env(safe-area-inset-top))}
+#mappa-sheet .mp-top input{flex:1;min-width:0;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit}
+#mappa-sheet .mp-strati{display:flex;gap:6px;overflow-x:auto;padding:0 8px 8px;flex:0 0 auto}
+#mp-map{flex:1;min-height:200px}
+.mp-avviso{position:absolute;top:110px;left:50%;transform:translateX(-50%);z-index:9500;background:rgba(15,23,42,.8);color:#fff;font-size:.8rem;padding:4px 10px;border-radius:12px;pointer-events:none}
+.mp-avviso:empty{display:none}
+.mp-msg{margin:0;padding:8px 12px;font-size:.88rem;background:#fef3c7;color:#713f12}
+.mp-info{max-height:45vh;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line,#ddd);background:var(--bg,#fff)}
+.mp-info small{opacity:.85;overflow-wrap:anywhere}.mp-info i{opacity:.75}
+.mp-az{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.mp-az .pop-btn{flex:1 1 140px;text-align:center;text-decoration:none}
+.mp-q{display:flex;flex-direction:column;gap:4px;margin:4px 0}.mp-q div{display:grid;grid-template-columns:1fr auto;gap:0 8px;background:var(--card,#f4f4f6);border-radius:8px;padding:6px 8px}
+.mp-q small{grid-column:1/-1}.mp-nota{font-size:.72rem}
+.mp-attr{font-size:.65rem;opacity:.7;padding:2px 8px calc(2px + env(safe-area-inset-bottom))}
+.mp-omi-lab{background:rgba(124,58,237,.85);color:#fff;border:0;font-weight:700;box-shadow:none}
+.leaflet-container{background:#e5e7eb}

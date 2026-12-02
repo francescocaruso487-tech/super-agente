@@ -867,7 +867,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
-    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.acc ? " on" : ""}" data-ass-acc>🚪 Accoglienza</button><button class="chip${A.rubrica && !A.acc ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.incassi ? " on" : ""}" data-ass-inc>💶 Compensi</button><button class="chip${A.agenda ? " on" : ""}" data-ass-age>📅 Agenda</button><button class="chip${A.bacheca ? " on" : ""}" data-ass-bacheca>🗂️ Bacheca</button><button class="chip${A.farsi ? " on" : ""}" data-ass-farsi>📣 Farsi trovare</button>${chipUso()}<button class="chip${A.tutte && !A.rubrica && !A.calcoli && !A.acc ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte && !A.acc ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.acc ? " on" : ""}" data-ass-acc>🚪 Accoglienza</button><button class="chip${A.rubrica && !A.acc ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.incassi ? " on" : ""}" data-ass-inc>💶 Compensi</button><button class="chip${A.agenda ? " on" : ""}" data-ass-age>📅 Agenda</button><button class="chip" data-ass-mappa>🗺️ Mappa</button><button class="chip${A.bacheca ? " on" : ""}" data-ass-bacheca>🗂️ Bacheca</button><button class="chip${A.farsi ? " on" : ""}" data-ass-farsi>📣 Farsi trovare</button>${chipUso()}<button class="chip${A.tutte && !A.rubrica && !A.calcoli && !A.acc ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte && !A.acc ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
     if (!(A.aperta && pratica(A.aperta))) h = `<div class="ass-cerca-st"><input id="ass-cerca-st" type="search" placeholder="🔎 Cerca nello Studio: clienti, pratiche, documenti…" value="${esc(A.cerca || "")}" autocomplete="off" enterkeyhint="search">${A.cerca ? `<button class="mini" data-ass-cercax aria-label="Cancella">✕</button>` : ""}</div>` + (A.cerca && nQ(A.cerca).length >= 2 ? pannelloCerca() : "") + h;
     if (A.avviso && A.avviso.pid !== A.aperta && pratica(A.avviso.pid)) h = `<div class="ass-avviso">${esc(A.avviso.t)} <small>in «${esc(pratica(A.avviso.pid).titolo)}»</small><button class="mini ass-si" data-ass-apriavv>📁 Apri</button><button class="mini" data-ass-avvisox aria-label="Chiudi">✕</button></div>` + h;
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
@@ -1158,7 +1158,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   }
   function renderPratica(f, p) {
     const M = msgs();
-    let h = `<div class="ass-ph"><button class="mini" data-ass-studio>← Studio</button><b>📁 ${esc(p.titolo)}</b><button class="mini" data-ass-frasi title="Frasi pronte per il cliente">💬</button><button class="mini ass-timer${(p.tempo || {}).on ? " on" : ""}" data-ass-timer title="Tempo dedicato alla pratica">${(p.tempo || {}).on ? "⏸ " : "⏱️ "}${fmtMin(minTempo(p))}</button></div>`;
+    let h = `<div class="ass-ph"><button class="mini" data-ass-studio>← Studio</button><b>📁 ${esc(p.titolo)}</b><button class="mini" data-ass-mappa title="Mappa catastale dell'immobile">🗺️</button><button class="mini" data-ass-frasi title="Frasi pronte per il cliente">💬</button><button class="mini ass-timer${(p.tempo || {}).on ? " on" : ""}" data-ass-timer title="Tempo dedicato alla pratica">${(p.tempo || {}).on ? "⏸ " : "⏱️ "}${fmtMin(minTempo(p))}</button></div>`;
     if (A.frasi) h += pannelloFrasi(p);
     if (A.orariP) h += pannelloOrari(p);
     { const cf = conflitti(p).filter((x) => !(p.confOk || []).includes(x.pid)); if (cf.length) h += `<div class="ass-gate ass-conf">⚖️ <b>Possibile conflitto di interessi.</b> ${esc((cliente(p.cliente) || {}).nome || "")} compare anche in: ${cf.map((x) => `<a data-ass-apri="${x.pid}">${esc(x.titolo)}${x.di ? " (cliente " + esc(x.di) + ")" : ""}</a>`).join(", ")}. Controlla che non sia la controparte. <button class="mini" data-ass-confok>Verificato, nessun conflitto</button></div>`; }
@@ -1168,7 +1168,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const cc = cliente(p.cliente);
     if (pt === "chat") h += statoPratica(p);
     if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
-    if (pt === "dati") h += collegamenti(p) + renderCompensi(p);
+    if (pt === "dati") { const im = p.imm || {}; h += `<button class="mini ass-si ass-propo" data-ass-mappa>🗺️ ${im.foglio && im.particella ? `Vedi sulla mappa: foglio ${esc(im.foglio)} particella ${esc(im.particella)}` : "Trova l'immobile sulla mappa catastale"}</button>${im.omi ? `<small class="ass-nota">🏷️ Zona OMI ${esc(im.omi.zona)} ${esc(im.omi.nome || "")}${im.omi.q && im.omi.q[0] ? ` · ${esc(im.omi.q[0].tip)} ${esc(im.omi.q[0].stato.toLowerCase())}: ${esc(im.omi.q[0].vmin)}–${esc(im.omi.q[0].vmax)} €/m²` : ""}${im.supGrafica ? ` · superficie grafica ≈ ${esc(im.supGrafica)} m²` : ""}</small>` : ""}`; h += collegamenti(p) + renderCompensi(p); }
     if (pt === "dati") h += azioni + `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
       ${((sel) => sel ? formCliente(sel === "nuovo" ? {} : cliente(sel)) + `<small class="ass-nota">Le modifiche valgono per tutte le pratiche di questo cliente (rubrica).</small>` : "")(A.selCli !== undefined ? A.selCli : p.cliente)}
       <div class="ass-griglia"><b>🏠 Immobile / oggetto</b>${campi("i", I_CAMPI, A.tmpImm || p.imm || {})}</div>
@@ -1592,6 +1592,27 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     window.open(`https://wa.me/${telWa(cl.tel)}?text=${encodeURIComponent(testo)}`, "_blank", "noopener");
   }
 
+  // ---------- 🗺️ MAPPA catastale (mappa.js): dalla pratica o libera dallo Studio ----------
+  window.correggiDettatura = (t) => correggiDettatura(t);
+  function apriMappa(p) {
+    if (!window.Mappa) return;
+    if (!p) return window.Mappa.apri({ nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.farsi = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
+    const im = p.imm || {};
+    window.Mappa.apri({ imm: im, comune: im.comune,
+      usa: (d) => { p.imm = Object.assign({}, p.imm || {}, { comune: d.comune, foglio: d.foglio, particella: d.particella }, d.sub ? { sub: d.sub } : {}, { supGrafica: d.superficie, coord: [+d.la.toFixed(6), +d.lo.toFixed(6)] }, d.omi ? { omi: { zona: d.omi.zona, nome: d.omi.nome, sem: d.omi.sem, q: (d.omi.q || []).slice(0, 6) } } : {});
+        p.fatti = p.fatti || []; const t = `Immobile: ${d.comune}, foglio ${d.foglio}, particella ${d.particella}${d.sub ? ", sub " + d.sub : ""}; superficie grafica ≈ ${d.superficie} m² (dalla mappa)${d.omi ? `; zona OMI ${d.omi.zona}${(d.omi.q || [])[0] ? ` (${d.omi.q[0].tip} ${d.omi.q[0].stato.toLowerCase()} ${d.omi.q[0].vmin}–${d.omi.q[0].vmax} €/m², semestre ${d.omi.sem})` : ""}` : ""}`;
+        if (!p.fatti.some((f) => f.t === t)) p.fatti.push({ t: t.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); aggiorna(); },
+      faldone: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); } });
+  }
+  // dettatura e messaggi: «foglio 5 particella 1009 sub 3» finisce nei dati dell'immobile
+  function catastaliDaTesto(p, testo) {
+    if (!p || !window.Mappa || !/foglio|particell|mappale|\bsub\b|subaltern/i.test(testo || "")) return false;
+    const r = window.Mappa.leggi(testo); if (r.foglio == null && !r.part && !r.sub) return false;
+    const im = (p.imm = p.imm || {}); let n = 0;
+    if (r.foglio != null && !im.foglio) { im.foglio = String(r.foglio); n++; } if (r.part && !im.particella) { im.particella = r.part; n++; } if (r.sub && !im.sub) { im.sub = r.sub; n++; }
+    if (n) salvaLista(); return n > 0;
+  }
+
   // ---------- 🗂️ BACHECA: fasi della pratica ----------
   const FASI = [["nuova", "🆕 Nuova"], ["corso", "🔧 In corso"], ["cliente", "⏳ Attendo il cliente"], ["inviata", "📤 Inviata"], ["chiusa", "✅ Chiusa"]];
   const faseDi = (p) => (p.stato !== "aperta" ? "chiusa" : p.fase && p.fase !== "chiusa" ? p.fase : p.n ? "corso" : "nuova");
@@ -1887,6 +1908,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = opz.pid || A.aperta;
+    if (testo && !opz.nascondi && pid) catastaliDaTesto(pratica(pid), testo);
     if (!opz.cache && A.bozzaCache && testo === A.bozzaCache.q) { opz = Object.assign({}, opz, { cache: A.bozzaCache.k }); A.bozzaCache = null; }
     if ((!testo && !opz.azione && !opz.modulo && !opz.swDoc) || !pid) return;
     if (A.attesa) { // un lavoro è già in corso: questo va in coda e parte da solo dopo
@@ -2726,6 +2748,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
     if (t.closest("[data-ass-farsi]")) { A.farsi = true; A.agenda = false; A.incassi = false; A.calcoli = false; A.rubrica = false; A.acc = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-copiakw]")) { navigator.clipboard && navigator.clipboard.writeText([...document.querySelectorAll(".ass-kw .chip")].map((x) => x.textContent).join("\n")); return; }
+    if (t.closest("[data-ass-mappa]")) { apriMappa(A.aperta ? pratica(A.aperta) : null); return; }
     if (t.closest("[data-ass-diz]")) { A.diz = !A.diz; aggiorna(); return; }
     if (t.closest("[data-ass-dizadd]")) { const da = (($("#ass-diz-da") || {}).value || "").trim(), a = (($("#ass-diz-a") || {}).value || "").trim(); if (da && a) { const L = get("ass_dettatura", []).filter((r) => r.da.toLowerCase() !== da.toLowerCase()); L.push({ da: da.slice(0, 60), a: a.slice(0, 60) }); put("ass_dettatura", L.slice(-100)); } aggiorna(); return; }
     const dzd = t.closest("[data-ass-dizdel]"); if (dzd) { const L = get("ass_dettatura", []); L.splice(+dzd.dataset.assDizdel, 1); put("ass_dettatura", L); aggiorna(); return; }
