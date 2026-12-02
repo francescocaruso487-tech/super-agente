@@ -445,7 +445,18 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (!r.ok) { const e = new Error((d.error && d.error.message) || "Errore " + r.status); e.stato = r.status; throw e; }
     return d;
   }
+  // se Gemini non risponde (niente rete, quota finita, niente chiave) e c'è il modello locale, risponde il telefono
   async function rispondi(domanda, opz = {}) {
+    try { return await rispondiGemini(domanda, opz); } catch (e) {
+      if (e.message === "ANNULLATO" || opz.sistema || !window.Locale || !Locale.attivo("chat")) throw e;
+      passo("Gemini non raggiungibile: risponde il modello sul telefono…");
+      const f = (opz.fig && FIGURE.find((x) => x.id === opz.fig)) || figura();
+      const t = await Locale.genera(domanda, `Sei ${f.nome} in uno studio tecnico in provincia di Caserta.`);
+      if (!t) throw e;
+      return { testo: "🧠 _Risposta offline del modello sul telefono: è meno precisa, ricontrollala quando torna Gemini._\n\n" + t, modello: "modello locale", trovati: { news: [], atti: [], bandi: [] } };
+    }
+  }
+  async function rispondiGemini(domanda, opz = {}) {
     const key = get(K.key, "");
     const f = (opz.fig && FIGURE.find((x) => x.id === opz.fig)) || figura(), trovati = cerca(opz.cerca || domanda);
     const nomeF = (id) => (FIGURE.find((x) => x.id === id) || {}).nome || "Assistente";
@@ -465,7 +476,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (!ordine.length) ordine.push(...lista.slice(0, 2));
     let ultimo;
     for (const m of ordine) {
-      for (const web of [false]) {
+      for (const web of (opz.web ? [true, false] : [false])) {
         if (A.annullato) throw new Error("ANNULLATO");
         try {
           passo(`Sto scrivendo la risposta (${m}${web ? ", con ricerca web" : ""})…`);
@@ -875,7 +886,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
     if (A.uso && !(A.aperta && pratica(A.aperta))) h += pannelloUso();
     { const ub = get("ass_ultimo_backup", 0), gg = Math.floor((Date.now() - ub) / 864e5); if (PR.length && (!ub || gg >= 7) && !A.aperta) h += `<div class="ass-backup">💾 ${ub ? `Ultima copia di sicurezza ${gg} giorni fa` : "Non hai ancora fatto una copia di sicurezza"}: pratiche, clienti e documenti esistono solo su questo telefono. <button class="mini ass-si" data-ass-backup>Fai la copia ora</button></div>`; }
-    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.farsi) h += oppStudio();
+    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.farsi) h += caffe() + agenteNorme() + oppStudio();
     if (!(A.aperta && pratica(A.aperta)) && !A.agenda && get("ass_punto", "") !== lunedi() && PR.some((p) => p.stato === "aperta" && !p.corso && p.n)) h += puntoSettimana(true);
     if (A.imparare && !(A.aperta && pratica(A.aperta))) return h + renderImparare();
     if (A.acc && !(A.aperta && pratica(A.aperta))) return h + renderAccoglienza();
@@ -1056,8 +1067,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (!vis.length) h += `<div class="ass-vuoto"><p>${A.filtro === "aperta" ? `Nessuna pratica in corso. Tocca <b>＋ Nuova pratica</b>: come in uno studio, ogni cliente o lavoro ha la sua cartella con tutta la conversazione.` : "Nessuna pratica archiviata."}</p></div>`;
     h += vis.map((p) => `<button class="ass-faldone" data-ass-apri="${p.id}"><span class="ass-ic">${p.stato === "aperta" ? "📁" : "🗄️"}</span><span class="ass-ft"><b>${esc(p.titolo)}${oppPer(p).length ? ' <span class="ass-opp-b" title="Novità utili">💡</span>' : ""}</b><small class="ass-team">${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).ic).join(" ")}${(p.compiti || []).filter((c) => !c.ok).length ? ` · ✅ ${(p.compiti || []).filter((c) => !c.ok).length} compiti` : ""}</small>${cliente(p.cliente) ? `<small>👤 ${esc(cliente(p.cliente).nome)}${(p.imm || {}).comune ? " · 🏠 " + esc(p.imm.comune) : ""}</small>` : ""}<small>${esc((p.ult || "Nessuna domanda ancora").slice(0, 80))}</small><small>Aperta il ${dataB(p.creata)} · agg. ${dataB(p.agg)} · ${((q) => q === 1 ? "1 domanda" : q + " domande")(Math.floor((p.n || 0) / 2))}</small></span></button>`).join("");
     if (A.diz) h += pannelloDiz();
+    if (A.avvisi) h += pannelloAvvisi();
     if (A.tec) h += `<div class="ass-nuova"><div class="ass-griglia"><b>🧑‍💼 I miei dati (compaiono come firmatario nei documenti)</b>${campi("t", T_CAMPI, tecnico())}</div><button class="pop-btn" data-ass-salvatec>Salva</button><button class="mini" data-ass-tec>Chiudi</button></div>`;
-    h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
+    h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-avvisi>🔔 Avvisi e agenti</button><button class="mini" data-ass-ingtog>${ingressoAuto() ? "🚪 Colleghi: entrano da soli" : "🚪 Colleghi: chiedono di entrare"}</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
       <p class="ass-nota">Le pratiche restano solo su questo telefono: fai ogni tanto una copia di sicurezza. Il nome della cartella non viene inviato all'IA; domande e dati della pratica sì, quindi niente codici fiscali o dati personali.</p>`;
     return h;
   }
@@ -1215,9 +1227,10 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
         if (eDoc(m)) h += cardDoc(m, i, p, fm); else h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}" data-mi="${i}"><div class="ass-chi">${m.sintesi ? (m.riu ? "🤝 Sintesi della riunione" : m.verbale ? "📝 Verbale della riunione" : `🧭 Quadro finale · ${esc((FIGURE.find((x) => x.id === m.fig) || {}).nome || "")}`) : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}${(m.calc || []).map((k) => `<div class="ass-calcres"><div class="ass-calcres-t">${k.ic || "🧮"} ${esc(k.nome)} <small>calcolato dal telefono</small></div>${k.html}<small class="ass-nota">Dati usati: ${esc(k.dati)}</small></div>`).join("")}
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
+          ${(m.wf || []).length ? `<div class="ass-fonti"><b>🔎 Verificato sul web</b>${m.wf.map((w) => `<a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.t || "fonte")}</a>`).join("")}</div>` : ""}
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
           ${m.sintesi || m.k || m.dom || (m.t || "").length < 200 ? "" : collegati(m, p)}
-          ${superato(p, m) ? `<div class="ass-drift">⚠️ <b>I dati della pratica sono cambiati dopo questo documento.</b> Rigeneralo prima di inviarlo.${m.mid || m.az ? ` <button class="mini ass-si" data-ass-rigen="${i}">🔄 Rigenera</button>` : ""}</div>` : ""}<div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${L && L.pid === A.aperta && L.mi === i ? (L.stato === "pausa" ? "▶️ Riprendi" : "⏸ Pausa") : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div>${m.dom || (m.t || "").length < 160 ? "" : `<div class="ass-piede2">${eDoc(m) ? `<button class="mini" data-ass-pesce="${i}">🐟 Revisione a mente fresca</button>` : ""}<button class="mini" data-ass-semplice="${i}">🤔 Più semplice</button><button class="mini" data-ass-incompiti="${i}">📋 In compiti</button></div>`}</div>`;
+          ${superato(p, m) ? `<div class="ass-drift">⚠️ <b>I dati della pratica sono cambiati dopo questo documento.</b> Rigeneralo prima di inviarlo.${m.mid || m.az ? ` <button class="mini ass-si" data-ass-rigen="${i}">🔄 Rigenera</button>` : ""}</div>` : ""}<div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" && m.req.auto ? `<small class="ass-reqok">⏳ in arrivo…</small> <button class="mini" data-ass-girostop>🤫 Basta colleghi</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${L && L.pid === A.aperta && L.mi === i ? (L.stato === "pausa" ? "▶️ Riprendi" : "⏸ Pausa") : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div>${m.dom || (m.t || "").length < 160 ? "" : `<div class="ass-piede2">${eDoc(m) ? `<button class="mini" data-ass-pesce="${i}">🐟 Revisione a mente fresca</button>` : ""}<button class="mini" data-ass-semplice="${i}">🤔 Più semplice</button><button class="mini" data-ass-incompiti="${i}">📋 In compiti</button></div>`}</div>`;
         if (m.apri) h += `<div class="ass-apri">${m.apri.map((x) => { const nm = x.tp === "modello" ? (MOD()[x.id] || {}).nome : x.tp === "calcolo" ? (((window.CALCOLI || {}).CALC || []).find((c) => c.id === x.id) || {}).nome : (AZIONI[x.id] || [])[0]; const ic = x.tp === "modello" ? ((MOD()[x.id] || {}).ic || "🧾") : x.tp === "calcolo" ? "🧮" : ""; return `<button class="ass-apri-b" ${x.tp === "modello" ? `data-ass-mod="${x.id}"` : x.tp === "calcolo" ? `data-ass-pcalc="${x.id}"` : `data-ass-az="${x.id}"`}><b>${ic} ${esc(nm || x.id)}</b>${x.pq ? `<small>${esc(x.pq)}</small>` : ""}</button>`; }).join("")}</div>`;
         if (m.scal && !m.scal.esito) h += `<div class="ass-scal">${A.modScal === i ? `<textarea id="ass-scaltxt" rows="12">${esc(m.t)}</textarea>` : ""}<div class="ass-vbtn"><button class="mini ass-si" data-ass-scalok="${i}">✅ ${A.modScal === i ? "Scrivilo con questa scaletta" : "Va bene, scrivilo"}</button>${A.modScal === i ? "" : `<button class="mini" data-ass-scalmod="${i}">✏️ Cambia la scaletta</button>`}<button class="mini" data-ass-scalno="${i}">✖ Lascia stare</button></div></div>`;
         else if (m.scal) h += `<small class="ass-reqok">${m.scal.esito === "ok" ? "✅ scaletta approvata: documento nel Faldone" : "✖ scaletta lasciata"}</small>`;
@@ -1631,10 +1644,15 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     try {
       const an = state.anteprime || {}, testo = N.map((n, i) => `[N${i + 1}] ${String(n.pubblicata || n.visto || "").slice(0, 10)} · ${n.fonte_nome || ""}${n.tipo === "ufficiale" ? " (ufficiale)" : ""} · ${n.titolo}${(an[n.id] || {}).desc || n.sintesi ? " — " + ((an[n.id] || {}).desc || n.sintesi).slice(0, 300) : ""}`).join("\n");
       const elenco = FIGURE.map((f) => `${f.id}: ${f.nome}`).join("; ");
-      const r = await rispondi(testo, { sistema: `Sei il responsabile della formazione di uno studio tecnico multidisciplinare italiano. Leggi le NOVITÀ di oggi e, per ciascun professionista interessato, estrai al massimo 3 cose NUOVE e CONCRETE da sapere da domani (una norma cambiata o abrogata, un nuovo obbligo o scadenza, un bando o contributo, una semplificazione, una nuova versione di un software o portale con cosa cambia). Professionisti: ${elenco}. Scrivi SOLO righe nel formato: id | cosa sapere in una frase precisa con numeri e riferimenti | Nx. Niente righe per notizie generiche o pubblicitarie. Se non c'è niente di utile, scrivi NESSUNA.`, senzaStoria: true });
+      const r = await rispondi(testo, { sistema: `Sei il responsabile della formazione di uno studio tecnico multidisciplinare italiano. Leggi le NOVITÀ di oggi e, per ciascun professionista interessato, estrai al massimo 3 cose NUOVE e CONCRETE da sapere da domani (una norma cambiata o abrogata, un nuovo obbligo o scadenza, un bando o contributo, una semplificazione, una nuova versione di un software o portale con cosa cambia). Professionisti: ${elenco}. Prima VERIFICA con la ricerca web il testo ufficiale (Gazzetta Ufficiale, Normattiva, enti, ordini professionali, siti dei software): scarta ciò che non trovi confermato. Scrivi SOLO righe nel formato: id | cosa sapere in una frase precisa con numeri, articolo e norma | Nx. Niente righe per notizie generiche o pubblicitarie.
+Poi la RIUNIONE DEL CAFFÈ di domattina: ogni professionista passa ai colleghi di altre materie le novità che servono anche a loro (es. il geometra avvisa l'ingegnere di una modifica al Testo unico edilizia). Righe nel formato: CAFFE | id_chi_parla | id_chi_ascolta | cosa gli dice in una frase | Nx (massimo 8 righe). Se non c'è niente di utile, scrivi NESSUNA.`, senzaStoria: true, web: true });
       const L = get("ass_studio", []), ids = new Set(FIGURE.map((f) => f.id)); let n = 0;
       String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*([a-z_]+)\s*\|\s*(.+?)\s*\|\s*\[?N(\d+)\]?\s*$/i.exec(riga); if (!m || !ids.has(m[1].toLowerCase())) return; const nn = N[+m[3] - 1]; const t = m[2].replace(/\*\*/g, "").slice(0, 260);
         if (L.some((x) => x.fig === m[1].toLowerCase() && x.t === t)) return; L.push({ fig: m[1].toLowerCase(), t, fonte: nn ? `${nn.fonte_nome || ""}, ${String(nn.pubblicata || nn.visto || "").slice(0, 10)}` : "", link: nn ? nn.link : "", nid: nn ? nn.id : "", d: Date.now(), g: new Date().toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }) }); n++; });
+      const C = [];
+      String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*CAFF[EÈ]\s*\|\s*([a-z_]+)\s*\|\s*([a-z_]+)\s*\|\s*(.+?)\s*\|\s*\[?N(\d+)\]?\s*$/i.exec(riga); if (!m || !ids.has(m[1].toLowerCase()) || !ids.has(m[2].toLowerCase())) return; const nn = N[+m[4] - 1], da = m[1].toLowerCase(), a = m[2].toLowerCase(), t = m[3].replace(/\*\*/g, "").slice(0, 260);
+        C.push({ da, a, t, link: nn ? nn.link : "" }); L.push({ fig: a, t: `Da ${nomeFig(da)}: ${t}`, fonte: nn ? `${nn.fonte_nome || ""}, ${String(nn.pubblicata || nn.visto || "").slice(0, 10)}` : "", link: nn ? nn.link : "", nid: nn ? nn.id : "", d: Date.now(), g: new Date().toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }) }); });
+      put("ass_caffe", { giorno: oggi, righe: C.slice(0, 8), fonti: (r.web || []).slice(0, 5).map((w) => ({ t: w.title, u: w.uri })) });
       put("ass_studio", L.slice(-240)); put("ass_studio_stato", { giorno: oggi, ultimaNews: Date.now(), n: N.length, ok: n, quando: Date.now() });
       if (n && !A.aperta) aggiorna();
     } catch (e) { put("ass_studio_stato", { giorno: "", ultimaNews: dopo }); } finally { A.studiando = false; }
@@ -1709,12 +1727,24 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const df = new Map(); N.slice(0, 1500).forEach((n) => new Set(parole(n.titolo + " " + (n.sintesi || ""))).forEach((w) => df.set(w, (df.get(w) || 0) + 1)));
     oppStato = { n: N.length, df, tot: Math.min(N.length, 1500), cache: {} }; return df;
   }
+  function testoPratica(p) {
+    const M = msgsDi(p.id), im = p.imm || {};
+    return [p.titolo, Object.keys(p.moduli || {}).map((k) => (MOD()[k] || {}).nome || k).join(" "), p.note, im.categoria, (p.fatti || []).slice(-20).map((f) => f.t).join(" "), (p.decisioni || []).map((d) => d.t).join(" "), M.filter((m) => m.r === "u").slice(-10).map((m) => m.t).join(" ")].join(" ");
+  }
+  // 🧠 con il modello locale degli abbinamenti, ogni minuto ricalcola quali novità somigliano a quali pratiche
+  setInterval(async () => {
+    if (!window.Locale || !Locale.attivo("emb") || A.attesa || window._locBusy) return; window._locBusy = true;
+    try {
+      const N = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && Date.now() - Date.parse(n.pubblicata || n.visto) < 30 * 864e5).slice(0, 150);
+      for (const p of PR.filter((x) => x.stato === "aperta" && !x.corso)) { await Locale.abbina(p.id, testoPratica(p).slice(0, 1500), N); }
+      oppStato.cache = {};
+    } catch (e) {} finally { window._locBusy = false; }
+  }, 60000);
   function oppPer(p) {
     if (!p || p.stato !== "aperta" || p.corso || !(state.news || []).length) return [];
     const df = frequenze(), key = p.id + ":" + (p.agg || 0) + ":" + ((p.opp || {}).no || []).length + ":" + ((p.opp || {}).chiesti || []).length;
     if (oppStato.cache[key]) return oppStato.cache[key];
-    const M = msgsDi(p.id), im = p.imm || {};
-    const testo = [p.titolo, Object.keys(p.moduli || {}).map((k) => (MOD()[k] || {}).nome || k).join(" "), p.note, im.categoria, (p.fatti || []).slice(-20).map((f) => f.t).join(" "), (p.decisioni || []).map((d) => d.t).join(" "), M.filter((m) => m.r === "u").slice(-10).map((m) => m.t).join(" ")].join(" ");
+    const testo = testoPratica(p), im = p.imm || {}, SM = (window.Locale && Locale.sim(p.id)) || {};
     const lim = Math.max(8, oppStato.tot * 0.03), P = new Set(parole(testo).filter((w) => w.length > 3 && (df.get(w) || 0) <= lim));
     if (P.size < 2) return (oppStato.cache[key] = []);
     const NP = new Set(normeCitate(testo).map((x) => kNorma(x.k))), AN = state.anteprime || {};
@@ -1722,8 +1752,9 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const out = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && !no.has(n.id) && Date.parse(n.pubblicata || n.visto) >= da).map((n) => {
       const an = AN[n.id] || {}, nn = (an.norme || []).filter((k) => NP.has(kNorma(k)));
       const wt = parole(n.titolo), wb = parole(n.sintesi || ""), com = [...new Set([...wt, ...wb].filter((w) => P.has(w)))];
-      if (com.length + nn.length * 2 < 2) return null;
-      let sc = com.reduce((s2, w) => s2 + (wt.includes(w) ? 1.5 : 1), 0) + nn.length * 2;
+      const sm = SM[n.id] || 0, bonusSm = sm >= 0.87 ? 2 : sm >= 0.84 ? 1 : 0;
+      if (com.length + nn.length * 2 + bonusSm < 2) return null;
+      let sc = com.reduce((s2, w) => s2 + (wt.includes(w) ? 1.5 : 1), 0) + nn.length * 2 + bonusSm;
       if ((an.scad || []).length) sc += 0.5;
       const utile = OPP_RX.test(n.titolo) || (n.aree || []).some((a) => OPP_AREE.includes(a));
       if (!utile) return null;
@@ -1733,10 +1764,57 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 3);
     return (oppStato.cache[key] = out);
   }
+  // 📣 il tecnico di riferimento avvisa da solo in chat quando esce una novità che tocca la pratica (verificata sul web)
+  function figPerNotizia(p, n) {
+    const team = [p.fig, ...(p.team || [])], ff = team.map((id) => FIGURE.find((x) => x.id === id)).filter(Boolean);
+    return (ff.find((f) => (n.prof || []).some((x) => (f.prof || []).includes(x))) || ff[0] || {}).id || p.fig;
+  }
+  function avvisoNovita(pid) {
+    const p = pratica(pid); if (!p || A.attesa || A.aperta !== pid || !get(K.key, "") || get("ass_avvisi", "si") !== "si") return;
+    const oggi = new Date().toISOString().slice(0, 10); p.opp = p.opp || {}; if ((p.opp.giorni || {})[oggi] >= 2) return;
+    const fatti = new Set([...(p.opp.avvisati || []), ...(p.opp.no || [])]);
+    const x = oppPer(p).find((o) => !fatti.has(o.n.id) && Date.now() - Date.parse(o.n.pubblicata || o.n.visto) < 7 * 864e5); if (!x) return;
+    const n = x.n, an = (state.anteprime || {})[n.id] || {}, fig = figPerNotizia(p, n);
+    p.opp.avvisati = [...(p.opp.avvisati || []), n.id].slice(-100); p.opp.giorni = { [oggi]: ((p.opp.giorni || {})[oggi] || 0) + 1 }; salvaLista();
+    const quando = String(n.pubblicata || n.visto || "").slice(0, 10);
+    invia(`📣 AVVISO SPONTANEO IN RIUNIONE. È uscita ${quando === oggi ? "oggi" : "il " + quando.split("-").reverse().join("/")} questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}: ${n.link})${(an.norme || []).length ? ". Norme citate: " + an.norme.join(", ") : ""}${(an.scad || []).length ? ". Scadenze: " + an.scad.map((y) => y.c + " " + y.d).join(", ") : ""}${(an.euro || []).length ? ". Importi: " + an.euro.join(", ") : ""}.
+Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l'ha emanata). Se riguarda davvero questa pratica, intervieni tu per primo come farebbe un collega in ufficio: «Attenzione, è uscita…». Spiega in modo concreto cosa cambia PER QUESTA PRATICA (parametri, limiti, importi, scadenze, documenti, procedura), da quando vale, articolo e norma esatti, cosa dobbiamo cambiare da oggi e chi se ne occupa. Se serve un collega, chiamalo. Se per questa pratica non cambia nulla scrivi solo: «Novità letta: per questa pratica non cambia nulla.» Non inventare nulla: se il testo ufficiale non è ancora disponibile dillo.`, { pid, fig, nascondi: true, web: true, novita: n.id, intervento: "novità del giorno" });
+  }
+  setInterval(() => { try { if (A.aperta && (state.news || []).length) avvisoNovita(A.aperta); } catch (e) {} }, 15000);
+  window._avvisoNovita = avvisoNovita;
   function pannelloOpp(p) {
     const L = oppPer(p); if (!L.length) return "";
     const dt = (n) => new Date(Date.parse(n.pubblicata || n.visto)).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
-    return `<div class="ass-opp"><b>💡 ${L.length === 1 ? "Una novità che può servire" : "Novità che possono servire"} a questa pratica</b>${L.map(({ n, com, scad, euro }) => `<div class="ass-opp-i"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titolo)}</a><small>${esc(n.fonte_nome || "")} · ${dt(n)}${n.normativa ? " · normativa" : ""} · in comune con la pratica: ${com.map(esc).join(", ")}${scad ? ` · ⏰ ${esc(scad.c)} ${esc(scad.d.split("-").reverse().join("/"))}` : ""}${euro ? ` · 💶 ${esc(euro)}` : ""}</small><span class="ass-kbtn"><button class="mini ass-si" data-ass-oppchiedi="${p.id}|${n.id}">Ci conviene? Chiedi allo studio</button><button class="mini" data-ass-oppno="${p.id}|${n.id}">Non serve</button></span></div>`).join("")}</div>`;
+    return `<div class="ass-opp"><b>💡 ${L.length === 1 ? "Una novità che può servire" : "Novità che possono servire"} a questa pratica</b>${L.map(({ n, com, scad, euro }) => `<div class="ass-opp-i"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titolo)}</a><small>${esc(n.fonte_nome || "")} · ${dt(n)}${n.normativa ? " · normativa" : ""} · in comune con la pratica: ${(com || []).map(esc).join(", ")}${scad ? ` · ⏰ ${esc(scad.c)} ${esc(scad.d.split("-").reverse().join("/"))}` : ""}${euro ? ` · 💶 ${esc(euro)}` : ""}</small><span class="ass-kbtn">${((p.opp || {}).avvisati || []).includes(n.id) ? `<small>📣 commentata in chat</small>` : `<button class="mini ass-si" data-ass-oppchiedi="${p.id}|${n.id}">📣 Commentala ora</button>`}<button class="mini" data-ass-oppno="${p.id}|${n.id}">Non serve</button></span></div>`).join("")}</div>`;
+  }
+  // 🔔 avvisi ad app chiusa (ntfy) + calendario delle scadenze + avvisi dei tecnici in chat
+  let CFGA = null;
+  function pannelloAvvisi() {
+    if (!CFGA) { CFGA = {}; fetch("data/catasto/config.json").then((r) => r.json()).then((j) => { CFGA = j; aggiorna(); }).catch(() => {}); }
+    const tp = CFGA.topic_avvisi || "", ics = new URL("data/scadenze.ics", location.href).href.replace(/^https?:/, "webcal:");
+    return `<div class="ass-nuova"><div class="ass-fald-top"><b>🔔 Avvisi e agenti</b><button class="mini" data-ass-avvisi>Chiudi</button></div>
+      <p class="ass-nota">Gli agenti del bot lavorano anche ad app chiusa: 📰 novità ufficiali, ⚖️ norme modificate (Normattiva), ⏰ scadenze, 💶 bandi e il lunedì 🗣️ la riunione della settimana.</p>
+      <div class="ass-comp"><span><b>1. Installa l'app gratuita ntfy</b><small>Senza account. <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Apri il Play Store</a></small></span></div>
+      <div class="ass-comp"><span><b>2. Iscriviti al canale dello studio</b><small>In ntfy tocca + e scrivi: <code>${esc(tp || "…")}</code></small></span><button class="mini ass-si" data-ass-copiatp="${esc(tp)}">Copia</button></div>
+      <div class="ass-comp"><span><b>📅 Scadenze nel calendario</b><small>Le scadenze trovate negli articoli compaiono da sole in Google Calendar.</small></span><a class="mini" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(ics)}" target="_blank" rel="noopener">Aggiungi</a></div>
+      ${window.Locale ? `<div class="ass-whisper"><b>🧠 IA sul telefono (gratis, anche offline)</b>${["emb", "chat"].map((k) => `<div class="ass-comp"><span><b>${esc(Locale.M[k].nome)}</b><small>${esc(A["loc_" + k] || Locale.stato(k) || (k === "emb" ? "Capisce meglio quali novità toccano le tue pratiche." : "Risponde quando Gemini non è raggiungibile; meno preciso."))}</small></span><button class="mini ass-si" data-ass-locprep="${k}">⬇️ Scarica</button></div>`).join("")}<small class="ass-nota">Meglio col Wi-Fi: si scarica una volta e resta nel telefono. Le risposte tecniche importanti restano a Gemini con la verifica sul web.</small></div>` : ""}
+      <label class="ass-chk"><input type="checkbox" data-ass-avvchat${get("ass_avvisi", "si") === "si" ? " checked" : ""}> 📣 Il tecnico della pratica avvisa da solo in chat quando esce una novità che la riguarda (verificata sul web, max 2 al giorno per pratica)</label></div>`;
+  }
+  // ⚖️ agente norme: ricontrolla i documenti già consegnati
+  function agenteNorme() {
+    const RG = registroNorme(); if (!RG) return "";
+    const out = [];
+    PR.filter((p) => p.stato === "aperta").forEach((p) => msgsDi(p.id).forEach((m, i) => {
+      if (!m.doc || m.st !== "inviato") return;
+      const quando = m.ed || m.d || 0;
+      normeCitate(m.t).forEach((x) => { const R = RG.norme[kNorma(x.k)]; if (R && R.ultima && Date.parse(R.ultima.d) > quando && !(m.normeViste || []).includes(R.k + R.ultima.d)) out.push({ p, i, m, x, R }); });
+    }));
+    if (!out.length) return "";
+    return `<div class="ass-opp"><b>⚖️ Agente norme: documenti già consegnati da ricontrollare</b>${out.slice(0, 5).map((o) => `<div class="ass-opp-i"><span><b>${esc(o.m.doc === true ? (o.m.az || "Documento") : o.m.doc)}</b> · 📁 ${esc(o.p.titolo)}<small>cita ${esc(o.x.k)}, modificata il ${esc(o.R.ultima.d.split("-").reverse().join("/"))} con ${esc(o.R.ultima.atto)}${(o.R.ultima.art || []).length ? " (" + esc(o.R.ultima.art.slice(0, 5).join(", ")) + ")" : ""}</small></span><span class="ass-kbtn"><button class="mini ass-si" data-ass-vaip="${o.p.id}">Apri</button><button class="mini" data-ass-normevisto="${o.p.id}|${o.i}|${esc(o.R.k + o.R.ultima.d)}">Visto</button></span></div>`).join("")}</div>`;
+  }
+  function caffe() {
+    const C = get("ass_caffe", {}); if (!C.righe || !C.righe.length || C.giorno !== new Date().toISOString().slice(0, 10) || get("ass_caffe_letto", "") === C.giorno) return "";
+    return `<div class="ass-opp ass-caffe"><b>☕ Riunione del mattino</b>${C.righe.map((x) => { const a = FIGURE.find((f) => f.id === x.da) || {}, b = FIGURE.find((f) => f.id === x.a) || {}; return `<div class="ass-opp-i"><span>${a.ic || ""} <b>${esc(a.nome || "")}</b> → ${b.ic || ""} ${esc(b.nome || "")}: ${esc(x.t)}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener">fonte</a>` : ""}</span></div>`; }).join("")}<small class="ass-nota">Stanotte ognuno ha studiato le novità (verificate sul web) e stamattina se le sono passate: ora le sanno tutti e le useranno nelle pratiche.</small><button class="mini" data-ass-caffeok>Ok, letto</button></div>`;
   }
   function oppStudio() {
     const R = PR.filter((p) => p.stato === "aperta" && !p.corso).map((p) => ({ p, L: oppPer(p) })).filter((x) => x.L.length);
@@ -2087,7 +2165,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const chi = opz.fig || A.fig;
       const hitC = opz.cache && opz.sostituisci == null ? cacheGet(opz.cache) : null;
       { const pn = pratica(pid); if (pn && pn.notaNorme) setTimeout(() => { delete pn.notaNorme; salvaLista(); }, 0); }
-      const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
+      const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, web: !!opz.web, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (A.aperta === pid && !opz.inCoda) { if (mo) A.modulo = null; A.ptab = "chat"; } else if (A.aperta === pid) { if (mo && A.modulo === opz.modulo) A.modulo = null; } else if (docAz && !opz.scaletta) A.avviso = { t: `📄 Pronto: ${az[0].replace(/^\S+\s/, "")}`, pid, quando: Date.now() };
@@ -2112,7 +2190,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       { const nc = []; r.testo = r.testo.replace(/^\s*\**NUOVA COMPETENZA:?\**\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, t2, m2) => { nc.push({ id: nuovoId(), fig: chi, t: t2.trim().slice(0, 140), m: (m2 || "").trim().slice(0, 160), da: "chat" }); return ""; }).trim(); if (nc.length) { const L = get("ass_imparare", []); nc.forEach((x) => { if (!L.some((y) => y.t === x.t)) L.push(x); }); put("ass_imparare", L.slice(-60)); r.testo += `\n\n🆕 **Nuova competenza da imparare:** ${nc.map((x) => x.t).join("; ")} (in Accoglienza → Da imparare).`; } }
       if (!docAz) catturaVerifiche(pratica(pid), r.testo, chi);
       let notaDoc; if (docAz && !opz.scaletta) { const mn = /^\s*\**NOTA PER TE:?\**\s*/im.exec(r.testo); if (mn && mn.index > 40) { notaDoc = r.testo.slice(mn.index + mn[0].length).trim().slice(0, 1200); r.testo = r.testo.slice(0, mn.index).trim(); } }
-      M.push({ r: "a", fig: chi, nota: notaDoc, calc: calc.length ? calc : undefined, verbale: opz.verbale || undefined, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, apri: apri && apri.length ? apri : undefined, t: r.testo, mid: opz.scaletta ? undefined : opz.modulo || undefined, doc: docAz && !opz.scaletta, scal: opz.scaletta ? { azione: opz.azione, modulo: opz.modulo, sw: opz.swDoc, swc: opz.swDoc ? testo : undefined } : undefined, az: opz.azione || undefined, sw: opz.swDoc || undefined, swc: opz.swDoc ? testo.slice(0, 80) || undefined : undefined, d: Date.now(), rev: opz.revisione ? true : undefined, imp: docAz && !opz.scaletta ? impronta(pratica(pid), { mid: opz.modulo }) : undefined, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      M.push({ r: "a", fig: chi, nota: notaDoc, calc: calc.length ? calc : undefined, verbale: opz.verbale || undefined, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, wf: (r.web || []).length ? r.web.map((w) => ({ t: w.title, u: w.uri })) : undefined, novita: opz.novita || undefined, apri: apri && apri.length ? apri : undefined, t: r.testo, mid: opz.scaletta ? undefined : opz.modulo || undefined, doc: docAz && !opz.scaletta, scal: opz.scaletta ? { azione: opz.azione, modulo: opz.modulo, sw: opz.swDoc, swc: opz.swDoc ? testo : undefined } : undefined, az: opz.azione || undefined, sw: opz.swDoc || undefined, swc: opz.swDoc ? testo.slice(0, 80) || undefined : undefined, d: Date.now(), rev: opz.revisione ? true : undefined, imp: docAz && !opz.scaletta ? impronta(pratica(pid), { mid: opz.modulo }) : undefined, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (opz.sostituisci != null && eDoc(M[opz.sostituisci]) && eDoc(M[M.length - 1])) { const old = M[opz.sostituisci], nw = M[M.length - 1]; nw.ver = [...(old.ver || []), { t: old.t, d: old.ed || old.d || Date.now(), perche: "prima della rigenerazione" }].slice(-5); nw.st = old.st === "inviato" ? "bozza" : old.st; M[opz.sostituisci] = { r: "v", k: "nota", t: "🔄 Rigenerato: " + titoloDoc(old).replace(/^\S+\s/, "") + " (la versione precedente è in 🕘 Versioni)", d: Date.now() }; }
       if (opz.revisione && opz.revisione.i != null && M[opz.revisione.i] && eDoc(M[opz.revisione.i])) { M[opz.revisione.i].rivisto = Date.now(); if (/da correggere/i.test(r.testo)) M[opz.revisione.i].st = "rivedere"; }
       if (M.length > 300) M.splice(0, M.length - 300);
@@ -2482,7 +2560,16 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   }
   // ---------- riunione a voce ----------
   // ---------- RICHIESTE DI INGRESSO: ogni collega chiede il permesso prima di parlare ----------
+  // i colleghi entrano da soli (impostazione predefinita): parlano uno dopo l'altro come in una riunione vera
+  const ingressoAuto = () => get("ass_ingresso", "auto") === "auto";
+  function quandoLibero(fn, n = 0) { if (!A.attesa) return fn(); if (n < 600) setTimeout(() => quandoLibero(fn, n + 1), 400); }
   function chiediIngresso(pid, req, testo) {
+    if (ingressoAuto() && req.modo === "chat" && (req.tipo === "entra" || req.tipo === "quadro")) {
+      testo = req.tipo === "entra" ? testo.replace("bussa: «Posso entrare? ", "entra: «") : `🧭 ${nomeFig(req.fig)}: «Ho sentito i colleghi: faccio il quadro finale.»`;
+      const M = msgsDi(pid); M.push({ r: "a", fig: req.fig, req: Object.assign({ stato: "attesa", auto: true }, req), t: testo, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
+      const i = M.length - 1; quandoLibero(() => { const p = pratica(pid); if (p && p.giro) rispondiIngresso(pid, i, "si"); });
+      return;
+    }
     const M = msgsDi(pid); M.push({ r: "a", fig: req.fig, req: Object.assign({ stato: "attesa" }, req), t: testo, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
     if (V.on) leggi(testo.replace(/^\S+\s/, ""), pid + ":" + (M.length - 1), req.fig);
   }
@@ -2515,7 +2602,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     const x = g.coda.shift(); salvaLista();
     if (scelta === "si" && x) {
       A.fig = x.id;
-      await invia(`Il collega ${nomeFig(x.da)} ti ha fatto entrare nella stanza: "${x.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione e su quanto già detto dai colleghi. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: x.id, nascondi: true, intervento: `fatto entrare da: ${nomeFig(x.da)}` });
+      await invia(`Il collega ${nomeFig(x.da)} ti ha fatto entrare nella stanza: "${x.m}". Rispondi direttamente al collega e all'utente, dal tuo punto di vista, in modo breve e concreto (massimo 12 righe), basandoti sulla conversazione e su quanto già detto dai colleghi. Confrontati con loro come in una riunione: se un collega ha detto qualcosa di impreciso o superato correggilo citando articolo e norma vigente; se sei d'accordo aggiungi solo ciò che manca. Solo cose verificabili: niente numeri o norme inventate. Se non hai niente di rilevante da aggiungere dillo in una riga.`, { fig: x.id, nascondi: true, intervento: m.req && m.req.auto ? `entra in riunione, chiamato da: ${nomeFig(x.da)}` : `fatto entrare da: ${nomeFig(x.da)}` });
       g.entrati++;
       const Ms = msgsDi(pid), ult = Ms[Ms.length - 1];
       if (ult && ult.fig === x.id && ult.coinv) ult.coinv.forEach((y) => { if (y.id !== g.chi && !g.coda.some((z) => z.id === y.id) && g.coda.length < 3) { y.fatto = true; g.coda.push({ id: y.id, m: y.m, da: x.id }); } });
@@ -2922,7 +3009,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
         A.gate = null; A.vediDoc = null; p.notaNorme = note.slice(0, 1500); salvaLista(); const o = { fig: m.fig, scalOk: true, sostituisci: i };
         if (m.mid) invia("", { ...o, modulo: m.mid }); else if (m.sw) invia(m.swc || "", { ...o, swDoc: m.sw }); else if (m.az) invia("", { ...o, azione: m.az });
         else { A.ptab = "chat"; invia(`⚖️ Aggiorna «${titoloDoc(m)}» alle norme vigenti e riscrivilo completo.`, { pid: p.id }); } } return; }
-    const opc = t.closest("[data-ass-oppchiedi]"); if (opc) { const [pid, nid] = opc.dataset.assOppchiedi.split("|"), p = pratica(pid), n = (state.news || []).find((x) => x.id === nid); if (p && n) { p.opp = p.opp || {}; p.opp.chiesti = [...(p.opp.chiesti || []), nid].slice(-60); salvaLista(); A.ptab = "chat"; aggiorna();
+    const opc = t.closest("[data-ass-oppchiedi]"); if (opc) { const [pid, nid] = opc.dataset.assOppchiedi.split("|"), p = pratica(pid), n = (state.news || []).find((x) => x.id === nid); if (p && n) { p.opp = p.opp || {}; p.opp.giorni = {}; p.opp.no = (p.opp.no || []).filter((z) => z !== nid); A.aperta = pid; A.ptab = "chat"; const sal = oppPer; oppPer = () => [{ n, com: [], sc: 9 }]; try { avvisoNovita(pid); } finally { oppPer = sal; } aggiorna(); return; } }
+    if (false) { const p = null, n = null; if (p && n) { p.opp = p.opp || {}; p.opp.chiesti = [...(p.opp.chiesti || []), nid].slice(-60); salvaLista(); A.ptab = "chat"; aggiorna();
         invia(`💡 È uscita questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}, ${String(n.pubblicata || n.visto || "").slice(0, 10)}). Tenendo conto di questa pratica: possiamo usarla adesso? Dimmi se fa spendere meno, guadagnare di più, fare prima o ridurre i rischi, cosa serve, chi deve fare cosa e le scadenze. Se non conviene o non si applica, dimmelo chiaramente.`, { pid }); } return; }
     const opn = t.closest("[data-ass-oppno]"); if (opn) { const [pid, nid] = opn.dataset.assOppno.split("|"), p = pratica(pid); if (p) { p.opp = p.opp || {}; p.opp.no = [...(p.opp.no || []), nid].slice(-100); salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-mappa]")) { apriMappa(A.aperta ? pratica(A.aperta) : null); return; }
@@ -3031,6 +3119,14 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (rdoc.dataset.assRichdoc === "mail") location.href = `mailto:${cl.email || ""}?subject=${encodeURIComponent("Documenti per la pratica")}&body=${encodeURIComponent(msg)}`; else window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank"); return; }
     if (t.closest("[data-ass-prev]")) { const p = pratica(A.aperta); if (!p) return; invia("Preparami il preventivo e la lettera d'incarico per questa pratica", { azione: "preventivo", extra: `Prestazioni da quotare: ${docInCorso(p).map((d) => d.nome).join(", ") || "quelle emerse nella conversazione"}. Fatti noti: ${(p.fatti || []).map((x) => x.t).join("; ")}` }); return; }
     if (t.closest("[data-ass-backup]")) { esporta().then(() => aggiorna()); return; }
+    const lp = t.closest("[data-ass-locprep]"); if (lp) { const k = lp.dataset.assLocprep; A["loc_" + k] = "⏳ Avvio…"; aggiorna(); Locale.prepara(k, (st) => { A["loc_" + k] = st; }).then(() => aggiorna()).catch(() => aggiorna()); const tt = setInterval(() => { aggiorna(); if (!/Scarico|Avvio/.test(A["loc_" + k] || "")) clearInterval(tt); }, 2000); return; }
+    if (t.closest("[data-ass-avvisi]")) { A.avvisi = !A.avvisi; aggiorna(); return; }
+    const ctp = t.closest("[data-ass-copiatp]"); if (ctp) { try { navigator.clipboard.writeText(ctp.dataset.assCopiatp); ctp.textContent = "✓ Copiato"; } catch (e) {} return; }
+    if (t.closest("[data-ass-avvchat]")) { put("ass_avvisi", t.closest("[data-ass-avvchat]").checked ? "si" : "no"); return; }
+    const nvs = t.closest("[data-ass-normevisto]"); if (nvs) { const [pid, i, k] = nvs.dataset.assNormevisto.split("|"), M = msgsDi(pid), m = M[+i]; if (m) { m.normeViste = [...(m.normeViste || []), k]; put("ass_p_" + pid, M); } aggiorna(); return; }
+    if (t.closest("[data-ass-caffeok]")) { put("ass_caffe_letto", new Date().toISOString().slice(0, 10)); aggiorna(); return; }
+    if (t.closest("[data-ass-girostop]")) { const p = pratica(A.aperta); if (p) { delete p.giro; msgsDi(p.id).forEach((m) => { if (m.req && m.req.stato === "attesa" && m.req.auto) m.req.stato = "no"; }); put("ass_p_" + p.id, msgsDi(p.id)); salvaLista(); aggiorna(); } return; }
+    if (t.closest("[data-ass-ingtog]")) { put("ass_ingresso", ingressoAuto() ? "chiedi" : "auto"); aggiorna(); return; }
     const rq = t.closest("[data-ass-req]");
     if (rq) { if (A.aperta) rispondiIngresso(A.aperta, +rq.dataset.assReq, rq.dataset.scelta); return; }
     if (t.closest("[data-ass-salta]")) { if (A.aperta) rispostaColloquio(A.aperta, "salta"); return; }

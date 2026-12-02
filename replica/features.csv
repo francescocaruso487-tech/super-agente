@@ -91,3 +91,8 @@ Opportunità per la pratica dalle novità,Studio,must,no,yes,v146 banner in chat
 Registro modifiche norme da Normattiva,Studio,must,no,yes,v148 norme.json + richieste ntfy
 Dati derivati dagli articoli (norme/scadenze/importi),Notizie,should,no,yes,v148 trafilatura
 Dettatura Whisper offline sul telefono,Studio,should,no,yes,v148 transformers.js
+Colleghi che entrano da soli e si confrontano,Studio,must,no,yes,v149
+Avviso spontaneo del tecnico sulle novità,Studio,must,no,yes,v149 verificato sul web
+Riunione del mattino tra professionisti,Studio,should,no,yes,v149
+Agenti del bot con notifiche ntfy e calendario scadenze,Notizie,must,no,yes,v149
+IA locale sul telefono (abbinamenti + risposte offline),Studio,should,no,yes,v149

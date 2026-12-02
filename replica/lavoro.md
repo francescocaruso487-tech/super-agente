@@ -185,3 +185,12 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 🎙️ Whisper nel browser (transformers.js 4.3.2 + onnxruntime-web, docs/vendor/transformers, ~28 MB): nel Dizionario dettatura si sceglie «Whisper sul telefono» e il modello (tiny/base/small, da Hugging Face, scaricato una volta). La dettatura registra e trascrive in locale al tocco di ⏹, anche offline.
 - Sonda 6: pagina aggiornamenti di Normattiva leggibile con sessione; l'export AKN diretto risponde «Errore» (non usato).
 - Test: replica/test/e2e/registro_whisper.py.
+
+## v149 – lo studio che studia da solo e si riunisce
+- 🚪 I colleghi entrano da soli (predefinito; 🚪 nello Studio per tornare a «chiedono di entrare»): massimo 3, si confrontano e si correggono citando la norma vigente, poi il responsabile fa il quadro finale. «🤫 Basta colleghi» ferma il giro.
+- 📣 Avviso spontaneo: con la pratica aperta, se una novità degli ultimi 7 giorni la riguarda, il tecnico di riferimento (quello del team con la professione della notizia) interviene da solo in chat, verificando il testo ufficiale con la ricerca web (fonti mostrate «🔎 Verificato sul web»). Massimo 2 al giorno per pratica; disattivabile.
+- ☕ Studio notturno + riunione del mattino: lo studio quotidiano ora verifica sul web e produce anche le righe «CAFFE» con cui ogni professionista passa le novità ai colleghi di altre materie; diventano conoscenze del destinatario e un riquadro nello Studio.
+- ⚖️ Agente norme sul telefono: documenti già consegnati che citano norme modificate dopo la consegna (registro Normattiva).
+- 🤖 scripts/agenti.py + agenti.yml (3 volte al giorno): avvisi ntfy ad app chiusa per novità ufficiali, bandi, norme modificate, scadenze (15 giorni) e riunione del lunedì; calendario docs/data/scadenze.ics da aggiungere a Google Calendar. Pannello «🔔 Avvisi e agenti».
+- 🧠 docs/locale.js: modelli sul telefono (transformers.js) per abbinare novità e pratiche (multilingual-e5-small) e per risposte brevi offline (Qwen2.5 0.5B) quando Gemini non risponde.
+- Test: replica/test/e2e/riunione_agenti.py; i test del vecchio flusso usano ass_ingresso="chiedi".

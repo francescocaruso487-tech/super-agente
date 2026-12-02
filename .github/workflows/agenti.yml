@@ -1,0 +1,25 @@
+name: Agenti (avvisi sul telefono)
+on:
+  schedule:
+    - cron: "37 5,11,16 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: agenti
+  cancel-in-progress: false
+jobs:
+  agenti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python scripts/agenti.py
+      - name: Salva
+        run: |
+          git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
+          git add docs/data/agenti.json docs/data/scadenze.ics
+          git diff --cached --quiet || git commit -m "Agenti: avvisi inviati"
+          git pull --rebase -X theirs origin main
+          git push
