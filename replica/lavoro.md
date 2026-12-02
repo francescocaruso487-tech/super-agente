@@ -72,3 +72,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v129 – Affitti brevi e turistici: modulo nazionale (Commercialista)
 - Modello locbrevi con Come si fa, calcolatore affbrevi, novità operativa a 7 figure, tema tolto da Da imparare. Dettagli: competenze/2026-12-02-affitti-brevi-modulo-nazionale.md
+
+## v130 – Edilizia scolastica per il Geometra
+- Modello fascscuola, strumento ritlav (penali art. 126), novità per tecnici, filtro «portale». Dettagli: competenze/2026-12-02-edilizia-scolastica-geometra.md
