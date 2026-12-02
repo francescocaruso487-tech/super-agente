@@ -552,21 +552,23 @@ def leggi_votazioni():
 
 
 SPARQL_SENATO = "https://dati.senato.it/sparql"
-OSR = "PREFIX osr: <http://dati.senato.it/osr/> PREFIX foaf: <http://xmlns.com/foaf/0.1/> "
-Q_SENATO = [  # due modelli possibili dei dati aperti del Senato: si prova il primo che risponde con numeri sensati
-    """SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {
-      ?ad a osr:Adesione ; osr:senatore ?sen ; osr:gruppo ?g ; osr:legislatura 19 .
-      OPTIONAL { ?ad osr:fine ?f } FILTER(!BOUND(?f))
-      ?g osr:denominazione ?den . ?den osr:titolo ?gruppo . OPTIONAL { ?den osr:fine ?fd } FILTER(!BOUND(?fd))
-    } GROUP BY ?gruppo""",
-    """SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {
-      ?sen osr:aderisce ?ad . ?ad osr:gruppo ?g ; osr:legislatura 19 .
-      OPTIONAL { ?ad osr:fine ?f } FILTER(!BOUND(?f))
-      ?g osr:denominazione ?den . ?den osr:titolo ?gruppo . OPTIONAL { ?den osr:fine ?fd } FILTER(!BOUND(?fd))
-    } GROUP BY ?gruppo""",
+OSR = "PREFIX osr: <http://dati.senato.it/osr/> PREFIX ocd: <http://dati.camera.it/ocd/> PREFIX foaf: <http://xmlns.com/foaf/0.1/> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> "
+# I dati aperti del Senato usano le classi della Camera (ocd:adesioneGruppo, ocd:gruppoParlamentare) con date e nomi osr:.
+# Si provano piu' formulazioni e si tiene la prima che passa i controlli (gruppi principali presenti, totale sensato).
+_CORRENTE = "FILTER NOT EXISTS { ?ad osr:fine ?f } FILTER NOT EXISTS { ?ad ocd:endDate ?f2 }"
+_NOME = "?g osr:denominazione ?den . ?den osr:titolo ?gruppo . FILTER NOT EXISTS { ?den osr:fine ?fd }"
+Q_SENATO = [
+    f"SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {{ ?sen ocd:aderisce ?ad . ?ad osr:gruppo ?g . {_CORRENTE} {_NOME} }} GROUP BY ?gruppo",
+    f"SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {{ ?sen ocd:aderisce ?ad . ?ad ocd:rif_gruppoParlamentare ?g . {_CORRENTE} {_NOME} }} GROUP BY ?gruppo",
+    f"SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {{ ?sen a osr:Senatore ; ?ps ?ad . ?ad a ocd:adesioneGruppo ; ?pg ?g . ?g a ocd:gruppoParlamentare . {_CORRENTE} {_NOME} }} GROUP BY ?gruppo",
+    f"SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {{ ?sen a osr:Senatore ; ?ps ?ad . ?ad a ocd:adesioneGruppo ; ?pg ?g . ?g a ocd:gruppoParlamentare ; rdfs:label ?gruppo . {_CORRENTE} }} GROUP BY ?gruppo",
 ]
-Q_SENATO_SCOPRI = ["SELECT ?c (COUNT(*) AS ?n) WHERE { ?x a ?c } GROUP BY ?c ORDER BY DESC(?n) LIMIT 40",
-                   "SELECT ?p (COUNT(*) AS ?n) WHERE { ?x a osr:Adesione ; ?p ?o } GROUP BY ?p LIMIT 40"]
+Q_SENATO_SCOPRI = [
+    "SELECT ?p (SAMPLE(?o) AS ?es) (COUNT(*) AS ?n) WHERE { ?x a ocd:adesioneGruppo ; ?p ?o } GROUP BY ?p LIMIT 40",
+    "SELECT ?p (SAMPLE(?o) AS ?es) (COUNT(*) AS ?n) WHERE { ?x a ocd:gruppoParlamentare ; ?p ?o } GROUP BY ?p LIMIT 40",
+    "SELECT ?p (COUNT(*) AS ?n) WHERE { ?s a osr:Senatore ; ?p ?x . ?x a ocd:adesioneGruppo } GROUP BY ?p LIMIT 10",
+    "SELECT ?p (SAMPLE(?o) AS ?es) (COUNT(*) AS ?n) WHERE { ?x a osr:Denominazione ; ?p ?o } GROUP BY ?p LIMIT 20",
+]
 # Wikidata: incarichi da senatore nella XIX legislatura ancora aperti, con il qualificatore "gruppo parlamentare" (P4100)
 Q_SENATO_WD = """SELECT ?gruppoLabel (COUNT(DISTINCT ?p) AS ?n) WHERE {
   ?leg rdfs:label "XIX legislatura della Repubblica Italiana"@it .
@@ -600,15 +602,19 @@ def leggi_senato():
             return None
 
     def dati_aperti():
-        for q in Q_SENATO:
+        for k, q in enumerate(Q_SENATO):
             try:
                 b = _sparql_senato(q)
             except Exception as e:  # noqa: BLE001
-                dbg.setdefault("sparql_errori", []).append(f"{type(e).__name__}: {e}"[:200]); continue
+                dbg.setdefault("sparql_errori", []).append(f"q{k}: {type(e).__name__}: {e}"[:200]); continue
             righe = [(norm(x["gruppo"]["value"]), int(x["n"]["value"])) for x in b if "gruppo" in x]
-            if righe:
+            dbg.setdefault("sparql_righe", []).append({"q": k, "righe": righe[:30]})
+            try:
+                costruisci(righe, SENATO, giuste, 195, 210)
                 return righe
-        for q in Q_SENATO_SCOPRI:  # nessun modello ha funzionato: si salva la struttura per correggere la query
+            except ValueError as e:
+                dbg["sparql_righe"][-1]["scarto"] = str(e)
+        for q in Q_SENATO_SCOPRI:  # nessuna formulazione ha funzionato: si salva la struttura per correggere la query
             try:
                 dbg.setdefault("scoperta", []).append([[v.get("value") for v in x.values()] for x in _sparql_senato(q)][:40])
             except Exception as e:  # noqa: BLE001
