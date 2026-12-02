@@ -153,3 +153,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Bot scripts/catasto.py (workflow catasto.yml): indice per comune dal WFS a riquadri; le richieste arrivano dall'app via ntfy; elenco comuni con codice catastale in data/comuni.json.
 - Limiti: subalterni e punti fiduciali non disponibili gratis; ogni comune nuovo è pronto entro ~1 ora dalla prima ricerca.
 - Analisi con le 11 skill: replica/recon-mappa.md. Sonde dei servizi: replica/sonde/. Test: replica/test/e2e/mappa.py.
+
+## v144 – mappa con i dati veri
+- Indici reali: Marcianise (19.638 particelle, 35 fogli, 1,4 MB) e Caserta (26.048 particelle, 79 fogli, 2,5 MB); elenco 7.888 comuni con codice catastale.
+- Correzioni: semplificazione degli anelli (prima i poligoni collassavano), fogli ricavati dalle particelle, allegati distinti («foglio 5 (allegato Z)»), comuni divisi in sezioni (Caserta): se la sezione non è detta si cerca in tutte e si avvisa.

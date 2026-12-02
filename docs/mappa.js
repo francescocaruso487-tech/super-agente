@@ -227,14 +227,17 @@
         const g = await geocodifica(c[0] + ", Italia"); if (g) map.setView([g.la, g.lo], 14);
         return;
       }
+      // comuni divisi in sezioni (es. Caserta): se la sezione non è detta, si prova in tutte
+      const sezioni = ix.sezioni || (ix.sezioni = [...new Set(ix.P.map((p) => fogDi(p.fo).sez))].sort());
+      const prova = (fn) => { if (r.sez || sezioni.length < 2) return { sez: r.sez, v: fn(r.sez) }; const tr = sezioni.map((z) => ({ sez: z, v: fn(z) })).filter((x) => x.v); return tr.length ? Object.assign(tr[0], { altre: tr.slice(1).map((x) => x.sez) }) : { v: null }; };
       if (r.part) {
-        const P = ix.per.get(chiave(r.sez, r.foglio, r.part));
+        const pr = prova((z) => ix.per.get(chiave(z, r.foglio, r.part))), P = pr.v; if (pr.sez) r.sez = pr.sez;
         if (!P) { msg(`Non trovo foglio ${r.foglio} particella ${r.part} a ${c[0]}. Controlla il numero (forse è stata soppressa o frazionata).`); const fb = ix.fogli[(r.sez || "") + r.foglio]; if (fb) map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); return; }
         const altri = ix.per.get(chiave(r.sez, r.foglio, r.part) + "|altri");
-        msg(altri ? `C'è una particella ${r.part} anche in ${altri.map(nomeFoglio).join(", ")}: ti mostro il foglio principale.` : ""); evidenzia(P); map.fitBounds(sel.getBounds(), { maxZoom: 19, padding: [40, 40] });
+        msg((altri ? `C'è una particella ${r.part} anche in ${altri.map(nomeFoglio).join(", ")}: ti mostro il foglio principale. ` : "") + (pr.altre && pr.altre.length ? `Trovata in sezione ${pr.sez}; esiste anche in sezione ${pr.altre.join(", ")}: se è un'altra, scrivi «sezione ${pr.altre[0]}».` : "")); evidenzia(P); map.fitBounds(sel.getBounds(), { maxZoom: 19, padding: [40, 40] });
         const cen = sel.getBounds().getCenter(); mostra({ P, cod: c[1], comune: titolo(c[0]), la: cen.lat, lo: cen.lng, sub: r.sub }); disegnaOmi(); return;
       }
-      const fb = ix.fogli[(r.sez || "") + r.foglio];
+      const pf = prova((z) => ix.fogli[(z || "") + r.foglio]), fb = pf.v;
       if (fb) { msg(`${c[0]}, foglio ${r.foglio}: tocca una particella.`); map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); } else msg(`Il foglio ${r.foglio} non risulta a ${c[0]}.`);
       return;
     }
