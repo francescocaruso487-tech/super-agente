@@ -28,7 +28,7 @@ DIR = "docs/data/catasto"
 UA = {"User-Agent": "rassegna-bot (studio tecnico; uso personale)", "Referer": "https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/index.htm"}
 Q = 1_000_000  # gradi → interi (≈ 0,1 m)
 PASSO = 0.01  # lato del riquadro WFS in gradi: oltre, il servizio a volte risponde vuoto
-MAX_PER_GIRO = 1
+MAX_PER_GIRO = 2
 RIFAI_GIORNI = 180
 
 S = requests.Session()
@@ -102,7 +102,7 @@ def riquadro(tipo, b, prof=0):
 
 def dp(pts, tol):
     """Douglas-Peucker su interi (toglie i punti che non cambiano la forma)."""
-    if len(pts) < 4:
+    if len(pts) < 3:
         return pts
     a, z = pts[0], pts[-1]
     dmax, k = -1, 0
@@ -125,8 +125,11 @@ def anelli(m):
         if len(pts) > 1 and pts[0] == pts[-1]:
             pts = pts[:-1]
         if len(pts) >= 3:
-            pts = dp(pts + [pts[0]], 2)[:-1] if len(pts) > 4 else pts
-            out.append(pts)
+            if len(pts) > 4:  # anello: si divide nel punto più lontano dal primo, poi semplifica le due metà
+                k = max(range(len(pts)), key=lambda i: (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2)
+                pts = dp(pts[: k + 1], 2)[:-1] + dp(pts[k:] + [pts[0]], 2)[:-1]
+            if len(pts) >= 3:
+                out.append(pts)
     return out
 
 
@@ -184,6 +187,11 @@ def costruisci(cod):
                 b0 = fogli.get(fo)
                 nb = [min(ys), min(xs), max(ys), max(xs)]
                 fogli[fo] = nb if not b0 else [min(b0[0], nb[0]), min(b0[1], nb[1]), max(b0[2], nb[2]), max(b0[3], nb[3])]
+    for ref, (fo, num, an) in part.items():
+        for ring in an:
+            ys = [q[0] for q in ring]; xs = [q[1] for q in ring]; nb = [min(ys), min(xs), max(ys), max(xs)]
+            b0 = fogli.get(fo)
+            fogli[fo] = nb if not b0 else [min(b0[0], nb[0]), min(b0[1], nb[1]), max(b0[2], nb[2]), max(b0[3], nb[3])]
     if not part:
         print(f"  {cod}: nessuna particella (servizio non disponibile?)", file=sys.stderr)
         return None
@@ -195,14 +203,14 @@ def costruisci(cod):
             for (y, x) in ring:
                 flat += [y - py, x - px]; py, px = y, x
             P.append([fo, num, flat])
-    out = {"c": cod, "n": nome, "d": dt.date.today().isoformat(), "o": o, "q": Q,
+    out = {"v": 2, "c": cod, "n": nome, "d": dt.date.today().isoformat(), "o": o, "q": Q,
            "fonte": "Agenzia delle Entrate – cartografia catastale, licenza CC BY 4.0",
            "f": {k: [v[0] - o[0], v[1] - o[1], v[2] - o[0], v[3] - o[1]] for k, v in sorted(fogli.items())}, "p": P}
     os.makedirs(DIR, exist_ok=True)
     s = json.dumps(out, separators=(",", ":"))
     open(f"{DIR}/{cod}.json", "w").write(s)
     print(f"  {cod}: {len(part)} particelle, {len(fogli)} fogli, {len(s)//1024} KB, {int(time.time()-t0)} s")
-    return {"n": nome, "d": out["d"], "np": len(part), "nf": len(fogli), "kb": len(s) // 1024}
+    return {"v": 2, "n": nome, "d": out["d"], "np": len(part), "nf": len(fogli), "kb": len(s) // 1024}
 
 
 def richieste(topic):
@@ -252,7 +260,7 @@ def main():
     da_fare = [c.upper() for c in sys.argv[1:] if re.fullmatch(r"[A-Za-z]\d{3}", c)]
     if not da_fare:
         fisso = re.findall(r"^\s*([A-Z]\d{3})", open(f"{DIR}/richiesti.txt").read(), re.M) if os.path.exists(f"{DIR}/richiesti.txt") else []
-        da_fare = [c for c in dict.fromkeys(fisso + richieste(cfg.get("topic", ""))) if c not in idx and c not in idx.get("_falliti", {})][:MAX_PER_GIRO]
+        da_fare = [c for c in dict.fromkeys(fisso + richieste(cfg.get("topic", ""))) if (c not in idx or idx[c].get("v", 1) < 2) and c not in idx.get("_falliti", {})][:MAX_PER_GIRO]
         vecchi = sorted((v.get("d", ""), c) for c, v in idx.items() if not c.startswith("_"))
         if vecchi and (dt.date.today() - dt.date.fromisoformat(vecchi[0][0] or "2000-01-01")).days > RIFAI_GIORNI:
             da_fare.append(vecchi[0][1])

@@ -44,7 +44,7 @@
 
   // ---------- indice delle particelle ----------
   const fogDi = (fo) => { const m = /^([A-Z]?)(\d{4})(.)(.)$/.exec(fo || "") || []; return { sez: m[1] || "", n: +(m[2] || 0), all: m[3] || "", sv: m[4] || "" }; };
-  const nomeFoglio = (fo) => { const f = fogDi(fo); return `${f.sez ? "sez. " + f.sez + " · " : ""}foglio ${f.n}`; };
+  const nomeFoglio = (fo) => { const f = fogDi(fo); return `${f.sez ? "sez. " + f.sez + " · " : ""}foglio ${f.n}${f.all && f.all !== "0" ? " (allegato " + f.all + ")" : ""}`; };
   const chiave = (sez, f, p) => `${sez || ""}${+f}|${String(p).toUpperCase()}`;
   async function indice(cod) {
     if (idx[cod] !== undefined) return idx[cod];
@@ -57,6 +57,8 @@
         return { fo, num, pts, b };
       });
       const per = new Map(); P.forEach((p) => { const f = fogDi(p.fo), k = chiave(f.sez, f.n, p.num); if (!per.has(k)) per.set(k, []); per.get(k).push(p); });
+      per.forEach((L, k) => { const fs = [...new Set(L.map((p) => p.fo))]; if (fs.length > 1) { const pri = fs.find((x) => fogDi(x).all === "0") || fs[0]; per.set(k, L.filter((p) => p.fo === pri)); per.set(k + "|altri", fs.filter((x) => x !== pri)); } });
+      if (!Object.keys(d.f || {}).length) { d.f = {}; P.forEach((p) => { const b = [p.b[0] * d.q - d.o[0], p.b[1] * d.q - d.o[1], p.b[2] * d.q - d.o[0], p.b[3] * d.q - d.o[1]], o = d.f[p.fo]; d.f[p.fo] = o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b; }); }
       const fogli = {}; Object.entries(d.f || {}).forEach(([fo, b]) => { const f = fogDi(fo), k = (f.sez || "") + f.n, bb = [(b[0] + d.o[0]) / d.q, (b[1] + d.o[1]) / d.q, (b[2] + d.o[0]) / d.q, (b[3] + d.o[1]) / d.q]; fogli[k] = fogli[k] ? [Math.min(fogli[k][0], bb[0]), Math.min(fogli[k][1], bb[1]), Math.max(fogli[k][2], bb[2]), Math.max(fogli[k][3], bb[3])] : bb; });
       const B = P.reduce((a, p) => [Math.min(a[0], p.b[0]), Math.min(a[1], p.b[1]), Math.max(a[2], p.b[2]), Math.max(a[3], p.b[3])], [90, 180, -90, -180]);
       idx[cod] = { c: d.c, n: d.n, d: d.d, fonte: d.fonte, P, per, fogli, B };
@@ -228,7 +230,8 @@
       if (r.part) {
         const P = ix.per.get(chiave(r.sez, r.foglio, r.part));
         if (!P) { msg(`Non trovo foglio ${r.foglio} particella ${r.part} a ${c[0]}. Controlla il numero (forse è stata soppressa o frazionata).`); const fb = ix.fogli[(r.sez || "") + r.foglio]; if (fb) map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); return; }
-        msg(""); evidenzia(P); map.fitBounds(sel.getBounds(), { maxZoom: 19, padding: [40, 40] });
+        const altri = ix.per.get(chiave(r.sez, r.foglio, r.part) + "|altri");
+        msg(altri ? `C'è una particella ${r.part} anche in ${altri.map(nomeFoglio).join(", ")}: ti mostro il foglio principale.` : ""); evidenzia(P); map.fitBounds(sel.getBounds(), { maxZoom: 19, padding: [40, 40] });
         const cen = sel.getBounds().getCenter(); mostra({ P, cod: c[1], comune: titolo(c[0]), la: cen.lat, lo: cen.lng, sub: r.sub }); disegnaOmi(); return;
       }
       const fb = ix.fogli[(r.sez || "") + r.foglio];
@@ -243,7 +246,7 @@
     const c = await comuneInPunto(la, lo); if (!c) { mostra({ la, lo }); return; }
     const ix = await indice(c[1]);
     let P = null;
-    if (ix) { const p = ix.P.find((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts)); if (p) { const f = fogDi(p.fo); P = ix.per.get(chiave(f.sez, f.n, p.num)); } }
+    if (ix) { const p = ix.P.find((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts)); if (p) P = ix.P.filter((q) => q.fo === p.fo && q.num === p.num); }
     if (P) evidenzia(P); else if (sel) { map.removeLayer(sel); sel = null; }
     const info = { P, cod: c[1], comune: ix ? titolo(ix.n) : c[0], la, lo, noIdx: !ix };
     if (!ix) info.chiesto = await chiediComune(c[1]);
