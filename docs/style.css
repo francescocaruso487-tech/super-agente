@@ -811,3 +811,27 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .st-ris{flex-direction:column;gap:2px}.st-tutti{margin:0 0 10px}
 .ass-cr mark,.st-ris mark{background:#fde68a;color:#422006;border-radius:3px;padding:0 1px}
 .ass-trovato{outline:3px solid #f59e0b;outline-offset:2px;transition:outline .3s}
+/* v142 – frasi, orari, farsi trovare */
+.ass-frasi textarea,.ass-orari textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;margin:6px 0}
+.ass-fr-l{flex-wrap:wrap;overflow:visible}.ass-slot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ass-slot input{flex:1 1 130px;min-width:0}.ass-sl-sc{display:block;margin-top:8px}
+.ass-kw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ass-propo{margin:4px 0 8px}
+/* v142 – bacheca, verifiche, cronoprogramma, punto */
+.ass-kanban{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;margin:0 -2px}
+.ass-kcol{flex:0 0 78%;max-width:300px;scroll-snap-align:start;background:var(--card,#f4f4f6);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.ass-kcol>b{font-size:.92rem;padding:2px 4px}
+.ass-kcard{background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.ass-kt{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.ass-kt small{opacity:.75}
+.ass-kbtn{display:flex;gap:6px;justify-content:flex-end}
+.ass-gantt .ass-gh,.ass-gr{display:grid;grid-template-columns:38% 1fr;gap:6px;align-items:center;margin:4px 0}
+.ass-gh>span:last-child{display:flex;justify-content:space-between;opacity:.7}
+.ass-gl{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ass-gb{position:relative;height:14px;background:var(--line,#e5e5ea);border-radius:7px}
+.ass-gb i{position:absolute;top:0;bottom:0;border-radius:7px;background:#5b8def}.ass-gb i.ok{background:#3aa55d}.ass-gb i.tardi{background:#d9534f}.ass-gb i.presto{background:#f0a030}
+.ass-gb em{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1a5fd0}
+.ass-punto .ass-pu-b{margin-top:8px}.ass-fase{margin:6px 0}
+.pop-interessate{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+/* v142 – squadra, dizionario */
+.ass-sq textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;margin:6px 0}
+.ass-sq-out{background:var(--card,#f4f4f6);border-radius:10px;padding:10px;margin:8px 0;font-size:1.05rem;line-height:1.5;overflow-wrap:anywhere}
+.ass-diz .ass-form{flex-wrap:wrap}.ass-diz .ass-form input{flex:1 1 140px;min-width:0}
+.ass-sq .ass-form{flex-wrap:wrap}.ass-sq .ass-form select{flex:1 1 140px;min-width:0}.ass-sq .ass-form .pop-btn{flex:0 0 auto}

@@ -699,6 +699,7 @@ document.addEventListener("click", (e) => {
   const cs = e.target.closest("[data-chiedi-studio]"); if (cs) { chiudiPop(true); window.chiediAlloStudio(cs.dataset.chiediStudio); return; }
   const sr = e.target.closest("[data-studio-ris]"); if (sr) { window.apriRisultatoStudio(sr.dataset.studioRis); return; }
   if (e.target.closest("[data-studio-tutti]")) { window.cercaInStudio && window.cercaInStudio(state.query); return; }
+  const np = e.target.closest("[data-notizia-pratica]"); if (np) { chiudiPop(true); const [pid, nid] = np.dataset.notiziaPratica.split("|"); window.notiziaInPratica(pid, nid); return; }
   const rv = e.target.closest("[data-riassumi-video]"); if (rv) { chiudiPop(true); window.riassumiVideo(rv.dataset.riassumiVideo); return; }
   const rl = e.target.closest("[data-rel]"); if (rl) { e.preventDefault(); e.stopPropagation(); const x = state.news.find((z) => z.id === rl.dataset.rel); if (x) apriNews(x); return; }
   const sh = e.target.closest("[data-share]"); if (sh) { e.preventDefault(); e.stopPropagation(); const x = state.news.find((z) => z.id === sh.dataset.share); if (x) navigator.share({ title: dec(x.titolo), url: x.link }).catch(() => {}); return; }
@@ -741,6 +742,7 @@ function apriNews(n) {
     <div class="pop-box">${pRiga("Fonte", esc(n.fonte_nome))}${pRiga("Tipo", TIPO_FONTE[n.tipo] || "")}${pRiga("Pubblicata", `${fa(d)} · ${esc(quando)}`)}${(n.altre_fonti || []).length ? pRiga("Riportata anche da", esc(n.altre_fonti.join(", "))) : ""}${pRiga("Affidabilità", `<a href="#" data-metodo>${v.ic} ${esc(v.corto)}</a>`)}${n.tradotto ? pRiga("Titolo", "tradotto automaticamente") : ""}</div>
     ${rel.length ? `<div class="pop-sub">Se ne parla anche</div>${rel.map((x) => `<button class="pop-rel" data-rel="${x.id}">${te(x.titolo)}<small>${esc(x.fonte_nome)} · ${fa(dataDi(x))}</small></button>`).join("")}` : ""}
     ${window.chiediAlloStudio ? `<div class="pop-az"><button class="pop-btn" data-chiedi-studio="${n.id}">💬 Chiedi allo Studio cosa cambia</button>${n.tipo === "video" && window.riassumiVideo && /youtu/.test(n.link || "") ? `<button class="pop-btn sec" data-riassumi-video="${n.id}">📝 Riassumi il video</button>` : ""}</div>` : ""}
+    ${window.praticheInteressate ? window.praticheInteressate(n.id) : ""}
     <div class="pop-az">${pBtn(n.link, n.tipo === "video" ? "▶️ Guarda il video" : "Apri la fonte ↗")}<button class="pop-btn sec" data-star="${n.id}">${stella ? "★ Salvata" : "☆ Salva"}</button></div>
     ${navigator.share ? `<div class="pop-az"><button class="pop-btn sec" data-share="${n.id}">Condividi</button></div>` : ""}`);
 }
@@ -927,7 +929,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "141"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "142"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {

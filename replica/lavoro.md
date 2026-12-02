@@ -129,3 +129,17 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v141 – la scelta resta al centro delle righe che scorrono
 - ui.js: dopo ogni aggiornamento, la voce scelta (.chip.on, scheda attiva, aria-selected) viene portata al centro della sua riga scorrevole (professionisti, calcolatori, «Parla con», sezioni notizie, schede). Solo per le voci nuove: lo scorrimento a mano resta.
 - Test: replica/test/e2e/scelta_centrata.py
+
+## v142 – idee dai 16 repo (tutte tranne il voto 1-5)
+- 💬 Frasi pronte (8 base + le tue, variabili {nome} {pratica} {mancanti} {appuntamento} {importo} {recensione}; WhatsApp/email/copia).
+- 📅 Proponi gli orari al cliente (3 orari liberi dagli orari di studio, cosa portare; scelta → compito con ora + .ics; ora in Agenda).
+- 📣 Farsi trovare su Google (parole «servizio + città», checklist profilo, link recensioni nella frase «Pratica conclusa»: niente voto).
+- 🗂️ Bacheca: Nuova → In corso → Attendo il cliente → Inviata → Chiusa (◀ ▶, fase anche nei Compiti, ⚠️ sollecitare dopo 7 giorni).
+- ❓ Verifiche in sospeso: le righe «Da verificare» delle risposte diventano voci da spuntare o compiti.
+- 📊 Cronoprogramma dei compiti (barre nascita → scadenza, oggi, colori). 🗺️ Decisioni con il «perché» (anche nei fatti per l'IA).
+- 🔗 Collegamenti tra pratiche: documentato (stesso cliente, indirizzo, foglio/particella) o dedotto (stessa via, stesso cognome).
+- 📰 Notizia → «Può riguardare queste pratiche» (parole in comune + professionista) → bozza nella pratica.
+- 🗓️ Il punto della settimana (locale, senza IA): scaduti, settimana, attesa cliente, ferme, decisioni, verifiche, da incassare.
+- 📖 Dizionario della dettatura (CILA, SCIA, DOCFA, DURC, … + correzioni tue). 🌍 Istruzioni per la squadra in 12 lingue (traduzione + ritraduzione di controllo, voce Gemini o del telefono, WhatsApp).
+- ♻️ Cache delle risposte: riassunto video, «cosa cambia» e traduzioni non si ripagano (60 giorni, 40 voci).
+- Test: frasi_orari_farsi, bacheca_verifiche, dettatura_lingue_cache.
