@@ -90,11 +90,26 @@
   }
  },
  "sicurezza": {
-  "nome": "Sicurezza e privacy",
-  "colore": "#e53935",
-  "nicchia": "tech",
+  "nome": "Sicurezza cantieri e lavoro",
+  "colore": "#8a6d3b",
+  "nicchia": "edilizia",
   "gruppo": "tecnica",
-  "sotto": {}
+  "sotto": {
+   "cantieri": "Cantieri: PSC, POS, CSE",
+   "normativa": "D.Lgs. 81, patente a crediti, formazione",
+   "specifici": "Rischi specifici: amianto, spazi confinati, ATEX"
+  }
+ },
+ "prevenzione": {
+  "nome": "ASL, igiene e prevenzione",
+  "colore": "#0f766e",
+  "nicchia": "edilizia",
+  "gruppo": "pratiche",
+  "sotto": {
+   "asl": "ASL e dipartimenti di prevenzione",
+   "igiene": "Igiene edilizia, alimenti e strutture",
+   "rischi": "Amianto, radon, legionella e rischi ambientali"
+  }
  },
  "appalti": {
   "nome": "Appalti e lavori pubblici",
@@ -164,6 +179,13 @@
   "colore": "#fb8c00",
   "nicchia": "tech",
   "gruppo": null,
+  "sotto": {}
+ },
+ "sicurezza_tech": {
+  "nome": "Sicurezza e privacy",
+  "colore": "#e53935",
+  "nicchia": "tech",
+  "gruppo": "tecnica",
   "sotto": {}
  },
  "hardware": {
