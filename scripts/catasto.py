@@ -28,14 +28,14 @@ DIR = "docs/data/catasto"
 UA = {"User-Agent": "rassegna-bot (studio tecnico; uso personale)", "Referer": "https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/index.htm"}
 Q = 1_000_000  # gradi → interi (≈ 0,1 m)
 PASSO = 0.01  # lato del riquadro WFS in gradi: oltre, il servizio a volte risponde vuoto
-MAX_PER_GIRO = 3
+MAX_PER_GIRO = 1
 RIFAI_GIORNI = 180
 
 S = requests.Session()
 S.headers.update(UA)
 
 
-def get(url, params=None, tent=4, timeout=120):
+def get(url, params=None, tent=3, timeout=60):
     for k in range(tent):
         try:
             r = S.get(url, params=params, timeout=timeout)
@@ -43,7 +43,7 @@ def get(url, params=None, tent=4, timeout=120):
                 return r
         except requests.RequestException:
             pass
-        time.sleep(3 * (k + 1))
+        time.sleep(2 * (k + 1))
     return None
 
 
@@ -87,11 +87,11 @@ def riquadro(tipo, b, prof=0):
     """Particelle (o fogli) in un riquadro lat/lon; se il servizio sbaglia, divide in quattro."""
     p = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": tipo, "COUNT": 5000,
          "BBOX": f"{b[0]:.5f},{b[1]:.5f},{b[2]:.5f},{b[3]:.5f},urn:ogc:def:crs:EPSG::4258"}
-    r = get(WFS, p)
+    r = get(WFS, p, tent=2, timeout=45)
     testo = r.text if r else ""
     errore = (not r) or "ServiceException" in testo
     membri = RE_MEM.findall(testo)
-    if (errore or len(membri) >= 5000) and prof < 3:
+    if (errore or len(membri) >= 5000) and prof < 2:
         la, lo = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
         out = []
         for q in ((b[0], b[1], la, lo), (b[0], lo, la, b[3]), (la, b[1], b[2], lo), (la, lo, b[2], b[3])):
@@ -148,8 +148,11 @@ def costruisci(cod):
         la += PASSO
     part, fogli = {}, {}
     t0 = time.time()
-    with cf.ThreadPoolExecutor(4) as ex:
-        for membri in ex.map(lambda c: riquadro("CP:CadastralParcel", c), celle):
+    print(f"  {cod}: {len(celle)} riquadri", flush=True)
+    with cf.ThreadPoolExecutor(6) as ex:
+        for k, membri in enumerate(ex.map(lambda c: riquadro("CP:CadastralParcel", c), celle)):
+            if k % 10 == 0:
+                print(f"    {k}/{len(celle)} riquadri, {len(part)} particelle, {int(time.time()-t0)} s", flush=True)
             for mm in membri:
                 ref = RE_REF.search(mm); un = RE_UNIT.search(mm)
                 if not ref or (un and un.group(1) != cod):
