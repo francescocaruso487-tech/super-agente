@@ -23,3 +23,25 @@
   if (gh) { gh.checked = localStorage.getItem("gare_home") === "1"; gh.addEventListener("change", () => { localStorage.setItem("gare_home", gh.checked ? "1" : "0"); if (window.renderTutto) window.renderTutto(); }); }
   const v = document.getElementById("ui-ver"); if (v) setTimeout(() => { v.textContent = "Rassegna · versione " + (window.VERSIONE_APP || ""); }, 800);
 })();
+
+/* Le righe che scorrono a destra e sinistra (professionisti, calcolatori, sezioni, filtri):
+   dopo ogni scelta la voce scelta resta al centro, invece di tornare all'inizio della riga. */
+(() => {
+  const SEL = ".chip.on, .on[data-ptab], [aria-selected='true'], [aria-current='true'], .chip.attivo";
+  const fatti = new WeakSet();
+  const scorrevole = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { if (p.scrollWidth > p.clientWidth + 2) { const ox = getComputedStyle(p).overflowX; if (ox === "auto" || ox === "scroll") return p; } } return null; };
+  function centra() {
+    document.querySelectorAll(SEL).forEach((el) => {
+      if (fatti.has(el) || !el.isConnected || !el.offsetParent) return;
+      fatti.add(el);
+      const riga = scorrevole(el); if (!riga) return;
+      const r = riga.getBoundingClientRect(), e = el.getBoundingClientRect();
+      riga.scrollLeft += (e.left + e.width / 2) - (r.left + r.width / 2);
+    });
+  }
+  let att = 0;
+  const pianifica = () => { if (att) return; att = requestAnimationFrame(() => { att = 0; centra(); }); };
+  new MutationObserver(pianifica).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+  window.addEventListener("load", pianifica);
+  window.centraScelte = centra;
+})();
