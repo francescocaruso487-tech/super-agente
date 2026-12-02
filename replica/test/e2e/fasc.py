@@ -4,7 +4,7 @@ def route(r):
     if r.request.method=="GET": return r.fulfill(json={"models":[{"name":"models/gemini-3-flash","supportedGenerationMethods":["generateContent"]}]})
     if "tts" in r.request.url: return r.fulfill(status=429,json={"error":{"message":"q"}})
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":"Va bene, procediamo."}]}}]})
-INIT="localStorage.setItem('ass_auto','false');localStorage.setItem('ass_voce','false');"
+INIT="localStorage.setItem('ass_auto','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');"
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.route("https://generativelanguage.googleapis.com/**",route); ctx.add_init_script(INIT)

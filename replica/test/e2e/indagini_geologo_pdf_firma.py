@@ -8,7 +8,7 @@ def route(r):
     if "tts" in r.request.url: return r.fulfill(status=429,json={"error":{"message":"q"}})
     body=json.loads(r.request.post_data); sysp.append(body["systemInstruction"]["parts"][0]["text"])
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":"Servono indagini.\nCALCOLO: vseq | strati=2 160; 8 280; 15 450; 10 900; top=T2; ag=0,18; f0=2,4; tc=0,35\nDOCUMENTO: indagini"}]}}]})
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_clienti',JSON.stringify([{id:'c1',nome:'Anna De Luca'}]));localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geologo',team:[],cliente:'c1',titolo:'Anna De Luca – casa su versante',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:'',moduli:{},compiti:[]}]));}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])

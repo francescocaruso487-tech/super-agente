@@ -1,6 +1,6 @@
 import json
 from playwright.sync_api import sync_playwright
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_clienti',JSON.stringify([{id:'c1',nome:'Edil Sud srl',tipo:'impresa'}]));localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geometra',team:[],cliente:'c1',titolo:'Cantiere via Roma',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:'',moduli:{},compiti:[{fig:'geometra',t:'Consegnare POS al CSE',d:'2026-12-10',ok:false},{fig:'geometra',t:'Rinnovo DURC',d:'2026-11-20',ok:false},{fig:'geometra',t:'fatto',d:'2026-12-01',ok:true}]}]));}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])

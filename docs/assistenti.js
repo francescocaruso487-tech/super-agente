@@ -1154,7 +1154,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (pt === "doc") h += renderFaldone(p);
     if (pt === "attrezzi") h += renderAttrezzi(p);
     if (pt === "modelli" && window.CALCOLI) h += `<details class="ass-azioni" id="ass-calcdet"${A.calcFocus ? " open" : ""}><summary>🧮 Calcolatori</summary>${window.CALCOLI.render(p.fig)}</details>`;
-    if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><div class="ass-azgrid">${Object.entries(AZIONI).filter(([k]) => ["decidi", "insegna", "piano", "consegne", "lezioni"].includes(k) || (k === "diagnosi" && squadra(p).some((id) => ["geometra", "ingegnere", "architetto", "perito", "geologo", "costruttore", "condominio", "valutatore", "antincendio", "acustica", "energia"].includes(id))) || squadra(p).some((id) => (STRUMENTI[id] || Object.keys(AZIONI)).includes(k))).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
+    if (pt === "modelli") h += `<details class="ass-azioni" open><summary>🧰 Strumenti: redigi o controlla</summary><button class="chip${get("ass_scaletta", true) ? " on" : ""}" data-ass-scaltog title="Prima dei documenti lunghi ti mostra l'indice da approvare">📑 Prima la scaletta: ${get("ass_scaletta", true) ? "sì" : "no"}</button><div class="ass-azgrid">${Object.entries(AZIONI).filter(([k]) => ["decidi", "insegna", "piano", "consegne", "lezioni"].includes(k) || (k === "diagnosi" && squadra(p).some((id) => ["geometra", "ingegnere", "architetto", "perito", "geologo", "costruttore", "condominio", "valutatore", "antincendio", "acustica", "energia"].includes(id))) || squadra(p).some((id) => (STRUMENTI[id] || Object.keys(AZIONI)).includes(k))).map(([k, v]) => `<button class="ass-azb" data-ass-az="${k}">${v[0]}</button>`).join("")}</div><small class="ass-nota">Scrivi prima nel riquadro eventuali indicazioni (es. "per il Comune di Caserta, tono formale"), poi tocca lo strumento.</small></details>`;
     if (pt === "compiti") {
       const C = p.compiti || [];
       h += `<div class="ass-docs"><b>✅ Chi fa cosa</b>${C.length ? C.map((c, k) => { const x = FIGURE.find((y) => y.id === c.fig) || { ic: "👤", nome: "Io" }; return `<label class="ass-comp${c.ok ? " ok" : ""}"><input type="checkbox" data-comp="${k}"${c.ok ? " checked" : ""}><span><b>${esc(c.t)}</b><small>${x.ic} ${esc(x.nome)}${c.d ? " · 📅 " + new Date(c.d + "T12:00").toLocaleDateString("it-IT") : ""}${c.q ? " · " + esc(c.q) : ""}</small></span>${c.d && !c.ok ? `<button class="mini" data-ass-ics="${k}" title="Aggiungi al calendario">📅</button>` : ""}<button class="mini" data-compdel="${k}">✕</button></label>`; }).join("") : `<p class="ass-nota">Nessun compito. Nascono dalle riunioni oppure aggiungili tu.</p>`}
@@ -1181,6 +1181,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           ${((nn) => nn.length ? `<div class="ass-fonti"><b>⚖️ Norme citate (testo ufficiale)</b>${nn.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.et)} su Normattiva</a>`).join("")}</div>` : "")(norme(m.t))}
           ${m.sintesi || m.k || m.dom || (m.t || "").length < 200 ? "" : collegati(m, p)}
           ${superato(p, m) ? `<div class="ass-drift">⚠️ <b>I dati della pratica sono cambiati dopo questo documento.</b> Rigeneralo prima di inviarlo.${m.mid || m.az ? ` <button class="mini ass-si" data-ass-rigen="${i}">🔄 Rigenera</button>` : ""}</div>` : ""}<div class="ass-piede"><small>${esc(m.mod || "")}</small><span>${m.req && m.req.stato === "attesa" && m.req.tipo === "doc" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Preparalo</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : m.req && m.req.stato === "attesa" ? (m.req.tipo === "quadro" ? `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Sì, fai il quadro</button> <button class="mini" data-ass-req="${i}" data-scelta="no">Non ora</button> ` : `<button class="mini ass-si" data-ass-req="${i}" data-scelta="si">✅ Entra</button> <button class="mini" data-ass-req="${i}" data-scelta="dopo">⏳ Più tardi</button> <button class="mini" data-ass-req="${i}" data-scelta="no">✖ Non serve</button> `) : m.req ? `<small class="ass-reqok">${({ si: m.req.tipo === "quadro" ? "✅ quadro richiesto" : m.req.tipo === "doc" ? "✅ preparato" : "✅ è entrato", dopo: "⏳ più tardi", no: "✖ non serve" })[m.req.stato] || ""}</small> ` : ""}${m.dom && i === msgs().length - 1 && ((pratica(A.aperta) || {}).coll || {}).attiva ? `<button class="mini" data-ass-salta>⏭️ Salta</button> <button class="mini" data-ass-bastadom>Basta domande</button> ` : ""}<button class="mini" data-ass-voce="${i}">${L && L.pid === A.aperta && L.mi === i ? (L.stato === "pausa" ? "▶️ Riprendi" : "⏸ Pausa") : "🔊 Ascolta"}</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-copia="${i}">Copia</button></span></div>${m.dom || (m.t || "").length < 160 ? "" : `<div class="ass-piede2">${eDoc(m) ? `<button class="mini" data-ass-pesce="${i}">🐟 Revisione a mente fresca</button>` : ""}<button class="mini" data-ass-semplice="${i}">🤔 Più semplice</button><button class="mini" data-ass-incompiti="${i}">📋 In compiti</button></div>`}</div>`;
+        if (m.scal && !m.scal.esito) h += `<div class="ass-scal">${A.modScal === i ? `<textarea id="ass-scaltxt" rows="12">${esc(m.t)}</textarea>` : ""}<div class="ass-vbtn"><button class="mini ass-si" data-ass-scalok="${i}">✅ ${A.modScal === i ? "Scrivilo con questa scaletta" : "Va bene, scrivilo"}</button>${A.modScal === i ? "" : `<button class="mini" data-ass-scalmod="${i}">✏️ Cambia la scaletta</button>`}<button class="mini" data-ass-scalno="${i}">✖ Lascia stare</button></div></div>`;
+        else if (m.scal) h += `<small class="ass-reqok">${m.scal.esito === "ok" ? "✅ scaletta approvata: documento nel Faldone" : "✖ scaletta lasciata"}</small>`;
         if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
@@ -1283,9 +1285,9 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const D = A.docs[pid] || [];
     idx.push("01 CARICATI DA TE"); for (const d of D) { const cat = catDa(d); try { files.push({ nome: `01 Caricati da te/${cat}/${nomeFile(d.nome)}`, dati: new Uint8Array(await d.blob.arrayBuffer()) }); idx.push(`- [${cat}] ${d.nome}${d.sw ? " (" + d.sw + ")" : ""}`); } catch (e) {} }
     idx.push("", "02 PREPARATI DALLO STUDIO");
-    prodotti(pid).forEach((x, k) => { const t = titoloDoc(x.m).replace(/^\S+\s/, ""), dir = x.m.sw ? "03 Elaborati come da software" : "02 Preparati dallo Studio";
-      files.push({ nome: `${dir}/${String(k + 1).padStart(2, "0")} ${nomeFile(t)}.doc`, dati: enc.encode(htmlWord(compila(x.m.t, pid, x.m.mid), t)) });
-      idx.push(`- ${t} · ${nomeFig(x.m.fig)} · ${x.d ? dataB(x.d) : ""} · ${STATI_DOC[x.m.st || "bozza"]}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}`); });
+    let k = 0; for (const x of prodotti(pid)) { const t = titoloDoc(x.m).replace(/^\S+\s/, ""), dir = x.m.sw ? "03 Elaborati come da software" : "02 Preparati dallo Studio";
+      files.push({ nome: `${dir}/${String(++k).padStart(2, "0")} ${nomeFile(t)}.docx`, dati: new Uint8Array(await (await docxDa(compila(x.m.t, pid, x.m.mid))).arrayBuffer()) });
+      idx.push(`- ${t} · ${nomeFig(x.m.fig)} · ${x.d ? dataB(x.d) : ""} · ${STATI_DOC[x.m.st || "bozza"]}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}`); }
     const C = checklistDoc(p); if (C.length) { idx.push("", "COSA SERVE"); C.forEach((c) => idx.push(`${c.st === "ok" ? "[x]" : c.st === "studio" ? "[S]" : "[ ]"} ${c.t}`)); }
     files.unshift({ nome: "00 Indice del faldone.txt", dati: enc.encode(idx.join("\r\n")) });
     const blob = zipStore(files, "application/zip"), a = document.createElement("a");
@@ -1308,13 +1310,33 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
       ${A.modDoc ? `<textarea id="ass-doctxt" class="ass-doctxt" rows="18">${esc(m.t)}</textarea><small class="ass-nota">I dati tra {{ }} li inserisce l'app (cliente, immobile, tecnico): lasciali così.</small>` : `<div class="ass-docbody">${md(compila(m.t, p.id, m.mid), { news: [], atti: [], bandi: [] })}</div>`}
       ${m.nota && !A.modDoc ? `<div class="ass-docnota">📝 <b>Da completare</b>${md(m.nota, { news: [], atti: [], bandi: [] })}</div>` : ""}</div>`;
   }
+  // ---------- 🎨 carta intestata dello Studio ----------
+  const CAMPI_STILE = [["nome", "Nome dello Studio", "es. Studio Tecnico Associato Caruso"], ["sotto", "Sottotitolo", "es. Ingegneria · Architettura · Geometri · Consulenza"], ["indirizzo", "Indirizzo", "via, numero, CAP, città"], ["tel", "Telefono", ""], ["email", "Email", ""], ["pec", "PEC", ""], ["piva", "Partita IVA", ""], ["piede", "Piè di pagina", "es. Documento riservato al committente"], ["firmatario", "Chi firma", "es. Geom. Mario Rossi"], ["titoloFirma", "Titolo e iscrizione", "es. Collegio dei Geometri di Caserta n. 1234"]];
+  function anteprimaStile(st) {
+    const col = st.colore || "#1e40af", info = [st.indirizzo, st.tel, st.email, st.pec && "PEC " + st.pec, st.piva && "P.IVA " + st.piva].filter(Boolean).join(" · ");
+    return `<div class="st-foglio"><div class="st-testa" style="border-color:${esc(col)}">${st.logo ? `<img src="${st.logo}" alt="Logo">` : ""}<b style="color:${esc(col)}">${esc(st.nome || "Nome dello Studio")}</b>${st.sotto ? `<small>${esc(st.sotto)}</small>` : ""}${info ? `<small>${esc(info)}</small>` : ""}</div>
+      <div class="st-corpo"><b>RELAZIONE TECNICA</b><span></span><span></span><span class="c"></span>${st.firmaAuto && (st.firmatario || st.titoloFirma) ? `<div class="st-firma">Il tecnico<br><b>${esc(st.firmatario || "")}</b><br><small>${esc(st.titoloFirma || "")}</small></div>` : ""}</div>
+      <div class="st-piede" style="border-color:${esc(col)}"><small>${esc(st.piede || st.nome || "")}</small><small>Pag. 1 di 3</small></div></div>`;
+  }
+  function editorStile() {
+    const t = tecnico(), st = A.stileTmp || (A.stileTmp = Object.assign({ firmatario: [t.titolo, t.nome].filter(Boolean).join(" "), titoloFirma: t.albo || "", indirizzo: t.studio || "", email: t.email || "", pec: t.pec || "", tel: t.tel || "", piva: t.piva || "", firmaAuto: true }, get("ass_stile", {}) || {}));
+    return `<div class="ass-docs ass-fald ass-stile"><div class="ass-fald-top"><button class="mini" data-ass-stchiudi>← Faldone</button><b>🎨 Carta intestata dello Studio</b></div>
+      <small class="ass-nota">Vale per tutti i documenti Word: elaborati, ZIP del faldone, verbali. Si imposta una volta.</small>
+      <div id="ass-stprev">${anteprimaStile(st)}</div>
+      <label class="mini ass-imp">🖼️ ${st.logo ? "Cambia logo" : "Carica il logo"}<input type="file" accept="image/*" id="ass-stlogo" hidden></label>${st.logo ? `<button class="mini" data-ass-stnologo>Togli logo</button>` : ""}
+      <label class="ass-campo"><small>Colore</small><input type="color" data-st="colore" value="${esc(st.colore || "#1e40af")}"></label>
+      ${CAMPI_STILE.map(([k, l, ph]) => `<label class="ass-campo"><small>${l}</small><input type="text" data-st="${k}" value="${esc(st[k] || "")}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join("")}
+      <label class="ass-check"><input type="checkbox" data-st="firmaAuto"${st.firmaAuto ? " checked" : ""}> Aggiungi in fondo luogo, data e firma</label>
+      <div class="ass-vbtn"><button class="pop-btn" data-ass-stsalva>💾 Salva la carta intestata</button>${get("ass_stile", null) ? `<button class="mini" data-ass-stvia>Usa fogli senza intestazione</button>` : ""}</div></div>`;
+  }
   function renderFaldone(p) {
+    if (A.stileEd) return editorStile();
     if (A.vediDoc != null) { const v = vistaDoc(p, A.vediDoc); if (v) return v; }
     const D = A.docs[p.id] || [], P = prodotti(p.id), C = checklistDoc(p), sw = softwareTeam(p), gruppi = {};
     D.forEach((d) => { (gruppi[catDa(d)] = gruppi[catDa(d)] || []).push(d); });
     const ic = (d) => /pdf/.test(d.mime) ? "📄" : /word/.test(d.mime) ? "📝" : /^image/.test(d.mime) ? "🖼️" : "🧰";
     const mancano = C.filter((c) => c.st === "manca");
-    let h = `<div class="ass-docs ass-fald"><div class="ass-fald-top"><b>📁 Faldone</b><small>${D.length} caricati · ${P.length} preparati${C.length ? ` · ${mancano.length} mancano` : ""}</small>${D.length || P.length ? `<button class="mini" data-ass-zip>⬇️ Scarica tutto (ZIP)</button>` : ""}</div>`;
+    let h = `<div class="ass-docs ass-fald"><div class="ass-fald-top"><b>📁 Faldone</b><small>${D.length} caricati · ${P.length} preparati${C.length ? ` · ${mancano.length} mancano` : ""}</small>${D.length || P.length ? `<button class="mini" data-ass-zip>⬇️ Scarica tutto (ZIP)</button>` : ""}<button class="mini" data-ass-stile>🎨 ${get("ass_stile", null) ? "Carta intestata" : "Imposta la carta intestata"}</button></div>`;
     if (C.length) h += `<details class="ass-fsez" open><summary>📋 Cosa serve <small>${C.length - mancano.length}/${C.length}</small></summary>${C.map((c) => `<button class="ass-chk ass-chk-${c.st}" data-ass-chk="${esc(c.k)}">${c.st === "ok" ? "✅" : c.st === "studio" ? "📄" : "❌"} <span>${esc(c.t)}</span><small>${c.st === "ok" ? (c.man ? "c'è" : "trovato tra i caricati") : c.st === "studio" ? "lo prepara lo Studio" : "manca"}</small></button>`).join("")}
       ${mancano.length ? `<button class="mini ass-si" data-ass-chiedidoc>📨 Messaggio al cliente con ciò che manca</button>` : ""}<small class="ass-nota">Dalle guide dei documenti in corso. Tocca una voce per cambiarla: ❌ manca → ✅ c'è → 📄 lo prepara lo Studio.</small></details>`;
     h += `<details class="ass-fsez" open><summary>📥 Caricati da te <small>${D.length}</small></summary>${Object.keys(gruppi).sort((a, b) => CAT_DOC.indexOf(a) - CAT_DOC.indexOf(b)).map((g) => `<div class="ass-fgr"><small class="ass-fcat">${esc(g)}</small>${gruppi[g].map((d) => `<div class="ass-doc"><span>${ic(d)} ${esc(d.nome)} <small>${MB(d.size)}${d.sw ? " · " + esc(d.sw) : ""}${d.priv ? " · 🔒 solo telefono" : ""}${d.escluso && !d.priv ? " · non letto dall'IA" : ""}</small>
@@ -1399,17 +1421,19 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
     }
     const mo = opz.modulo && MOD()[opz.modulo];
     const az = opz.swDoc ? [`🧰 ${opz.swDoc}`, swPrompt(opz.swDoc, testo)] : opz.azione ? AZIONI[opz.azione] : mo ? [`${mo.ic} ${mo.nome}`, mo.istr + "\n\nUsa questi DATI DEL MODULO compilati dall'utente (dove trovi {{MOD.…}} scrivi esattamente quel segnaposto: l'app lo sostituirà con il dato vero):\n" + datiPerIA(pratica(pid), opz.modulo)] : null;
-    const mostra = az ? `${az[0]}${testo ? " — " + testo : ""}` : testo;
-    A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid; A.docInCorso = az && opz.azione !== "checklist" && opz.azione !== "controlla" ? az[0] : null; if (A.docInCorso) A.ptab = "chat";
+    const docAz = !!az && opz.azione !== "checklist" && opz.azione !== "controlla";
+    if (docAz && !opz.scaletta && !opz.scalOk && get("ass_scaletta", true)) opz = Object.assign({}, opz, { scaletta: true });
+    const mostra = az ? `${opz.scaletta ? "📑 Scaletta: " : ""}${az[0]}${testo ? " — " + testo : ""}` : testo;
+    A.errore = ""; A.bozza = ""; A.attesa = true; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid; A.docInCorso = docAz && !opz.scaletta ? az[0] : null; if (A.docInCorso) A.ptab = "chat";
     aggiorna();
     let autoC = null;
     try {
       const docs = (A.docs[pid] || []).filter((d) => !d.escluso);
       let parti = [];
       if (docs.length) { passo(`Leggo ${docs.length} document${docs.length === 1 ? "o" : "i"} della pratica…`); for (const d of docs) parti.push({ inline_data: { mime_type: d.mime, data: await b64(d.blob) } }); }
-      const domanda = az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo + (opz.extra ? "\n\n" + opz.extra : "");
+      const domanda = (opz.scaletta ? "PRIMA DI SCRIVERE IL DOCUMENTO prepara SOLO LA SCALETTA (non scrivere il documento):\n- titolo del documento;\n- sezioni numerate, per ognuna 1-2 righe di cosa conterrà;\n- in fondo «Dati che mi mancano:» con l'elenco puntato (o «nessuno»).\nBreve, adatta al telefono. Il documento da preparare è questo:\n" : "") + (az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo + (opz.extra ? "\n\n" + opz.extra : ""));
       const chi = opz.fig || A.fig;
-      const r = await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
+      const r = await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (mo) { A.modulo = null; } A.ptab = "chat";
@@ -1428,8 +1452,8 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
         if (pf && nuovi.length) { pf.fatti = pf.fatti || []; nuovi.forEach((t2) => { if (!pf.fatti.some((y) => y.t.toLowerCase() === t2.toLowerCase())) pf.fatti.push({ t: t2, fig: chi, d: Date.now() }); }); pf.fatti = pf.fatti.slice(-60); salvaLista(); }
         const cf2 = pf && cliente(pf.cliente); if (cf2 && perCli.length) { cf2.profilo = cf2.profilo || []; perCli.forEach((t2) => { if (!cf2.profilo.some((y) => y.t.toLowerCase() === t2.toLowerCase())) cf2.profilo.push({ t: t2, d: Date.now() }); }); cf2.profilo = cf2.profilo.slice(-40); salvaClienti(); } }
       { const nc = []; r.testo = r.testo.replace(/^\s*\**NUOVA COMPETENZA:?\**\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, t2, m2) => { nc.push({ id: nuovoId(), fig: chi, t: t2.trim().slice(0, 140), m: (m2 || "").trim().slice(0, 160), da: "chat" }); return ""; }).trim(); if (nc.length) { const L = get("ass_imparare", []); nc.forEach((x) => { if (!L.some((y) => y.t === x.t)) L.push(x); }); put("ass_imparare", L.slice(-60)); r.testo += `\n\n🆕 **Nuova competenza da imparare:** ${nc.map((x) => x.t).join("; ")} (in Accoglienza → Da imparare).`; } }
-      let notaDoc; if (az && opz.azione !== "checklist" && opz.azione !== "controlla") { const mn = /^\s*\**NOTA PER TE:?\**\s*/im.exec(r.testo); if (mn && mn.index > 40) { notaDoc = r.testo.slice(mn.index + mn[0].length).trim().slice(0, 1200); r.testo = r.testo.slice(0, mn.index).trim(); } }
-      M.push({ r: "a", fig: chi, nota: notaDoc, calc: calc.length ? calc : undefined, verbale: opz.verbale || undefined, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.modulo || undefined, doc: !!az && opz.azione !== "checklist" && opz.azione !== "controlla", az: opz.azione || undefined, sw: opz.swDoc || undefined, swc: opz.swDoc ? testo.slice(0, 80) || undefined : undefined, d: Date.now(), rev: opz.revisione ? true : undefined, imp: az && opz.azione !== "checklist" && opz.azione !== "controlla" ? impronta(pratica(pid), { mid: opz.modulo }) : undefined, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
+      let notaDoc; if (docAz && !opz.scaletta) { const mn = /^\s*\**NOTA PER TE:?\**\s*/im.exec(r.testo); if (mn && mn.index > 40) { notaDoc = r.testo.slice(mn.index + mn[0].length).trim().slice(0, 1200); r.testo = r.testo.slice(0, mn.index).trim(); } }
+      M.push({ r: "a", fig: chi, nota: notaDoc, calc: calc.length ? calc : undefined, verbale: opz.verbale || undefined, sintesi: opz.quadro || undefined, coinv: ec.c.length && !opz.quadro ? ec.c : undefined, intervento: opz.intervento || undefined, t: r.testo, mid: opz.scaletta ? undefined : opz.modulo || undefined, doc: docAz && !opz.scaletta, scal: opz.scaletta ? { azione: opz.azione, modulo: opz.modulo, sw: opz.swDoc, swc: opz.swDoc ? testo : undefined } : undefined, az: opz.azione || undefined, sw: opz.swDoc || undefined, swc: opz.swDoc ? testo.slice(0, 80) || undefined : undefined, d: Date.now(), rev: opz.revisione ? true : undefined, imp: docAz && !opz.scaletta ? impronta(pratica(pid), { mid: opz.modulo }) : undefined, mod: r.modello, web: r.web, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: r.trovati.atti.map((a) => ({ titolo: a.titolo, link: a.link })), bandi: r.trovati.bandi.map((b) => ({ titolo: b.titolo, link: b.link })) } });
       if (opz.revisione && opz.revisione.i != null && M[opz.revisione.i] && eDoc(M[opz.revisione.i])) { if (/da correggere/i.test(r.testo)) M[opz.revisione.i].st = "rivedere"; }
       if (M.length > 300) M.splice(0, M.length - 300);
       if (autoC) autoC.idx = M.length - 1;
@@ -1443,7 +1467,7 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
         }
         salvaLista(); } }
       put("ass_p_" + pid, M);
-      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (az && opz.azione !== "checklist" ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nel Faldone, pronto da leggere, modificare o scaricare.${notaDoc ? " " + notaDoc : ""}` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
+      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (docAz && !opz.scaletta ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nel Faldone, pronto da leggere, modificare o scaricare.${notaDoc ? " " + notaDoc : ""}` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
@@ -1632,6 +1656,7 @@ Tipo di documento: ${info.nome || "documento"}.${(p.fatti || []).length ? "\nFat
   window.indietroStudio = () => {
     if (V.rec) { try { V.rec.stop(); } catch (e) {} return true; }
     if (A.nuova) { A.nuova = false; aggiorna(); return true; }
+    if (A.aperta && A.stileEd) { A.stileEd = false; A.stileTmp = null; aggiorna(); return true; }
     if (A.aperta && A.vediDoc != null) { A.vediDoc = null; A.modDoc = false; aggiorna(); return true; }
     if (A.nuovoCorso) { A.nuovoCorso = false; aggiorna(); return true; }
     if (A.impost) { A.impost = false; aggiorna(); return true; }
@@ -2018,14 +2043,28 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   }
   // ---------- ATTREZZI DI CANTIERE (modulo attrezzi.js) ----------
   const { aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
-  function scaricaWord(testo) {
-    const p = pratica(A.aperta) || { titolo: "documento" };
-    const corpo = md(testo.replace(/\s?\[[NAB]\d+\]/g, ""), { news: [], atti: [], bandi: [] });
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(p.titolo)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.4}h4{font-size:13pt;margin:14pt 0 4pt}</style></head><body>${corpo}</body></html>`;
+  // testo in markdown -> blocchi per il Word vero (.docx) con la carta intestata dello Studio
+  function mdBlocchi(testo) {
+    const R = String(testo || "").replace(/\s?\[[NAB]\d+\]/g, "").split(/\r?\n/), B = []; let tab = null, primo = true;
+    const fineTab = () => { if (tab && tab.length) B.push({ tab: tab.map((r) => r.slice(0, tab[0].length).concat(Array(Math.max(0, tab[0].length - r.length)).fill(""))) }); tab = null; };
+    for (const raw of R) { const r = raw.trim();
+      if (/^\|.*\|$/.test(r)) { if (/^\|[\s:|-]+\|$/.test(r)) continue; (tab = tab || []).push(r.slice(1, -1).split("|").map((c) => c.trim().replace(/\*\*/g, ""))); continue; }
+      fineTab(); if (!r) continue;
+      const h = /^#{1,4}\s+(.+)$/.exec(r) || /^\*\*([^*]{3,120})\*\*:?$/.exec(r);
+      if (primo && (h || (/^[A-ZÀ-Ü0-9 '’.,()\-–/]{6,110}$/.test(r) && !/^\d+[.)]/.test(r)))) { B.push({ titolo: (h ? h[1] : r).replace(/\*\*/g, "") }); primo = false; continue; }
+      primo = false;
+      if (h) B.push({ h: h[1].replace(/\*\*/g, "") }); else B.push({ p: r });
+    }
+    fineTab(); return B;
+  }
+  async function docxDa(testo) { return creaDocx(mdBlocchi(testo)); }
+  async function scaricaWord(testo, titolo) {
+    const p = pratica(A.aperta) || { titolo: "documento" }, blob = await docxDa(testo);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff" + html], { type: "application/msword" }));
-    a.download = `${p.titolo.replace(/[^\w\- àèéìòù]+/gi, "").trim().slice(0, 50) || "documento"} - ${new Date().toISOString().slice(0, 10)}.doc`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `${nomeFile(titolo || p.titolo)} - ${new Date().toISOString().slice(0, 10)}.docx`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    window.__ultimoDocx = blob;
   }
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
   async function riunione(testo) {
@@ -2105,6 +2144,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta().then(() => aggiorna());
   document.addEventListener("input", (e) => {
+    if (e.target.dataset && e.target.dataset.st && e.target.dataset.st !== "firmaAuto") { (A.stileTmp = A.stileTmp || {})[e.target.dataset.st] = e.target.value; const pv = $("#ass-stprev"); if (pv) pv.innerHTML = anteprimaStile(A.stileTmp); return; }
     if (e.target.id && /^ass-t-/.test(e.target.id)) { salvaCampo(e.target.id, e.target.value); return; }
     if (e.target.id === "ass-in" || e.target.id === "ass-acc-in") { if (e.target.id === "ass-in") A.bozza = e.target.value; else A.accTesto = e.target.value; aggiornaBarra(e.target); return; }
     if (e.target.dataset && e.target.dataset.cpatt !== undefined) { const p = pratica(A.aperta); if (p) { (p.comp = p.comp || {}).patt = e.target.value; salvaListaPresto(); } return; }
@@ -2127,6 +2167,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
     if (e.target.dataset && e.target.dataset.vimp) { const k = e.target.dataset.vimp, imp = VI(); imp[k] = e.target.type === "checkbox" ? e.target.checked : k === "vel" ? +e.target.value : e.target.value; put("ass_vimp", imp); if (k === "motore" && imp.motore === "auto") put("ass_tts_skip", 0); const sm2 = e.target.closest("details"); aggiorna(); const d2 = document.querySelector(".ass-vimp"); if (d2 && sm2) d2.open = true; }
     if (e.target.id === "ass-voce") { V.on = e.target.checked; put("ass_voce", V.on); if (!V.on) zitto(); }
+    if (e.target.id === "ass-stlogo" && e.target.files[0]) { const f = e.target.files[0], u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 600 / im.width, 300 / im.height), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); A.stileTmp = Object.assign(A.stileTmp || {}, { logo: c.toDataURL("image/png"), logoW: c.width, logoH: c.height }); URL.revokeObjectURL(u); aggiorna(); }; im.src = u; return; }
+    if (e.target.dataset && e.target.dataset.st === "firmaAuto") { (A.stileTmp = A.stileTmp || {}).firmaAuto = e.target.checked; const pv = $("#ass-stprev"); if (pv) pv.innerHTML = anteprimaStile(A.stileTmp); return; }
     if (e.target.dataset && e.target.dataset.docst != null && A.aperta) { const M = msgsDi(A.aperta), m = M[+e.target.dataset.docst]; if (m) { m.st = e.target.value; put("ass_p_" + A.aperta, M); aggiorna(); } return; }
     if (e.target.dataset && (e.target.dataset.docat || e.target.dataset.dosw) && A.aperta) { const d = (A.docs[A.aperta] || []).find((x) => x.id === (e.target.dataset.docat || e.target.dataset.dosw)); if (d) { if (e.target.dataset.docat) d.cat = e.target.value; else d.sw = e.target.value || undefined; await addDoc(d); caricaDocs(A.aperta); } return; }
     if (e.target.id === "ass-file-sw" && A.aperta) {
@@ -2164,8 +2206,19 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-lstop]")) { zitto(); aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const pz = t.closest("[data-ass-pesce]"); if (pz) { const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
-    const rg = t.closest("[data-ass-rigen]"); if (rg) { const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; if (m.mid) invia("", { modulo: m.mid, fig: m.fig }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig }); else if (m.az) invia("", { azione: m.az, fig: m.fig }); } return; }
+    const rg = t.closest("[data-ass-rigen]"); if (rg) { const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true }); } return; }
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
+    const scm = t.closest("[data-ass-scalmod]"); if (scm) { A.modScal = +scm.dataset.assScalmod; aggiorna(); const ta = $("#ass-scaltxt"); if (ta) ta.focus(); return; }
+    const scn = t.closest("[data-ass-scalno]"); if (scn) { const M = msgsDi(A.aperta), m = M[+scn.dataset.assScalno]; if (m && m.scal) { m.scal.esito = "no"; put("ass_p_" + A.aperta, M); } A.modScal = null; aggiorna(); return; }
+    const sco = t.closest("[data-ass-scalok]"); if (sco) { const M = msgsDi(A.aperta), k = +sco.dataset.assScalok, m = M[k]; if (m && m.scal && !A.attesa) { const ta = $("#ass-scaltxt"), sc = (A.modScal === k && ta ? ta.value : m.t).trim(), q = m.scal; m.scal.esito = "ok"; if (A.modScal === k) m.t = sc; put("ass_p_" + A.aperta, M); A.modScal = null;
+      const ex = `Segui QUESTA SCALETTA approvata dall'utente: stesse sezioni e stesso ordine, completa i contenuti; dove indica dati mancanti usa segnaposto tra parentesi quadre.\n\nSCALETTA:\n${sc.slice(0, 4000)}`;
+      if (q.sw) invia(q.swc || "", { swDoc: q.sw, fig: m.fig, scalOk: true, extra: ex }); else if (q.modulo) invia("", { modulo: q.modulo, fig: m.fig, scalOk: true, extra: ex }); else if (q.azione) invia("", { azione: q.azione, fig: m.fig, scalOk: true, extra: ex }); } return; }
+    if (t.closest("[data-ass-scaltog]")) { put("ass_scaletta", !get("ass_scaletta", true)); aggiorna(); return; }
+    if (t.closest("[data-ass-stile]")) { A.stileEd = true; A.stileTmp = null; aggiorna(); window.scrollTo(0, 0); return; }
+    if (t.closest("[data-ass-stchiudi]")) { A.stileEd = false; A.stileTmp = null; aggiorna(); return; }
+    if (t.closest("[data-ass-stnologo]")) { if (A.stileTmp) { delete A.stileTmp.logo; delete A.stileTmp.logoW; delete A.stileTmp.logoH; } aggiorna(); return; }
+    if (t.closest("[data-ass-stsalva]")) { put("ass_stile", A.stileTmp || {}); A.stileEd = false; A.stileTmp = null; aggiorna(); return; }
+    if (t.closest("[data-ass-stvia]")) { if (confirm("Togliere la carta intestata dai documenti Word?")) { localStorage.removeItem("ass_stile"); A.stileEd = false; A.stileTmp = null; aggiorna(); } return; }
     const adc = t.closest("[data-ass-apridoc]"); if (adc) { A.ptab = "doc"; A.vediDoc = +adc.dataset.assApridoc; A.modDoc = false; zitto(); aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-chiudidoc]")) { A.vediDoc = null; A.modDoc = false; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-moddoc]")) { A.modDoc = true; aggiorna(); return; }
@@ -2251,7 +2304,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-studio]")) { if (A.homeFig) A.fig = A.homeFig; A.aperta = null; A.modulo = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); salvaLista(); aggiorna(); } return; }
     const ptb = t.closest("[data-ptab]");
-    if (ptb) { A.ptab = ptb.dataset.ptab; A.vediDoc = null; A.modDoc = false; A.errore = ""; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
+    if (ptb) { A.ptab = ptb.dataset.ptab; A.vediDoc = null; A.modDoc = false; A.stileEd = false; A.errore = ""; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-dati]")) { A.ptab = "dati"; A.dati = !A.dati; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-salvadati]")) {
       const p = pratica(A.aperta);
@@ -2329,7 +2382,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const dd = t.closest("[data-ass-docdel]");
     if (dd) { delDoc(dd.dataset.assDocdel).then(() => caricaDocs(A.aperta)); return; }
     const wd = t.closest("[data-ass-word]");
-    if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta, m.mid)); return; }
+    if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta, m.mid), eDoc(m) ? titoloDoc(m).replace(/^\S+\s/, "") : ""); return; }
     if (t.closest("[data-ass-salva]")) {
       const v = ($("#ass-key").value || "").replace(/\s+/g, "");
       if (!/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }

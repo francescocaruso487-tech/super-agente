@@ -8,7 +8,7 @@ def route(r):
     if n["c"]==1: txt="Per l'abitazione affittata a canone concordato l'IMU si riduce.\nCALCOLO: imu | rendita=800; cat=A; aliq=10,6; poss=100; mesi=12; rid=Affitto a canone concordato (imposta −25%)\nDOCUMENTO: imuprec"
     else: txt="DOCUMENTO GENERATO: verifica IMU..."
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":txt}]}}]})
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_clienti',JSON.stringify([{id:'c1',nome:'Mario Rossi',tel:'3331234567'}]));localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'caf',team:[],cliente:'c1',titolo:'Mario Rossi – successione',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:'',moduli:{successione:{data:'2026-10-15'}},compiti:[{fig:'caf',t:'Raccogliere visure',q:'entro 7 giorni',ok:false}]}]));}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])

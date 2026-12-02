@@ -8,7 +8,7 @@ def route(r):
     if "Appunti del sopralluogo" in q: txt="Premessa: sopralluogo presso l'immobile di {{CLIENTE.NOME}}.\nStato dei luoghi: crepa sul muro della cucina (foto 1)."
     else: txt="Verifico.\nCALCOLO: tolleranze | quando=entro il 24 maggio 2024; su=85; par=Superficie utile (m²); prog=85; ril=88,5"
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":txt}]}}]})
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_clienti',JSON.stringify([]));localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geometra',team:[],cliente:'',titolo:'Casa via Roma',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:'',moduli:{},compiti:[]}]));}
 window.Tesseract={createWorker:async()=>({recognize:async()=>({data:{text:'REPUBBLICA ITALIANA\\nCARTA DI IDENTITA\\nCOGNOME / SURNAME\\nESPOSITO\\nNOME / NAME\\nGIUSEPPE\\nLUOGO E DATA DI NASCITA\\nCASERTA (CE) 12.03.1970\\nCODICE FISCALE SPSGPP70C12B963X'}}),terminate:async()=>{}})};"""
 with sync_playwright() as p:

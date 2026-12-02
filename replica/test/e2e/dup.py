@@ -4,7 +4,7 @@ def route(r):
     if r.request.method=="GET": return r.fulfill(json={"models":[{"name":"models/gemini-3-flash","supportedGenerationMethods":["generateContent"]}]})
     if "tts" in r.request.url: return r.fulfill(status=429,json={"error":{"message":"q"}})
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":"ok"}]}}]})
-INIT="""if(!sessionStorage.getItem('x')){sessionStorage.setItem('x','1');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');
+INIT="""if(!sessionStorage.getItem('x')){sessionStorage.setItem('x','1');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');
 localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_clienti',JSON.stringify([{id:'a',nome:'Nicola Quintavalle'},{id:'b',nome:'Pasquale Rossi'},{id:'c',nome:'Pasquale Rossi',cf:'RSSPQL80A01B963X'},{id:'d',nome:'Rossi Pasquale',tel:'3331234567'}]));
 localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geometra',team:[],cliente:'b',titolo:'Pasquale Rossi – voltura',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:''},{id:'p2',fig:'caf',team:[],cliente:'c',titolo:'Pasquale Rossi – 730',note:'',stato:'aperta',creata:2,agg:2,n:0,ult:''}]));}"""

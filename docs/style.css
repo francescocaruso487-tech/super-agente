@@ -766,3 +766,10 @@ body.compatto .top{pointer-events:auto}
 .ass-docbody{padding:12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.25);overflow-wrap:anywhere;overflow-x:auto}
 .ass-doctxt{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;min-height:50vh}
 .ass-incorso b{opacity:.85}
+/* v135 – carta intestata e scaletta */
+.st-foglio{margin:8px 0;padding:14px 14px 8px;background:#fff;color:#222;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.18);font-size:.75rem}
+.st-testa{display:flex;flex-direction:column;gap:2px;padding-bottom:6px;border-bottom:2px solid}.st-testa img{max-height:42px;max-width:60%;object-fit:contain;margin-bottom:4px}.st-testa b{font-size:1rem}.st-testa small{color:#555;overflow-wrap:anywhere}
+.st-corpo{padding:10px 0;display:flex;flex-direction:column;gap:6px}.st-corpo b{text-align:center}.st-corpo span{height:6px;border-radius:3px;background:#e5e7eb}.st-corpo span.c{width:60%}
+.st-firma{align-self:flex-end;text-align:right;margin-top:8px}
+.st-piede{display:flex;justify-content:space-between;gap:8px;border-top:1px solid;padding-top:4px;color:#555}
+.ass-scal textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:8px;border-radius:10px;min-height:40vh}

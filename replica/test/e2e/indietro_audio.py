@@ -5,7 +5,7 @@ def route(r):
     if r.request.method=="GET": return r.fulfill(json={"models":[{"name":"models/gemini-3-flash","supportedGenerationMethods":["generateContent"]}]})
     if "tts" in r.request.url: return r.fulfill(status=429,json={"error":{"message":"q"}})
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":RISP}]}}]})
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','true');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','true');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geometra',team:[],cliente:'',titolo:'CILA via Roma',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:'',moduli:{},compiti:[]}]));}
 window.__parlate=[];const SS={speaking:false,pending:false,paused:false,getVoices:()=>[{name:'it',lang:'it-IT'}],speak(u){window.__parlate.push(u.text);SS.speaking=true;SS._u=u;SS._t=setTimeout(()=>{SS.speaking=false;u.onend&&u.onend()},1000)},cancel(){clearTimeout(SS._t);SS.speaking=false;const u=SS._u;SS._u=null;u&&u.onerror&&u.onerror({error:'interrupted'})},pause(){},resume(){},onvoiceschanged:null};
 Object.defineProperty(window,'speechSynthesis',{value:SS,configurable:true});window.SpeechSynthesisUtterance=function(t){this.text=t};"""

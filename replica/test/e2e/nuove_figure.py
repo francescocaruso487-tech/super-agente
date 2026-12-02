@@ -7,7 +7,7 @@ def route(r):
     if "tts" in r.request.url: return r.fulfill(status=429,json={"error":{"message":"q"}})
     body=json.loads(r.request.post_data); sysp.append(body["systemInstruction"]["parts"][0]["text"])
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":"Va bene.\n"+(risposte["c"] or "")}]}}]})
-INIT="if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));}"
+INIT="if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));}"
 CASI=[("agronomo","Sono Paolo Russo, ho 3 ettari di nocciolo e voglio costruire un deposito agricolo","CALCOLO: agriind | sup=30000; ir=0,03; ia=0,10"),
  ("energia","Sono Lucia Ferri, vorrei fare una comunità energetica con i vicini e mettere il fotovoltaico","CALCOLO: fvcer | kwp=6; prod=1350"),
  ("condominio","Sono Marco Gallo, amministratore: che maggioranza serve in assemblea per rifare la facciata del condominio?","CALCOLO: quorum | tot=20; pres=12; mpres=640; conv=Seconda; fav=8; mfav=520"),

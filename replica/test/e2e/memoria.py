@@ -6,7 +6,7 @@ def route(r):
     if "tts" in r.request.url: return r.fulfill(status=429,json={"error":{"message":"q"}})
     body=json.loads(r.request.post_data); sysp.append(body["systemInstruction"]["parts"][0]["text"])
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":"Serve la CILA.\nFATTO: bagno da rifare con spostamento dei sanitari\nFATTO: immobile con condono del 1986\nFATTO CLIENTE: preferisce essere contattato la mattina"}]}}]})
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));
 localStorage.setItem('ass_clienti',JSON.stringify([{id:'c1',nome:'Mario Rossi',cf:'RSSMRA70C12B963X'}]));localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geometra',team:[],cliente:'c1',titolo:'Mario Rossi – bagno',note:'',stato:'aperta',creata:1,agg:1,n:0,ult:'',moduli:{cila:{zona:'B2'}},compiti:[{fig:'geometra',t:'Rilievo',q:'domani',ok:false}]}]));}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])

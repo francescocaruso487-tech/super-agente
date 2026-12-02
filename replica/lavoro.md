@@ -90,3 +90,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v134 – Politica: Senato automatico e avvisi meno allarmisti
 - scripts/politica.py: blocco senato (dati aperti del Senato via SPARQL, poi pagina ufficiale, poi Wikidata; controlli su gruppi e totale; diagnosi in docs/data/debug_senato.json). SPARQL Camera con 3 tentativi. Contatore falliti.
 - app: avviso solo dopo 2 errori di fila o dati più vecchi di 24 ore; fonte mostrata.
+
+## v135 – idee da lemomo-ai/lemo-opuscar (nessun codice copiato)
+- 🎨 Carta intestata dello Studio (Faldone → 🎨): nome, sottotitolo, indirizzo, contatti, P.IVA, logo, colore, piè di pagina, firma automatica (precompilata dai dati del tecnico), anteprima dal vivo. creaDocx aggiunge header/footer (logo, Pag. X di Y) a tutti i Word.
+- Word degli elaborati ora .docx vero (titoli, tabelle, grassetti) anche nello ZIP.
+- 📑 Prima la scaletta (interruttore in Modelli, attivo di base): per elaborati/modelli/software prima l indice da approvare, cambiare o lasciare; poi il documento segue la scaletta.
+- Test: replica/test/e2e/carta_scaletta.py (docx verificato con python-docx e LibreOffice).

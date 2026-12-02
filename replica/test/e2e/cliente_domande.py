@@ -12,7 +12,7 @@ def route(r):
         txt=json.dumps({"risposta":"Per preparare la pratica le faccio qualche domanda.","modelli":[],"domande":[{"q":"In che Comune si trova l'immobile?","mid":"","k":""},{"q":"Di che anno è la costruzione?","mid":"","k":""}],"colleghi":[]})
     else: txt="1) Sì, per spostare un tramezzo serve la CILA. 2) Costa in genere tra 800 e 1.500 € di onorario più 50-100 € di diritti. 3) Tempi: si inizia subito dopo il deposito.\n\nCome possiamo aiutarla noi: prepariamo la CILA e il DOCFA."
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":txt}]}}]})
-INIT="if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','true');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));}"
+INIT="if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','true');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));}"
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.route("https://generativelanguage.googleapis.com/**",route); ctx.add_init_script(INIT)
