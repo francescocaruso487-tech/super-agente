@@ -17,13 +17,30 @@
   const titolo = (s) => String(s || "").toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (x) => x.toUpperCase());
   const fmt = (n, d = 0) => Number(n).toLocaleString("it-IT", { maximumFractionDigits: d });
 
-  function caricaLeaflet() {
-    if (window.L) return Promise.resolve(window.L);
+  // OpenLayers 10 (BSD-2, docs/vendor/ol): mappa che si ruota con due dita, catasto riproiettato dal servizio WMS in gradi
+  function caricaOL() {
+    if (window.ol) return Promise.resolve(window.ol);
     return new Promise((ok, ko) => {
-      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/leaflet/leaflet.css"; document.head.appendChild(l);
-      const s = document.createElement("script"); s.src = "vendor/leaflet/leaflet.js"; s.onload = () => ok(window.L); s.onerror = ko; document.head.appendChild(s);
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "vendor/ol/ol.css"; document.head.appendChild(l);
+      const s = document.createElement("script"); s.src = "vendor/ol/ol.js"; s.onload = () => ok(window.ol); s.onerror = ko; document.head.appendChild(s);
     });
   }
+  // piccolo strato sopra OpenLayers con i comandi usati qui (coordinate sempre [lat, lon])
+  const G = {
+    da: (la, lo) => ol.proj.fromLonLat([lo, la]),
+    a: (c) => { const [lo, la] = ol.proj.toLonLat(c); return [la, lo]; },
+    vai(la, lo, z) { const v = map.getView(); v.setCenter(G.da(la, lo)); if (z != null) v.setZoom(z); },
+    adatta(b, opz = {}) { const e = ol.proj.transformExtent([b[0][1], b[0][0], b[1][1], b[1][0]], "EPSG:4326", "EPSG:3857"); map.getView().fit(e, { padding: [40, 40, 40, 40], maxZoom: opz.maxZoom || 19, duration: 0 }); },
+    zoom: () => map.getView().getZoom(),
+    centro: () => G.a(map.getView().getCenter()),
+    bbox() { const e = ol.proj.transformExtent(map.getView().calculateExtent(map.getSize()), "EPSG:3857", "EPSG:4326"); return [e[1], e[0], e[3], e[2]]; },
+    strato(nome, z) { if (!G.S[nome]) { G.S[nome] = new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: z || 10 }); map.addLayer(G.S[nome]); } return G.S[nome]; },
+    pulisci(nome) { if (G.S[nome]) G.S[nome].getSource().clear(); },
+    poligono: (pts) => new ol.geom.Polygon([[...pts, pts[0]].map(([la, lo]) => G.da(la, lo))]),
+    stile: (col, w, fill, dash, testo) => new ol.style.Style({ stroke: new ol.style.Stroke({ color: col, width: w, lineDash: dash }), fill: fill ? new ol.style.Fill({ color: fill }) : undefined,
+      text: testo ? new ol.style.Text({ text: testo, font: "bold 13px system-ui, sans-serif", fill: new ol.style.Fill({ color: "#fff" }), backgroundFill: new ol.style.Fill({ color: "rgba(124,58,237,.85)" }), padding: [2, 4, 2, 4], overflow: true }) : undefined }),
+    S: {},
+  };
 
   // ---------- comuni (nome → codice catastale) ----------
   async function elencoComuni() {
@@ -128,23 +145,30 @@
   const STRATI = { part: ["CP.CadastralParcel", "codice_plla", "simbolo_graffa"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"] };
   function aggiornaWms() {
     if (!map) return;
-    if (img) { map.removeLayer(img); img = null; }
-    const z = map.getZoom(), av = $("#mp-avviso");
-    if (av) av.textContent = z < ZMIN ? "Avvicinati per vedere le particelle" : "";
-    const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]); if (z < ZMIN || !L.length) return;
-    const b = map.getBounds(), s = map.getSize(), r = Math.min(2, window.devicePixelRatio || 1), w = Math.min(2048, Math.round(s.x * r)), h = Math.min(2048, Math.round(s.y * r));
-    const url = `${WMS}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${L.join(",")}&STYLES=&CRS=EPSG:4258&BBOX=${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}&WIDTH=${w}&HEIGHT=${h}&FORMAT=image/png&TRANSPARENT=TRUE`;
-    img = window.L.imageOverlay(url, b, { opacity: 0.9, interactive: false, className: "mp-wms" }).addTo(map);
+    const z = G.zoom(), av = $("#mp-avviso");
+    if (av) av.textContent = z < ZMIN - 0.01 ? "Avvicinati per vedere le particelle" : "";
+    const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]);
+    if (!img) {
+      if (!ol.proj.get("EPSG:4258")) { const p = new ol.proj.Projection({ code: "EPSG:4258", units: "degrees", axisOrientation: "neu", extent: [-180, -90, 180, 90], global: true }); ol.proj.addProjection(p); ol.proj.addEquivalentProjections([ol.proj.get("EPSG:4326"), p]); ol.proj.addCoordinateTransforms(p, ol.proj.get("EPSG:3857"), (c) => ol.proj.fromLonLat(c), (c) => ol.proj.toLonLat(c)); }
+      img = new ol.layer.Image({ minZoom: ZMIN - 0.01, opacity: 0.9, zIndex: 5, className: "mp-wms",
+        source: new ol.source.ImageWMS({ url: WMS, projection: "EPSG:4258", ratio: 1, serverType: "mapserver", params: { LAYERS: L.join(","), FORMAT: "image/png", TRANSPARENT: true, VERSION: "1.3.0", STYLES: "" } }) });
+      map.addLayer(img);
+    } else img.getSource().updateParams({ LAYERS: L.join(",") });
+    img.setVisible(L.length > 0);
   }
   async function disegnaOmi() {
-    if (omiL) { map.removeLayer(omiL); omiL = null; }
-    if (!strati.omi || !ultimo || !ultimo.cod) return;
-    const Z = await zoneOmi(ultimo.cod); if (!Z.F.length) return;
-    omiL = window.L.geoJSON({ type: "FeatureCollection", features: Z.F.map((f) => ({ type: "Feature", geometry: f.geometry, properties: f.properties })) }, { style: { color: "#7c3aed", weight: 2, fillOpacity: 0.06, dashArray: "6 4" }, interactive: false, onEachFeature: (f, l) => l.bindTooltip("OMI " + ((f.properties || {}).zona || ""), { permanent: map.getZoom() >= 14, direction: "center", className: "mp-omi-lab" }) }).addTo(map);
+    G.pulisci("omi");
+    if (!map || !strati.omi || !ultimo || !ultimo.cod) return;
+    const Z = await zoneOmi(ultimo.cod); if (!Z.F.length || !map) return;
+    const src = G.strato("omi", 8).getSource();
+    Z.F.forEach((f) => { const g = new ol.format.GeoJSON().readGeometry(f.geometry, { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" }), ft = new ol.Feature(g); ft.setStyle(G.stile("#7c3aed", 2, "rgba(124,58,237,.06)", [6, 4], "OMI " + ((f.properties || {}).zona || ""))); src.addFeature(ft); });
+    omiL = true;
   }
   function evidenzia(P) {
-    if (sel) map.removeLayer(sel);
-    sel = window.L.featureGroup(P.map((p) => window.L.polygon(p.pts, { color: "#f97316", weight: 4, fillOpacity: 0.25 }))).addTo(map);
+    G.pulisci("sel"); const src = G.strato("sel", 20).getSource();
+    P.forEach((p) => { const f = new ol.Feature(G.poligono(p.pts)); f.setStyle(G.stile("#f97316", 4, "rgba(249,115,22,.25)")); src.addFeature(f); });
+    const e = src.getExtent(), [lo1, la1] = ol.proj.toLonLat([e[0], e[1]]), [lo2, la2] = ol.proj.toLonLat([e[2], e[3]]);
+    sel = { b: [[la1, lo1], [la2, lo2]], c: [(la1 + la2) / 2, (lo1 + lo2) / 2], n: P.length };
   }
 
   // ---------- pannello informazioni ----------
@@ -224,7 +248,7 @@
       if (!ix) {
         const ch = await chiediComune(c[1]);
         msg(`${c[0]} non è ancora pronto per la ricerca per foglio e particella. ${ch === "no" ? "Non riesco a chiederne la preparazione ora: riprova più tardi." : "L'ho chiesto: sarà pronto entro circa un'ora."} Intanto ti porto sul comune.`);
-        const g = await geocodifica(c[0] + ", Italia"); if (g) map.setView([g.la, g.lo], 14);
+        const g = await geocodifica(c[0] + ", Italia"); if (g) G.vai(g.la, g.lo, 14);
         return;
       }
       // comuni divisi in sezioni (es. Caserta): se la sezione non è detta, si prova in tutte
@@ -232,25 +256,25 @@
       const prova = (fn) => { if (r.sez || sezioni.length < 2) return { sez: r.sez, v: fn(r.sez) }; const tr = sezioni.map((z) => ({ sez: z, v: fn(z) })).filter((x) => x.v); return tr.length ? Object.assign(tr[0], { altre: tr.slice(1).map((x) => x.sez) }) : { v: null }; };
       if (r.part) {
         const pr = prova((z) => ix.per.get(chiave(z, r.foglio, r.part))), P = pr.v; if (pr.sez) r.sez = pr.sez;
-        if (!P) { msg(`Non trovo foglio ${r.foglio} particella ${r.part} a ${c[0]}. Controlla il numero (forse è stata soppressa o frazionata).`); const fb = ix.fogli[(r.sez || "") + r.foglio]; if (fb) map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); return; }
+        if (!P) { msg(`Non trovo foglio ${r.foglio} particella ${r.part} a ${c[0]}. Controlla il numero (forse è stata soppressa o frazionata).`); const fb = ix.fogli[(r.sez || "") + r.foglio]; if (fb) G.adatta([[fb[0], fb[1]], [fb[2], fb[3]]]); return; }
         const altri = ix.per.get(chiave(r.sez, r.foglio, r.part) + "|altri");
-        msg((altri ? `C'è una particella ${r.part} anche in ${altri.map(nomeFoglio).join(", ")}: ti mostro il foglio principale. ` : "") + (pr.altre && pr.altre.length ? `Trovata in sezione ${pr.sez}; esiste anche in sezione ${pr.altre.join(", ")}: se è un'altra, scrivi «sezione ${pr.altre[0]}».` : "")); evidenzia(P); map.fitBounds(sel.getBounds(), { maxZoom: 19, padding: [40, 40] });
-        const cen = sel.getBounds().getCenter(); mostra({ P, cod: c[1], comune: titolo(c[0]), la: cen.lat, lo: cen.lng, sub: r.sub }); disegnaOmi(); return;
+        msg((altri ? `C'è una particella ${r.part} anche in ${altri.map(nomeFoglio).join(", ")}: ti mostro il foglio principale. ` : "") + (pr.altre && pr.altre.length ? `Trovata in sezione ${pr.sez}; esiste anche in sezione ${pr.altre.join(", ")}: se è un'altra, scrivi «sezione ${pr.altre[0]}».` : "")); evidenzia(P); G.adatta(sel.b, { maxZoom: 19 });
+        mostra({ P, cod: c[1], comune: titolo(c[0]), la: sel.c[0], lo: sel.c[1], sub: r.sub }); disegnaOmi(); return;
       }
       const pf = prova((z) => ix.fogli[(z || "") + r.foglio]), fb = pf.v;
-      if (fb) { msg(`${c[0]}, foglio ${r.foglio}: tocca una particella.`); map.fitBounds([[fb[0], fb[1]], [fb[2], fb[3]]]); } else msg(`Il foglio ${r.foglio} non risulta a ${c[0]}.`);
+      if (fb) { msg(`${c[0]}, foglio ${r.foglio}: tocca una particella.`); G.adatta([[fb[0], fb[1]], [fb[2], fb[3]]]); } else msg(`Il foglio ${r.foglio} non risulta a ${c[0]}.`);
       return;
     }
     const g = await geocodifica(testo);
     if (!g) { msg("Non trovo questo indirizzo. Prova con via, numero e comune."); return; }
-    msg(""); map.setView([g.la, g.lo], 18); tocco(g.la, g.lo);
+    msg(""); G.vai(g.la, g.lo, 18); tocco(g.la, g.lo);
   }
   async function tocco(la, lo) {
     const c = await comuneInPunto(la, lo); if (!c) { mostra({ la, lo }); return; }
     const ix = await indice(c[1]);
     let P = null;
     if (ix) { const p = ix.P.find((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts)); if (p) P = ix.P.filter((q) => q.fo === p.fo && q.num === p.num); }
-    if (P) evidenzia(P); else if (sel) { map.removeLayer(sel); sel = null; }
+    if (P) evidenzia(P); else { G.pulisci("sel"); sel = null; }
     const info = { P, cod: c[1], comune: ix ? titolo(ix.n) : c[0], la, lo, noIdx: !ix };
     if (!ix) info.chiesto = await chiediComune(c[1]);
     mostra(info); disegnaOmi();
@@ -258,9 +282,11 @@
 
   // ---------- 📏 misura su mappa: distanze, superficie e perimetro di un poligono ----------
   function disegnaMisura() {
-    if (mis.layer) map.removeLayer(mis.layer);
+    G.pulisci("mis");
     const P = mis.pts; if (!P.length) { pannello(`<b>📏 Misura</b><small>Tocca la mappa per mettere i punti. Con 3 punti o più calcolo anche la superficie.</small><div class="mp-az"><button class="pop-btn sec" data-mp="misura">Fine</button></div>`); return; }
-    mis.layer = window.L.featureGroup([P.length >= 3 ? window.L.polygon(P, { color: "#0ea5e9", weight: 3, fillOpacity: 0.15 }) : window.L.polyline(P, { color: "#0ea5e9", weight: 3 }), ...P.map((p) => window.L.circleMarker(p, { radius: 5, color: "#0369a1" }))]).addTo(map);
+    const src = G.strato("mis", 30).getSource(), geo = P.length >= 3 ? G.poligono(P) : new ol.geom.LineString(P.map(([la, lo]) => G.da(la, lo)));
+    const f = new ol.Feature(geo); f.setStyle(G.stile("#0ea5e9", 3, "rgba(14,165,233,.15)")); src.addFeature(f);
+    P.forEach(([la, lo]) => { const pt = new ol.Feature(new ol.geom.Point(G.da(la, lo))); pt.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 6, fill: new ol.style.Fill({ color: "#fff" }), stroke: new ol.style.Stroke({ color: "#0369a1", width: 3 }) }) })); src.addFeature(pt); });
     let lin = 0; for (let i = 1; i < P.length; i++) lin += misure([P[i - 1], P[i]]).per / 2;
     const m = P.length >= 3 ? misure(P) : null;
     pannello(`<b>📏 Misura</b><small>${P.length} punti · lunghezza ${fmt(lin, 1)} m${m ? ` · superficie ≈ ${fmt(m.area)} m² · perimetro ≈ ${fmt(m.per, 1)} m` : ""}</small><small class="mp-nota">Misura indicativa sulla mappa, non sostituisce il rilievo.</small><div class="mp-az"><button class="pop-btn sec" data-mp="misu-annulla">↩️ Togli l'ultimo</button><button class="pop-btn" data-mp="misura">Fine</button></div>`);
@@ -277,11 +303,14 @@
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
       <div class="mp-attr">Catasto © Agenzia delle Entrate (CC BY 4.0) · OMI © Agenzia delle Entrate · Mappa © OpenStreetMap</div>`;
     document.body.appendChild(el); MP.aperta = true;
-    try { await caricaLeaflet(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
-    map = window.L.map("mp-map", { zoomControl: true, attributionControl: false }).setView([41.9, 12.5], 6);
-    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 20, maxNativeZoom: 19 }).addTo(map);
+    try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
+    G.S = {}; img = null;
+    map = new ol.Map({ target: "mp-map", layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
+      view: new ol.View({ center: ol.proj.fromLonLat([12.5, 41.9]), zoom: 6, maxZoom: 21, constrainRotation: false, enableRotation: true }),
+      controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
+    aggiornaWms();
     map.on("moveend", aggiornaWms);
-    map.on("click", (e) => (mis ? puntoMisura(e.latlng.lat, e.latlng.lng) : tocco(e.latlng.lat, e.latlng.lng)));
+    map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); return mis ? puntoMisura(la, lo) : tocco(la, lo); });
     el.addEventListener("click", clic);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
@@ -289,19 +318,19 @@
     else if (im.comune && im.foglio && im.particella) { const q = `${im.comune} foglio ${im.foglio} particella ${im.particella}${im.sub ? " sub " + im.sub : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.indirizzo) { const q = `${im.indirizzo}${im.comune ? ", " + im.comune : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.comune) cerca(im.comune);
-    else { const g = ls.get("mappa_vista", null); if (g) map.setView([g[0], g[1]], g[2]); }
-    map.on("moveend", () => { const c = map.getCenter(); ls.put("mappa_vista", [c.lat, c.lng, map.getZoom()]); });
+    else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } }
+    map.on("moveend", () => { if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
   }
-  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; if (map) { map.remove(); map = null; } img = sel = omiL = null; mis = null; el.remove(); MP.aperta = false; return true; }
+  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
   async function clic(e) {
     const t = e.target, st = t.closest("[data-mp-strato]");
     if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else aggiornaWms(); return; }
     const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;
     if (az === "chiudi") { chiudi(); return; }
     if (az === "vai") return cerca($("#mp-q").value);
-    if (az === "misura") { if (mis) { if (mis.layer) map.removeLayer(mis.layer); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
+    if (az === "misura") { if (mis) { G.pulisci("mis"); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
     if (az === "misu-annulla") { if (mis) { mis.pts.pop(); disegnaMisura(); } return; }
-    if (az === "qui") { if (!navigator.geolocation) return msg("Il telefono non dà la posizione."); msg("⏳ Cerco la tua posizione…"); navigator.geolocation.getCurrentPosition((p) => { msg(""); map.setView([p.coords.latitude, p.coords.longitude], 18); tocco(p.coords.latitude, p.coords.longitude); }, () => msg("Posizione non disponibile: controlla il permesso."), { enableHighAccuracy: true, timeout: 15000 }); return; }
+    if (az === "qui") { if (!navigator.geolocation) return msg("Il telefono non dà la posizione."); msg("⏳ Cerco la tua posizione…"); navigator.geolocation.getCurrentPosition((p) => { msg(""); G.vai(p.coords.latitude, p.coords.longitude, 18); tocco(p.coords.latitude, p.coords.longitude); }, () => msg("Posizione non disponibile: controlla il permesso."), { enableHighAccuracy: true, timeout: 15000 }); return; }
     if (az === "mic") {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return msg("La dettatura non è disponibile su questo browser.");
       const r = new SR(); r.lang = "it-IT"; r.interimResults = false; b.textContent = "⏺️";
@@ -316,6 +345,6 @@
     if (az === "estratto" && ctx.faldone) { const svg = estrattoSVG(I); if (!svg) return; b.textContent = "⏳…"; try { const pn = await svgInPng(svg); await ctx.faldone(pn, `Estratto di mappa - ${dati.comune} Fg ${dati.foglio} Part ${dati.particella}.png`, dati); b.textContent = "Nel Faldone ✓"; } catch (x) { b.textContent = "Non riuscito"; } }
   }
 
-  Object.assign(MP, { apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo });
+  Object.assign(MP, { apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo });
   window.Mappa = MP;
 })();

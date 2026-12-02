@@ -11,7 +11,7 @@ IDX={"c":"T999","n":"TESTOPOLI","d":"2026-12-01","o":O,"q":1000000,"fonte":"test
      "p":[["0005Z0","1009",quad(41031000,14295000)],["0005Z0","1010",quad(41031000,14295200)]]}
 COM=[["Testopoli","T999","TT"],["Altrove","A000","TT"],["Roma","H501","RM"]]
 ZONA={"cod":0,"dat":{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"descZona":"TESTOPOLI Zona: B2","codCom":"T999","zona":"B2"},"geometry":{"type":"Polygon","coordinates":[[[14.29,41.02],[14.31,41.02],[14.31,41.04],[14.29,41.04],[14.29,41.02]]]}}]}}
-STAMPA=open("replica/sonde/stampaomi_R.html",encoding="utf-8",errors="replace").read()
+STAMPA=open(str(__import__("pathlib").Path(__file__).resolve().parents[3]/"replica/sonde/stampaomi_R.html"),encoding="utf-8",errors="replace").read()
 PR=[{"id":"p1","fig":"geometra","team":[],"cliente":"","titolo":"Stima casa Testopoli","stato":"aperta","creata":1,"agg":1,"n":0,"imm":{"comune":"Testopoli","foglio":"5","particella":"1010"}},
     {"id":"p2","fig":"geometra","team":[],"cliente":"","titolo":"Pratica dettata","stato":"aperta","creata":1,"agg":1,"n":0,"imm":{}}]
 INIT="if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_punto',JSON.stringify('x'));localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));localStorage.setItem('ass_pratiche',JSON.stringify(%s));}"%json.dumps(PR)
@@ -40,18 +40,19 @@ with sync_playwright() as p:
     def c(s): ev(f"document.querySelector('{s}').click()"); pg.wait_for_timeout(400)
     def info(): return ev("document.querySelector('#mp-info')?.innerText.replace(/\\n+/g,' | ')||''")
     ev("vaiTab('studio');aggiornaStudio()"); pg.wait_for_timeout(300)
-    c('[data-ass-mappa]'); pg.wait_for_timeout(800); print("mappa aperta:", ev("!!document.querySelector('#mappa-sheet .leaflet-container')"))
+    c('[data-ass-mappa]'); pg.wait_for_timeout(800); print("mappa aperta:", ev("!!document.querySelector('#mappa-sheet .ol-viewport')"))
     pg.fill("#mp-q","Testopoli foglio 5 particella 1009"); c('[data-mp=vai]'); pg.wait_for_timeout(1500)
     print("trovata:", info()[:200])
     print("quotazioni:", ev("[...document.querySelectorAll('.mp-q div')].map(x=>x.innerText.replace(/\\n/g,' ')).slice(0,2)"))
-    print("evidenziata:", ev("document.querySelectorAll('#mp-map path.leaflet-interactive').length"), "| catasto chiesto:", ev("!!document.querySelector('.mp-wms')"))
+    print("evidenziata:", ev("Mappa._sel()"), "| vista:", ev("Mappa._vista()"))
+    ev("Mappa._ruota(0.8)"); pg.wait_for_timeout(900); print("ruotata:", ev("Mappa._vista().r"), "| bussola:", ev("document.querySelector('.ol-rotate')?.className"))
     ev("Mappa._tocco(41.0311, 14.2953)"); pg.wait_for_timeout(1200); print("tocco:", info()[:90])
     pg.fill("#mp-q","5/1010"); c('[data-mp=vai]'); pg.wait_for_timeout(800); print("forma breve:", info()[:70])
     pg.fill("#mp-q","Testopoli foglio 5 particella 9999"); c('[data-mp=vai]'); pg.wait_for_timeout(600); print("inesistente:", ev("document.querySelector('#mp-msg').innerText")[:80])
     pg.fill("#mp-q","Altrove foglio 1 particella 2"); c('[data-mp=vai]'); pg.wait_for_timeout(1200); print("comune da preparare:", ev("document.querySelector('#mp-msg').innerText")[:120], "| richiesta al bot:", ntfy)
     ev("Mappa._tocco(41.0311, 14.2953)"); pg.wait_for_timeout(900)
     c('[data-mp=misura].chip'); r=ev("(()=>{const m=document.querySelector('#mp-map').getBoundingClientRect();return [m.x,m.y,m.width,m.height]})()")
-    for dx,dy in [(0.3,0.3),(0.7,0.3),(0.7,0.7)]: pg.mouse.click(r[0]+r[2]*dx, r[1]+r[3]*dy); pg.wait_for_timeout(250)
+    for dx,dy in [(0.3,0.3),(0.7,0.3),(0.7,0.7)]: pg.mouse.click(r[0]+r[2]*dx, r[1]+r[3]*dy); pg.wait_for_timeout(450)
     print("misura:", info()[:110]); c('[data-mp=misu-annulla]'); print("tolto uno:", info()[:40]); c('#mp-info [data-mp=misura]'); print("misura chiusa:", info()=="")
     ev("Mappa._tocco(41.0311, 14.2953)"); pg.wait_for_timeout(900)
     print("larghezza ok:", ev("document.documentElement.scrollWidth<=412"))

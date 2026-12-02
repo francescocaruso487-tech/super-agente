@@ -68,3 +68,23 @@ Segna sulle foto,attrezzi,should,artcraft PhotoCraft,yes,v138
 Difetti trovati dall'assistente sulla foto,attrezzi,could,learnharness,yes,v138
 PDF per il portale,documenti,must,artcraft PdfCraft,yes,v138
 Documenti in coda,studio,should,colibri,yes,v138
+Frasi pronte per il cliente,Studio,should,yes,yes,v142 variabili e WhatsApp/email
+Proponi orari al cliente,Studio,should,yes,yes,v142 slot liberi + ics
+Farsi trovare su Google,Studio,could,yes,yes,v142 parole e checklist profilo
+Bacheca Kanban delle pratiche,Studio,should,yes,yes,v142 cinque fasi
+Verifiche in sospeso dalle risposte,Studio,should,no,yes,v142 righe Da verificare
+Cronoprogramma dei compiti,Studio,could,yes,yes,v142 Gantt semplice
+Collegamenti tra pratiche,Studio,could,no,yes,v142 documentato/dedotto
+Punto della settimana,Studio,should,no,yes,v142 senza IA
+Dizionario della dettatura,Studio,should,yes,yes,v142 sigle tecniche
+Istruzioni squadra in altre lingue,Studio,could,no,yes,v142 12 lingue + voce
+Cache delle risposte,Studio,should,no,yes,v142 video/cosa cambia/traduzioni
+Mappa catastale con ricerca foglio/particella,Mappa,must,yes,yes,v143-144 WMS+indice bot per comune
+Zone e quotazioni OMI,Mappa,must,yes,yes,v143 Geopoi senza account
+Misura su mappa,Mappa,should,yes,yes,v143
+Rotazione della mappa con due dita,Mappa,should,yes,yes,v146 OpenLayers
+Punti fiduciali,Mappa,could,yes,skip,nessuna fonte gratuita aperta
+Subalterni sulla mappa,Mappa,could,no,skip,servono visure a pagamento
+Sezione ASL igiene e prevenzione,Notizie,must,no,yes,v145 7 fonti
+Modelli ASL (art. 65/67/250 ecc.),Studio,must,no,yes,v145 8 modelli + guide
+Opportunità per la pratica dalle novità,Studio,must,no,yes,v146 banner in chat/faldone + Studio

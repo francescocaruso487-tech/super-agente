@@ -260,7 +260,8 @@ def main():
     da_fare = [c.upper() for c in sys.argv[1:] if re.fullmatch(r"[A-Za-z]\d{3}", c)]
     if not da_fare:
         fisso = re.findall(r"^\s*([A-Z]\d{3})", open(f"{DIR}/richiesti.txt").read(), re.M) if os.path.exists(f"{DIR}/richiesti.txt") else []
-        da_fare = [c for c in dict.fromkeys(fisso + richieste(cfg.get("topic", ""))) if (c not in idx or idx[c].get("v", 1) < 2) and c not in idx.get("_falliti", {})][:MAX_PER_GIRO]
+        validi = {c[1] for c in json.load(open("docs/data/comuni.json"))} if os.path.exists("docs/data/comuni.json") else None
+        da_fare = [c for c in dict.fromkeys(fisso + richieste(cfg.get("topic", ""))) if (validi is None or c in validi) and (c not in idx or idx[c].get("v", 1) < 2) and c not in idx.get("_falliti", {})][:MAX_PER_GIRO]
         vecchi = sorted((v.get("d", ""), c) for c, v in idx.items() if not c.startswith("_"))
         if vecchi and (dt.date.today() - dt.date.fromisoformat(vecchi[0][0] or "2000-01-01")).days > RIFAI_GIORNI:
             da_fare.append(vecchi[0][1])

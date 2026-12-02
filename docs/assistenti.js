@@ -353,7 +353,7 @@ Sei un professionista giovane, preparato e intraprendente: fai formazione contin
     const p = pratica(A.lavoro || A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id), clm = cliente(p.cliente) || {};
     const mem = (p.fatti || []).length || (clm.profilo || []).length ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
-    return aggiornamentoFigura(f) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
+    return aggiornamentoFigura(f) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nOPPORTUNITÀ: tu sei un professionista aggiornato che cerca sempre la soluzione migliore per il cliente (spendere meno, guadagnare di più, fare prima, ridurre i rischi). Se tra le NOVITÀ, gli ATTI o i BANDI forniti ce n'è uno recente che in QUESTO caso permette di farlo (bando o contributo aperto, detrazione, semplificazione, proroga, nuova legge o circolare applicabile), scrivilo in apertura con una riga «💡 Opportunità:» citando [Nx]/[Ax] e cosa fare subito; se non ce ne sono, non scrivere niente. Non inventare opportunità senza una fonte.\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
 Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
 Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
@@ -875,6 +875,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
     if (A.uso && !(A.aperta && pratica(A.aperta))) h += pannelloUso();
     { const ub = get("ass_ultimo_backup", 0), gg = Math.floor((Date.now() - ub) / 864e5); if (PR.length && (!ub || gg >= 7) && !A.aperta) h += `<div class="ass-backup">💾 ${ub ? `Ultima copia di sicurezza ${gg} giorni fa` : "Non hai ancora fatto una copia di sicurezza"}: pratiche, clienti e documenti esistono solo su questo telefono. <button class="mini ass-si" data-ass-backup>Fai la copia ora</button></div>`; }
+    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.farsi) h += oppStudio();
     if (!(A.aperta && pratica(A.aperta)) && !A.agenda && get("ass_punto", "") !== lunedi() && PR.some((p) => p.stato === "aperta" && !p.corso && p.n)) h += puntoSettimana(true);
     if (A.imparare && !(A.aperta && pratica(A.aperta))) return h + renderImparare();
     if (A.acc && !(A.aperta && pratica(A.aperta))) return h + renderAccoglienza();
@@ -1053,7 +1054,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <small class="ass-nota">Tutti i campi sono facoltativi. Nome, codice fiscale e indirizzi restano sul telefono: l'IA vede solo segnaposto, i documenti escono già compilati.</small></div>`;
     h += `<div class="ass-filt"><button class="chip${A.filtro === "aperta" ? " on" : ""}" data-ass-filt="aperta">📂 In corso <small>${ap.length}</small></button><button class="chip${A.filtro !== "aperta" ? " on" : ""}" data-ass-filt="arch">🗄️ Archiviate <small>${ar.length}</small></button></div>`;
     if (!vis.length) h += `<div class="ass-vuoto"><p>${A.filtro === "aperta" ? `Nessuna pratica in corso. Tocca <b>＋ Nuova pratica</b>: come in uno studio, ogni cliente o lavoro ha la sua cartella con tutta la conversazione.` : "Nessuna pratica archiviata."}</p></div>`;
-    h += vis.map((p) => `<button class="ass-faldone" data-ass-apri="${p.id}"><span class="ass-ic">${p.stato === "aperta" ? "📁" : "🗄️"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small class="ass-team">${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).ic).join(" ")}${(p.compiti || []).filter((c) => !c.ok).length ? ` · ✅ ${(p.compiti || []).filter((c) => !c.ok).length} compiti` : ""}</small>${cliente(p.cliente) ? `<small>👤 ${esc(cliente(p.cliente).nome)}${(p.imm || {}).comune ? " · 🏠 " + esc(p.imm.comune) : ""}</small>` : ""}<small>${esc((p.ult || "Nessuna domanda ancora").slice(0, 80))}</small><small>Aperta il ${dataB(p.creata)} · agg. ${dataB(p.agg)} · ${((q) => q === 1 ? "1 domanda" : q + " domande")(Math.floor((p.n || 0) / 2))}</small></span></button>`).join("");
+    h += vis.map((p) => `<button class="ass-faldone" data-ass-apri="${p.id}"><span class="ass-ic">${p.stato === "aperta" ? "📁" : "🗄️"}</span><span class="ass-ft"><b>${esc(p.titolo)}${oppPer(p).length ? ' <span class="ass-opp-b" title="Novità utili">💡</span>' : ""}</b><small class="ass-team">${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).ic).join(" ")}${(p.compiti || []).filter((c) => !c.ok).length ? ` · ✅ ${(p.compiti || []).filter((c) => !c.ok).length} compiti` : ""}</small>${cliente(p.cliente) ? `<small>👤 ${esc(cliente(p.cliente).nome)}${(p.imm || {}).comune ? " · 🏠 " + esc(p.imm.comune) : ""}</small>` : ""}<small>${esc((p.ult || "Nessuna domanda ancora").slice(0, 80))}</small><small>Aperta il ${dataB(p.creata)} · agg. ${dataB(p.agg)} · ${((q) => q === 1 ? "1 domanda" : q + " domande")(Math.floor((p.n || 0) / 2))}</small></span></button>`).join("");
     if (A.diz) h += pannelloDiz();
     if (A.tec) h += `<div class="ass-nuova"><div class="ass-griglia"><b>🧑‍💼 I miei dati (compaiono come firmatario nei documenti)</b>${campi("t", T_CAMPI, tecnico())}</div><button class="pop-btn" data-ass-salvatec>Salva</button><button class="mini" data-ass-tec>Chiudi</button></div>`;
     h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
@@ -1169,6 +1170,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📁", "Faldone" + (nD ? " " + nD : "")], ["attrezzi", "🧰", "Attrezzi"], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
     const cc = cliente(p.cliente);
     if (pt === "chat") h += statoPratica(p);
+    if (pt === "chat" || pt === "doc") h += pannelloOpp(p);
     if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
     if (pt === "dati") { const im = p.imm || {}; h += `<button class="mini ass-si ass-propo" data-ass-mappa>🗺️ ${im.foglio && im.particella ? `Vedi sulla mappa: foglio ${esc(im.foglio)} particella ${esc(im.particella)}` : "Trova l'immobile sulla mappa catastale"}</button>${im.omi ? `<small class="ass-nota">🏷️ Zona OMI ${esc(im.omi.zona)} ${esc(im.omi.nome || "")}${im.omi.q && im.omi.q[0] ? ` · ${esc(im.omi.q[0].tip)} ${esc(im.omi.q[0].stato.toLowerCase())}: ${esc(im.omi.q[0].vmin)}–${esc(im.omi.q[0].vmax)} €/m²` : ""}${im.supGrafica ? ` · superficie grafica ≈ ${esc(im.supGrafica)} m²` : ""}</small>` : ""}`; h += collegamenti(p) + renderCompensi(p); }
     if (pt === "dati") h += azioni + `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
@@ -1615,6 +1617,48 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     if (n) salvaLista(); return n > 0;
   }
 
+  // ---------- 💡 OPPORTUNITÀ: novità recenti che possono servire a una pratica (calcolo sul telefono, senza IA) ----------
+  const OPP_RX = /band[oi]|contribut|incentiv|detrazion|bonus|agevolaz|credito d.imposta|fondo|finanziament|proroga|rinvi|semplific|esonero|esenzion|deroga|sanatoria|salva casa|condono|nuov[ao] (legge|decreto|norma|modulo|procedura)|decreto|circolare|chiariment|interpello|risposta|scadenz|termine|obbligo|novità/i;
+  const OPP_AREE = ["bonus", "imprese", "edilizia", "catasto", "energia", "appalti", "sicurezza", "prevenzione", "casa_fisco", "strutture", "ambiente", "antincendio", "immobiliare", "dichiarazioni", "lavoro"];
+  let oppStato = { n: -1, df: null, cache: {} };
+  function frequenze() {
+    const N = (state.news || []).filter((n) => n.nicchia === "edilizia" || !n.nicchia);
+    if (oppStato.n === N.length && oppStato.df) return oppStato.df;
+    const df = new Map(); N.slice(0, 1500).forEach((n) => new Set(parole(n.titolo + " " + (n.sintesi || ""))).forEach((w) => df.set(w, (df.get(w) || 0) + 1)));
+    oppStato = { n: N.length, df, tot: Math.min(N.length, 1500), cache: {} }; return df;
+  }
+  function oppPer(p) {
+    if (!p || p.stato !== "aperta" || p.corso || !(state.news || []).length) return [];
+    const df = frequenze(), key = p.id + ":" + (p.agg || 0) + ":" + ((p.opp || {}).no || []).length + ":" + ((p.opp || {}).chiesti || []).length;
+    if (oppStato.cache[key]) return oppStato.cache[key];
+    const M = msgsDi(p.id), im = p.imm || {};
+    const testo = [p.titolo, Object.keys(p.moduli || {}).map((k) => (MOD()[k] || {}).nome || k).join(" "), p.note, im.categoria, (p.fatti || []).slice(-20).map((f) => f.t).join(" "), (p.decisioni || []).map((d) => d.t).join(" "), M.filter((m) => m.r === "u").slice(-10).map((m) => m.t).join(" ")].join(" ");
+    const lim = Math.max(8, oppStato.tot * 0.03), P = new Set(parole(testo).filter((w) => w.length > 3 && (df.get(w) || 0) <= lim));
+    if (P.size < 2) return (oppStato.cache[key] = []);
+    const no = new Set([...((p.opp || {}).no || []), ...((p.opp || {}).chiesti || [])]), da = Math.max(Date.now() - 60 * 864e5, (p.creata || 0) - 30 * 864e5), fi = FIGURE.find((x) => x.id === p.fig) || { prof: [] };
+    const out = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && !no.has(n.id) && Date.parse(n.pubblicata || n.visto) >= da).map((n) => {
+      const wt = parole(n.titolo), wb = parole(n.sintesi || ""), com = [...new Set([...wt, ...wb].filter((w) => P.has(w)))];
+      if (com.length < 2) return null;
+      let sc = com.reduce((s2, w) => s2 + (wt.includes(w) ? 1.5 : 1), 0);
+      const utile = OPP_RX.test(n.titolo) || (n.aree || []).some((a) => OPP_AREE.includes(a));
+      if (!utile) return null;
+      if (n.normativa) sc += 0.5; if (n.tipo === "ufficiale") sc += 0.5; if ((n.prof || []).some((x) => fi.prof.includes(x))) sc += 0.5;
+      if (n.luogo && im.comune) sc += 0.5;
+      return sc >= 3.5 ? { n, sc, com: com.slice(0, 4) } : null;
+    }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 3);
+    return (oppStato.cache[key] = out);
+  }
+  function pannelloOpp(p) {
+    const L = oppPer(p); if (!L.length) return "";
+    const dt = (n) => new Date(Date.parse(n.pubblicata || n.visto)).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+    return `<div class="ass-opp"><b>💡 ${L.length === 1 ? "Una novità che può servire" : "Novità che possono servire"} a questa pratica</b>${L.map(({ n, com }) => `<div class="ass-opp-i"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titolo)}</a><small>${esc(n.fonte_nome || "")} · ${dt(n)}${n.normativa ? " · normativa" : ""} · in comune con la pratica: ${com.map(esc).join(", ")}</small><span class="ass-kbtn"><button class="mini ass-si" data-ass-oppchiedi="${p.id}|${n.id}">Ci conviene? Chiedi allo studio</button><button class="mini" data-ass-oppno="${p.id}|${n.id}">Non serve</button></span></div>`).join("")}</div>`;
+  }
+  function oppStudio() {
+    const R = PR.filter((p) => p.stato === "aperta" && !p.corso).map((p) => ({ p, L: oppPer(p) })).filter((x) => x.L.length);
+    if (!R.length) return "";
+    return `<div class="ass-opp"><b>💡 Novità per le tue pratiche</b>${R.slice(0, 5).map(({ p, L }) => `<button class="ass-comp ass-comp-b" data-ass-vaip="${p.id}"><span><b>${esc(L[0].n.titolo)}</b><small>📁 ${esc(p.titolo)}${L.length > 1 ? ` · e altre ${L.length - 1}` : ""}</small></span></button>`).join("")}<small class="ass-nota">Trovate confrontando le notizie recenti con i dati e la chat di ogni pratica. Apri la pratica per chiedere allo studio se conviene.</small></div>`;
+  }
+
   // ---------- 🗂️ BACHECA: fasi della pratica ----------
   const FASI = [["nuova", "🆕 Nuova"], ["corso", "🔧 In corso"], ["cliente", "⏳ Attendo il cliente"], ["inviata", "📤 Inviata"], ["chiusa", "✅ Chiusa"]];
   const faseDi = (p) => (p.stato !== "aperta" ? "chiusa" : p.fase && p.fase !== "chiusa" ? p.fase : p.n ? "corso" : "nuova");
@@ -1711,7 +1755,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
 
   // ---------- ♻️ CACHE delle risposte (riassunti video, "cosa cambia"): una domanda già fatta non si ripaga ----------
   function cacheGet(k) { const C = get("ass_cache", {}), x = C[k]; return x && Date.now() - x.d < 60 * 864e5 ? x : null; }
-  function cachePut(k, t) { const C = get("ass_cache", {}); C[k] = { t: String(t).slice(0, 12000), d: Date.now() }; const L = Object.entries(C).sort((a, b) => b[1].d - a[1].d).slice(0, 40); put("ass_cache", Object.fromEntries(L)); }
+  function cachePut(k, t) { const C = get("ass_cache", {}); C[k] = { t: String(t).slice(0, 8000), d: Date.now() }; const L = Object.entries(C).sort((a, b) => b[1].d - a[1].d).slice(0, 25); put("ass_cache", Object.fromEntries(L)); }
   // ---------- 📖 DIZIONARIO DELLA DETTATURA: sigle scritte giuste ----------
   const DIZ_BASE = [["c i l a|c\\.i\\.l\\.a\\.?|cila|scila|chila", "CILA"], ["cilas|c i l a s", "CILAS"], ["s c i a|s\\.c\\.i\\.a\\.?|scia", "SCIA"], ["doc ?fa|dock ?fa|doc far", "DOCFA"], ["d u r c|durc|durk", "DURC"], ["pre ?geo", "Pregeo"],
     ["a p e", "APE"], ["i m u|imu", "IMU"], ["d p r|dpr", "DPR"], ["p s c|psc", "PSC"], ["p o s|pos", "POS"], ["d v r|dvr", "DVR"], ["s u a p|suap", "SUAP"], ["s u e", "SUE"], ["c p i|cpi", "CPI"], ["p e c|pec", "PEC"], ["spid", "SPID"],
@@ -2750,6 +2794,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
     if (t.closest("[data-ass-farsi]")) { A.farsi = true; A.agenda = false; A.incassi = false; A.calcoli = false; A.rubrica = false; A.acc = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-copiakw]")) { navigator.clipboard && navigator.clipboard.writeText([...document.querySelectorAll(".ass-kw .chip")].map((x) => x.textContent).join("\n")); return; }
+    const opc = t.closest("[data-ass-oppchiedi]"); if (opc) { const [pid, nid] = opc.dataset.assOppchiedi.split("|"), p = pratica(pid), n = (state.news || []).find((x) => x.id === nid); if (p && n) { p.opp = p.opp || {}; p.opp.chiesti = [...(p.opp.chiesti || []), nid].slice(-60); salvaLista(); A.ptab = "chat"; aggiorna();
+        invia(`💡 È uscita questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}, ${String(n.pubblicata || n.visto || "").slice(0, 10)}). Tenendo conto di questa pratica: possiamo usarla adesso? Dimmi se fa spendere meno, guadagnare di più, fare prima o ridurre i rischi, cosa serve, chi deve fare cosa e le scadenze. Se non conviene o non si applica, dimmelo chiaramente.`, { pid }); } return; }
+    const opn = t.closest("[data-ass-oppno]"); if (opn) { const [pid, nid] = opn.dataset.assOppno.split("|"), p = pratica(pid); if (p) { p.opp = p.opp || {}; p.opp.no = [...(p.opp.no || []), nid].slice(-100); salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-mappa]")) { apriMappa(A.aperta ? pratica(A.aperta) : null); return; }
     if (t.closest("[data-ass-diz]")) { A.diz = !A.diz; aggiorna(); return; }
     if (t.closest("[data-ass-dizadd]")) { const da = (($("#ass-diz-da") || {}).value || "").trim(), a = (($("#ass-diz-a") || {}).value || "").trim(); if (da && a) { const L = get("ass_dettatura", []).filter((r) => r.da.toLowerCase() !== da.toLowerCase()); L.push({ da: da.slice(0, 60), a: a.slice(0, 60) }); put("ass_dettatura", L.slice(-100)); } aggiorna(); return; }

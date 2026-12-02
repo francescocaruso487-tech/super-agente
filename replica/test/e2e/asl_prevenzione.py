@@ -14,6 +14,6 @@ with sync_playwright() as p:
     t=calc({}); print("esempio:", re.sub(r'(\s*\|\s*)+',' | ',t)[:420])
     t=calc({"ab":"5","vani":"Soggiorno 13 1,5 / Letto matrimoniale 14 1,8 / Letto 8 0,8 / Bagno 4 0","h":"2,60"}); print("errori trovati:", re.sub(r'(\s*\|\s*)+',' | ',t).split('Esito')[1][:220])
     t=calc({"ab":"1","vani":"Monolocale 22 3 / Bagno 4 0","h":"2,45","tipo":"Edificio esistente: deroghe Salva Casa (art. 24 c. 5-bis D.P.R. 380)"}); print("Salva Casa:", "✅ requisiti minimi" in t, "20" in t)
-    a=json.load(open("aree.json"))["aree"]; s=json.load(open("sources.json"))["fonti"]
+    R=__import__("pathlib").Path(__file__).resolve().parents[3]; a=json.load(open(R/"aree.json"))["aree"]; s=json.load(open(R/"sources.json"))["fonti"]
     print("aree:", a["sicurezza"]["nicchia"], a["prevenzione"]["nome"], a["sicurezza_tech"]["nicchia"], "| fonti ASL:", [f["id"] for f in s if "prevenzione" in (f.get("aree") or [])])
     print("errori:", errs); b.close()

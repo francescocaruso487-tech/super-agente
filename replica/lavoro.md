@@ -165,3 +165,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Modelli + guide: notifica amianto art. 250, notifica art. 67 (modello unico), comunicazione locali interrati art. 65 (all'INL dal 2025), asseverazione igienico-sanitaria, notifica sanitaria Reg. 852/2004, programma di controllo amianto D.M. 6/9/1994, relazione radon, valutazione legionella.
 - Calcolatore «Requisiti igienici dell'alloggio (D.M. 5/7/1975)» con deroghe Salva Casa. Aggiornamento per l'assistente con le regole ASL.
 - Test: replica/test/e2e/asl_prevenzione.py.
+
+## v146 – mappa che ruota, 💡 opportunità, giro con le 11 skill
+- Mappa su OpenLayers 10 (BSD-2, docs/vendor/ol): rotazione con due dita, bussola per tornare a nord, scala; catasto WMS riproiettato da EPSG:4258. Leaflet rimosso.
+- 💡 Opportunità: per ogni pratica aperta l'app confronta le notizie degli ultimi 60 giorni con titolo, modelli, fatti, decisioni e ultimi messaggi (parole poco comuni in comune + segnali utili: bando, detrazione, proroga, circolare…). Banner in chat e faldone con «Ci conviene? Chiedi allo studio» e «Non serve»; riquadro nello Studio; 💡 accanto alle pratiche. L'assistente apre con «💡 Opportunità:» quando una fonte fornita permette di spendere meno, guadagnare, fare prima o ridurre rischi.
+- Giro di controllo: replica/audit-v146.md (cache ridotta, bot catasto accetta solo codici validi, test con percorsi assoluti).
+- Test: replica/test/e2e/opportunita.py; mappa.py aggiornato (rotazione).

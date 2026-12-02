@@ -39,6 +39,7 @@ ricerca dettata/scritta, forma breve 5/1010, particella inesistente, comune non 
 | Zone OMI + valori | sì | sì, con quotazioni per stato conservativo |
 | Punti fiduciali | sì | no (nessuna fonte gratuita aperta trovata) |
 | Misure | sì | sì |
+| Rotazione con due dita | sì | sì (v146, OpenLayers) |
 | Quadro d'unione | sì | no (in lista) |
 | Limiti amministrativi, sismica, Istat | sì | no |
 | Valutatori, POI | sì | no (non utili allo studio) |
