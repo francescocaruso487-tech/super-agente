@@ -1,0 +1,37 @@
+name: Catasto per comune
+on:
+  schedule:
+    - cron: "23 * * * *"
+  push:
+    paths: ["docs/data/catasto/richiesti.txt", "scripts/catasto.py"]
+  workflow_dispatch:
+    inputs:
+      comuni:
+        description: "Codici catastali separati da spazio (es. E932 B963)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: catasto
+  cancel-in-progress: false
+jobs:
+  catasto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Prepara i comuni chiesti
+        continue-on-error: true
+        run: python scripts/catasto.py ${{ github.event.inputs.comuni }}
+      - name: Salva
+        run: |
+          git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
+          git add docs/data/catasto
+          git diff --cached --quiet || git commit -m "Catasto: indice comuni"
+          git pull --rebase -X theirs origin main
+          git push
