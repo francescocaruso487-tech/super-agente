@@ -1,6 +1,6 @@
 {
- "aggiornato": "2026-12-02T11:32:11Z",
- "totale": 398,
+ "aggiornato": "2026-12-02T18:10:23Z",
+ "totale": 399,
  "gruppi": [
   {
    "gruppo": "Fratelli d'Italia",
@@ -474,8 +474,7 @@
    "blocco": "magg",
    "colore": "#1e40af",
    "ordine": 120,
-   "n": 116,
-   "presidente": "Galeazzo Bignami"
+   "n": 116
   },
   {
    "gruppo": "Partito Democratico - Italia Democratica e Progressista",
@@ -757,8 +756,7 @@
    "blocco": "opp",
    "colore": "#dc2626",
    "ordine": 30,
-   "n": 68,
-   "presidente": "Chiara Braga"
+   "n": 68
   },
   {
    "gruppo": "Lega - Salvini Premier",
@@ -908,6 +906,10 @@
      "nome": "Lazzarini Arianna"
     },
     {
+     "id": "309400",
+     "nome": "Locatelli Stefano"
+    },
+    {
      "id": "308911",
      "nome": "Loizzo Simona"
     },
@@ -984,8 +986,7 @@
    "blocco": "magg",
    "colore": "#0d9488",
    "ordine": 130,
-   "n": 54,
-   "presidente": "Riccardo Molinari"
+   "n": 55
   },
   {
    "gruppo": "Forza Italia - Berlusconi Presidente - PPE",
@@ -1195,8 +1196,7 @@
    "blocco": "magg",
    "colore": "#0ea5e9",
    "ordine": 110,
-   "n": 50,
-   "presidente": "Enrico Costa"
+   "n": 50
   },
   {
    "gruppo": "MoVimento 5 Stelle",
@@ -1398,8 +1398,7 @@
    "blocco": "opp",
    "colore": "#f59e0b",
    "ordine": 20,
-   "n": 48,
-   "presidente": "Riccardo Ricciardi"
+   "n": 48
   },
   {
    "gruppo": "Azione-Popolari europeisti riformatori-Renew Europe",
@@ -1541,8 +1540,7 @@
    "blocco": "opp",
    "colore": "#be185d",
    "ordine": 10,
-   "n": 9,
-   "presidente": "Luana Zanella"
+   "n": 9
   },
   {
    "gruppo": "MISTO",
@@ -1588,8 +1586,7 @@
    "blocco": "altri",
    "colore": "#94a3b8",
    "ordine": 75,
-   "n": 9,
-   "presidente": "Manfred Schullian"
+   "n": 9
   },
   {
    "gruppo": "NOI MODERATI (NOI CON L'ITALIA, CORAGGIO ITALIA, UDC E ITALIA AL CENTRO)-MAIE-CENTRO POPOLARE",
@@ -1631,8 +1628,7 @@
    "blocco": "magg",
    "colore": "#7dd3fc",
    "ordine": 100,
-   "n": 8,
-   "presidente": "Maurizio Enzo Lupi"
+   "n": 8
   },
   {
    "gruppo": "Italia Viva-Casa Riformista",
@@ -1744,6 +1740,12 @@
   }
  ],
  "variazioni": [
+  {
+   "data": "02/12/2026",
+   "nome": "Locatelli Stefano",
+   "tipo": "subentro",
+   "a": "Lega - Salvini Premier"
+  },
   {
    "data": "26/11/2026",
    "nome": "Centemero Giulio",

@@ -1,9 +1,10 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2026-12-02T11:31:46Z",
+  "ok_il": "2026-12-02T18:10:03Z",
   "errore": null,
-  "ultimo_tentativo": "2026-12-02T11:08:18Z"
+  "ultimo_tentativo": "2026-12-02T11:08:18Z",
+  "falliti": 0
  },
  "governo": {
   "ok": true,
@@ -14,9 +15,10 @@
  },
  "deputati": {
   "ok": true,
-  "ok_il": "2026-12-02T11:32:11Z",
+  "ok_il": "2026-12-02T18:10:23Z",
   "errore": null,
-  "ultimo_tentativo": "2026-12-02T11:08:19Z"
+  "ultimo_tentativo": "2026-12-02T11:08:19Z",
+  "falliti": 0
  },
  "segretari": {
   "ok": true,
