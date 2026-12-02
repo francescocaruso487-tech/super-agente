@@ -633,7 +633,8 @@ def offerta_valida(item):
 
 
 def classify(item, src, matchers, urgenti, aree_cfg):
-    if src.get("lingua") != "en" and not is_italiano(item["titolo"], item.get("sintesi", "")):
+    # video dei canali ufficiali e nuove versioni dei software: titoli brevi o in inglese, ma la fonte e' scelta a mano
+    if src.get("tipo") not in ("video", "software") and src.get("lingua") != "en" and not is_italiano(item["titolo"], item.get("sintesi", "")):
         return None
     area_rx, sotto_rx, luoghi = matchers
     nicchia = src.get("nicchia", "edilizia")
@@ -922,11 +923,15 @@ def main():
     # pulizia una tantum: toglie dall'archivio le voci di menu raccolte da fonti lette con scraping
     for iid, rec in list(known.items()):
         m = rec.get("metodo") or prev_status.get(rec["fonte"], {}).get("metodo")
+        if rec.get("tipo") in ("video", "software"):
+            continue
         if m == "scraping" and (not quality_ok(rec["titolo"]) or rec["aree"] == ["altro"]):
             del known[iid]
 
     # pulizia: voci senza notizia (solo nome della fonte, immagini, titoli generici)
     for iid, rec in list(known.items()):
+        if rec.get("tipo") in ("video", "software"):
+            continue
         if titolo_vuoto(rec["titolo"], rec.get("sintesi", "")) or (not rec.get("tradotto") and not is_italiano(rec["titolo"], rec.get("sintesi", ""))):
             del known[iid]  # vuota, oppure in inglese e non tradotta
 
@@ -998,7 +1003,11 @@ def main():
                 continue
             if it["pubblicata"] and parse_iso(it["pubblicata"]) < ts - timedelta(days=MAX_AGE_NEW_DAYS):
                 continue
-            if titolo_vuoto(it["titolo"], it.get("sintesi", "")):
+            if src.get("tipo") == "software":  # "v1.2.0" non dice niente: titolo con il nome del programma
+                if re.search(r"(alpha|beta|rc\d|dev|nightly|weekly|ltr-|snapshot)", it["titolo"], re.I):
+                    continue
+                it = dict(it, titolo=f"{src['nome'].split(' –')[0]}: nuova versione {it['titolo'].strip()}", sintesi=(it.get("sintesi") or "")[:400])
+            if titolo_vuoto(it["titolo"], it.get("sintesi", "")) and src.get("tipo") not in ("video", "software"):
                 continue
             tradotto = False
             if src.get("lingua") == "en":

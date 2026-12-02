@@ -118,3 +118,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 📐 Schema dei locali dal rilievo (SVG → PNG, nel Faldone e nel verbale). ✏️ Segna sulle foto (freccia, cerchio, riquadro, quota, testo; originale tenuta). 🤖 Difetti trovati dall'assistente (box_2d di Gemini → riquadri modificabili, nota).
 - 📎 PDF per il portale (pdf-lib 1.17.1 MIT in docs/vendor/pdflib: unico o file numerati, limite MB, foto alleggerite, elaborati impaginati). ⏳ Documenti in coda: un lavoro alla volta ma gli altri aspettano in fila, si può lavorare su altre pratiche, avviso «Pronto».
 - Test: uso_istr_tempo_conf, versioni_occhi_video, schema_segna, pdf_coda.
+
+## v139 – giro di controllo con le 11 skill
+- Vedi replica/audit-v138.md: versioni max 5, memoria visibile, fetch tiene video e software, form compiti, singolari, nota privacy foto.

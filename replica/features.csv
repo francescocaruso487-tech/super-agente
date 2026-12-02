@@ -44,3 +44,27 @@ Lettore vocale con segno pausa e riprendi,Generale,must,no,yes,v117
 Tasto Indietro a livelli con conferma uscita,Generale,must,no,yes,v117
 Competenze da notizie: Sarno; alloggi UE; IMU rendita; scuole,Studio,should,no,yes,v113-v118
 Scorciatoie sull'icona dell'app,Generale,could,no,yes,v119
+"Elaborati nel Faldone con visore, modifica, elimina",documenti,must,studio professionale,yes,v133
+Prima la scaletta del documento,documenti,should,learnharness/lemo-opuscar,yes,v135
+Carta intestata dello Studio nei Word .docx,documenti,must,studio professionale,yes,v135
+Ricerca su fonti ufficiali (nota di ricerca),assistenti,should,mattpocock research,yes,v136
+Mappa delle decisioni,pratica,should,mattpocock wayfinder,yes,v136
+Quale strumento mi serve,assistenti,could,mattpocock ask,yes,v136
+Scheda professionale degli esperti,assistenti,should,agency-agents,yes,v137
+Sintesi per il cliente,documenti,should,agency-agents,yes,v137
+Controllo prima di inviare,documenti,must,agency-agents reality checker,yes,v137
+Senato automatico dai dati aperti,notizie,should,fonti ufficiali,yes,v134
+Contatore richieste e memoria,impostazioni,should,learnharness,yes,v138
+Istruzioni personali per professionista,assistenti,should,learnharness,yes,v138
+Fonti e incognite nelle risposte,assistenti,should,REA,yes,v138
+Tempo per pratica,compensi,should,agency-agents billing,yes,v138
+Controllo conflitti di interessi,accoglienza,should,agency-agents intake,yes,v138
+Versioni degli elaborati con confronto,documenti,should,REA,yes,v138
+Revisione a più occhi,documenti,should,elephant-goldfish,yes,v138
+Riassumi il video,notizie,could,agent-reach,yes,v138
+Nuove versioni software gratuiti,notizie,could,agent-reach,yes,v138
+Schema dei locali dal rilievo,attrezzi,should,artcraft CADCraft,yes,v138
+Segna sulle foto,attrezzi,should,artcraft PhotoCraft,yes,v138
+Difetti trovati dall'assistente sulla foto,attrezzi,could,learnharness,yes,v138
+PDF per il portale,documenti,must,artcraft PdfCraft,yes,v138
+Documenti in coda,studio,should,colibri,yes,v138
