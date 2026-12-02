@@ -75,3 +75,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v130 – Edilizia scolastica per il Geometra
 - Modello fascscuola, strumento ritlav (penali art. 126), novità per tecnici, filtro «portale». Dettagli: competenze/2026-12-02-edilizia-scolastica-geometra.md
+
+## v131 – Case accessibili UE per il Geometra
+- Modello censsfitti, strumento recupero, novità per tecnici, filtro «case». Dettagli: competenze/2026-12-02-case-accessibili-geometra.md
