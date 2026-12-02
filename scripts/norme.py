@@ -104,6 +104,8 @@ def leggi_aggiornamenti(h):
                 a = re.sub(r"\s+", " ", a).replace("art. ", "art. ").strip()
                 if a not in cur["art"]:
                     cur["art"].append(a)
+            if re.search(r"abrogazione\s+(?:del(?:l'intero)?\s+presente|dell'intero|integrale)\b", r, re.I):
+                cur["tutto"] = True
             for t in RE_TIPO.findall(r):
                 t = t.lower()
                 if t not in cur["tipi"]:
@@ -127,15 +129,14 @@ def scheda(s, tipo, data, n, nome=""):
               params={"atto.dataPubblicazioneGazzetta": f"{g[:4]}-{g[4:6]}-{g[6:]}", "atto.codiceRedazionale": cr.group(1)},
               headers={"Referer": url}, timeout=90)
     ev = leggi_aggiornamenti(a.text) if a.ok else []
-    abrogata = bool(re.search(r"(?i)\batto\s+abrogato\b|\(abrogat[oa]\)", p[:40000])) or any(
-        "abrogazione" in e["tipi"] and not e["art"] for e in ev[-3:])
+    abrogata = bool(re.search(r"(?i)\batto\s+abrogato\b|\(abrogat[oa]\)", p[:40000])) or any(e.get("tutto") for e in ev)
     anno = data[:4]
     return {
         "k": chiave(tipo, n, anno), "breve": f"{TIPI[tipo][1]} {n}/{anno}", "nome": nome, "titolo": tit[:200],
         "url": url, "n_mod": len(ev), "abrogata": abrogata,
         "ultima": ev[-1] if ev else None,
         "eventi": [dict(e, art=e["art"][:15]) for e in ev[-6:]][::-1],
-        "letto": dt.date.today().isoformat(),
+        "letto": dt.date.today().isoformat(), "v": 2,
     }
 
 
@@ -178,7 +179,7 @@ def main():
     for t, d, n, nome in lavori:
         k = chiave(t, n, d[:4])
         vecchia = reg["norme"].get(k)
-        if vecchia and vecchia.get("letto") == oggi:
+        if vecchia and vecchia.get("letto") == oggi and vecchia.get("v") == 2:
             continue
         try:
             sc = scheda(s, t, d, n, nome or (vecchia or {}).get("nome", ""))
