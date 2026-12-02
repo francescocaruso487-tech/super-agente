@@ -347,13 +347,13 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
   function aggiornamentoFigura(f) {
     const N = notizieFiguraLarga(f, 6), imp = competenze().filter((c) => c.fig === f.id).slice(0, 4);
     return `\n\n=== SEMPRE AGGIORNATO ===
-Sei un professionista giovane, preparato e intraprendente: fai formazione continua (crediti del tuo ordine), segui ogni giorno le novità della tua materia, impari subito nuovi software e procedure e li proponi allo studio quando fanno risparmiare tempo o soldi. Sai usare questi software e portali: ${(SOFTWARE[f.id] || []).join("; ")}. Quando servono, indica quale usare e il passaggio concreto, preferendo quelli gratuiti.${N.length ? `\nUltime novità della tua materia (se una cambia la risposta, dillo e spiega cosa cambia): ${N.map((n) => `${String(n.pubblicata || n.visto || "").slice(5, 10).split("-").reverse().join("/")} ${n.titolo} (${n.fonte_nome || ""})`).join(" | ")}` : ""}${imp.length ? `\nNovità che lo studio sta ancora imparando: ${imp.map((c) => c.t).join(" | ")}` : ""}${lezioniDi(f).length ? `\nEsperienza dello studio (lezioni imparate da pratiche passate, usale quando sono pertinenti): ${lezioniDi(f).map((x) => x.t).join(" | ")}` : ""}`;
+Sei un professionista giovane, preparato e intraprendente: fai formazione continua (crediti del tuo ordine), segui ogni giorno le novità della tua materia, impari subito nuovi software e procedure e li proponi allo studio quando fanno risparmiare tempo o soldi. Sai usare questi software e portali: ${(SOFTWARE[f.id] || []).join("; ")}. Quando servono, indica quale usare e il passaggio concreto, preferendo quelli gratuiti.${N.length ? `\nUltime novità della tua materia (se una cambia la risposta, dillo e spiega cosa cambia): ${N.map((n) => `${String(n.pubblicata || n.visto || "").slice(5, 10).split("-").reverse().join("/")} ${n.titolo} (${n.fonte_nome || ""})`).join(" | ")}` : ""}${imp.length ? `\nNovità che lo studio sta ancora imparando: ${imp.map((c) => c.t).join(" | ")}` : ""}${studioDi(f.id).length ? `\nCose che hai studiato nelle ultime settimane (aggiornamento quotidiano dello studio, sono più recenti di quello che sai: se riguardano la domanda, usale e citale): ${studioDi(f.id).map((x) => `${x.g} ${x.t}${x.fonte ? " (" + x.fonte + ")" : ""}`).join(" | ")}` : ""}${lezioniDi(f).length ? `\nEsperienza dello studio (lezioni imparate da pratiche passate, usale quando sono pertinenti): ${lezioniDi(f).map((x) => x.t).join(" | ")}` : ""}`;
   }
   function istrStudio(f) {
     const p = pratica(A.lavoro || A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id), clm = cliente(p.cliente) || {};
     const mem = (p.fatti || []).length || (clm.profilo || []).length ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
-    return aggiornamentoFigura(f) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nOPPORTUNITÀ: tu sei un professionista aggiornato che cerca sempre la soluzione migliore per il cliente (spendere meno, guadagnare di più, fare prima, ridurre i rischi). Se tra le NOVITÀ, gli ATTI o i BANDI forniti ce n'è uno recente che in QUESTO caso permette di farlo (bando o contributo aperto, detrazione, semplificazione, proroga, nuova legge o circolare applicabile), scrivilo in apertura con una riga «💡 Opportunità:» citando [Nx]/[Ax] e cosa fare subito; se non ce ne sono, non scrivere niente. Non inventare opportunità senza una fonte.\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
+    return (p.notaNorme ? `\n\nNORME DA AGGIORNARE NEL DOCUMENTO (verificate oggi, prevalgono su quello che sai): ${p.notaNorme}\nRiscrivi il documento completo con i riferimenti corretti e, dove una norma è cambiata, applica la regola nuova; in una «NOTA PER TE» elenca cosa hai cambiato.` : "") + aggiornamentoFigura(f) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nOPPORTUNITÀ: tu sei un professionista aggiornato che cerca sempre la soluzione migliore per il cliente (spendere meno, guadagnare di più, fare prima, ridurre i rischi). Se tra le NOVITÀ, gli ATTI o i BANDI forniti ce n'è uno recente che in QUESTO caso permette di farlo (bando o contributo aperto, detrazione, semplificazione, proroga, nuova legge o circolare applicabile), scrivilo in apertura con una riga «💡 Opportunità:» citando [Nx]/[Ax] e cosa fare subito; se non ce ne sono, non scrivere niente. Non inventare opportunità senza una fonte.\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
 Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
 Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
@@ -1403,7 +1403,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   }
   function pannelloGate(p) {
     const g = A.gate; if (!g) return ""; const m = msgsDi(p.id)[g.i]; if (!eDoc(m)) { A.gate = null; return ""; }
-    return `<div class="ass-gate"><b>🚦 Prima di segnarlo come inviato</b><small>${esc(titoloDoc(m))}</small><ul>${g.pr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    return `<div class="ass-gate"><b>🚦 Prima di segnarlo come inviato</b><small>${esc(titoloDoc(m))}</small><ul>${g.pr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${pannelloNorme(p, g.i)}
       <div class="ass-vbtn"><button class="mini" data-ass-pesce="${g.i}">🐟 Revisione</button>${superato(p, m) && (m.mid || m.az || m.sw) ? `<button class="mini" data-ass-rigen="${g.i}">🔄 Rigenera</button>` : ""}<button class="mini" data-ass-apridoc="${g.i}" data-gate-mod="1">✏️ Correggi</button><button class="mini ass-si" data-ass-gateok="${g.i}">📤 Invia lo stesso</button><button class="mini" data-ass-gateno>Annulla</button></div></div>`;
   }
   // ---------- 📎 PDF per i portali: unisce, alleggerisce le foto, numera i file (pdf-lib, sul telefono) ----------
@@ -1615,6 +1615,72 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const im = (p.imm = p.imm || {}); let n = 0;
     if (r.foglio != null && !im.foglio) { im.foglio = String(r.foglio); n++; } if (r.part && !im.particella) { im.particella = r.part; n++; } if (r.sub && !im.sub) { im.sub = r.sub; n++; }
     if (n) salvaLista(); return n > 0;
+  }
+
+  // ---------- 📚 STUDIO QUOTIDIANO: ogni giorno gli assistenti leggono le novità e ne tengono le regole nuove (1 domanda al giorno) ----------
+  const studioDi = (fid) => get("ass_studio", []).filter((x) => x.fig === fid && Date.now() - x.d < 45 * 864e5).slice(-8);
+  async function studioQuotidiano(forza) {
+    const oggi = new Date().toISOString().slice(0, 10), st = get("ass_studio_stato", {});
+    if ((!forza && st.giorno === oggi) || A.studiando || !get(K.key, "") || !(state.news || []).length) return;
+    const dopo = forza ? 0 : st.ultimaNews || Date.now() - 3 * 864e5;
+    const N = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && (n.normativa || n.tipo === "ufficiale" || n.tipo === "software") && Date.parse(n.pubblicata || n.visto) > dopo)
+      .sort((a, b) => Date.parse(b.pubblicata || b.visto) - Date.parse(a.pubblicata || a.visto)).slice(0, 30);
+    put("ass_studio_stato", { giorno: oggi, ultimaNews: Date.now(), n: N.length, ok: st.ok });
+    if (!N.length) return;
+    A.studiando = true;
+    try {
+      const an = state.anteprime || {}, testo = N.map((n, i) => `[N${i + 1}] ${String(n.pubblicata || n.visto || "").slice(0, 10)} · ${n.fonte_nome || ""}${n.tipo === "ufficiale" ? " (ufficiale)" : ""} · ${n.titolo}${(an[n.id] || {}).desc || n.sintesi ? " — " + ((an[n.id] || {}).desc || n.sintesi).slice(0, 300) : ""}`).join("\n");
+      const elenco = FIGURE.map((f) => `${f.id}: ${f.nome}`).join("; ");
+      const r = await rispondi(testo, { sistema: `Sei il responsabile della formazione di uno studio tecnico multidisciplinare italiano. Leggi le NOVITÀ di oggi e, per ciascun professionista interessato, estrai al massimo 3 cose NUOVE e CONCRETE da sapere da domani (una norma cambiata o abrogata, un nuovo obbligo o scadenza, un bando o contributo, una semplificazione, una nuova versione di un software o portale con cosa cambia). Professionisti: ${elenco}. Scrivi SOLO righe nel formato: id | cosa sapere in una frase precisa con numeri e riferimenti | Nx. Niente righe per notizie generiche o pubblicitarie. Se non c'è niente di utile, scrivi NESSUNA.`, senzaStoria: true });
+      const L = get("ass_studio", []), ids = new Set(FIGURE.map((f) => f.id)); let n = 0;
+      String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*([a-z_]+)\s*\|\s*(.+?)\s*\|\s*\[?N(\d+)\]?\s*$/i.exec(riga); if (!m || !ids.has(m[1].toLowerCase())) return; const nn = N[+m[3] - 1]; const t = m[2].replace(/\*\*/g, "").slice(0, 260);
+        if (L.some((x) => x.fig === m[1].toLowerCase() && x.t === t)) return; L.push({ fig: m[1].toLowerCase(), t, fonte: nn ? `${nn.fonte_nome || ""}, ${String(nn.pubblicata || nn.visto || "").slice(0, 10)}` : "", link: nn ? nn.link : "", nid: nn ? nn.id : "", d: Date.now(), g: new Date().toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }) }); n++; });
+      put("ass_studio", L.slice(-240)); put("ass_studio_stato", { giorno: oggi, ultimaNews: Date.now(), n: N.length, ok: n, quando: Date.now() });
+      if (n && !A.aperta) aggiorna();
+    } catch (e) { put("ass_studio_stato", { giorno: "", ultimaNews: dopo }); } finally { A.studiando = false; }
+  }
+  function pannelloStudio() {
+    const L = get("ass_studio", []).slice(-30).reverse(), st = get("ass_studio_stato", {});
+    return `<div class="ass-area"><div class="ass-area-t"><span>📚 Studio quotidiano</span><small>${st.quando ? "ultimo: " + new Date(st.quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "non ancora fatto"}</small></div>
+      <p class="ass-nota">Ogni giorno, alla prima apertura, gli assistenti leggono le novità normative, ufficiali e dei software (una sola domanda a Gemini) e tengono a mente le regole nuove per 45 giorni.</p>
+      ${L.length ? L.map((x) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-comp"><span><b>${f.ic || "📚"} ${esc(x.t)}</b><small>${esc(f.nome || "")} · ${esc(x.g || "")}${x.fonte ? " · " + esc(x.fonte) : ""}${x.link ? ` · <a href="${esc(x.link)}" target="_blank" rel="noopener">fonte</a>` : ""}</small></span></div>`; }).join("") : `<p class="ass-nota">Ancora niente: comparirà dopo il primo studio.</p>`}
+      <button class="mini ass-si" data-ass-studiaora${A.studiando ? " disabled" : ""}>${A.studiando ? "⏳ Sto studiando…" : "📚 Studia adesso le novità"}</button></div>`;
+  }
+  // ---------- ⚖️ VERIFICA DELLE NORME CITATE in un documento (notizie e Gazzetta già raccolte + ricerca web di Gemini) ----------
+  const RE_NORMA = /\b(D\.\s?Lgs\.?|D\.\s?L\.|D\.\s?P\.\s?R\.|D\.\s?P\.\s?C\.\s?M\.|D\.\s?M\.|D\.\s?I\.|L\.\s?R\.(?:\s?Campania)?|Legge|L\.|Reg\.\s?\((?:CE|UE)\)|Regolamento\s\((?:CE|UE)\))\s*(?:(?:\d{1,2}\s+[a-zà-ù]+\s+(\d{4}),?\s*)?n\.?\s*)?(\d{1,4})\s*\/\s*(\d{2,4})?/gi;
+  const RE_NORMA2 = /\b(D\.\s?Lgs\.?|D\.\s?P\.\s?R\.|D\.\s?M\.|Legge|L\.|D\.\s?L\.)\s+\d{1,2}\s+[a-zà-ù]+\s+(\d{4}),?\s*n\.\s*(\d{1,4})/gi;
+  function normeCitate(t) {
+    const out = new Map(), tipo = (x) => x.replace(/\s/g, "").replace(/^Legge$/i, "L.").replace(/^Regolamento/i, "Reg.");
+    String(t || "").replace(RE_NORMA, (x, ti, a1, n, a2) => { const anno = a2 || a1; if (!anno) return x; const y = anno.length === 2 ? (+anno > 40 ? "19" : "20") + anno : anno; const k = `${tipo(ti)} ${n}/${y}`; if (!out.has(k)) out.set(k, { k, n, y }); return x; });
+    String(t || "").replace(RE_NORMA2, (x, ti, y, n) => { const k = `${tipo(ti)} ${n}/${y}`; if (!out.has(k)) out.set(k, { k, n, y }); return x; });
+    return [...out.values()].slice(0, 15);
+  }
+  const RE_CAMBIO = /modific|abrog|sostitu|proroga|prorogat|correttiv|integrativ|aggiorn|recepi|nuov[oa]|cambia|novit|riform|semplific|sospes|annullat|illegittim|incostituzional/i;
+  function normeLocale(L) {
+    const fonti = [...(state.news || []).map((n) => ({ t: n.titolo + " " + (n.sintesi || ""), tit: n.titolo, d: String(n.pubblicata || n.visto || "").slice(0, 10), link: n.link, f: n.fonte_nome })), ...(((state.atti || {}).atti) || []).map((a) => ({ t: a.titolo + " " + (a.descr || ""), tit: a.titolo, d: a.data || "", link: a.link, f: "Gazzetta Ufficiale" }))];
+    return L.map((x) => { const rx = new RegExp(`(\\b${x.n}\\s*/\\s*(${x.y}|${x.y.slice(2)})\\b)|(n\\.\\s*${x.n}\\b[^.]{0,40}${x.y})|(${x.y}[^.]{0,10}n\\.\\s*${x.n}\\b)`, "i");
+      const H = fonti.filter((s2) => rx.test(s2.t) && RE_CAMBIO.test(s2.t)).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 2); return { ...x, H }; });
+  }
+  async function verificaNormeWeb(p, i) {
+    const m = msgsDi(p.id)[i]; if (!m) return; const L = normeCitate(compila(m.t, p.id, m.mid)); if (!L.length) return;
+    const key = get(K.key, ""); if (!key) { m.vn = { err: "Serve la chiave di Gemini." }; aggiorna(); return; }
+    m.vn = { attesa: true }; aggiorna();
+    try {
+      const lista = await modelli(key), mod = lista.find((x) => /flash/.test(x) && !/lite/.test(x)) || lista[0];
+      const d = await chiama(key, mod, { contents: [{ role: "user", parts: [{ text: `Oggi è il ${new Date().toLocaleDateString("it-IT")}. Per ciascuna di queste norme italiane o europee, verifica con la ricerca web (preferisci Normattiva, Gazzetta Ufficiale, EUR-Lex, siti dei ministeri) se è ancora in vigore e se negli ultimi anni è stata modificata, sostituita, abrogata, prorogata o integrata in punti rilevanti per uno studio tecnico. Norme: ${L.map((x) => x.k).join("; ")}.\nRispondi SOLO con una riga per norma nel formato: NORMA | STATO (vigente / modificata / abrogata / sostituita / non so) | cosa è cambiato e da quando, con la norma che ha cambiato (massimo 25 parole). Non inventare: se non trovi conferme scrivi «non so».` }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.1, maxOutputTokens: 2048 } });
+      const c = (d.candidates || [])[0] || {}, testo = ((c.content || {}).parts || []).map((x) => x.text || "").join("");
+      const fonti = (((c.groundingMetadata || {}).groundingChunks) || []).map((g) => g.web).filter(Boolean).slice(0, 6).map((w) => ({ t: w.title, u: w.uri }));
+      const righe = testo.split("\n").map((r) => r.split("|").map((x) => x.replace(/\*\*/g, "").trim())).filter((r) => r.length >= 3 && /\d/.test(r[0])).map((r) => ({ k: r[0], st: r[1].toLowerCase(), nota: r.slice(2).join(" | ").slice(0, 300) }));
+      m.vn = { d: Date.now(), righe, fonti }; salvaLista();
+    } catch (e) { m.vn = { err: e.stato === 429 ? "Limite di Gemini raggiunto: riprova più tardi." : "Verifica non riuscita: riprova." }; }
+    put("ass_p_" + p.id, msgsDi(p.id)); aggiorna();
+  }
+  function pannelloNorme(p, i) {
+    const m = msgsDi(p.id)[i]; if (!m) return ""; const L = normeLocale(normeCitate(compila(m.t, p.id, m.mid))); if (!L.length) return "";
+    const v = m.vn || {}, ic = (st) => (/abrog|sostitu/.test(st) ? "⛔" : /modific|prorog|integr/.test(st) ? "⚠️" : /vigent/.test(st) ? "✅" : "❔");
+    return `<div class="ass-norme"><b>⚖️ Norme citate nel documento (${L.length})</b>${L.map((x) => { const w = (v.righe || []).find((r) => r.k.replace(/\s/g, "").toLowerCase().includes(`${x.n}/${x.y}`)); return `<div class="ass-norma"><span>${w ? ic(w.st) : x.H.length ? "⚠️" : "•"} <b>${esc(x.k)}</b></span>${w ? `<small>${esc(w.st)}: ${esc(w.nota)}</small>` : ""}${x.H.map((h) => `<small>📰 ${esc(h.d)} · <a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.tit.slice(0, 110))}</a></small>`).join("")}</div>`; }).join("")}
+      ${v.attesa ? `<small class="ass-nota">⏳ Controllo sul web…</small>` : v.err ? `<small class="ass-nota">⚠️ ${esc(v.err)}</small>` : v.d ? `<small class="ass-nota">Verificato sul web il ${new Date(v.d).toLocaleDateString("it-IT")}${(v.fonti || []).length ? ": " + v.fonti.map((f) => `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t || "fonte")}</a>`).join(", ") : ""}. Controlla sempre il testo vigente su Normattiva.</small>` : ""}
+      <div class="ass-vbtn"><button class="mini ass-si" data-ass-vnorme="${i}"${v.attesa ? " disabled" : ""}>🔎 ${v.d ? "Ricontrolla" : "Verifica"} sul web (1 domanda)</button>${(v.righe || []).some((r) => /modific|abrog|sostitu|prorog|integr/.test(r.st)) || L.some((x) => x.H.length) ? `<button class="mini" data-ass-naggiorna="${i}">✏️ Aggiorna il documento</button>` : ""}</div></div>`;
   }
 
   // ---------- 💡 OPPORTUNITÀ: novità recenti che possono servire a una pratica (calcolo sul telefono, senza IA) ----------
@@ -1923,6 +1989,9 @@ ${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; "
     if (vuoti.length) out.push(`${vuoti.length === 1 ? "C'è 1 dato" : "Ci sono " + vuoti.length + " dati"} da completare, per esempio ${[...new Set(vuoti)].slice(0, 3).join(", ")}`);
     const man = checklistDoc(p).filter((c) => c.st === "manca"); if (man.length) out.push(`Nel faldone ${man.length === 1 ? "manca 1 documento" : "mancano " + man.length + " documenti"} (es. ${man[0].t})`);
     if (/\{\{[A-Z]+\.[A-Za-z0-9_.]+\}\}/.test(compila(m.t, p.id, m.mid))) out.push("Ci sono dati del cliente o dell'immobile non ancora inseriti (scheda 👤 Dati)");
+    const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))).filter((x) => x.H.length), NW = ((m.vn || {}).righe || []).filter((r) => /modific|abrog|sostitu|prorog/.test(r.st));
+    if (NW.length) out.push(`⚖️ Norme cambiate secondo la verifica web: ${NW.slice(0, 3).map((r) => r.k).join(", ")}`); else if (NL.length) out.push(`⚖️ Ci sono notizie recenti su ${NL.slice(0, 3).map((x) => x.k).join(", ")}: verifica che il testo sia aggiornato`);
+    if (!m.vn && normeCitate(compila(m.t, p.id, m.mid)).length) out.push("⚖️ Le norme citate non sono ancora state verificate sul web");
     return out;
   }
 
@@ -1987,6 +2056,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const domanda = (opz.scaletta ? "PRIMA DI SCRIVERE IL DOCUMENTO prepara SOLO LA SCALETTA (non scrivere il documento):\n- titolo del documento;\n- sezioni numerate, per ognuna 1-2 righe di cosa conterrà;\n- in fondo «Dati che mi mancano:» con l'elenco puntato (o «nessuno»).\nBreve, adatta al telefono. Il documento da preparare è questo:\n" : "") + (az ? `${az[1]}${opz.extra ? "\n\n" + opz.extra : ""}${testo ? "\nIndicazioni dell'utente: " + testo : ""}${az[0].includes("Controlla") && !docs.length ? "\n(Nessun documento allegato: dillo e spiega cosa allegare.)" : ""}` : testo + (opz.extra ? "\n\n" + opz.extra : ""));
       const chi = opz.fig || A.fig;
       const hitC = opz.cache && opz.sostituisci == null ? cacheGet(opz.cache) : null;
+      { const pn = pratica(pid); if (pn && pn.notaNorme) setTimeout(() => { delete pn.notaNorme; salvaLista(); }, 0); }
       const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
@@ -2359,6 +2429,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   function renderImparare() {
     const L = competenze();
     return `<div class="ass-studio"><div class="ass-st-top"><b>🆕 Da imparare</b><button class="mini" data-ass-acc>← Accoglienza</button></div>
+      ${pannelloStudio()}
       <p class="ass-nota">Nuove app, software, portali e procedure trovati nelle notizie o segnalati dagli assistenti. Tocca <b>Prepara la richiesta</b>, poi incollala nella chat con Claude: la nuova competenza verrà aggiunta all'app.</p>
       ${L.length ? L.map((x, i) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-area"><div class="ass-area-t"><span>${f.ic || "🆕"} ${esc(f.nome || "")}</span><small>${x.da === "notizie" ? "dalle notizie" : "segnalata in chat"}</small></div><p style="margin:4px 0 8px;line-height:1.4"><b>${esc(x.t)}</b>${x.m ? `<br><small>${esc(x.m)}</small>` : ""}</p>${x.link ? `<a class="lk" href="${esc(x.link)}" target="_blank" rel="noopener">Apri la fonte</a>` : ""}<div class="ass-form-b" style="flex-direction:row;margin-top:8px"><button class="pop-btn" data-ass-impcopia="${i}">📋 Prepara la richiesta</button><button class="pop-btn sec" data-ass-impign="${i}">Ignora</button></div></div>`; }).join("") : `<p class="ass-vuoto">Per ora nessuna novità pratica da imparare.</p>`}</div>`;
   }
@@ -2711,6 +2782,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)
   document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (A.sporco && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) ridisegna(); }, 60));
   window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
+  setTimeout(() => { try { studioQuotidiano(false); } catch (e) {} }, 8000);
+  window.studioQuotidiano = studioQuotidiano;
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta().then(() => aggiorna());
   document.addEventListener("input", (e) => {
     if (e.target.id === "ass-citta") { put("ass_citta", e.target.value.trim()); return; }
@@ -2794,6 +2867,13 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
     if (t.closest("[data-ass-farsi]")) { A.farsi = true; A.agenda = false; A.incassi = false; A.calcoli = false; A.rubrica = false; A.acc = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-copiakw]")) { navigator.clipboard && navigator.clipboard.writeText([...document.querySelectorAll(".ass-kw .chip")].map((x) => x.textContent).join("\n")); return; }
+    if (t.closest("[data-ass-studiaora]")) { studioQuotidiano(true).then(() => aggiorna()); aggiorna(); return; }
+    const vno = t.closest("[data-ass-vnorme]"); if (vno) { verificaNormeWeb(pratica(A.aperta), +vno.dataset.assVnorme); return; }
+    const nag = t.closest("[data-ass-naggiorna]"); if (nag) { const p = pratica(A.aperta), i = +nag.dataset.assNaggiorna, m = msgsDi(p.id)[i]; if (m) { const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))), W = ((m.vn || {}).righe || []).filter((r) => !/vigent|non so/.test(r.st));
+        const note = [...W.map((r) => `${r.k}: ${r.st} — ${r.nota}`), ...NL.filter((x) => x.H.length).map((x) => `${x.k}: notizia del ${x.H[0].d} «${x.H[0].tit}»`)].join("\n");
+        A.gate = null; A.vediDoc = null; p.notaNorme = note.slice(0, 1500); salvaLista(); const o = { fig: m.fig, scalOk: true, sostituisci: i };
+        if (m.mid) invia("", { ...o, modulo: m.mid }); else if (m.sw) invia(m.swc || "", { ...o, swDoc: m.sw }); else if (m.az) invia("", { ...o, azione: m.az });
+        else { A.ptab = "chat"; invia(`⚖️ Aggiorna «${titoloDoc(m)}» alle norme vigenti e riscrivilo completo.`, { pid: p.id }); } } return; }
     const opc = t.closest("[data-ass-oppchiedi]"); if (opc) { const [pid, nid] = opc.dataset.assOppchiedi.split("|"), p = pratica(pid), n = (state.news || []).find((x) => x.id === nid); if (p && n) { p.opp = p.opp || {}; p.opp.chiesti = [...(p.opp.chiesti || []), nid].slice(-60); salvaLista(); A.ptab = "chat"; aggiorna();
         invia(`💡 È uscita questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}, ${String(n.pubblicata || n.visto || "").slice(0, 10)}). Tenendo conto di questa pratica: possiamo usarla adesso? Dimmi se fa spendere meno, guadagnare di più, fare prima o ridurre i rischi, cosa serve, chi deve fare cosa e le scadenze. Se non conviene o non si applica, dimmelo chiaramente.`, { pid }); } return; }
     const opn = t.closest("[data-ass-oppno]"); if (opn) { const [pid, nid] = opn.dataset.assOppno.split("|"), p = pratica(pid); if (p) { p.opp = p.opp || {}; p.opp.no = [...(p.opp.no || []), nid].slice(-100); salvaLista(); aggiorna(); } return; }

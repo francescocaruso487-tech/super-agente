@@ -171,3 +171,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 💡 Opportunità: per ogni pratica aperta l'app confronta le notizie degli ultimi 60 giorni con titolo, modelli, fatti, decisioni e ultimi messaggi (parole poco comuni in comune + segnali utili: bando, detrazione, proroga, circolare…). Banner in chat e faldone con «Ci conviene? Chiedi allo studio» e «Non serve»; riquadro nello Studio; 💡 accanto alle pratiche. L'assistente apre con «💡 Opportunità:» quando una fonte fornita permette di spendere meno, guadagnare, fare prima o ridurre rischi.
 - Giro di controllo: replica/audit-v146.md (cache ridotta, bot catasto accetta solo codici validi, test con percorsi assoluti).
 - Test: replica/test/e2e/opportunita.py; mappa.py aggiornato (rotazione).
+
+## v147 – sempre aggiornati: fonti nuove, studio quotidiano, verifica norme
+- scripts/scopri_fonti.py + workflow fonti.yml (ogni giorno; scoperta una volta a settimana): siti trovati più volte nelle ricerche delle fonti seguite; enti pubblici aggiunti da soli (max 8 a giro), siti privati in docs/data/fonti_proposte.json da approvare nella pagina Fonti (la scelta arriva al bot via ntfy «APPROVA/RIFIUTA dominio»).
+- 📚 Studio quotidiano: alla prima apertura del giorno una domanda a Gemini legge le novità normative, ufficiali e dei software e salva per ogni professionista fino a 3 regole nuove (45 giorni) che entrano nelle istruzioni; pannello in «Da imparare» con «Studia adesso».
+- ⚖️ Verifica norme: nel controllo prima dell'invio l'app elenca le norme citate, cerca notizie e Gazzetta su modifiche/abrogazioni e, a richiesta, verifica sul web con la ricerca Google di Gemini (fonti citate); «Aggiorna il documento» lo rigenera come nuova versione con le norme corrette.
+- Test: replica/test/e2e/studio_norme.py.

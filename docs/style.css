@@ -861,3 +861,7 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 #mp-map .ol-zoom{top:8px;left:8px}#mp-map .ol-rotate{top:8px;right:8px}
 #mp-map .ol-control button{width:36px;height:36px;font-size:1.2rem}
 #mp-map .ol-scale-line{bottom:8px;left:8px}
+.fonte-az{display:flex;gap:8px;margin-top:6px}.fonte-az .pop-btn{flex:1}
+/* v147 – norme citate */
+.ass-norme{border:1px solid var(--line,#ddd);border-radius:10px;padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.ass-norma{display:flex;flex-direction:column;gap:2px}.ass-norma small{opacity:.85;overflow-wrap:anywhere}
