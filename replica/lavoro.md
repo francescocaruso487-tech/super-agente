@@ -82,3 +82,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v132 – 📁 Faldone della pratica
 - La scheda Doc diventa Faldone: Cosa serve (dalle guide dei modelli in corso, auto-riconoscimento + tocco manuale), Caricati da te per categoria, file dai software (qualsiasi formato, non letti dall IA), Preparati dallo Studio con stato (In preparazione / Da rivedere / Inviato; la 🐟 con «Da correggere» porta a Da rivedere), Prepara come con i software dello Studio (elaborato con struttura del software + tabella importabile + passi da completare), messaggio al cliente con ciò che manca, ZIP con indice. Barra 📁 in cima alla chat; il faldone entra nel prompt.
 - Test: replica/test/e2e/faldone.py
+
+## v133 – Elaborati solo nel Faldone
+- In chat resta il parlato: scheda «Ho preparato X» con la NOTA PER TE (cosa completare), stato, 📁 Apri, Word, 🐟. Durante la preparazione: «Sto preparando X nel Faldone» in chat e riga ⏳ nel Faldone. Visore nel Faldone: leggi (dati compilati), ✏️ modifica e salva, 🔄 rigenera, copia, 🗑 elimina (resta una traccia in chat), indietro torna alla lista.
+- Test: replica/test/e2e/elaborati.py

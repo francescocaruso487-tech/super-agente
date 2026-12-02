@@ -760,3 +760,9 @@ body.compatto .top{pointer-events:auto}
 .ass-fald .ass-imp{display:inline-block;margin:6px 6px 0 0}
 .ass-fald .ass-doc span,.ass-prod b{white-space:normal;text-overflow:clip;overflow:visible}
 .ass-fsez .ass-nota{display:block;margin-top:6px}.ass-fsez [data-ass-chiedidoc]{margin-top:8px}
+/* v133 – elaborati nel Faldone */
+.ass-doccard p{margin:4px 0}.ass-docnota{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.1);font-size:.9rem;overflow-wrap:anywhere}
+.ass-viewer .ass-vmeta{display:block;opacity:.75;margin:2px 0 4px}.ass-vbtn{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ass-docbody{padding:12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(127,127,127,.25);overflow-wrap:anywhere;overflow-x:auto}
+.ass-doctxt{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;min-height:50vh}
+.ass-incorso b{opacity:.85}
