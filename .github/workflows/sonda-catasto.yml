@@ -2,8 +2,8 @@ name: Sonda catasto (una tantum)
 on:
   # (sonda una tantum: ora disattivata)
   workflow_dispatch:
-  #push:
-    #paths: [".github/workflows/sonda-catasto.yml", "scripts/sonda_catasto.sh"]
+  push:
+    paths: [".github/workflows/sonda-catasto.yml", "scripts/sonda_catasto.sh"]
 permissions:
   contents: write
 jobs:
