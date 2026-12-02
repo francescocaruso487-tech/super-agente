@@ -105,7 +105,7 @@ def leggi_aggiornamenti(h):
                 if a not in cur["art"]:
                     cur["art"].append(a)
             if re.search(r"\bl'abrogazione\s+(?:del(?:l'intero)?\s+presente\s+(?:decreto|provvedimento|legge|regolamento|codice)|dell'intero\s+(?:decreto|atto|provvedimento|testo))(?!\s*,?\s*(?:art|comma))", r, re.I):
-                cur["tutto"] = True
+                cur["tutto"] = r[:300]
             for t in RE_TIPO.findall(r):
                 t = t.lower()
                 if t not in cur["tipi"]:
@@ -136,7 +136,7 @@ def scheda(s, tipo, data, n, nome=""):
         "url": url, "n_mod": len(ev), "abrogata": abrogata,
         "ultima": ev[-1] if ev else None,
         "eventi": [dict(e, art=e["art"][:15]) for e in ev[-6:]][::-1],
-        "letto": dt.date.today().isoformat(), "v": 3,
+        "letto": dt.date.today().isoformat(), "v": 4,
     }
 
 
@@ -179,7 +179,7 @@ def main():
     for t, d, n, nome in lavori:
         k = chiave(t, n, d[:4])
         vecchia = reg["norme"].get(k)
-        if vecchia and vecchia.get("letto") == oggi and vecchia.get("v") == 3:
+        if vecchia and vecchia.get("letto") == oggi and vecchia.get("v") == 4:
             continue
         try:
             sc = scheda(s, t, d, n, nome or (vecchia or {}).get("nome", ""))
