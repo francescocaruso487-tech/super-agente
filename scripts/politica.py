@@ -15,6 +15,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -440,10 +441,17 @@ PREFISSI = ("PREFIX ocd: <http://dati.camera.it/ocd/> PREFIX dc: <http://purl.or
 
 
 def sparql(q):
-    r = requests.get(SPARQL_CAMERA, params={"query": PREFISSI + q, "format": "application/sparql-results+json"},
-                     headers={"User-Agent": UA, "Accept": "application/sparql-results+json"}, timeout=90)
-    r.raise_for_status()
-    return r.json()["results"]["bindings"]
+    # i dati aperti della Camera ogni tanto rispondono 404/5xx per qualche minuto: si riprova prima di arrendersi
+    for tentativo in range(3):
+        try:
+            r = requests.get(SPARQL_CAMERA, params={"query": PREFISSI + q, "format": "application/sparql-results+json"},
+                             headers={"User-Agent": UA, "Accept": "application/sparql-results+json"}, timeout=90)
+            r.raise_for_status()
+            return r.json()["results"]["bindings"]
+        except (requests.RequestException, ValueError):
+            if tentativo == 2:
+                raise
+            time.sleep(20 * (tentativo + 1))
 
 
 def data_it(v):
@@ -543,8 +551,93 @@ def leggi_votazioni():
     return {"totale": len(voti)}
 
 
-# Il sito del Senato mostra una verifica anti-robot e i suoi dati aperti non hanno i gruppi attuali: Senato a mano (politica.json).
-BLOCCHI = {"camera": leggi_camera, "governo": leggi_governo, "deputati": leggi_deputati, "capigruppo": leggi_capigruppo,
+SPARQL_SENATO = "https://dati.senato.it/sparql"
+OSR = "PREFIX osr: <http://dati.senato.it/osr/> PREFIX foaf: <http://xmlns.com/foaf/0.1/> "
+Q_SENATO = [  # due modelli possibili dei dati aperti del Senato: si prova il primo che risponde con numeri sensati
+    """SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {
+      ?ad a osr:Adesione ; osr:senatore ?sen ; osr:gruppo ?g ; osr:legislatura 19 .
+      OPTIONAL { ?ad osr:fine ?f } FILTER(!BOUND(?f))
+      ?g osr:denominazione ?den . ?den osr:titolo ?gruppo . OPTIONAL { ?den osr:fine ?fd } FILTER(!BOUND(?fd))
+    } GROUP BY ?gruppo""",
+    """SELECT ?gruppo (COUNT(DISTINCT ?sen) AS ?n) WHERE {
+      ?sen osr:aderisce ?ad . ?ad osr:gruppo ?g ; osr:legislatura 19 .
+      OPTIONAL { ?ad osr:fine ?f } FILTER(!BOUND(?f))
+      ?g osr:denominazione ?den . ?den osr:titolo ?gruppo . OPTIONAL { ?den osr:fine ?fd } FILTER(!BOUND(?fd))
+    } GROUP BY ?gruppo""",
+]
+Q_SENATO_SCOPRI = ["SELECT ?c (COUNT(*) AS ?n) WHERE { ?x a ?c } GROUP BY ?c ORDER BY DESC(?n) LIMIT 40",
+                   "SELECT ?p (COUNT(*) AS ?n) WHERE { ?x a osr:Adesione ; ?p ?o } GROUP BY ?p LIMIT 40"]
+# Wikidata: incarichi da senatore nella XIX legislatura ancora aperti, con il qualificatore "gruppo parlamentare" (P4100)
+Q_SENATO_WD = """SELECT ?gruppoLabel (COUNT(DISTINCT ?p) AS ?n) WHERE {
+  ?leg rdfs:label "XIX legislatura della Repubblica Italiana"@it .
+  ?p p:P39 ?st . ?st pq:P2937 ?leg ; ps:P39 ?pos ; pq:P4100 ?gruppo .
+  ?pos rdfs:label ?pl . FILTER(LANG(?pl) = "it" && CONTAINS(LCASE(?pl), "senat"))
+  FILTER NOT EXISTS { ?st pq:P582 ?fine } FILTER NOT EXISTS { ?p wdt:P570 ?morte }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "it". } } GROUP BY ?gruppoLabel"""
+
+
+def _sparql_senato(q):
+    r = requests.get(SPARQL_SENATO, params={"query": OSR + q, "format": "json"},
+                     headers={"User-Agent": BROWSER["User-Agent"], "Accept": "application/sparql-results+json"}, timeout=90)
+    r.raise_for_status()
+    return r.json()["results"]["bindings"]
+
+
+def leggi_senato():
+    """Composizione dei gruppi del Senato: dati aperti del Senato, poi pagina ufficiale, poi Wikidata.
+    Ogni tentativo e' controllato (gruppi principali presenti, totale 195-210); in docs/data/debug_senato.json la diagnosi."""
+    giuste, dbg, errori = {"FdI", "PD", "Lega", "FI", "M5S"}, {"quando": ora(), "tentativi": []}, []
+
+    def prova(nome, fn):
+        try:
+            righe = fn()
+            dbg["tentativi"].append({"fonte": nome, "righe": righe[:40]})
+            lista, tot = costruisci(righe, SENATO, giuste, 195, 210)
+            return {"totale": tot, "maggioranza_soglia": tot // 2 + 1, "gruppi": lista, "link": URL_SENATO, "fonte": nome,
+                    "nota": f"Il totale comprende i senatori a vita. Letto in automatico ({nome}), controllato sui gruppi principali e sul totale dei seggi."}
+        except Exception as e:  # noqa: BLE001
+            errori.append(f"{nome}: {type(e).__name__}: {e}"[:300]); dbg["tentativi"].append({"fonte": nome, "errore": errori[-1]})
+            return None
+
+    def dati_aperti():
+        for q in Q_SENATO:
+            try:
+                b = _sparql_senato(q)
+            except Exception as e:  # noqa: BLE001
+                dbg.setdefault("sparql_errori", []).append(f"{type(e).__name__}: {e}"[:200]); continue
+            righe = [(norm(x["gruppo"]["value"]), int(x["n"]["value"])) for x in b if "gruppo" in x]
+            if righe:
+                return righe
+        for q in Q_SENATO_SCOPRI:  # nessun modello ha funzionato: si salva la struttura per correggere la query
+            try:
+                dbg.setdefault("scoperta", []).append([[v.get("value") for v in x.values()] for x in _sparql_senato(q)][:40])
+            except Exception as e:  # noqa: BLE001
+                dbg.setdefault("scoperta", []).append(f"{type(e).__name__}: {e}"[:200])
+        raise ValueError("dati aperti del Senato senza gruppi attuali")
+
+    def pagina():
+        html = scarica(URL_SENATO)
+        dbg["pagina_estratto"] = norm(BeautifulSoup(html, "lxml").get_text(" "))[:1500]
+        return righe_tabella(html)
+
+    def wikidata():
+        r = requests.get("https://query.wikidata.org/sparql", params={"query": Q_SENATO_WD, "format": "json"},
+                         headers={"User-Agent": UA, "Accept": "application/sparql-results+json"}, timeout=90)
+        r.raise_for_status()
+        return [(norm(x["gruppoLabel"]["value"]), int(x["n"]["value"])) for x in r.json()["results"]["bindings"]]
+
+    esito = prova("dati aperti del Senato", dati_aperti) or prova("sito del Senato", pagina) or prova("Wikidata", wikidata)
+    dbg["esito"] = esito["fonte"] if esito else None
+    try:
+        (DATA / "debug_senato.json").write_text(json.dumps(dbg, ensure_ascii=False, indent=1), "utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    if not esito:
+        raise ValueError(" | ".join(errori))
+    return esito
+
+
+BLOCCHI = {"camera": leggi_camera, "senato": leggi_senato, "governo": leggi_governo, "deputati": leggi_deputati, "capigruppo": leggi_capigruppo,
            "segretari": leggi_segretari, "votazioni": leggi_votazioni, "proposte": leggi_proposte}
 
 
@@ -570,10 +663,10 @@ def main():
             dati = fn()
             dati["aggiornato"] = ora()
             auto[nome] = dati
-            s.update({"ok": True, "ok_il": dati["aggiornato"], "errore": None})
+            s.update({"ok": True, "ok_il": dati["aggiornato"], "errore": None, "falliti": 0})
             print(f"[ok] {nome}")
         except Exception as e:  # noqa: BLE001  (qualunque errore: si tengono i dati vecchi)
-            s.update({"ok": False, "ultimo_tentativo": ora(), "errore": f"{type(e).__name__}: {e}"[:1600]})
+            s.update({"ok": False, "ultimo_tentativo": ora(), "errore": f"{type(e).__name__}: {e}"[:1600], "falliti": s.get("falliti", 0) + 1})
             print(f"[errore] {nome}: {e}", file=sys.stderr)
     pa.write_text(json.dumps(auto, ensure_ascii=False, indent=1), "utf-8")
     ps.write_text(json.dumps(stato, ensure_ascii=False, indent=1), "utf-8")

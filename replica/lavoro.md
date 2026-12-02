@@ -86,3 +86,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v133 – Elaborati solo nel Faldone
 - In chat resta il parlato: scheda «Ho preparato X» con la NOTA PER TE (cosa completare), stato, 📁 Apri, Word, 🐟. Durante la preparazione: «Sto preparando X nel Faldone» in chat e riga ⏳ nel Faldone. Visore nel Faldone: leggi (dati compilati), ✏️ modifica e salva, 🔄 rigenera, copia, 🗑 elimina (resta una traccia in chat), indietro torna alla lista.
 - Test: replica/test/e2e/elaborati.py
+
+## v134 – Politica: Senato automatico e avvisi meno allarmisti
+- scripts/politica.py: blocco senato (dati aperti del Senato via SPARQL, poi pagina ufficiale, poi Wikidata; controlli su gruppi e totale; diagnosi in docs/data/debug_senato.json). SPARQL Camera con 3 tentativi. Contatore falliti.
+- app: avviso solo dopo 2 errori di fila o dati più vecchi di 24 ore; fonte mostrata.

@@ -823,7 +823,9 @@ function renderPolitica() {
   const A = state.politicaAuto || {}, S = state.politicaStato || {};
   const stampa = (b) => {
     const au = A[b], st = S[b] || {};
-    if (au && au.aggiornato && st.ok !== false) return `<div class="stamp ok">✅ Aggiornato automaticamente ${fa(new Date(au.aggiornato))}</div>`;
+    // un errore isolato (sito momentaneamente giù) non merita l'allarme: si avvisa solo dopo 2 tentativi falliti di fila o dati più vecchi di un giorno
+    const fresco = au && au.aggiornato && Date.now() - Date.parse(au.aggiornato) < 864e5;
+    if (au && au.aggiornato && (st.ok !== false || (fresco && (st.falliti || 1) < 2))) return `<div class="stamp ok">✅ Aggiornato automaticamente ${fa(new Date(au.aggiornato))}${au.fonte ? ` · ${esc(au.fonte)}` : ""}</div>`;
     if (au && au.aggiornato) return `<div class="stamp warn">⚠️ Ultima lettura riuscita ${fa(new Date(au.aggiornato))}; l'ultimo tentativo non è andato a buon fine</div>`;
     if (st.errore) return `<div class="stamp warn">⚠️ Lettura automatica non riuscita: dato inserito a mano il ${esc(p.verificato)}</div>`;
     return `<div class="stamp">✋ Dato inserito a mano il ${esc(p.verificato)}</div>`;
@@ -849,8 +851,8 @@ function renderPolitica() {
     <div class="soglia">Maggioranza assoluta: ${c.maggioranza_soglia} seggi</div>${legenda(c.gruppi)}
     <div class="barra"><span style="flex:${mg};background:#1e40af">Maggioranza ${mg}</span><span style="flex:${al};background:#94a3b8"></span><span style="flex:${op};background:#dc2626">Opposizione ${op}</span></div>
     <p class="calc-n">Altri/non allineati: ${al}. ${esc(c.nota || "")}</p>${stampa("camera")}${link(c.link, "Composizione ufficiale →")}</div>`;
-  if ((A.senato || p.senato) && (A.senato || p.senato).gruppi) {
-    const sn = A.senato || p.senato, sm = sn.gruppi.filter((x) => x.blocco === "magg").reduce((s, x) => s + x.n, 0), so = sn.gruppi.filter((x) => x.blocco === "opp").reduce((s, x) => s + x.n, 0), sa = sn.totale - sm - so;
+  if ((A.senato && A.senato.gruppi) || (p.senato && p.senato.gruppi)) {
+    const sn = Object.assign({}, p.senato, A.senato || {}), sm = sn.gruppi.filter((x) => x.blocco === "magg").reduce((s, x) => s + x.n, 0), so = sn.gruppi.filter((x) => x.blocco === "opp").reduce((s, x) => s + x.n, 0), sa = sn.totale - sm - so;
     h += `<div class="gruppo-titolo">📊 Senato della Repubblica (${sn.totale} seggi)</div><div class="pcard">${hemi(sn.gruppi, 340)}<div class="soglia">Maggioranza assoluta: ${sn.maggioranza_soglia} seggi</div>${legenda(sn.gruppi)}<div class="barra"><span style="flex:${sm};background:#1e40af">Maggioranza ${sm}</span><span style="flex:${sa};background:#94a3b8"></span><span style="flex:${so};background:#dc2626">Opposizione ${so}</span></div><p class="calc-n">${esc(sn.nota || "")}</p>${stampa("senato")}${link(sn.link, "Composizione ufficiale →")}</div>`;
   }
   const elencoGruppi = (D, titolo, chiave, ruolo) => {
@@ -919,7 +921,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "133"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "134"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
