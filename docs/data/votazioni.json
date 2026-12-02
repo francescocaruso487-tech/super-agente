@@ -1,6 +1,122 @@
 {
- "aggiornato": "2026-12-02T09:09:41Z",
+ "aggiornato": "2026-12-02T15:10:56Z",
  "voti": [
+  {
+   "id": "vs19_755_017",
+   "data": "01/12/2026",
+   "titolo": "PDL 2715-A - VOTO FINALE",
+   "fav": 269,
+   "con": 0,
+   "ast": 0,
+   "votanti": 269,
+   "esito": "approvata",
+   "gruppi": [
+    {
+     "sigla": "FDI",
+     "fav": 75,
+     "con": 0,
+     "ast": 0,
+     "altro": 41
+    },
+    {
+     "sigla": "PD-IDP",
+     "fav": 52,
+     "con": 0,
+     "ast": 0,
+     "altro": 16
+    },
+    {
+     "sigla": "LEGA",
+     "fav": 31,
+     "con": 0,
+     "ast": 0,
+     "altro": 22
+    },
+    {
+     "sigla": "FI-PPE",
+     "fav": 29,
+     "con": 0,
+     "ast": 0,
+     "altro": 21
+    },
+    {
+     "sigla": "M5S",
+     "fav": 35,
+     "con": 0,
+     "ast": 0,
+     "altro": 13
+    },
+    {
+     "sigla": "APERRE",
+     "fav": 6,
+     "con": 0,
+     "ast": 0,
+     "altro": 4
+    },
+    {
+     "sigla": "M-FNVF",
+     "fav": 9,
+     "con": 0,
+     "ast": 0,
+     "altro": 0
+    },
+    {
+     "sigla": "AVS",
+     "fav": 8,
+     "con": 0,
+     "ast": 0,
+     "altro": 1
+    },
+    {
+     "sigla": "M-ALT",
+     "fav": 6,
+     "con": 0,
+     "ast": 0,
+     "altro": 3
+    },
+    {
+     "sigla": "NM-M-C",
+     "fav": 4,
+     "con": 0,
+     "ast": 0,
+     "altro": 4
+    },
+    {
+     "sigla": "IV-CR",
+     "fav": 6,
+     "con": 0,
+     "ast": 0,
+     "altro": 1
+    },
+    {
+     "sigla": "M-MIN",
+     "fav": 3,
+     "con": 0,
+     "ast": 0,
+     "altro": 1
+    },
+    {
+     "sigla": "M-SCN",
+     "fav": 2,
+     "con": 0,
+     "ast": 0,
+     "altro": 1
+    },
+    {
+     "sigla": "M-+E-S",
+     "fav": 3,
+     "con": 0,
+     "ast": 0,
+     "altro": 0
+    }
+   ],
+   "scheda": "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=755_17&tipo=dettaglio",
+   "atto": {
+    "titolo": "CARFAGNA ed altri: \"Istituzione del Registro nazionale degli orfani per crimini domestici\" (2715)",
+    "iniziativa": "Parlamentare"
+   },
+   "scheda_atto": "https://www.camera.it/leg19/126?leg=19&idDocumento=2715"
+  },
   {
    "id": "vs19_753_001",
    "data": "26/11/2026",
@@ -343,6 +459,10 @@
     }
    ],
    "scheda": "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=747_53&tipo=dettaglio",
+   "atto": {
+    "titolo": "S. 1004. - Senatori ROMEO ed altri: &quot;Disposizioni per il contrasto all&rsquo;antisemitismo e per l&rsquo;adozione della definizione operativa di antisemitismo&quot; &lt;em&gt;(approvata dal Senato) &lt;/em&gt;(2830) ^^http://www.w3.org/2001/XMLSchema#string",
+    "iniziativa": "Parlamentare"
+   },
    "scheda_atto": "https://www.camera.it/leg19/126?leg=19&idDocumento=2830"
   },
   {
@@ -1049,108 +1169,7 @@
    "con": 0,
    "ast": 0,
    "votanti": 239,
-   "esito": "approvata",
-   "gruppi": [
-    {
-     "sigla": "FDI",
-     "fav": 67,
-     "con": 0,
-     "ast": 0,
-     "altro": 50
-    },
-    {
-     "sigla": "PD-IDP",
-     "fav": 49,
-     "con": 0,
-     "ast": 0,
-     "altro": 19
-    },
-    {
-     "sigla": "LEGA",
-     "fav": 29,
-     "con": 0,
-     "ast": 0,
-     "altro": 25
-    },
-    {
-     "sigla": "FI-PPE",
-     "fav": 29,
-     "con": 0,
-     "ast": 0,
-     "altro": 23
-    },
-    {
-     "sigla": "M5S",
-     "fav": 33,
-     "con": 0,
-     "ast": 0,
-     "altro": 15
-    },
-    {
-     "sigla": "AVS",
-     "fav": 6,
-     "con": 0,
-     "ast": 0,
-     "altro": 4
-    },
-    {
-     "sigla": "APERRE",
-     "fav": 4,
-     "con": 0,
-     "ast": 0,
-     "altro": 6
-    },
-    {
-     "sigla": "M-FNVF",
-     "fav": 5,
-     "con": 0,
-     "ast": 0,
-     "altro": 4
-    },
-    {
-     "sigla": "NM-M-C",
-     "fav": 2,
-     "con": 0,
-     "ast": 0,
-     "altro": 6
-    },
-    {
-     "sigla": "IV-CR",
-     "fav": 6,
-     "con": 0,
-     "ast": 0,
-     "altro": 1
-    },
-    {
-     "sigla": "M-MIN",
-     "fav": 3,
-     "con": 0,
-     "ast": 0,
-     "altro": 1
-    },
-    {
-     "sigla": "M-ALT",
-     "fav": 2,
-     "con": 0,
-     "ast": 0,
-     "altro": 2
-    },
-    {
-     "sigla": "M-+E-S",
-     "fav": 1,
-     "con": 0,
-     "ast": 0,
-     "altro": 2
-    },
-    {
-     "sigla": "M-SCN",
-     "fav": 3,
-     "con": 0,
-     "ast": 0,
-     "altro": 0
-    }
-   ],
-   "scheda": "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=730_5&tipo=dettaglio"
+   "esito": "approvata"
   },
   {
    "id": "vs19_730_097",
@@ -1240,16 +1259,6 @@
    "con": 0,
    "ast": 0,
    "votanti": 242,
-   "esito": "approvata"
-  },
-  {
-   "id": "vs19_710_008",
-   "data": "16/09/2026",
-   "titolo": "DDL 2713-B - VOTO FINALE",
-   "fav": 128,
-   "con": 72,
-   "ast": 0,
-   "votanti": 200,
    "esito": "approvata"
   }
  ],

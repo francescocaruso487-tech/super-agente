@@ -7,9 +7,10 @@
  },
  "governo": {
   "ok": true,
-  "ok_il": "2026-12-02T09:09:26Z",
+  "ok_il": "2026-12-02T15:10:36Z",
   "errore": null,
-  "ultimo_tentativo": "2026-12-02T08:10:22Z"
+  "ultimo_tentativo": "2026-12-02T08:10:22Z",
+  "falliti": 0
  },
  "deputati": {
   "ok": true,
@@ -25,21 +26,24 @@
  },
  "votazioni": {
   "ok": true,
-  "ok_il": "2026-12-02T09:09:41Z",
+  "ok_il": "2026-12-02T15:10:56Z",
   "errore": null,
-  "ultimo_tentativo": "2026-12-02T08:10:35Z"
+  "ultimo_tentativo": "2026-12-02T08:10:35Z",
+  "falliti": 0
  },
  "capigruppo": {
   "ok": true,
-  "ok_il": "2026-12-02T09:09:26Z",
+  "ok_il": "2026-12-02T15:10:36Z",
   "errore": null,
-  "ultimo_tentativo": "2026-12-02T08:10:26Z"
+  "ultimo_tentativo": "2026-12-02T08:10:26Z",
+  "falliti": 0
  },
  "proposte": {
   "ok": true,
-  "ok_il": "2026-12-02T09:09:48Z",
+  "ok_il": "2026-12-02T15:11:25Z",
   "errore": null,
-  "ultimo_tentativo": "2026-12-02T08:10:38Z"
+  "ultimo_tentativo": "2026-12-02T08:10:38Z",
+  "falliti": 0
  },
  "senato": {
   "ok": true,

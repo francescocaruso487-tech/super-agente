@@ -18,23 +18,23 @@
   ],
   [
    "astenuti",
-   "4"
+   "0"
   ],
   [
    "contrari",
-   "112"
+   "0"
   ],
   [
    "favorevoli",
-   "142"
+   "269"
   ],
   [
    "maggioranza",
-   "128"
+   "135"
   ],
   [
    "presenti",
-   "258"
+   "269"
   ],
   [
    "richiestaFiducia",
@@ -50,11 +50,11 @@
   ],
   [
    "rif_seduta",
-   "http://dati.camera.it/ocd/seduta.rdf/s19_753"
+   "http://dati.camera.it/ocd/seduta.rdf/s19_755"
   ],
   [
    "votanti",
-   "254"
+   "269"
   ],
   [
    "votazioneFinale",
@@ -66,11 +66,11 @@
   ],
   [
    "date",
-   "20261126"
+   "20261201"
   ],
   [
    "description",
-   "DDL 3189 - VOTO FINALE"
+   "PDL 2715-A - VOTO FINALE"
   ],
   [
    "title",
@@ -82,19 +82,19 @@
   ],
   [
    "presiedutaDa",
-   "http://dati.camera.it/ocd/deputato.rdf/d305704_19"
+   "http://dati.camera.it/ocd/deputato.rdf/d307130_19"
   ],
   [
    "modified",
-   "2026-11-27T14:10:30Z"
+   "2026-12-02T14:13:57Z"
   ],
   [
    "identifier",
-   "753001"
+   "755017"
   ],
   [
    "relation",
-   "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=753_1&tipo=dettaglio"
+   "http://documenti.camera.it/apps/votazioni/votazionitutte/schedavotazione.asp?Legislatura=XIX&RifVotazione=755_17&tipo=dettaglio"
   ]
  ],
  "risorse_collegate": [
@@ -111,52 +111,47 @@
   [
    "voto",
    "rdf-schema#label",
-   "FRASSINI REBECCA (LEGA) non ha partecipato"
+   "CASTIGLIONE GIUSEPPE (FI-PPE) ha votato favorevole"
   ],
   [
    "voto",
    "rif_deputato",
-   "http://dati.camera.it/ocd/deputato.rdf/d307630_19"
+   "http://dati.camera.it/ocd/deputato.rdf/d306158_19"
   ],
   [
    "voto",
    "rif_gruppoParlamentare",
-   "http://dati.camera.it/ocd/gruppoParlamentare.rdf/gr4132"
+   "http://dati.camera.it/ocd/gruppoParlamentare.rdf/gr4134"
   ],
   [
    "voto",
    "rif_votazione",
-   "http://dati.camera.it/ocd/votazione.rdf/vs19_753_001"
-  ],
-  [
-   "voto",
-   "description",
-   "Non ha partecipato"
+   "http://dati.camera.it/ocd/votazione.rdf/vs19_755_017"
   ],
   [
    "voto",
    "title",
-   "FRASSINI REBECCA (LEGA) non ha partecipato"
+   "CASTIGLIONE GIUSEPPE (FI-PPE) ha votato favorevole"
   ],
   [
    "voto",
    "type",
-   "Non ha votato"
+   "Favorevole"
   ],
   [
    "voto",
    "modified",
-   "2026-11-27T14:33:02Z"
+   "2026-12-02T14:35:32Z"
   ],
   [
    "voto",
    "identifier",
-   "753001_307630"
+   "755017_306158"
   ],
   [
    "voto",
    "siglaGruppo",
-   "LEGA"
+   "FI-PPE"
   ]
  ]
 }
