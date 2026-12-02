@@ -1072,6 +1072,7 @@ let uscitaAperta = false;
 function armaIndietro() { if (uscitaAperta) return; if (!(history.state && history.state.rbg)) history.pushState({ rbg: 1 }, ""); }
 function unPassoIndietro() {
   if (window.chiudiFirma && window.chiudiFirma()) return true;
+  if (window.chiudiSegna && window.chiudiSegna()) return true;
   if (popAperto) { chiudiPop(true); return true; }
   if (almAperto) { chiudiAlm(true); return true; }
   const tab = document.body.dataset.tab || "novita";

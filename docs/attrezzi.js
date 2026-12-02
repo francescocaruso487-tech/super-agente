@@ -221,6 +221,94 @@ window.creaAttrezzi = function (S) {
     salvaLista(); A.ocr = null; A.ocrDa = null; delete A.campi["ass-t-ocrtxt"]; caricaDocs(p.id);
   }
   function micT(id) { return `<button class="mini ass-mict${V.rec && V.recCampo === id ? " on" : ""}" data-ass-dt="${id}" aria-label="Detta">${V.rec && V.recCampo === id ? "⏹" : "🎤"}</button>`; }
+  // ---------- 📐 schema dei locali dal rilievo (non in scala tra i vani: ogni vano ha le sue misure) ----------
+  const COL_CAT = { pri: "#dbeafe", bal: "#dcfce7", acc: "#fef3c7", sco: "#e5e7eb", box: "#ede9fe" };
+  function schemaSVG(R) {
+    const V = R.righe.map((r) => { let a = +r.a || 0, b = +r.b || 0; if (!a || !b) { a = b = Math.sqrt(+r.area || 4); } return { ...r, w: Math.max(a, b), l: Math.min(a, b), sq: !(+r.a && +r.b) }; });
+    const tot = V.reduce((s2, v) => s2 + v.w * v.l, 0), largh = Math.max(Math.max(...V.map((v) => v.w)), Math.sqrt(tot) * 1.35);
+    const G = 0.5, pos = []; let x = 0, y = 0, hR = 0;
+    V.sort((p1, p2) => (p1.cat === "pri" ? 0 : 1) - (p2.cat === "pri" ? 0 : 1) || p2.l - p1.l).forEach((v) => { if (x > 0 && x + v.w > largh) { x = 0; y += hR + G; hR = 0; } pos.push({ ...v, x, y }); x += v.w + G; hR = Math.max(hR, v.l); });
+    const W = Math.max(...pos.map((v) => v.x + v.w)), H = y + hR, sc = Math.min(60, 340 / W), pad = 26, fz = (v) => Math.max(9, Math.min(13, v.w * sc / 7));
+    const tx = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const ril = pos.map((v) => { const X = pad + v.x * sc, Y = pad + v.y * sc, w = v.w * sc, h = v.l * sc;
+      return `<rect x="${X}" y="${Y}" width="${w}" height="${h}" fill="${COL_CAT[v.cat] || "#f1f5f9"}" stroke="#1e293b" stroke-width="2"/>` +
+        `<text x="${X + w / 2}" y="${Y + h / 2 - 2}" font-size="${fz(v)}" font-weight="700" text-anchor="middle" fill="#0f172a">${tx(v.nome)}</text>` +
+        `<text x="${X + w / 2}" y="${Y + h / 2 + fz(v) + 1}" font-size="${fz(v) - 1}" text-anchor="middle" fill="#334155">${f2r(v.area)} m²</text>` +
+        (v.sq ? "" : `<text x="${X + w / 2}" y="${Y - 4}" font-size="10" text-anchor="middle" fill="#b91c1c">${f2r(v.w)}</text><text x="${X - 4}" y="${Y + h / 2}" font-size="10" text-anchor="middle" fill="#b91c1c" transform="rotate(-90 ${X - 4} ${Y + h / 2})">${f2r(v.l)}</text>`); }).join("");
+    const Wp = Math.max(W * sc + pad * 2, 300), Hp = H * sc + pad * 2 + 40;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wp} ${Hp}" width="${Wp}" height="${Hp}" font-family="Arial, sans-serif"><rect width="100%" height="100%" fill="#ffffff"/>${ril}<text x="${pad}" y="${Hp - 26}" font-size="10" fill="#475569">Sup. utile ${f2r(R.tot.pri)} m² · commerciale ${f2r(R.tot.comm)} m²${R.tot.vol ? " · volume " + f2r(R.tot.vol) + " m³" : ""}</text><text x="${pad}" y="${Hp - 12}" font-size="9" fill="#64748b">Schema indicativo: ogni vano ha le sue misure, la posizione non è quella reale</text></svg>`;
+  }
+  function svgInPng(svg, scala = 2) { return new Promise((ok, ko) => { const im = new Image(), u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width * scala; c.height = im.height * scala; const g = c.getContext("2d"); g.scale(scala, scala); g.drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob((b) => ok({ blob: b, w: c.width, h: c.height }), "image/png"); }; im.onerror = ko; im.src = u; }); }
+  async function schemaNelFaldone(scarica) {
+    const p = pratica(A.aperta), R = p && (p.imm || {}).rilievo; if (!R) return;
+    const { blob, w, h } = await svgInPng(schemaSVG(R)), nome = `Schema dei locali - ${new Date().toISOString().slice(0, 10)}.png`;
+    await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Progetto, disegni e calcoli" });
+    if (scarica) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+    caricaDocs(p.id);
+  }
+
+  // ---------- ✏️ segna sulle foto (frecce, cerchi, riquadri, testo, quote) e 🤖 difetti trovati dall'assistente ----------
+  const SG = { forme: [], strumento: "freccia", colore: "#ef4444", testo: "" };
+  function disegnaForma(g, f, k) {
+    g.strokeStyle = g.fillStyle = f.c; g.lineWidth = Math.max(3, 5 * k); g.lineCap = "round"; g.font = `bold ${Math.round(28 * k)}px Arial`;
+    const etichetta = (t, x, y) => { if (!t) return; const m = g.measureText(t).width, hh = 34 * k; g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(x - 4 * k, y - hh + 6 * k, m + 8 * k, hh); g.fillStyle = f.c; g.fillText(t, x, y); };
+    if (f.t === "freccia") { const a = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), L = 26 * k; g.beginPath(); g.moveTo(f.x1, f.y1); g.lineTo(f.x2, f.y2); g.stroke(); g.beginPath(); g.moveTo(f.x2, f.y2); g.lineTo(f.x2 - L * Math.cos(a - 0.45), f.y2 - L * Math.sin(a - 0.45)); g.lineTo(f.x2 - L * Math.cos(a + 0.45), f.y2 - L * Math.sin(a + 0.45)); g.closePath(); g.fill(); etichetta(f.s, f.x1 + 6 * k, f.y1 - 8 * k); }
+    else if (f.t === "cerchio") { g.beginPath(); g.ellipse((f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2, Math.abs(f.x2 - f.x1) / 2 || 1, Math.abs(f.y2 - f.y1) / 2 || 1, 0, 0, 7); g.stroke(); etichetta(f.s, Math.min(f.x1, f.x2), Math.min(f.y1, f.y2) - 8 * k); }
+    else if (f.t === "riquadro") { g.strokeRect(Math.min(f.x1, f.x2), Math.min(f.y1, f.y2), Math.abs(f.x2 - f.x1), Math.abs(f.y2 - f.y1)); etichetta(f.s, Math.min(f.x1, f.x2), Math.min(f.y1, f.y2) - 8 * k); }
+    else if (f.t === "quota") { const a = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), n = 12 * k; g.beginPath(); g.moveTo(f.x1, f.y1); g.lineTo(f.x2, f.y2); [[f.x1, f.y1], [f.x2, f.y2]].forEach(([x, y]) => { g.moveTo(x - n * Math.sin(a), y + n * Math.cos(a)); g.lineTo(x + n * Math.sin(a), y - n * Math.cos(a)); }); g.stroke(); etichetta(f.s, (f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2 - 10 * k); }
+    else if (f.t === "testo") etichetta(f.s, f.x1, f.y1);
+  }
+  async function apriSegna(fotoId, forme) {
+    const p = pratica(A.aperta); if (!p) return; const S = sopr(p), f = S.foto.find((x) => x.id === fotoId); if (!f) return;
+    const D = A.docs[p.id] || [], d = D.find((x) => x.id === (f.orig || f.id)); if (!d) return; chiudiSegna();
+    const img = new Image(); img.src = urlDoc(d); await img.decode().catch(() => {});
+    SG.forme = forme || (f.forme ? JSON.parse(JSON.stringify(f.forme)) : []); SG.foto = fotoId;
+    const ov = document.createElement("div"); ov.id = "ass-segna"; ov.className = "uscita on";
+    const btn = (v, l) => `<button class="mini${SG.strumento === v ? " on" : ""}" data-sg="${v}">${l}</button>`;
+    ov.innerHTML = `<div class="uscita-box ass-segna-box"><b>✏️ Segna sulla foto</b><div class="ass-sg-t">${btn("freccia", "➜ Freccia")}${btn("cerchio", "◯ Cerchio")}${btn("riquadro", "▭ Riquadro")}${btn("quota", "↔ Quota")}${btn("testo", "T Testo")}</div>
+      <div class="ass-sg-t"><input id="ass-sg-txt" placeholder="Scritta (es. crepa 3 mm, 2,40 m)" value="${esc(SG.testo)}"><button class="mini${SG.colore === "#ef4444" ? " on" : ""}" data-sgc="#ef4444" style="color:#ef4444">●</button><button class="mini${SG.colore === "#facc15" ? " on" : ""}" data-sgc="#facc15" style="color:#ca8a04">●</button><button class="mini${SG.colore === "#2563eb" ? " on" : ""}" data-sgc="#2563eb" style="color:#2563eb">●</button></div>
+      <canvas id="ass-sg-c"></canvas><div class="uscita-az"><button class="mini" data-sgf="annulla">↶ Annulla</button><button class="mini" data-sgf="chiudi">Chiudi</button>${f.orig ? `<button class="mini" data-sgf="orig">Foto originale</button>` : ""}<button class="pop-btn" data-sgf="salva">💾 Salva</button></div></div>`;
+    document.body.appendChild(ov);
+    const c = ov.querySelector("canvas"), g = c.getContext("2d"); c.width = img.naturalWidth || 1200; c.height = img.naturalHeight || 900; const k = c.width / 1000;
+    const ridisegna = (extra) => { g.drawImage(img, 0, 0, c.width, c.height); [...SG.forme, ...(extra ? [extra] : [])].forEach((x) => disegnaForma(g, x, k)); };
+    ridisegna();
+    const pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+    let cur = null;
+    c.addEventListener("pointerdown", (e) => { const [x, y] = pt(e); SG.testo = (ov.querySelector("#ass-sg-txt") || {}).value || ""; if (SG.strumento === "testo") { if (SG.testo) { SG.forme.push({ t: "testo", x1: x, y1: y, c: SG.colore, s: SG.testo }); ridisegna(); } return; } cur = { t: SG.strumento, x1: x, y1: y, x2: x, y2: y, c: SG.colore, s: SG.testo }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener("pointermove", (e) => { if (!cur) return; [cur.x2, cur.y2] = pt(e); ridisegna(cur); });
+    const su = () => { if (cur && (Math.abs(cur.x2 - cur.x1) > 8 || Math.abs(cur.y2 - cur.y1) > 8)) SG.forme.push(cur); cur = null; ridisegna(); }; c.addEventListener("pointerup", su); c.addEventListener("pointercancel", su);
+    ov.addEventListener("click", async (e) => { const b = e.target.closest("[data-sg],[data-sgc],[data-sgf]"); if (!b) return;
+      if (b.dataset.sg) { SG.strumento = b.dataset.sg; ov.querySelectorAll("[data-sg]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+      if (b.dataset.sgc) { SG.colore = b.dataset.sgc; ov.querySelectorAll("[data-sgc]").forEach((x) => x.classList.toggle("on", x === b)); return; }
+      const az = b.dataset.sgf;
+      if (az === "annulla") { SG.forme.pop(); ridisegna(); return; }
+      if (az === "chiudi") { chiudiSegna(); return; }
+      if (az === "orig") { if (confirm("Tornare alla foto originale, senza segni?")) { f.id = f.orig; delete f.orig; delete f.forme; salvaLista(); chiudiSegna(); caricaDocs(p.id); } return; }
+      if (az === "salva") { ridisegna(); const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.88)), id = nuovoId(), n = S.foto.indexOf(f) + 1;
+        if (f.orig && f.id !== f.orig) { try { await window.delDocStudio(f.id); } catch (er) {} }
+        await addDoc({ id, pid: p.id, nome: `Sopralluogo foto ${n} segnata.jpg`, mime: "image/jpeg", size: blob.size, blob, w: c.width, h: c.height, creato: Date.now(), escluso: true, priv: true, cat: "Foto e sopralluogo" });
+        f.orig = f.orig || f.id; f.id = id; f.forme = SG.forme; salvaLista(); chiudiSegna(); caricaDocs(p.id); }
+    });
+  }
+  function chiudiSegna() { const o = document.getElementById("ass-segna"); if (o) { o.remove(); return true; } return false; }
+  window.chiudiSegna = chiudiSegna;
+  async function difettiFoto(fotoId) {
+    const p = pratica(A.aperta); if (!p || A.attesa) return; const S = sopr(p), f = S.foto.find((x) => x.id === fotoId); if (!f) return;
+    const d = (A.docs[p.id] || []).find((x) => x.id === (f.orig || f.id)); if (!d) return;
+    A.attesa = true; A.fotoStato = "L'assistente guarda la foto…"; A.errore = ""; aggiorna();
+    try {
+      const b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(d.blob); });
+      const r = await rispondi(`Foto del sopralluogo${f.nota ? " – nota del tecnico: " + f.nota : ""}. Trova i difetti visibili.`, { parti: [{ inline_data: { mime_type: d.mime || "image/jpeg", data: b64 } }], sistema: "Sei un tecnico esperto di patologie edilizie. Guarda la foto e individua i DIFETTI VISIBILI (crepe, fessure, distacchi, umidità, muffe, infiltrazioni, ruggine, ferri scoperti, rigonfiamenti, cedimenti, impianti non a norma). Rispondi SOLO con JSON valido, senza ``` né altro testo: {\"difetti\":[{\"box_2d\":[ymin,xmin,ymax,xmax],\"label\":\"nome breve del difetto (max 4 parole)\",\"gravita\":\"alta|media|bassa\"}],\"nota\":\"2-3 frasi: cosa si vede, possibili cause, cosa verificare\"}. Coordinate normalizzate 0-1000. Massimo 6 difetti. Se non vedi difetti, lista vuota e dillo nella nota. Non inventare: segna solo ciò che si vede davvero." });
+      const j = JSON.parse(String(r.testo).replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
+      const img = new Image(); img.src = urlDoc(d); await img.decode().catch(() => {}); const W = img.naturalWidth || 1000, H = img.naturalHeight || 1000;
+      const col = { alta: "#ef4444", media: "#facc15", bassa: "#2563eb" };
+      const forme = (j.difetti || []).slice(0, 6).filter((x) => Array.isArray(x.box_2d) && x.box_2d.length === 4).map((x) => { const [y1, x1, y2, x2] = x.box_2d.map(Number); return { t: "riquadro", x1: x1 / 1000 * W, y1: y1 / 1000 * H, x2: x2 / 1000 * W, y2: y2 / 1000 * H, c: col[x.gravita] || "#ef4444", s: String(x.label || "difetto").slice(0, 40) }; });
+      if (j.nota) { f.nota = [f.nota, "🤖 " + String(j.nota).slice(0, 400)].filter(Boolean).join("\n"); salvaLista(); }
+      A.attesa = false; A.fotoStato = ""; aggiorna();
+      if (forme.length) apriSegna(fotoId, [...(f.forme || []), ...forme]); else { A.errore = "L'assistente non ha trovato difetti evidenti in questa foto."; aggiorna(); }
+    } catch (e) { A.attesa = false; A.fotoStato = ""; A.errore = e.message === "CHIAVE" ? "Serve la chiave gratuita di Google nelle impostazioni dello Studio." : "Non sono riuscito ad analizzare la foto ora: riprova tra poco."; aggiorna(); }
+  }
+
   function renderAttrezzi(p) {
     const D = A.docs[p.id] || [], R = (p.imm || {}).rilievo, S = sopr(p), o = A.ocr && (!A.ocr.pid || A.ocr.pid === p.id) ? A.ocr : null;
     const vRil = A.campi["ass-t-ril"] != null ? A.campi["ass-t-ril"] : (R && R.testo) || "";
@@ -229,10 +317,11 @@ window.creaAttrezzi = function (S) {
       <div class="ass-tbox"><textarea id="ass-t-ril" rows="3" placeholder="Vani e misure…">${esc(vRil)}</textarea>${micT("ass-t-ril")}</div>
       <div class="ass-stato-az"><button class="mini on" data-ass-ril>🧮 Calcola superfici e volumi</button>${R ? `<button class="mini" data-ass-rilw>📝 Word</button><button class="mini" data-ass-rilcanc>Svuota</button>` : ""}</div>`;
     if (R) h += `<div class="ass-tabw"><table class="ass-ril"><tr><th>Vano</th><th>Misure</th><th>m²</th><th>h</th><th>m³</th></tr>${righeRilievo(R).map((r) => `<tr><td>${esc(r[0])}<small>${esc(r[5])}</small></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table></div><div class="ass-calcres">${totRilievo(R).map(([k, v]) => `<div class="calc-riga"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}<small class="ass-nota">Misure nette dettate. Superficie commerciale indicativa secondo il DPR 138/1998 (balconi 30% fino a 25 m², accessori 25%, aree scoperte 10%): per la perizia usa le misure lorde.</small></div>`;
+    if (R) h += `<div class="ass-schema"><b>📐 Schema dei locali</b><div class="ass-schema-svg">${schemaSVG(R)}</div><div class="ass-stato-az"><button class="mini" data-ass-schema="1">⬇️ Scarica immagine</button><button class="mini" data-ass-schema="0">📁 Metti nel Faldone</button></div><small class="ass-nota">Ogni vano ha le sue misure; la disposizione non è quella reale. Finisce anche nel verbale di sopralluogo.</small></div>`;
     h += `</div><div class="ass-docs ass-attr"><b>📸 Sopralluogo</b><small class="ass-nota">Scatta le foto e detta una nota per ognuna: l'app prepara il verbale di sopralluogo in Word con le foto. Le foto restano solo sul telefono.</small>
       <div class="ass-stato-az"><label class="mini ass-imp on">📷 Scatta<input type="file" accept="image/*" capture="environment" multiple id="ass-t-foto" hidden></label><label class="mini ass-imp">🖼️ Dalla galleria<input type="file" accept="image/*" multiple id="ass-t-fotog" hidden></label></div>
       <label class="ass-check"><label><input type="checkbox" data-ass-timbro${S.timbro === false ? "" : " checked"}> Scrivi data, ora e posizione GPS sulle foto</label></label>${A.fotoStato ? `<p class="ass-nota">⏳ ${esc(A.fotoStato)}</p>` : ""}`;
-    S.foto.forEach((f, i) => { const d = D.find((x) => x.id === f.id); h += `<div class="ass-foto">${d ? `<img src="${urlDoc(d)}" alt="Foto ${i + 1}">` : `<div class="ass-foto-x">foto ${i + 1}</div>`}<div><small class="ass-fmeta">📅 ${f.ts ? quando(f.ts) : "—"}${f.gps ? ` · <a href="https://www.google.com/maps?q=${f.gps.lat},${f.gps.lon}" target="_blank" rel="noopener">📍 ${coord(f.gps)}</a>${f.gps.da === "telefono" ? " (dal telefono)" : ""}` : " · 📍 posizione non disponibile"}</small><div class="ass-tbox"><textarea id="ass-t-fn-${f.id}" rows="2" placeholder="Nota sulla foto ${i + 1} (cosa si vede, difetti, misure)…">${esc(f.nota || "")}</textarea>${micT("ass-t-fn-" + f.id)}</div></div><button class="mini" data-ass-fotodel="${f.id}" aria-label="Togli la foto">✕</button></div>`; });
+    S.foto.forEach((f, i) => { const d = D.find((x) => x.id === f.id); h += `<div class="ass-foto">${d ? `<img src="${urlDoc(d)}" alt="Foto ${i + 1}">` : `<div class="ass-foto-x">foto ${i + 1}</div>`}<div><small class="ass-fmeta">📅 ${f.ts ? quando(f.ts) : "—"}${f.gps ? ` · <a href="https://www.google.com/maps?q=${f.gps.lat},${f.gps.lon}" target="_blank" rel="noopener">📍 ${coord(f.gps)}</a>${f.gps.da === "telefono" ? " (dal telefono)" : ""}` : " · 📍 posizione non disponibile"}</small><div class="ass-tbox"><textarea id="ass-t-fn-${f.id}" rows="2" placeholder="Nota sulla foto ${i + 1} (cosa si vede, difetti, misure)…">${esc(f.nota || "")}</textarea>${micT("ass-t-fn-" + f.id)}</div><div class="ass-fbtn ass-fotoaz"><button class="mini" data-ass-segna="${f.id}">✏️ Segna</button><button class="mini" data-ass-difetti="${f.id}" ${A.attesa ? "disabled" : ""}>🤖 Trova i difetti</button><button class="mini" data-ass-fotodel="${f.id}" aria-label="Togli la foto">✕</button></div></div></div>`; });
     h += `<div class="ass-tbox"><textarea id="ass-t-snote" rows="3" placeholder="Note generali del sopralluogo (presenti, condizioni, cosa fare)…">${esc(S.note || "")}</textarea>${micT("ass-t-snote")}</div>`;
     if (S.testo) h += `<small class="ass-nota">✨ Testo del verbale (puoi correggerlo):</small><div class="ass-tbox"><textarea id="ass-t-stesto" rows="6">${esc(S.testo)}</textarea></div>`;
     const F = S.firme || {}, firma = (k, l) => `<div class="ass-firma"><small>${l}</small>${F[k] ? `<img src="${F[k]}" alt="Firma ${l}"><button class="mini" data-ass-firma="${k}">Rifai</button>` : `<button class="mini" data-ass-firma="${k}">✍️ Firma col dito</button>`}</div>`;
@@ -267,6 +356,7 @@ window.creaAttrezzi = function (S) {
     const bl = [...intestaDocx(p, "Verbale di sopralluogo")];
     if (S.testo) bl.push({ p: compila(S.testo, p.id) }); else if (S.note) bl.push({ h: "Note" }, { p: S.note });
     if (S.foto.length) { bl.push({ h: "Documentazione fotografica" }); S.foto.forEach((f, i) => { const d = D.find((x) => x.id === f.id); if (d) bl.push({ img: { blob: d.blob, w: d.w || 1200, h: d.h || 900 }, didascalia: `Foto ${i + 1}${f.ts ? " – " + quando(f.ts) : ""}${f.gps ? ` – posizione ${coord(f.gps)} (https://www.google.com/maps?q=${f.gps.lat},${f.gps.lon})` : ""}${f.nota ? " – " + f.nota : ""}` }); }); }
+    const Rr = (p.imm || {}).rilievo; if (Rr) { try { const sch = await svgInPng(schemaSVG(Rr)); bl.push({ h: "Schema dei locali" }, { img: { blob: sch.blob, w: sch.w, h: sch.h, ext: "png" }, didascalia: "Schema indicativo dei locali dal rilievo: ogni vano ha le sue misure, la posizione non è quella reale" }); } catch (e) {} }
     const F = S.firme || {}, g0 = (S.foto.find((f) => f.gps) || {}).gps;
     if (g0) bl.splice(1, 0, { p: `Posizione del sopralluogo: ${coord(g0)} – https://www.google.com/maps?q=${g0.lat},${g0.lon}`, size: 10 });
     bl.push({ h: "Firme" });
@@ -308,5 +398,5 @@ window.creaAttrezzi = function (S) {
   }
   function chiudiFirma() { const o = document.getElementById("ass-firma"); if (o) { o.remove(); return true; } return false; }
   window.chiudiFirma = chiudiFirma;
-  return { aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN };
+  return { schemaNelFaldone, apriSegna, chiudiSegna, difettiFoto, schemaSVG, aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN };
 };

@@ -131,6 +131,7 @@
   const docsDi = (pid) => tx("readonly", (st) => st.index("pid").getAll(pid));
   const addDoc = (doc) => tx("readwrite", (st) => st.put(doc));
   const delDoc = (id) => tx("readwrite", (st) => st.delete(id));
+  window.delDocStudio = (id) => delDoc(id);
   const delDocsPratica = async (pid) => { for (const d of await docsDi(pid)) await delDoc(d.id); };
   A.docs = {};
   const caricaDocs = async (pid) => { A.docs[pid] = (await docsDi(pid).catch(() => [])) || []; aggiorna(); };
@@ -2191,7 +2192,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (V.on) leggi("Riunione chiusa. Il verbale e le checklist di ognuno sono nella pratica.", "chiusura");
   }
   // ---------- ATTREZZI DI CANTIERE (modulo attrezzi.js) ----------
-  const { aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
+  const { schemaNelFaldone, apriSegna, chiudiSegna, difettiFoto, schemaSVG, aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
   // testo in markdown -> blocchi per il Word vero (.docx) con la carta intestata dello Studio
   function mdBlocchi(testo) {
     const R = String(testo || "").replace(/\s?\[[NAB]\d+\]/g, "").split(/\r?\n/), B = []; let tab = null, primo = true;
@@ -2408,7 +2409,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-rilw]")) { const p = pratica(A.aperta), R = p && (p.imm || {}).rilievo; if (R) consegnaDocx(p.id, "Rilievo " + (p.titolo || ""), [...intestaDocx(p, "Rilievo dell'unità immobiliare"), { h: "Vani rilevati" }, { tab: [["Vano", "Misure (m)", "Superficie (m²)", "Altezza (m)", "Volume (m³)", "Tipo"], ...righeRilievo(R)] }, { h: "Riepilogo" }, { tab: totRilievo(R), testa: false }, { p: "Misure nette rilevate in sopralluogo. Superficie commerciale indicativa secondo il DPR 138/1998, allegato C.", i: true, size: 9 }]); return; }
     if (t.closest("[data-ass-soprai]")) { verbaleInBella(); return; }
     if (t.closest("[data-ass-soprdoc]")) { verbaleSopralluogo(); return; }
-    const fd = t.closest("[data-ass-fotodel]"); if (fd) { const p = pratica(A.aperta); if (p) { sopr(p).foto = sopr(p).foto.filter((f) => f.id !== fd.dataset.assFotodel); salvaLista(); delDoc(fd.dataset.assFotodel).then(() => caricaDocs(p.id)); } return; }
+    const fd = t.closest("[data-ass-fotodel]"); if (fd) { const p = pratica(A.aperta); if (p) { const ff = sopr(p).foto.find((f) => f.id === fd.dataset.assFotodel); sopr(p).foto = sopr(p).foto.filter((f) => f.id !== fd.dataset.assFotodel); salvaLista(); delDoc(fd.dataset.assFotodel).then(() => ff && ff.orig ? delDoc(ff.orig) : 0).then(() => caricaDocs(p.id)); } return; }
+    const sgm = t.closest("[data-ass-segna]"); if (sgm) { apriSegna(sgm.dataset.assSegna); return; }
+    const dft = t.closest("[data-ass-difetti]"); if (dft) { difettiFoto(dft.dataset.assDifetti); return; }
+    const sch = t.closest("[data-ass-schema]"); if (sch) { schemaNelFaldone(sch.dataset.assSchema === "1").then(() => { sch.textContent = sch.dataset.assSchema === "1" ? "Scaricata ✓" : "Nel Faldone ✓"; }); return; }
     const dco = t.closest("[data-ass-dococr]"); if (dco) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dco.dataset.assDococr); if (d) { A.ptab = "attrezzi"; A.ocrDa = d.id; leggiDocumento(d.blob); setTimeout(() => { const el = $("#ass-ocr-stato"); if (el) el.scrollIntoView({ block: "center" }); }, 100); } return; }
     const fbt = t.closest("[data-ass-firma]"); if (fbt) { apriFirma(fbt.dataset.assFirma); return; }
     if (t.closest("[data-ass-ocrok]")) { salvaOCR(); return; }
