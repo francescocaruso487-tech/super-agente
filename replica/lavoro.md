@@ -121,3 +121,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v139 – giro di controllo con le 11 skill
 - Vedi replica/audit-v138.md: versioni max 5, memoria visibile, fetch tiene video e software, form compiti, singolari, nota privacy foto.
+
+## v140 – 🔎 Ricerca unica nello Studio
+- Barra in cima allo Studio: clienti (nome, CF, contatti, profilo), pratiche (titolo, immobile, fatti, compiti, decisioni), elaborati, file del faldone (IndexedDB), conversazioni, cose studiate, lezioni. Tutte le parole, accenti ignorati, evidenziate; tocco → apre cliente, pratica, elaborato nel visore o il messaggio evidenziato. Anche nella scheda Cerca: gruppo «Nello Studio». Solo sul telefono.
+- Test: replica/test/e2e/ricerca_unica.py

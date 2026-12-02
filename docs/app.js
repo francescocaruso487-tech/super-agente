@@ -372,6 +372,9 @@ function renderArchivio() {
   let extra = "";
   if (bb.length) extra += `<div class="gruppo">🏗️ Bandi (${bb.length})</div>` + bb.slice(0, 5).map((x) => riga(x, `${x.ente || ""}${x.scadenza ? " · scade " + x.scadenza : ""}`)).join("");
   if (aa.length) extra += `<div class="gruppo">📜 Atti (${aa.length})</div>` + aa.slice(0, 5).map((x) => riga(x, `${x.data || ""} · Gazzetta Ufficiale`)).join("");
+  const st = cerca && window.cercaStudio ? window.cercaStudio(state.query) : [];
+  if (st.length) extra = `<div class="gruppo">🗂️ Nello Studio (${st.length})</div>` + st.slice(0, 5).map((r) => `<button class="pop-r st-ris" data-studio-ris="${esc(r.key)}"><b>${r.ic} ${esc(r.titolo)}</b><small>${esc(r.gruppo)}${r.sotto ? " · " + esc(r.sotto) : ""}</small><span>${r.html}</span></button>`).join("") + (st.length > 5 ? `<button class="pop-btn sec st-tutti" data-studio-tutti>Vedi tutti i ${st.length} risultati nello Studio</button>` : "") + extra;
+  window.__rifaiCercaNotizie = () => { const el = document.querySelector("#lista-archivio"); if (el && el.offsetParent && state.query.trim().length >= 3) renderArchivio(); };
   if (extra && lista.length) extra += `<div class="gruppo">📰 Notizie (${lista.length}) · tutte le nicchie</div>`;
   $("#lista-archivio").innerHTML = (lista.length || extra) ? extra + lista.slice(0, state.mostrati).map(card).join("") : vuoto("Nessun risultato");
   $("#piu").hidden = lista.length <= state.mostrati;
@@ -694,6 +697,8 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") chiudiPop(
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-pop-x]")) { chiudiPop(); return; }
   const cs = e.target.closest("[data-chiedi-studio]"); if (cs) { chiudiPop(true); window.chiediAlloStudio(cs.dataset.chiediStudio); return; }
+  const sr = e.target.closest("[data-studio-ris]"); if (sr) { window.apriRisultatoStudio(sr.dataset.studioRis); return; }
+  if (e.target.closest("[data-studio-tutti]")) { window.cercaInStudio && window.cercaInStudio(state.query); return; }
   const rv = e.target.closest("[data-riassumi-video]"); if (rv) { chiudiPop(true); window.riassumiVideo(rv.dataset.riassumiVideo); return; }
   const rl = e.target.closest("[data-rel]"); if (rl) { e.preventDefault(); e.stopPropagation(); const x = state.news.find((z) => z.id === rl.dataset.rel); if (x) apriNews(x); return; }
   const sh = e.target.closest("[data-share]"); if (sh) { e.preventDefault(); e.stopPropagation(); const x = state.news.find((z) => z.id === sh.dataset.share); if (x) navigator.share({ title: dec(x.titolo), url: x.link }).catch(() => {}); return; }
@@ -922,7 +927,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "139"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "140"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {

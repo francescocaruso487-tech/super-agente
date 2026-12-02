@@ -803,3 +803,11 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-fotoaz{margin-top:4px}.ass-foto>div{min-width:0}
 .ass-pdfv{flex:1;min-width:0;overflow-wrap:anywhere}
 #ass-comp-in{flex:1 1 100%!important;min-width:0}.ass-docs .ass-form{flex-wrap:wrap}
+/* v140 – ricerca unica */
+.ass-cerca-st{display:flex;gap:6px;align-items:center;margin:2px 0 8px}.ass-cerca-st input{flex:1;min-width:0;padding:10px 14px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.35));background:var(--card,#fff);color:inherit;font:inherit}
+.ass-cerca-ris{margin:0 0 12px}.ass-cr-g{margin:8px 0}.ass-cr-g>b{display:block;margin:4px 2px}.ass-cr-g>b small{opacity:.6;font-weight:400}
+.ass-cr,.st-ris{display:flex;gap:10px;width:100%;text-align:left;padding:10px 12px;margin:0 0 6px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.25));background:var(--card,#fff);color:inherit;font:inherit;overflow-wrap:anywhere}
+.ass-cr>span:last-child{min-width:0;display:flex;flex-direction:column;gap:2px}.ass-cr small,.st-ris small{opacity:.7}.ass-cr em,.st-ris span{font-style:normal;font-size:.85rem;opacity:.85}
+.st-ris{flex-direction:column;gap:2px}.st-tutti{margin:0 0 10px}
+.ass-cr mark,.st-ris mark{background:#fde68a;color:#422006;border-radius:3px;padding:0 1px}
+.ass-trovato{outline:3px solid #f59e0b;outline-offset:2px;transition:outline .3s}

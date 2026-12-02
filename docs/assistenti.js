@@ -868,6 +868,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
     let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.acc ? " on" : ""}" data-ass-acc>🚪 Accoglienza</button><button class="chip${A.rubrica && !A.acc ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.incassi ? " on" : ""}" data-ass-inc>💶 Compensi</button><button class="chip${A.agenda ? " on" : ""}" data-ass-age>📅 Agenda</button>${chipUso()}<button class="chip${A.tutte && !A.rubrica && !A.calcoli && !A.acc ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte && !A.acc ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
+    if (!(A.aperta && pratica(A.aperta))) h = `<div class="ass-cerca-st"><input id="ass-cerca-st" type="search" placeholder="🔎 Cerca nello Studio: clienti, pratiche, documenti…" value="${esc(A.cerca || "")}" autocomplete="off" enterkeyhint="search">${A.cerca ? `<button class="mini" data-ass-cercax aria-label="Cancella">✕</button>` : ""}</div>` + (A.cerca && nQ(A.cerca).length >= 2 ? pannelloCerca() : "") + h;
     if (A.avviso && A.avviso.pid !== A.aperta && pratica(A.avviso.pid)) h = `<div class="ass-avviso">${esc(A.avviso.t)} <small>in «${esc(pratica(A.avviso.pid).titolo)}»</small><button class="mini ass-si" data-ass-apriavv>📁 Apri</button><button class="mini" data-ass-avvisox aria-label="Chiudi">✕</button></div>` + h;
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
     if (A.uso && !(A.aperta && pratica(A.aperta))) h += pannelloUso();
@@ -1192,7 +1193,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       const fm = FIGURE.find((x) => x.id === (m.fig || p.fig)) || f;
       if (m.r === "v" && (m.k === "ripreso" || m.k === "nota")) { h += `<div class="ass-verb">${m.k === "ripreso" ? "📂 " : ""}<b>${esc(m.t)}</b> <small>· ${dataB(m.d)}</small></div>`; return; }
       if (m.r === "v") { h += `<div class="ass-verb">📝 <b>Annotato</b> ${esc((m.t || []).join(", "))} <small>· salvato in rubrica e nei dati della pratica, solo sul telefono</small></div>`; return; }
-      if (m.r === "u") h += `<div class="ass-u">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}</div>`;
+      if (m.r === "u") h += `<div class="ass-u" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}</div>`;
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
@@ -1503,6 +1504,47 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
       const testo = normN([q.titolo, q.note, (q.fatti || []).map((x) => x.t).join(" "), JSON.stringify(q.moduli || {}), msgsDi(q.id).filter((m) => m.r === "u").map((m) => m.t).join(" ")].join(" "));
       if (testo.includes(nm) || (parti.length > 1 && testo.includes(inv))) out.push({ pid: q.id, titolo: q.titolo, di: (cliente(q.cliente) || {}).nome || "" }); });
     return out.slice(0, 5);
+  }
+
+  // ---------- 🔎 RICERCA UNICA in tutto lo Studio (solo sul telefono: niente viene inviato) ----------
+  let TUTTI_DOCS = null, caricoDocs = false;
+  async function caricaTuttiDocs() { if (caricoDocs) return; caricoDocs = true; try { TUTTI_DOCS = ((await tx("readonly", (st) => st.getAll())) || []).map((d) => ({ id: d.id, pid: d.pid, nome: d.nome, cat: d.cat, sw: d.sw, mime: d.mime })); } catch (e) { TUTTI_DOCS = []; } caricoDocs = false; aggiorna(); if (window.__rifaiCercaNotizie) window.__rifaiCercaNotizie(); }
+  const nQ = (t) => normQ(t).replace(/\s+/g, " ");
+  function estratto(testo, parole) { const t = String(testo || "").replace(/\s+/g, " "), n = nQ(t); let i = -1; for (const w of parole) { const k = n.indexOf(w); if (k >= 0 && (i < 0 || k < i)) i = k; } const a = Math.max(0, i - 50), pezzo = (a ? "…" : "") + t.slice(a, a + 150) + (t.length > a + 150 ? "…" : ""); let h = esc(pezzo); parole.forEach((w) => { if (w.length < 2) return; const rx = new RegExp("(" + w.split("").map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\u0300-\\u036f]?") + ")", "ig"); h = h.replace(rx, "<mark>$1</mark>"); }); return h; }
+  function cercaStudio(q) {
+    const parole = nQ(q).split(" ").filter((w) => w.length >= 2); if (!parole.length) return [];
+    const ok = (t) => { const n = nQ(t); return parole.every((w) => n.includes(w)); }, R = [];
+    const aggiungi = (gruppo, ic, titolo, sotto, testo, key, d) => R.push({ gruppo, ic, titolo, sotto, html: estratto(testo, parole), key, d: d || 0 });
+    CL.forEach((c) => { const t = [c.nome, c.cf, c.piva, c.tel, c.email, c.pec, residenza(c), c.note, (c.profilo || []).map((x) => x.t).join(" ")].filter(Boolean).join(" · "); if (ok(t)) aggiungi("Clienti", "👤", c.nome || "Cliente", `${PR.filter((p) => p.cliente === c.id).length} pratiche`, t, "cli:" + c.id); });
+    PR.forEach((p) => { const cl = cliente(p.cliente), im = p.imm || {}, f = FIGURE.find((x) => x.id === p.fig) || {};
+      const t = [p.titolo, cl && cl.nome, im.indirizzo, im.comune, im.foglio && "foglio " + im.foglio, im.particella && "particella " + im.particella, p.note, (p.fatti || []).map((x) => x.t).join(" · "), (p.compiti || []).map((x) => x.t).join(" · "), (p.decisioni || []).map((x) => x.t + (x.scelta ? " " + x.scelta : "")).join(" · ")].filter(Boolean).join(" · ");
+      if (ok(t)) aggiungi("Pratiche", f.ic || "📁", p.titolo, `${p.stato === "aperta" ? "in corso" : "archiviata"}${cl ? " · " + cl.nome : ""}`, t, "pr:" + p.id, p.agg);
+      msgsDi(p.id).forEach((m, i) => { if (m.r === "v" || !m.t || typeof m.t !== "string") return; const d = m.d || 0;
+        if (eDoc(m)) { if (ok(titoloDoc(m) + " " + m.t)) aggiungi("Elaborati", "📄", titoloDoc(m).replace(/^\S+\s/, ""), `${p.titolo} · ${STATI_DOC[m.st || "bozza"]}`, m.t, `el:${p.id}:${i}`, d); }
+        else if (ok(m.t)) aggiungi("Conversazioni", m.r === "u" ? "🙋" : (FIGURE.find((x) => x.id === m.fig) || {}).ic || "💬", m.r === "u" ? "Tu" : nomeFig(m.fig || p.fig), p.titolo, m.t, `msg:${p.id}:${i}`, d); }); });
+    (TUTTI_DOCS || []).forEach((d) => { const p = pratica(d.pid); if (!p) return; const t = [d.nome, d.cat, d.sw].filter(Boolean).join(" · "); if (ok(t)) aggiungi("File nel faldone", /pdf/.test(d.mime) ? "📕" : /^image/.test(d.mime) ? "🖼️" : "🧰", d.nome, `${p.titolo}${d.cat ? " · " + d.cat : ""}`, t, `file:${p.id}:${d.id}`); });
+    get("ass_appreso", []).forEach((x) => { if (ok(x.t + " " + (x.fonte || "") + " " + (x.arg || ""))) aggiungi("Quello che hai studiato", "🧠", x.arg || "Studio", x.fonte || "", x.t, "pr:" + x.pid, x.d); });
+    get("ass_lezioni", []).forEach((x) => { if (ok(x.t)) aggiungi("Esperienza dello Studio", "📚", "Lezione imparata", (pratica(x.pid) || {}).titolo || "", x.t, x.pid ? "pr:" + x.pid : "", x.d); });
+    const ord = ["Clienti", "Pratiche", "Elaborati", "File nel faldone", "Conversazioni", "Quello che hai studiato", "Esperienza dello Studio"];
+    return R.sort((a, b) => ord.indexOf(a.gruppo) - ord.indexOf(b.gruppo) || b.d - a.d);
+  }
+  function apriRisultato(key) {
+    const [tp, a, b] = String(key || "").split(":"); if (!tp) return;
+    A.acc = false; A.imparare = false; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; A.cerca = ""; A.modulo = null; A.vediDoc = null; A.stileEd = false; A.pdfMix = false; A.gate = null;
+    if (tp === "cli") { A.aperta = null; A.rubrica = true; A.cliEdit = a; }
+    else { const p = pratica(a); if (!p) return; A.homeFig = A.fig; A.aperta = p.id; A.fig = p.fig; caricaDocs(p.id);
+      if (tp === "el") { A.ptab = "doc"; A.vediDoc = +b; } else if (tp === "file") { A.ptab = "doc"; } else { A.ptab = "chat"; } }
+    if (window.vaiTab) window.vaiTab("studio"); aggiorna(); window.scrollTo(0, 0);
+    if (tp === "msg") setTimeout(() => { const el = document.querySelector(`.ass-a[data-mi="${b}"], .ass-u[data-mi="${b}"]`) || [...document.querySelectorAll(".ass-chat > .ass-a, .ass-chat > .ass-u")][+b]; if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("ass-trovato"); setTimeout(() => el.classList.remove("ass-trovato"), 2500); } }, 120);
+  }
+  window.cercaStudio = (q) => { if (TUTTI_DOCS === null) caricaTuttiDocs(); return cercaStudio(q); };
+  window.apriRisultatoStudio = apriRisultato;
+  window.cercaInStudio = (q) => { A.aperta = null; A.acc = false; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; A.cerca = q; if (window.vaiTab) window.vaiTab("studio"); aggiorna(); window.scrollTo(0, 0); };
+  function pannelloCerca() {
+    const q = A.cerca || ""; if (nQ(q).length < 2) return "";
+    if (TUTTI_DOCS === null) caricaTuttiDocs();
+    const R = cercaStudio(q), gruppi = {}; R.forEach((r) => (gruppi[r.gruppo] = gruppi[r.gruppo] || []).push(r));
+    return `<div class="ass-cerca-ris">${R.length ? Object.entries(gruppi).map(([g, L]) => `<div class="ass-cr-g"><b>${esc(g)} <small>${L.length}</small></b>${L.slice(0, A.cercaTutti === g ? 60 : 6).map((r) => `<button class="ass-cr" data-ass-ris="${esc(r.key)}"><span class="ass-cr-ic">${r.ic}</span><span><b>${esc(r.titolo)}</b>${r.sotto ? `<small>${esc(r.sotto)}</small>` : ""}<em>${r.html}</em></span></button>`).join("")}${L.length > 6 && A.cercaTutti !== g ? `<button class="mini" data-ass-crtutti="${esc(g)}">Mostra tutti (${L.length})</button>` : ""}</div>`).join("") : `<p class="ass-nota">Nessun risultato per «${esc(q)}» in clienti, pratiche, elaborati, file e conversazioni.</p>`}<small class="ass-nota">La ricerca avviene solo sul telefono: niente viene inviato.</small></div>`;
   }
 
   // ---------- 🎓 Fammi studiare: test d'ingresso, percorso a tappe, lezioni, esercizi, cose imparate ----------
@@ -1869,6 +1911,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   window.indietroStudio = () => {
     if (V.rec) { try { V.rec.stop(); } catch (e) {} return true; }
     if (A.nuova) { A.nuova = false; aggiorna(); return true; }
+    if (!A.aperta && A.cerca) { A.cerca = ""; A.cercaTutti = null; aggiorna(); return true; }
     if (A.aperta && A.pdfMix) { A.pdfMix = false; aggiorna(); return true; }
     if (A.aperta && A.gate) { A.gate = null; aggiorna(); return true; }
     if (A.aperta && A.stileEd) { A.stileEd = false; A.stileTmp = null; aggiorna(); return true; }
@@ -2359,6 +2402,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta().then(() => aggiorna());
   document.addEventListener("input", (e) => {
+    if (e.target.id === "ass-cerca-st") { if (!A.cerca) TUTTI_DOCS = null; A.cerca = e.target.value; A.cercaTutti = null; clearTimeout(A._tc); A._tc = setTimeout(() => { aggiorna(); const i = $("#ass-cerca-st"); if (i) { i.focus(); const L = i.value.length; i.setSelectionRange(L, L); } }, 250); return; }
     if (e.target.id === "ass-tariffa") { put("ass_tariffa", e.target.value.trim()); return; }
     if (e.target.dataset && e.target.dataset.st && e.target.dataset.st !== "firmaAuto") { (A.stileTmp = A.stileTmp || {})[e.target.dataset.st] = e.target.value; const pv = $("#ass-stprev"); if (pv) pv.innerHTML = anteprimaStile(A.stileTmp); return; }
     if (e.target.id && /^ass-t-/.test(e.target.id)) { salvaCampo(e.target.id, e.target.value); return; }
@@ -2427,6 +2471,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const pz = t.closest("[data-ass-pesce]"); if (pz) { A.gate = null; const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
     const rg = t.closest("[data-ass-rigen]"); if (rg) { A.gate = null; const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; const k0 = +rg.dataset.assRigen; A.vediDoc = null; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true, sostituisci: k0 }); } return; }
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
+    const ris = t.closest("[data-ass-ris]"); if (ris) { apriRisultato(ris.dataset.assRis); return; }
+    const crt = t.closest("[data-ass-crtutti]"); if (crt) { A.cercaTutti = crt.dataset.assCrtutti; aggiorna(); return; }
+    if (t.closest("[data-ass-cercax]")) { A.cerca = ""; A.cercaTutti = null; aggiorna(); return; }
     if (t.closest("[data-ass-pdfmix]")) { A.pdfMix = true; A.pdfSel = null; A.pdfFatto = ""; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-pdfchiudi]")) { A.pdfMix = false; aggiorna(); return; }
     if (t.closest("[data-ass-pdfvai]")) { creaPdfPortale(); return; }
