@@ -69,3 +69,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Studio → «🎓 Fammi studiare»: argomento + docente. Test d'ingresso (una domanda alla volta, con chip di sicurezza 😎/🤔/🎲 e «perché»), mappa TAPPA (fatto/ora/dopo), lezione con previsione, esercizi.
 - APPRESO: <concetto> | <fonte> → localStorage ass_appreso. Se esce una notizia sull'argomento dopo lo studio: avviso «Novità su quello che hai studiato» e 🔁 Cosa cambia?
 - Test: replica/test/e2e/corso.py
+
+## v129 – Affitti brevi e turistici: modulo nazionale (Commercialista)
+- Modello locbrevi con Come si fa, calcolatore affbrevi, novità operativa a 7 figure, tema tolto da Da imparare. Dettagli: competenze/2026-12-02-affitti-brevi-modulo-nazionale.md
