@@ -40,5 +40,11 @@
   "ok_il": "2026-12-02T09:09:48Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:38Z"
+ },
+ "senato": {
+  "ok": false,
+  "ultimo_tentativo": "2026-12-02T12:10:19Z",
+  "errore": "ValueError: dati aperti del Senato: ValueError: dati aperti del Senato senza gruppi attuali | sito del Senato: ValueError: gruppo non trovato: Lega | Wikidata: ValueError: gruppo non trovato: Lega",
+  "falliti": 1
  }
 }

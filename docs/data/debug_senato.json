@@ -1,0 +1,221 @@
+{
+ "quando": "2026-12-02T12:10:13Z",
+ "tentativi": [
+  {
+   "fonte": "dati aperti del Senato",
+   "errore": "dati aperti del Senato: ValueError: dati aperti del Senato senza gruppi attuali"
+  },
+  {
+   "fonte": "sito del Senato",
+   "righe": []
+  },
+  {
+   "fonte": "sito del Senato",
+   "errore": "sito del Senato: ValueError: gruppo non trovato: Lega"
+  },
+  {
+   "fonte": "Wikidata",
+   "righe": [
+    [
+     "Movimento 5 Stelle",
+     3
+    ],
+    [
+     "Gruppo misto nella XIX legislatura",
+     5
+    ],
+    [
+     "Forza Italia",
+     18
+    ],
+    [
+     "Civici d'Italia",
+     6
+    ],
+    [
+     "Per le Autonomie",
+     5
+    ],
+    [
+     "Fratelli d'Italia",
+     8
+    ],
+    [
+     "Partito Democratico",
+     6
+    ]
+   ]
+  },
+  {
+   "fonte": "Wikidata",
+   "errore": "Wikidata: ValueError: gruppo non trovato: Lega"
+  }
+ ],
+ "scoperta": [
+  [
+   [
+    "http://dati.senato.it/osr/Classificazione",
+    "887263"
+   ],
+   [
+    "http://dati.senato.it/osr/Iniziativa",
+    "854504"
+   ],
+   [
+    "http://dati.senato.it/osr/Emendamento",
+    "775855"
+   ],
+   [
+    "http://dati.senato.it/osr/Assegnazione",
+    "366617"
+   ],
+   [
+    "http://dati.senato.it/osr/Intervento",
+    "306294"
+   ],
+   [
+    "http://dati.senato.it/osr/Atto",
+    "176121"
+   ],
+   [
+    "http://dati.senato.it/osr/SedutaCommissione",
+    "75320"
+   ],
+   [
+    "http://dati.senato.it/osr/FaseIter",
+    "73517"
+   ],
+   [
+    "http://dati.senato.it/osr/SindacatoIspettivo",
+    "67070"
+   ],
+   [
+    "http://dati.senato.it/osr/Votazione",
+    "64432"
+   ],
+   [
+    "http://dati.senato.it/osr/Ddl",
+    "58812"
+   ],
+   [
+    "http://dati.senato.it/osr/Relatore",
+    "55996"
+   ],
+   [
+    "http://dati.senato.it/osr/IterDdl",
+    "54150"
+   ],
+   [
+    "http://dati.senato.it/osr/Documento",
+    "50239"
+   ],
+   [
+    "http://dati.senato.it/osr/Procedura",
+    "49738"
+   ],
+   [
+    "http://dati.senato.it/osr/Afferenza",
+    "26258"
+   ],
+   [
+    "http://dati.senato.it/osr/OggettoTrattazione",
+    "16897"
+   ],
+   [
+    "http://www.w3.org/2004/02/skos/core#Concept",
+    "13873"
+   ],
+   [
+    "http://dati.camera.it/ocd/adesioneGruppo",
+    "11210"
+   ],
+   [
+    "http://xmlns.com/foaf/0.1/OnlineAccount",
+    "7543"
+   ],
+   [
+    "http://dati.camera.it/ocd/mandatoSenato",
+    "6633"
+   ],
+   [
+    "http://xmlns.com/foaf/0.1/Person",
+    "6269"
+   ],
+   [
+    "http://dati.senato.it/osr/Senatore",
+    "6269"
+   ],
+   [
+    "http://dati.senato.it/osr/SedutaAssemblea",
+    "5038"
+   ],
+   [
+    "http://purl.org/vocab/bio/0.1/Birth",
+    "3499"
+   ],
+   [
+    "http://dati.senato.it/osr/Citta",
+    "3499"
+   ],
+   [
+    "http://dati.senato.it/osr/Nazione",
+    "3499"
+   ],
+   [
+    "http://dati.camera.it/ocd/mandatoCamera",
+    "2379"
+   ],
+   [
+    "http://dati.senato.it/osr/Provincia",
+    "1421"
+   ],
+   [
+    "http://dati.senato.it/osr/Commissione",
+    "279"
+   ],
+   [
+    "http://dati.senato.it/osr/Denominazione",
+    "279"
+   ],
+   [
+    "http://dati.camera.it/ocd/gruppoParlamentare",
+    "188"
+   ],
+   [
+    "http://www.openlinksw.com/schemas/virtrdf#QuadMapFormat",
+    "94"
+   ],
+   [
+    "http://www.openlinksw.com/schemas/virtrdf#array-of-QuadMapFormat",
+    "94"
+   ],
+   [
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property",
+    "23"
+   ],
+   [
+    "http://dati.senato.it/osr/ConsiglioDiPresidenza",
+    "19"
+   ],
+   [
+    "http://www.w3.org/2000/01/rdf-schema#Class",
+    "15"
+   ],
+   [
+    "http://www.openlinksw.com/schemas/virtrdf#QuadMapValue",
+    "8"
+   ],
+   [
+    "http://www.openlinksw.com/schemas/virtrdf#array-of-QuadMapColumn",
+    "8"
+   ],
+   [
+    "http://www.openlinksw.com/schemas/virtrdf#QuadMapColumn",
+    "8"
+   ]
+  ],
+  []
+ ],
+ "pagina_estratto": "JavaScript is disabled In order to continue, we need to verify that you're not a robot. This requires JavaScript. Enable JavaScript and then reload the page.",
+ "esito": null
+}
