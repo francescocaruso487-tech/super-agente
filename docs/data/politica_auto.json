@@ -250,18 +250,18 @@
     "colore": "#a3a3a3"
    },
    {
-    "sigla": "Altri",
-    "nome": "Altri: minoranze, non iscritti",
-    "n": 8,
-    "blocco": "altri",
-    "colore": "#94a3b8"
-   },
-   {
     "sigla": "Misto",
     "nome": "Misto (include AVS)",
     "n": 11,
     "blocco": "altri",
     "colore": "#94a3b8"
+   },
+   {
+    "sigla": "NM",
+    "nome": "Civici d'Italia - Noi Moderati - MAIE",
+    "n": 8,
+    "blocco": "magg",
+    "colore": "#7dd3fc"
    },
    {
     "sigla": "FI",

@@ -121,13 +121,13 @@ def costruisci(righe, tabella, giuste, minimo, massimo):
             continue
         if l in ("misto", "misto (totale componenti, sotto elencate)") and ha_componenti:
             continue
-        if "deputati non iscritti" in l or "minoranze linguistiche" in l or "sud chiama nord" in l:
+        # vince la parola chiave che compare per prima nel nome (es. "Lega ... d'Azione" e' la Lega)
+        cand = [(l.index(t[0]), -len(t[0]), t) for t in tabella if t[0] in l]
+        if not cand and ("deputati non iscritti" in l or "minoranze linguistiche" in l or "sud chiama nord" in l):
             sig, blocco, col, ordine, nome = ALTRI
             g = gruppi.setdefault(sig, {"sigla": sig, "nome": nome, "n": 0, "blocco": blocco, "colore": col, "_o": ordine})
             g["n"] += n
             continue
-        # vince la parola chiave che compare per prima nel nome (es. "Lega ... d'Azione" e' la Lega)
-        cand = [(l.index(t[0]), -len(t[0]), t) for t in tabella if t[0] in l]
         if cand:
             _, _, (chiave, sig, blocco, col, ordine, nome) = min(cand)
             g = gruppi.setdefault(sig, {"sigla": sig, "nome": nome, "n": 0, "blocco": blocco, "colore": col, "_o": ordine})
