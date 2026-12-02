@@ -28,7 +28,7 @@ DIR = "docs/data/catasto"
 UA = {"User-Agent": "rassegna-bot (studio tecnico; uso personale)", "Referer": "https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/index.htm"}
 Q = 1_000_000  # gradi → interi (≈ 0,1 m)
 PASSO = 0.01  # lato del riquadro WFS in gradi: oltre, il servizio a volte risponde vuoto
-MAX_PER_GIRO = 2
+MAX_PER_GIRO = 12
 RIFAI_GIORNI = 180
 
 S = requests.Session()
@@ -267,13 +267,16 @@ def main():
     if not da_fare:
         print("catasto: niente da fare")
         return
+    t0 = time.time()
     for c in da_fare:
+        if time.time() - t0 > 70 * 60:  # resta tempo per salvare: gli altri al prossimo giro
+            break
         r = costruisci(c)
         if r:
             idx[c] = r
         else:
             idx.setdefault("_falliti", {})[c] = dt.date.today().isoformat()
-    json.dump(idx, open(idx_p, "w"), ensure_ascii=False, indent=0)
+        json.dump(idx, open(idx_p, "w"), ensure_ascii=False, indent=0)
 
 
 if __name__ == "__main__":
