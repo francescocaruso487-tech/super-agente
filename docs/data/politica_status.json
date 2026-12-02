@@ -1,8 +1,8 @@
 {
  "camera": {
-  "ok": false,
-  "ok_il": "2026-12-02T04:58:18Z",
-  "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.camera.it/leg19/46",
+  "ok": true,
+  "ok_il": "2026-12-02T11:31:46Z",
+  "errore": null,
   "ultimo_tentativo": "2026-12-02T11:08:18Z"
  },
  "governo": {
@@ -12,9 +12,9 @@
   "ultimo_tentativo": "2026-12-02T08:10:22Z"
  },
  "deputati": {
-  "ok": false,
-  "ok_il": "2026-12-02T04:58:48Z",
-  "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.camera.it/deputati/elenco?leg=19&lettera=A",
+  "ok": true,
+  "ok_il": "2026-12-02T11:32:11Z",
+  "errore": null,
   "ultimo_tentativo": "2026-12-02T11:08:19Z"
  },
  "segretari": {
