@@ -220,8 +220,28 @@ def richieste(topic):
         return []
 
 
+def elenco_comuni():
+    """Tutti i comuni con codice catastale e provincia (dalla banca dati OMI), una volta sola."""
+    out = "docs/data/comuni.json"
+    if os.path.exists(out):
+        return
+    r = get(OMI, {"richiesta": 1})
+    if not r:
+        return
+    tutti = []
+    for pv in r.json():
+        rr = get(OMI, {"richiesta": 2, "prov": pv["PROVINCIA"]})
+        for c in (rr.json() if rr else []):
+            tutti.append([c.get("DIZIONE", "").title(), c.get("CODCOM", ""), pv["PROVINCIA"]])
+        time.sleep(0.3)
+    if len(tutti) > 7000:
+        json.dump(tutti, open(out, "w"), ensure_ascii=False, separators=(",", ":"))
+        print(f"comuni: {len(tutti)}")
+
+
 def main():
     os.makedirs(DIR, exist_ok=True)
+    elenco_comuni()
     cfg_p = f"{DIR}/config.json"
     cfg = json.load(open(cfg_p)) if os.path.exists(cfg_p) else {}
     idx_p = f"{DIR}/indice.json"

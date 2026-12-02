@@ -31,7 +31,7 @@ jobs:
       - name: Salva
         run: |
           git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
-          git add docs/data/catasto
+          git add docs/data/catasto; [ -f docs/data/comuni.json ] && git add docs/data/comuni.json
           git diff --cached --quiet || git commit -m "Catasto: indice comuni"
           git pull --rebase -X theirs origin main
           git push
