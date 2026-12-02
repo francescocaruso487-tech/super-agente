@@ -694,6 +694,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") chiudiPop(
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-pop-x]")) { chiudiPop(); return; }
   const cs = e.target.closest("[data-chiedi-studio]"); if (cs) { chiudiPop(true); window.chiediAlloStudio(cs.dataset.chiediStudio); return; }
+  const rv = e.target.closest("[data-riassumi-video]"); if (rv) { chiudiPop(true); window.riassumiVideo(rv.dataset.riassumiVideo); return; }
   const rl = e.target.closest("[data-rel]"); if (rl) { e.preventDefault(); e.stopPropagation(); const x = state.news.find((z) => z.id === rl.dataset.rel); if (x) apriNews(x); return; }
   const sh = e.target.closest("[data-share]"); if (sh) { e.preventDefault(); e.stopPropagation(); const x = state.news.find((z) => z.id === sh.dataset.share); if (x) navigator.share({ title: dec(x.titolo), url: x.link }).catch(() => {}); return; }
   const mt = e.target.closest("[data-metodo]"); if (mt) { e.preventDefault(); e.stopPropagation(); apriPop(METODO()); return; }
@@ -716,7 +717,7 @@ function collegate(n) {
   out.sort((p, q) => q[0] - p[0] || dataDi(q[1]) - dataDi(p[1]));
   return out.slice(0, 3).map((x) => x[1]);
 }
-const TIPO_FONTE = { ufficiale: "Fonte ufficiale", ente: "Ente", ordine: "Ordine / associazione", stampa: "Testata giornalistica", video: "🎬 Video (canale YouTube)" };
+const TIPO_FONTE = { ufficiale: "Fonte ufficiale", ente: "Ente", ordine: "Ordine / associazione", stampa: "Testata giornalistica", video: "🎬 Video (canale YouTube)", software: "🆕 Nuova versione di un software gratuito" };
 function apriNews(n) {
   const stella = state.stelle.has(n.id), an = (state.anteprime || {})[n.id] || {}, v = verifica(n);
   const badge = (n.luogo ? `<span class="badge luogo">📍 ${esc(n.luogo)}</span>` : "") + n.aree.map((x) => `<span class="badge" style="--c:${colore(x)}">${esc(nome(x))}</span>`).join("");
@@ -734,7 +735,7 @@ function apriNews(n) {
     ${prof.length ? `<div class="pop-sub">Utile per</div><div class="pop-chips">${prof.map((p) => `<span>${esc((p.emoji || "") + " " + p.nome)}</span>`).join("")}</div>` : ""}
     <div class="pop-box">${pRiga("Fonte", esc(n.fonte_nome))}${pRiga("Tipo", TIPO_FONTE[n.tipo] || "")}${pRiga("Pubblicata", `${fa(d)} · ${esc(quando)}`)}${(n.altre_fonti || []).length ? pRiga("Riportata anche da", esc(n.altre_fonti.join(", "))) : ""}${pRiga("Affidabilità", `<a href="#" data-metodo>${v.ic} ${esc(v.corto)}</a>`)}${n.tradotto ? pRiga("Titolo", "tradotto automaticamente") : ""}</div>
     ${rel.length ? `<div class="pop-sub">Se ne parla anche</div>${rel.map((x) => `<button class="pop-rel" data-rel="${x.id}">${te(x.titolo)}<small>${esc(x.fonte_nome)} · ${fa(dataDi(x))}</small></button>`).join("")}` : ""}
-    ${window.chiediAlloStudio ? `<div class="pop-az"><button class="pop-btn" data-chiedi-studio="${n.id}">💬 Chiedi allo Studio cosa cambia</button></div>` : ""}
+    ${window.chiediAlloStudio ? `<div class="pop-az"><button class="pop-btn" data-chiedi-studio="${n.id}">💬 Chiedi allo Studio cosa cambia</button>${n.tipo === "video" && window.riassumiVideo && /youtu/.test(n.link || "") ? `<button class="pop-btn sec" data-riassumi-video="${n.id}">📝 Riassumi il video</button>` : ""}</div>` : ""}
     <div class="pop-az">${pBtn(n.link, n.tipo === "video" ? "▶️ Guarda il video" : "Apri la fonte ↗")}<button class="pop-btn sec" data-star="${n.id}">${stella ? "★ Salvata" : "☆ Salva"}</button></div>
     ${navigator.share ? `<div class="pop-az"><button class="pop-btn sec" data-share="${n.id}">Condividi</button></div>` : ""}`);
 }

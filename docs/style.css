@@ -792,3 +792,7 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-uso-warn{background:#fff4d6!important;color:#6b4a00!important}.ass-usobox p{font-size:.9rem}
 .ass-istrp textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:8px;border-radius:10px;margin:4px 0}
 .ass-conf a{text-decoration:underline;cursor:pointer}.ass-comp-b{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left}
+/* v138 – versioni, più occhi */
+.ass-vers{margin:8px 0;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.3);overflow-wrap:anywhere}.ass-vers>small{display:block;opacity:.75}
+.ass-diff{margin:8px 0;line-height:1.5;font-size:.9rem}.ass-diff ins{background:#dcfce7;color:#14532d;text-decoration:none}.ass-diff del{background:#fee2e2;color:#7f1d1d}
+@media (prefers-color-scheme:dark){.ass-diff ins{background:#14532d;color:#dcfce7}.ass-diff del{background:#7f1d1d;color:#fee2e2}}
