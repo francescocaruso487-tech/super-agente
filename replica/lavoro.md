@@ -110,3 +110,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 📊 Sintesi per il cliente (strumento, nel Faldone, senza scaletta; usa compiti e decisioni).
 - 🚦 Controllo prima di inviare: quando un elaborato passa a Inviato verifica revisione 🐟, dati cambiati, segnaposto vuoti, documenti mancanti, dati cliente non inseriti; Correggi / Rigenera / Invia lo stesso.
 - Test: replica/test/e2e/scheda_sintesi_gate.py
+
+## v138 – ripasso di tutti i link (REA, mattpocock, Agent Reach, EGM, LearnHarness, Lemo-Opuscar, The Agency, Colibri, ArtCraft): 14 idee, nessun codice copiato
+- 📊 Contatore richieste Gemini del giorno (chip nello Studio, avviso limite 429). ✍️ Istruzioni personali per professionista e per tutto lo Studio (stanza → prompt). 📌 Fonti e incognite nelle risposte tecniche.
+- ⏱️ Tempo per pratica (avvia/ferma nell'intestazione, tariffa oraria, elenco in 💶 Compensi). ⚖️ Controllo conflitti: il cliente compare in altre pratiche → avviso, «verificato».
+- 🕘 Versioni degli elaborati (modifica, rigenera, confronto frase per frase, ripristino). 🐟🐟 Revisione a più occhi (revisori scelti, punto di vista di ciascuno). 🎬 Riassumi il video (Gemini legge il link YouTube). 🆕 Feed GitHub di QGIS, FreeCAD, Bonsai BIM, PDF Arranger.
+- 📐 Schema dei locali dal rilievo (SVG → PNG, nel Faldone e nel verbale). ✏️ Segna sulle foto (freccia, cerchio, riquadro, quota, testo; originale tenuta). 🤖 Difetti trovati dall'assistente (box_2d di Gemini → riquadri modificabili, nota).
+- 📎 PDF per il portale (pdf-lib 1.17.1 MIT in docs/vendor/pdflib: unico o file numerati, limite MB, foto alleggerite, elaborati impaginati). ⏳ Documenti in coda: un lavoro alla volta ma gli altri aspettano in fila, si può lavorare su altre pratiche, avviso «Pronto».
+- Test: uso_istr_tempo_conf, versioni_occhi_video, schema_segna, pdf_coda.
