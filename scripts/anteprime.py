@@ -1,6 +1,8 @@
 """Anteprime degli articoli: per le notizie recenti legge la pagina e ne ricava
 descrizione dell'editore, autore, sezione, tag e tempo di lettura.
-Non copia il testo degli articoli: solo i dati che l'editore stesso pubblica per le anteprime."""
+Non copia il testo degli articoli: solo i dati che l'editore stesso pubblica per le anteprime.
+Con trafilatura (Apache-2.0) individua il corpo dell'articolo e ne ricava SOLO dati derivati:
+norme citate, scadenze e importi (il testo non viene salvato)."""
 import html
 import json
 import re
@@ -13,6 +15,11 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
+
+try:
+    import trafilatura
+except Exception:  # noqa: BLE001
+    trafilatura = None
 
 ROOT = Path(__file__).resolve().parent.parent
 NEWS = ROOT / "docs" / "data" / "news.json"
@@ -34,6 +41,59 @@ def meta(soup, *chiavi):
         if t and t.get("content"):
             return t["content"].strip()
     return None
+
+
+RE_NORMA = re.compile(r"\b(D\.?\s?Lgs\.?|D\.\s?L\.|DL|D\.?\s?P\.?\s?R\.?|D\.?\s?P\.?\s?C\.?\s?M\.?|D\.\s?M\.|DM|L\.|[Ll]egge|[Dd]ecreto[ -][Ll]egislativo|[Dd]ecreto[ -][Ll]egge)\s*(?:(?:\d{1,2}°?\s+[a-zà-ù]+\s+(\d{4}),?\s*)?n\.?\s*)?(\d{1,4})\s*/\s*(\d{4})?")
+RE_NORMA2 = re.compile(r"\b(D\.?\s?Lgs\.?|D\.?\s?P\.?\s?R\.?|D\.\s?L\.|DL|L\.|[Ll]egge|[Dd]ecreto[ -][Ll]egislativo|[Dd]ecreto[ -][Ll]egge)\s+\d{1,2}°?\s+(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\s+(\d{4}),?\s*n\.?\s*(\d{1,4})")
+TIPO = [(r"^D\.?\s?Lgs|^[Dd]ecreto[ -][Ll]egislativo", "D.Lgs."), (r"^D\.?\s?P\.?\s?C\.?\s?M", "D.P.C.M."), (r"^D\.?\s?P\.?\s?R", "D.P.R."), (r"^D\.?\s?L\.|^DL$|^[Dd]ecreto[ -][Ll]egge", "D.L."), (r"^D\.?\s?M", "D.M."), (r"^L\.|^[Ll]egge", "L.")]
+MESI = "gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre"
+RE_SCAD = re.compile(rf"\b(entro il|entro|scade il|scadenza(?: del| il| fissata al)?|termine(?: ultimo)?(?: del| è il| fissato al)?|fino al|dal|a partire dal|a decorrere dal|prorogat[oa] al)\s+(?:giorno\s+)?(\d{{1,2}})°?\s+({MESI})\s+(\d{{4}})", re.I)
+RE_EURO = re.compile(r"(?:(fino a|massimo(?: di)?|pari a|di|da|contributo di|tetto di|limite di|importo di)\s+)?(?:€\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{2})?|(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{2})?\s?(?:euro|€)|(\d+(?:,\d+)?)\s?(milioni|miliardi) di euro)", re.I)
+
+
+def derivati(testo):
+    """Dati ricavati dal corpo dell'articolo, senza conservarne il testo."""
+    out = {}
+    norme = []
+    for m in RE_NORMA2.finditer(testo):
+        t = next((v for rx, v in TIPO if re.search(rx, m.group(1))), m.group(1))
+        k = f"{t} {m.group(3)}/{m.group(2)}"
+        if k not in norme:
+            norme.append(k)
+    for m in RE_NORMA.finditer(testo):
+        anno = m.group(4) or m.group(2)
+        if not anno:
+            continue
+        t = next((v for rx, v in TIPO if re.search(rx, m.group(1))), m.group(1))
+        k = f"{t} {m.group(3)}/{anno}"
+        if k not in norme:
+            norme.append(k)
+    if norme:
+        out["norme"] = norme[:8]
+    mesi = MESI.split("|")
+    oggi = datetime.now(timezone.utc).date().isoformat()
+    sc = []
+    for m in RE_SCAD.finditer(testo):
+        d = f"{m.group(4)}-{mesi.index(m.group(3).lower()) + 1:02d}-{int(m.group(2)):02d}"
+        if d >= oggi and not any(x["d"] == d for x in sc):
+            sc.append({"d": d, "c": m.group(1).lower()})
+    if sc:
+        out["scad"] = sorted(sc, key=lambda x: x["d"])[:4]
+    eu = []
+    for m in RE_EURO.finditer(testo):
+        if m.group(4):
+            v = f"{m.group(4)} {m.group(5).lower()} €"
+        else:
+            n = (m.group(2) or m.group(3) or "").replace(" ", ".")
+            if len(n.replace(".", "")) < 3:
+                continue
+            v = f"{n} €"
+        v = ((m.group(1) or "").lower() + " " + v).strip()
+        if v not in eu:
+            eu.append(v)
+    if eu:
+        out["euro"] = eu[:4]
+    return out
 
 
 def leggi(item):
@@ -85,7 +145,16 @@ def leggi(item):
     parole = sum(len(p.get_text(" ", strip=True).split()) for p in box.find_all("p") if len(p.get_text(strip=True)) > 60)
     if parole >= 120:
         out["parole"] = parole
-    out["v"] = 2
+    corpo = None
+    if trafilatura is not None:
+        try:
+            corpo = trafilatura.extract(r.content[:900_000].decode(r.encoding or "utf-8", "ignore"), include_comments=False, include_tables=True, favor_precision=True)
+        except Exception:  # noqa: BLE001
+            corpo = None
+    if not corpo:
+        corpo = " ".join(p.get_text(" ", strip=True) for p in box.find_all("p"))
+    out.update(derivati((item.get("titolo") or "") + "\n" + (corpo or "")[:60000]))
+    out["v"] = 3
     return item["id"], out if len(out) > 1 else {"x": 1}
 
 
@@ -99,7 +168,7 @@ def main():
     cache = {k: v for k, v in cache.items() if k in ids}
     limite = (datetime.now(timezone.utc) - timedelta(days=GIORNI)).strftime("%Y-%m-%dT%H:%M:%SZ")
     quando = lambda n: n.get("pubblicata") or n["visto"]  # noqa: E731
-    cand = [n for n in news if (n["id"] not in cache or (cache[n["id"]].get("v") != 2 and "x" not in cache[n["id"]])) and quando(n) >= limite]
+    cand = [n for n in news if (n["id"] not in cache or (cache[n["id"]].get("v") != 3 and "x" not in cache[n["id"]])) and quando(n) >= limite]
     # prima le notizie professionali e politiche, poi il resto; dentro ogni gruppo le piu' recenti
     cand.sort(key=lambda n: quando(n), reverse=True)
     cand.sort(key=lambda n: n.get("nicchia") not in ("edilizia", "tech", "politica"))

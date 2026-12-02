@@ -88,3 +88,6 @@ Subalterni sulla mappa,Mappa,could,no,skip,servono visure a pagamento
 Sezione ASL igiene e prevenzione,Notizie,must,no,yes,v145 7 fonti
 Modelli ASL (art. 65/67/250 ecc.),Studio,must,no,yes,v145 8 modelli + guide
 Opportunità per la pratica dalle novità,Studio,must,no,yes,v146 banner in chat/faldone + Studio
+Registro modifiche norme da Normattiva,Studio,must,no,yes,v148 norme.json + richieste ntfy
+Dati derivati dagli articoli (norme/scadenze/importi),Notizie,should,no,yes,v148 trafilatura
+Dettatura Whisper offline sul telefono,Studio,should,no,yes,v148 transformers.js

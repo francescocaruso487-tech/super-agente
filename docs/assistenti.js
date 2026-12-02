@@ -1656,8 +1656,24 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     return [...out.values()].slice(0, 15);
   }
   const RE_CAMBIO = /modific|abrog|sostitu|proroga|prorogat|correttiv|integrativ|aggiorn|recepi|nuov[oa]|cambia|novit|riform|semplific|sospes|annullat|illegittim|incostituzional/i;
+  // 📜 registro preparato ogni giorno dal bot da Normattiva (dati aperti): modifiche subite da ciascuna norma
+  let REGN = null, regnCarica = false;
+  function registroNorme() {
+    if (!regnCarica) { regnCarica = true; fetch("data/norme.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.norme) { REGN = j; aggiorna(); } }).catch(() => {}); }
+    return REGN;
+  }
+  setTimeout(registroNorme, 400);
+  const kNorma = (k) => String(k || "").replace(/[\s.]/g, "").toLowerCase();
+  function chiediNorma(x) {
+    const m = /^(dlgs|dpr|l|dl|dpcm)(\d{1,4})\/(\d{4})$/.exec(kNorma(x.k)); if (!m) return;
+    const ch = get("norme_chieste", {}), k = kNorma(x.k); if (ch[k] && Date.now() - ch[k] < 7 * 864e5) return; ch[k] = Date.now(); put("norme_chieste", ch);
+    fetch("data/catasto/config.json").then((r) => r.json()).then((c) => c.topic_norme && fetch("https://ntfy.sh/" + c.topic_norme, { method: "POST", body: `${m[1]}|${m[3]}|${m[2]}` })).catch(() => {});
+  }
   function normeLocale(L) {
-    const fonti = [...(state.news || []).map((n) => ({ t: n.titolo + " " + (n.sintesi || ""), tit: n.titolo, d: String(n.pubblicata || n.visto || "").slice(0, 10), link: n.link, f: n.fonte_nome })), ...(((state.atti || {}).atti) || []).map((a) => ({ t: a.titolo + " " + (a.descr || ""), tit: a.titolo, d: a.data || "", link: a.link, f: "Gazzetta Ufficiale" }))];
+    const RG = registroNorme();
+    L = L.map((x) => { const R = RG && RG.norme[kNorma(x.k)]; if (RG && !R && !(RG.non_trovate || []).includes(kNorma(x.k))) chiediNorma(x); const rec = !!(R && R.ultima && (Date.now() - Date.parse(R.ultima.d)) / 864e5 < 540); return { ...x, R, rec }; });
+    const AN = state.anteprime || {};
+    const fonti = [...(state.news || []).map((n) => ({ t: n.titolo + " " + (n.sintesi || "") + " " + ((AN[n.id] || {}).norme || []).join(" "), tit: n.titolo, d: String(n.pubblicata || n.visto || "").slice(0, 10), link: n.link, f: n.fonte_nome })), ...(((state.atti || {}).atti) || []).map((a) => ({ t: a.titolo + " " + (a.descr || ""), tit: a.titolo, d: a.data || "", link: a.link, f: "Gazzetta Ufficiale" }))];
     return L.map((x) => { const rx = new RegExp(`(\\b${x.n}\\s*/\\s*(${x.y}|${x.y.slice(2)})\\b)|(n\\.\\s*${x.n}\\b[^.]{0,40}${x.y})|(${x.y}[^.]{0,10}n\\.\\s*${x.n}\\b)`, "i");
       const H = fonti.filter((s2) => rx.test(s2.t) && RE_CAMBIO.test(s2.t)).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 2); return { ...x, H }; });
   }
@@ -1678,9 +1694,9 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   function pannelloNorme(p, i) {
     const m = msgsDi(p.id)[i]; if (!m) return ""; const L = normeLocale(normeCitate(compila(m.t, p.id, m.mid))); if (!L.length) return "";
     const v = m.vn || {}, ic = (st) => (/abrog|sostitu/.test(st) ? "⛔" : /modific|prorog|integr/.test(st) ? "⚠️" : /vigent/.test(st) ? "✅" : "❔");
-    return `<div class="ass-norme"><b>⚖️ Norme citate nel documento (${L.length})</b>${L.map((x) => { const w = (v.righe || []).find((r) => r.k.replace(/\s/g, "").toLowerCase().includes(`${x.n}/${x.y}`)); return `<div class="ass-norma"><span>${w ? ic(w.st) : x.H.length ? "⚠️" : "•"} <b>${esc(x.k)}</b></span>${w ? `<small>${esc(w.st)}: ${esc(w.nota)}</small>` : ""}${x.H.map((h) => `<small>📰 ${esc(h.d)} · <a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.tit.slice(0, 110))}</a></small>`).join("")}</div>`; }).join("")}
+    return `<div class="ass-norme"><b>⚖️ Norme citate nel documento (${L.length})</b>${L.map((x) => { const w = (v.righe || []).find((r) => r.k.replace(/\s/g, "").toLowerCase().includes(`${x.n}/${x.y}`)); return `<div class="ass-norma"><span>${w ? ic(w.st) : x.R && x.R.abrogata ? "⛔" : x.H.length || x.rec ? "⚠️" : x.R ? "✅" : "•"} <b>${esc(x.k)}</b>${x.R && x.R.nome ? ` <small>${esc(x.R.nome)}</small>` : ""}</span>${x.R ? `<small>📜 Normattiva: ${x.R.abrogata ? "<b>risulta abrogata</b> · " : ""}${x.R.n_mod} modifiche${x.R.ultima ? `, l'ultima il ${esc(x.R.ultima.d.split("-").reverse().join("/"))} con ${esc(x.R.ultima.atto)}${(x.R.ultima.art || []).length ? " (" + esc(x.R.ultima.art.slice(0, 6).join(", ")) + ")" : ""}` : ""} · <a href="${esc(x.R.url)}" target="_blank" rel="noopener">testo vigente</a></small>` : ""}${w ? `<small>${esc(w.st)}: ${esc(w.nota)}</small>` : ""}${x.H.map((h) => `<small>📰 ${esc(h.d)} · <a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.tit.slice(0, 110))}</a></small>`).join("")}</div>`; }).join("")}
       ${v.attesa ? `<small class="ass-nota">⏳ Controllo sul web…</small>` : v.err ? `<small class="ass-nota">⚠️ ${esc(v.err)}</small>` : v.d ? `<small class="ass-nota">Verificato sul web il ${new Date(v.d).toLocaleDateString("it-IT")}${(v.fonti || []).length ? ": " + v.fonti.map((f) => `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t || "fonte")}</a>`).join(", ") : ""}. Controlla sempre il testo vigente su Normattiva.</small>` : ""}
-      <div class="ass-vbtn"><button class="mini ass-si" data-ass-vnorme="${i}"${v.attesa ? " disabled" : ""}>🔎 ${v.d ? "Ricontrolla" : "Verifica"} sul web (1 domanda)</button>${(v.righe || []).some((r) => /modific|abrog|sostitu|prorog|integr/.test(r.st)) || L.some((x) => x.H.length) ? `<button class="mini" data-ass-naggiorna="${i}">✏️ Aggiorna il documento</button>` : ""}</div></div>`;
+      <div class="ass-vbtn"><button class="mini ass-si" data-ass-vnorme="${i}"${v.attesa ? " disabled" : ""}>🔎 ${v.d ? "Ricontrolla" : "Verifica"} sul web (1 domanda)</button>${(v.righe || []).some((r) => /modific|abrog|sostitu|prorog|integr/.test(r.st)) || L.some((x) => x.H.length || x.rec || (x.R && x.R.abrogata)) ? `<button class="mini" data-ass-naggiorna="${i}">✏️ Aggiorna il documento</button>` : ""}</div></div>`;
   }
 
   // ---------- 💡 OPPORTUNITÀ: novità recenti che possono servire a una pratica (calcolo sul telefono, senza IA) ----------
@@ -1701,23 +1717,26 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const testo = [p.titolo, Object.keys(p.moduli || {}).map((k) => (MOD()[k] || {}).nome || k).join(" "), p.note, im.categoria, (p.fatti || []).slice(-20).map((f) => f.t).join(" "), (p.decisioni || []).map((d) => d.t).join(" "), M.filter((m) => m.r === "u").slice(-10).map((m) => m.t).join(" ")].join(" ");
     const lim = Math.max(8, oppStato.tot * 0.03), P = new Set(parole(testo).filter((w) => w.length > 3 && (df.get(w) || 0) <= lim));
     if (P.size < 2) return (oppStato.cache[key] = []);
+    const NP = new Set(normeCitate(testo).map((x) => kNorma(x.k))), AN = state.anteprime || {};
     const no = new Set([...((p.opp || {}).no || []), ...((p.opp || {}).chiesti || [])]), da = Math.max(Date.now() - 60 * 864e5, (p.creata || 0) - 30 * 864e5), fi = FIGURE.find((x) => x.id === p.fig) || { prof: [] };
     const out = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && !no.has(n.id) && Date.parse(n.pubblicata || n.visto) >= da).map((n) => {
+      const an = AN[n.id] || {}, nn = (an.norme || []).filter((k) => NP.has(kNorma(k)));
       const wt = parole(n.titolo), wb = parole(n.sintesi || ""), com = [...new Set([...wt, ...wb].filter((w) => P.has(w)))];
-      if (com.length < 2) return null;
-      let sc = com.reduce((s2, w) => s2 + (wt.includes(w) ? 1.5 : 1), 0);
+      if (com.length + nn.length * 2 < 2) return null;
+      let sc = com.reduce((s2, w) => s2 + (wt.includes(w) ? 1.5 : 1), 0) + nn.length * 2;
+      if ((an.scad || []).length) sc += 0.5;
       const utile = OPP_RX.test(n.titolo) || (n.aree || []).some((a) => OPP_AREE.includes(a));
       if (!utile) return null;
       if (n.normativa) sc += 0.5; if (n.tipo === "ufficiale") sc += 0.5; if ((n.prof || []).some((x) => fi.prof.includes(x))) sc += 0.5;
       if (n.luogo && im.comune) sc += 0.5;
-      return sc >= 3.5 ? { n, sc, com: com.slice(0, 4) } : null;
+      return sc >= 3.5 ? { n, sc, com: [...nn, ...com].slice(0, 4), scad: (an.scad || [])[0], euro: (an.euro || [])[0] } : null;
     }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 3);
     return (oppStato.cache[key] = out);
   }
   function pannelloOpp(p) {
     const L = oppPer(p); if (!L.length) return "";
     const dt = (n) => new Date(Date.parse(n.pubblicata || n.visto)).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
-    return `<div class="ass-opp"><b>💡 ${L.length === 1 ? "Una novità che può servire" : "Novità che possono servire"} a questa pratica</b>${L.map(({ n, com }) => `<div class="ass-opp-i"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titolo)}</a><small>${esc(n.fonte_nome || "")} · ${dt(n)}${n.normativa ? " · normativa" : ""} · in comune con la pratica: ${com.map(esc).join(", ")}</small><span class="ass-kbtn"><button class="mini ass-si" data-ass-oppchiedi="${p.id}|${n.id}">Ci conviene? Chiedi allo studio</button><button class="mini" data-ass-oppno="${p.id}|${n.id}">Non serve</button></span></div>`).join("")}</div>`;
+    return `<div class="ass-opp"><b>💡 ${L.length === 1 ? "Una novità che può servire" : "Novità che possono servire"} a questa pratica</b>${L.map(({ n, com, scad, euro }) => `<div class="ass-opp-i"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.titolo)}</a><small>${esc(n.fonte_nome || "")} · ${dt(n)}${n.normativa ? " · normativa" : ""} · in comune con la pratica: ${com.map(esc).join(", ")}${scad ? ` · ⏰ ${esc(scad.c)} ${esc(scad.d.split("-").reverse().join("/"))}` : ""}${euro ? ` · 💶 ${esc(euro)}` : ""}</small><span class="ass-kbtn"><button class="mini ass-si" data-ass-oppchiedi="${p.id}|${n.id}">Ci conviene? Chiedi allo studio</button><button class="mini" data-ass-oppno="${p.id}|${n.id}">Non serve</button></span></div>`).join("")}</div>`;
   }
   function oppStudio() {
     const R = PR.filter((p) => p.stato === "aperta" && !p.corso).map((p) => ({ p, L: oppPer(p) })).filter((x) => x.L.length);
@@ -1838,7 +1857,18 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     return `<div class="ass-nuova ass-diz"><div class="ass-fald-top"><b>📖 Dizionario della dettatura</b><button class="mini" data-ass-diz>Chiudi</button></div><small class="ass-nota">Quando detti, queste parole vengono scritte giuste. Aggiungi le tue: ciò che il telefono capisce male → come va scritto.</small>
       ${L.map((r, k) => `<div class="ass-comp"><span><b>${esc(r.da)} → ${esc(r.a)}</b></span><button class="mini" data-ass-dizdel="${k}" aria-label="Elimina">✕</button></div>`).join("")}
       <div class="ass-form"><input id="ass-diz-da" class="ass-cerca" placeholder="Il telefono scrive (es. ciglia)"><input id="ass-diz-a" class="ass-cerca" placeholder="Va scritto (es. CILA)"><button class="pop-btn" data-ass-dizadd>Aggiungi</button></div>
+      ${pannelloWhisper()}
       <details><summary>Già incluse (${DIZ_BASE.length})</summary><small class="ass-nota">${DIZ_BASE.map((r) => esc(r[1])).filter((v, i, a) => a.indexOf(v) === i).join(" · ")}</small></details></div>`;
+  }
+  function pannelloWhisper() {
+    const W = window.Whisper; if (!W) return "";
+    const mo = W.motore(), md = W.modello(), st = A.whisperPrep || (W.pronto() ? "✅ Modello già scaricato: funziona anche senza rete" : "");
+    return `<div class="ass-whisper"><b>🎙️ Chi trascrive quando detti</b>
+      <label class="ass-chk"><input type="radio" name="ass-wm" value="telefono" data-ass-wmotore${mo !== "whisper" ? " checked" : ""}> Riconoscimento del telefono (Google, serve la rete, scrive mentre parli)</label>
+      <label class="ass-chk"><input type="radio" name="ass-wm" value="whisper" data-ass-wmotore${mo === "whisper" ? " checked" : ""}${W.disponibile() ? "" : " disabled"}> Whisper sul telefono (gratis, privato, anche offline: trascrive quando tocchi ⏹)</label>
+      ${mo === "whisper" ? `<div class="ass-form"><select id="ass-wmod" class="ass-cerca" data-ass-wmod>${Object.entries(W.MODELLI).map(([k, v]) => `<option value="${k}"${k === md ? " selected" : ""}>${v.nome}</option>`).join("")}</select><button class="pop-btn" data-ass-wprep>⬇️ Scarica ora</button></div>` : ""}
+      ${st ? `<small class="ass-nota">${esc(st)}</small>` : ""}
+      <small class="ass-nota">Il modello si scarica una sola volta (meglio col Wi-Fi) e resta nel telefono. La voce non esce dal telefono.</small></div>`;
   }
   // ---------- 🌍 ISTRUZIONI PER LA SQUADRA in altre lingue (traduzione + voce) ----------
   const LINGUE = [["ro", "Romeno", "ro-RO"], ["sq", "Albanese", "sq-AL"], ["uk", "Ucraino", "uk-UA"], ["ar", "Arabo", "ar-SA"], ["bn", "Bengalese", "bn-BD"], ["hi", "Hindi", "hi-IN"], ["pa", "Punjabi", "pa-IN"], ["pl", "Polacco", "pl-PL"], ["en", "Inglese", "en-GB"], ["fr", "Francese", "fr-FR"], ["es", "Spagnolo", "es-ES"], ["zh", "Cinese", "zh-CN"]];
@@ -1989,8 +2019,8 @@ ${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; "
     if (vuoti.length) out.push(`${vuoti.length === 1 ? "C'è 1 dato" : "Ci sono " + vuoti.length + " dati"} da completare, per esempio ${[...new Set(vuoti)].slice(0, 3).join(", ")}`);
     const man = checklistDoc(p).filter((c) => c.st === "manca"); if (man.length) out.push(`Nel faldone ${man.length === 1 ? "manca 1 documento" : "mancano " + man.length + " documenti"} (es. ${man[0].t})`);
     if (/\{\{[A-Z]+\.[A-Za-z0-9_.]+\}\}/.test(compila(m.t, p.id, m.mid))) out.push("Ci sono dati del cliente o dell'immobile non ancora inseriti (scheda 👤 Dati)");
-    const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))).filter((x) => x.H.length), NW = ((m.vn || {}).righe || []).filter((r) => /modific|abrog|sostitu|prorog/.test(r.st));
-    if (NW.length) out.push(`⚖️ Norme cambiate secondo la verifica web: ${NW.slice(0, 3).map((r) => r.k).join(", ")}`); else if (NL.length) out.push(`⚖️ Ci sono notizie recenti su ${NL.slice(0, 3).map((x) => x.k).join(", ")}: verifica che il testo sia aggiornato`);
+    const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))).filter((x) => x.H.length || x.rec || (x.R && x.R.abrogata)), NW = ((m.vn || {}).righe || []).filter((r) => /modific|abrog|sostitu|prorog/.test(r.st));
+    if (NW.length) out.push(`⚖️ Norme cambiate secondo la verifica web: ${NW.slice(0, 3).map((r) => r.k).join(", ")}`); else if (NL.length) out.push(`⚖️ Modifiche o notizie recenti su ${NL.slice(0, 3).map((x) => x.k).join(", ")}: verifica che il testo sia aggiornato`);
     if (!m.vn && normeCitate(compila(m.t, p.id, m.mid)).length) out.push("⚖️ Le norme citate non sono ancora state verificate sul web");
     return out;
   }
@@ -2330,7 +2360,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   function vaiUltimo() { setTimeout(() => { const L = document.querySelectorAll("#studio-box .ass-a, #studio-box .ass-u"), x = L[L.length - 1]; if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
   function barraMsg(id, testo, ph) {
     const reg = V.rec && V.recCampo === id, modo = reg ? "stop" : String(testo || "").trim() ? "invia" : "mic";
-    return `<div class="wa-bar${reg ? " wa-reg" : ""}"><textarea id="${id}" rows="1" placeholder="${esc(ph)}">${esc(testo || "")}</textarea><button class="wa-btn wa-${modo}" data-ass-wa="${id}" aria-label="${modo === "mic" ? "Parla" : modo === "stop" ? "Ho finito di parlare" : "Invia"}" ${A.attesa && modo === "invia" ? "disabled" : ""}>${ICO[modo]}</button></div>${reg ? `<small class="wa-hint">🔴 Ti sto ascoltando… tocca ⏹ quando hai finito: il testo resta qui da rileggere prima di inviarlo.</small>` : ""}`;
+    return `<div class="wa-bar${reg ? " wa-reg" : ""}"><textarea id="${id}" rows="1" placeholder="${esc(ph)}">${esc(testo || "")}</textarea><button class="wa-btn wa-${modo}" data-ass-wa="${id}" aria-label="${modo === "mic" ? "Parla" : modo === "stop" ? "Ho finito di parlare" : "Invia"}" ${A.attesa && modo === "invia" ? "disabled" : ""}>${ICO[modo]}</button></div>${A.whisperStato ? `<small class="wa-hint wa-whisper">${esc(A.whisperStato)}</small>` : ""}${reg ? `<small class="wa-hint">🔴 Ti sto ascoltando… tocca ⏹ quando hai finito: il testo resta qui da rileggere prima di inviarlo.</small>` : ""}`;
   }
   function aggiornaBarra(el) {
     if (!el || !el.id) return; const b = document.querySelector(`[data-ass-wa="${el.id}"]`); if (!b || (V.rec && V.recCampo === el.id)) return;
@@ -2343,6 +2373,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
     if (V.rec) { try { V.rec.stop(); } catch (e) {} return; }
     pausaLettura();
+    if (window.Whisper && Whisper.motore() === "whisper" && Whisper.disponibile()) return dettaWhisper(idCampo);
     const r = new SR(), el = $("#" + idCampo), base = el ? el.value.trim() : ""; let fin = "";
     r.lang = "it-IT"; r.interimResults = true; r.continuous = true; V.invia = false;
     r.onresult = (ev) => { let tmp = ""; fin = ""; for (let k = 0; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript + " "; else tmp += x[0].transcript; } const e2 = $("#" + idCampo); if (e2) e2.value = correggiDettatura((base ? base + " " : "") + fin + tmp).replace(/\s+/g, " ").trimStart(); };
@@ -2354,6 +2385,22 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const e3 = $("#" + idCampo); if (e3) { aggiornaBarra(e3); }
     };
     V.rec = r; V.recCampo = idCampo; r.start();
+    aggiorna();
+  }
+  // 🎙️ stessa dettatura, ma trascritta da Whisper sul telefono (anche senza rete)
+  function dettaWhisper(idCampo) {
+    const el = $("#" + idCampo), base = el ? el.value.trim() : "";
+    const fine = (txt) => {
+      V.rec = null; A.whisperStato = ""; const e2 = $("#" + idCampo), v = correggiDettatura(((base ? base + " " : "") + (txt || "")).replace(/\s+/g, " ").trim());
+      if (e2) e2.value = v;
+      if (idCampo === "ass-in") A.bozza = v; else if (/^ass-t-/.test(idCampo)) salvaCampo(idCampo, v); else A.accTesto = v;
+      aggiorna(); const e3 = $("#" + idCampo); if (e3) aggiornaBarra(e3);
+    };
+    V.rec = { stop: () => { V.rec = { stop: () => {} }; V.recCampo = ""; A.whisperStato = "⏳ Trascrivo sul telefono…"; aggiorna();
+      Whisper.ferma((st) => { A.whisperStato = "⏳ " + st; const h = document.querySelector(".wa-whisper"); if (h) h.textContent = A.whisperStato; })
+        .then(fine).catch((e) => { A.errore = "Whisper: " + (e && e.message ? e.message : e) + ". Puoi tornare alla dettatura del telefono dal Dizionario dettatura."; fine(""); }); } };
+    V.recCampo = idCampo;
+    Whisper.avvia().then(() => aggiorna()).catch((e) => { V.rec = null; V.recCampo = ""; A.errore = /denied|allowed/i.test(String(e)) ? "Consenti all'app l'uso del microfono per dettare." : "Microfono non disponibile: " + e; aggiorna(); });
     aggiorna();
   }
   // ---------- il verbalizzante: dati del cliente presi dalla voce, SUL TELEFONO (all'IA vanno solo segnaposto) ----------
@@ -2798,6 +2845,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mt)) { salvaCampoMod(e.target); return; }
     if (e.target.dataset && (e.target.dataset.cv || e.target.dataset.cs || e.target.dataset.cq || e.target.dataset.ca || e.target.dataset.car || e.target.dataset.co || e.target.dataset.cop || e.target.dataset.sal || e.target.dataset.salq)) { salvaCampoComputo(e.target); aggiornaComputoDom(); return; } if (e.target.id === "ass-rq") { A.rq = e.target.value; aggiorna(); const i = $("#ass-rq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return; } if (e.target.id === "ass-in") A.bozza = e.target.value; if (e.target.id === "ass-tit") A.nuovoTit = e.target.value; });
   document.addEventListener("change", async (e) => {
+    if (e.target.dataset && e.target.dataset.assWmod !== undefined) { try { localStorage.setItem("dett_modello", e.target.value); } catch (x) {} A.whisperPrep = ""; aggiorna(); return; }
     if (e.target.dataset && e.target.dataset.cpatt !== undefined) { salvaLista(); ridisegna(); return; }
     if (e.target.dataset && (e.target.dataset.mf || e.target.dataset.mc)) { salvaCampoMod(e.target); return; }
     if (e.target.dataset && e.target.dataset.anvoce !== undefined) { A.anVoce = +e.target.value; aggiorna(); return; }
@@ -2870,7 +2918,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-studiaora]")) { studioQuotidiano(true).then(() => aggiorna()); aggiorna(); return; }
     const vno = t.closest("[data-ass-vnorme]"); if (vno) { verificaNormeWeb(pratica(A.aperta), +vno.dataset.assVnorme); return; }
     const nag = t.closest("[data-ass-naggiorna]"); if (nag) { const p = pratica(A.aperta), i = +nag.dataset.assNaggiorna, m = msgsDi(p.id)[i]; if (m) { const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))), W = ((m.vn || {}).righe || []).filter((r) => !/vigent|non so/.test(r.st));
-        const note = [...W.map((r) => `${r.k}: ${r.st} — ${r.nota}`), ...NL.filter((x) => x.H.length).map((x) => `${x.k}: notizia del ${x.H[0].d} «${x.H[0].tit}»`)].join("\n");
+        const note = [...W.map((r) => `${r.k}: ${r.st} — ${r.nota}`), ...NL.filter((x) => x.rec || (x.R && x.R.abrogata)).map((x) => `${x.k}: secondo Normattiva ${x.R.abrogata ? "risulta abrogata; " : ""}${x.R.ultima ? `ultima modifica il ${x.R.ultima.d} con ${x.R.ultima.atto}${(x.R.ultima.art || []).length ? " (" + x.R.ultima.art.join(", ") + ")" : ""}` : ""}`), ...NL.filter((x) => x.H.length).map((x) => `${x.k}: notizia del ${x.H[0].d} «${x.H[0].tit}»`)].join("\n");
         A.gate = null; A.vediDoc = null; p.notaNorme = note.slice(0, 1500); salvaLista(); const o = { fig: m.fig, scalOk: true, sostituisci: i };
         if (m.mid) invia("", { ...o, modulo: m.mid }); else if (m.sw) invia(m.swc || "", { ...o, swDoc: m.sw }); else if (m.az) invia("", { ...o, azione: m.az });
         else { A.ptab = "chat"; invia(`⚖️ Aggiorna «${titoloDoc(m)}» alle norme vigenti e riscrivilo completo.`, { pid: p.id }); } } return; }
@@ -2878,6 +2926,11 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
         invia(`💡 È uscita questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}, ${String(n.pubblicata || n.visto || "").slice(0, 10)}). Tenendo conto di questa pratica: possiamo usarla adesso? Dimmi se fa spendere meno, guadagnare di più, fare prima o ridurre i rischi, cosa serve, chi deve fare cosa e le scadenze. Se non conviene o non si applica, dimmelo chiaramente.`, { pid }); } return; }
     const opn = t.closest("[data-ass-oppno]"); if (opn) { const [pid, nid] = opn.dataset.assOppno.split("|"), p = pratica(pid); if (p) { p.opp = p.opp || {}; p.opp.no = [...(p.opp.no || []), nid].slice(-100); salvaLista(); aggiorna(); } return; }
     if (t.closest("[data-ass-mappa]")) { apriMappa(A.aperta ? pratica(A.aperta) : null); return; }
+    const wm = t.closest("[data-ass-wmotore]"); if (wm) { try { localStorage.setItem("dett_motore", wm.value); } catch (e) {} A.whisperPrep = ""; aggiorna(); return; }
+    if (t.closest("[data-ass-wprep]")) { const sel = $("#ass-wmod"); if (sel) try { localStorage.setItem("dett_modello", sel.value); } catch (e) {}
+      A.whisperPrep = "⏳ Avvio…"; aggiorna();
+      Whisper.prepara((st) => { A.whisperPrep = st; const n = document.querySelector(".ass-whisper .ass-nota"); if (n) n.textContent = st; }).then(() => { A.whisperPrep = "✅ Pronto: ora la dettatura funziona anche senza rete"; aggiorna(); }).catch((e) => { A.whisperPrep = "⚠️ " + (e && e.message ? e.message : e); aggiorna(); });
+      return; }
     if (t.closest("[data-ass-diz]")) { A.diz = !A.diz; aggiorna(); return; }
     if (t.closest("[data-ass-dizadd]")) { const da = (($("#ass-diz-da") || {}).value || "").trim(), a = (($("#ass-diz-a") || {}).value || "").trim(); if (da && a) { const L = get("ass_dettatura", []).filter((r) => r.da.toLowerCase() !== da.toLowerCase()); L.push({ da: da.slice(0, 60), a: a.slice(0, 60) }); put("ass_dettatura", L.slice(-100)); } aggiorna(); return; }
     const dzd = t.closest("[data-ass-dizdel]"); if (dzd) { const L = get("ass_dettatura", []); L.splice(+dzd.dataset.assDizdel, 1); put("ass_dettatura", L); aggiorna(); return; }

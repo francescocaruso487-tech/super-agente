@@ -177,3 +177,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 📚 Studio quotidiano: alla prima apertura del giorno una domanda a Gemini legge le novità normative, ufficiali e dei software e salva per ogni professionista fino a 3 regole nuove (45 giorni) che entrano nelle istruzioni; pannello in «Da imparare» con «Studia adesso».
 - ⚖️ Verifica norme: nel controllo prima dell'invio l'app elenca le norme citate, cerca notizie e Gazzetta su modifiche/abrogazioni e, a richiesta, verifica sul web con la ricerca Google di Gemini (fonti citate); «Aggiorna il documento» lo rigenera come nuova versione con le norme corrette.
 - Test: replica/test/e2e/studio_norme.py.
+
+## v148 – Normattiva, trafilatura, Whisper sul telefono
+- 📜 scripts/norme.py + workflow norme.yml (ogni giorno 05:17): per 32 norme base (TU edilizia, D.Lgs. 81/2008, codici appalti/ambiente/paesaggio, energia, prevenzione incendi, Salva Casa…) legge su Normattiva (dati aperti CC BY 4.0) la pagina «Aggiornamenti all'atto» e salva in docs/data/norme.json numero di modifiche, ultima modifica (data, atto, articoli) e ultime 6. Norme citate e non presenti: l'app le chiede al bot via ntfy (topic_norme, «dlgs|2008|81»).
+- App: nel riquadro ⚖️ ogni norma mostra le modifiche da Normattiva con link al testo vigente; modifica negli ultimi 18 mesi o abrogazione = ⚠️/⛔, avviso nel controllo prima dell'invio e nota per «Aggiorna il documento».
+- anteprime.py con trafilatura (Apache-2.0): dal corpo dell'articolo ricava solo dati derivati (norme citate, scadenze future, importi), senza salvare il testo. Mostrati come chip nella notizia e nelle 💡 opportunità; le norme citate pesano nel confronto con la pratica e nella verifica norme.
+- 🎙️ Whisper nel browser (transformers.js 4.3.2 + onnxruntime-web, docs/vendor/transformers, ~28 MB): nel Dizionario dettatura si sceglie «Whisper sul telefono» e il modello (tiny/base/small, da Hugging Face, scaricato una volta). La dettatura registra e trascrive in locale al tocco di ⏹, anche offline.
+- Sonda 6: pagina aggiornamenti di Normattiva leggibile con sessione; l'export AKN diretto risponde «Errore» (non usato).
+- Test: replica/test/e2e/registro_whisper.py.

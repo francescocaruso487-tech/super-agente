@@ -747,7 +747,7 @@ function apriNews(n) {
   const badge = (n.luogo ? `<span class="badge luogo">📍 ${esc(n.luogo)}</span>` : "") + n.aree.map((x) => `<span class="badge" style="--c:${colore(x)}">${esc(nome(x))}</span>`).join("");
   const s1 = dec(n.sintesi || "").trim(), s2 = dec(an.desc || "").trim();
   const breve = s2.length > s1.length + 20 || (s2 && !s1) ? s2 : s1;
-  const chips = [an.parole ? `⏱ ${Math.max(1, Math.round(an.parole / 200))} min di lettura` : "", an.autore ? `✍️ ${an.autore}` : "", an.sezione ? `🗂 ${an.sezione}` : ""].filter(Boolean);
+  const chips = [an.parole ? `⏱ ${Math.max(1, Math.round(an.parole / 200))} min di lettura` : "", an.autore ? `✍️ ${an.autore}` : "", an.sezione ? `🗂 ${an.sezione}` : "", ...(an.norme || []).slice(0, 3).map((k) => `⚖️ ${k}`), ...(an.scad || []).slice(0, 2).map((x) => `⏰ ${x.c} ${x.d.split("-").reverse().join("/")}`), ...(an.euro || []).slice(0, 2).map((x) => `💶 ${x}`)].filter(Boolean);
   const d = dataDi(n), quando = d.toLocaleString("it-IT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const prof = (n.prof || []).map((id) => state.professioni[id]).filter(Boolean).slice(0, 4);
   const rel = collegate(n);
@@ -947,7 +947,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "147"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "148"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
