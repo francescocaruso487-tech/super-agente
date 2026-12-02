@@ -801,3 +801,4 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-segna-box{width:min(96vw,720px);max-height:94vh;overflow:auto}.ass-segna-box canvas{width:100%;height:auto;touch-action:none;border-radius:8px;background:#000;display:block;margin:6px 0}
 .ass-sg-t{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ass-sg-t input{flex:1 1 160px;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid rgba(127,127,127,.4);font:inherit}
 .ass-fotoaz{margin-top:4px}.ass-foto>div{min-width:0}
+.ass-pdfv{flex:1;min-width:0;overflow-wrap:anywhere}
