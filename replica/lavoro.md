@@ -157,3 +157,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v144 – mappa con i dati veri
 - Indici reali: Marcianise (19.638 particelle, 35 fogli, 1,4 MB) e Caserta (26.048 particelle, 79 fogli, 2,5 MB); elenco 7.888 comuni con codice catastale.
 - Correzioni: semplificazione degli anelli (prima i poligoni collassavano), fogli ricavati dalle particelle, allegati distinti («foglio 5 (allegato Z)»), comuni divisi in sezioni (Caserta): se la sezione non è detta si cerca in tutte e si avvisa.
+
+## v145 – ASL, igiene e prevenzione
+- Notizie: nuova sezione «ASL, igiene e prevenzione» (ASL e dipartimenti di prevenzione; igiene edilizia, alimenti e strutture; amianto, radon, legionella e rischi). Fonti: ASL Caserta (allargata), ASL della Campania, Regione Campania sanità e prevenzione, Ministero della Salute prevenzione, ISS, Conferenza Stato-Regioni, INAIL (linee guida), stampa di settore.
+- Corretto un errore vecchio (v13): la sezione «Sicurezza cantieri e lavoro» era stata sovrascritta da «Sicurezza e privacy» della Tecnologia; ora sono due sezioni distinte (sicurezza / sicurezza_tech).
+- fetch.py: la sezione propria della fonte resta tra le due assegnate se la notizia la tocca.
+- Modelli + guide: notifica amianto art. 250, notifica art. 67 (modello unico), comunicazione locali interrati art. 65 (all'INL dal 2025), asseverazione igienico-sanitaria, notifica sanitaria Reg. 852/2004, programma di controllo amianto D.M. 6/9/1994, relazione radon, valutazione legionella.
+- Calcolatore «Requisiti igienici dell'alloggio (D.M. 5/7/1975)» con deroghe Salva Casa. Aggiornamento per l'assistente con le regole ASL.
+- Test: replica/test/e2e/asl_prevenzione.py.

@@ -658,8 +658,8 @@ def classify(item, src, matchers, urgenti, aree_cfg):
         if src.get("filtra"):
             return None
         aree = [hint[0]] if hint else ["altro"]
-    elif hint and hint[0] not in aree and not src.get("filtra"):
-        aree = aree[:1] + [hint[0]]
+    elif hint and hint[0] not in aree and (not src.get("filtra") or hint[0] in [x for _, x in scored]):
+        aree = aree[:1] + [hint[0]]  # la sezione propria della fonte resta, se la notizia la tocca
     # sottosezioni: la migliore per ciascuna area assegnata
     sotto = []
     for a in aree:

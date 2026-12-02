@@ -696,13 +696,17 @@
       "tipo": "ente",
       "home": "https://www.inail.it/",
       "aree": [
-        "sicurezza"
+        "sicurezza",
+        "prevenzione"
       ],
       "feed": "https://www.inail.it/portale/it/news.rss",
       "gnews": [
         "site:inail.it sicurezza cantieri",
         "site:inail.it bando ISI incentivi",
-        "INAIL novità sicurezza lavoro edilizia"
+        "INAIL novità sicurezza lavoro edilizia",
+        "INAIL linee guida pubblicazione",
+        "INAIL quaderno tecnico cantieri",
+        "INAIL radon amianto agenti cancerogeni"
       ],
       "gnews_when": "30d",
       "filtra": true
@@ -1295,7 +1299,7 @@
       "home": "https://www.punto-informatico.it/",
       "nicchia": "tech",
       "aree": [
-        "sicurezza"
+        "sicurezza_tech"
       ],
       "feed": "https://www.punto-informatico.it/feed/",
       "gnews": [
@@ -1421,7 +1425,7 @@
       "home": "https://www.acn.gov.it/",
       "nicchia": "tech",
       "aree": [
-        "sicurezza"
+        "sicurezza_tech"
       ],
       "gnews": [
         "site:acn.gov.it vulnerabilità bollettino",
@@ -1436,7 +1440,7 @@
       "home": "https://www.garanteprivacy.it/",
       "nicchia": "tech",
       "aree": [
-        "sicurezza"
+        "sicurezza_tech"
       ],
       "gnews": [
         "site:garanteprivacy.it newsletter provvedimento",
@@ -5749,7 +5753,7 @@
       "home": "https://www.cybersecurity360.it/",
       "nicchia": "tech",
       "aree": [
-        "sicurezza"
+        "sicurezza_tech"
       ],
       "gnews": [
         "attacco informatico vulnerabilità aggiornamento sicurezza",
@@ -8318,21 +8322,35 @@
     },
     {
       "id": "asl-ce",
-      "nome": "ASL Caserta: prevenzione e cantieri",
+      "nome": "ASL Caserta: prevenzione, igiene, cantieri e alimenti",
       "tipo": "ente",
       "home": "https://www.aslcaserta.it/",
       "aree": [
+        "prevenzione",
+        "sicurezza",
         "cantiere"
       ],
       "prof": [
         "cse",
         "rspp",
-        "capocantiere"
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro",
+        "medico",
+        "veterinario",
+        "chimico",
+        "biologo"
       ],
       "luogo": "Caserta",
       "gnews": [
+        "ASL Caserta",
+        "ASL Caserta dipartimento di prevenzione",
         "ASL Caserta cantieri controlli sicurezza",
-        "ASL Caserta prevenzione lavoro"
+        "ASL Caserta amianto",
+        "ASL Caserta igiene alimenti controlli NAS",
+        "ASL Caserta avviso direttore generale"
       ],
       "gnews_when": "30d"
     },
@@ -8956,6 +8974,182 @@
         "commercialista",
         "avvocato"
       ]
+    },
+    {
+      "id": "asl-campania",
+      "nome": "ASL della Campania (Napoli, Salerno, Avellino, Benevento)",
+      "tipo": "ente",
+      "home": "https://www.regione.campania.it/",
+      "aree": [
+        "prevenzione",
+        "sicurezza"
+      ],
+      "prof": [
+        "cse",
+        "rspp",
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro",
+        "medico"
+      ],
+      "luogo": "Campania",
+      "gnews": [
+        "ASL Napoli dipartimento di prevenzione",
+        "ASL Salerno prevenzione cantieri amianto",
+        "ASL Avellino Benevento prevenzione igiene",
+        "ASL Campania SPSAL ispezioni"
+      ],
+      "gnews_when": "30d",
+      "filtra": true
+    },
+    {
+      "id": "reg-camp-prev",
+      "nome": "Regione Campania: sanità e prevenzione",
+      "tipo": "ente",
+      "home": "https://www.regione.campania.it/",
+      "aree": [
+        "prevenzione"
+      ],
+      "prof": [
+        "cse",
+        "rspp",
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro",
+        "medico",
+        "veterinario"
+      ],
+      "luogo": "Campania",
+      "gnews": [
+        "Regione Campania prevenzione sanità delibera",
+        "Piano regionale della prevenzione Campania",
+        "Regione Campania amianto piano regionale",
+        "Regione Campania radon",
+        "Regione Campania sicurezza sul lavoro protocollo",
+        "Campania SUAP notifica sanitaria"
+      ],
+      "gnews_when": "30d",
+      "filtra": true
+    },
+    {
+      "id": "min-salute-prev",
+      "nome": "Ministero della Salute: prevenzione, igiene e ambiente",
+      "tipo": "ufficiale",
+      "home": "https://www.salute.gov.it/",
+      "aree": [
+        "prevenzione"
+      ],
+      "prof": [
+        "cse",
+        "rspp",
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro",
+        "medico",
+        "veterinario",
+        "chimico",
+        "biologo"
+      ],
+      "gnews": [
+        "site:salute.gov.it prevenzione",
+        "Ministero della Salute circolare igiene",
+        "Ministero della Salute amianto radon legionella",
+        "Ministero della Salute decreto prevenzione luoghi di lavoro",
+        "Ministero della Salute ondate di calore lavoratori",
+        "Ministero della Salute acque destinate al consumo umano"
+      ],
+      "gnews_when": "21d",
+      "filtra": true
+    },
+    {
+      "id": "iss-prev",
+      "nome": "Istituto Superiore di Sanità: ambiente e salute",
+      "tipo": "ente",
+      "home": "https://www.iss.it/",
+      "aree": [
+        "prevenzione"
+      ],
+      "prof": [
+        "cse",
+        "rspp",
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro",
+        "chimico",
+        "biologo",
+        "medico"
+      ],
+      "gnews": [
+        "Istituto Superiore di Sanità radon",
+        "Istituto Superiore di Sanità legionella linee guida",
+        "Istituto Superiore di Sanità amianto",
+        "ISS rapporto ambiente salute"
+      ],
+      "gnews_when": "30d",
+      "filtra": true
+    },
+    {
+      "id": "conf-sr-sic",
+      "nome": "Conferenza Stato-Regioni: sicurezza e prevenzione",
+      "tipo": "ufficiale",
+      "home": "https://www.statoregioni.it/",
+      "aree": [
+        "sicurezza",
+        "prevenzione"
+      ],
+      "prof": [
+        "cse",
+        "rspp",
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro"
+      ],
+      "gnews": [
+        "Conferenza Stato-Regioni accordo formazione sicurezza",
+        "Conferenza Stato-Regioni intesa prevenzione",
+        "accordo Stato-Regioni linee guida sicurezza lavoro"
+      ],
+      "gnews_when": "30d",
+      "filtra": true
+    },
+    {
+      "id": "prev-stampa",
+      "nome": "Notizie: ASL, igiene e prevenzione",
+      "tipo": "stampa",
+      "home": "https://news.google.com/",
+      "aree": [
+        "prevenzione"
+      ],
+      "prof": [
+        "cse",
+        "rspp",
+        "geometra",
+        "ingegnere",
+        "architetto",
+        "capocantiere",
+        "consulente_lavoro"
+      ],
+      "gnews": [
+        "dipartimento di prevenzione ASL novità",
+        "notifica preliminare ASL novità",
+        "locali seminterrati art. 65 Ispettorato",
+        "notifica sanitaria registrazione alimentare novità",
+        "bonifica amianto obblighi novità",
+        "radon luoghi di lavoro obblighi",
+        "legionella valutazione del rischio obbligo"
+      ],
+      "gnews_when": "14d",
+      "filtra": true
     }
   ]
 }

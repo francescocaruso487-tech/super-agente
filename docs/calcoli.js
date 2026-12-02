@@ -381,6 +381,32 @@
     { id: "scadenze", ic: "📅", nome: "Scadenzario fiscale", per: ["commercialista", "caf", "lavoro"],
       campi: [["giorni", "Mostra le scadenze dei prossimi giorni", "60", ["30", "60", "120", "365"]]],
       calc: (v) => { const L = scadenze(n(v.giorni)); return L.length ? L.map((s) => `<div><span>${s.d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" })}</span><span style="text-align:right">${esc(s.t)}</span></div>`).join("") + `<small class="ass-nota">Scadenze ordinarie, spostate al primo giorno lavorativo se cadono di sabato o festivo. Verifica sempre eventuali proroghe nel calendario dell'Agenzia delle Entrate.</small>` : `<p class="ass-nota">Nessuna scadenza nel periodo.</p>`; } },
+    { id: "igiene", ic: "🚿", nome: "Requisiti igienici dell'alloggio (D.M. 5/7/1975)", per: ["geometra", "ingegnere", "architetto", "perito", "valutatore", "sicurezza"],
+      campi: [["ab", "Abitanti previsti", "2"], ["vani", "Vani: nome, m² e finestra apribile m², separati da /", "Soggiorno 18 2,5 / Letto matrimoniale 14 1,8 / Letto 9,5 1,2 / Cucina 8 1,1 / Bagno 5 0,6", "testo"],
+        ["h", "Altezza dei vani abitabili (m)", "2,70"], ["hs", "Altezza di bagni, corridoi e ripostigli (m)", "2,40"], ["tipo", "Caso", "Nuova costruzione o ristrutturazione", ["Nuova costruzione o ristrutturazione", "Edificio esistente: deroghe Salva Casa (art. 24 c. 5-bis D.P.R. 380)"]]],
+      calc: (v) => {
+        const sc = /Salva/.test(v.tipo || ""), ab = Math.max(1, Math.round(n(v.ab))), SERV = /bagn|wc|servizi|corrido|disimp|ripost|lavander|antibagn|cabina|scala/i;
+        const V = String(v.vani || "").split("/").map((x) => x.trim()).filter(Boolean).map((x) => { const num = (x.match(/\d+(?:[.,]\d+)?/g) || []).map(n); return { nome: x.replace(/\d+(?:[.,]\d+)?/g, "").trim() || "Vano", sup: num[0] || 0, fin: num[1] || 0 }; });
+        if (!V.length) return `<p class="ass-nota">Scrivi i vani, es. «Soggiorno 18 2,5 / Letto 14 1,8 / Bagno 5 0,6».</p>`;
+        const abit = V.filter((x) => !SERV.test(x.nome)), supAb = abit.reduce((s, x) => s + x.sup, 0), req = 14 * Math.min(ab, 4) + 10 * Math.max(ab - 4, 0);
+        const ko = [], ok = (b) => (b ? "✅" : "❌");
+        let h = "";
+        if (abit.length === 1) { const min = sc ? (ab >= 2 ? 28 : 20) : (ab >= 2 ? 38 : 28), tot = V.reduce((s, x) => s + x.sup, 0); h += riga(`Alloggio monostanza per ${ab >= 2 ? "2 persone" : "1 persona"} (servizi compresi)`, `${ok(tot >= min)} ${f2(tot, 1)} m² (minimo ${min})`, 1); if (tot < min) ko.push("monostanza sotto il minimo"); }
+        else { h += riga(`Superficie abitabile per ${ab} abitant${ab === 1 ? "e" : "i"}`, `${ok(supAb >= req)} ${f2(supAb, 1)} m² (minimo ${req})`, 1); if (supAb < req) ko.push("superficie abitabile insufficiente per gli abitanti"); }
+        V.forEach((x) => {
+          const serv = SERV.test(x.nome), letto = /lett|camer/i.test(x.nome), dop = /matrimon|doppi|due|2 post/i.test(x.nome), sogg = /soggiorn|salon|living/i.test(x.nome);
+          const min = letto ? (dop ? 14 : 9) : sogg ? 14 : 0, rai = serv ? 0 : x.sup / 8, note = [];
+          if (min && x.sup < min) { note.push(`sotto ${min} m²`); ko.push(`${x.nome}: superficie`); }
+          if (!serv && x.fin && x.fin < rai) { note.push(`finestra sotto 1/8 (serve ${f2(rai, 2)} m²)`); ko.push(`${x.nome}: aerazione e luce`); }
+          if (!serv && !x.fin) note.push("finestra non indicata");
+          h += riga(esc(x.nome), `${f2(x.sup, 1)} m²${x.fin ? ` · finestra ${f2(x.fin, 2)} m² (${f2(x.sup ? (x.fin / x.sup) * 100 : 0, 1)}%)` : ""}${note.length ? " · ⚠️ " + note.join(", ") : serv ? "" : " · ✅"}`);
+        });
+        const hmin = sc ? 2.4 : 2.7, hh = n(v.h), hs = n(v.hs);
+        h += riga("Altezza vani abitabili", `${ok(hh >= hmin - 1e-9)} ${f2(hh, 2)} m (minimo ${f2(hmin, 2)})`); if (hh < hmin - 1e-9) ko.push("altezza dei vani abitabili");
+        h += riga("Altezza servizi e corridoi", `${ok(hs >= 2.4 - 1e-9)} ${f2(hs, 2)} m (minimo 2,40)`); if (hs < 2.4 - 1e-9) ko.push("altezza di servizi e corridoi");
+        return h + tot("Esito", ko.length ? `❌ da sistemare: ${ko.slice(0, 6).join("; ")}` : "✅ requisiti minimi rispettati")
+          + `<small class="ass-nota">D.M. 5 luglio 1975: 14 m² per ciascuno dei primi 4 abitanti e 10 m² per ognuno dei successivi; camera da letto 9 m² (1 persona) o 14 m² (2 persone); soggiorno 14 m²; monostanza 28 m² (1 persona) o 38 m² (2 persone); altezza 2,70 m (2,40 m per bagni, corridoi, ripostigli; 2,55 m nei Comuni montani sopra i 1000 m); finestre apribili almeno 1/8 del pavimento. ${sc ? "Con le deroghe del Salva Casa (D.L. 69/2024) per gli edifici esistenti: altezza fino a 2,40 m e monostanza 20 m² (1 persona) o 28 m² (2 persone), solo alle condizioni dell'art. 24 c. 5-bis (es. progetto di ristrutturazione con soluzioni migliorative asseverate). " : ""}Prevalgono il regolamento edilizio comunale e le norme regionali, se più restrittivi. I bagni senza finestra richiedono l'aerazione meccanica.</small>`;
+      } },
   ];
   // scadenze ordinarie ricorrenti
   function lavorativo(d) { const F = ["01-01", "01-06", "04-25", "05-01", "06-02", "08-15", "11-01", "12-08", "12-25", "12-26"]; while (d.getDay() === 0 || d.getDay() === 6 || F.includes(d.toISOString().slice(5, 10))) d.setDate(d.getDate() + 1); return d; }
@@ -405,7 +431,7 @@
   function render(fig) {
     const S = salvati(), lista = CALC.filter((c) => !fig || c.per.includes(fig)), aperto = window._calcAperto || (lista[0] || {}).id;
     return `<div class="ass-st-top"><b>🧮 Calcolatori</b></div><div class="ass-fig">${lista.map((c) => `<button class="chip${c.id === aperto ? " on" : ""}" data-calc-ap="${c.id}">${c.ic} ${esc(c.nome)}</button>`).join("")}</div>` +
-      lista.filter((c) => c.id === aperto).map((c) => { const v = Object.assign(Object.fromEntries(c.campi.map((f) => [f[0], f[2]])), S[c.id] || {}); return `<div class="ass-nuova" data-calcbox="${c.id}"><div class="ass-griglia">${c.campi.map(([k, l, def, opz]) => `<label class="ass-campo"><small>${esc(l)}</small>${Array.isArray(opz) ? `<select data-cf="${k}">${opz.map((o) => `<option${o === v[k] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : `<input data-cf="${k}" ${opz === "date" ? 'type="date"' : 'inputmode="decimal"'} value="${esc(v[k] || "")}">`}</label>`).join("")}</div></div><div class="ass-scheda ass-tot" data-calc-out="${c.id}">${c.calc(v)}</div>`; }).join("") +
+      lista.filter((c) => c.id === aperto).map((c) => { const v = Object.assign(Object.fromEntries(c.campi.map((f) => [f[0], f[2]])), S[c.id] || {}); return `<div class="ass-nuova" data-calcbox="${c.id}"><div class="ass-griglia">${c.campi.map(([k, l, def, opz]) => `<label class="ass-campo"><small>${esc(l)}</small>${Array.isArray(opz) ? `<select data-cf="${k}">${opz.map((o) => `<option${o === v[k] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : `<input data-cf="${k}" ${opz === "date" ? 'type="date"' : opz === "testo" ? 'inputmode="text"' : 'inputmode="decimal"'} value="${esc(v[k] || "")}">`}</label>`).join("")}</div></div><div class="ass-scheda ass-tot" data-calc-out="${c.id}">${c.calc(v)}</div>`; }).join("") +
       `<p class="ass-nota">Calcoli fatti sul telefono, senza IA e senza costi. Sono strumenti di stima: per gli adempimenti verifica sempre i valori ufficiali.</p>`;
   }
   function ricalcola(box) {
