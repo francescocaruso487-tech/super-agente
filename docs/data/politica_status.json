@@ -1,21 +1,21 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2026-12-03T16:11:48Z",
+  "ok_il": "2026-12-03T22:13:29Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T11:08:18Z",
   "falliti": 0
  },
  "governo": {
   "ok": true,
-  "ok_il": "2026-12-03T16:11:49Z",
+  "ok_il": "2026-12-03T22:13:31Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:22Z",
   "falliti": 0
  },
  "deputati": {
   "ok": true,
-  "ok_il": "2026-12-03T16:13:13Z",
+  "ok_il": "2026-12-03T22:13:48Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T11:08:19Z",
   "falliti": 0
@@ -36,7 +36,7 @@
  },
  "capigruppo": {
   "ok": true,
-  "ok_il": "2026-12-03T16:13:14Z",
+  "ok_il": "2026-12-03T22:13:49Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:26Z",
   "falliti": 0
@@ -53,6 +53,6 @@
   "ultimo_tentativo": "2026-12-02T12:10:19Z",
   "errore": null,
   "falliti": 0,
-  "ok_il": "2026-12-03T16:11:48Z"
+  "ok_il": "2026-12-03T22:13:30Z"
  }
 }
