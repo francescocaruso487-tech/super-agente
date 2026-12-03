@@ -206,3 +206,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v153 – Competenze già imparate non tornano in «Da imparare»
 - Le competenze segnalate in chat dagli assistenti (salvate sul telefono) ora passano anche loro dal filtro dei temi imparati: QGIS, corsi sicurezza, Eduscopio… non ricompaiono e non vengono più aggiunte. Il prompt chiede di non segnalare competenze già note; QGIS aggiunto agli strumenti dell'Architetto. Test imparate_chat.py.
+
+## v154 – Smistamento automatico delle novità (niente pulsanti)
+- Tolti i riquadri «Novità per le tue pratiche» e «Commentala ora / Non serve». Ogni giorno (25 s dopo l'apertura, poi ogni 30 min se non fatto) la «segreteria tecnica» legge fino a 40 novità degli ultimi 4 giorni e le confronta con le pratiche in corso e le 10 archiviate più recenti, con l'IA sul senso e non sulle parole (1 domanda); scarta da sola il resto.
+- Per ogni abbinamento (max 2 per pratica, 8 al giorno) il tecnico competente scrive da solo nella chat della pratica, verificando sul web; per le archiviate dice se conviene ricontattare il cliente. Segno 📣 N nella Scrivania e negli elenchi (si azzera aprendo la pratica), notifica ntfy sul canale degli avvisi. Test smistamento.py.
