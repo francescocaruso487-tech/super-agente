@@ -194,3 +194,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 🤖 scripts/agenti.py + agenti.yml (3 volte al giorno): avvisi ntfy ad app chiusa per novità ufficiali, bandi, norme modificate, scadenze (15 giorni) e riunione del lunedì; calendario docs/data/scadenze.ics da aggiungere a Google Calendar. Pannello «🔔 Avvisi e agenti».
 - 🧠 docs/locale.js: modelli sul telefono (transformers.js) per abbinare novità e pratiche (multilingual-e5-small) e per risposte brevi offline (Qwen2.5 0.5B) quando Gemini non risponde.
 - Test: replica/test/e2e/riunione_agenti.py; i test del vecchio flusso usano ass_ingresso="chiedi".
+
+## v150 – Corsi di sicurezza e Accordo Stato-Regioni 2025 (Geometra)
+- Modello corsosic con Come si fa, strumento corsisic (ore, modalità e scadenze per ruolo), novità operativa a 7 figure, tema tolto da Da imparare. Dettagli: competenze/2026-12-03-corsi-sicurezza-accordo-2025-geometra.md
