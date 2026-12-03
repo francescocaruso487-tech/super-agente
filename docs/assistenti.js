@@ -1075,7 +1075,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (A.diz) h += pannelloDiz();
     if (A.avvisi) h += pannelloAvvisi();
     if (A.tec) h += `<div class="ass-nuova"><div class="ass-griglia"><b>🧑‍💼 I miei dati (compaiono come firmatario nei documenti)</b>${campi("t", T_CAMPI, tecnico())}</div><button class="pop-btn" data-ass-salvatec>Salva</button><button class="mini" data-ass-tec>Chiudi</button></div>`;
-    h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-avvisi>🔔 Avvisi e agenti</button><button class="mini" data-ass-ingtog>${ingressoAuto() ? "🚪 Colleghi: entrano da soli" : "🚪 Colleghi: chiedono di entrare"}</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
+    h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-avvisi>🔔 Avvisi e agenti</button><button class="mini" data-ass-ufftog>${get("ass_ufficio", "si") === "si" ? "🗂️ Ufficio: lavora da solo" : "🗂️ Ufficio: aspetta"}</button><button class="mini" data-ass-ingtog>${ingressoAuto() ? "🚪 Colleghi: entrano da soli" : "🚪 Colleghi: chiedono di entrare"}</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
       <p class="ass-nota">Le pratiche restano solo su questo telefono: fai ogni tanto una copia di sicurezza. Il nome della cartella non viene inviato all'IA; domande e dati della pratica sì, quindi niente codici fiscali o dati personali.</p>`;
     return h;
   }
@@ -1627,6 +1627,25 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
         if (!p.fatti.some((f) => f.t === t)) p.fatti.push({ t: t.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); aggiorna(); },
       faldone: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); } });
   }
+  // 🗂️ UFFICIO AUTONOMO: dopo ogni scambio il capo ufficio decide quali documenti preparare adesso e chi li fa;
+  // ogni professionista prepara la sua BOZZA da solo (in coda, uno dopo l'altro) e dice cosa gli manca. L'utente rivede.
+  const tUff = {};
+  function programmaUfficio(pid) { clearTimeout(tUff[pid]); tUff[pid] = setTimeout(() => ufficio(pid).catch(() => {}), 6000); }
+  async function ufficio(pid) {
+    const p = pratica(pid); if (!p || p.stato !== "aperta" || !get(K.key, "") || get("ass_ufficio", "si") !== "si") return;
+    const oggi = new Date().toISOString().slice(0, 10); p.ufficio = p.ufficio || { fatti: [] }; if ((p.ufficio.giorni || {})[oggi] >= 4) return;
+    const team = [p.fig, ...(p.team || [])], M = MOD(), fatti = new Set([...(p.ufficio.fatti || []), ...msgsDi(pid).filter((m) => m.doc).map((m) => m.mid || "")]);
+    const elenco = Object.entries(M).filter(([k, m]) => (m.per || []).some((f) => team.includes(f)) && !fatti.has(k)).slice(0, 80);
+    if (!elenco.length) return;
+    const conv = msgsDi(pid).filter((m) => !m.nascosto).slice(-12).map((m) => `${m.r === "u" ? "CLIENTE/UTENTE" : nomeFig(m.fig)}: ${String(m.t).slice(0, 500)}`).join("\n");
+    let r; try { r = await rispondi(`PRATICA: ${p.titolo}\nDATI: ${JSON.stringify(p.imm || {})}\nCONVERSAZIONE:\n${conv}\n\nMODELLI DISPONIBILI (chiave — nome — professionisti):\n${elenco.map(([k, m]) => `${k} — ${m.nome} — ${(m.per || []).filter((f) => team.includes(f)).join(",")}`).join("\n")}`, { senzaStoria: true, sistema: `Sei il capo ufficio di uno studio tecnico. In base alla conversazione decidi quali documenti conviene iniziare a preparare SUBITO come bozza, come farebbero dei dipendenti esperti senza aspettare ordini: solo quelli che servono davvero a questa pratica in questa fase e per cui ci sono già abbastanza informazioni. Rispondi SOLO con righe: id_professionista | chiave_modello | perché in poche parole. Massimo 2 righe. Se non c'è niente da preparare adesso scrivi NESSUNO.` }); } catch (e) { return; }
+    const L = []; String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*([a-z_]+)\s*\|\s*([a-z0-9_]+)\s*\|\s*(.*)$/i.exec(riga); if (m && team.includes(m[1].toLowerCase()) && M[m[2]] && !fatti.has(m[2]) && L.length < 2) L.push({ fig: m[1].toLowerCase(), k: m[2], perche: m[3].slice(0, 160) }); });
+    if (!L.length) return;
+    p.ufficio.fatti = [...(p.ufficio.fatti || []), ...L.map((x) => x.k)]; p.ufficio.giorni = { [oggi]: ((p.ufficio.giorni || {})[oggi] || 0) + L.length }; salvaLista();
+    const Ms = msgsDi(pid); Ms.push({ r: "a", fig: p.fig, t: `🗂️ Ci mettiamo al lavoro: ${L.map((x) => `${nomeFig(x.fig)} prepara la bozza di «${M[x.k].nome}» (${x.perche})`).join("; ")}. Ve le lascio nel Faldone da rivedere.`, d: Date.now() }); put("ass_p_" + pid, Ms); aggiorna();
+    for (const x of L) invia("", { pid, fig: x.fig, modulo: x.k, scalOk: true, nascondi: true, intervento: "bozza preparata di sua iniziativa", extra: "LAVORO AUTONOMO: stai preparando questa bozza di tua iniziativa dopo la riunione. Usa i dati della pratica e della conversazione; non inventare dati: lascia i segnaposto dove mancano e chiudi con «Mi manca:» e l'elenco puntato delle informazioni o dei documenti da chiedere al cliente." });
+  }
+  window._ufficio = ufficio;
   // 📍 via e comune detti in chat → punto sulla mappa → foglio e particella (da confermare), in automatico
   async function trovaSullaMappa(p, testo) {
     if (!p || !window.Mappa || !Mappa.localizza) return;
@@ -2268,6 +2287,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     }
     A.attesa = false; A.inPratica = null; A.docInCorso = null; A.lavoro = null;
     aggiorna(); if (A.aperta === pid) vaiUltimo();
+    if (testo && !opz.nascondi && !opz.modulo && !opz.azione && !opz.swDoc && !A.errore) programmaUfficio(pid);
     if (autoC && !A.annullato && A.aperta === pid && !A.errore) {
       const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi], ok = (id) => FIGURE.some((f) => f.id === id) && id !== autoC.chi;
       if (autoC.regia) {
@@ -3177,6 +3197,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const nvs = t.closest("[data-ass-normevisto]"); if (nvs) { const [pid, i, k] = nvs.dataset.assNormevisto.split("|"), M = msgsDi(pid), m = M[+i]; if (m) { m.normeViste = [...(m.normeViste || []), k]; put("ass_p_" + pid, M); } aggiorna(); return; }
     if (t.closest("[data-ass-caffeok]")) { put("ass_caffe_letto", new Date().toISOString().slice(0, 10)); aggiorna(); return; }
     if (t.closest("[data-ass-girostop]")) { const p = pratica(A.aperta); if (p) { delete p.giro; msgsDi(p.id).forEach((m) => { if (m.req && m.req.stato === "attesa" && m.req.auto) m.req.stato = "no"; }); put("ass_p_" + p.id, msgsDi(p.id)); salvaLista(); aggiorna(); } return; }
+    if (t.closest("[data-ass-ufftog]")) { put("ass_ufficio", get("ass_ufficio", "si") === "si" ? "no" : "si"); aggiorna(); return; }
     if (t.closest("[data-ass-ingtog]")) { put("ass_ingresso", ingressoAuto() ? "chiedi" : "auto"); aggiorna(); return; }
     const rq = t.closest("[data-ass-req]");
     if (rq) { if (A.aperta) rispondiIngresso(A.aperta, +rq.dataset.assReq, rq.dataset.scelta); return; }

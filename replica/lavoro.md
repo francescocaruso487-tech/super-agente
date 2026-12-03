@@ -215,3 +215,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Causa del bug: senza dati dell'immobile la mappa si apriva sull'ultima vista salvata (es. Sparanise).
 - mappa.js: indirizzoNelTesto (via/piazza/contrada… + nome + civico anche in frasi dettate), comuneVicino (comune più vicino alla via, parole intere), localizza (Nominatim con civico → indice catastale: particella che contiene il punto o le 3 più vicine entro 150 m, con sezione).
 - Chat: quando scrivi o detti un indirizzo il tecnico risponde «📍 Ho cercato sulla mappa…: foglio, particella (altre vicine…)», dati salvati DA CONFERMARE; la 🗺️ si apre sulla particella; «Usa nella pratica» li conferma. Test chat_mappa.py.
+
+## v156 – Ufficio autonomo (bozze di propria iniziativa, ad app aperta)
+- Dopo ogni scambio in chat (6 s dopo) il «capo ufficio» sceglie fino a 2 documenti da preparare subito tra i modelli dei professionisti della pratica; annuncia «🗂️ Ci mettiamo al lavoro…» e ognuno prepara la bozza in coda, chiudendo con «Mi manca:». Max 4 bozze al giorno per pratica, non ripete modelli già fatti. Pulsante «🗂️ Ufficio: lavora da solo / aspetta». Test ufficio.py. Prossimo: lavoro notturno sul bot (vedi piano nel progetto).
