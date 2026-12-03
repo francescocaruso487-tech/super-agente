@@ -1,49 +1,49 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2026-12-02T21:39:40Z",
+  "ok_il": "2026-12-03T04:09:14Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T11:08:18Z",
   "falliti": 0
  },
  "governo": {
   "ok": true,
-  "ok_il": "2026-12-02T21:39:43Z",
+  "ok_il": "2026-12-03T04:09:16Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:22Z",
   "falliti": 0
  },
  "deputati": {
   "ok": true,
-  "ok_il": "2026-12-02T21:40:12Z",
+  "ok_il": "2026-12-03T04:09:36Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T11:08:19Z",
   "falliti": 0
  },
  "segretari": {
   "ok": true,
-  "ok_il": "2026-12-02T21:40:17Z",
+  "ok_il": "2026-12-03T04:09:39Z",
   "errore": null,
   "ultimo_tentativo": "2026-11-21T13:35:58Z",
   "falliti": 0
  },
  "votazioni": {
   "ok": true,
-  "ok_il": "2026-12-02T21:41:01Z",
+  "ok_il": "2026-12-03T04:09:59Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:35Z",
   "falliti": 0
  },
  "capigruppo": {
   "ok": true,
-  "ok_il": "2026-12-02T21:40:13Z",
+  "ok_il": "2026-12-03T04:09:37Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:26Z",
   "falliti": 0
  },
  "proposte": {
   "ok": true,
-  "ok_il": "2026-12-02T21:41:10Z",
+  "ok_il": "2026-12-03T04:10:07Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-02T08:10:38Z",
   "falliti": 0
@@ -53,6 +53,6 @@
   "ultimo_tentativo": "2026-12-02T12:10:19Z",
   "errore": null,
   "falliti": 0,
-  "ok_il": "2026-12-02T21:39:41Z"
+  "ok_il": "2026-12-03T04:09:15Z"
  }
 }
