@@ -200,3 +200,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v151 – QGIS e vincoli per l'Architetto
 - Modello vincoliqgis con Come si fa, strumento georef (punti, RMS, errore ammissibile, coordinate UTM 33N), novità operativa, tema imparato. Dettagli: competenze/2026-12-03-qgis-vincoli-architetto.md
+
+## v152 – Eduscopio e privacy della scuola (Privacy e DPO)
+- Modello esitiprivacy con Come si fa, strumento celle (soglia minima, dati delicati, ricavabilità per sottrazione), novità operativa, tema imparato. Dettagli: competenze/2026-12-03-eduscopio-privacy-dpo.md
