@@ -197,3 +197,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v150 – Corsi di sicurezza e Accordo Stato-Regioni 2025 (Geometra)
 - Modello corsosic con Come si fa, strumento corsisic (ore, modalità e scadenze per ruolo), novità operativa a 7 figure, tema tolto da Da imparare. Dettagli: competenze/2026-12-03-corsi-sicurezza-accordo-2025-geometra.md
+
+## v151 – QGIS e vincoli per l'Architetto
+- Modello vincoliqgis con Come si fa, strumento georef (punti, RMS, errore ammissibile, coordinate UTM 33N), novità operativa, tema imparato. Dettagli: competenze/2026-12-03-qgis-vincoli-architetto.md
