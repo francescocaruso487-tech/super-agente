@@ -203,3 +203,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v152 – Eduscopio e privacy della scuola (Privacy e DPO)
 - Modello esitiprivacy con Come si fa, strumento celle (soglia minima, dati delicati, ricavabilità per sottrazione), novità operativa, tema imparato. Dettagli: competenze/2026-12-03-eduscopio-privacy-dpo.md
+
+## v153 – Competenze già imparate non tornano in «Da imparare»
+- Le competenze segnalate in chat dagli assistenti (salvate sul telefono) ora passano anche loro dal filtro dei temi imparati: QGIS, corsi sicurezza, Eduscopio… non ricompaiono e non vengono più aggiunte. Il prompt chiede di non segnalare competenze già note; QGIS aggiunto agli strumenti dell'Architetto. Test imparate_chat.py.
