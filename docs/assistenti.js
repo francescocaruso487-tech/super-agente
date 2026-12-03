@@ -1620,11 +1620,28 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     if (!window.Mappa) return;
     if (!p) return window.Mappa.apri({ nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.farsi = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
     const im = p.imm || {};
+    if (!im.comune && !im.foglio && !im.indirizzo && !(A.mapProv = A.mapProv || {})[p.id]) { A.mapProv[p.id] = true; const tx = [p.titolo, ...msgsDi(p.id).filter((m) => m.r === "u").map((m) => m.t)].join(". "), ind = window.Mappa.indirizzoNelTesto && window.Mappa.indirizzoNelTesto(tx); if (ind) { window.Mappa.localizza(tx).then((r) => { if (r && (r.comune || r.la)) { Object.assign(p.imm = p.imm || {}, r.comune ? { comune: r.comune } : {}, r.indirizzo ? { indirizzo: r.indirizzo } : {}, r.foglio ? { foglio: r.foglio, particella: r.particella, sezione: r.sez || "", daVerificare: true } : {}); salvaLista(); } apriMappa(p); }).catch(() => {}); return; } }
     window.Mappa.apri({ imm: im, comune: im.comune,
-      usa: (d) => { p.imm = Object.assign({}, p.imm || {}, { comune: d.comune, foglio: d.foglio, particella: d.particella }, d.sub ? { sub: d.sub } : {}, { supGrafica: d.superficie, coord: [+d.la.toFixed(6), +d.lo.toFixed(6)] }, d.omi ? { omi: { zona: d.omi.zona, nome: d.omi.nome, sem: d.omi.sem, q: (d.omi.q || []).slice(0, 6) } } : {});
+      usa: (d) => { p.imm = Object.assign({}, p.imm || {}, { comune: d.comune, foglio: d.foglio, particella: d.particella }, d.sub ? { sub: d.sub } : {}, { supGrafica: d.superficie, coord: [+d.la.toFixed(6), +d.lo.toFixed(6)], daVerificare: false, sezione: d.sezione || "" }, d.omi ? { omi: { zona: d.omi.zona, nome: d.omi.nome, sem: d.omi.sem, q: (d.omi.q || []).slice(0, 6) } } : {});
         p.fatti = p.fatti || []; const t = `Immobile: ${d.comune}, foglio ${d.foglio}, particella ${d.particella}${d.sub ? ", sub " + d.sub : ""}; superficie grafica ≈ ${d.superficie} m² (dalla mappa)${d.omi ? `; zona OMI ${d.omi.zona}${(d.omi.q || [])[0] ? ` (${d.omi.q[0].tip} ${d.omi.q[0].stato.toLowerCase()} ${d.omi.q[0].vmin}–${d.omi.q[0].vmax} €/m², semestre ${d.omi.sem})` : ""}` : ""}`;
         if (!p.fatti.some((f) => f.t === t)) p.fatti.push({ t: t.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); aggiorna(); },
       faldone: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); } });
+  }
+  // 📍 via e comune detti in chat → punto sulla mappa → foglio e particella (da confermare), in automatico
+  async function trovaSullaMappa(p, testo) {
+    if (!p || !window.Mappa || !Mappa.localizza) return;
+    const im = (p.imm = p.imm || {}); if (im.foglio && im.particella && !im.daVerificare) return;
+    if (!Mappa.indirizzoNelTesto(testo)) return;
+    let r; try { r = await Mappa.localizza(testo); } catch (e) { return; } if (!r || (!r.la && !r.comune)) return;
+    const prima = JSON.stringify([im.comune, im.foglio, im.particella]);
+    if (r.comune) im.comune = r.comune; if (r.indirizzo) im.indirizzo = r.indirizzo; if (r.la) im.coord = [+r.la.toFixed(6), +r.lo.toFixed(6)];
+    if (r.foglio) { im.foglio = r.foglio; im.particella = r.particella; im.sezione = r.sez || ""; im.daVerificare = true; }
+    salvaLista(); if (JSON.stringify([im.comune, im.foglio, im.particella]) === prima) return;
+    const C = r.candidati || [], t = r.foglio
+      ? `📍 Ho cercato sulla mappa catastale «${r.indirizzo}${r.comune ? ", " + r.comune : ""}»: ${r.sicuro ? "il civico cade in" : "la particella più vicina al punto trovato è in"} ${r.sez ? "sezione " + r.sez + ", " : ""}foglio ${r.foglio}, particella ${r.particella}${C.length > 1 ? ` (altre vicine: ${C.slice(1).map((x) => `foglio ${x.foglio} part. ${x.particella}, ${x.d} m`).join("; ")})` : ""}. L'ho messo nei Dati della pratica come DA CONFERMARE: tocca 🗺️ per vederla e, se è quella giusta, «Usa nella pratica».`
+      : r.noIdx ? `📍 Ho trovato «${r.indirizzo}» a ${r.comune} sulla mappa, ma per questo Comune l'elenco delle particelle si sta ancora preparando: tocca 🗺️ e poi la particella per leggerne foglio e numero.`
+      : `📍 Ho trovato ${r.indirizzo ? "«" + r.indirizzo + "» a " : ""}${r.comune}: tocca 🗺️ per vedere la zona e scegliere la particella.`;
+    const M = msgsDi(p.id); M.push({ r: "a", fig: p.fig, t, d: Date.now() }); put("ass_p_" + p.id, M); if (A.aperta === p.id) aggiorna();
   }
   // dettatura e messaggi: «foglio 5 particella 1009 sub 3» finisce nei dati dell'immobile
   function catastaliDaTesto(p, testo) {
@@ -2163,7 +2180,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = opz.pid || A.aperta;
-    if (testo && !opz.nascondi && pid) catastaliDaTesto(pratica(pid), testo);
+    if (testo && !opz.nascondi && pid) { catastaliDaTesto(pratica(pid), testo); trovaSullaMappa(pratica(pid), testo); }
     if (!opz.cache && A.bozzaCache && testo === A.bozzaCache.q) { opz = Object.assign({}, opz, { cache: A.bozzaCache.k }); A.bozzaCache = null; }
     if ((!testo && !opz.azione && !opz.modulo && !opz.swDoc) || !pid) return;
     if (A.attesa) { // un lavoro è già in corso: questo va in coda e parte da solo dopo

@@ -315,7 +315,7 @@
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
     if (opz.cerca) { $("#mp-q").value = opz.cerca; cerca(opz.cerca); }
-    else if (im.comune && im.foglio && im.particella) { const q = `${im.comune} foglio ${im.foglio} particella ${im.particella}${im.sub ? " sub " + im.sub : ""}`; $("#mp-q").value = q; cerca(q); }
+    else if (im.comune && im.foglio && im.particella) { const q = `${im.comune}${im.sezione ? " sezione " + im.sezione : ""} foglio ${im.foglio} particella ${im.particella}${im.sub ? " sub " + im.sub : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.indirizzo) { const q = `${im.indirizzo}${im.comune ? ", " + im.comune : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.comune) cerca(im.comune);
     else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } }
@@ -345,6 +345,51 @@
     if (az === "estratto" && ctx.faldone) { const svg = estrattoSVG(I); if (!svg) return; b.textContent = "⏳…"; try { const pn = await svgInPng(svg); await ctx.faldone(pn, `Estratto di mappa - ${dati.comune} Fg ${dati.foglio} Part ${dati.particella}.png`, dati); b.textContent = "Nel Faldone ✓"; } catch (x) { b.textContent = "Non riuscito"; } }
   }
 
-  Object.assign(MP, { apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo });
+  // ---------- 📍 dalla chat alla mappa: via e comune → punto → foglio e particella ----------
+  const STOP = new Set(["numero", "n", "civico", "presumo", "di", "fronte", "al", "e", "a", "in", "comune", "un", "una", "il", "la", "lo", "che", "terreno", "casa", "vicino", "angolo", "dove", "c", "ce", "zona", "nel", "nella", "del", "della", "per", "mi", "si", "sito"]);
+  function indirizzoNelTesto(t) {
+    const T = String(t || ""), re = /\b(via|viale|piazza|piazzale|corso|largo|vico|vicolo|traversa|strada provinciale|strada statale|strada comunale|strada|contrada|localit[aà]|loc\.)\s+/gi; let m, best = null;
+    while ((m = re.exec(T))) {
+      const resto = T.slice(m.index + m[0].length, m.index + m[0].length + 120), W = resto.split(/\s+/), nome = [];
+      for (const w0 of W) { const w = w0.replace(/[,.;:!?]+$/, ""); const k = norm(w); if (!k) break; if (/^\d/.test(w)) break; const conn = /^(de|di|del|della|dei|degli|delle|dello|san|santa|santo|s|xx|iv|vi)$/i.test(w);
+        if (/^[A-ZÀ-Ù]/.test(w) || (conn && nome.length) || (nome.length < 3 && !STOP.has(k) && !/^[A-ZÀ-Ù]/.test(w) && !nome.some((x) => /^[A-ZÀ-Ù]/.test(x)))) nome.push(w); else break; if (/[,.;:]$/.test(w0)) break; if (nome.length >= 5) break; }
+      while (nome.length && /^(de|di|del|della|dei|degli|delle|dello|san|santa|santo|s)$/i.test(nome[nome.length - 1])) nome.pop();
+      if (!nome.length) continue;
+      const dopo = resto.slice(nome.join(" ").length, nome.join(" ").length + 70), nn = /(?:^|[\s,])(?:n\.?|numero|civico|al)?\s*(\d{1,4})(?:\s*[a-z]\b)?/i.exec(dopo);
+      const r = { via: (m[1].toLowerCase().startsWith("loc") ? "località" : m[1].toLowerCase()) + " " + nome.join(" "), n: nn ? nn[1] : "", pos: m.index };
+      if (!best || /^[A-ZÀ-Ù]/.test(nome[0])) best = r; if (/^[A-ZÀ-Ù]/.test(nome[0])) break;
+    }
+    return best;
+  }
+  async function comuneVicino(t, pos) {
+    const L = await elencoComuni(), T = String(t || ""); let best = null, bd = 1e9;
+    const n = " " + norm(T) + " ";
+    for (const c of L) { const k = norm(c[0]); if (k.length < 3 || !n.includes(" " + k + " ")) continue;
+      const i = norm(T).indexOf(k), d = pos == null ? 0 : Math.abs(i - norm(T.slice(0, pos)).length); if (d < bd || (d === bd && best && k.length > norm(best[0]).length)) { best = c; bd = d; } }
+    return best;
+  }
+  async function localizza(testo) {
+    const ind = indirizzoNelTesto(testo), c = await comuneVicino(testo, ind ? ind.pos : null);
+    if (!ind && !c) return null;
+    const out = { comune: c ? titolo(c[0]) : "", cod: c ? c[1] : "", indirizzo: ind ? ind.via + (ind.n ? " " + ind.n : "") : "" };
+    if (!ind) return out;
+    const prova = async (q) => { try { const r = await fetch(`${NOM}search?format=json&limit=1&addressdetails=1&countrycodes=it&q=${encodeURIComponent(q)}`, { headers: { "Accept-Language": "it" } }); const d = (await r.json())[0]; return d ? { la: +d.lat, lo: +d.lon, civico: !!(d.address && d.address.house_number), nome: d.display_name } : null; } catch (e) { return null; } };
+    const dove = c ? c[0] + ", Italia" : "Italia";
+    const g = (ind.n && (await prova(`${ind.via} ${ind.n}, ${dove}`))) || (await prova(`${ind.via}, ${dove}`));
+    if (!g) return out;
+    Object.assign(out, { la: g.la, lo: g.lo, civico: g.civico });
+    const cc = c || (await comuneInPunto(g.la, g.lo)); if (!cc) return out;
+    out.comune = titolo(cc[0]); out.cod = cc[1];
+    const ix = await indice(cc[1]); if (!ix) { out.noIdx = true; return out; }
+    const dentroP = ix.P.find((p) => g.la >= p.b[0] && g.la <= p.b[2] && g.lo >= p.b[1] && g.lo <= p.b[3] && dentro([g.la, g.lo], p.pts));
+    const dist = (p) => { const la = (p.b[0] + p.b[2]) / 2, lo = (p.b[1] + p.b[3]) / 2; return Math.hypot((la - g.la) * 111320, (lo - g.lo) * 111320 * Math.cos(g.la * Math.PI / 180)); };
+    const vic = ix.P.filter((p) => p !== dentroP && Math.abs(p.b[0] - g.la) < 0.002 && Math.abs(p.b[1] - g.lo) < 0.003).map((p) => ({ p, d: dist(p) })).filter((x) => x.d < 150).sort((a, b) => a.d - b.d);
+    const cand = [...(dentroP ? [{ p: dentroP, d: 0 }] : []), ...vic].filter((x, i, A) => A.findIndex((y) => y.p.fo === x.p.fo && y.p.num === x.p.num) === i).slice(0, 3)
+      .map(({ p, d }) => ({ foglio: String(fogDi(p.fo).n), sez: fogDi(p.fo).sez, particella: p.num, d: Math.round(d) }));
+    out.candidati = cand; if (cand[0]) Object.assign(out, { foglio: cand[0].foglio, particella: cand[0].particella, sez: cand[0].sez, sicuro: !!dentroP && g.civico });
+    return out;
+  }
+
+  Object.assign(MP, { _indice: (c) => indice(c), localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo });
   window.Mappa = MP;
 })();

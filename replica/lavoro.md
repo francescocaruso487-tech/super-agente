@@ -210,3 +210,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v154 – Smistamento automatico delle novità (niente pulsanti)
 - Tolti i riquadri «Novità per le tue pratiche» e «Commentala ora / Non serve». Ogni giorno (25 s dopo l'apertura, poi ogni 30 min se non fatto) la «segreteria tecnica» legge fino a 40 novità degli ultimi 4 giorni e le confronta con le pratiche in corso e le 10 archiviate più recenti, con l'IA sul senso e non sulle parole (1 domanda); scarta da sola il resto.
 - Per ogni abbinamento (max 2 per pratica, 8 al giorno) il tecnico competente scrive da solo nella chat della pratica, verificando sul web; per le archiviate dice se conviene ricontattare il cliente. Segno 📣 N nella Scrivania e negli elenchi (si azzera aprendo la pratica), notifica ntfy sul canale degli avvisi. Test smistamento.py.
+
+## v155 – Dalla chat alla mappa: via e comune → foglio e particella
+- Causa del bug: senza dati dell'immobile la mappa si apriva sull'ultima vista salvata (es. Sparanise).
+- mappa.js: indirizzoNelTesto (via/piazza/contrada… + nome + civico anche in frasi dettate), comuneVicino (comune più vicino alla via, parole intere), localizza (Nominatim con civico → indice catastale: particella che contiene il punto o le 3 più vicine entro 150 m, con sezione).
+- Chat: quando scrivi o detti un indirizzo il tecnico risponde «📍 Ho cercato sulla mappa…: foglio, particella (altre vicine…)», dati salvati DA CONFERMARE; la 🗺️ si apre sulla particella; «Usa nella pratica» li conferma. Test chat_mappa.py.
