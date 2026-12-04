@@ -240,3 +240,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Titoli da progetto per le pratiche: dopo la prima risposta (o la prima domanda del colloquio) l'IA legge l'inizio della pratica e scrive «Tipo di richiesta + oggetto – luogo» (es. «Richiesta acquisto terreno agricolo – Sant'Arpino»), poi l'app aggiunge « – Cliente». All'IA il nome del cliente non arriva (resta mascherato). `titolaPratica(pid, forza)`, campi `titAuto`, `titMan` (rinominata a mano: non si tocca più), `titNuova` (pratiche nate dall'accoglienza o «– nuova pratica» dal fascicolo).
 - Pratiche già esistenti: una volta sola dopo l'aggiornamento, 8 s dopo l'apertura, riscrive i titoli delle pratiche in corso (una richiesta per pratica, una alla volta); se l'IA non risponde si ferma e riprova all'apertura dopo (`ass_titoli_ok`). Archiviate non toccate. In più: tasto «🏷️ Titolo automatico» nella pratica e «🏷️ Titoli da progetto…» in Scrivania.
 - Test: `replica/test/e2e/titolo_progetto.py`.
+
+## v162 (4 dic 2026)
+- Chat e riunioni coi tecnici leggibili, un messaggio alla volta: chi arriva mentre un collega sta ancora parlando aspetta il suo turno (`V.fronte`, `sorveglia`, `svela`) e compare solo quando la voce arriva a lui. Senza voce, dopo la prima risposta i colleghi aspettano il tocco su «⏭ Avanti». L'ingresso automatico dei colleghi non interrompe più chi sta parlando (prima `rispondiIngresso` chiamava `zitto()`).
+- Lettore fisso in alto stile audio WhatsApp (`#ass-lettore`, fuori dalla scheda animata): chi parla, «↪ chiamato da…», frase N di M, chi è in coda, chi sta preparando la risposta; ⏪ ⏸ ⏩ 📍, «⏭ Prossimo/Salta», ✕ ferma e mostra tutto.
+- Niente scorrimento in fondo mentre il lettore lavora: si porta in vista solo l'inizio del messaggio che comincia a parlare; se scorri tu, per 6 secondi non si muove niente.
+- La «🤝 Riunione con i colleghi» ora si ascolta: parere per parere e poi la sintesi.
+- 🎧 Conversazione continua (facoltativa, `ass_libere`): finita la risposta il microfono si riapre da solo, una pausa di 2 secondi invia, «basta» la spegne, 12 secondi di silenzio la mettono in pausa. Usa il riconoscimento vocale del telefono (gratis).
+- Test: `replica/test/e2e/lettore_turni.py`, `replica/test/e2e/lettore_mani_libere.py`.
