@@ -877,3 +877,4 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-prof{scroll-snap-type:x proximity;scroll-padding:0 40%;-webkit-overflow-scrolling:touch}.ass-prof::-webkit-scrollbar{display:none}.ass-prof .chip{scroll-snap-align:center}
 .ass-uso-b{flex:0 0 auto;white-space:nowrap}
 .ass-usobox{position:relative}.ass-usox{position:absolute;top:8px;right:8px}
+.ass-titoli{margin:-2px 0 8px}
