@@ -224,3 +224,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v158 – Apprendimento automatico
 - «Da imparare» non richiede più l'utente: ogni 30 minuti ad app aperta (e 40 s dopo l'avvio) fino a 6 argomenti vengono studiati dal «responsabile della formazione» con verifica sul web; le schede (ass_apprese) entrano nel prompt della figura («Competenze che hai studiato da solo»), gli argomenti vecchi o pubblicitari sono scartati e tutti spariscono dalla lista. Notizie più vecchie di 21 giorni escluse. Riquadro «📚 Imparato da soli». Test auto_apprendimento.py.
+
+## v159 (4 dic 2026)
+- IA di riserva per gli assistenti: quando Gemini risponde 429 (limite gratuito) o non risponde, l'app passa da sola a OpenRouter (modelli gratuiti `:free`, elenco aggiornato da openrouter.ai/api/v1/models) e poi a Groq (llama-3.3-70b, gpt-oss-120b, qwen3-32b…). Chiavi facoltative salvate solo sul telefono (`ass_okey`, `ass_gkey`) nella schermata 🔑 Chiavi IA.
+- Le riserve rispondono solo col testo: niente documenti allegati né ricerca web (lo segnala nella risposta). Limite giornaliero OpenRouter (50/giorno senza credito) riconosciuto: si ferma fino a mezzanotte UTC e passa a Groq.
+- Voce e verifica delle norme restano su Gemini. Test: `replica/test/e2e/riserve.py`.
