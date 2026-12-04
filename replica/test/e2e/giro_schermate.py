@@ -12,7 +12,7 @@ SCHERMATE=[("Notizie","vaiTab('novita')"),("Altro","vaiTab('altro')"),("Cerca","
  ("Studio Tutte","vaiTab('studio');aggiornaStudio();document.querySelector('[data-ass-tutte]').click()"),
  ("Accoglienza","document.querySelector('[data-ass-acc]').click()"),("Rubrica","document.querySelector('[data-ass-rub]').click()"),("Scheda cliente","document.querySelector('[data-ass-cli=c1]').click()"),
  ("Calcolatori","document.querySelector('[data-ass-calc]').click()"),("Compensi","document.querySelector('[data-ass-inc]').click()"),("Agenda","document.querySelector('[data-ass-age]').click()"),
- ("Geometra","document.querySelector('[data-ass-fig=geometra]').click()"),("Pratica chat","document.querySelector('[data-ass-apri]').click()"),
+ ("Geometra","document.querySelector('[data-ass-prat]').click();document.querySelector('[data-ass-fig=geometra]').click()"),("Pratica chat","document.querySelector('[data-ass-apri]').click()"),
  ("Compiti","document.querySelector('[data-ptab=compiti]').click()"),("Modelli","document.querySelector('[data-ptab=modelli]').click()"),("Modello CILA","document.querySelector('[data-ass-mod=cila]').click()"),
  ("Doc","document.querySelector('[data-ass-modx]')?.click();document.querySelector('[data-ptab=doc]').click()"),("Attrezzi","document.querySelector('[data-ptab=attrezzi]').click()"),("Dati","document.querySelector('[data-ptab=dati]').click()"),
  ("Uscita","window.indietroApp&&0;vaiTab('novita');window.scrollTo(0,0);window.indietroApp()")]
