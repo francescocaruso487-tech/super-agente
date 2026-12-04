@@ -221,3 +221,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v157 – Formatori sulla sicurezza (Geometra)
 - Modello formatoresic con Come si fa, strumento formatore (prerequisito, criterio, triennio, ore mancanti, responsabile del progetto), novità operativa; filtro dei temi imparati allargato a «Corso datore di lavoro», «accordo stato regioni 2025», «formatori… sicurezza». Dettagli: competenze/2026-12-04-formatori-sicurezza-geometra.md
+
+## v158 – Apprendimento automatico
+- «Da imparare» non richiede più l'utente: ogni 30 minuti ad app aperta (e 40 s dopo l'avvio) fino a 6 argomenti vengono studiati dal «responsabile della formazione» con verifica sul web; le schede (ass_apprese) entrano nel prompt della figura («Competenze che hai studiato da solo»), gli argomenti vecchi o pubblicitari sono scartati e tutti spariscono dalla lista. Notizie più vecchie di 21 giorni escluse. Riquadro «📚 Imparato da soli». Test auto_apprendimento.py.
