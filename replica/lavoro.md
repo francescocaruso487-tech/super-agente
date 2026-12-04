@@ -235,3 +235,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Una sola sezione accesa alla volta: `sez()` e `azzeraSez()`. Prima Bacheca restava accesa e copriva Calcolatori/Compensi/Rubrica, e con Calcolatori/Compensi/Agenda restava acceso anche il professionista: due voci accese → la riga si centrava su quella sbagliata.
 - Contatore richieste: niente più «📊 Oggi N richieste · ⚠️ limite raggiunto» nella barra, ora un bottoncino «📊 N» / «⚠️ N» accanto alla ricerca. Il pannello si apre sotto la ricerca, ha la ✕ e si chiude da solo cambiando sezione. Conta i «limite raggiunto» per fornitore (Google, OpenRouter, Groq; `ass_uso.qf`).
 - Test: `replica/test/e2e/barra_studio.py`; aggiornati `scelta_centrata.py` e `giro_schermate.py` (tocco su Pratiche prima del professionista).
+
+## v161 (4 dic 2026)
+- Titoli da progetto per le pratiche: dopo la prima risposta (o la prima domanda del colloquio) l'IA legge l'inizio della pratica e scrive «Tipo di richiesta + oggetto – luogo» (es. «Richiesta acquisto terreno agricolo – Sant'Arpino»), poi l'app aggiunge « – Cliente». All'IA il nome del cliente non arriva (resta mascherato). `titolaPratica(pid, forza)`, campi `titAuto`, `titMan` (rinominata a mano: non si tocca più), `titNuova` (pratiche nate dall'accoglienza o «– nuova pratica» dal fascicolo).
+- Pratiche già esistenti: una volta sola dopo l'aggiornamento, 8 s dopo l'apertura, riscrive i titoli delle pratiche in corso (una richiesta per pratica, una alla volta); se l'IA non risponde si ferma e riprova all'apertura dopo (`ass_titoli_ok`). Archiviate non toccate. In più: tasto «🏷️ Titolo automatico» nella pratica e «🏷️ Titoli da progetto…» in Scrivania.
+- Test: `replica/test/e2e/titolo_progetto.py`.

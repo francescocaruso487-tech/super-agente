@@ -1270,7 +1270,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function renderScrivania() {
     const L = PR.filter((p) => p.stato === "aperta" || (p.nuoviAvvisi || 0) > 0).sort((a, b) => ((b.nuoviAvvisi || 0) > 0) - ((a.nuoviAvvisi || 0) > 0) || (b.agg || 0) - (a.agg || 0)).slice(0, 8);
     if (!L.length) return "";
-    return `<div class="ass-area"><div class="ass-area-t"><span>🗂️ Scrivania</span><small>${L.length} in corso</small></div>${L.map((p) => { const f = FIGURE.find((x) => x.id === p.fig) || {}, s2 = inSospeso(p), d2 = docInCorso(p); return `<button class="ass-faldone" data-ass-apri="${p.id}"><span class="ass-ic">${f.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}${(p.nuoviAvvisi || 0) > 0 ? ` <span class="ass-opp-b">📣 ${p.nuoviAvvisi}</span>` : ""}</b><small>${esc(f.nome || "")} · ${dataB(p.agg || p.creata)}${d2.length ? " · " + esc(d2.map((x) => x.nome + " " + x.pc).join(", ")) : ""}</small>${s2.length ? `<small class="ass-sosp">⏸️ ${esc(s2[0])}</small>` : ""}</span></button>`; }).join("")}</div>`;
+    return `<div class="ass-area"><div class="ass-area-t"><span>🗂️ Scrivania</span><small>${L.length} in corso</small></div>${haIA() && PR.some((p) => p.stato === "aperta" && !p.corso && !p.titMan && !p.titAuto) ? `<button class="mini ass-titoli" data-ass-titoli>🏷️ Titoli da progetto per le pratiche in corso</button>` : ""}${L.map((p) => { const f = FIGURE.find((x) => x.id === p.fig) || {}, s2 = inSospeso(p), d2 = docInCorso(p); return `<button class="ass-faldone" data-ass-apri="${p.id}"><span class="ass-ic">${f.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}${(p.nuoviAvvisi || 0) > 0 ? ` <span class="ass-opp-b">📣 ${p.nuoviAvvisi}</span>` : ""}</b><small>${esc(f.nome || "")} · ${dataB(p.agg || p.creata)}${d2.length ? " · " + esc(d2.map((x) => x.nome + " " + x.pc).join(", ")) : ""}</small>${s2.length ? `<small class="ass-sosp">⏸️ ${esc(s2[0])}</small>` : ""}</span></button>`; }).join("")}</div>`;
   }
   function renderPratica(f, p) {
     const M = msgs();
@@ -1278,7 +1278,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (A.frasi) h += pannelloFrasi(p);
     if (A.orariP) h += pannelloOrari(p);
     { const cf = conflitti(p).filter((x) => !(p.confOk || []).includes(x.pid)); if (cf.length) h += `<div class="ass-gate ass-conf">⚖️ <b>Possibile conflitto di interessi.</b> ${esc((cliente(p.cliente) || {}).nome || "")} compare anche in: ${cf.map((x) => `<a data-ass-apri="${x.pid}">${esc(x.titolo)}${x.di ? " (cliente " + esc(x.di) + ")" : ""}</a>`).join(", ")}. Controlla che non sia la controparte. <button class="mini" data-ass-confok>Verificato, nessun conflitto</button></div>`; }
-    const azioni = `      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
+    const azioni = `      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-titia>🏷️ Titolo automatico</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
     const pt = A.ptab || "chat", nD = (A.docs[p.id] || []).length;
     h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📁", "Faldone" + (nD ? " " + nD : "")], ["attrezzi", "🧰", "Attrezzi"], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
     const cc = cliente(p.cliente);
@@ -2385,6 +2385,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     A.attesa = false; A.inPratica = null; A.docInCorso = null; A.lavoro = null;
     aggiorna(); if (A.aperta === pid) vaiUltimo();
     if (testo && !opz.nascondi && !opz.modulo && !opz.azione && !opz.swDoc && !A.errore) programmaUfficio(pid);
+    if (!A.errore) { const pt = pratica(pid); if (pt && pt.titNuova && !pt.titAuto && !pt.titMan) setTimeout(() => titolaPratica(pid), 1500); }
     if (autoC && !A.annullato && A.aperta === pid && !A.errore) {
       const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi], ok = (id) => FIGURE.some((f) => f.id === id) && id !== autoC.chi;
       if (autoC.regia) {
@@ -2955,6 +2956,33 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   // durante il colloquio: è una domanda del cliente solo se ha il punto interrogativo o comincia come una domanda
   const eDomandaForte = (t) => /\?\s*$|\?\s/.test(t) || /^\s*(ma\s+|e\s+|scusi,?\s+|senta,?\s+)?(come|quanto|quanti|quale|quali|quando|perch[eé]|posso|possiamo|si pu[oò]|serve|devo|dobbiamo|bisogna|conviene|cosa|[eè]'? possibile|ho diritto|mi spieg|vorrei (sapere|capire)|che differenza)\b/i.test(t);
   const ISTR_CLIENTE = "IL CLIENTE TI HA FATTO DELLE DOMANDE. Rispondi direttamente al cliente, dandogli del lei, in modo ESAUSTIVO e COMPLETO: individua tutte le domande (anche quelle implicite) e rispondi a ognuna, numerandole se sono più di una; spiega con parole semplici (se usi un termine tecnico spiegalo), con esempi concreti, cosa si può fare e cosa no, tempi, costi indicativi (tasse, diritti, onorari tipici se li conosci), rischi e sanzioni, documenti da preparare, enti coinvolti e alternative. Non rimandare la risposta e non sostituirla con domande: se mancano dati, rispondi per i casi più probabili e chiedi alla fine al massimo 2 dati. Chiudi con 'Come possiamo aiutarla noi': cosa fa lo studio per lui, quali professionisti coinvolgiamo e il primo passo concreto, con tono cordiale e senza insistere.";
+  // ---------- 🏷️ titolo da progetto: l'IA legge l'inizio della pratica e scrive «Richiesta – oggetto – luogo», poi il cliente ----------
+  const pulisciTitolo = (t) => String(t || "").split("\n").map((x) => x.trim()).find(Boolean)?.replace(/\{\{[^}]*\}\}|\[[^\]]*\]/g, "").replace(/^(?:titolo\s*:\s*)/i, "").replace(/^["«“*#\s]+|["»”*.\s]+$/g, "").replace(/(\s*[–-]\s*)+$/, "").replace(/\s*[–-]\s*[–-]\s*/g, " – ").replace(/\s{2,}/g, " ").trim().slice(0, 80) || "";
+  async function titolaPratica(pid, forza, tent = 0) {
+    const p = pratica(pid); if (!p || p.corso || !haIA() || (!forza && (p.titMan || p.titAuto)) || (A.titIn = A.titIn || {})[pid]) return false;
+    if (A.attesa) { if (tent < 20) setTimeout(() => titolaPratica(pid, forza, tent + 1), 4000); return false; } // aspetta che finisca la risposta in corso
+    const conv = msgsDi(pid).filter((m) => (m.r === "u" || m.r === "a") && m.t).slice(0, 6).map((m) => (m.r === "u" ? "Richiesta: " : "Studio: ") + String(m.t).replace(/\s+/g, " ").slice(0, 500)).join("\n");
+    const imm = p.imm || {}, luogo = [imm.indirizzo, imm.comune].filter(Boolean).join(", "), fig = (FIGURE.find((x) => x.id === p.fig) || {}).nome || "";
+    const src = conv || p.note || ""; if (src.trim().length < 8) return null; // niente da leggere: resta il titolo che c'è
+    const vecchio = A.lavoro; A.lavoro = pid; A.titIn[pid] = true;
+    try {
+      const r = await rispondi(`Professionista: ${fig}.${luogo ? " Immobile: " + luogo + "." : ""}\nInizio della pratica:\n${src}`, { senzaStoria: true,
+        sistema: "Dai un TITOLO DA PROGETTO a questa pratica di uno studio tecnico, come lo scriverebbe un geometra sulla copertina della cartella: tipo di richiesta o di pratica + oggetto + luogo (Comune o località, se noto). Esempi: «Richiesta acquisto terreno agricolo – Sant'Arpino», «CILA ristrutturazione bagno – Aversa», «SCIA antincendio capannone – Marcianise», «Voltura catastale appartamento – Caserta», «Successione e volture – Maddaloni», «Consulenza sanatoria veranda – Caserta». Massimo 65 caratteri, italiano, iniziale maiuscola. NIENTE nomi di persone (il cliente lo aggiunge l'app), niente virgolette, emoji o punto finale. Non inventare dati che non ci sono (se manca il luogo, ometti il luogo). Rispondi SOLO con il titolo." });
+      const t = pulisciTitolo(r.testo); if (t.length < 6 || /^(non |mi dispiace|errore)/i.test(t)) return false;
+      const q = pratica(pid); if (!q || (!forza && q.titMan)) return false;
+      const cl = cliente(q.cliente); q.titolo = t + (cl && cl.nome && !t.includes(cl.nome) ? " – " + cl.nome : ""); q.titAuto = Date.now(); if (forza) q.titMan = false; salvaLista(); aggiorna(); return true;
+    } catch (e) { return false; } finally { A.lavoro = vecchio; delete A.titIn[pid]; }
+  }
+  window.titolaPratica = titolaPratica;
+  // una volta sola dopo l'aggiornamento: titoli da progetto anche per le pratiche già in corso (una richiesta all'IA per pratica, una alla volta).
+  // Se l'IA non risponde (limite raggiunto, niente rete) si ferma e riprova alla prossima apertura dell'app.
+  async function riordinaTitoliEsistenti() {
+    if (get("ass_titoli_ok", false) || !haIA()) return;
+    const L = PR.filter((p) => p.stato === "aperta" && !p.corso && !p.titMan && !p.titAuto);
+    for (const p of L) { if ((await titolaPratica(p.id)) === false) return; }
+    put("ass_titoli_ok", true);
+  }
+  setTimeout(() => { if (!window.__test_no_titoli) riordinaTitoliEsistenti(); }, 8000);
   function accogli(testo, opz = {}) {
     const { c } = estraiDati(testo), cl = trovaCliente(c), ripresa = cl ? trovaPratica(cl, testo) : null;
     A.acc = false; A.imparare = false; A.ptab = "chat"; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; A.accTesto = "";
@@ -2964,7 +2992,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       const M = msgsDi(p.id); M.push({ r: "v", k: "ripreso", t: `Fascicolo ripreso: ${p.titolo.includes(cl.nome) ? p.titolo : cl.nome + " · " + p.titolo}`, d: Date.now() }); put("ass_p_" + p.id, M);
       annuncio = `Bentornato. Riprendo la pratica: ${p.titolo.replace(cl.nome + " – ", "")}.`;
     } else {
-      const sm = smista(testo); p = { id: nuovoId(), fig: sm.fig, team: sm.team, titolo: "", note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} };
+      const sm = smista(testo); p = { id: nuovoId(), fig: sm.fig, team: sm.team, titolo: "", titNuova: true, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} };
       if (cl) p.cliente = cl.id;
       PR.push(p); salvaLista(); A.aperta = p.id; A.fig = sm.fig;
       if (cl) { const M = msgsDi(p.id); const n = PR.filter((x) => x.cliente === cl.id).length; M.push({ r: "v", k: "ripreso", t: `Nuova pratica nel fascicolo di ${cl.nome} (${n} in tutto)`, d: Date.now() }); put("ass_p_" + p.id, M); }
@@ -2984,10 +3012,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const domanda = eDomanda(testo);
     if (domanda && haIA()) {
       // prima la risposta completa alle domande del cliente, poi (se attivo) il colloquio per raccogliere i dati
-      invia(testo, { tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true); });
+      invia(testo, { tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true).then(() => titolaPratica(p.id)); else if (!ripresa) titolaPratica(p.id); });
     } else if (!ripresa && get("ass_coll", true) && haIA()) {
       const M = msgsDi(p.id); M.push({ r: "u", t: testo, d: Date.now() }); put("ass_p_" + p.id, M); aggiorna();
-      apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { M.pop(); put("ass_p_" + p.id, M); invia(testo, { tieniVoce: true }); } });
+      apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { M.pop(); put("ass_p_" + p.id, M); invia(testo, { tieniVoce: true }); } else titolaPratica(p.id); });
     } else invia(testo, { tieniVoce: true, cliente: domanda });
   }
   const nuovoClienteVoce = (testo) => accogli(testo, { voce: true });
@@ -3325,7 +3353,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-bastadom]")) { if (A.aperta) rispostaColloquio(A.aperta, "basta domande"); return; }
     if (t.closest("[data-ass-colloquio]")) { const p = pratica(A.aperta); if (!p || A.attesa) return; if (p.coll) { p.coll.fatti = []; p.coll.colleghi = []; } apriColloquio(p.id, A.fig || p.fig, sintesiCaso(p.id) || p.titolo).then((ok) => { if (!ok) { A.errore = A.errore || "Non sono riuscito ad avviare il colloquio: riprova tra poco."; aggiorna(); } }); return; }
     const npc = t.closest("[data-ass-npcli]");
-    if (npc) { const cl = cliente(npc.dataset.assNpcli); if (!cl) return; const p = { id: nuovoId(), fig: A.fig || "geometra", team: [], cliente: cl.id, titolo: `${cl.nome} – nuova pratica`, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); A.rubrica = false; A.cliEdit = null; A.acc = false; A.aperta = p.id; A.ptab = "chat"; aggiorna(); window.scrollTo(0, 0); const i = $("#ass-in"); if (i) { i.placeholder = "Cosa deve fare il cliente? (la pratica verrà assegnata al professionista giusto)"; i.focus(); } return; }
+    if (npc) { const cl = cliente(npc.dataset.assNpcli); if (!cl) return; const p = { id: nuovoId(), fig: A.fig || "geometra", team: [], cliente: cl.id, titolo: `${cl.nome} – nuova pratica`, titNuova: true, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); A.rubrica = false; A.cliEdit = null; A.acc = false; A.aperta = p.id; A.ptab = "chat"; aggiorna(); window.scrollTo(0, 0); const i = $("#ass-in"); if (i) { i.placeholder = "Cosa deve fare il cliente? (la pratica verrà assegnata al professionista giusto)"; i.focus(); } return; }
     if (t.closest("[data-ass-acc]")) { A.imparare = false; A.acc = true; A.aperta = null; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-fig],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-tutte],[data-ass-vaip]")) { A.acc = false; A.imparare = false; A.farsi = false; }
     if (t.closest("[data-ass-entra]")) {
@@ -3366,7 +3394,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const ap = t.closest("[data-ass-apri]");
     if (ap) { const pa = pratica(ap.dataset.assApri); if (pa && pa.nuoviAvvisi) { pa.nuoviAvvisi = 0; salvaLista(); } A.ptab = "chat"; A.homeFig = A.fig; A.aperta = ap.dataset.assApri; A.fig = (pratica(A.aperta) || {}).fig || A.fig; A.chiama = false; A.bozza = ""; A.errore = ""; A.dati = false; A.scorri = true; aggiorna(); return; }
     if (t.closest("[data-ass-studio]")) { if (A.homeFig) A.fig = A.homeFig; A.aperta = null; A.modulo = null; A.errore = ""; A.dati = false; aggiorna(); window.scrollTo(0, 0); return; }
-    if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); salvaLista(); aggiorna(); } return; }
+    if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); p.titMan = true; salvaLista(); aggiorna(); } return; }
+    const tia = t.closest("[data-ass-titia]"); if (tia) { const p = pratica(A.aperta); if (!p) return; tia.disabled = true; tia.textContent = "🏷️ Scrivo il titolo…"; titolaPratica(p.id, true).then((ok) => { if (!ok) { A.errore = "Non sono riuscito a scrivere il titolo: riprova tra poco."; aggiorna(); } }); return; }
+    const tit = t.closest("[data-ass-titoli]"); if (tit) { const L = PR.filter((p) => p.stato === "aperta" && !p.corso && !p.titMan && !p.titAuto); if (!L.length) { tit.textContent = "🏷️ Titoli già sistemati"; return; } if (!confirm(`Riscrivo come titoli da progetto i nomi di ${L.length} pratiche in corso? Quelli che rinomini a mano da adesso in poi non verranno più toccati.`)) return; tit.disabled = true; (async () => { let i = 0; for (const p of L) { tit.textContent = `🏷️ ${++i}/${L.length}…`; await titolaPratica(p.id); } aggiorna(); })(); return; }
     const ptb = t.closest("[data-ptab]");
     if (ptb) { A.ptab = ptb.dataset.ptab; A.vediDoc = null; A.gate = null; A.pdfMix = false; A.occhiDoc = null; A.verAperte = false; A.cmpVer = null; A.modDoc = false; A.stileEd = false; A.errore = ""; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-dati]")) { A.ptab = "dati"; A.dati = !A.dati; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
