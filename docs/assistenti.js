@@ -96,7 +96,7 @@
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
   if (window.CALCOLI) window.CALCOLI.CALC.forEach((c) => { if (["iva", "interessi", "combinazioni", "trave", "costoaz"].includes(c.id) && !c.per.includes("costruttore")) c.per.push("costruttore"); });
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
-  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello" };
+  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey" };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   // salvataggio: se la memoria dell'app è piena non perdiamo dati in silenzio
   const put = (k, v) => {
@@ -110,6 +110,10 @@
   };
   const A = { acc: true, fig: get(K.fig, "geometra"), chat: get(K.chat, {}), bozza: "", attesa: false, errore: "", impost: false };
   const API = "https://generativelanguage.googleapis.com/v1beta";
+  // IA di riserva quando Google finisce le richieste gratuite: OpenRouter (modelli :free) e Groq
+  const OR = "https://openrouter.ai/api/v1", GQ = "https://api.groq.com/openai/v1";
+  const riserve = () => !!(get(K.okey, "") || get(K.gkey, ""));
+  const haIA = () => !!(get(K.key, "") || riserve());
   const figura = () => FIGURE.find((f) => f.id === A.fig) || FIGURE[0];
   // ---------- archivio pratiche (solo su questo telefono) ----------
   const nuovoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -475,13 +479,19 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       contents: [...storia, { role: "user", parts: [...(opz.parti || []), { text: domanda }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
+    let errG;
+    if (key) { try { return await provaGemini(key, base, opz, trovati); } catch (e) { if (e.message === "ANNULLATO") throw e; errG = e; } }
+    if (riserve()) { try { return await rispondiRiserve(base, trovati, errG); } catch (e) { if (e.message === "ANNULLATO") throw e; if (!errG || e.stato === 429) errG = e; } }
+    throw errG || new Error("CHIAVE");
+  }
+  async function provaGemini(key, base, opz, trovati) {
     passo("Collegamento a Google…");
     const lista = await modelli(key);
     const salta = get("ass_skip", {});
     // prima il modello migliore (anche "pro"), poi i flash: il piano gratuito può non includere i pro
     const fl = lista.filter((m) => /flash/.test(m) && !/lite/.test(m)).slice(0, 2), pr = lista.filter((m) => /pro/.test(m)).slice(0, 1), li = lista.filter((m) => /lite/.test(m)).slice(0, 1);
     const ordine = (A.profondo ? [...pr, ...fl, ...li] : [...fl, ...pr, ...li]).filter((m) => !(salta[m] > Date.now()));
-    if (!ordine.length) ordine.push(...lista.slice(0, 2));
+    if (!ordine.length && !riserve()) ordine.push(...lista.slice(0, 2));
     let ultimo;
     for (const m of ordine) {
       for (const web of (opz.web ? [true, false] : [false])) {
@@ -502,6 +512,72 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           if (e.stato === 408) { salta[m] = Date.now() + 36e5; put("ass_skip", salta); }
           if (e.stato === 429 || e.stato === 404 || e.stato === 403) { salta[m] = Date.now() + (e.stato === 429 ? 36e5 : 7 * 864e5); put("ass_skip", salta); }
           break; // passa al modello successivo
+        }
+      }
+    }
+    if (!ultimo) { ultimo = new Error("Limite gratuito di Google raggiunto"); ultimo.stato = 429; }
+    throw ultimo;
+  }
+
+  // ---------- IA di riserva: OpenRouter (modelli gratuiti :free) e Groq ----------
+  // stesso formato di domanda (OpenAI): sistema + storia + domanda; i documenti allegati non passano (solo testo)
+  function formatoOAI(base) {
+    const tx = (parts) => (parts || []).map((p) => p.text || "").filter(Boolean).join("\n");
+    const allegati = base.contents.some((c) => (c.parts || []).some((p) => p.inline_data || p.inlineData));
+    const msgs = [], sys = tx((base.systemInstruction || {}).parts);
+    if (sys) msgs.push({ role: "system", content: sys });
+    for (const c of base.contents) { const t = tx(c.parts); if (t) msgs.push({ role: c.role === "model" ? "assistant" : "user", content: t }); }
+    return { msgs, allegati };
+  }
+  const OR_RISERVA = ["deepseek/deepseek-chat-v3-0324:free", "openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-235b-a22b:free", "google/gemma-3-27b-it:free", "mistralai/mistral-small-3.2-24b-instruct:free"];
+  const GROQ_MOD = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b", "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.1-8b-instant"];
+  // elenco aggiornato dei modelli gratuiti di OpenRouter (pubblico, senza chiave), un giorno in memoria
+  async function modelliOR() {
+    const c = get("ass_or_mod", null);
+    if (c && Date.now() - c.t < 864e5 && c.lista.length) return c.lista;
+    const r = await conTempo(OR + "/models", {}, 20000); if (!r.ok) throw new Error("Rete " + r.status);
+    const pref = [/deepseek.*(v3|chat|r1)/, /gpt-oss-120b/, /llama-3\.3-70b/, /qwen3.*(235b|next)/, /kimi|glm-4/, /gemma-3-27b/, /mistral-small/, /llama-4/];
+    const pt = (id) => { const i = pref.findIndex((x) => x.test(id)); return i < 0 ? 99 : i; };
+    const lista = ((await r.json()).data || [])
+      .filter((m) => /:free$/.test(m.id) && (m.context_length || 0) >= 32000 && ((m.architecture || {}).output_modalities || ["text"]).includes("text") && !/coder|vl|vision|guard|embed/i.test(m.id))
+      .sort((a, b) => pt(a.id) - pt(b.id) || (b.context_length || 0) - (a.context_length || 0)).map((m) => m.id).slice(0, 6);
+    if (!lista.length) throw new Error("Nessun modello gratuito");
+    put("ass_or_mod", { t: Date.now(), lista });
+    return lista;
+  }
+  async function chiamaOAI(url, key, modello, msgs, extraH, maxTok) {
+    const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, 90000);
+    const d = await r.json().catch(() => ({}));
+    contaUso(modello, r.status);
+    const err = d.error || (((d.choices || [])[0] || {}).error);
+    if (!r.ok || err) { const em = err && (err.message || err); const e = new Error(typeof em === "string" ? em : "Errore " + r.status); e.stato = r.ok ? +((err || {}).code) || 500 : r.status; throw e; }
+    return ((((d.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  }
+  async function rispondiRiserve(base, trovati, errG) {
+    const { msgs, allegati } = formatoOAI(base), salta = get("ass_skip", {}), ok = get(K.okey, ""), gk = get(K.gkey, ""), forn = [];
+    const domani = () => { const d = new Date(); d.setUTCHours(24, 0, 5, 0); return d.getTime(); }; // OpenRouter azzera il conteggio a mezzanotte UTC
+    if (ok && !(salta.openrouter > Date.now())) forn.push(["OpenRouter", "openrouter", OR, ok, await modelliOR().catch(() => OR_RISERVA), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192]);
+    if (gk && !(salta.groq > Date.now())) forn.push(["Groq", "groq", GQ, gk, GROQ_MOD, {}, 4096]);
+    const perche = errG && errG.stato === 429 ? "Google ha finito le richieste gratuite" : "Google non risponde";
+    let ultimo;
+    for (const [nome, id, url, k, lista, h, mt] of forn) {
+      for (const m of lista.filter((x) => !(salta[x] > Date.now()))) {
+        if (A.annullato) throw new Error("ANNULLATO");
+        try {
+          passo(`${perche}: rispondo con ${nome} (${m.replace(/:free$/, "")})…`);
+          const testo = await chiamaOAI(url, k, m, msgs, h, mt);
+          if (!testo) { ultimo = new Error("Risposta vuota"); continue; }
+          const nota = allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : "";
+          return { testo: nota + testo, modello: `${nome} · ${m.replace(/:free$/, "")}`, web: [], trovati };
+        } catch (e) {
+          ultimo = e;
+          if (e.message === "ANNULLATO") throw e;
+          if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id === "groq")) { salta[id] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); break; }
+          if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
+          if (e.stato === 429 || e.stato === 408) salta[m] = Date.now() + 36e5;
+          else if (e.stato === 404) salta[m] = Date.now() + 7 * 864e5;
+          else if (e.stato === 400) salta[m] = Date.now() + 864e5;
+          put("ass_skip", salta);
         }
       }
     }
@@ -533,14 +609,20 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
 
   // ---------- interfaccia ----------
   function schermataChiave() {
+    const ha = (k) => (get(k, "") ? ' <small class="ass-nota">✅ già salvata: lascia vuoto per tenerla</small>' : "");
     return `<div class="ass-box"><h3>🤖 Assistenti professionali</h3>
       <p>Fai domande a un commercialista, geometra, ingegnere, notaio… virtuale che conosce anche gli aggiornamenti raccolti dall'app. Usa l'IA gratuita di Google (Gemini): serve una tua chiave personale, gratis, una sola volta.</p>
       <ol><li>Apri <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a> con il tuo account Google.</li>
       <li>Tocca <b>Crea chiave API</b> (Create API key) e copiala.</li>
       <li>Incollala qui sotto e tocca Salva.</li></ol>
-      <input id="ass-key" type="password" placeholder="Incolla la chiave (inizia con AQ. o AIza)" autocomplete="off">
-      <button class="pop-btn" data-ass-salva>Salva la chiave</button>
-      <p class="ass-nota">La chiave resta solo su questo telefono. Nel piano gratuito Google può usare le domande per migliorare i suoi servizi: non scrivere nomi, codici fiscali o dati personali dei clienti.</p>
+      <label class="ass-campo"><small>🔑 Chiave Google Gemini${ha(K.key)}</small><input id="ass-key" type="password" placeholder="Incolla la chiave (inizia con AQ. o AIza)" autocomplete="off"></label>
+      <details class="ass-vimp"${get(K.okey, "") || get(K.gkey, "") ? "" : " open"}><summary>🛟 IA di riserva quando Google finisce le richieste (facoltative, gratis)</summary>
+      <p class="ass-nota">Quando Google risponde «limite raggiunto», l'app passa da sola a OpenRouter e poi a Groq. Rispondono solo col testo (non leggono i documenti allegati e non cercano sul web).</p>
+      <label class="ass-campo"><small>OpenRouter: chiave da <a href="https://openrouter.ai/keys" target="_blank" rel="noopener"><b>openrouter.ai/keys</b></a>${ha(K.okey)}</small><input id="ass-okey" type="password" placeholder="Inizia con sk-or-" autocomplete="off"></label>
+      <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="Inizia con gsk_" autocomplete="off"></label>
+      ${get(K.okey, "") || get(K.gkey, "") ? '<button class="mini" data-ass-togliris>🗑️ Togli le chiavi di riserva</button>' : ""}</details>
+      <button class="pop-btn" data-ass-salva>Salva</button>${haIA() ? ' <button class="mini" data-ass-chiudimp>Chiudi</button>' : ""}
+      <p class="ass-nota">Le chiavi restano solo su questo telefono. Nei piani gratuiti Google e i modelli gratuiti di OpenRouter possono usare le domande per migliorare i loro servizi: non scrivere nomi, codici fiscali o dati personali dei clienti.</p>
       ${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}</div>`;
   }
   // ---------- modelli guidati ----------
@@ -884,7 +966,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     A.attesa = false; A.inPratica = null; aggiorna();
   }
   function render() {
-    if (!get(K.key, "") || A.impost) return schermataChiave();
+    if (!haIA() || A.impost) return schermataChiave();
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
@@ -1077,7 +1159,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (A.diz) h += pannelloDiz();
     if (A.avvisi) h += pannelloAvvisi();
     if (A.tec) h += `<div class="ass-nuova"><div class="ass-griglia"><b>🧑‍💼 I miei dati (compaiono come firmatario nei documenti)</b>${campi("t", T_CAMPI, tecnico())}</div><button class="pop-btn" data-ass-salvatec>Salva</button><button class="mini" data-ass-tec>Chiudi</button></div>`;
-    h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-avvisi>🔔 Avvisi e agenti</button><button class="mini" data-ass-ufftog>${get("ass_ufficio", "si") === "si" ? "🗂️ Ufficio: lavora da solo" : "🗂️ Ufficio: aspetta"}</button><button class="mini" data-ass-ingtog>${ingressoAuto() ? "🚪 Colleghi: entrano da soli" : "🚪 Colleghi: chiedono di entrare"}</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiave</button></div>
+    h += `</div><div class="ass-az"><button class="mini" data-ass-tec>🧑‍💼 I miei dati</button><button class="mini" data-ass-diz>📖 Dizionario dettatura</button><button class="mini" data-ass-avvisi>🔔 Avvisi e agenti</button><button class="mini" data-ass-ufftog>${get("ass_ufficio", "si") === "si" ? "🗂️ Ufficio: lavora da solo" : "🗂️ Ufficio: aspetta"}</button><button class="mini" data-ass-ingtog>${ingressoAuto() ? "🚪 Colleghi: entrano da soli" : "🚪 Colleghi: chiedono di entrare"}</button><button class="mini" data-ass-export>💾 Copia di sicurezza</button><label class="mini ass-imp">📥 Ripristina<input type="file" accept=".json,application/json" id="ass-import" hidden></label><button class="mini" data-ass-imp>🔑 Chiavi IA</button></div>
       <p class="ass-nota">Le pratiche restano solo su questo telefono: fai ogni tanto una copia di sicurezza. Il nome della cartella non viene inviato all'IA; domande e dati della pratica sì, quindi niente codici fiscali o dati personali.</p>`;
     return h;
   }
@@ -1515,11 +1597,11 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   const usoOggi = () => { const u = get("ass_uso", {}); return u.g === oggiK() ? u : { n: 0, m: {}, q: 0 }; };
   function chipUso() {
     const u = usoOggi(); if (!u.n) return "";
-    return `<button class="chip${u.q ? " ass-uso-warn" : ""}" data-ass-uso title="Richieste a Gemini fatte oggi da questo telefono">📊 Oggi ${u.n} richieste${u.q ? " · ⚠️ limite raggiunto" : ""}</button>`;
+    return `<button class="chip${u.q ? " ass-uso-warn" : ""}" data-ass-uso title="Richieste all'IA fatte oggi da questo telefono">📊 Oggi ${u.n} richieste${u.q ? " · ⚠️ limite raggiunto" : ""}</button>`;
   }
   function pannelloUso() {
     const u = usoOggi();
-    return `<div class="ass-docs ass-usobox"><b>📊 Richieste gratuite di oggi</b><p>${u.n} richieste a Gemini da questo telefono.${u.q ? ` <b>⚠️ ${u.q} volte Google ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo.` : ""}</p>
+    return `<div class="ass-docs ass-usobox"><b>📊 Richieste gratuite di oggi</b><p>${u.n} richieste all'IA da questo telefono (Gemini e riserve).${u.q ? ` <b>⚠️ ${u.q} volte Google ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e, se ci sono, alle IA di riserva (OpenRouter, Groq).` : ""}</p>
       ${Object.entries(u.m || {}).map(([m, n]) => `<div class="ass-comp"><span><b>${esc(m)}</b></span><span>${n}</span></div>`).join("")}
       ${(() => { let n = 0; try { for (const k of Object.keys(localStorage)) n += (localStorage.getItem(k) || "").length + k.length; } catch (e) {} const mb = n * 2 / 1048576, pc = Math.min(100, Math.round(mb / 5 * 100)); return `<p>💾 Memoria dell'app sul telefono: circa ${mb.toFixed(1)} MB su 5 (${pc}%)${pc >= 70 ? " — <b>quasi piena: fai la copia di sicurezza e archivia le pratiche chiuse</b>" : ""}. I documenti e le foto del Faldone stanno a parte e non contano qui.</p>`; })()}
       <small class="ass-nota">I limiti gratuiti cambiano per modello e li decide Google: li vedi su Google AI Studio (Rate limits). Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). Il conteggio riparte ogni giorno.</small><button class="mini" data-ass-uso>Chiudi</button></div>`;
@@ -1634,7 +1716,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   const tUff = {};
   function programmaUfficio(pid) { clearTimeout(tUff[pid]); tUff[pid] = setTimeout(() => ufficio(pid).catch(() => {}), 6000); }
   async function ufficio(pid) {
-    const p = pratica(pid); if (!p || p.stato !== "aperta" || !get(K.key, "") || get("ass_ufficio", "si") !== "si") return;
+    const p = pratica(pid); if (!p || p.stato !== "aperta" || !haIA() || get("ass_ufficio", "si") !== "si") return;
     const oggi = new Date().toISOString().slice(0, 10); p.ufficio = p.ufficio || { fatti: [] }; if ((p.ufficio.giorni || {})[oggi] >= 4) return;
     const team = [p.fig, ...(p.team || [])], M = MOD(), fatti = new Set([...(p.ufficio.fatti || []), ...msgsDi(pid).filter((m) => m.doc).map((m) => m.mid || "")]);
     const elenco = Object.entries(M).filter(([k, m]) => (m.per || []).some((f) => team.includes(f)) && !fatti.has(k)).slice(0, 80);
@@ -1677,7 +1759,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   const studioDi = (fid) => get("ass_studio", []).filter((x) => x.fig === fid && Date.now() - x.d < 45 * 864e5).slice(-8);
   async function studioQuotidiano(forza) {
     const oggi = new Date().toISOString().slice(0, 10), st = get("ass_studio_stato", {});
-    if ((!forza && st.giorno === oggi) || A.studiando || !get(K.key, "") || !(state.news || []).length) return;
+    if ((!forza && st.giorno === oggi) || A.studiando || !haIA() || !(state.news || []).length) return;
     const dopo = forza ? 0 : st.ultimaNews || Date.now() - 3 * 864e5;
     const N = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && (n.normativa || n.tipo === "ufficiale" || n.tipo === "software") && Date.parse(n.pubblicata || n.visto) > dopo)
       .sort((a, b) => Date.parse(b.pubblicata || b.visto) - Date.parse(a.pubblicata || a.visto)).slice(0, 30);
@@ -1813,7 +1895,7 @@ Poi la RIUNIONE DEL CAFFÈ di domattina: ogni professionista passa ai colleghi d
     return (ff.find((f) => (n.prof || []).some((x) => (f.prof || []).includes(x))) || ff[0] || {}).id || p.fig;
   }
   function avvisoNovita(pid) {
-    const p = pratica(pid); if (!p || A.attesa || A.aperta !== pid || !get(K.key, "") || get("ass_avvisi", "si") !== "si") return;
+    const p = pratica(pid); if (!p || A.attesa || A.aperta !== pid || !haIA() || get("ass_avvisi", "si") !== "si") return;
     const oggi = new Date().toISOString().slice(0, 10); p.opp = p.opp || {}; if ((p.opp.giorni || {})[oggi] >= 2) return;
     const fatti = new Set([...(p.opp.avvisati || []), ...(p.opp.no || [])]);
     const x = oppPer(p).find((o) => !fatti.has(o.n.id) && Date.now() - Date.parse(o.n.pubblicata || o.n.visto) < 7 * 864e5); if (!x) return;
@@ -1827,7 +1909,7 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
   // (in corso e archiviate); il tecnico competente scrive in chat, verificando sul web, e arriva una notifica. L'utente non decide nulla.
   async function smistamento(forza) {
     const oggi = new Date().toISOString().slice(0, 10), st = get("ass_smist", {});
-    if (!forza && st.giorno === oggi) return; if (!get(K.key, "") || get("ass_avvisi", "si") !== "si" || A.attesa) return;
+    if (!forza && st.giorno === oggi) return; if (!haIA() || get("ass_avvisi", "si") !== "si" || A.attesa) return;
     const N = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && Date.now() - Date.parse(n.pubblicata || n.visto) < 4 * 864e5 && !(st.lette || []).includes(n.id))
       .sort((a, b) => (b.normativa || b.tipo === "ufficiale" ? 1 : 0) - (a.normativa || a.tipo === "ufficiale" ? 1 : 0) || Date.parse(b.pubblicata || b.visto) - Date.parse(a.pubblicata || a.visto)).slice(0, 40);
     const P = [...PR.filter((p) => p.stato === "aperta" && !p.corso), ...PR.filter((p) => p.stato !== "aperta" && !p.corso).sort((a, b) => (b.agg || 0) - (a.agg || 0)).slice(0, 10)].slice(0, 25);
@@ -2283,7 +2365,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       A.errore = e.message === "CHIAVE" ? "Google non accetta la chiave. Controlla di averla copiata intera; se è appena creata aspetta 1-2 minuti e riprova." :
         e.message === "ANNULLATO" ? "" :
         e.message === "TEMPO" ? "Google non ha risposto in tempo. Riprova (a volte il servizio gratuito è lento)." :
-        e.stato === 429 ? "Hai raggiunto il limite gratuito di Google per ora: riprova tra qualche minuto (o domani)." :
+        e.stato === 429 ? (riserve() ? "Limite gratuito raggiunto su Google e anche sulle IA di riserva: riprova tra qualche minuto (o domani)." : "Hai raggiunto il limite gratuito di Google per ora: riprova tra qualche minuto (o domani). Per non restare a piedi aggiungi un'IA di riserva (OpenRouter o Groq) dalle impostazioni ⚙️.") :
         /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : "Errore: " + e.message;
       if (e.message === "CHIAVE") A.impost = true;
     }
@@ -2628,7 +2710,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   const appreseDi = (fid) => get("ass_apprese", []).filter((x) => x.fig === fid).slice(-15);
   async function autoApprendimento(forza) {
     const st = get("ass_appr_stato", {}), ora = Date.now();
-    if ((!forza && st.quando && ora - st.quando < 30 * 60000) || A.apprendendo || !get(K.key, "")) return;
+    if ((!forza && st.quando && ora - st.quando < 30 * 60000) || A.apprendendo || !haIA()) return;
     const L = competenze().slice(0, 6); put("ass_appr_stato", { quando: ora }); if (!L.length) return;
     A.apprendendo = true;
     try {
@@ -2887,10 +2969,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     aggiorna(); window.scrollTo(0, 0);
     if (V.on) leggi(annuncio, "annuncio", p.fig);
     const domanda = eDomanda(testo);
-    if (domanda && get(K.key, "")) {
+    if (domanda && haIA()) {
       // prima la risposta completa alle domande del cliente, poi (se attivo) il colloquio per raccogliere i dati
       invia(testo, { tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true); });
-    } else if (!ripresa && get("ass_coll", true) && get(K.key, "")) {
+    } else if (!ripresa && get("ass_coll", true) && haIA()) {
       const M = msgsDi(p.id); M.push({ r: "u", t: testo, d: Date.now() }); put("ass_p_" + p.id, M); aggiorna();
       apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { M.pop(); put("ass_p_" + p.id, M); invia(testo, { tieniVoce: true }); } });
     } else invia(testo, { tieniVoce: true, cliente: domanda });
@@ -3350,9 +3432,20 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const wd = t.closest("[data-ass-word]");
     if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta, m.mid), eDoc(m) ? titoloDoc(m).replace(/^\S+\s/, "") : ""); return; }
     if (t.closest("[data-ass-salva]")) {
-      const v = ($("#ass-key").value || "").replace(/\s+/g, "");
-      if (!/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }
-      put(K.key, v); localStorage.removeItem(K.mod); A.impost = false; A.errore = ""; aggiorna(); return;
+      const val = (id) => (($(id) || {}).value || "").replace(/\s+/g, ""), v = val("#ass-key"), o = val("#ass-okey"), g = val("#ass-gkey");
+      if (v && !/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave Google non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }
+      if (o && !/^sk-or-[\w-]{20,}$/.test(o)) { A.errore = "La chiave OpenRouter non sembra corretta: deve iniziare con sk-or- (copiala intera, senza spazi)."; aggiorna(); return; }
+      if (g && !/^gsk_\w{20,}$/.test(g)) { A.errore = "La chiave Groq non sembra corretta: deve iniziare con gsk_ (copiala intera, senza spazi)."; aggiorna(); return; }
+      if (!v && !o && !g && !haIA()) { A.errore = "Incolla almeno una chiave (meglio quella di Google)."; aggiorna(); return; }
+      const sk = get("ass_skip", {});
+      if (v) { put(K.key, v); localStorage.removeItem(K.mod); }
+      if (o) { put(K.okey, o); delete sk.openrouter; }
+      if (g) { put(K.gkey, g); delete sk.groq; }
+      put("ass_skip", sk); A.impost = false; A.errore = ""; aggiorna(); return;
+    }
+    if (t.closest("[data-ass-chiudimp]")) { A.impost = false; A.errore = ""; aggiorna(); return; }
+    if (t.closest("[data-ass-togliris]")) {
+      localStorage.removeItem(K.okey); localStorage.removeItem(K.gkey); if (!haIA()) A.impost = true; aggiorna(); return;
     }
     const pl = t.closest("[data-ass-parla]");
     if (pl) { A.fig = pl.dataset.assParla; put(K.fig, A.fig); aggiorna(); const i = $("#ass-in"); if (i) i.focus(); return; }
