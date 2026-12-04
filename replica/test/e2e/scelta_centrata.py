@@ -20,7 +20,7 @@ with sync_playwright() as p:
     n=ev("[...document.querySelectorAll('.chips .chip, .nicchie .chip, .nicchie button')].filter(x=>x.offsetParent).length")
     ev("[...document.querySelectorAll('.chips .chip')].filter(x=>x.offsetParent).slice(-2)[0]?.click()"); pg.wait_for_timeout(400)
     print("sezione delle notizie:", n, centro(".chips .chip.on"))
-    ev("vaiTab('studio')"); pg.wait_for_timeout(300); ev("document.querySelector('[data-ass-fig=geometra]').click()"); pg.wait_for_timeout(300); ev("document.querySelector('[data-ass-apri]').click()"); pg.wait_for_timeout(300)
+    ev("vaiTab('studio')"); pg.wait_for_timeout(300); ev("document.querySelector('[data-ass-prat]').click()"); pg.wait_for_timeout(200); ev("document.querySelector('[data-ass-fig=geometra]').click()"); pg.wait_for_timeout(300); ev("document.querySelector('[data-ass-apri]').click()"); pg.wait_for_timeout(300)
     ev("document.querySelector('[data-ptab=dati]').click()"); pg.wait_for_timeout(400); print("schede della pratica (Dati):", centro(".ass-ptabs .on"))
     print("larghezza ok:", ev("document.documentElement.scrollWidth<=412"))
     print("errori:",errs); b.close()

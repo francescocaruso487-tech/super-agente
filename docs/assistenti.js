@@ -970,16 +970,22 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     }
     A.attesa = false; A.inPratica = null; aggiorna();
   }
+  // una sola sezione attiva alla volta (stesso ordine di render): evita due voci accese e la barra che salta
+  const sez = () => A.imparare || A.acc ? "acc" : A.agenda ? "age" : A.farsi ? "farsi" : A.bacheca ? "bacheca" : A.incassi ? "inc" : A.calcoli ? "calc" : A.rubrica ? "rub" : "prat";
+  const azzeraSez = () => { A.acc = A.imparare = A.agenda = A.farsi = A.bacheca = A.incassi = A.calcoli = A.rubrica = false; A.uso = false; };
   function render() {
     if (!haIA() || A.impost) return schermataChiave();
     const f = figura();
     const conta = (fid) => PR.filter((p) => p.fig === fid && p.stato === "aperta").length;
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
-    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-fig"><button class="chip${A.acc ? " on" : ""}" data-ass-acc>🚪 Accoglienza</button><button class="chip${A.rubrica && !A.acc ? " on" : ""}" data-ass-rub>📇 Rubrica <small>${CL.length}</small></button><button class="chip${A.calcoli ? " on" : ""}" data-ass-calc>🧮 Calcolatori</button><button class="chip${A.incassi ? " on" : ""}" data-ass-inc>💶 Compensi</button><button class="chip${A.agenda ? " on" : ""}" data-ass-age>📅 Agenda</button><button class="chip" data-ass-mappa>🗺️ Mappa</button><button class="chip${A.bacheca ? " on" : ""}" data-ass-bacheca>🗂️ Bacheca</button><button class="chip${A.farsi ? " on" : ""}" data-ass-farsi>📣 Farsi trovare</button>${chipUso()}<button class="chip${A.tutte && !A.rubrica && !A.calcoli && !A.acc ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${PR.filter((p) => p.stato === "aperta").length}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.rubrica && !A.tutte && !A.acc ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>`;
-    if (!(A.aperta && pratica(A.aperta))) h = `<div class="ass-cerca-st"><input id="ass-cerca-st" type="search" placeholder="🔎 Cerca nello Studio: clienti, pratiche, documenti…" value="${esc(A.cerca || "")}" autocomplete="off" enterkeyhint="search">${A.cerca ? `<button class="mini" data-ass-cercax aria-label="Cancella">✕</button>` : ""}</div>` + (A.cerca && nQ(A.cerca).length >= 2 ? pannelloCerca() : "") + h;
+    const sz = sez(), nAp = PR.filter((p) => p.stato === "aperta").length;
+    const tile = (k, attr, ic, nome, n) => `<button class="ass-sez-b${sz === k ? " on" : ""}" ${attr}${sz === k ? ' aria-current="true"' : ""}><span>${ic}</span><small>${nome}${n ? ` <i>${n}</i>` : ""}</small></button>`;
+    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-sez">${tile("acc", "data-ass-acc", "🚪", "Accoglienza")}${tile("prat", "data-ass-prat", "🏢", "Pratiche", nAp)}${tile("rub", "data-ass-rub", "📇", "Rubrica", CL.length)}${tile("calc", "data-ass-calc", "🧮", "Calcolatori")}${tile("inc", "data-ass-inc", "💶", "Compensi")}${tile("age", "data-ass-age", "📅", "Agenda")}${tile("bacheca", "data-ass-bacheca", "🗂️", "Bacheca")}${tile("farsi", "data-ass-farsi", "📣", "Farsi trovare")}${tile("", "data-ass-mappa", "🗺️", "Mappa")}</div>`
+      + (sz === "prat" || sz === "acc" ? `<div class="ass-fig ass-prof"><button class="chip${A.tutte && sz === "prat" ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${nAp}</small></button>${FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.tutte && sz === "prat" ? " on" : ""}" data-ass-fig="${x.id}">${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join("")}</div>` : "");
+    if (!(A.aperta && pratica(A.aperta))) h = `<div class="ass-cerca-st"><input id="ass-cerca-st" type="search" placeholder="🔎 Cerca nello Studio: clienti, pratiche, documenti…" value="${esc(A.cerca || "")}" autocomplete="off" enterkeyhint="search">${A.cerca ? `<button class="mini" data-ass-cercax aria-label="Cancella">✕</button>` : ""}${chipUso()}</div>` + (A.cerca && nQ(A.cerca).length >= 2 ? pannelloCerca() : "") + h;
+    if (A.uso && !(A.aperta && pratica(A.aperta))) h = h.replace(/(<div class="ass-cerca-st">[\s\S]*?<\/div>)/, (m) => m + pannelloUso());
     if (A.avviso && A.avviso.pid !== A.aperta && pratica(A.avviso.pid)) h = `<div class="ass-avviso">${esc(A.avviso.t)} <small>in «${esc(pratica(A.avviso.pid).titolo)}»</small><button class="mini ass-si" data-ass-apriavv>📁 Apri</button><button class="mini" data-ass-avvisox aria-label="Chiudi">✕</button></div>` + h;
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
-    if (A.uso && !(A.aperta && pratica(A.aperta))) h += pannelloUso();
     { const ub = get("ass_ultimo_backup", 0), gg = Math.floor((Date.now() - ub) / 864e5); if (PR.length && (!ub || gg >= 7) && !A.aperta) h += `<div class="ass-backup">💾 ${ub ? `Ultima copia di sicurezza ${gg} giorni fa` : "Non hai ancora fatto una copia di sicurezza"}: pratiche, clienti e documenti esistono solo su questo telefono. <button class="mini ass-si" data-ass-backup>Fai la copia ora</button></div>`; }
     if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.farsi) h += caffe() + agenteNorme();
     if (!(A.aperta && pratica(A.aperta)) && !A.agenda && get("ass_punto", "") !== lunedi() && PR.some((p) => p.stato === "aperta" && !p.corso && p.n)) h += puntoSettimana(true);
@@ -1595,21 +1601,22 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
 
   // ---------- 📊 contatore delle richieste gratuite (solo sul telefono) ----------
   const oggiK = () => new Date().toISOString().slice(0, 10);
+  const fornitore = (m) => /:free$/.test(m) ? "OpenRouter" : /gemini|gemma/.test(m) ? "Google" : "Groq";
   function contaUso(modello, stato) {
     const u = get("ass_uso", {}); if (u.g !== oggiK()) { u.g = oggiK(); u.n = 0; u.m = {}; u.q = 0; u.qa = null; }
-    u.n++; u.m[modello] = (u.m[modello] || 0) + 1; if (stato === 429) { u.q++; u.qa = Date.now(); } put("ass_uso", u);
+    u.n++; u.m[modello] = (u.m[modello] || 0) + 1; if (stato === 429) { u.q++; u.qa = Date.now(); u.qf = u.qf || {}; const fo = fornitore(modello); u.qf[fo] = (u.qf[fo] || 0) + 1; } put("ass_uso", u);
   }
   const usoOggi = () => { const u = get("ass_uso", {}); return u.g === oggiK() ? u : { n: 0, m: {}, q: 0 }; };
   function chipUso() {
     const u = usoOggi(); if (!u.n) return "";
-    return `<button class="chip${u.q ? " ass-uso-warn" : ""}" data-ass-uso title="Richieste all'IA fatte oggi da questo telefono">📊 Oggi ${u.n} richieste${u.q ? " · ⚠️ limite raggiunto" : ""}</button>`;
+    return `<button class="mini ass-uso-b${u.q ? " ass-uso-warn" : ""}${A.uso ? " on" : ""}" data-ass-uso aria-label="Richieste all'IA di oggi: ${u.n}${u.q ? ", limite raggiunto" : ""}">${u.q ? "⚠️" : "📊"} ${u.n}</button>`;
   }
   function pannelloUso() {
     const u = usoOggi();
-    return `<div class="ass-docs ass-usobox"><b>📊 Richieste gratuite di oggi</b><p>${u.n} richieste all'IA da questo telefono (Gemini e riserve).${u.q ? ` <b>⚠️ ${u.q} volte Google ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e, se ci sono, alle IA di riserva (OpenRouter, Groq).` : ""}</p>
+    return `<div class="ass-docs ass-usobox"><b>📊 Richieste gratuite di oggi</b><button class="mini ass-usox" data-ass-uso aria-label="Chiudi">✕</button><p>${u.n} richieste all'IA da questo telefono (Google e riserve).${u.q ? ` <b>⚠️ ${u.q} volte un'IA ha risposto «limite raggiunto»${u.qf ? ` (${Object.entries(u.qf).map(([k, v]) => k + " " + v).join(", ")})` : ""}</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e all'IA seguente (OpenRouter, Groq, Google, nell'ordine scelto).${riserve() ? "" : " Le riserve OpenRouter e Groq non sono ancora attive: si aggiungono in ⚙️ Impostazioni dell'IA."}` : ""}</p>
       ${Object.entries(u.m || {}).map(([m, n]) => `<div class="ass-comp"><span><b>${esc(m)}</b></span><span>${n}</span></div>`).join("")}
       ${(() => { let n = 0; try { for (const k of Object.keys(localStorage)) n += (localStorage.getItem(k) || "").length + k.length; } catch (e) {} const mb = n * 2 / 1048576, pc = Math.min(100, Math.round(mb / 5 * 100)); return `<p>💾 Memoria dell'app sul telefono: circa ${mb.toFixed(1)} MB su 5 (${pc}%)${pc >= 70 ? " — <b>quasi piena: fai la copia di sicurezza e archivia le pratiche chiuse</b>" : ""}. I documenti e le foto del Faldone stanno a parte e non contano qui.</p>`; })()}
-      <small class="ass-nota">I limiti gratuiti cambiano per modello e li decide Google: li vedi su Google AI Studio (Rate limits). Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). Il conteggio riparte ogni giorno.</small><button class="mini" data-ass-uso>Chiudi</button></div>`;
+      <small class="ass-nota">I limiti gratuiti cambiano per modello e li decide Google: li vedi su Google AI Studio (Rate limits). Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). Il conteggio riparte ogni giorno.</small></div>`;
   }
   // ---------- ✍️ istruzioni personali del titolare, per professionista e per tutto lo Studio ----------
   const istrPers = () => get("ass_istrpers", {});
@@ -1653,6 +1660,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   function apriRisultato(key) {
     const [tp, a, b] = String(key || "").split(":"); if (!tp) return;
     A.acc = false; A.imparare = false; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; A.cerca = ""; A.modulo = null; A.vediDoc = null; A.stileEd = false; A.pdfMix = false; A.gate = null;
+    A.bacheca = false; A.farsi = false; A.uso = false;
     if (tp === "cli") { A.aperta = null; A.rubrica = true; A.cliEdit = a; }
     else { const p = pratica(a); if (!p) return; A.homeFig = A.fig; A.aperta = p.id; A.fig = p.fig; caricaDocs(p.id);
       if (tp === "el") { A.ptab = "doc"; A.vediDoc = +b; } else if (tp === "file") { A.ptab = "doc"; } else { A.ptab = "chat"; } }
@@ -3095,7 +3103,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   const ridisegna = () => { A.sporco = false; const y = window.scrollY; aggiorna(); window.scrollTo(0, y); };
   // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)
   document.addEventListener("focusout", () => setTimeout(() => { const a = document.activeElement; if (A.sporco && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) ridisegna(); }, 60));
-  window.apriCalcoli = () => { A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
+  window.apriCalcoli = () => { azzeraSez(); A.calcoli = true; A.rubrica = false; A.aperta = null; A.tutte = true; };
   setTimeout(() => { try { studioQuotidiano(false); } catch (e) {} }, 8000);
   window.studioQuotidiano = studioQuotidiano;
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta().then(() => aggiorna());
@@ -3164,6 +3172,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   document.addEventListener("keydown", (e) => { if (e.target.id === "ass-tit" && e.key === "Enter") { e.preventDefault(); const b = $("[data-ass-crea]"); if (b) b.click(); } });
   document.addEventListener("click", (e) => {
     const t = e.target;
+    if (t.closest("[data-ass-acc],[data-ass-prat],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-farsi],[data-ass-tutte],[data-ass-fig]") && !t.closest("[data-ass-uso]")) azzeraSez();
+    if (t.closest("[data-ass-bacheca]")) { const b = A.bacheca; azzeraSez(); A.bacheca = b; }
+    if (t.closest("[data-ass-prat]")) { A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-nuovovoce]")) { A.accTesto = ""; detta("ass-acc-in", (x) => nuovoClienteVoce(x)); return; }
     if (t.closest("[data-ass-impara]")) { A.imparare = true; A.acc = false; aggiorna(); window.scrollTo(0, 0); return; }
     const ic = t.closest("[data-ass-impcopia]");
@@ -3274,7 +3285,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const icp = t.closest("[data-ass-incompiti]"); if (icp) { const M = msgsDi(A.aperta), m = M[+icp.dataset.assIncompiti]; if (m) invia("📋 Trasforma questa risposta in compiti", { compiti: true, extra: `Trasforma la risposta qui sotto in COMPITI concreti per lo studio, in ordine, uno per riga, usando ESATTAMENTE il formato «COMPITO: <id del professionista> | <cosa fare, chiaro e breve> | <quando: es. entro 7 giorni, entro il 15 gennaio, subito>». Indica chi lo fa scegliendo tra i professionisti della squadra. Prima dei compiti scrivi una frase di riepilogo. Niente altro testo.\n\nRISPOSTA:\n${String(m.t).slice(0, 6000)}`, fig: m.fig }); return; }
     if (t.closest("[data-ass-stanza]")) { A.stanzaAperta = !t.closest("details").open; return; }
     const dm = t.closest("[data-ass-damod]"); if (dm) { const mid = dm.dataset.assDamod, mm = MOD()[mid], fg = (FIGURE.find((x) => x.id === A.fig) || FIGURE[0]).id; const p = { id: nuovoId(), fig: fg, team: [], cliente: "", titolo: `${mm.nome} – da compilare`, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); A.aperta = p.id; A.ptab = "modelli"; A.modulo = mid; A.bozza = ""; aggiorna(); window.scrollTo(0, 0); return; }
-    const vc = t.closest("[data-ass-vcalc]"); if (vc) { window._calcAperto = vc.dataset.assVcalc; A.agenda = false; A.incassi = false; A.calcoli = true; A.rubrica = false; A.aperta = null; A.acc = false; aggiorna(); window.scrollTo(0, 0); return; }
+    const vc = t.closest("[data-ass-vcalc]"); if (vc) { window._calcAperto = vc.dataset.assVcalc; azzeraSez(); A.agenda = false; A.incassi = false; A.calcoli = true; A.rubrica = false; A.aperta = null; A.acc = false; aggiorna(); window.scrollTo(0, 0); return; }
     const pc = t.closest("[data-ass-pcalc]"); if (pc) { window._calcAperto = pc.dataset.assPcalc; if (A.aperta) { A.ptab = "modelli"; A.modulo = null; A.calcFocus = true; aggiorna(); setTimeout(() => { const d = $("#ass-calcdet"); if (d) d.scrollIntoView({ block: "start", behavior: "smooth" }); A.calcFocus = false; }, 60); } else { A.calcoli = true; A.rubrica = false; A.acc = false; aggiorna(); window.scrollTo(0, 0); } return; }
     const iv = t.closest("[data-ass-intervista]"); if (iv) { intervistaModello(A.aperta, iv.dataset.assIntervista); return; }
     if (t.closest("[data-ass-ril]")) { calcolaRilievo(); return; }

@@ -229,3 +229,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - IA di riserva per gli assistenti: di base rispondono prima OpenRouter (modelli gratuiti `:free`, elenco aggiornato da openrouter.ai/api/v1/models) e Groq (llama-3.3-70b, gpt-oss-120b, qwen3-32b…), Google alla fine per risparmiarlo (`ass_ordine`, scelta «Chi risponde per primo»); domande con documenti allegati o ricerca web vanno subito a Google. Chiavi facoltative salvate solo sul telefono (`ass_okey`, `ass_gkey`) nella schermata 🔑 Chiavi IA.
 - Le riserve rispondono solo col testo: niente documenti allegati né ricerca web (lo segnala nella risposta). Limite giornaliero OpenRouter (50/giorno senza credito) riconosciuto: si ferma fino a mezzanotte UTC e passa a Groq.
 - Voce e verifica delle norme restano su Gemini. Test: `replica/test/e2e/riserve.py`.
+
+## v160 (4 dic 2026)
+- Studio, barra in alto riordinata: le sezioni (Accoglienza, Pratiche, Rubrica, Calcolatori, Compensi, Agenda, Bacheca, Farsi trovare, Mappa) sono una griglia 3×3 fissa, senza scorrimento. La riga a scorrimento dei professionisti (Tutte + figure) resta solo in Accoglienza e Pratiche. Nuova voce 🏢 Pratiche (`data-ass-prat`).
+- Una sola sezione accesa alla volta: `sez()` e `azzeraSez()`. Prima Bacheca restava accesa e copriva Calcolatori/Compensi/Rubrica, e con Calcolatori/Compensi/Agenda restava acceso anche il professionista: due voci accese → la riga si centrava su quella sbagliata.
+- Contatore richieste: niente più «📊 Oggi N richieste · ⚠️ limite raggiunto» nella barra, ora un bottoncino «📊 N» / «⚠️ N» accanto alla ricerca. Il pannello si apre sotto la ricerca, ha la ✕ e si chiude da solo cambiando sezione. Conta i «limite raggiunto» per fornitore (Google, OpenRouter, Groq; `ass_uso.qf`).
+- Test: `replica/test/e2e/barra_studio.py`; aggiornati `scelta_centrata.py` e `giro_schermate.py` (tocco su Pratiche prima del professionista).
