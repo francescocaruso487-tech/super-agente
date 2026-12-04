@@ -480,8 +480,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
     let errG;
-    if (key) { try { return await provaGemini(key, base, opz, trovati); } catch (e) { if (e.message === "ANNULLATO") throw e; errG = e; } }
-    if (riserve()) { try { return await rispondiRiserve(base, trovati, errG); } catch (e) { if (e.message === "ANNULLATO") throw e; if (!errG || e.stato === 429) errG = e; } }
+    // per risparmiare Google: prima le riserve (OpenRouter, Groq), Google alla fine; ma documenti allegati e ricerca web vanno subito a Google
+    const conDoc = (opz.parti || []).some((p) => p.inline_data || p.inlineData);
+    const primaRis = riserve() && get("ass_ordine", "riserve") === "riserve" && !conDoc && !opz.web;
+    if (primaRis) { try { return await rispondiRiserve(base, trovati, null); } catch (e) { if (e.message === "ANNULLATO") throw e; errG = e; } }
+    if (key) { try { return await provaGemini(key, base, opz, trovati); } catch (e) { if (e.message === "ANNULLATO") throw e; if (!errG || e.message === "CHIAVE" || e.stato === 429) errG = e; } }
+    if (riserve() && !primaRis) { try { return await rispondiRiserve(base, trovati, errG); } catch (e) { if (e.message === "ANNULLATO") throw e; if (!errG || e.stato === 429) errG = e; } }
     throw errG || new Error("CHIAVE");
   }
   async function provaGemini(key, base, opz, trovati) {
@@ -558,13 +562,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const domani = () => { const d = new Date(); d.setUTCHours(24, 0, 5, 0); return d.getTime(); }; // OpenRouter azzera il conteggio a mezzanotte UTC
     if (ok && !(salta.openrouter > Date.now())) forn.push(["OpenRouter", "openrouter", OR, ok, await modelliOR().catch(() => OR_RISERVA), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192]);
     if (gk && !(salta.groq > Date.now())) forn.push(["Groq", "groq", GQ, gk, GROQ_MOD, {}, 4096]);
-    const perche = errG && errG.stato === 429 ? "Google ha finito le richieste gratuite" : "Google non risponde";
+    const perche = !errG ? "" : errG.stato === 429 ? "Google ha finito le richieste gratuite: " : "Google non risponde: ";
     let ultimo;
     for (const [nome, id, url, k, lista, h, mt] of forn) {
       for (const m of lista.filter((x) => !(salta[x] > Date.now()))) {
         if (A.annullato) throw new Error("ANNULLATO");
         try {
-          passo(`${perche}: rispondo con ${nome} (${m.replace(/:free$/, "")})…`);
+          passo(`${perche}rispondo con ${nome} (${m.replace(/:free$/, "")})…`);
           const testo = await chiamaOAI(url, k, m, msgs, h, mt);
           if (!testo) { ultimo = new Error("Risposta vuota"); continue; }
           const nota = allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : "";
@@ -617,7 +621,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <li>Incollala qui sotto e tocca Salva.</li></ol>
       <label class="ass-campo"><small>🔑 Chiave Google Gemini${ha(K.key)}</small><input id="ass-key" type="password" placeholder="Incolla la chiave (inizia con AQ. o AIza)" autocomplete="off"></label>
       <details class="ass-vimp"${get(K.okey, "") || get(K.gkey, "") ? "" : " open"}><summary>🛟 IA di riserva quando Google finisce le richieste (facoltative, gratis)</summary>
-      <p class="ass-nota">Quando Google risponde «limite raggiunto», l'app passa da sola a OpenRouter e poi a Groq. Rispondono solo col testo (non leggono i documenti allegati e non cercano sul web).</p>
+      <p class="ass-nota">Rispondono solo col testo: non leggono i documenti allegati e non cercano sul web (per quelle domande l'app usa sempre Google).</p>
+      <label class="ass-campo"><small>Chi risponde per primo</small><select id="ass-ordine"><option value="riserve"${get("ass_ordine", "riserve") === "riserve" ? " selected" : ""}>Prima OpenRouter e Groq, Google alla fine (risparmia Google)</option><option value="google"${get("ass_ordine", "riserve") === "google" ? " selected" : ""}>Prima Google, le riserve quando finisce</option></select></label>
       <label class="ass-campo"><small>OpenRouter: chiave da <a href="https://openrouter.ai/keys" target="_blank" rel="noopener"><b>openrouter.ai/keys</b></a>${ha(K.okey)}</small><input id="ass-okey" type="password" placeholder="Inizia con sk-or-" autocomplete="off"></label>
       <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="Inizia con gsk_" autocomplete="off"></label>
       ${get(K.okey, "") || get(K.gkey, "") ? '<button class="mini" data-ass-togliris>🗑️ Togli le chiavi di riserva</button>' : ""}</details>
@@ -3441,6 +3446,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (v) { put(K.key, v); localStorage.removeItem(K.mod); }
       if (o) { put(K.okey, o); delete sk.openrouter; }
       if (g) { put(K.gkey, g); delete sk.groq; }
+      put("ass_ordine", ($("#ass-ordine") || {}).value || get("ass_ordine", "riserve"));
       put("ass_skip", sk); A.impost = false; A.errore = ""; aggiorna(); return;
     }
     if (t.closest("[data-ass-chiudimp]")) { A.impost = false; A.errore = ""; aggiorna(); return; }
