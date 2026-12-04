@@ -218,3 +218,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v156 – Ufficio autonomo (bozze di propria iniziativa, ad app aperta)
 - Dopo ogni scambio in chat (6 s dopo) il «capo ufficio» sceglie fino a 2 documenti da preparare subito tra i modelli dei professionisti della pratica; annuncia «🗂️ Ci mettiamo al lavoro…» e ognuno prepara la bozza in coda, chiudendo con «Mi manca:». Max 4 bozze al giorno per pratica, non ripete modelli già fatti. Pulsante «🗂️ Ufficio: lavora da solo / aspetta». Test ufficio.py. Prossimo: lavoro notturno sul bot (vedi piano nel progetto).
+
+## v157 – Formatori sulla sicurezza (Geometra)
+- Modello formatoresic con Come si fa, strumento formatore (prerequisito, criterio, triennio, ore mancanti, responsabile del progetto), novità operativa; filtro dei temi imparati allargato a «Corso datore di lavoro», «accordo stato regioni 2025», «formatori… sicurezza». Dettagli: competenze/2026-12-04-formatori-sicurezza-geometra.md
