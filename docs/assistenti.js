@@ -2488,7 +2488,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   }
   // ---------- IL LETTORE IN ALTO (come gli audio di WhatsApp): chi parla, chi l'ha chiamato, chi aspetta ----------
   // sta fuori dalla scheda (che ha un'animazione) così resta davvero fermo in alto mentre scorri
-  function lettoreInAlto() { let d = document.getElementById("ass-lettore"); if (!d) { d = document.createElement("div"); d.id = "ass-lettore"; document.body.appendChild(d); } d.innerHTML = barraLettura(); }
+  function lettoreInAlto() { let d = document.getElementById("ass-lettore"); if (!d) { d = document.createElement("div"); d.id = "ass-lettore"; document.body.appendChild(d); } const c = d.firstElementChild; d.innerHTML = barraLettura(); if (c && d.firstElementChild) d.firstElementChild.style.animation = "none"; } // l'entrata animata solo la prima volta
   function barraLettura() {
     const pid = A.aperta; if (!pid) return ""; const M = msgsDi(pid), qi = V.fronte[pid];
     const legge = L && L.pid === pid; if (!legge && qi == null && !(V.libere && V.rec && V.recCampo === "ass-in")) return "";
