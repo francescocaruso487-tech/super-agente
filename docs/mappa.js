@@ -6,9 +6,14 @@
   const WMS = "https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php";
   const OMI = "https://www1.agenziaentrate.gov.it/servizi/geopoi_omi/";
   const NOM = "https://nominatim.openstreetmap.org/";
+  const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+  // ISPRA IdroGEO: mosaicatura nazionale delle aree a pericolosità PAI (frane) e idraulica (alluvioni), servizi pubblici
+  const ISPRA = "https://sinacloud.isprambiente.it/arcgisina/rest/services/";
+  const RISCHIO = { frane: ISPRA + "PAI_Frane/Aree_pericolosita_frana_PAI/MapServer", alluv: ISPRA + "Alluvioni/Aree_pericolosita_idraulica_/MapServer" };
   const ZMIN = 16; // sotto questo zoom il catasto non si chiede (immagine troppo grande)
   const MP = { aperta: false };
   let mis = null; // 📏 misura: { pts: [[la, lo]], layer }
+  let gpsW = null, io = null, segui = false, attesaGps = null, satL = null, risL = [];
   let map = null, img = null, sel = null, vicini = null, omiL = null, ctx = {}, idx = {}, comuni = null, omiCache = {}, ultimo = null, strati = null;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -156,6 +161,25 @@
     } else img.getSource().updateParams({ LAYERS: L.join(",") });
     img.setVisible(L.length > 0);
   }
+  // 🛰️ foto aerea e ⚠️ pericolosità frane/alluvioni: strati accesi e spenti dai bottoni
+  function applicaStrati() {
+    if (!map) return;
+    if (!satL) { satL = new ol.layer.Tile({ zIndex: 1, preload: 1, source: new ol.source.XYZ({ url: SAT, maxZoom: 19, attributions: [] }) }); map.addLayer(satL); }
+    satL.setVisible(!!strati.sat);
+    if (!risL.length) risL = Object.values(RISCHIO).map((u) => { const l = new ol.layer.Image({ zIndex: 4, opacity: 0.55, source: new ol.source.ImageArcGISRest({ url: u, ratio: 1, params: { FORMAT: "png32", TRANSPARENT: true } }) }); map.addLayer(l); return l; });
+    risL.forEach((l) => l.setVisible(!!strati.rischio));
+    const leg = $("#mp-leg"); if (leg) leg.hidden = !strati.rischio;
+    if (G.S.prat) G.S.prat.setVisible(!!strati.prat);
+    if (G.S.foto) G.S.foto.setVisible(!!strati.foto);
+  }
+  // cosa dice il PAI nel punto toccato (indicativo: fa fede il piano dell'Autorità di bacino)
+  async function rischioInPunto(la, lo) {
+    const q = (u) => fetch(`${u}/identify?f=json&geometry=${lo},${la}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&returnGeometry=false&mapExtent=${lo - 0.005},${la - 0.005},${lo + 0.005},${la + 0.005}&imageDisplay=400,400,96`).then((r) => r.json());
+    const [fr, al] = await Promise.all([q(RISCHIO.frane).catch(() => null), q(RISCHIO.alluv).catch(() => null)]);
+    const f = fr && (fr.results || []).map((x) => (x.attributes || {}).per_fr_ita || x.value).filter(Boolean);
+    const a = al && (al.results || []).sort((x, y) => x.layerId - y.layerId).map((x) => x.layerName).filter(Boolean);
+    return { frane: f ? (f[0] || "") : null, alluv: a ? (a[0] || "") : null };
+  }
   async function disegnaOmi() {
     G.pulisci("omi");
     if (!map || !strati.omi || !ultimo || !ultimo.cod) return;
@@ -186,15 +210,22 @@
     } else {
       h += `<b>📍 ${esc(comune || "Punto scelto")}</b><small>${info.noIdx ? "Questo comune non è ancora pronto per riconoscere le particelle al tocco: leggi il numero sulla mappa. " + (info.chiesto === "ok" || info.chiesto === "già" ? "Ho chiesto di prepararlo: sarà pronto entro circa un'ora." : "") : "Qui non c'è una particella (strada, acqua o fuori mappa)."}</small>`;
     }
-    h += `<div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div class="mp-az">`;
+    h += `<div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div id="mp-ris"><small>⏳ Controllo frane e alluvioni…</small></div><div class="mp-az">`;
     if (P && P.length) {
       if (ctx.usa) h += `<button class="pop-btn" data-mp="usa">📁 Metti nella pratica</button>`;
       if (ctx.faldone) h += `<button class="pop-btn sec" data-mp="estratto">📎 Estratto nel Faldone</button>`;
       if (ctx.nuova) h += `<button class="pop-btn" data-mp="nuova">➕ Apri una pratica qui</button>`;
       h += `<button class="pop-btn sec" data-mp="copia">📋 Copia i dati</button>`;
     }
-    h += `<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">🧭 Portami qui</a></div>`;
+    if (ctx.punto) h += `<button class="pop-btn${P && P.length ? " sec" : ""}" data-mp="punto">📌 Salva questo punto nella pratica</button>`;
+    h += `<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">🧭 Portami qui</a>`;
+    h += `<a class="pop-btn sec" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}" target="_blank" rel="noopener">🚶 Street View</a>`;
+    h += `<a class="pop-btn sec" href="https://sitap.cultura.gov.it/" target="_blank" rel="noopener">🏛️ Vincoli paesaggistici (SITAP)</a></div>`;
     pannello(h);
+    rischioInPunto(la, lo).then((r) => { const el = $("#mp-ris"); if (!el || ultimo !== info) return; info.rischio = r;
+      if (r.frane == null && r.alluv == null) { el.innerHTML = `<small>⚠️ Frane e alluvioni: il servizio ISPRA non risponde ora.</small>`; return; }
+      const t = (v, n) => v == null ? `${n}: non verificato` : v ? `${n}: <b>${esc(v)}</b>` : `${n}: nessuna area PAI`;
+      el.innerHTML = `<small>⚠️ ${t(r.frane, "Frane")} · ${t(r.alluv, "Alluvioni")} <i>(mosaicatura ISPRA, indicativa: fa fede il PAI dell'Autorità di bacino)</i></small>`; });
     if (cod) {
       const Z = await zoneOmi(cod), z = Z.F.length ? zonaInPunto(Z, la, lo) : null, el = $("#mp-omi");
       if (!el || ultimo !== info) return;
@@ -295,49 +326,106 @@
 
   // ---------- apertura ----------
   async function apri(opz = {}) {
-    ctx = opz; strati = ls.get("mappa_strati", { part: true, fabb: true, fogli: false, omi: true });
+    ctx = opz; strati = Object.assign({ part: true, fabb: true, fogli: false, omi: true, sat: false, rischio: false, prat: true, foto: true }, ls.get("mappa_strati", {}));
     let el = $("#mappa-sheet"); if (el) el.remove();
     el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
     el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
-      <div class="mp-strati">${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"]].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button><button class="chip" data-mp="qui">📍 Dove sono</button></div>
+      <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button></div>
+      <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
-      <div class="mp-attr">Catasto © Agenzia delle Entrate (CC BY 4.0) · OMI © Agenzia delle Entrate · Mappa © OpenStreetMap</div>`;
+      <div class="mp-attr">Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar</div>`;
     document.body.appendChild(el); MP.aperta = true;
     try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
-    G.S = {}; img = null;
+    G.S = {}; img = null; satL = null; risL = []; io = null; segui = false;
     map = new ol.Map({ target: "mp-map", layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
       view: new ol.View({ center: ol.proj.fromLonLat([12.5, 41.9]), zoom: 6, maxZoom: 21, constrainRotation: false, enableRotation: true }),
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
-    aggiornaWms();
+    aggiornaWms(); applicaStrati();
     map.on("moveend", aggiornaWms);
-    map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); return mis ? puntoMisura(la, lo) : tocco(la, lo); });
+    map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") ? f : null), { hitTolerance: 10 }); if (ft) return segnaposto(ft); tocco(la, lo); });
+    map.on("pointerdrag", () => { if (segui) { segui = false; chipQui(); } });
+    avviaGps(); disegnaPratiche(); disegnaFoto();
     el.addEventListener("click", clic);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
     if (opz.cerca) { $("#mp-q").value = opz.cerca; cerca(opz.cerca); }
     else if (im.comune && im.foglio && im.particella) { const q = `${im.comune}${im.sezione ? " sezione " + im.sezione : ""} foglio ${im.foglio} particella ${im.particella}${im.sub ? " sub " + im.sub : ""}`; $("#mp-q").value = q; cerca(q); }
+    else if (im.coord && im.coord.length === 2) { G.vai(im.coord[0], im.coord[1], 18); tocco(im.coord[0], im.coord[1]); }
     else if (im.indirizzo) { const q = `${im.indirizzo}${im.comune ? ", " + im.comune : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.comune) cerca(im.comune);
-    else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } if (opz.gps) dovSono(!!g); }
+    else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } if (opz.gps !== false) dovSono(!!g); }
     map.on("moveend", () => { if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
   }
-  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
-  // 📍 posizione del telefono: dallo Studio la mappa parte da qui; se il GPS non risponde resta l'ultimo punto guardato
+  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; fermaGps(); if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
+  // 📍 posizione del telefono: puntino blu che segue mentre la mappa è aperta. Dallo Studio (e nelle pratiche
+  // senza luogo) la mappa parte da qui; se il GPS non risponde resta l'ultimo punto guardato
+  function avviaGps() {
+    if (!navigator.geolocation || gpsW != null) return;
+    gpsW = navigator.geolocation.watchPosition((p) => {
+      io = { la: p.coords.latitude, lo: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), t: Date.now() }; disegnaIo();
+      if (attesaGps) { const prima = attesaGps; attesaGps = null; clearTimeout(prima.timer); msg(""); G.vai(io.la, io.lo, Math.max(18, G.zoom())); tocco(io.la, io.lo); }
+      else if (segui && map) map.getView().setCenter(G.da(io.la, io.lo));
+    }, (e) => { if (attesaGps) { clearTimeout(attesaGps.timer); const u = attesaGps.ultimo; attesaGps = null; segui = false; chipQui(); msg((e && e.code === 1 ? "Il permesso della posizione è negato: abilitalo nelle impostazioni del browser." : "Posizione non disponibile.") + (u ? " Ti mostro l'ultimo punto guardato." : "")); } },
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  }
+  function fermaGps() { if (gpsW != null && navigator.geolocation) navigator.geolocation.clearWatch(gpsW); gpsW = null; io = null; segui = false; if (attesaGps) clearTimeout(attesaGps.timer); attesaGps = null; }
+  function chipQui() { const c = $("[data-mp=qui].chip"); if (c) c.classList.toggle("on", segui); }
+  function disegnaIo() {
+    if (!map || !io) return; G.pulisci("io"); const src = G.strato("io", 40).getSource(), c = G.da(io.la, io.lo);
+    const cerchio = new ol.Feature(new ol.geom.Circle(c, Math.max(io.acc, 3) / Math.cos((io.la * Math.PI) / 180)));
+    cerchio.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: "rgba(37,99,235,.12)" }), stroke: new ol.style.Stroke({ color: "rgba(37,99,235,.5)", width: 1 }) }));
+    const pt = new ol.Feature(new ol.geom.Point(c)); pt.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 8, fill: new ol.style.Fill({ color: "#2563eb" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }) }) }));
+    src.addFeatures([cerchio, pt]);
+  }
   function dovSono(ultimoVisto) {
     if (!navigator.geolocation) return msg("Il telefono non dà la posizione.");
+    segui = true; chipQui(); avviaGps();
+    if (io && Date.now() - io.t < 30000) { msg(""); G.vai(io.la, io.lo, Math.max(18, G.zoom())); tocco(io.la, io.lo); return; }
     msg("⏳ Cerco la tua posizione…");
-    navigator.geolocation.getCurrentPosition((p) => { if (!map) return; msg(""); G.vai(p.coords.latitude, p.coords.longitude, 18); tocco(p.coords.latitude, p.coords.longitude); },
-      () => msg("Posizione non disponibile: controlla il permesso." + (ultimoVisto ? " Ti mostro l'ultimo punto guardato." : "")), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    if (attesaGps) clearTimeout(attesaGps.timer);
+    attesaGps = { ultimo: ultimoVisto, timer: setTimeout(() => { if (!attesaGps) return; attesaGps = null; segui = false; chipQui(); msg("Il GPS non risponde ancora." + (ultimoVisto ? " Ti mostro l'ultimo punto guardato." : "")); }, 20000) };
+  }
+
+  // ---------- 📁 pratiche e 📷 foto del sopralluogo sulla mappa ----------
+  const spillo = (col, ic, testo) => new ol.style.Style({ image: new ol.style.Circle({ radius: 13, fill: new ol.style.Fill({ color: col }), stroke: new ol.style.Stroke({ color: "#fff", width: 2 }) }),
+    text: new ol.style.Text({ text: ic, font: "14px system-ui, sans-serif" }) });
+  const etichetta = (testo) => new ol.style.Style({ text: new ol.style.Text({ text: testo, offsetY: -24, font: "bold 12px system-ui, sans-serif", fill: new ol.style.Fill({ color: "#1f2937" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }), overflow: true }) });
+  async function dovePratica(x) {
+    if (x.la != null) return [x.la, x.lo];
+    if (!x.comune || !x.foglio || !x.particella) return null;
+    const c = await comuneDaNome(x.comune); if (!c) return null; const ix = await indice(c[1]); if (!ix) return null;
+    const P = ix.per.get(chiave(x.sez || "", x.foglio, x.particella)); if (!P || !P.length) return null;
+    const pts = P[0].pts; return [pts.reduce((a, q) => a + q[0], 0) / pts.length, pts.reduce((a, q) => a + q[1], 0) / pts.length];
+  }
+  async function disegnaPratiche() {
+    const L = ctx.pratiche; if (!L || !L.length) return;
+    const src = G.strato("prat", 35).getSource(); G.S.prat.setVisible(!!strati.prat);
+    for (const x of L.slice(0, 60)) { const d = await dovePratica(x).catch(() => null); if (!d || !map) continue;
+      const f = new ol.Feature(new ol.geom.Point(G.da(d[0], d[1]))); f.set("prat", { ...x, la: d[0], lo: d[1] });
+      const t = String(x.titolo || "Pratica"); f.setStyle([spillo("#ea580c", "📁"), etichetta(t.length > 28 ? t.slice(0, 27) + "…" : t)]); src.addFeature(f); }
+  }
+  function disegnaFoto() {
+    const L = (ctx.foto || []).filter((f) => f.la != null); if (!L.length) return;
+    const src = G.strato("foto", 36).getSource(); G.S.foto.setVisible(!!strati.foto);
+    L.forEach((x) => { const f = new ol.Feature(new ol.geom.Point(G.da(x.la, x.lo))); f.set("foto", x); f.setStyle(spillo("#0d9488", "📷")); src.addFeature(f); });
+  }
+  function segnaposto(ft) {
+    const p = ft.get("prat"), fo = ft.get("foto");
+    if (p) { ultimo = null; pannello(`<b>📁 ${esc(p.titolo || "Pratica")}</b><small>${esc([p.comune, p.foglio && "foglio " + p.foglio, p.particella && "particella " + p.particella].filter(Boolean).join(" · ") || "Posizione salvata nella pratica")}</small><div class="mp-az">${ctx.apriPratica ? `<button class="pop-btn" data-mp-prat="${esc(p.id)}">Apri la pratica</button>` : ""}<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}" target="_blank" rel="noopener">🧭 Portami qui</a></div>`); return; }
+    if (fo) { ultimo = null; pannello(`<b>📷 Foto ${esc(fo.n || "")}${fo.ts ? " · " + new Date(fo.ts).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}</b>${fo.url ? `<img class="mp-foto" src="${esc(fo.url)}" alt="Foto del sopralluogo">` : ""}${fo.nota ? `<small>${esc(fo.nota)}</small>` : ""}<div class="mp-az"><a class="pop-btn sec" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${fo.la},${fo.lo}" target="_blank" rel="noopener">🚶 Street View</a></div>`); }
   }
   async function clic(e) {
     const t = e.target, st = t.closest("[data-mp-strato]");
-    if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else aggiornaWms(); return; }
+    if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else if (["sat", "rischio", "prat", "foto"].includes(k)) applicaStrati(); else aggiornaWms(); return; }
+    const pr = t.closest("[data-mp-prat]"); if (pr && ctx.apriPratica) { const id = pr.dataset.mpPrat; chiudi(); ctx.apriPratica(id); return; }
     const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;
     if (az === "chiudi") { chiudi(); return; }
     if (az === "vai") return cerca($("#mp-q").value);
     if (az === "misura") { if (mis) { G.pulisci("mis"); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
     if (az === "misu-annulla") { if (mis) { mis.pts.pop(); disegnaMisura(); } return; }
-    if (az === "qui") { dovSono(); return; }
+    if (az === "qui") { if (segui) { segui = false; chipQui(); return; } dovSono(); return; }
+    if (az === "punto" && ctx.punto && ultimo) { const vicino = io && Math.hypot((io.la - ultimo.la) * 111320, (io.lo - ultimo.lo) * 111320 * Math.cos((io.la * Math.PI) / 180)) < Math.max(25, io.acc || 0);
+      ctx.punto({ la: +ultimo.la.toFixed(6), lo: +ultimo.lo.toFixed(6), da: vicino ? "gps" : "mappa", acc: vicino ? io.acc : null, comune: ultimo.comune || "", foglio: ultimo.foglio ? String(ultimo.foglio) : "", particella: ultimo.part || "" }); b.textContent = "Salvato nella pratica ✓"; return; }
     if (az === "mic") {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return msg("La dettatura non è disponibile su questo browser.");
       const r = new SR(); r.lang = "it-IT"; r.interimResults = false; b.textContent = "⏺️";
@@ -397,6 +485,6 @@
     return out;
   }
 
-  Object.assign(MP, { _indice: (c) => indice(c), localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo });
+  Object.assign(MP, { _indice: (c) => indice(c), localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0) });
   window.Mappa = MP;
 })();
