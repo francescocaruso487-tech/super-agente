@@ -277,3 +277,10 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Menu dei modelli OpenRouter diviso in «🆓 Gratuiti» e «💰 A pagamento: servono crediti OpenRouter». A pagamento: i 3 più recenti di Claude, GPT, Gemini, DeepSeek, Llama, Qwen, Mistral, Grok, Kimi, GLM, con prezzo in $ per milione di token (domanda/risposta), dall'elenco pubblico (`ass_or_mod2.paga`). Mai nel giro automatico: si usano solo se Francesco li sceglie.
 - Se il modello a pagamento scelto risponde 402/403 (niente crediti) si salta solo quel modello per 6 ore, si risponde con un gratuito e la risposta lo dice in cima (`A.notaPaga`). Prima un 402 fermava tutto OpenRouter fino a domani. La 🧪 Prova spiega «è a pagamento e non ci sono crediti».
 - Test: `replica/test/e2e/modelli_pagamento.py`.
+
+## v168 (5 dic 2026)
+- Vocali a tocco, come WhatsApp: la voce dei tecnici non parte più da sola. Ogni messaggio ha in cima la sua striscia vocale (▶, avanzamento, durata stimata, «● nuovo» / «✓ ascoltato», campo `m.sentito`). Tocchi ▶ e, finito quel messaggio, continua da solo coi colleghi dopo non ancora ascoltati, fermandosi dove hai scritto tu (`ascoltaDa`, `catenaDopo`).
+- I tecnici restano in ordine: dopo la prima risposta gli altri aspettano nel lettore in alto («▶» per ascoltarli in ordine, «⏭ Avanti» per leggerli). `zitto(true)` ferma senza mostrare quelli in coda.
+- Impostazione «▶ Fai partire la voce da sola» (`ass_vauto`, spenta) per tornare alla lettura automatica; la 🎧 conversazione continua legge sempre da sola. `vocAuto()` sostituisce `V.on` nelle letture automatiche.
+- Contrasto: tasti ▶ su #b45309 (5:1 col bianco). Classi `vn-nuovo`/`vn-sentito` (la classe globale `.nuovo` è un pallino 8×8).
+- Test: `replica/test/e2e/vocali_tocco.py`; `lettore_turni.py` ora con `ass_vauto` acceso.

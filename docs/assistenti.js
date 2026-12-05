@@ -1418,7 +1418,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
-        if (eDoc(m)) h += cardDoc(m, i, p, fm); else h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}" data-mi="${i}"><div class="ass-chi">${m.sintesi ? (m.riu ? "🤝 Sintesi della riunione" : m.verbale ? "📝 Verbale della riunione" : `🧭 Quadro finale · ${esc((FIGURE.find((x) => x.id === m.fig) || {}).nome || "")}`) : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${md(compila(m.t, p.id, m.mid), tr)}${(m.calc || []).map((k) => `<div class="ass-calcres"><div class="ass-calcres-t">${k.ic || "🧮"} ${esc(k.nome)} <small>calcolato dal telefono</small></div>${k.html}<small class="ass-nota">Dati usati: ${esc(k.dati)}</small></div>`).join("")}
+        if (eDoc(m)) h += cardDoc(m, i, p, fm); else h += `<div class="ass-a${m.riu ? " ass-riu" : ""}${m.sintesi ? " ass-sint" : ""}" data-mi="${i}"><div class="ass-chi">${m.sintesi ? (m.riu ? "🤝 Sintesi della riunione" : m.verbale ? "📝 Verbale della riunione" : `🧭 Quadro finale · ${esc((FIGURE.find((x) => x.id === m.fig) || {}).nome || "")}`) : `${fm.ic} ${esc(fm.nome)}`}${m.intervento ? ` <small>· 📣 ${esc(m.intervento)}</small>` : ""}${m.riu && !m.sintesi ? " <small>· in riunione</small>" : ""}</div>${notaVocale(m, i, p.id)}${md(compila(m.t, p.id, m.mid), tr)}${(m.calc || []).map((k) => `<div class="ass-calcres"><div class="ass-calcres-t">${k.ic || "🧮"} ${esc(k.nome)} <small>calcolato dal telefono</small></div>${k.html}<small class="ass-nota">Dati usati: ${esc(k.dati)}</small></div>`).join("")}
           ${usati.length ? `<div class="ass-fonti"><b>📰 Aggiornamenti usati</b>${usati.map((n) => `<a data-anews="${esc(n.id)}">${esc(n.titolo.slice(0, 90))}</a>`).join("")}</div>` : ""}
           ${(m.web || []).length ? `<div class="ass-fonti"><b>🌐 Dal web</b>${m.web.map((w) => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc((w.title || w.uri).slice(0, 80))}</a>`).join("")}</div>` : ""}
           ${(m.wf || []).length ? `<div class="ass-fonti"><b>🔎 Verificato sul web</b>${m.wf.map((w) => `<a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.t || "fonte")}</a>`).join("")}</div>` : ""}
@@ -1441,7 +1441,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ${p.corso && !A.attesa ? `<div class="ass-fig ass-sicuro"><small>Quanto sei sicuro?</small><button class="chip" data-ass-sicuro="Sicuro">😎 Sicuro</button><button class="chip" data-ass-sicuro="Così così">🤔 Così così</button><button class="chip" data-ass-sicuro="Tiro a indovinare">🎲 Tiro a indovinare</button></div>` : ""}<div class="wa-dock">${pillLibere()}${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
       <div class="ass-azioni-sec"><button class="mini" data-ass-riunione ${A.attesa ? "disabled" : ""}>🤝 Riunione con i colleghi</button></div>
       <p class="ass-nota">🤝 <b>Riunione</b>: scrivi il problema e lo esaminano insieme i colleghi utili, poi arriva una sintesi con chi fa cosa (usa 3-6 domande del piano gratuito).</p>
-      <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Leggi le risposte ad alta voce</span></label>
+      <label class="ass-prof"><input type="checkbox" id="ass-voce"${V.on ? " checked" : ""}><span>🔊 Risposte anche a voce (tocchi ▶ per ascoltarle)</span></label>${V.on ? `<label class="ass-prof"><input type="checkbox" id="ass-vauto"${get("ass_vauto", false) ? " checked" : ""}><span>▶ Fai partire la voce da sola</span></label>` : ""}
       ${pannelloVoce()}
       <label class="ass-prof"><input type="checkbox" id="ass-prof"${A.profondo ? " checked" : ""}><span>🧠 Ragionamento approfondito <small>(più lento, usa il modello migliore se disponibile)</small></span></label>
       <p class="ass-nota">Risposte generate dall'IA: utili come primo parere, controlla sempre la norma vigente prima di firmare o presentare.</p>`;
@@ -2483,7 +2483,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         }
         salvaLista(); } }
       put("ass_p_" + pid, M);
-      if (V.on && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (docAz && !opz.scaletta ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nel Faldone, pronto da leggere, modificare o scaricare.${notaDoc ? " " + notaDoc : ""}` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
+      if (vocAuto() && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (docAz && !opz.scaletta ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nel Faldone, pronto da leggere, modificare o scaricare.${notaDoc ? " " + notaDoc : ""}` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
@@ -2595,6 +2595,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     document.querySelectorAll("#studio-box .ass-leggo").forEach((e) => e.classList.remove("ass-leggo"));
     if (!L || !L.u.length) return; const u = L.u[Math.min(L.k, L.u.length - 1)], el = bloccoDi(u);
     const bar = $("#ass-lbar"); if (bar) { const t = bar.querySelector(".ass-lbar-t"), pr = bar.querySelector(".ass-lbar-p i"), pl = bar.querySelector("[data-ass-lplay]"); if (t) t.textContent = `${L.stato === "pausa" ? "⏸ In pausa" : L.stato === "prep" ? "⏳ Preparo la voce" : "🔊 Leggo"} · frase ${Math.min(L.k + 1, L.u.length)} di ${L.u.length}`; if (pr) pr.style.width = Math.round((L.k / Math.max(1, L.u.length)) * 100) + "%"; if (pl) { pl.textContent = L.stato === "pausa" ? "▶️" : "⏸"; pl.setAttribute("aria-label", L.stato === "pausa" ? "Riprendi" : "Pausa"); } }
+    { const vn = document.querySelector(`#studio-box .ass-a[data-mi="${L.mi}"] .ass-vn`); if (vn) { const ii = vn.querySelector("i"), bb = vn.querySelector(".ass-vn-b"); vn.classList.add("qui"); if (ii) ii.style.width = Math.round((L.k / Math.max(1, L.u.length)) * 100) + "%"; if (bb) bb.textContent = L.stato === "pausa" ? "▶" : "⏸"; } }
     if (!el) return; el.classList.add("ass-leggo");
     if (scorri && L.stato === "play" && Date.now() - V.mano > 6000) { const r = el.getBoundingClientRect(), basso = window.innerHeight - 190; if (r.top < altoLettore() || r.bottom > basso) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
   }
@@ -2610,7 +2611,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     const qhtml = coda.length || prep ? `<div class="ass-lbar-q">${coda.length ? `<span>In coda: ${coda.map((id) => `${fig(id).ic} ${esc(fig(id).nome)}`).join(" · ")}</span>` : ""}${prep ? `<span class="ass-lbar-prep">⏳ ${esc(prep)}</span>` : ""}</div>` : "";
     if (!legge && qi == null) return `<div class="ass-lbar ass-lbar-asc" id="ass-lbar"><div class="ass-lbar-h"><span class="ass-lbar-ic">🎧</span><span class="ass-lbar-n"><b>Ti ascolto…</b><small class="ass-lbar-t">Parla pure: quando fai una pausa invio io</small></span><button class="mini" data-ass-libere aria-label="Spegni conversazione continua">✕</button></div></div>`;
     if (!legge) { const n = M.slice(qi).filter((m) => m.r === "a" && !m.req).length;
-      return `<div class="ass-lbar" id="ass-lbar"><div class="ass-lbar-h"><span class="ass-lbar-ic">📩</span><span class="ass-lbar-n"><b>${n === 1 ? "1 messaggio" : n + " messaggi"} in attesa</b><small class="ass-lbar-t">Leggi con calma, poi tocca Avanti</small></span></div>${qhtml}<div class="ass-lbar-r"><button class="pop-btn ass-lavanti" data-ass-lavanti>⏭ Avanti</button><button class="mini" data-ass-ltutti>Mostra tutti</button></div></div>`; }
+      return `<div class="ass-lbar" id="ass-lbar"><div class="ass-lbar-h"><span class="ass-lbar-ic">📩</span><span class="ass-lbar-n"><b>${n === 1 ? "1 messaggio" : n + " messaggi"} in attesa</b><small class="ass-lbar-t">${V.on ? "▶ per ascoltarli in ordine, oppure leggi e tocca Avanti" : "Leggi con calma, poi tocca Avanti"}</small></span></div>${qhtml}<div class="ass-lbar-r">${V.on ? `<button class="mini ass-lplay" data-ass-lascolta aria-label="Ascolta il prossimo">▶</button>` : ""}<button class="pop-btn ass-lavanti" data-ass-lavanti>⏭ Avanti</button><button class="mini" data-ass-ltutti>Mostra tutti</button></div></div>`; }
     const m = L.mi != null ? M[L.mi] || {} : {}, f = fig(L.x.fig || m.fig), chi = m.sintesi ? (m.verbale ? "📝 Verbale della riunione" : m.riu ? "🤝 Sintesi della riunione" : "🧭 Quadro finale") : `${esc(f.nome)}`;
     const da = m.intervento ? m.intervento.replace(/^entra in riunione, /, "") : m.riu && !m.sintesi ? "parere in riunione" : "";
     return `<div class="ass-lbar" id="ass-lbar"><div class="ass-lbar-p"><i style="width:${Math.round((L.k / Math.max(1, L.u.length)) * 100)}%"></i></div>
@@ -2657,16 +2658,42 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   }
   async function scorriCoda() {
     if (V.occupato) return; V.occupato = true; const gen = V.gen;
-    while (V.coda.length && gen === V.gen) { const x = V.coda.shift(); V.parla = x.id; svela(x.id); await riproduci(x, gen); }
+    while (V.coda.length && gen === V.gen) { const x = V.coda.shift(); V.parla = x.id; svela(x.id); segnaSentito(x.id); await riproduci(x, gen); if (gen === V.gen && x.catena && !V.coda.length) catenaDopo(x.id); }
     if (gen === V.gen) { V.occupato = false; V.parla = null; svelaTutto(); aggiorna(); }
   }
-  function leggi(testo, id, fig, opz = {}) { if (!testo) return; V.coda.push({ testo, id, fig, pausa: !!opz.pausa }); V.parla = id; scorriCoda(); }
+  function leggi(testo, id, fig, opz = {}) { if (!testo) return; V.coda.push({ testo, id, fig, pausa: !!opz.pausa, catena: !!opz.catena }); V.parla = id; scorriCoda(); }
+  // ---------- VOCALI A TOCCO (come WhatsApp): ▶️ su un messaggio, poi continua da solo coi colleghi dopo non ancora ascoltati ----------
+  const parlaVoce = (m) => m && m.r === "a" && !m.req && !eDoc(m) && String(m.t || "").trim().length > 0;
+  function segnaSentito(id) { const m = /^(.+):(\d+)$/.exec(id || ""); if (!m) return; const M = msgsDi(m[1]), x = M[+m[2]]; if (x && x.r === "a" && !x.sentito) { x.sentito = Date.now(); put("ass_p_" + m[1], M); } }
+  function testoVoce(m, pid) { return (m.sintesi ? (m.verbale ? "Verbale della riunione. " : m.riu ? "Sintesi della riunione. " : "Quadro finale. ") : m.intervento ? `Interviene ${nomeFig(m.fig)}. ` : "") + compila(m.t, pid, m.mid); }
+  function ascoltaDa(pid, i) {
+    const M = msgsDi(pid), m = M[i]; if (!parlaVoce(m)) return;
+    if (inCoda(pid, i)) { if (i + 1 >= M.length) delete V.fronte[pid]; else V.fronte[pid] = i + 1; }
+    zitto(true); leggi(testoVoce(m, pid), pid + ":" + i, m.fig || (pratica(pid) || {}).fig, { catena: true });
+  }
+  function catenaDopo(id) {
+    const r = /^(.+):(\d+)$/.exec(id || ""); if (!r) return; const pid = r[1], i = +r[2]; if (A.aperta !== pid) return; const M = msgsDi(pid);
+    for (let k = i + 1; k < M.length; k++) {
+      const m = M[k]; if (m.r === "u") return; // ti fermi dove hai scritto tu
+      if (!parlaVoce(m) || m.sentito) continue;
+      if (inCoda(pid, k) || V.recenti.has(pid + ":" + k)) { if (inCoda(pid, k)) { if (k + 1 >= M.length) delete V.fronte[pid]; else V.fronte[pid] = k + 1; } V.coda.push({ testo: testoVoce(m, pid), id: pid + ":" + k, fig: m.fig, catena: true }); }
+      return;
+    }
+  }
+  const durata = (t) => { const s = Math.max(3, Math.round(String(t || "").split(/\s+/).length / 2.6)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  function notaVocale(m, i, pid) {
+    if (!V.on || !parlaVoce(m)) return "";
+    const qui = L && L.pid === pid && L.mi === i, suona = qui && L.stato !== "pausa", pc = qui ? Math.round((L.k / Math.max(1, L.u.length)) * 100) : m.sentito ? 100 : 0;
+    return `<div class="ass-vn${m.sentito ? " vn-sentito" : " vn-nuovo"}${qui ? " qui" : ""}"><button class="ass-vn-b" data-ass-voce="${i}" aria-label="${suona ? "Metti in pausa" : "Ascolta"} il messaggio di ${esc(nomeFig(m.fig))}">${suona ? "⏸" : "▶"}</button><span class="ass-vn-t" aria-hidden="true"><i style="width:${pc}%"></i></span><small class="ass-vn-d">${durata(m.t)}${m.sentito ? " · ✓ ascoltato" : ` · <b aria-hidden="true">●</b> nuovo`}</small></div>`;
+  }
   // ---------- UN MESSAGGIO ALLA VOLTA: chi arriva mentre un collega sta ancora parlando aspetta il suo turno ----------
   // V.fronte[pid] = primo messaggio ancora in coda (non mostrato); V.noti[pid] = quanti messaggi avevo già visto
   const idxDi = (id, pid) => { const m = /^(.+):(\d+)$/.exec(id || ""); return m && m[1] === pid ? +m[2] : null; };
   const inCoda = (pid, i) => V.fronte[pid] != null && i >= V.fronte[pid];
+  // la voce parte da sola solo se l'hai scelto (o in conversazione continua); altrimenti come i vocali di WhatsApp: tocchi ▶️
+  function vocAuto() { return V.on && (get("ass_vauto", false) || V.libere); }
   function deveAspettare(pid, i, M) {
-    if (V.on) {
+    if (vocAuto()) {
       if (L && L.pid === pid && L.mi != null && L.mi < i) return true;
       return V.coda.some((x) => { const k = idxDi(x.id, pid); return k != null && k < i; });
     }
@@ -2728,12 +2755,12 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     else { L.tok++; if ("speechSynthesis" in window) speechSynthesis.cancel(); L.k = k; if (suona) parlaDa(); }
     segna();
   }
-  function zitto() {
+  function zitto(tieni) {
     V.gen++; V.coda = []; V.occupato = false; V.parla = null;
     if (L) { const f = L.fine; L.tok++; if (L.gem && L.gem.src) { try { L.gem.src.stop(); } catch (e) {} } L = null; if (f) f(); }
     if (V.src) { try { V.src.stop(); } catch (e) {} V.src = null; } if ("speechSynthesis" in window) speechSynthesis.cancel();
     document.querySelectorAll("#studio-box .ass-leggo").forEach((e) => e.classList.remove("ass-leggo"));
-    svelaTutto();
+    if (!tieni) svelaTutto();
   }
   const parlando = () => V.occupato || ("speechSynthesis" in window && speechSynthesis.speaking);
   // se esci dalla chat (altra pratica, altra sezione, app in secondo piano) la lettura va in pausa: la riprendi quando torni
@@ -2960,7 +2987,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       return;
     }
     const M = msgsDi(pid); M.push({ r: "a", fig: req.fig, req: Object.assign({ stato: "attesa" }, req), t: testo, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
-    if (V.on) leggi(testo.replace(/^\S+\s/, ""), pid + ":" + (M.length - 1), req.fig);
+    if (vocAuto()) leggi(testo.replace(/^\S+\s/, ""), pid + ":" + (M.length - 1), req.fig);
   }
   function mostraIngresso(pid) {
     const p = pratica(pid); if (!p || !p.giro) return; const g = p.giro;
@@ -3052,7 +3079,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const M = msgsDi(pid);
     M.push({ r: "a", fig, t: String(j.risposta || "").trim() + (nuoviMod.length ? `\n\n📄 Documenti che preparo: ${nuoviMod.map((m) => MOD()[m].nome).join(", ")}` : ""), intervento: daChi ? `chiamato da: ${daChi}` : undefined, d: Date.now() });
     put("ass_p_" + pid, M);
-    if (V.on) leggi((daChi ? `Interviene ${nomeFig(fig)}. ` : "") + (j.risposta || ""), pid + ":" + (M.length - 1), fig);
+    if (vocAuto()) leggi((daChi ? `Interviene ${nomeFig(fig)}. ` : "") + (j.risposta || ""), pid + ":" + (M.length - 1), fig);
     prossimaDomanda(pid);
     return true;
   }
@@ -3078,7 +3105,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const p = pratica(pid); if (!p || !p.coll) return; const c = p.coll, M = msgsDi(pid);
     if (c.attiva && c.coda.length) {
       const d = c.coda[0]; M.push({ r: "a", fig: d.fig, t: "❓ " + d.q, dom: true, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
-      if (V.on) leggi(d.q, pid + ":" + (M.length - 1), d.fig);
+      if (vocAuto()) leggi(d.q, pid + ":" + (M.length - 1), d.fig);
       const i = $("#ass-in"); if (i && !V.on) i.focus();
       return;
     }
@@ -3208,7 +3235,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     p.agg = Date.now(); salvaLista();
     if (opz.voce) V.conv = true;
     aggiorna(); window.scrollTo(0, 0);
-    if (V.on) leggi(annuncio, "annuncio", p.fig);
+    if (vocAuto()) leggi(annuncio, "annuncio", p.fig);
     const domanda = eDomanda(testo);
     if (domanda && haIA()) {
       // prima la risposta completa alle domande del cliente, poi (se attivo) il colloquio per raccogliere i dati
@@ -3229,7 +3256,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const pid = A.aperta, p = pratica(pid); V.conv = false; if (V.rec) V.rec.stop(); if (!p) return;
     if (p.coll) { p.coll.attiva = false; p.coll.coda = []; salvaLista(); }
     await invia(`Fine della riunione. Redigi il VERBALE come un verbalizzante attento, senza perdere nulla di quanto detto: 1) dati e fatti dichiarati dal cliente (usa i segnaposto per i dati personali e dell'immobile), 2) cosa chiede il cliente e obiettivi, 3) decisioni prese e soluzione scelta (procedura, norma, tecnica più adatta, enti coinvolti: catasto, Agenzia delle Entrate, Comune, Genio Civile…), 4) per OGNI professionista che ha partecipato: la sua checklist di cosa fare e cosa deve preparare per il collega dell'altra stanza, 5) documenti da chiedere al cliente, 6) dati ancora mancanti. In fondo una riga per ogni compito, esattamente così: COMPITO: <id del professionista> | <cosa fare> | <entro quando>`, { fig: p.fig, nascondi: true, intervento: "verbale della riunione", quadro: true, verbale: true });
-    if (V.on) leggi("Riunione chiusa. Il verbale e le checklist di ognuno sono nella pratica.", "chiusura");
+    if (vocAuto()) leggi("Riunione chiusa. Il verbale e le checklist di ognuno sono nella pratica.", "chiusura");
   }
   // ---------- ATTREZZI DI CANTIERE (modulo attrezzi.js) ----------
   const { schemaNelFaldone, apriSegna, chiudiSegna, difettiFoto, schemaSVG, aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
@@ -3281,7 +3308,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
         pareri.push({ nome: fx.nome, t: ec.testo });
         M.push({ r: "a", fig: x.id, riu: true, t: ec.testo, mod: r.modello, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: [], bandi: [] } });
         p.team = [...new Set([...(p.team || []), x.id])];
-        put("ass_p_" + pid, M); if (V.on && A.aperta === pid) leggi(`${pareri.length === 1 ? "Riunione. " : ""}Parere di ${fx.nome}. ${ec.testo}`, pid + ":" + (M.length - 1), x.id); aggiorna();
+        put("ass_p_" + pid, M); if (vocAuto() && A.aperta === pid) leggi(`${pareri.length === 1 ? "Riunione. " : ""}Parere di ${fx.nome}. ${ec.testo}`, pid + ":" + (M.length - 1), x.id); aggiorna();
       }
       passo("Il coordinatore prepara la sintesi e divide i compiti…"); await pausa(600);
       const s = await rispondi(`Problema: ${testo}\nPareri emersi:\n${pareri.map((q) => `[${q.nome}] ${q.t}`).join("\n\n")}`, { sistema: `Sei il COORDINATORE dello studio associato. Scrivi la SINTESI DELLA RIUNIONE in italiano: 1) la soluzione consigliata in 2-4 frasi, 2) eventuali punti in cui i colleghi non concordano e come decidere, 3) i passi in ordine. Poi elenca i compiti, uno per riga, esattamente così:\nCOMPITO: <id professionista o io> | <cosa fare> | <entro quando>\nId validi: ${FIGURE.map((x) => x.id).join(", ")}, io (l'utente).` });
@@ -3290,7 +3317,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       M.push({ r: "a", fig: p.fig, riu: true, sintesi: true, t: sint + (comp.length ? `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.` : ""), mod: s.modello });
       p.compiti = [...(p.compiti || []), ...comp]; p.agg = Date.now(); p.n = M.length; p.ult = "Riunione: " + testo; salvaLista();
       put("ass_p_" + pid, M); A.scorri = true;
-      if (V.on && A.aperta === pid) leggi("Sintesi della riunione. " + sint, pid + ":" + (M.length - 1), p.fig);
+      if (vocAuto() && A.aperta === pid) leggi("Sintesi della riunione. " + sint, pid + ":" + (M.length - 1), p.fig);
     } catch (e) {
       A.errore = e.message === "ANNULLATO" ? "Riunione interrotta: i pareri già dati restano salvati." : e.stato === 429 ? "Limite gratuito di Google raggiunto durante la riunione: i pareri già dati restano salvati, riprova più tardi." : "Errore: " + e.message;
       put("ass_p_" + pid, M);
@@ -3367,7 +3394,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.dataset && e.target.dataset.comp !== undefined) { const p = pratica(A.aperta); p.compiti[+e.target.dataset.comp].ok = e.target.checked; salvaLista(); aggiorna(); return; }
     if (e.target.id === "ass-prof") { A.profondo = e.target.checked; put("ass_profondo", A.profondo); }
     if (e.target.dataset && e.target.dataset.vimp) { const k = e.target.dataset.vimp, imp = VI(); imp[k] = e.target.type === "checkbox" ? e.target.checked : k === "vel" ? +e.target.value : e.target.value; put("ass_vimp", imp); if (k === "motore" && imp.motore === "auto") put("ass_tts_skip", 0); const sm2 = e.target.closest("details"); aggiorna(); const d2 = document.querySelector(".ass-vimp"); if (d2 && sm2) d2.open = true; }
-    if (e.target.id === "ass-voce") { V.on = e.target.checked; put("ass_voce", V.on); if (!V.on) zitto(); }
+    if (e.target.id === "ass-voce") { V.on = e.target.checked; put("ass_voce", V.on); if (!V.on) zitto(); aggiorna(); }
+    if (e.target.id === "ass-vauto") { put("ass_vauto", e.target.checked); }
     if (e.target.dataset && e.target.dataset.giorno != null) { const O = orariStudio(), g = +e.target.dataset.giorno; O.giorni = e.target.checked ? [...new Set([...O.giorni, g])] : O.giorni.filter((x) => x !== g); put("ass_orari", O); aggiorna(); return; }
     if (e.target.id === "ass-ore") { const O = orariStudio(), L = e.target.value.split(/[,;\s]+/).map((x) => x.replace(".", ":")).filter((x) => /^\d{1,2}:\d{2}$/.test(x)).map((x) => x.padStart(5, "0")); if (L.length) { O.ore = L; put("ass_orari", O); } return; }
     if (e.target.dataset && e.target.dataset.checkg != null) { const k = +e.target.dataset.checkg; let L = get("ass_checkg", []); L = e.target.checked ? [...new Set([...L, k])] : L.filter((x) => x !== k); put("ass_checkg", L); aggiorna(); return; }
@@ -3417,6 +3445,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-lnext]")) { saltaFrase(1); return; }
     if (t.closest("[data-ass-lstop]")) { zitto(); aggiorna(); return; }
     if (t.closest("[data-ass-lavanti]")) { avanti(); return; }
+    if (t.closest("[data-ass-lascolta]")) { const pid = A.aperta, M = msgsDi(pid); let k = V.fronte[pid]; while (k != null && k < M.length && !parlaVoce(M[k])) k++; if (k != null && k < M.length) { const da = V.fronte[pid]; ascoltaDa(pid, k); if (V.fronte[pid] == null || V.fronte[pid] > da) aggiorna(); } return; }
     if (t.closest("[data-ass-ltutti]")) { svelaTutto(); aggiorna(); return; }
     if (t.closest("[data-ass-libere]")) { V.libere = !V.libere; put("ass_libere", V.libere); V.libPausa = false; if (!V.libere && V.rec) { V.auto = false; try { V.rec.stop(); } catch (e2) {} } aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
@@ -3739,7 +3768,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-imp]")) { A.okChiavi = ""; A.impost = true; aggiorna(); return; }
     if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");
-    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (L && L.pid === A.aperta && L.mi === i) { L.stato === "pausa" ? riprendiLettura() : pausaLettura(); } else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }
+    if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (L && L.pid === A.aperta && L.mi === i) { L.stato === "pausa" ? riprendiLettura() : pausaLettura(); } else { const m = msgs()[i]; if (parlaVoce(m)) ascoltaDa(A.aperta, i); else { zitto(true); if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } } aggiorna(); return; }
     const wa = t.closest("[data-ass-wa]");
     if (wa) {
       const id = wa.dataset.assWa, el = $("#" + id), txt = el ? el.value.trim() : "";

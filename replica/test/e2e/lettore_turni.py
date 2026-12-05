@@ -12,7 +12,7 @@ def route(r):
     else: log.append("RISP "+chi); txt="Risposta di "+chi+". Seconda frase della risposta. Terza frase."
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":txt}]}}]})
 # voce del telefono finta: ogni frase dura 700 ms
-INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_ingresso',JSON.stringify('auto'));localStorage.setItem('ass_voce','true');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_vimp',JSON.stringify({motore:'tel'}));localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));}
+INIT="""if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_ingresso',JSON.stringify('auto'));localStorage.setItem('ass_voce','true');localStorage.setItem('ass_vauto','true');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_vimp',JSON.stringify({motore:'tel'}));localStorage.setItem('ass_scaletta','false');localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));}
 (()=>{let cur=null,tm=null;const ss={speaking:false,pending:false,paused:false,onvoiceschanged:null,getVoices:()=>[],speak(u){ss.speaking=true;cur=u;tm=setTimeout(()=>{ss.speaking=false;cur=null;u.onend&&u.onend({})},700)},cancel(){clearTimeout(tm);if(cur){const u=cur;cur=null;ss.speaking=false;u.onerror&&u.onerror({error:'interrupted'})}},pause(){},resume(){},addEventListener(){}};Object.defineProperty(window,'speechSynthesis',{value:ss,configurable:true});})();"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
