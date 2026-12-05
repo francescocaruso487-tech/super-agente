@@ -269,3 +269,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Se il telefono non riesce a raggiungerle (rete o blocco del browser, stato 0) si saltano per un'ora.
 - Pannello 🔑: campi e stato ✅/❌ anche per SambaNova e Cohere; tasti «🧪 Prova Groq / SambaNova / Cohere». 📊 Consumi anche per le due nuove.
 - Test: `replica/test/e2e/altre_ia.py`.
+
+## v166 (5 dic 2026)
+- Pannello 🔑: sotto ogni IA (Google, OpenRouter, Groq, SambaNova, Cohere) il link «🔗 Prendi la chiave sul sito» (o «Vedi o cambia la chiave sul sito» se è già salvata) alla pagina dove si crea la chiave.

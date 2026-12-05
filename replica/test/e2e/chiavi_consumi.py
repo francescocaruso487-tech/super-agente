@@ -22,7 +22,7 @@ with sync_playwright() as p:
         else: pg.evaluate(f"document.querySelector('{s}').click()")
         pg.wait_for_timeout(400)
     stato=lambda: pg.locator(".ass-docs").first.inner_text().replace("\n"," | ")[:400]
-    print("all'inizio:",stato())
+    print("all'inizio:",stato()); print("link:",pg.eval_on_selector_all(".ass-linkchiave","a=>a.map(x=>x.href)"))
     pg.fill("#ass-okey","sk-or-v1-"+"a"*36+"WXYZ"); c("[data-ass-salva]")
     print("dopo salva OR:",pg.locator(".ass-okbox").inner_text() if pg.locator(".ass-okbox").count() else "!! nessuna conferma")
     print("stato:",stato()); print("segnaposto OR:",pg.get_attribute("#ass-okey","placeholder"))
