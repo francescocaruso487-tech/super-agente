@@ -1225,8 +1225,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     A.attesa = false; A.inPratica = null; aggiorna();
   }
   // una sola sezione attiva alla volta (stesso ordine di render): evita due voci accese e la barra che salta
-  const sez = () => A.imparare || A.acc ? "acc" : A.agenda ? "age" : A.farsi ? "farsi" : A.bacheca ? "bacheca" : A.incassi ? "inc" : A.calcoli ? "calc" : A.rubrica ? "rub" : A.cervello ? "cerv" : "prat";
-  const azzeraSez = () => { A.acc = A.imparare = A.agenda = A.farsi = A.bacheca = A.incassi = A.calcoli = A.rubrica = A.cervello = false; A.uso = false; };
+  const sez = () => A.imparare || A.acc ? "acc" : A.agenda ? "age" : A.bacheca ? "bacheca" : A.incassi ? "inc" : A.calcoli ? "calc" : A.rubrica ? "rub" : A.cervello ? "cerv" : "prat";
+  const azzeraSez = () => { A.acc = A.imparare = A.agenda = A.bacheca = A.incassi = A.calcoli = A.rubrica = A.cervello = false; A.uso = false; };
   function render() {
     if (!haIA() || A.impost) return schermataChiave();
     const f = figura();
@@ -1234,19 +1234,18 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const conta2 = (fid) => PR.filter((p) => p.stato === "aperta" && squadra(p).includes(fid)).length;
     const sz = sez(), nAp = PR.filter((p) => p.stato === "aperta").length;
     const tile = (k, attr, ic, nome, n) => `<button class="ass-sez-b${sz === k ? " on" : ""}" ${attr}${sz === k ? ' aria-current="true"' : ""}><span>${ic}</span><small>${nome}${n ? ` <i>${n}</i>` : ""}</small></button>`;
-    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-sez">${tile("acc", "data-ass-acc", "🚪", "Accoglienza")}${tile("prat", "data-ass-prat", "🏢", "Pratiche", nAp)}${tile("rub", "data-ass-rub", "📇", "Rubrica", CL.length)}${tile("calc", "data-ass-calc", "🧮", "Calcolatori")}${tile("inc", "data-ass-inc", "💶", "Compensi")}${tile("age", "data-ass-age", "📅", "Agenda")}${tile("bacheca", "data-ass-bacheca", "🗂️", "Bacheca")}${tile("farsi", "data-ass-farsi", "📣", "Farsi trovare")}${tile("cerv", "data-ass-cerv", "🧠", "Cervello", cervello().length)}</div>${pannelloSquadraStato()}`
+    let h = A.aperta && pratica(A.aperta) ? "" : `<div class="ass-sez">${tile("acc", "data-ass-acc", "🚪", "Accoglienza")}${tile("prat", "data-ass-prat", "🏢", "Pratiche", nAp)}${tile("rub", "data-ass-rub", "📇", "Rubrica", CL.length)}${tile("calc", "data-ass-calc", "🧮", "Calcolatori")}${tile("inc", "data-ass-inc", "💶", "Compensi")}${tile("age", "data-ass-age", "📅", "Agenda")}${tile("bacheca", "data-ass-bacheca", "🗂️", "Bacheca")}<button class="ass-sez-b" data-ass-mappa><span>🗺️</span><small>Mappa</small></button>${tile("cerv", "data-ass-cerv", "🧠", "Cervello", cervello().length)}</div>${pannelloSquadraStato()}`
       + (sz === "prat" || sz === "acc" ? `<div class="ass-fig ass-prof"><button class="chip${A.tutte && sz === "prat" ? " on" : ""}" data-ass-tutte>🏢 Tutte <small>${nAp}</small></button>${((ST) => FIGURE.map((x) => `<button class="chip${x.id === f.id && !A.tutte && sz === "prat" ? " on" : ""}" data-ass-fig="${x.id}">${ST[x.id] ? pallino(ST[x.id].s) + " " : ""}${x.ic} ${esc(x.nome)}${conta2(x.id) ? ` <small>${conta2(x.id)}</small>` : ""}</button>`).join(""))(statoTecnici())}</div>` : "");
-    if (!(A.aperta && pratica(A.aperta))) h = `<div class="ass-cerca-st"><input id="ass-cerca-st" type="search" placeholder="🔎 Cerca nello Studio: clienti, pratiche, documenti…" value="${esc(A.cerca || "")}" autocomplete="off" enterkeyhint="search">${A.cerca ? `<button class="mini" data-ass-cercax aria-label="Cancella">✕</button>` : ""}${chipUso()}<button class="mini ass-uso-b" data-ass-mappa aria-label="Mappa catastale">🗺️</button><button class="mini ass-uso-b" data-ass-imp aria-label="Chiavi IA">🔑</button></div>` + (A.cerca && nQ(A.cerca).length >= 2 ? pannelloCerca() : "") + h;
+    if (!(A.aperta && pratica(A.aperta))) h = `<div class="ass-cerca-st"><input id="ass-cerca-st" type="search" placeholder="🔎 Cerca nello Studio: clienti, pratiche, documenti…" value="${esc(A.cerca || "")}" autocomplete="off" enterkeyhint="search">${A.cerca ? `<button class="mini" data-ass-cercax aria-label="Cancella">✕</button>` : ""}${chipUso()}<button class="mini ass-uso-b" data-ass-imp aria-label="Chiavi IA">🔑</button></div>` + (A.cerca && nQ(A.cerca).length >= 2 ? pannelloCerca() : "") + h;
     if (A.uso && !(A.aperta && pratica(A.aperta))) h = h.replace(/(<div class="ass-cerca-st">[\s\S]*?<\/div>)/, (m) => m + pannelloUso());
     if (A.avviso && A.avviso.pid !== A.aperta && pratica(A.avviso.pid)) h = `<div class="ass-avviso">${esc(A.avviso.t)} <small>in «${esc(pratica(A.avviso.pid).titolo)}»</small><button class="mini ass-si" data-ass-apriavv>📁 Apri</button><button class="mini" data-ass-avvisox aria-label="Chiudi">✕</button></div>` + h;
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
     { const ub = get("ass_ultimo_backup", 0), gg = Math.floor((Date.now() - ub) / 864e5); if (PR.length && (!ub || gg >= 7) && !A.aperta) h += `<div class="ass-backup">💾 ${ub ? `Ultima copia di sicurezza ${gg} giorni fa` : "Non hai ancora fatto una copia di sicurezza"}: pratiche, clienti e documenti esistono solo su questo telefono. <button class="mini ass-si" data-ass-backup>Fai la copia ora</button></div>`; }
-    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.farsi && !A.cervello) h += caffe() + agenteNorme();
+    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.cervello) h += caffe() + agenteNorme();
     if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.cervello && get("ass_punto", "") !== lunedi() && PR.some((p) => p.stato === "aperta" && !p.corso && p.n)) h += puntoSettimana(true);
     if (A.imparare && !(A.aperta && pratica(A.aperta))) return h + renderImparare();
     if (A.acc && !(A.aperta && pratica(A.aperta))) return h + renderAccoglienza();
     if (A.agenda) return h + renderAgenda();
-    if (A.farsi) return h + renderFarsi();
     if (A.bacheca) return h + renderBacheca();
     if (A.incassi) return h + renderIncassi();
     if (A.calcoli && window.CALCOLI) return h + window.CALCOLI.render(A.tutte ? null : A.fig);
@@ -1959,7 +1958,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   function apriRisultato(key) {
     const [tp, a, b] = String(key || "").split(":"); if (!tp) return;
     A.acc = false; A.imparare = false; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; A.cerca = ""; A.modulo = null; A.vediDoc = null; A.stileEd = false; A.pdfMix = false; A.gate = null;
-    A.bacheca = false; A.farsi = false; A.uso = false;
+    A.bacheca = false; A.uso = false;
     if (tp === "cli") { A.aperta = null; A.rubrica = true; A.cliEdit = a; }
     else { const p = pratica(a); if (!p) return; A.homeFig = A.fig; A.aperta = p.id; A.fig = p.fig; caricaDocs(p.id);
       if (tp === "el") { A.ptab = "doc"; A.vediDoc = +b; } else if (tp === "file") { A.ptab = "doc"; } else { A.ptab = "chat"; } }
@@ -1985,16 +1984,16 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     { id: "soll", t: "🔔 Sollecito cortese di pagamento", testo: "Gentile {nome},\nle ricordo con cortesia il saldo relativo a «{pratica}»{importo}. Se ha già provveduto, non tenga conto di questo messaggio.\nGrazie,\n{tecnico}" },
     { id: "pres", t: "📤 Pratica presentata", testo: "Gentile {nome},\nla pratica «{pratica}» è stata presentata il [data] (protocollo [numero]). Le farò sapere appena l'ente risponde.\nCordiali saluti,\n{tecnico}" },
     { id: "acc", t: "🔑 Accesso per il sopralluogo", testo: "Gentile {nome},\nper il sopralluogo in {immobile} avrei bisogno di accedere a tutti i locali, compresi cantina, sottotetto e balconi. Mi conferma che il giorno dell'appuntamento sarà presente lei o una persona di fiducia?\nGrazie,\n{tecnico}" },
-    { id: "fine", t: "🙏 Pratica conclusa", testo: "Gentile {nome},\nla pratica «{pratica}» è conclusa: le invio la documentazione finale. Grazie per la fiducia.{recensione}\nUn cordiale saluto,\n{tecnico}" },
+    { id: "fine", t: "🙏 Pratica conclusa", testo: "Gentile {nome},\nla pratica «{pratica}» è conclusa: le invio la documentazione finale. Grazie per la fiducia.\nUn cordiale saluto,\n{tecnico}" },
   ];
   const frasiTutte = () => [...FRASI_BASE, ...get("ass_frasi", []).map((x, k) => ({ ...x, id: "u" + k, mia: true }))];
   function riempiFrase(testo, p) {
     const cl = cliente(p.cliente) || {}, t = tecnico(), im = p.imm || {}, man = checklistDoc(p).filter((c) => c.st === "manca").map((c) => "- " + c.t), app = (p.compiti || []).filter((c) => c.app && !c.ok && c.d).sort((a, b) => (a.d + (a.h || "")).localeCompare(b.d + (b.h || "")))[0];
-    const st = get("ass_stile", {}) || {}, k = typeof contiPratica === "function" ? contiPratica(p) : null, rec = get("ass_recensioni", "");
+    const st = get("ass_stile", {}) || {}, k = typeof contiPratica === "function" ? contiPratica(p) : null;
     return String(testo).replace(/\{nome\}/g, cl.nome || "cliente").replace(/\{pratica\}/g, p.titolo).replace(/\{tecnico\}/g, [t.titolo, t.nome].filter(Boolean).join(" ") || st.nome || "lo Studio")
       .replace(/\{mancanti\}/g, man.length ? man.slice(0, 8).join("\n") : "- [documenti da indicare]").replace(/\{immobile\}/g, [im.indirizzo, im.comune].filter(Boolean).join(", ") || "[indirizzo dell'immobile]")
       .replace(/\{appuntamento\}/g, app ? new Date(app.d + "T" + (app.h || "09:00")).toLocaleString("it-IT", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "[giorno e ora]")
-      .replace(/\{importo\}/g, k && k.resta > 0 ? ` (restano ${eur(k.resta)})` : "").replace(/\{recensione\}/g, rec ? `\nSe si è trovato bene, una sua recensione ci aiuta molto: ${rec}` : "");
+      .replace(/\{importo\}/g, k && k.resta > 0 ? ` (restano ${eur(k.resta)})` : "");
   }
   function pannelloFrasi(p) {
     const F = frasiTutte(), sel = F.find((x) => x.id === A.frase), cl = cliente(p.cliente) || {};
@@ -2014,7 +2013,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   window.correggiDettatura = (t) => correggiDettatura(t);
   function apriMappa(p) {
     if (!window.Mappa) return;
-    if (!p) return window.Mappa.apri({ nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.farsi = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
+    if (!p) return window.Mappa.apri({ nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
     const im = p.imm || {};
     if (!im.comune && !im.foglio && !im.indirizzo && !(A.mapProv = A.mapProv || {})[p.id]) { A.mapProv[p.id] = true; const tx = [p.titolo, ...msgsDi(p.id).filter((m) => m.r === "u").map((m) => m.t)].join(". "), ind = window.Mappa.indirizzoNelTesto && window.Mappa.indirizzoNelTesto(tx); if (ind) { window.Mappa.localizza(tx).then((r) => { if (r && (r.comune || r.la)) { Object.assign(p.imm = p.imm || {}, r.comune ? { comune: r.comune } : {}, r.indirizzo ? { indirizzo: r.indirizzo } : {}, r.foglio ? { foglio: r.foglio, particella: r.particella, sezione: r.sez || "", daVerificare: true } : {}); salvaLista(); } apriMappa(p); }).catch(() => {}); return; } }
     window.Mappa.apri({ imm: im, comune: im.comune,
@@ -2543,19 +2542,6 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
       <b class="ass-sl-sc">Il cliente ha scelto:</b><div class="ass-vbtn">${S.map((s, k) => `<button class="mini" data-ass-slok="${k}">${k + 1}) ${esc(fmtSlot(s))}</button>`).join("")}</div></div>`;
   }
 
-  // ---------- 📣 FARSI TROVARE su Google (tutto sul telefono) ----------
-  const SERVIZI = { geometra: ["geometra", "pratica CILA", "SCIA edilizia", "accatastamento", "variazione catastale", "sanatoria edilizia", "APE certificato energetico", "rilievo immobile"], ingegnere: ["ingegnere strutturista", "calcolo strutturale", "progetto antisismico", "certificato di idoneità statica", "legge 10"], architetto: ["architetto", "progetto ristrutturazione", "autorizzazione paesaggistica", "interior design"], commercialista: ["commercialista", "dichiarazione dei redditi", "partita IVA forfettaria", "detrazioni ristrutturazione"], avvocato: ["avvocato", "avvocato civilista", "recupero crediti", "sfratto"], energia: ["diagnosi energetica", "fotovoltaico incentivi", "comunità energetica"], valutatore: ["perizia immobiliare", "stima immobile"], sicurezza: ["coordinatore sicurezza cantiere", "PSC", "POS"], antincendio: ["pratica antincendio", "SCIA vigili del fuoco"], condominio: ["amministratore di condominio"], geologo: ["geologo", "relazione geologica"], notaio: ["notaio"], caf: ["CAF", "ISEE", "730"] };
-  const CHECK_G = ["Profilo dell'attività su Google creato e verificato", "Categoria giusta (es. Geometra, Studio di ingegneria) e categorie secondarie", "Orari, telefono, sito e indirizzo uguali ovunque (sito, Google, ordine professionale)", "Servizi elencati con le parole che usano i clienti", "Almeno 10 foto vere: studio, squadra, lavori fatti", "Chiedere una recensione a ogni pratica conclusa (frase pronta «Pratica conclusa»)", "Rispondere a tutte le recensioni, anche a quelle negative, con calma", "Un post al mese: una novità utile per i clienti (es. da una notizia dell'app)", "Scheda aggiornata nell'albo del proprio ordine o collegio", "Sito con una pagina per ogni servizio e la città nel titolo"];
-  function renderFarsi() {
-    const t = tecnico(), citta = (get("ass_citta", "") || (t.studio || "").split(",").pop() || "").trim(), usate = {}; PR.forEach((p) => squadra(p).forEach((id) => (usate[id] = (usate[id] || 0) + 1)));
-    const figs = Object.keys(SERVIZI).sort((a, b) => (usate[b] || 0) - (usate[a] || 0)).filter((id) => usate[id] || id === "geometra").slice(0, 4), fatte = get("ass_checkg", []);
-    const kw = figs.flatMap((id) => SERVIZI[id].map((s) => `${s} ${citta || "[città]"}`));
-    return `<div class="ass-st-top"><b>📣 Farsi trovare su Google</b></div><div class="ass-docs"><b>Le parole che cercano i clienti</b><label class="ass-campo"><small>Città o zona dello studio</small><input id="ass-citta" value="${esc(citta)}" placeholder="es. Caserta"></label>
-      <div class="ass-kw">${kw.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}</div><small class="ass-nota">Prese dai servizi delle tue pratiche. Usale nel profilo Google, nei titoli del sito e nei post. Per i volumi di ricerca puoi usare gratis Google Trends.</small><button class="mini" data-ass-copiakw>Copia l'elenco</button></div>
-      <div class="ass-docs"><b>Profilo Google dello studio <small>${fatte.length}/${CHECK_G.length}</small></b>${CHECK_G.map((c, k) => `<label class="ass-comp${fatte.includes(k) ? " ok" : ""}"><input type="checkbox" data-checkg="${k}"${fatte.includes(k) ? " checked" : ""}><span>${esc(c)}</span></label>`).join("")}</div>
-      <div class="ass-docs"><b>Link per le recensioni</b><label class="ass-campo"><small>Il link «Chiedi recensioni» del tuo profilo Google (finisce nella frase «Pratica conclusa»)</small><input id="ass-recensioni" value="${esc(get("ass_recensioni", ""))}" placeholder="https://g.page/r/…/review"></label></div>`;
-  }
-
   // ---------- 🎓 Fammi studiare: test d'ingresso, percorso a tappe, lezioni, esercizi, cose imparate ----------
   const appresoDi = (pid) => get("ass_appreso", []).filter((x) => x.pid === pid);
   function istrCorso(p) {
@@ -3051,7 +3037,6 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     if (A.nuova) { A.nuova = false; aggiorna(); return true; }
     if (!A.aperta && A.cerca) { A.cerca = ""; A.cercaTutti = null; aggiorna(); return true; }
     if (A.aperta && (A.frasi || A.orariP)) { A.frasi = false; A.orariP = false; aggiorna(); return true; }
-    if (!A.aperta && A.farsi) { A.farsi = false; aggiorna(); return true; }
     if (A.aperta && A.pdfMix) { A.pdfMix = false; aggiorna(); return true; }
     if (A.aperta && A.gate) { A.gate = null; aggiorna(); return true; }
     if (A.aperta && A.stileEd) { A.stileEd = false; A.stileTmp = null; aggiorna(); return true; }
@@ -3643,9 +3628,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   window.studioQuotidiano = studioQuotidiano;
   window.renderAssistenti = render; window.aggiornaStudio = aggiorna; window.esportaStudio = () => esporta().then(() => aggiorna());
   document.addEventListener("input", (e) => {
-    if (e.target.id === "ass-citta") { put("ass_citta", e.target.value.trim()); return; }
     if (e.target.id === "ass-sq-in") { A.sqIn = e.target.value; A.sqApri = true; return; }
-    if (e.target.id === "ass-recensioni") { put("ass_recensioni", e.target.value.trim()); return; }
     if (e.target.id === "ass-cerca-st") { if (!A.cerca) TUTTI_DOCS = null; A.cerca = e.target.value; A.cercaTutti = null; clearTimeout(A._tc); A._tc = setTimeout(() => { aggiorna(); const i = $("#ass-cerca-st"); if (i) { i.focus(); const L = i.value.length; i.setSelectionRange(L, L); } }, 250); return; }
     if (e.target.id === "ass-tariffa") { put("ass_tariffa", e.target.value.trim()); return; }
     if (e.target.dataset && e.target.dataset.st && e.target.dataset.st !== "firmaAuto") { (A.stileTmp = A.stileTmp || {})[e.target.dataset.st] = e.target.value; const pv = $("#ass-stprev"); if (pv) pv.innerHTML = anteprimaStile(A.stileTmp); return; }
@@ -3677,7 +3660,6 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (e.target.id === "ass-vauto") { put("ass_vauto", e.target.checked); }
     if (e.target.dataset && e.target.dataset.giorno != null) { const O = orariStudio(), g = +e.target.dataset.giorno; O.giorni = e.target.checked ? [...new Set([...O.giorni, g])] : O.giorni.filter((x) => x !== g); put("ass_orari", O); aggiorna(); return; }
     if (e.target.id === "ass-ore") { const O = orariStudio(), L = e.target.value.split(/[,;\s]+/).map((x) => x.replace(".", ":")).filter((x) => /^\d{1,2}:\d{2}$/.test(x)).map((x) => x.padStart(5, "0")); if (L.length) { O.ore = L; put("ass_orari", O); } return; }
-    if (e.target.dataset && e.target.dataset.checkg != null) { const k = +e.target.dataset.checkg; let L = get("ass_checkg", []); L = e.target.checked ? [...new Set([...L, k])] : L.filter((x) => x !== k); put("ass_checkg", L); aggiorna(); return; }
     if (e.target.id === "ass-sl-tipo") { A.slotTipo = e.target.value; aggiorna(); return; }
     if (e.target.dataset && (e.target.dataset.slD != null || e.target.dataset.slH != null)) { const k = +(e.target.dataset.slD ?? e.target.dataset.slH); if (A.slot && A.slot[k]) { if (e.target.dataset.slD != null) A.slot[k].d = e.target.value; else A.slot[k].h = e.target.value; } aggiorna(); return; }
     if (e.target.dataset && e.target.dataset.pdfv) { const k = e.target.dataset.pdfv; A.pdfSel = A.pdfSel || []; if (e.target.checked) { if (!A.pdfSel.includes(k)) A.pdfSel.push(k); } else A.pdfSel = A.pdfSel.filter((x) => x !== k); aggiorna(); return; }
@@ -3708,7 +3690,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   document.addEventListener("keydown", (e) => { if (e.target.id === "ass-tit" && e.key === "Enter") { e.preventDefault(); const b = $("[data-ass-crea]"); if (b) b.click(); } });
   document.addEventListener("click", (e) => {
     const t = e.target;
-    if (t.closest("[data-ass-acc],[data-ass-prat],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-farsi],[data-ass-tutte],[data-ass-fig],[data-ass-cerv]") && !t.closest("[data-ass-uso]")) azzeraSez();
+    if (t.closest("[data-ass-acc],[data-ass-prat],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-tutte],[data-ass-fig],[data-ass-cerv]") && !t.closest("[data-ass-uso]")) azzeraSez();
     if (t.closest("[data-ass-bacheca]")) { const b = A.bacheca; azzeraSez(); A.bacheca = b; }
     if (t.closest("[data-ass-prat]")) { A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-nuovovoce]")) { A.accTesto = ""; detta("ass-acc-in", (x) => nuovoClienteVoce(x)); return; }
@@ -3731,8 +3713,6 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const pz = t.closest("[data-ass-pesce]"); if (pz) { A.gate = null; const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
     const rg = t.closest("[data-ass-rigen]"); if (rg) { A.gate = null; const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; const k0 = +rg.dataset.assRigen; A.vediDoc = null; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true, sostituisci: k0 }); } return; }
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
-    if (t.closest("[data-ass-farsi]")) { A.farsi = true; A.agenda = false; A.incassi = false; A.calcoli = false; A.rubrica = false; A.acc = false; A.aperta = null; aggiorna(); window.scrollTo(0, 0); return; }
-    if (t.closest("[data-ass-copiakw]")) { navigator.clipboard && navigator.clipboard.writeText([...document.querySelectorAll(".ass-kw .chip")].map((x) => x.textContent).join("\n")); return; }
     if (t.closest("[data-ass-studiaora]")) { studioQuotidiano(true).then(() => aggiorna()); aggiorna(); return; }
     const vno = t.closest("[data-ass-vnorme]"); if (vno) { verificaNormeWeb(pratica(A.aperta), +vno.dataset.assVnorme); return; }
     const nag = t.closest("[data-ass-naggiorna]"); if (nag) { const p = pratica(A.aperta), i = +nag.dataset.assNaggiorna, m = msgsDi(p.id)[i]; if (m) { const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))), W = ((m.vn || {}).righe || []).filter((r) => !/vigent|non so/.test(r.st));
@@ -3770,7 +3750,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-sqplay]")) { ascoltaSquadra(); return; }
     const sqi = t.closest("[data-ass-sqinv]"); if (sqi && A.sq && A.sq.tr) { inviaTesto(sqi.dataset.assSqinv, A.sq.tr, {}, "Istruzioni"); if (sqi.dataset.assSqinv === "copia") sqi.textContent = "Copiato ✓"; return; }
     const squ = t.closest("[data-ass-sqult]"); if (squ) { const p = pratica(A.aperta), u = (p.squadra || [])[+squ.dataset.assSqult]; if (u) { A.sq = { pid: p.id, l: u.l, tr: u.tr, it: u.back }; A.sqIn = u.it; A.sqApri = true; aggiorna(); } return; }
-    if (t.closest("[data-ass-bacheca]")) { A.bacheca = !A.bacheca; A.farsi = false; A.agenda = false; A.incassi = false; A.calcoli = false; A.rubrica = false; A.acc = false; A.imparare = false; A.tutte = false; aggiorna(); return; }
+    if (t.closest("[data-ass-bacheca]")) { A.bacheca = !A.bacheca; A.agenda = false; A.incassi = false; A.calcoli = false; A.rubrica = false; A.acc = false; A.imparare = false; A.tutte = false; aggiorna(); return; }
     const fsp = t.closest("[data-ass-fase]"); if (fsp) { const [pid, fa] = fsp.dataset.assFase.split("|"); spostaFase(pratica(pid), fa); aggiorna(); return; }
     if (t.closest("[data-ass-puntox]")) { put("ass_punto", lunedi()); A.punto = false; aggiorna(); return; }
     if (t.closest("[data-ass-punto]")) { A.punto = !A.punto; aggiorna(); window.scrollTo(0, 0); return; }
@@ -3880,7 +3860,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const npc = t.closest("[data-ass-npcli]");
     if (npc) { const cl = cliente(npc.dataset.assNpcli); if (!cl) return; const p = { id: nuovoId(), fig: A.fig || "geometra", team: [], cliente: cl.id, titolo: `${cl.nome} – nuova pratica`, titNuova: true, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); A.rubrica = false; A.cliEdit = null; A.acc = false; A.aperta = p.id; A.ptab = "chat"; aggiorna(); window.scrollTo(0, 0); const i = $("#ass-in"); if (i) { i.placeholder = "Cosa deve fare il cliente? (la pratica verrà assegnata al professionista giusto)"; i.focus(); } return; }
     if (t.closest("[data-ass-acc]")) { A.imparare = false; A.acc = true; A.aperta = null; A.rubrica = false; A.calcoli = false; A.incassi = false; A.agenda = false; aggiorna(); window.scrollTo(0, 0); return; }
-    if (t.closest("[data-ass-fig],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-tutte],[data-ass-vaip]")) { A.acc = false; A.imparare = false; A.farsi = false; }
+    if (t.closest("[data-ass-fig],[data-ass-rub],[data-ass-calc],[data-ass-inc],[data-ass-age],[data-ass-tutte],[data-ass-vaip]")) { A.acc = false; A.imparare = false; }
     if (t.closest("[data-ass-entra]")) {
       const testo = (($("#ass-acc-in") || {}).value || "").trim(); if (!testo) { const i = $("#ass-acc-in"); if (i) i.focus(); return; }
       accogli(testo); return;
@@ -3959,7 +3939,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     }
     if (t.closest("[data-ass-clidel]")) { const c = cliente(A.cliEdit); if (c && confirm(`Eliminare ${c.nome} dalla rubrica? Le pratiche restano, senza committente.`)) { CL = CL.filter((x) => x.id !== c.id); PR.forEach((p) => { if (p.cliente === c.id) delete p.cliente; }); salvaClienti(); salvaLista(); A.cliEdit = null; aggiorna(); } return; }
     const vp = t.closest("[data-ass-vaip]");
-    if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.agenda = false; A.incassi = false; A.bacheca = false; A.farsi = false; A.punto = false; A.ptab = "chat"; A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
+    if (vp) { const p = pratica(vp.dataset.assVaip); if (p) { A.agenda = false; A.incassi = false; A.bacheca = false; A.punto = false; A.ptab = "chat"; A.rubrica = false; A.fig = p.fig; put(K.fig, A.fig); A.aperta = p.id; A.scorri = true; aggiorna(); window.scrollTo(0, 0); } return; }
     const mb = t.closest("[data-ass-mod]");
     if (mb) { if (A.aperta) A.ptab = "modelli"; A.ctab = "computo"; A.modulo = mb.dataset.assMod; A.secAperta = 0; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-modx]")) { salvaLista(); A.modulo = null; A.errore = ""; aggiorna(); window.scrollTo(0, 0); return; }

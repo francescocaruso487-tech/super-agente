@@ -819,7 +819,7 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .st-ris{flex-direction:column;gap:2px}.st-tutti{margin:0 0 10px}
 .ass-cr mark,.st-ris mark{background:#fde68a;color:#422006;border-radius:3px;padding:0 1px}
 .ass-trovato{outline:3px solid #f59e0b;outline-offset:2px;transition:outline .3s}
-/* v142 – frasi, orari, farsi trovare */
+/* v142 – frasi, orari */
 .ass-frasi textarea,.ass-orari textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:10px;border-radius:10px;margin:6px 0}
 .ass-fr-l{flex-wrap:wrap;overflow:visible}.ass-slot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ass-slot input{flex:1 1 130px;min-width:0}.ass-sl-sc{display:block;margin-top:8px}
 .ass-kw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ass-propo{margin:4px 0 8px}
