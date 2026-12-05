@@ -296,3 +296,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 📊 Consumi: tabella per IA (OpenRouter, Groq, SambaNova, Cohere, Google) con richieste e token di oggi, settimana (dal lunedì) e mese; barre degli ultimi 7 giorni colorate per IA; riga «🔁 Ordine» che dice chi risponde per primo (le gratuite, Google per ultima; documenti allegati e ricerca web vanno subito a Google). Storico giornaliero `ass_uso_storia` (100 giorni), al primo avvio parte dai conteggi di oggi.
 - L'ordine «prima le gratuite, Google alla fine» era già quello predefinito (`ass_ordine` = "riserve") e vale anche per SambaNova e Cohere.
 - Test: `replica/test/e2e/altre_ia.py` (storico finto di qualche giorno + foto `consumi_settimana.png`).
+
+## v171 (5 dic 2026)
+- Vocali puliti come WhatsApp: alla voce Gemini arriva solo il testo del messaggio (prima c'era «Leggi in italiano con tono calmo…» che a volte veniva letto ad alta voce) e niente più prologhi «Interviene…», «Parere di…», «Sintesi della riunione.», «Quadro finale.» né nella lettura automatica né toccando ▶.
+- Audio Gemini senza «tic» finale: tolto il silenzio in coda e dissolvenza di 25 ms all'inizio e alla fine del suono.
+- Test: `replica/test/e2e/vocali_puliti.py`.

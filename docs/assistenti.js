@@ -2606,7 +2606,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         }
         salvaLista(); } }
       put("ass_p_" + pid, M);
-      if (vocAuto() && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((opz.verbale ? "Verbale della riunione. " : opz.quadro ? "Quadro finale. " : opz.intervento ? `Interviene ${fx.nome}. ` : "") + (docAz && !opz.scaletta ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nel Faldone, pronto da leggere, modificare o scaricare.${notaDoc ? " " + notaDoc : ""}` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
+      if (vocAuto() && A.aperta === pid) { const fx = FIGURE.find((x) => x.id === chi) || {}; leggi((docAz && !opz.scaletta ? `Ho preparato: ${az[0].replace(/^\S+\s/, "")}. Lo trovi nel Faldone, pronto da leggere, modificare o scaricare.${notaDoc ? " " + notaDoc : ""}` : compila(r.testo, pid, opz.modulo)), pid + ":" + (M.length - 1), chi); }
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
@@ -2686,13 +2686,17 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     const pul = pulisciVoce(maschera(testo, A.aperta).replace(/\[nome\]|\{\{CLIENTE\.NOME\}\}/g, "il cliente").replace(/\[codice fiscale\]|\[telefono\]|\[email\]|\[data di nascita\]/g, "")); if (!pul || pul.length > 3500) return null; // a Google non arrivano nomi, codici fiscali, telefoni
     const voce = imp.diverse && VOCE_FIG[fig] ? VOCE_FIG[fig] : imp.gvoce;
     try {
-      const d = await chiama(key, await modelloTTS(key), { contents: [{ parts: [{ text: `Leggi in italiano con tono calmo, professionale e cordiale, come un collega esperto che spiega in studio, con ritmo naturale e pause giuste tra le frasi e gli elenchi:\n\n${pul}` }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voce } } } } });
+      const d = await chiama(key, await modelloTTS(key), { contents: [{ parts: [{ text: pul }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voce } } } } });
       const part = (((d.candidates || [])[0] || {}).content || {}).parts || [], dato = (part.find((p) => p.inlineData || p.inline_data) || {});
       const inl = dato.inlineData || dato.inline_data; if (!inl || !inl.data) return null;
       const rate = +((/rate=(\d+)/.exec(inl.mimeType || inl.mime_type || "") || [0, 24000])[1]);
       const bin = atob(inl.data), n = bin.length >> 1, f32 = new Float32Array(n);
       for (let k = 0; k < n; k++) { let x = bin.charCodeAt(2 * k) | (bin.charCodeAt(2 * k + 1) << 8); if (x >= 32768) x -= 65536; f32[k] = x / 32768; }
-      return { f32, rate };
+      // audio pulito: niente silenzio in coda e dissolvenza di 25 ms all'inizio e alla fine (toglie il «tic» finale)
+      let fine = n; while (fine > 0 && Math.abs(f32[fine - 1]) < 0.004) fine--; const tot = Math.min(n, fine + Math.round(rate * 0.12)), fd = Math.min(Math.round(rate * 0.025), tot >> 1);
+      for (let k = 0; k < fd; k++) { const g = k / fd; f32[k] *= g; f32[tot - 1 - k] *= g; }
+      return { f32: f32.subarray(0, tot), rate };
+
     } catch (e) { if (e.stato === 429 || e.stato === 403 || e.stato === 404 || e.stato === 400) put("ass_tts_skip", e.stato === 429 ? domaniNove() : Date.now() + 864e5); return null; }
   }
   // ---------- LETTORE: una frase alla volta, con segno, pausa/riprendi, si ferma se esci dalla chat ----------
@@ -2788,7 +2792,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   // ---------- VOCALI A TOCCO (come WhatsApp): ▶️ su un messaggio, poi continua da solo coi colleghi dopo non ancora ascoltati ----------
   const parlaVoce = (m) => m && m.r === "a" && !m.req && !eDoc(m) && String(m.t || "").trim().length > 0;
   function segnaSentito(id) { const m = /^(.+):(\d+)$/.exec(id || ""); if (!m) return; const M = msgsDi(m[1]), x = M[+m[2]]; if (x && x.r === "a" && !x.sentito) { x.sentito = Date.now(); put("ass_p_" + m[1], M); } }
-  function testoVoce(m, pid) { return (m.sintesi ? (m.verbale ? "Verbale della riunione. " : m.riu ? "Sintesi della riunione. " : "Quadro finale. ") : m.intervento ? `Interviene ${nomeFig(m.fig)}. ` : "") + compila(m.t, pid, m.mid); }
+  function testoVoce(m, pid) { return compila(m.t, pid, m.mid); }
   function ascoltaDa(pid, i) {
     const M = msgsDi(pid), m = M[i]; if (!parlaVoce(m)) return;
     if (inCoda(pid, i)) { if (i + 1 >= M.length) delete V.fronte[pid]; else V.fronte[pid] = i + 1; }
@@ -3202,7 +3206,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const M = msgsDi(pid);
     M.push({ r: "a", fig, t: String(j.risposta || "").trim() + (nuoviMod.length ? `\n\n📄 Documenti che preparo: ${nuoviMod.map((m) => MOD()[m].nome).join(", ")}` : ""), intervento: daChi ? `chiamato da: ${daChi}` : undefined, d: Date.now() });
     put("ass_p_" + pid, M);
-    if (vocAuto()) leggi((daChi ? `Interviene ${nomeFig(fig)}. ` : "") + (j.risposta || ""), pid + ":" + (M.length - 1), fig);
+    if (vocAuto()) leggi(j.risposta || "", pid + ":" + (M.length - 1), fig);
     prossimaDomanda(pid);
     return true;
   }
@@ -3431,7 +3435,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
         pareri.push({ nome: fx.nome, t: ec.testo });
         M.push({ r: "a", fig: x.id, riu: true, t: ec.testo, mod: r.modello, tr: { news: r.trovati.news.map((n) => ({ id: n.id, titolo: n.titolo })), atti: [], bandi: [] } });
         p.team = [...new Set([...(p.team || []), x.id])];
-        put("ass_p_" + pid, M); if (vocAuto() && A.aperta === pid) leggi(`${pareri.length === 1 ? "Riunione. " : ""}Parere di ${fx.nome}. ${ec.testo}`, pid + ":" + (M.length - 1), x.id); aggiorna();
+        put("ass_p_" + pid, M); if (vocAuto() && A.aperta === pid) leggi(ec.testo, pid + ":" + (M.length - 1), x.id); aggiorna();
       }
       passo("Il coordinatore prepara la sintesi e divide i compiti…"); await pausa(600);
       const s = await rispondi(`Problema: ${testo}\nPareri emersi:\n${pareri.map((q) => `[${q.nome}] ${q.t}`).join("\n\n")}`, { sistema: `Sei il COORDINATORE dello studio associato. Scrivi la SINTESI DELLA RIUNIONE in italiano: 1) la soluzione consigliata in 2-4 frasi, 2) eventuali punti in cui i colleghi non concordano e come decidere, 3) i passi in ordine. Poi elenca i compiti, uno per riga, esattamente così:\nCOMPITO: <id professionista o io> | <cosa fare> | <entro quando>\nId validi: ${FIGURE.map((x) => x.id).join(", ")}, io (l'utente).` });
@@ -3440,7 +3444,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       M.push({ r: "a", fig: p.fig, riu: true, sintesi: true, t: sint + (comp.length ? `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.` : ""), mod: s.modello });
       p.compiti = [...(p.compiti || []), ...comp]; p.agg = Date.now(); p.n = M.length; p.ult = "Riunione: " + testo; salvaLista();
       put("ass_p_" + pid, M); A.scorri = true;
-      if (vocAuto() && A.aperta === pid) leggi("Sintesi della riunione. " + sint, pid + ":" + (M.length - 1), p.fig);
+      if (vocAuto() && A.aperta === pid) leggi(sint, pid + ":" + (M.length - 1), p.fig);
     } catch (e) {
       A.errore = e.message === "ANNULLATO" ? "Riunione interrotta: i pareri già dati restano salvati." : e.stato === 429 ? "Limite gratuito di Google raggiunto durante la riunione: i pareri già dati restano salvati, riprova più tardi." : "Errore: " + e.message;
       put("ass_p_" + pid, M);
