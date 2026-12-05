@@ -334,3 +334,10 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Tolta del tutto la sezione «📣 Farsi trovare» (profilo Google, parole chiave, checklist, link recensioni): lo studio non ha presenza online e l'app serve solo al lavoro. Tolti anche `renderFarsi`, `SERVIZI`, `CHECK_G`, `A.farsi` e la frase sulle recensioni in «Pratica conclusa». Le vecchie chiavi `ass_citta`, `ass_checkg`, `ass_recensioni` restano sul telefono ma non sono più lette.
 - Al suo posto, nella griglia 3×3 dello Studio, c'è 🗺️ Mappa (prima era il bottoncino accanto alla ricerca, ora tolto).
 - Test: `frasi_orari_farsi.py` controlla che la voce non ci sia più; `barra_studio.py` prova Cervello al posto di Farsi trovare.
+
+## v178 (5 dic 2026)
+- 🗺️ Mappa potenziata. Dallo Studio si apre sulla posizione GPS del telefono; nelle pratiche va su particella → punto salvato (`imm.coord`) → indirizzo → comune, e se la pratica non ha luogo parte dal GPS. Se il GPS non risponde resta l'ultimo punto guardato.
+- Puntino blu che segue (watchPosition, cerchio di precisione) finché la mappa è aperta; spostando la mappa col dito smette di seguire, «📍 Dove sono» riprende.
+- Strati nuovi: 🛰️ Satellite (Esri World Imagery), ⚠️ Frane e alluvioni (ISPRA IdroGEO, sinacloud ArcGIS: PAI frane e pericolosità idraulica) con lettura del livello nel punto toccato (identify), 📁 Pratiche (spille, tocco → «Apri la pratica»), 📷 Foto del sopralluogo con GPS.
+- Pannello del punto: «📌 Salva questo punto nella pratica» (`imm.coord`, `imm.coordDa` gps/mappa, fatto con link Maps), 🚶 Street View, 🏛️ Vincoli paesaggistici (link SITAP: il WMS del MiC è solo http, non si può mostrare nella PWA).
+- Test: `replica/test/e2e/mappa_gps.py`.
