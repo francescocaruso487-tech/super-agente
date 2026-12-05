@@ -318,10 +318,17 @@
     else if (im.comune && im.foglio && im.particella) { const q = `${im.comune}${im.sezione ? " sezione " + im.sezione : ""} foglio ${im.foglio} particella ${im.particella}${im.sub ? " sub " + im.sub : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.indirizzo) { const q = `${im.indirizzo}${im.comune ? ", " + im.comune : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.comune) cerca(im.comune);
-    else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } }
+    else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } if (opz.gps) dovSono(!!g); }
     map.on("moveend", () => { if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
   }
   function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
+  // 📍 posizione del telefono: dallo Studio la mappa parte da qui; se il GPS non risponde resta l'ultimo punto guardato
+  function dovSono(ultimoVisto) {
+    if (!navigator.geolocation) return msg("Il telefono non dà la posizione.");
+    msg("⏳ Cerco la tua posizione…");
+    navigator.geolocation.getCurrentPosition((p) => { if (!map) return; msg(""); G.vai(p.coords.latitude, p.coords.longitude, 18); tocco(p.coords.latitude, p.coords.longitude); },
+      () => msg("Posizione non disponibile: controlla il permesso." + (ultimoVisto ? " Ti mostro l'ultimo punto guardato." : "")), { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  }
   async function clic(e) {
     const t = e.target, st = t.closest("[data-mp-strato]");
     if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else aggiornaWms(); return; }
@@ -330,7 +337,7 @@
     if (az === "vai") return cerca($("#mp-q").value);
     if (az === "misura") { if (mis) { G.pulisci("mis"); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
     if (az === "misu-annulla") { if (mis) { mis.pts.pop(); disegnaMisura(); } return; }
-    if (az === "qui") { if (!navigator.geolocation) return msg("Il telefono non dà la posizione."); msg("⏳ Cerco la tua posizione…"); navigator.geolocation.getCurrentPosition((p) => { msg(""); G.vai(p.coords.latitude, p.coords.longitude, 18); tocco(p.coords.latitude, p.coords.longitude); }, () => msg("Posizione non disponibile: controlla il permesso."), { enableHighAccuracy: true, timeout: 15000 }); return; }
+    if (az === "qui") { dovSono(); return; }
     if (az === "mic") {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return msg("La dettatura non è disponibile su questo browser.");
       const r = new SR(); r.lang = "it-IT"; r.interimResults = false; b.textContent = "⏺️";
