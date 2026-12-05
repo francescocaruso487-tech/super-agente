@@ -305,3 +305,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 ## v172 (5 dic 2026)
 - Niente più fruscio / «trtrt» in fondo ai vocali: è un difetto noto dei modelli TTS di Gemini (static/scratch in coda, segnalato sul forum Google). `pulisciAudio(f32, rate)` guarda gli ultimi 4 secondi a blocchi di 30 ms e taglia dalla fine tutto ciò che non è voce (voce = periodica, autocorrelazione > 0,6 tra 70 e 400 Hz, pochi passaggi per lo zero), lascia 80 ms dopo l'ultima vocale, toglie il silenzio e fa una dissolvenza di 40 ms. Se negli ultimi 4 s non trova voce non taglia niente. Usata anche per la voce del traduttore per gli operai.
 - Test: `replica/test/e2e/audio_pulito.py` (voce sintetica + fruscio / crepitio: tagliati; voce sola e voce bassa in fondo: intatte).
+
+## v173 (5 dic 2026)
+- Prima le IA gratuite, Google per ultima, ovunque. I lavori automatici che chiedevano la ricerca web (riunione del caffè, avvisi spontanei delle novità nelle pratiche, apprendimento delle competenze) passavano sempre prima da Google: ora hanno `webFacoltativo` e provano prima le gratuite senza web; Google (con web) solo se nessuna risponde. Restano a Google per prime solo le domande con documenti allegati e la «verifica norme sul web» chiesta a mano.
+- Una tantum all'aggiornamento: `ass_ordine` torna a "riserve" (`ass_ordine_173`), nel caso fosse rimasto su «prima Google».
+- Test: `replica/test/e2e/ordine_gratis.py`.
