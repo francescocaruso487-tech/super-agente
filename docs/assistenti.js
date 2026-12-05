@@ -533,21 +533,35 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     for (const c of base.contents) { const t = tx(c.parts); if (t) msgs.push({ role: c.role === "model" ? "assistant" : "user", content: t }); }
     return { msgs, allegati };
   }
-  const OR_RISERVA = ["deepseek/deepseek-chat-v3-0324:free", "openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-235b-a22b:free", "google/gemma-3-27b-it:free", "mistralai/mistral-small-3.2-24b-instruct:free"];
+  // se l'elenco online non si carica: alcuni modelli gratuiti noti + "openrouter/free" (OpenRouter sceglie da solo un modello gratuito libero)
+  const OR_RISERVA = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free", "openai/gpt-oss-120b:free", "baidu/ernie-5.5-flash-preview:free", "openrouter/free"];
+  const OR_AUTO = "openrouter/free", OR_TENTATIVI = 6; // modelli provati al massimo per domanda (ogni tentativo conta nelle 50/1000 richieste del giorno)
   const GROQ_MOD = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b", "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.1-8b-instant"];
-  // elenco aggiornato dei modelli gratuiti di OpenRouter (pubblico, senza chiave), un giorno in memoria
-  async function modelliOR() {
-    const c = get("ass_or_mod", null);
-    if (c && Date.now() - c.t < 864e5 && c.lista.length) return c.lista;
+  // preferiti per le risposte tecniche (i più grandi e affidabili prima); l'elenco dei gratuiti cambia spesso, quindi si legge online
+  const OR_PREF = [/deepseek/, /qwen-?[34]/, /llama-?4|llama-3\.3-70b/, /nemotron-3-ultra|nemotron.*super/, /gpt-oss-120b/, /kimi|glm-?[45]|minimax/, /gemma-?4-31b|gemma-3-27b/, /mistral|magistral/, /hermes|ernie|ling|inkling|dots|flint|nemotron/];
+  const taglia = (id) => { const m = id.match(/(\d+(?:\.\d+)?)b(?![a-z])/i); return m ? +m[1] : 0; };
+  const nomeOR = (id) => id === OR_AUTO ? "OpenRouter sceglie (un gratuito a caso)" : id.replace(/:free$/, "");
+  // elenco aggiornato dei modelli gratuiti di OpenRouter (pubblico, senza chiave), 12 ore in memoria
+  async function modelliOR(forza) {
+    const c = get("ass_or_mod2", null);
+    if (!forza && c && Date.now() - c.t < 432e5 && (c.auto || []).length) return c;
     const r = await conTempo(OR + "/models", {}, 20000); if (!r.ok) throw new Error("Rete " + r.status);
-    const pref = [/deepseek.*(v3|chat|r1)/, /gpt-oss-120b/, /llama-3\.3-70b/, /qwen3.*(235b|next)/, /kimi|glm-4/, /gemma-3-27b/, /mistral-small/, /llama-4/];
-    const pt = (id) => { const i = pref.findIndex((x) => x.test(id)); return i < 0 ? 99 : i; };
-    const lista = ((await r.json()).data || [])
-      .filter((m) => /:free$/.test(m.id) && (m.context_length || 0) >= 32000 && ((m.architecture || {}).output_modalities || ["text"]).includes("text") && !/coder|vl|vision|guard|embed/i.test(m.id))
-      .sort((a, b) => pt(a.id) - pt(b.id) || (b.context_length || 0) - (a.context_length || 0)).map((m) => m.id).slice(0, 6);
-    if (!lista.length) throw new Error("Nessun modello gratuito");
-    put("ass_or_mod", { t: Date.now(), lista });
-    return lista;
+    const pt = (id) => { const i = OR_PREF.findIndex((x) => x.test(id)); return i < 0 ? 99 : i; };
+    const tutti = ((await r.json()).data || [])
+      .filter((m) => /:free$/.test(m.id) && ((m.architecture || {}).output_modalities || ["text"]).includes("text") && !/guard|embed|rerank|moderation/i.test(m.id))
+      .sort((a, b) => pt(a.id) - pt(b.id) || (b.context_length || 0) - (a.context_length || 0))
+      .map((m) => ({ id: m.id, nome: (m.name || m.id).replace(/\s*\(free\)\s*$/i, ""), ctx: m.context_length || 0 }));
+    if (!tutti.length) throw new Error("Nessun modello gratuito");
+    // giro automatico: niente modelli piccoli (sotto 8 miliardi), solo-codice o solo-immagini, contesto almeno 32 mila
+    const auto = tutti.filter((m) => m.ctx >= 32000 && !/coder|code|vl\b|-vl|vision|omni|nano|tiny/i.test(m.id) && !(taglia(m.id) && taglia(m.id) < 8)).map((m) => m.id).slice(0, 10);
+    auto.push(OR_AUTO);
+    const o = { t: Date.now(), auto, tutti }; put("ass_or_mod2", o); localStorage.removeItem("ass_or_mod");
+    return o;
+  }
+  // ordine dei modelli per questa domanda: quello scelto da Francesco per primo, poi il giro automatico
+  async function listaOR() {
+    const el = await modelliOR().catch(() => ({ auto: OR_RISERVA })), sc = get("ass_omod", "");
+    return sc ? [sc, ...el.auto.filter((x) => x !== sc)] : el.auto;
   }
   async function chiamaOAI(url, key, modello, msgs, extraH, maxTok) {
     const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, 90000);
@@ -560,24 +574,26 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function rispondiRiserve(base, trovati, errG) {
     const { msgs, allegati } = formatoOAI(base), salta = get("ass_skip", {}), ok = get(K.okey, ""), gk = get(K.gkey, ""), forn = [];
     const domani = () => { const d = new Date(); d.setUTCHours(24, 0, 5, 0); return d.getTime(); }; // OpenRouter azzera il conteggio a mezzanotte UTC
-    if (ok && !(salta.openrouter > Date.now())) forn.push(["OpenRouter", "openrouter", OR, ok, await modelliOR().catch(() => OR_RISERVA), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192]);
+    if (ok && !(salta.openrouter > Date.now())) forn.push(["OpenRouter", "openrouter", OR, ok, await listaOR(), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192]);
     if (gk && !(salta.groq > Date.now())) forn.push(["Groq", "groq", GQ, gk, GROQ_MOD, {}, 4096]);
     const perche = !errG ? "" : errG.stato === 429 ? "Google ha finito le richieste gratuite: " : "Google non risponde: ";
     let ultimo;
     for (const [nome, id, url, k, lista, h, mt] of forn) {
-      for (const m of lista.filter((x) => !(salta[x] > Date.now()))) {
+      const sc = id === "openrouter" ? get("ass_omod", "") : "";
+      for (const m of lista.filter((x) => x === sc || !(salta[x] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99)) {
         if (A.annullato) throw new Error("ANNULLATO");
         try {
-          passo(`${perche}rispondo con ${nome} (${m.replace(/:free$/, "")})…`);
+          passo(`${perche}rispondo con ${nome} (${nomeOR(m)})…`);
           const testo = await chiamaOAI(url, k, m, msgs, h, mt);
           if (!testo) { ultimo = new Error("Risposta vuota"); continue; }
           const nota = allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : "";
-          return { testo: nota + testo, modello: `${nome} · ${m.replace(/:free$/, "")}`, web: [], trovati };
+          return { testo: nota + testo, modello: `${nome} · ${m === OR_AUTO ? "scelta automatica" : nomeOR(m)}`, web: [], trovati };
         } catch (e) {
           ultimo = e;
           if (e.message === "ANNULLATO") throw e;
           if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id === "groq")) { salta[id] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); break; }
           if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
+          if (e.stato === 429 && id === "openrouter" && /per.?min/i.test(e.message)) { salta[id] = Date.now() + 65000; put("ass_skip", salta); break; } // 20 al minuto: si aspetta un minuto, non si brucia il modello
           if (e.stato === 429 || e.stato === 408) salta[m] = Date.now() + 36e5;
           else if (e.stato === 404) salta[m] = Date.now() + 7 * 864e5;
           else if (e.stato === 400) salta[m] = Date.now() + 864e5;
@@ -612,6 +628,31 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   }
 
   // ---------- interfaccia ----------
+  function opzioniOR() {
+    const c = get("ass_or_mod2", null), sc = get("ass_omod", ""), tutti = (c && c.tutti) || [];
+    if (!c && get(K.okey, "")) setTimeout(() => modelliOR().then(riempiOR).catch(() => {}), 0);
+    const op = (v, t) => `<option value="${esc(v)}"${v === sc ? " selected" : ""}>${esc(t)}</option>`;
+    return op("", "🔄 Automatico: sceglie l'app e cambia se uno è occupato") + op(OR_AUTO, "🎲 Lascia scegliere a OpenRouter") +
+      (sc && sc !== OR_AUTO && !tutti.some((m) => m.id === sc) ? op(sc, nomeOR(sc)) : "") +
+      tutti.map((m) => op(m.id, `${m.nome}${m.ctx ? ` · ${Math.round(m.ctx / 1000)}k` : ""}`)).join("");
+  }
+  function riempiOR() { const s = $("#ass-omod"); if (s) { const v = s.value; s.innerHTML = opzioniOR(); if (v) s.value = v; } }
+  async function provaOR() {
+    const info = $("#ass-orinfo"), k = (($("#ass-okey") || {}).value || "").replace(/\s+/g, "") || get(K.okey, ""), m = (($("#ass-omod") || {}).value) || (await listaOR())[0];
+    const scrivi = (h) => { if (info) info.innerHTML = h; };
+    if (!k) { scrivi("Prima incolla la chiave OpenRouter."); return; }
+    scrivi(`⏳ Provo ${esc(nomeOR(m))}…`);
+    let piano = "";
+    try { const r = await fetch(OR + "/key", { headers: { Authorization: "Bearer " + k } }); const d = ((await r.json().catch(() => ({}))).data) || {}; if (r.ok) piano = d.is_free_tier === false ? "Hai fatto la ricarica: fino a 1000 richieste gratuite al giorno." : "Piano gratuito: 50 richieste al giorno."; else if (r.status === 401) { scrivi("❌ La chiave OpenRouter non è valida."); return; } } catch (e) {}
+    const t0 = Date.now();
+    try {
+      const txt = await chiamaOAI(OR, k, m, [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 200);
+      scrivi(`✅ <b>${esc(nomeOR(m))}</b> risponde in ${((Date.now() - t0) / 1000).toFixed(1)} s: «${esc((txt || "(risposta vuota)").slice(0, 300))}»<br>${piano}`);
+    } catch (e) {
+      const perche = e.stato === 429 ? (/per.?day|daily/i.test(e.message) ? "finite le richieste gratuite di oggi (ripartono all'1 di notte)" : "occupato in questo momento, riprova tra poco o scegline un altro") : e.stato === 404 ? "non è più gratuito o non esiste più: tocca 🔄 Aggiorna l'elenco" : e.stato === 401 ? "chiave non valida" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message;
+      scrivi(`❌ ${esc(nomeOR(m))}: ${esc(perche)}.<br>${piano}`);
+    }
+  }
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-nota">✅ già salvata: lascia vuoto per tenerla</small>' : "");
     return `<div class="ass-box"><h3>🤖 Assistenti professionali</h3>
@@ -624,6 +665,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <p class="ass-nota">Rispondono solo col testo: non leggono i documenti allegati e non cercano sul web (per quelle domande l'app usa sempre Google).</p>
       <label class="ass-campo"><small>Chi risponde per primo</small><select id="ass-ordine"><option value="riserve"${get("ass_ordine", "riserve") === "riserve" ? " selected" : ""}>Prima OpenRouter e Groq, Google alla fine (risparmia Google)</option><option value="google"${get("ass_ordine", "riserve") === "google" ? " selected" : ""}>Prima Google, le riserve quando finisce</option></select></label>
       <label class="ass-campo"><small>OpenRouter: chiave da <a href="https://openrouter.ai/keys" target="_blank" rel="noopener"><b>openrouter.ai/keys</b></a>${ha(K.okey)}</small><input id="ass-okey" type="password" placeholder="Inizia con sk-or-" autocomplete="off"></label>
+      <label class="ass-campo"><small>OpenRouter: quale modello gratuito usare</small><select id="ass-omod">${opzioniOR()}</select></label>
+      <div class="ass-vbtn"><button class="mini" data-ass-orprova>🧪 Prova questo modello</button><button class="mini" data-ass-oragg>🔄 Aggiorna l'elenco</button></div>
+      <p class="ass-nota" id="ass-orinfo">Gratis: 50 richieste al giorno in tutto su OpenRouter (20 al minuto). Dopo una ricarica una tantum di 10 $ diventano 1000 al giorno, sempre sui modelli gratuiti: l'app non cambia niente, se ne accorge da sola. In «Automatico» se un modello è occupato passa da solo al successivo.</p>
       <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="Inizia con gsk_" autocomplete="off"></label>
       ${get(K.okey, "") || get(K.gkey, "") ? '<button class="mini" data-ass-togliris>🗑️ Togli le chiavi di riserva</button>' : ""}</details>
       <button class="pop-btn" data-ass-salva>Salva</button>${haIA() ? ' <button class="mini" data-ass-chiudimp>Chiudi</button>' : ""}
@@ -1602,7 +1646,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
 
   // ---------- 📊 contatore delle richieste gratuite (solo sul telefono) ----------
   const oggiK = () => new Date().toISOString().slice(0, 10);
-  const fornitore = (m) => /:free$/.test(m) ? "OpenRouter" : /gemini|gemma/.test(m) ? "Google" : "Groq";
+  const fornitore = (m) => /:free$|^openrouter\//.test(m) ? "OpenRouter" : /gemini|gemma/.test(m) ? "Google" : "Groq";
   function contaUso(modello, stato) {
     const u = get("ass_uso", {}); if (u.g !== oggiK()) { u.g = oggiK(); u.n = 0; u.m = {}; u.q = 0; u.qa = null; }
     u.n++; u.m[modello] = (u.m[modello] || 0) + 1; if (stato === 429) { u.q++; u.qa = Date.now(); u.qf = u.qf || {}; const fo = fornitore(modello); u.qf[fo] = (u.qf[fo] || 0) + 1; } put("ass_uso", u);
@@ -3580,8 +3624,11 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (o) { put(K.okey, o); delete sk.openrouter; }
       if (g) { put(K.gkey, g); delete sk.groq; }
       put("ass_ordine", ($("#ass-ordine") || {}).value || get("ass_ordine", "riserve"));
+      if ($("#ass-omod")) put("ass_omod", $("#ass-omod").value);
       put("ass_skip", sk); A.impost = false; A.errore = ""; aggiorna(); return;
     }
+    if (t.closest("[data-ass-orprova]")) { e.preventDefault(); provaOR(); return; }
+    if (t.closest("[data-ass-oragg]")) { e.preventDefault(); const i = $("#ass-orinfo"); if (i) i.textContent = "⏳ Leggo l'elenco aggiornato…"; modelliOR(true).then((c) => { riempiOR(); if (i) i.textContent = `Elenco aggiornato: ${c.tutti.length} modelli gratuiti disponibili oggi.`; }).catch(() => { if (i) i.textContent = "Non riesco a leggere l'elenco adesso: riprova tra poco."; }); return; }
     if (t.closest("[data-ass-chiudimp]")) { A.impost = false; A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-togliris]")) {
       localStorage.removeItem(K.okey); localStorage.removeItem(K.gkey); if (!haIA()) A.impost = true; aggiorna(); return;

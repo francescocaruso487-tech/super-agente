@@ -251,3 +251,10 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v162 (5 dic 2026)
 - Tasto 🔑 (chiavi IA: Google, OpenRouter, Groq) sempre visibile accanto alla ricerca dello Studio. Prima c'era solo «🔑 Chiavi IA» in fondo alla lista delle pratiche di un professionista, e Francesco non lo trovava.
+
+## v163 (5 dic 2026)
+- OpenRouter, modelli gratuiti: l'app legge online l'elenco aggiornato dei modelli `:free` (12 ore in memoria, `ass_or_mod2` con `tutti` e `auto`) invece di tenerne 6 fissi. Il giro automatico prende fino a 10 modelli (niente piccoli sotto 8B, solo-codice, solo-immagini) e chiude con `openrouter/free` (OpenRouter sceglie un gratuito libero). Al massimo 6 tentativi per domanda, per non consumare le 50 richieste del giorno.
+- Scelta del modello nelle chiavi 🔑: «Automatico», «Lascia scegliere a OpenRouter» o un modello preciso (`ass_omod`): quello scelto va per primo, se è occupato si passa al giro automatico. Tasti «🧪 Prova questo modello» (risposta, tempo e piano: 50 o 1000 al giorno da `/api/v1/key`) e «🔄 Aggiorna l'elenco».
+- Limite di 20 al minuto: OpenRouter si ferma un minuto invece di segnare il modello come occupato per un'ora.
+- Dopo la ricarica di 10 $ non serve cambiare niente: il limite sale a 1000 al giorno da solo.
+- Test: `replica/test/e2e/openrouter_modelli.py`; `riserve.py` ancora verde.
