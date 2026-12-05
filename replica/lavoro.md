@@ -284,3 +284,10 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Impostazione «▶ Fai partire la voce da sola» (`ass_vauto`, spenta) per tornare alla lettura automatica; la 🎧 conversazione continua legge sempre da sola. `vocAuto()` sostituisce `V.on` nelle letture automatiche.
 - Contrasto: tasti ▶ su #b45309 (5:1 col bianco). Classi `vn-nuovo`/`vn-sentito` (la classe globale `.nuovo` è un pallino 8×8).
 - Test: `replica/test/e2e/vocali_tocco.py`; `lettore_turni.py` ora con `ass_vauto` acceso.
+
+## v169 (5 dic 2026)
+- 🧠 **Cervello dello studio** (nuova casella della griglia al posto di «Mappa», che resta come 🗺️ accanto alla ricerca): memoria comune in `ass_cervello` con Regole, Decisioni, Procedure; in sola lettura Clienti (profilo) ed Esperienza (`ass_lezioni`); Archivio (`ass_cervello_arch`, «↩️ Rimetti»). Aggiunta, modifica ed eliminazione a mano.
+- Prima di rispondere ogni tecnico riceve in `istrStudio` l'INDICE dei titoli più il testo delle sole voci utili (tutte le regole, max 6 decisioni/procedure per parole in comune con la domanda): niente richieste in più. I tecnici scrivono da soli con la riga `CERVELLO: regola|decisione|procedura | titolo | testo` (max 2); stesso titolo = aggiorna e la vecchia va in archivio.
+- 🌱 **Giardiniere**: una volta a settimana (25 s dopo l'avvio, quando l'IA è libera) 1 richiesta che unisce i doppioni, archivia le voci superate (vale la più recente) e riscrive quelle confuse; registro in `ass_giardiniere`; tasto «Sistema adesso».
+- 🟢 **Pallini di stato**: striscia «👥» sotto la griglia (🟢 al lavoro, ◯ in coda, 🟠 aspetta te, 🔵 da leggere, ⚪ libero; tocchi il tecnico e apre la pratica), pallino anche sui nomi dei professionisti e striscia della squadra dentro la pratica. «Aspetta te» = ultimo messaggio di un tecnico con richiesta in attesa o una domanda finale (righe 📌/❓/✅ escluse); «da leggere» = risposta arrivata dopo l'ultima apertura (`p.visto`).
+- Backup: aggiunti `ass_cervello`, `ass_cervello_arch`, `ass_giardiniere`. Test: `replica/test/e2e/cervello_pallini.py`.
