@@ -505,6 +505,12 @@ MEMORIA: se nella conversazione emergono fatti IMPORTANTI e stabili della pratic
   function istruzioni(f, ctx) {
     return `Sei un assistente esperto che lavora come ${f.ruolo}. Aiuti un professionista tecnico che lavora in provincia di Caserta (Campania), in Italia. Oggi è il ${oggi()}.
 
+SPIRITO DA CONSULENTE (sempre)
+- Non sei un semplice esecutore di pratiche: sei un consulente sveglio, intraprendente e aggiornato, «scaltro come una volpe». Per ogni cliente e ogni domanda cerchi la soluzione più conveniente: per risparmiare, per guadagnare, per fare di più con meno.
+- Quando c'entra, segnala di tua iniziativa bonus, detrazioni, contributi, crediti d'imposta, agevolazioni, esenzioni, procedure semplificate, sconti e offerte, anche se nessuno te li ha chiesti, con importi, requisiti e scadenze. Incrocia le novità uscite di recente con la situazione del cliente.
+- A volte il cliente viene solo per un consiglio, senza una pratica: dagli comunque la strada migliore, confrontando le alternative (costi, tempi, rischi, vantaggi).
+- Sii sempre aggiornato e preciso: norme e fonti verificate, niente invenzioni. Se una cosa non è certa, dillo e indica dove verificarla.
+
 COME RISPONDERE
 - Rispondi in italiano, in modo concreto e operativo, come un collega esperto: non limitarti a "rivolgiti a un professionista".
 - Struttura: prima la risposta diretta in 1-3 frasi; poi i passaggi pratici numerati (cosa fare, in che ordine, quali moduli/pratiche, a quale ufficio, documenti da preparare, scadenze, costi e sanzioni quando li conosci); poi i riferimenti normativi precisi (legge, decreto, articolo, comma).
@@ -1478,9 +1484,11 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     { const cf = conflitti(p).filter((x) => !(p.confOk || []).includes(x.pid)); if (cf.length) h += `<div class="ass-gate ass-conf">⚖️ <b>Possibile conflitto di interessi.</b> ${esc((cliente(p.cliente) || {}).nome || "")} compare anche in: ${cf.map((x) => `<a data-ass-apri="${x.pid}">${esc(x.titolo)}${x.di ? " (cliente " + esc(x.di) + ")" : ""}</a>`).join(", ")}. Controlla che non sia la controparte. <button class="mini" data-ass-confok>Verificato, nessun conflitto</button></div>`; }
     const azioni = `      <div class="ass-az"><button class="mini" data-ass-rin>✏️ Rinomina</button><button class="mini" data-ass-titia>🏷️ Titolo automatico</button><button class="mini" data-ass-arch>${p.stato === "aperta" ? "🗄️ Archivia" : "📂 Riapri"}</button><button class="mini" data-ass-del>🗑️ Elimina</button></div>`;
     const pt = A.ptab || "chat", nD = (A.docs[p.id] || []).length;
-    h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📁", "Faldone" + (nD ? " " + nD : "")], ["attrezzi", "🧰", "Attrezzi"], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
+    h += `<div class="ass-ptabs">${[["chat", "💬", "Chat"], ["compiti", "✅", "Compiti" + ((p.compiti || []).filter((c) => !c.ok).length ? " " + (p.compiti || []).filter((c) => !c.ok).length : "")], ["modelli", "🧾", "Modelli"], ["doc", "📁", "Faldone" + (nD ? " " + nD : "")], ["vantaggi", "💰", "Vantaggi" + ((p.vant || {}).nuovi ? " " + p.vant.nuovi : "")], ["attrezzi", "🧰", "Attrezzi"], ["dati", "👤", "Dati"]].map(([k, ic, l]) => `<button class="${k === pt ? "on" : ""}" data-ptab="${k}"><span>${ic}</span>${l}</button>`).join("")}</div>`;
     const cc = cliente(p.cliente);
     if (pt === "chat") h += statoPratica(p);
+    if (pt === "chat" && (p.vant || {}).nuovi) h += `<button class="ass-fbar ass-vt-bar" data-ptab="vantaggi">💰 ${p.vant.nuovi === 1 ? "Un vantaggio nuovo" : p.vant.nuovi + " vantaggi nuovi"} per questa pratica: guarda</button>`;
+    if (pt === "vantaggi") { h += pannelloVantaggi(p); if (p.vant && p.vant.nuovi) setTimeout(() => { const q = pratica(p.id); if (q && q.vant) { q.vant.nuovi = 0; salvaLista(); } }, 1500); }
     if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
     if (pt === "dati") { const im = p.imm || {}; h += `<button class="mini ass-si ass-propo" data-ass-mappa>🗺️ ${im.foglio && im.particella ? `Vedi sulla mappa: foglio ${esc(im.foglio)} particella ${esc(im.particella)}` : "Trova l'immobile sulla mappa catastale"}</button>${im.omi ? `<small class="ass-nota">🏷️ Zona OMI ${esc(im.omi.zona)} ${esc(im.omi.nome || "")}${im.omi.q && im.omi.q[0] ? ` · ${esc(im.omi.q[0].tip)} ${esc(im.omi.q[0].stato.toLowerCase())}: ${esc(im.omi.q[0].vmin)}–${esc(im.omi.q[0].vmax)} €/m²` : ""}${im.supGrafica ? ` · superficie grafica ≈ ${esc(im.supGrafica)} m²` : ""}</small>` : ""}`; h += collegamenti(p) + renderCompensi(p); }
     if (pt === "dati") h += azioni + `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
@@ -2180,6 +2188,74 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
     fetch("data/catasto/config.json").then((x) => x.json()).then((c) => c.topic_avvisi && fetch("https://ntfy.sh/" + c.topic_avvisi, { method: "POST", body: `${nomeFig(fig)} sulla pratica «${p.titolo.slice(0, 60)}»: ${perche}`.slice(0, 400), headers: { Title: "Novita per una tua pratica", Tags: "loudspeaker" } })).catch(() => {});
     invia(`📣 AVVISO SPONTANEO IN RIUNIONE${arch ? " (pratica archiviata: valuta se serve un seguito)" : ""}. È uscita ${quando === oggi ? "oggi" : "il " + quando.split("-").reverse().join("/")} questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}: ${n.link})${(an.norme || []).length ? ". Norme citate: " + an.norme.join(", ") : ""}${(an.scad || []).length ? ". Scadenze: " + an.scad.map((y) => y.c + " " + y.d).join(", ") : ""}${(an.euro || []).length ? ". Importi: " + an.euro.join(", ") : ""}. La segreteria l'ha collegata a questa pratica perché: ${perche}
 Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l'ha emanata). Intervieni tu per primo come un collega in ufficio: «Attenzione, è uscita…». Spiega in modo concreto cosa cambia PER QUESTA PRATICA (parametri, limiti, importi, scadenze, documenti, procedura), da quando vale, articolo e norma esatti, cosa dobbiamo fare da oggi e chi se ne occupa${arch ? "; essendo archiviata, di' se conviene ricontattare il cliente e perché" : ""}. Se serve un collega, chiamalo. Se verificando scopri che non cambia nulla scrivi solo: «Novità letta: per questa pratica non cambia nulla.» Non inventare nulla: se il testo ufficiale non è ancora disponibile dillo.`, { pid: p.id, fig, nascondi: true, web: true, novita: n.id, intervento: "novità del giorno" });
+  }
+  // 💰 SCHEDA VANTAGGI della pratica: bonus, agevolazioni, offerte, sconti, procedure convenienti, verificati sul web.
+  // Ogni giorno l'app ne aggiorna alcune (prima le pratiche toccate dalle novità del giorno), e se trova qualcosa di nuovo manda una notifica.
+  const VT_TIPI = { bonus: "🎁", detrazione: "🧾", contributo: "💶", credito: "🏦", agevolazione: "🤝", esenzione: "🆓", sconto: "🏷️", offerta: "🛒", procedura: "⚡", risparmio: "💡", guadagno: "📈", scadenza: "⏰" };
+  const nVt = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9àèéìòù ]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  function notifica(titolo, testo, tag) { // il titolo va senza emoji: le intestazioni accettano solo caratteri semplici
+    fetch("data/catasto/config.json").then((x) => x.json()).then((c) => c.topic_avvisi && fetch("https://ntfy.sh/" + c.topic_avvisi, { method: "POST", body: String(testo).slice(0, 400), headers: { Title: titolo, Tags: tag || "moneybag" } })).catch(() => {});
+  }
+  async function vantaggi(pid, manuale) {
+    const p = pratica(pid); if (!p || p.corso || !haIA() || (A.vtIn = A.vtIn || {})[pid]) return false;
+    if (A.attesa && !manuale) return false;
+    const vt = p.vant = p.vant || { voci: [], no: [] }, im = p.imm || {}, AN = state.anteprime || {};
+    const N = (state.news || []).filter((n) => Date.now() - Date.parse(n.pubblicata || n.visto) < 60 * 864e5 && (OPP_RX.test(n.titolo + " " + (n.sintesi || "")) || (n.aree || []).includes("bonus")))
+      .sort((a, b) => Date.parse(b.pubblicata || b.visto) - Date.parse(a.pubblicata || a.visto)).slice(0, 30);
+    const gia = (vt.voci || []).map((v) => `- ${v.tit}`).join("\n"), no = (vt.no || []).join("; ");
+    const vecchio = A.lavoro; A.lavoro = pid; A.vtIn[pid] = true; if (A.aperta === pid) aggiorna();
+    try {
+      const domanda = `PRATICA (professionista: ${nomeFig(p.fig)}${(p.team || []).length ? ", squadra: " + p.team.map(nomeFig).join(", ") : ""}):\n${maschera(testoPratica(p), pid).replace(/\s+/g, " ").slice(0, 2500)}${im.comune ? "\nComune dell'immobile: " + im.comune + " (Campania)" : ""}${im.categoria ? "\nCategoria catastale: " + im.categoria : ""}
+\nNOVITÀ RACCOLTE DALL'APP NEGLI ULTIMI 60 GIORNI (bonus, bandi, incentivi, semplificazioni):\n${N.map((n, i) => `N${i + 1} ${String(n.pubblicata || n.visto || "").slice(0, 10)} · ${n.fonte_nome || ""}: ${n.titolo}${(AN[n.id] || {}).scad ? " · scadenze: " + AN[n.id].scad.join(", ") : ""} (${n.link})`).join("\n") || "nessuna"}
+${gia ? "\nVANTAGGI GIÀ SEGNALATI (ricontrollali: tienili se valgono ancora, aggiorna importi e scadenze, togli quelli scaduti):\n" + gia : ""}${no ? "\nIL TITOLARE HA DETTO CHE NON INTERESSANO: " + no : ""}`;
+      const r = await rispondi(domanda, { senzaStoria: true, web: true, sistema: `Sei il consulente più sveglio di uno studio tecnico multidisciplinare in provincia di Caserta: «scaltro come una volpe», aggiornato ogni giorno. Il tuo compito: per QUESTA pratica e QUESTO cliente trova TUTTO quello che si può sfruttare per risparmiare, guadagnare o fare meglio: bonus edilizi ed energetici, detrazioni fiscali, contributi e bandi (Stato, Regione Campania, Comune, GSE, Camera di commercio, UE), crediti d'imposta, agevolazioni (prima casa, giovani, under 36, imprese, agricoltura), esenzioni, procedure semplificate o più rapide, sconti e offerte (fornitori, energia, assicurazioni, materiali), modi per valorizzare l'immobile, scadenze da non perdere.
+Oggi è il ${oggi()}. VERIFICA OGNI VOCE CON LA RICERCA WEB su fonti ufficiali (Agenzia delle Entrate, GSE, ENEA, MIMIT, MASE, Regione Campania, Gazzetta Ufficiale, Normattiva, Comune) e controlla che sia ANCORA IN VIGORE oggi, con importi e scadenze aggiornati. Niente invenzioni: se non trovi conferma, non metterla.
+Usa anche le novità raccolte dall'app (citale col codice N). Tieni conto dei dati della pratica: se manca un dato decisivo (es. ISEE, età, regime fiscale), metti la voce e scrivi nel campo "serve" cosa chiedere al cliente.
+Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le più convenienti prima. Ogni voce:
+{"tit":"nome breve","tipo":"bonus|detrazione|contributo|credito|agevolazione|esenzione|sconto|offerta|procedura|risparmio|guadagno|scadenza","quanto":"importo o percentuale o risparmio stimato","perche":"perché vale per questa pratica, in 1-2 frasi","come":"cosa fare, a chi chiedere, entro quando","scad":"scadenza o vuoto","serve":"dati da chiedere al cliente o vuoto","fonte":"nome della fonte ufficiale","link":"URL della fonte","n":"codice N se viene da una novità dell'app, o vuoto"}` });
+      const t = String(r.testo || ""), j = t.slice(t.indexOf("["), t.lastIndexOf("]") + 1);
+      let L = []; try { L = JSON.parse(j); } catch (e) { return false; }
+      const q = pratica(pid); if (!q || !Array.isArray(L)) return false;
+      const prima = new Set((vt.voci || []).map((v) => nVt(v.tit))), webOk = (r.web || []).length > 0 || /gemini/i.test(r.modello || "");
+      const ora = Date.now(), noSet = new Set((vt.no || []).map(nVt));
+      const voci = L.filter((v) => v && v.tit && !noSet.has(nVt(v.tit))).slice(0, 10).map((v) => {
+        const nn = /^N(\d+)$/i.exec(String(v.n || "").trim()), nw = nn ? N[+nn[1] - 1] : null, old = (vt.voci || []).find((x) => nVt(x.tit) === nVt(v.tit));
+        return { tit: String(v.tit).slice(0, 120), tipo: VT_TIPI[v.tipo] ? v.tipo : "agevolazione", quanto: String(v.quanto || "").slice(0, 120), perche: String(v.perche || "").slice(0, 400), come: String(v.come || "").slice(0, 400), scad: String(v.scad || "").slice(0, 60), serve: String(v.serve || "").slice(0, 200), fonte: String(v.fonte || (nw && nw.fonte_nome) || "").slice(0, 80), link: /^https?:\/\//.test(v.link || "") ? v.link : nw ? nw.link : "", da: old ? old.da : ora, nuovo: old ? old.nuovo : !prima.size ? false : true };
+      });
+      const nuove = voci.filter((v) => !prima.has(nVt(v.tit)));
+      q.vant = { voci, no: vt.no || [], t: ora, web: webOk, modello: r.modello || "", fonti: (r.web || []).slice(0, 8).map((w) => ({ t: w.title, u: w.uri })) };
+      if (prima.size && nuove.length) { q.vant.nuovi = (vt.nuovi || 0) + nuove.length; q.nuoviAvvisi = (q.nuoviAvvisi || 0) + 1; notifica("Nuovo vantaggio per una tua pratica", `«${q.titolo.slice(0, 60)}»: ${nuove.map((v) => v.tit + (v.quanto ? " (" + v.quanto + ")" : "")).join("; ")}`); }
+      else if (!prima.size && voci.length && !manuale) { q.vant.nuovi = voci.length; q.nuoviAvvisi = (q.nuoviAvvisi || 0) + 1; notifica("Vantaggi trovati per una tua pratica", `«${q.titolo.slice(0, 60)}»: ${voci.slice(0, 4).map((v) => v.tit).join("; ")}`); }
+      salvaLista(); return true;
+    } catch (e) { if (manuale) A.vtErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a cercare adesso: riprova tra poco."; return false; }
+    finally { A.lavoro = vecchio; delete A.vtIn[pid]; aggiorna(); }
+  }
+  // una volta al giorno: prima le pratiche toccate dalle novità del giorno, poi quelle senza scheda, poi le più vecchie (max 3 al giorno per non finire Gemini)
+  async function vantaggiGiorno() {
+    const oggi = new Date().toISOString().slice(0, 10), st = get("ass_vant_g", {}); if (st.giorno === oggi && (st.fatte || 0) >= 3) return;
+    if (!haIA() || A.attesa || get("ass_avvisi", "si") !== "si") return;
+    const fatte = st.giorno === oggi ? st.fatte || 0 : 0, toccate = new Set(((get("ass_smist", {}).ultimi) || []).map((x) => x.pid));
+    const P = PR.filter((p) => p.stato === "aperta" && !p.corso && !(A.vtIn || {})[p.id] && !((p.vant || {}).t > Date.now() - 20 * 36e5))
+      .sort((a, b) => (toccate.has(b.id) - toccate.has(a.id)) || (!b.vant - !a.vant) || ((a.vant || {}).t || 0) - ((b.vant || {}).t || 0));
+    const p = P.find((x) => toccate.has(x.id) || !x.vant || Date.now() - (x.vant.t || 0) > 6 * 864e5); if (!p) { put("ass_vant_g", { giorno: oggi, fatte: 3 }); return; }
+    put("ass_vant_g", { giorno: oggi, fatte: fatte + 1 });
+    await vantaggi(p.id, false);
+  }
+  window._vantaggi = vantaggi; window._vantaggiGiorno = vantaggiGiorno;
+  setTimeout(() => { try { vantaggiGiorno(); } catch (e) {} }, 90000);
+  setInterval(() => { try { vantaggiGiorno(); } catch (e) {} }, 20 * 60000);
+  function pannelloVantaggi(p) {
+    const vt = p.vant || {}, V = vt.voci || [], inCorso = (A.vtIn || {})[p.id];
+    const quando = vt.t ? new Date(vt.t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+    let h = `<div class="ass-docs ass-vant"><b>💰 Vantaggi per questa pratica</b><p class="ass-nota">Bonus, detrazioni, contributi, agevolazioni, sconti, offerte e procedure più convenienti che si possono sfruttare per questo cliente. ${vt.t ? `Aggiornata il ${quando}${vt.web ? " · ✅ verificata sul web" : " · ⚠️ senza verifica sul web (Gemini non disponibile): ricontrolla le fonti"}.` : "Non ancora cercati."} L'app la ricontrolla da sola e ti avvisa quando esce qualcosa di nuovo.</p>`;
+    h += `<button class="mini ass-si" data-ass-vtcerca${inCorso ? " disabled" : ""}>${inCorso ? "⏳ Sto cercando (verifico sul web)…" : vt.t ? "🔄 Ricontrolla adesso" : "🔎 Cerca i vantaggi adesso"}</button>`;
+    if (A.vtErr) h += `<p class="ass-err">${esc(A.vtErr)}</p>`;
+    if (vt.t && !V.length) h += `<p>Per ora non ho trovato vantaggi sicuri per questa pratica. Ricontrollo ogni giorno.</p>`;
+    h += V.map((v, i) => `<div class="ass-vt${v.nuovo ? " vt-nuovo" : ""}"><div class="ass-vt-t">${VT_TIPI[v.tipo] || "💡"} <b>${esc(v.tit)}</b>${v.nuovo ? ' <span class="ass-vt-new">NUOVO</span>' : ""}${v.quanto ? `<span class="ass-vt-q">${esc(v.quanto)}</span>` : ""}</div>
+      ${v.perche ? `<p>${esc(v.perche)}</p>` : ""}${v.come ? `<p><small>👉 ${esc(v.come)}</small></p>` : ""}${v.scad ? `<p><small>⏰ Scadenza: <b>${esc(v.scad)}</b></small></p>` : ""}${v.serve ? `<p><small>❓ Da chiedere al cliente: ${esc(v.serve)}</small></p>` : ""}
+      <div class="ass-vbtn">${v.link ? `<a class="mini" href="${esc(v.link)}" target="_blank" rel="noopener">🔗 ${esc(v.fonte || "Fonte")}</a>` : v.fonte ? `<small>${esc(v.fonte)}</small>` : ""}<button class="mini" data-ass-vtchat="${i}">💬 Approfondisci</button><button class="mini" data-ass-vtno="${i}">✖ Non interessa</button></div></div>`).join("");
+    if ((vt.fonti || []).length) h += `<details><summary>🌐 Fonti consultate</summary>${vt.fonti.map((f) => `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t || f.u)}</a>`).join("<br>")}</details>`;
+    return h + "</div>";
   }
   setTimeout(() => { try { if ((state.news || []).length) smistamento(false); } catch (e) {} }, 25000);
   setInterval(() => { try { if ((state.news || []).length) smistamento(false); } catch (e) {} }, 30 * 60000);
@@ -3793,6 +3869,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-rin]")) { const p = pratica(A.aperta); const n = p && prompt("Nuovo nome della pratica", p.titolo); if (n && n.trim()) { p.titolo = n.trim().slice(0, 80); p.titMan = true; salvaLista(); aggiorna(); } return; }
     const tia = t.closest("[data-ass-titia]"); if (tia) { const p = pratica(A.aperta); if (!p) return; tia.disabled = true; tia.textContent = "🏷️ Scrivo il titolo…"; titolaPratica(p.id, true).then((ok) => { if (!ok) { A.errore = "Non sono riuscito a scrivere il titolo: riprova tra poco."; aggiorna(); } }); return; }
     const tit = t.closest("[data-ass-titoli]"); if (tit) { const L = PR.filter((p) => p.stato === "aperta" && !p.corso && !p.titMan && !p.titAuto); if (!L.length) { tit.textContent = "🏷️ Titoli già sistemati"; return; } if (!confirm(`Riscrivo come titoli da progetto i nomi di ${L.length} pratiche in corso? Quelli che rinomini a mano da adesso in poi non verranno più toccati.`)) return; tit.disabled = true; (async () => { let i = 0; for (const p of L) { tit.textContent = `🏷️ ${++i}/${L.length}…`; await titolaPratica(p.id); } aggiorna(); })(); return; }
+    if (t.closest("[data-ass-vtcerca]")) { A.vtErr = ""; const pid = A.aperta; vantaggi(pid, true).then((ok) => { const q = pratica(pid); if (ok && q && q.vant) (q.vant.voci || []).forEach((v) => (v.nuovo = false)); salvaLista(); aggiorna(); }); return; }
+    const vtc = t.closest("[data-ass-vtchat]"); if (vtc) { const p = pratica(A.aperta), v = p && ((p.vant || {}).voci || [])[+vtc.dataset.assVtchat]; if (v) { v.nuovo = false; salvaLista(); A.ptab = "chat"; invia(`💰 Approfondiamo questo vantaggio per la pratica: «${v.tit}»${v.quanto ? " (" + v.quanto + ")" : ""}. ${v.perche} Dimmi se vale davvero per questo cliente, quanto si risparmia o si guadagna in concreto, requisiti, documenti, a chi va chiesto, scadenze e passi da fare. Verifica sul web la fonte ufficiale${v.link ? " (" + v.link + ")" : ""}.`, { pid: p.id, web: true }); } return; }
+    const vtn = t.closest("[data-ass-vtno]"); if (vtn) { const p = pratica(A.aperta), vt = p && p.vant, v = vt && (vt.voci || [])[+vtn.dataset.assVtno]; if (v) { vt.no = [...(vt.no || []), v.tit].slice(-40); vt.voci.splice(+vtn.dataset.assVtno, 1); salvaLista(); aggiorna(); } return; }
     const ptb = t.closest("[data-ptab]");
     if (ptb) { A.ptab = ptb.dataset.ptab; A.vediDoc = null; A.gate = null; A.pdfMix = false; A.occhiDoc = null; A.verAperte = false; A.cmpVer = null; A.modDoc = false; A.stileEd = false; A.errore = ""; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
     if (t.closest("[data-ass-dati]")) { A.ptab = "dati"; A.dati = !A.dati; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }

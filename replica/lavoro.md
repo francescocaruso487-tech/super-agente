@@ -313,3 +313,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v174 (5 dic 2026)
 - Annullata la parte della v173 sui lavori automatici: riunione del caffè, avvisi delle novità sulle pratiche e apprendimento tornano a usare Gemini con la ricerca web per primo (Francesco: quei lavori devono verificare le fonti sul web, vanno solo potenziati). Le domande normali restano: prima le gratuite, Google per ultima. L'opzione `webFacoltativo` resta nel codice, non usata.
+
+## v175 (5 dic 2026)
+- 💰 Nuova scheda «Vantaggi» in ogni pratica (accanto a Faldone): bonus, detrazioni, contributi, crediti d'imposta, agevolazioni, esenzioni, sconti, offerte, procedure più convenienti, con importo, perché vale, cosa fare, scadenza, cosa chiedere al cliente e link alla fonte ufficiale. La cerca Gemini con ricerca web (`vantaggi(pid)`, `p.vant`), usando anche le novità raccolte dall'app (ultimi 60 giorni, filtro OPP_RX). Senza Gemini risponde una gratuita e la scheda dice «senza verifica sul web».
+- Ogni giorno (`vantaggiGiorno`, `ass_vant_g`, max 3 pratiche al giorno per non finire Gemini): prima le pratiche toccate dalle novità del giorno (smistamento), poi quelle senza scheda, poi quelle ferme da più di 6 giorni. Le voci nuove sono evidenziate (NUOVO), compare «💰 N vantaggi nuovi» in chat e sulla scheda, e parte una notifica ntfy (`notifica()`: titolo senza emoji, le intestazioni HTTP non le accettano).
+- «💬 Approfondisci» manda la voce in chat al tecnico (con ricerca web); «✖ Non interessa» la toglie e non la ripropone.
+- Spirito da consulente in tutte le istruzioni dei tecnici: consulenti svegli e «scaltri», propongono di loro iniziativa bonus, risparmi e alternative, anche per chi viene solo per un consiglio.
+- Barra della pratica a 7 schede.
+- Test: `replica/test/e2e/vantaggi.py`. `opportunita.py` fallisce già su main.
