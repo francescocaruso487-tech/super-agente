@@ -2013,7 +2013,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   window.correggiDettatura = (t) => correggiDettatura(t);
   function apriMappa(p) {
     if (!window.Mappa) return;
-    if (!p) return window.Mappa.apri({ nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
+    if (!p) return window.Mappa.apri({ gps: true, nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
     const im = p.imm || {};
     if (!im.comune && !im.foglio && !im.indirizzo && !(A.mapProv = A.mapProv || {})[p.id]) { A.mapProv[p.id] = true; const tx = [p.titolo, ...msgsDi(p.id).filter((m) => m.r === "u").map((m) => m.t)].join(". "), ind = window.Mappa.indirizzoNelTesto && window.Mappa.indirizzoNelTesto(tx); if (ind) { window.Mappa.localizza(tx).then((r) => { if (r && (r.comune || r.la)) { Object.assign(p.imm = p.imm || {}, r.comune ? { comune: r.comune } : {}, r.indirizzo ? { indirizzo: r.indirizzo } : {}, r.foglio ? { foglio: r.foglio, particella: r.particella, sezione: r.sez || "", daVerificare: true } : {}); salvaLista(); } apriMappa(p); }).catch(() => {}); return; } }
     window.Mappa.apri({ imm: im, comune: im.comune,
