@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ev("document.querySelector('.ass-cerca-st [data-ass-uso]').click()"); pg.wait_for_timeout(300)
     print("pannello aperto:", ev("!!document.querySelector('.ass-usobox')"))
     pg.screenshot(path="/tmp/barra_uso.png")
-    for sel in ["data-ass-bacheca","data-ass-calc","data-ass-inc","data-ass-age","data-ass-rub","data-ass-farsi","data-ass-prat","data-ass-acc"]:
+    for sel in ["data-ass-bacheca","data-ass-calc","data-ass-inc","data-ass-age","data-ass-rub","data-ass-cerv","data-ass-prat","data-ass-acc"]:
         ev(f"document.querySelector('.ass-sez [{sel}]').click()"); pg.wait_for_timeout(250)
         print(sel, "->", accese(), "| pannello:", ev("!!document.querySelector('.ass-usobox')"))
     ev("document.querySelector('.ass-sez [data-ass-prat]').click()"); pg.wait_for_timeout(250)

@@ -329,3 +329,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Scheda Vantaggi: fino a 10 pratiche al giorno (prima 3); «verificata sul web» solo se ci sono fonti.
 - Istruzioni dei tecnici: si adattano al cliente e al suo problema, semplice o complesso, come in un vero ufficio.
 - Test: `replica/test/e2e/web_gratis.py`.
+
+## v177 (5 dic 2026)
+- Tolta del tutto la sezione «📣 Farsi trovare» (profilo Google, parole chiave, checklist, link recensioni): lo studio non ha presenza online e l'app serve solo al lavoro. Tolti anche `renderFarsi`, `SERVIZI`, `CHECK_G`, `A.farsi` e la frase sulle recensioni in «Pratica conclusa». Le vecchie chiavi `ass_citta`, `ass_checkg`, `ass_recensioni` restano sul telefono ma non sono più lette.
+- Al suo posto, nella griglia 3×3 dello Studio, c'è 🗺️ Mappa (prima era il bottoncino accanto alla ricerca, ora tolto).
+- Test: `frasi_orari_farsi.py` controlla che la voce non ci sia più; `barra_studio.py` prova Cervello al posto di Farsi trovare.

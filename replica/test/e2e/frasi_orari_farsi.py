@@ -1,4 +1,4 @@
-# 💬 frasi pronte, 📅 proponi gli orari al cliente, 📣 farsi trovare
+# 💬 frasi pronte, 📅 proponi gli orari al cliente (📣 farsi trovare tolto in v177)
 import json
 from playwright.sync_api import sync_playwright
 CL="[{id:'c1',nome:'Mario Rossi',tel:'333 1234567',email:'m@r.it',tipo:'privato'}]"
@@ -26,8 +26,6 @@ with sync_playwright() as p:
     ics=open(dl.value.path()).read(); print("scelto → compito:", ev("JSON.parse(localStorage.getItem('ass_pratiche'))[0].compiti.map(c=>c.t+' '+c.d+' '+c.h)"), "| ics:", "DTSTART:" in ics)
     c('[data-ass-frasi]'); c('[data-ass-frase="conf"]'); print("conferma con l'appuntamento:", ev("document.querySelector('#ass-fr-testo').value.split('\\n')[1].slice(0,90)"))
     c('[data-ass-studio]'); c('[data-ass-age]'); print("agenda con ora:", ev("document.querySelector('.ass-faldone small')?.innerText"), "| orari:", ev("document.querySelector('#ass-ore').value"))
-    c('[data-ass-farsi]'); print("parole:", ev("[...document.querySelectorAll('.ass-kw .chip')].slice(0,4).map(x=>x.textContent)"))
-    ev("document.querySelector('[data-checkg=\"0\"]').click()"); pg.wait_for_timeout(200); print("checklist:", ev("localStorage.getItem('ass_checkg')"))
-    pg.fill("#ass-recensioni","https://g.page/r/abc/review"); ev("document.querySelector('#ass-recensioni').dispatchEvent(new Event('input',{bubbles:true}))")
+    print("farsi trovare tolto:", not ev("!!document.querySelector('[data-ass-farsi]')"), "| mappa nella griglia:", ev("!!document.querySelector('.ass-sez [data-ass-mappa]')"))
     print("larghezza ok:", ev("document.documentElement.scrollWidth<=412"))
     print("errori:",errs); b.close()
