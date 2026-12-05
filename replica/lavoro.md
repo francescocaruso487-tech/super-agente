@@ -291,3 +291,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - 🌱 **Giardiniere**: una volta a settimana (25 s dopo l'avvio, quando l'IA è libera) 1 richiesta che unisce i doppioni, archivia le voci superate (vale la più recente) e riscrive quelle confuse; registro in `ass_giardiniere`; tasto «Sistema adesso».
 - 🟢 **Pallini di stato**: striscia «👥» sotto la griglia (🟢 al lavoro, ◯ in coda, 🟠 aspetta te, 🔵 da leggere, ⚪ libero; tocchi il tecnico e apre la pratica), pallino anche sui nomi dei professionisti e striscia della squadra dentro la pratica. «Aspetta te» = ultimo messaggio di un tecnico con richiesta in attesa o una domanda finale (righe 📌/❓/✅ escluse); «da leggere» = risposta arrivata dopo l'ultima apertura (`p.visto`).
 - Backup: aggiunti `ass_cervello`, `ass_cervello_arch`, `ass_giardiniere`. Test: `replica/test/e2e/cervello_pallini.py`.
+
+## v170 (5 dic 2026)
+- 📊 Consumi: tabella per IA (OpenRouter, Groq, SambaNova, Cohere, Google) con richieste e token di oggi, settimana (dal lunedì) e mese; barre degli ultimi 7 giorni colorate per IA; riga «🔁 Ordine» che dice chi risponde per primo (le gratuite, Google per ultima; documenti allegati e ricerca web vanno subito a Google). Storico giornaliero `ass_uso_storia` (100 giorni), al primo avvio parte dai conteggi di oggi.
+- L'ordine «prima le gratuite, Google alla fine» era già quello predefinito (`ass_ordine` = "riserve") e vale anche per SambaNova e Cohere.
+- Test: `replica/test/e2e/altre_ia.py` (storico finto di qualche giorno + foto `consumi_settimana.png`).

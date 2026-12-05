@@ -40,6 +40,8 @@ with sync_playwright() as p:
     S["sn429"]=True; pg.evaluate("localStorage.removeItem('ass_skip')")
     n=len(log); pg.fill("#ass-in","E un soppalco?"); c('[data-ass-invia]'); pg.wait_for_timeout(2500)
     print("2) SambaNova finita, chiamate:",log[n:],"|",pg.locator(".ass-a").last.inner_text()[:100].replace("\n"," | "))
+    pg.evaluate("""(()=>{const st=JSON.parse(localStorage.ass_uso_storia||'{}');const g=k=>{const d=new Date();d.setDate(d.getDate()-k);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};st[g(1)]={OpenRouter:[30,90000],Google:[12,200000],SambaNova:[5,8000]};st[g(3)]={OpenRouter:[48,120000],Groq:[20,40000]};st[g(5)]={Google:[18,300000]};localStorage.ass_uso_storia=JSON.stringify(st)})()""")
     c("[data-ass-studio]"); c("[data-ass-uso]")
+    pg.locator(".ass-usobox").screenshot(path="replica/screens/consumi_settimana.png")
     print("consumi:",pg.locator(".ass-usobox").inner_text().replace("\n"," | ")[:700])
     print("errori JS:",errs); br.close()

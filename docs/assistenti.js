@@ -1810,7 +1810,20 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     put("ass_uso", u);
     const mk = oggiK().slice(0, 7), ms = get("ass_uso_mese", {}); if (ms.k !== mk) { ms.k = mk; ms.f = {}; }
     const fm = (ms.f[fo] = ms.f[fo] || { n: 0, t: 0 }); fm.n++; fm.t += tk; put("ass_uso_mese", ms);
+    const st = storiaUso(), g = (st[oggiK()] = st[oggiK()] || {}), x = (g[fo] = g[fo] || [0, 0]); x[0]++; x[1] += tk;
+    const ks = Object.keys(st).sort(); while (ks.length > 100) delete st[ks.shift()];
+    put("ass_uso_storia", st);
   }
+  // storico giornaliero per IA: { "2026-12-05": { OpenRouter: [richieste, token] } }, 100 giorni
+  function storiaUso() {
+    const st = get("ass_uso_storia", null); if (st) return st;
+    const u = get("ass_uso", {}), s0 = {}; // primo avvio: parte dai conteggi di oggi già fatti
+    if (u.g && u.f) s0[u.g] = Object.fromEntries(Object.entries(u.f).map(([k, v]) => [k, [v.n || 0, v.t || 0]]));
+    return s0;
+  }
+  function somma(st, da, a) { const r = {}; for (const [d, g] of Object.entries(st)) if (d >= da && d <= a) for (const [fo, [n, t]] of Object.entries(g)) { const x = (r[fo] = r[fo] || [0, 0]); x[0] += n; x[1] += t; } return r; }
+  const giornoK = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  function inizioSettimana() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return giornoK(d); }
   const usoOggi = () => { const u = get("ass_uso", {}); return u.g === oggiK() ? u : { n: 0, m: {}, q: 0, f: {}, mt: {}, t: 0 }; };
   const nTok = (t) => !t ? "—" : t >= 1e6 ? (t / 1e6).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " mln" : t >= 1000 ? Math.round(t / 1000).toLocaleString("it-IT") + " mila" : String(t);
   function chipUso() {
@@ -1820,18 +1833,25 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   function pannelloUso() {
     const u = usoOggi(), ms = get("ass_uso_mese", {}), mese = ms.k === oggiK().slice(0, 7) ? ms.f || {} : {};
     const chiave = { Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, "") };
-    const righe = ["Google", "OpenRouter", "Groq", "SambaNova", "Cohere"].map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 };
-      return `<div class="ass-usof"><div><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : ' <small class="ass-nota">(chiave mancante)</small>'}${f.q ? ` <span class="ass-uso-warn">⚠️ limite ${f.q}×</span>` : ""}</div>
-        <div class="ass-comp"><span>Oggi</span><span><b>${f.n}</b> ${f.n === 1 ? "richiesta" : "richieste"} · ${nTok(f.t)} token</span></div>
-        <div class="ass-comp"><span>Questo mese</span><span>${m.n} ${m.n === 1 ? "richiesta" : "richieste"} · ${nTok(m.t)} token</span></div>
-        <small class="ass-nota">Gratis: ${LIMITI[fo]}</small></div>`; }).join("");
+    const st = storiaUso(), oggi = oggiK(), sett = somma(st, inizioSettimana(), oggi), mStor = somma(st, oggi.slice(0, 7) + "-01", oggi);
+    const cella = (x) => `<span><b>${x[0]}</b><small>${nTok(x[1])} tok</small></span>`;
+    const forn = ["OpenRouter", "Groq", "SambaNova", "Cohere", "Google"];
+    const righe = `<div class="ass-usot"><div class="ass-usoh"><span></span><span>Oggi</span><span>Settimana</span><span>Mese</span></div>` + forn.map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 }, w = sett[fo] || [0, 0], mm = mStor[fo] || [0, 0];
+      const mx = [Math.max(m.n, mm[0]), Math.max(m.t, mm[1])];
+      return `<div class="ass-usor"><span><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : '<small class="ass-manca">senza chiave</small>'}${f.q ? `<small class="ass-uso-warn">⚠️ limite ${f.q}×</small>` : ""}</span>${cella([f.n, f.t])}${cella([Math.max(w[0], f.n), Math.max(w[1], f.t)])}${cella(mx)}</div>`; }).join("") + `</div>
+      <details><summary>Limiti gratuiti di ogni IA</summary>${forn.map((fo) => `<div class="ass-comp"><span>${ICONA[fo]} ${fo}</span><span>${LIMITI[fo]}</span></div>`).join("")}</details>`;
+    const giorni = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = giornoK(d), g = st[k] || {}; giorni.push([d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric" }), Object.values(g).reduce((a, x) => a + x[0], 0), g]); }
+    const max = Math.max(1, ...giorni.map((g) => g[1]));
+    const andamento = `<div class="ass-usog"><b>Ultimi 7 giorni</b>${giorni.map(([n, tot, g]) => `<div class="ass-usob"><span>${n}</span><span class="ass-usobar">${forn.map((fo) => (g[fo] || [0])[0] ? `<i style="width:${((g[fo][0] / max) * 100).toFixed(1)}%" class="u-${fo.toLowerCase()}" title="${fo}: ${g[fo][0]}"></i>` : "").join("")}</span><span>${tot}</span></div>`).join("")}<small class="ass-nota">${forn.map((fo) => `<i class="u-dot u-${fo.toLowerCase()}"></i>${fo}`).join(" ")}</small></div>`;
+    const attive = forn.filter((fo) => fo !== "Google" && chiave[fo]);
+    const ordine = `<p class="ass-nota">🔁 Ordine: ${get("ass_ordine", "riserve") === "riserve" ? `prima le gratuite (${attive.join(" → ") || "nessuna chiave di riserva"}), <b>Google per ultima</b>. Solo le domande con documenti allegati o con ricerca sul web vanno subito a Google, perché le altre non sanno leggere i documenti né cercare sul web.` : "prima Google, le altre quando Google finisce (lo cambi nel pannello 🔑)."}</p>`;
     const mod = Object.entries(u.m || {}).sort((a, b) => b[1] - a[1]);
     return `<div class="ass-docs ass-usobox"><b>📊 Consumi delle IA</b><button class="mini ass-usox" data-ass-uso aria-label="Chiudi">✕</button>
       <p>Oggi <b>${u.n}</b> richieste e <b>${nTok(u.t)}</b> token da questo telefono.${u.q ? ` <b>⚠️ ${u.q} volte un'IA ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e all'IA seguente.` : ""}</p>
-      ${righe}
+      ${ordine}${righe}${andamento}
       ${mod.length ? `<details><summary>Per modello (oggi)</summary>${mod.map(([m, n]) => `<div class="ass-comp"><span>${esc(m.replace(/:free$/, ""))}</span><span>${n} · ${nTok((u.mt || {})[m])} token</span></div>`).join("")}</details>` : ""}
       ${(() => { let n = 0; try { for (const k of Object.keys(localStorage)) n += (localStorage.getItem(k) || "").length + k.length; } catch (e) {} const mb = n * 2 / 1048576, pc = Math.min(100, Math.round(mb / 5 * 100)); return `<p>💾 Memoria dell'app sul telefono: circa ${mb.toFixed(1)} MB su 5 (${pc}%)${pc >= 70 ? " — <b>quasi piena: fai la copia di sicurezza e archivia le pratiche chiuse</b>" : ""}. I documenti e le foto del Faldone stanno a parte e non contano qui.</p>`; })()}
-      <small class="ass-nota">Token = pezzetti di testo letti e scritti dall'IA (domanda, documenti della pratica e risposta). Sui piani gratuiti conta soprattutto il numero di richieste. Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). Il conteggio di oggi riparte ogni giorno, quello del mese il primo del mese.</small></div>`;
+      <small class="ass-nota">Token = pezzetti di testo letti e scritti dall'IA (domanda, documenti della pratica e risposta). Sui piani gratuiti conta soprattutto il numero di richieste. Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). La settimana parte dal lunedì, il mese dal primo del mese. I conteggi sono di questo telefono.</small></div>`;
   }
   // ---------- ✍️ istruzioni personali del titolare, per professionista e per tutto lo Studio ----------
   const istrPers = () => get("ass_istrpers", {});
