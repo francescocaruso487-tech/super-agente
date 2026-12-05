@@ -248,3 +248,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - La «🤝 Riunione con i colleghi» ora si ascolta: parere per parere e poi la sintesi.
 - 🎧 Conversazione continua (facoltativa, `ass_libere`): finita la risposta il microfono si riapre da solo, una pausa di 2 secondi invia, «basta» la spegne, 12 secondi di silenzio la mettono in pausa. Usa il riconoscimento vocale del telefono (gratis).
 - Test: `replica/test/e2e/lettore_turni.py`, `replica/test/e2e/lettore_mani_libere.py`.
+
+## v162 (5 dic 2026)
+- Tasto 🔑 (chiavi IA: Google, OpenRouter, Groq) sempre visibile accanto alla ricerca dello Studio. Prima c'era solo «🔑 Chiavi IA» in fondo alla lista delle pratiche di un professionista, e Francesco non lo trovava.
