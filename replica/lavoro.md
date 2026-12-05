@@ -263,3 +263,9 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Pannello 🔑 chiaro: in alto «Le tue chiavi su questo telefono» con Google, OpenRouter, Groq e per ognuna ✅ salvata (con le ultime 4 lettere) o ❌ manca. Il campo di una chiave salvata dice «Salvata (…1234): incolla qui solo per cambiarla». Le riserve sono sempre aperte. Dopo Salva il pannello resta aperto con «✅ Salvata: …» (`A.okChiavi`) finché non tocchi Chiudi. Prima la chiave sembrava sparire e si vedeva solo Google.
 - 📊 Consumi delle IA: per Google, OpenRouter e Groq richieste e token di oggi e del mese (`ass_uso.f`, `ass_uso.mt`, `ass_uso_mese`), limite gratuito di ognuna, chiave mancante, «limite raggiunto». Token da `usageMetadata.totalTokenCount` (Google) e `usage.total_tokens` (OpenAI). Il bottoncino 📊 si vede sempre, anche a zero.
 - Test: `replica/test/e2e/chiavi_consumi.py`; `riserve.py` e `openrouter_modelli.py` ora toccano Chiudi dopo Salva.
+
+## v165 (5 dic 2026)
+- Due IA gratuite in più come riserve, dopo OpenRouter e Groq: SambaNova (`ass_skey`, https://api.sambanova.ai/v1, ~20 richieste al giorno per modello: gpt-oss-120b, DeepSeek, Llama 3.3 70B…) e Cohere (`ass_ckey`, endpoint compatibile https://api.cohere.ai/compatibility/v1, ~1000 al mese: Command A). Elenco modelli letto con la chiave (`ass_mod_<id>`, un giorno), altrimenti elenco fisso. SambaNova: limite del giorno per modello → salta solo quel modello fino a domani. Cohere: limite → ferma fino a domani.
+- Se il telefono non riesce a raggiungerle (rete o blocco del browser, stato 0) si saltano per un'ora.
+- Pannello 🔑: campi e stato ✅/❌ anche per SambaNova e Cohere; tasti «🧪 Prova Groq / SambaNova / Cohere». 📊 Consumi anche per le due nuove.
+- Test: `replica/test/e2e/altre_ia.py`.
