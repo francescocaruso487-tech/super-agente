@@ -301,3 +301,7 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Vocali puliti come WhatsApp: alla voce Gemini arriva solo il testo del messaggio (prima c'era «Leggi in italiano con tono calmo…» che a volte veniva letto ad alta voce) e niente più prologhi «Interviene…», «Parere di…», «Sintesi della riunione.», «Quadro finale.» né nella lettura automatica né toccando ▶.
 - Audio Gemini senza «tic» finale: tolto il silenzio in coda e dissolvenza di 25 ms all'inizio e alla fine del suono.
 - Test: `replica/test/e2e/vocali_puliti.py`.
+
+## v172 (5 dic 2026)
+- Niente più fruscio / «trtrt» in fondo ai vocali: è un difetto noto dei modelli TTS di Gemini (static/scratch in coda, segnalato sul forum Google). `pulisciAudio(f32, rate)` guarda gli ultimi 4 secondi a blocchi di 30 ms e taglia dalla fine tutto ciò che non è voce (voce = periodica, autocorrelazione > 0,6 tra 70 e 400 Hz, pochi passaggi per lo zero), lascia 80 ms dopo l'ultima vocale, toglie il silenzio e fa una dissolvenza di 40 ms. Se negli ultimi 4 s non trova voce non taglia niente. Usata anche per la voce del traduttore per gli operai.
+- Test: `replica/test/e2e/audio_pulito.py` (voce sintetica + fruscio / crepitio: tagliati; voce sola e voce bassa in fondo: intatte).

@@ -2382,7 +2382,7 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
         const part = (((d.candidates || [])[0] || {}).content || {}).parts || [], dato = part.find((x) => x.inlineData || x.inline_data) || {}, inl = dato.inlineData || dato.inline_data;
         if (inl && inl.data) { const rate = +((/rate=(\d+)/.exec(inl.mimeType || inl.mime_type || "") || [0, 24000])[1]), bin = atob(inl.data), n = bin.length >> 1, f = new Float32Array(n);
           for (let q = 0; q < n; q++) { let x = bin.charCodeAt(2 * q) | (bin.charCodeAt(2 * q + 1) << 8); if (x >= 32768) x -= 65536; f[q] = x / 32768; }
-          const ctx = (V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)()), buf = ctx.createBuffer(1, n, rate); buf.getChannelData(0).set(f); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); return; }
+          const pf = pulisciAudio(f, rate), ctx = (V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)()), buf = ctx.createBuffer(1, pf.length, rate); buf.getChannelData(0).set(pf); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); return; }
       } catch (e) { if (e.stato === 429 || e.stato === 403 || e.stato === 404 || e.stato === 400) put("ass_tts_skip", e.stato === 429 ? domaniNove() : Date.now() + 864e5); }
     }
     if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(S.tr); u.lang = lg[2]; const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-").toLowerCase().startsWith(lg[0])); if (v) u.voice = v; else A.sq.err = `Il telefono non ha una voce in ${lg[1]}: la lettura potrebbe non essere corretta. Puoi aggiungerla nelle impostazioni di sintesi vocale.`; u.rate = 0.9; speechSynthesis.speak(u); aggiorna(); }
@@ -2681,6 +2681,28 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     put("ass_ttsmod", { m, t: Date.now() }); return m;
   }
   const domaniNove = () => { const d = new Date(); d.setDate(d.getDate() + (d.getHours() >= 9 ? 1 : 0)); d.setHours(9, 5, 0, 0); return d.getTime(); };
+  // ---------- AUDIO PULITO ----------
+  // La voce di Google a volte aggiunge in fondo un fruscio o un «trtrt» (bug noto dei modelli TTS di Gemini).
+  // Si taglia dalla fine tutto quello che non è voce: le vocali sono periodiche (si ripetono a ogni battito della voce),
+  // il fruscio no. In italiano le parole finiscono quasi sempre in vocale, quindi il taglio non mangia il messaggio.
+  function pulisciAudio(f, rate) {
+    const n = f.length, fr = Math.round(rate * 0.03), lmin = Math.round(rate / 400), lmax = Math.round(rate / 70);
+    const voce = (a) => {
+      let e = 0, z = 0; for (let k = a; k < a + fr; k++) { e += f[k] * f[k]; if (k > a && (f[k] >= 0) !== (f[k - 1] >= 0)) z++; }
+      if (Math.sqrt(e / fr) < 0.012 || z / fr > 0.2) return false;
+      for (let l = lmin; l <= lmax; l += 2) { let c = 0, e2 = 0; for (let k = a; k < a + fr; k++) { c += f[k] * f[k + l]; e2 += f[k + l] * f[k + l]; } if (c / Math.sqrt(e * e2 + 1e-12) > 0.6) return true; }
+      return false;
+    };
+    let tot = n, ultima = -1;
+    for (let a = n - fr - lmax - 1, lim = Math.max(0, n - Math.round(rate * 4)); a >= lim; a -= fr) if (voce(a)) { ultima = a + fr; break; }
+    if (ultima > 0 && n - ultima > rate * 0.1) tot = Math.min(n, ultima + Math.round(rate * 0.08));
+    while (tot > 0 && Math.abs(f[tot - 1]) < 0.004) tot--; // silenzio in coda
+    tot = Math.min(n, tot + Math.round(rate * 0.1));
+    const out = f.slice(0, tot), fd = Math.min(Math.round(rate * 0.04), tot >> 1); // dissolvenza: niente «tic» all'inizio e alla fine
+    for (let k = 0; k < fd; k++) { const g = k / fd; out[k] *= g; out[tot - 1 - k] *= g; }
+    return out;
+  }
+  window._pulisciAudio = pulisciAudio;
   async function audioGemini(testo, fig) {
     const key = get(K.key, ""), imp = VI(); if (!key || imp.motore !== "auto" || get("ass_tts_skip", 0) > Date.now()) return null;
     const pul = pulisciVoce(maschera(testo, A.aperta).replace(/\[nome\]|\{\{CLIENTE\.NOME\}\}/g, "il cliente").replace(/\[codice fiscale\]|\[telefono\]|\[email\]|\[data di nascita\]/g, "")); if (!pul || pul.length > 3500) return null; // a Google non arrivano nomi, codici fiscali, telefoni
@@ -2692,10 +2714,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const rate = +((/rate=(\d+)/.exec(inl.mimeType || inl.mime_type || "") || [0, 24000])[1]);
       const bin = atob(inl.data), n = bin.length >> 1, f32 = new Float32Array(n);
       for (let k = 0; k < n; k++) { let x = bin.charCodeAt(2 * k) | (bin.charCodeAt(2 * k + 1) << 8); if (x >= 32768) x -= 65536; f32[k] = x / 32768; }
-      // audio pulito: niente silenzio in coda e dissolvenza di 25 ms all'inizio e alla fine (toglie il «tic» finale)
-      let fine = n; while (fine > 0 && Math.abs(f32[fine - 1]) < 0.004) fine--; const tot = Math.min(n, fine + Math.round(rate * 0.12)), fd = Math.min(Math.round(rate * 0.025), tot >> 1);
-      for (let k = 0; k < fd; k++) { const g = k / fd; f32[k] *= g; f32[tot - 1 - k] *= g; }
-      return { f32: f32.subarray(0, tot), rate };
+      return { f32: pulisciAudio(f32, rate), rate };
 
     } catch (e) { if (e.stato === 429 || e.stato === 403 || e.stato === 404 || e.stato === 400) put("ass_tts_skip", e.stato === 429 ? domaniNove() : Date.now() + 864e5); return null; }
   }
