@@ -9,20 +9,20 @@
 
   function applica(t) {
     const dark = t.mode === "dark" || (t.mode === "auto" && mq.matches);
-    const r = document.documentElement.style, h = t.h, s = Math.min(t.s, 85), n = Math.min(t.s, 40);
+    const r = document.documentElement.style, h = t.h, s = Math.min(t.s, 85), n = Math.min(t.s, 40), g = Math.min(t.s, 40) * .1; // v179: superfici grigie, il colore resta solo nell'accento
     const v = dark ? {
-      "--bg": hsl(h, n * .25, 6), "--card": hsl(h, n * .3, 11.5), "--ink": hsl(h, 15, 94), "--mute": hsl(h, 10, 66),
-      "--line": hsl(h, n * .3, 18), "--chip": hsl(h, n * .45, 18), "--accent": hsl(h, s, 74), "--on-accent": hsl(h, 45, 12),
-      "--accent-soft": hsl(h, n * .7, 24), "--ink-accent": hsl(h, s, 74), "--brand": hsl(h, s, 74), "--shadow": "none", "--nav": hsl(h, n * .3, 14) + " / .82"
+      "--bg": hsl(h, g, 8), "--card": hsl(h, g, 10.5), "--ink": hsl(h, 4, 93), "--mute": hsl(h, 3, 63),
+      "--line": hsl(h, g, 17), "--chip": hsl(h, g, 15), "--accent": hsl(h, s, 74), "--on-accent": hsl(h, 45, 12),
+      "--accent-soft": hsl(h, n * .7, 24), "--ink-accent": hsl(h, s, 74), "--brand": hsl(h, s, 74), "--shadow": "none", "--nav": hsl(h, g, 12) + " / .82"
     } : {
-      "--bg": hsl(h, n * .5, 96), "--card": hsl(h, n * .35, 99.3), "--ink": hsl(h, 30, 12), "--mute": hsl(h, 10, 42),
-      "--line": hsl(h, n * .35, 91), "--chip": hsl(h, n * .6, 92), "--accent": hsl(h, s, 42), "--on-accent": "#fff",
-      "--accent-soft": hsl(h, n * .9, 88), "--ink-accent": hsl(h, s, 38), "--brand": hsl(h, s, 42), "--shadow": "0 1px 2px rgba(0,0,0,.03)", "--nav": hsl(h, n * .35, 99.3) + " / .85"
+      "--bg": hsl(h, g, 96.5), "--card": "#fff", "--ink": hsl(h, 8, 11), "--mute": hsl(h, 4, 40),
+      "--line": hsl(h, g, 90), "--chip": hsl(h, g, 93), "--accent": hsl(h, s, 42), "--on-accent": "#fff",
+      "--accent-soft": hsl(h, n * .9, 88), "--ink-accent": hsl(h, s, 38), "--brand": hsl(h, s, 42), "--shadow": "0 1px 2px rgba(0,0,0,.03)", "--nav": hsl(h, g, 100) + " / .85"
     };
     for (const k in v) r.setProperty(k, v[k]);
     r.setProperty("color-scheme", dark ? "dark" : "light");
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.content = dark ? hsl(h, n * .25, 6) : hsl(h, n * .5, 96);
+    if (m) m.content = dark ? hsl(h, g, 8) : hsl(h, g, 96.5);
     document.body && document.body.classList.toggle("scuro", dark);
   }
 

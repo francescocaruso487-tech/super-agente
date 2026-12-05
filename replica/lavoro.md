@@ -341,3 +341,10 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Strati nuovi: 🛰️ Satellite (Esri World Imagery), ⚠️ Frane e alluvioni (ISPRA IdroGEO, sinacloud ArcGIS: PAI frane e pericolosità idraulica) con lettura del livello nel punto toccato (identify), 📁 Pratiche (spille, tocco → «Apri la pratica»), 📷 Foto del sopralluogo con GPS.
 - Pannello del punto: «📌 Salva questo punto nella pratica» (`imm.coord`, `imm.coordDa` gps/mappa, fatto con link Maps), 🚶 Street View, 🏛️ Vincoli paesaggistici (link SITAP: il WMS del MiC è solo http, non si può mostrare nella PWA).
 - Test: `replica/test/e2e/mappa_gps.py`.
+
+## v179 — Riqualificazione grafica (5/12/2026)
+- Regole prese dalla skill open source «unslop» di Damir Sokolovsky (@heydamir, CC BY 4.0): via le emoji usate come icone, superfici grigie con un solo accento, pesi 400-600, niente etichette MAIUSCOLE spaziate, conteggi in carattere mono.
+- `docs/icone.js` (nuovo): ~190 icone Lucide (ISC) e una mappa emoji→icona; un MutationObserver sostituisce le emoji in tasti, chip, titoli ed etichette in tutta l'app. Le emoji restano solo nel testo dei messaggi in chat (`.ass-a`, `.ass-u`, `.msg`, tranne la riga di chi parla e i bottoni). Pallini colorati 🟢🔴🟠… → puntini CSS. Emoji senza icona: tolte se c'è altro testo, lasciate se sono da sole. Per aggiungere icone: mappa in `/home/claude/scripts`-style (emoji → nome Lucide) e rigenerare il file.
+- `theme.js`: superfici quasi neutre (saturazione = 10% di quella del tema), il colore scelto resta nell'accento.
+- `style.css`: pesi 700-900 → 600, maiuscole spaziate → testo normale, blocco «v179» in fondo (griglia Studio su un'unica scheda, ricerca con lente, contatore e 🔑 come bottoni quadrati, numeri tabellari).
+- Testi: «Vedi tutti/Chiudi» al posto di ▼/▲ nella riga dei tecnici, aiuto dell'Accoglienza più corto, segnaposto della ricerca senza emoji.
