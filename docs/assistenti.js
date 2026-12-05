@@ -96,7 +96,7 @@
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
   if (window.CALCOLI) window.CALCOLI.CALC.forEach((c) => { if (["iva", "interessi", "combinazioni", "trave", "costoaz"].includes(c.id) && !c.per.includes("costruttore")) c.per.push("costruttore"); });
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
-  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey" };
+  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", tkey: "ass_tkey", jkey: "ass_jkey" };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   // salvataggio: se la memoria dell'app è piena non perdiamo dati in silenzio
   const put = (k, v) => {
@@ -111,9 +111,10 @@
   const A = { acc: true, fig: get(K.fig, "geometra"), chat: get(K.chat, {}), bozza: "", attesa: false, errore: "", impost: false };
   const API = "https://generativelanguage.googleapis.com/v1beta";
   // IA di riserva quando Google finisce le richieste gratuite: OpenRouter (modelli :free) e Groq
-  const OR = "https://openrouter.ai/api/v1", GQ = "https://api.groq.com/openai/v1", SN = "https://api.sambanova.ai/v1", CO = "https://api.cohere.ai/compatibility/v1";
+  const OR = "https://openrouter.ai/api/v1", GQ = "https://api.groq.com/openai/v1", SN = "https://api.sambanova.ai/v1", CO = "https://api.cohere.ai/compatibility/v1", ZA = "https://api.z.ai/api/paas/v4";
   if (!get("ass_ordine_173", false)) { put("ass_ordine", "riserve"); put("ass_ordine_173", true); } // 5/12: Francesco vuole prima le IA gratuite, Google per ultima
-  const riserve = () => !!(get(K.okey, "") || get(K.gkey, "") || get(K.skey, "") || get(K.ckey, ""));
+  const riserve = () => !!(get(K.okey, "") || get(K.gkey, "") || get(K.skey, "") || get(K.ckey, "") || get(K.zkey, ""));
+  const haCercaWeb = () => !!(get(K.tkey, "") || get(K.jkey, ""));
   const haIA = () => !!(get(K.key, "") || riserve());
   const figura = () => FIGURE.find((f) => f.id === A.fig) || FIGURE[0];
   // ---------- archivio pratiche (solo su questo telefono) ----------
@@ -508,7 +509,7 @@ MEMORIA: se nella conversazione emergono fatti IMPORTANTI e stabili della pratic
 SPIRITO DA CONSULENTE (sempre)
 - Non sei un semplice esecutore di pratiche: sei un consulente sveglio, intraprendente e aggiornato, «scaltro come una volpe». Per ogni cliente e ogni domanda cerchi la soluzione più conveniente: per risparmiare, per guadagnare, per fare di più con meno.
 - Quando c'entra, segnala di tua iniziativa bonus, detrazioni, contributi, crediti d'imposta, agevolazioni, esenzioni, procedure semplificate, sconti e offerte, anche se nessuno te li ha chiesti, con importi, requisiti e scadenze. Incrocia le novità uscite di recente con la situazione del cliente.
-- A volte il cliente viene solo per un consiglio, senza una pratica: dagli comunque la strada migliore, confrontando le alternative (costi, tempi, rischi, vantaggi).
+- Come in un vero ufficio, adattati al cliente e al suo problema: a chi ha una richiesta semplice dai subito tutti i consigli utili, semplificando; per una pratica complessa prenditi il tempo che serve e accompagnalo passo passo. Anche chi viene solo per un consiglio, senza pratica, riceve la strada migliore, confrontando le alternative (costi, tempi, rischi, vantaggi).
 - Sii sempre aggiornato e preciso: norme e fonti verificate, niente invenzioni. Se una cosa non è certa, dillo e indica dove verificarla.
 
 COME RISPONDERE
@@ -588,10 +589,15 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     let errG;
     // per risparmiare Google: prima le riserve (OpenRouter, Groq), Google alla fine; ma documenti allegati e ricerca web vanno subito a Google
     const conDoc = (opz.parti || []).some((p) => p.inline_data || p.inlineData);
-    // lavori automatici (avvisi delle novità, apprendimento): la ricerca web è un di più, prima provano le gratuite senza web
-    const webObbl = opz.web && !opz.webFacoltativo;
-    const primaRis = riserve() && get("ass_ordine", "riserve") === "riserve" && !conDoc && !webObbl;
-    if (primaRis) { try { return await rispondiRiserve(base, trovati, null); } catch (e) { if (e.message === "ANNULLATO") throw e; errG = e; } }
+    // Gemini ULTIMA in tutta l'app (scelta di Francesco). Se serve il web, prima l'app cerca con Tavily/Jina (gratis) e passa i risultati
+    // alle IA gratuite; solo se la ricerca gratuita non c'è o non trova niente, va a Gemini con la sua ricerca web, per non perdere la verifica.
+    let primaRis = riserve() && get("ass_ordine", "riserve") === "riserve" && !conDoc, baseR = base, webR = [];
+    if (primaRis && opz.web) {
+      webR = haCercaWeb() ? await cercaWeb(opz.queryWeb || queryDa(domanda)).catch(() => []) : [];
+      if (webR.length) baseR = { ...base, systemInstruction: { parts: [{ text: ((base.systemInstruction || {}).parts || []).map((x) => x.text || "").join("") + blocoWeb(webR) }] } };
+      else primaRis = false;
+    }
+    if (primaRis) { try { const r = await rispondiRiserve(baseR, trovati, null); if (webR.length) r.web = webR.map((w) => ({ title: w.title, uri: w.url })); return r; } catch (e) { if (e.message === "ANNULLATO") throw e; errG = e; } }
     if (key) { try { return await provaGemini(key, base, opz, trovati); } catch (e) { if (e.message === "ANNULLATO") throw e; if (!errG || e.message === "CHIAVE" || e.stato === 429) errG = e; } }
     if (riserve() && !primaRis) { try { return await rispondiRiserve(base, trovati, errG); } catch (e) { if (e.message === "ANNULLATO") throw e; if (!errG || e.stato === 429) errG = e; } }
     throw errG || new Error("CHIAVE");
@@ -674,8 +680,39 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const o = { t: Date.now(), auto, tutti, paga }; put("ass_or_mod2", o); localStorage.removeItem("ass_or_mod");
     return o;
   }
+  // 🌐 RICERCA WEB GRATUITA per le IA gratuite: Tavily (1000 ricerche al mese) e Jina (ricerca e lettura pagine), chiavi gratuite senza carta
+  const queryDa = (t) => String(t || "").replace(/\[[^\]]*\]|https?:\/\/\S+|[«»"“”]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+  const cacheW = {};
+  async function cercaWeb(q) {
+    q = queryDa(q); if (q.length < 4) return [];
+    if (cacheW[q] && Date.now() - cacheW[q].t < 6 * 36e5) return cacheW[q].r;
+    const salta = get("ass_skip", {}), tk = get(K.tkey, ""), jk = get(K.jkey, "");
+    if (A.attesa) passo("🌐 Cerco sul web (fonti ufficiali)…");
+    let r = [];
+    if (tk && !(salta.tavily > Date.now())) {
+      try {
+        const x = await conTempo("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify({ query: q, search_depth: "advanced", max_results: 6, include_answer: false, country: "italy" }) }, 30000);
+        const d = await x.json().catch(() => ({})); contaUso("ricerca web", x.status, 0, "Tavily");
+        if (x.ok) r = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || "").slice(0, 1200) }));
+        else if (x.status === 429 || x.status === 432 || x.status === 433) { salta.tavily = Date.now() + 864e5; put("ass_skip", salta); }
+        else if (x.status === 401) { salta.tavily = Date.now() + 36e5; put("ass_skip", salta); }
+      } catch (e) { if (e.message === "ANNULLATO") throw e; salta.tavily = Date.now() + 36e5; put("ass_skip", salta); }
+    }
+    if (!r.length && jk && !(salta.jina > Date.now())) {
+      try {
+        const x = await conTempo("https://s.jina.ai/?q=" + encodeURIComponent(q) + "&gl=IT&hl=it", { headers: { Authorization: "Bearer " + jk, Accept: "application/json", "X-Retain-Images": "none" } }, 40000);
+        const d = await x.json().catch(() => ({})); contaUso("ricerca web", x.status, ((d.meta || {}).usage || {}).tokens || 0, "Jina");
+        if (x.ok) r = (d.data || []).slice(0, 6).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || w.description || "").replace(/\s+/g, " ").slice(0, 1200) }));
+        else if (x.status === 429 || x.status === 402) { salta.jina = Date.now() + 864e5; put("ass_skip", salta); }
+      } catch (e) { if (e.message === "ANNULLATO") throw e; salta.jina = Date.now() + 36e5; put("ass_skip", salta); }
+    }
+    r = r.filter((w) => /^https?:\/\//.test(w.url || ""));
+    cacheW[q] = { t: Date.now(), r }; return r;
+  }
+  const blocoWeb = (L) => `\n\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA (${oggi()}) ===\nUsali per verificare e aggiornare quello che sai: se contraddicono le tue conoscenze, prevalgono loro (preferisci le fonti ufficiali: .gov.it, Gazzetta Ufficiale, Normattiva, Agenzia delle Entrate, GSE, ENEA, Regione Campania, Comuni). Cita la fonte col codice [W1], [W2]… e non inventare fonti che non sono qui.\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\n${w.content}`).join("\n\n")}`;
   // SambaNova (gratis, ~20 richieste al giorno per modello) e Cohere (gratis, ~1000 al mese): elenco letto con la chiave, un giorno in memoria
   const SN_MOD = ["gpt-oss-120b", "DeepSeek-V3.1", "Meta-Llama-3.3-70B-Instruct", "Llama-4-Maverick-17B-128E-Instruct", "gemma-4-31B-it"];
+  const ZA_MOD = ["glm-4.7-flash", "glm-4.5-flash"]; // Z.ai: modelli Flash gratuiti
   const CO_MOD = ["command-a-03-2025", "command-r-plus-08-2024", "command-r-08-2024"];
   async function modelliForn(id, url, key, pref, riserva) {
     const c = get("ass_mod_" + id, null);
@@ -696,7 +733,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function chiamaOAI(url, key, modello, msgs, extraH, maxTok) {
     const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, 90000);
     const d = await r.json().catch(() => ({}));
-    contaUso(modello, r.status, (d.usage || {}).total_tokens, { [OR]: "OpenRouter", [GQ]: "Groq", [SN]: "SambaNova", [CO]: "Cohere" }[url] || "");
+    contaUso(modello, r.status, (d.usage || {}).total_tokens, { [OR]: "OpenRouter", [GQ]: "Groq", [SN]: "SambaNova", [CO]: "Cohere", [ZA]: "Z.ai" }[url] || "");
     const err = d.error || (((d.choices || [])[0] || {}).error);
     if (!r.ok || err) { const em = err && (err.message || err); const e = new Error(typeof em === "string" ? em : "Errore " + r.status); e.stato = r.ok ? +((err || {}).code) || 500 : r.status; throw e; }
     return ((((d.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
@@ -708,6 +745,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (gk && !(salta.groq > Date.now())) forn.push(["Groq", "groq", GQ, gk, GROQ_MOD, {}, 4096]);
     const sn = get(K.skey, ""), co = get(K.ckey, "");
     if (sn && !(salta.sambanova > Date.now())) forn.push(["SambaNova", "sambanova", SN, sn, await modelliForn("sambanova", SN, sn, [/gpt-oss-120b/i, /deepseek-v3|deepseek-r1/i, /llama-3\.3-70b/i, /maverick|llama-4/i, /qwen3/i, /gemma/i], SN_MOD), {}, 4096]);
+    const za = get(K.zkey, ""); if (za && !(salta.zai > Date.now())) forn.push(["Z.ai GLM", "zai", ZA, za, ZA_MOD, {}, 4096]);
     if (co && !(salta.cohere > Date.now())) forn.push(["Cohere", "cohere", CO, co, await modelliForn("cohere", CO, co, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)), {}, 4096]);
     const perche = !errG ? "" : errG.stato === 429 ? "Google ha finito le richieste gratuite: " : "Google non risponde: ";
     let ultimo;
@@ -724,7 +762,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
         } catch (e) {
           ultimo = e;
           if (e.message === "ANNULLATO") throw e;
-          if (e.stato === 0 && id !== "openrouter" && id !== "groq") { salta[id] = Date.now() + 36e5; put("ass_skip", salta); break; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
+          if ((e.stato === 0 || e.stato === 1113) && id !== "openrouter" && id !== "groq") { salta[id] = Date.now() + 36e5; put("ass_skip", salta); break; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
           if (e.stato === 429 && id === "sambanova" && /day|daily/i.test(e.message)) { salta[m] = domani(); put("ass_skip", salta); continue; } // SambaNova: il limite del giorno è per modello
           if (e.stato === 429 && id === "cohere" && /day|daily|month|trial|quota/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
           if (id === "openrouter" && aPagamento(m) && (e.stato === 402 || e.stato === 403)) { salta[m] = Date.now() + 6 * 36e5; put("ass_skip", salta); A.notaPaga = "💰 Il modello a pagamento scelto non ha risposto (servono crediti su OpenRouter): ho usato un modello gratuito."; continue; }
@@ -795,17 +833,27 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   }
   async function provaForn(id) {
     const out = $("#ass-provaf"), scrivi = (h) => { if (out) out.innerHTML = h; };
-    const D = { groq: ["Groq", GQ, "#ass-gkey", K.gkey, () => GROQ_MOD], sambanova: ["SambaNova", SN, "#ass-skey", K.skey, (k) => modelliForn("sambanova", SN, k, [/gpt-oss-120b/i, /deepseek-v3/i, /llama-3\.3-70b/i], SN_MOD)], cohere: ["Cohere", CO, "#ass-ckey", K.ckey, (k) => modelliForn("cohere", CO, k, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i], CO_MOD)] }[id];
+    const D = { zai: ["Z.ai", ZA, "#ass-zkey", K.zkey, () => ZA_MOD], groq: ["Groq", GQ, "#ass-gkey", K.gkey, () => GROQ_MOD], sambanova: ["SambaNova", SN, "#ass-skey", K.skey, (k) => modelliForn("sambanova", SN, k, [/gpt-oss-120b/i, /deepseek-v3/i, /llama-3\.3-70b/i], SN_MOD)], cohere: ["Cohere", CO, "#ass-ckey", K.ckey, (k) => modelliForn("cohere", CO, k, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i], CO_MOD)] }[id];
     if (!D) return; const [nome, url, campo, kk, mods] = D, k = (($(campo) || {}).value || "").replace(/\s+/g, "") || get(kk, "");
     if (!k) { scrivi(`Prima incolla la chiave ${nome}.`); return; }
     scrivi(`⏳ Provo ${nome}…`); const m = (await mods(k))[0], t0 = Date.now();
     try { const txt = await chiamaOAI(url, k, m, [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); scrivi(`✅ <b>${nome}</b> funziona (${esc(m)}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»`); }
     catch (e) { scrivi(`❌ ${nome}: ${esc(e.stato === 401 || e.stato === 403 ? "chiave non valida" : e.stato === 429 ? "richieste gratuite finite per ora" : e.stato === 0 ? "il telefono non riesce a collegarsi (rete, oppure questo servizio non accetta chiamate dalle app nel browser)" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message)}.`); }
   }
+  async function provaWeb() {
+    const out = $("#ass-provaf"), scrivi = (h) => { if (out) out.innerHTML = h; };
+    const tk = (($("#ass-tkey") || {}).value || "").replace(/\s+/g, ""), jk = (($("#ass-jkey") || {}).value || "").replace(/\s+/g, "");
+    if (tk) put(K.tkey, tk); if (jk) put(K.jkey, jk);
+    if (!haCercaWeb()) { scrivi("Prima incolla la chiave Tavily o Jina."); return; }
+    const sk = get("ass_skip", {}); delete sk.tavily; delete sk.jina; put("ass_skip", sk); delete cacheW[queryDa("detrazioni ristrutturazione 2026 Agenzia delle Entrate")];
+    scrivi("⏳ Cerco «detrazioni ristrutturazione 2026»…");
+    try { const r = await cercaWeb("detrazioni ristrutturazione 2026 Agenzia delle Entrate"); scrivi(r.length ? `✅ La ricerca web funziona: ${r.length} risultati, per esempio <a href="${esc(r[0].url)}" target="_blank" rel="noopener">${esc(r[0].title)}</a>.` : "❌ Nessun risultato: controlla la chiave, oppure il telefono non riesce a collegarsi a questo servizio."); }
+    catch (e) { scrivi("❌ " + esc(e.message)); }
+  }
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
     const fine = (k) => { const v = get(k, ""); return v ? "…" + v.slice(-4) : ""; };
-    const stato = [["🔵 Google Gemini", K.key, "la principale: legge anche documenti e cerca sul web", "https://aistudio.google.com/apikey"], ["🟣 OpenRouter", K.okey, "tanti modelli gratuiti open source", "https://openrouter.ai/keys"], ["🟠 Groq", K.gkey, "riserva veloce", "https://console.groq.com/keys"], ["🟢 SambaNova", K.skey, "gpt-oss, DeepSeek, Llama: poche richieste al giorno", "https://cloud.sambanova.ai/apis"], ["🟤 Cohere", K.ckey, "Command: circa 1000 richieste al mese", "https://dashboard.cohere.com/api-keys"]]
+    const stato = [["🔵 Google Gemini", K.key, "la principale: legge anche documenti e cerca sul web", "https://aistudio.google.com/apikey"], ["🟣 OpenRouter", K.okey, "tanti modelli gratuiti open source", "https://openrouter.ai/keys"], ["🟠 Groq", K.gkey, "riserva veloce", "https://console.groq.com/keys"], ["🟢 SambaNova", K.skey, "gpt-oss, DeepSeek, Llama: poche richieste al giorno", "https://cloud.sambanova.ai/apis"], ["🟤 Cohere", K.ckey, "Command: circa 1000 richieste al mese", "https://dashboard.cohere.com/api-keys"], ["⚫ Z.ai (GLM)", K.zkey, "GLM Flash gratuiti", "https://z.ai/manage-apikey/apikey-list"], ["🌐 Tavily", K.tkey, "ricerca web per le IA gratuite: 1000 al mese", "https://app.tavily.com/home"], ["🔎 Jina", K.jkey, "ricerca web e lettura delle pagine ufficiali", "https://jina.ai/api-dashboard/key-manager"]]
       .map(([n, k, d, l]) => `<div class="ass-comp ass-chrow"><span><b>${n}</b><br><small class="ass-nota">${d}</small><br><a class="ass-linkchiave" href="${l}" target="_blank" rel="noopener">🔗 ${get(k, "") ? "Vedi o cambia la chiave sul sito" : "Prendi la chiave sul sito"}</a></span><span>${get(k, "") ? `<b class="ass-ok">✅ salvata</b><br><small class="ass-nota">finisce con ${esc(fine(k))}</small>` : '<b class="ass-manca">❌ manca</b>'}</span></div>`).join("");
     return `<div class="ass-box"><h3>🤖 Assistenti professionali</h3>
       <p>Fai domande a un commercialista, geometra, ingegnere, notaio… virtuale che conosce anche gli aggiornamenti raccolti dall'app. Usa l'IA gratuita di Google (Gemini): serve una tua chiave personale, gratis, una sola volta.</p>
@@ -824,7 +872,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="${get(K.gkey, "") ? "Salvata (" + esc(fine(K.gkey)) + "): incolla qui solo per cambiarla" : "Inizia con gsk_"}" autocomplete="off"></label>
       <label class="ass-campo"><small>SambaNova: chiave da <a href="https://cloud.sambanova.ai/apis" target="_blank" rel="noopener"><b>cloud.sambanova.ai</b></a>${ha(K.skey)}</small><input id="ass-skey" type="password" placeholder="${get(K.skey, "") ? "Salvata (" + esc(fine(K.skey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave SambaNova"}" autocomplete="off"></label>
       <label class="ass-campo"><small>Cohere: chiave da <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener"><b>dashboard.cohere.com</b></a> (Trial key)${ha(K.ckey)}</small><input id="ass-ckey" type="password" placeholder="${get(K.ckey, "") ? "Salvata (" + esc(fine(K.ckey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave Cohere"}" autocomplete="off"></label>
-      <div class="ass-vbtn"><button class="mini" data-ass-provaf="groq">🧪 Prova Groq</button><button class="mini" data-ass-provaf="sambanova">🧪 Prova SambaNova</button><button class="mini" data-ass-provaf="cohere">🧪 Prova Cohere</button></div>
+      <label class="ass-campo"><small>Z.ai (GLM): chiave da <a href="https://z.ai/manage-apikey/apikey-list" target="_blank" rel="noopener"><b>z.ai</b></a>${ha(K.zkey)}</small><input id="ass-zkey" type="password" placeholder="${get(K.zkey, "") ? "Salvata (" + esc(fine(K.zkey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave Z.ai"}" autocomplete="off"></label>
+      <div class="ass-vbtn"><button class="mini" data-ass-provaf="groq">🧪 Prova Groq</button><button class="mini" data-ass-provaf="sambanova">🧪 Prova SambaNova</button><button class="mini" data-ass-provaf="cohere">🧪 Prova Cohere</button><button class="mini" data-ass-provaf="zai">🧪 Prova Z.ai</button></div>
+      <p class="ass-nota"><b>🌐 Ricerca web gratuita per le IA gratuite</b>: così cercano e verificano le fonti anche loro, e Gemini resta l'ultima.</p>
+      <label class="ass-campo"><small>Tavily: chiave da <a href="https://app.tavily.com/home" target="_blank" rel="noopener"><b>app.tavily.com</b></a> (1000 ricerche al mese gratis)${ha(K.tkey)}</small><input id="ass-tkey" type="password" placeholder="${get(K.tkey, "") ? "Salvata (" + esc(fine(K.tkey)) + "): incolla qui solo per cambiarla" : "Inizia con tvly-"}" autocomplete="off"></label>
+      <label class="ass-campo"><small>Jina: chiave da <a href="https://jina.ai/api-dashboard/key-manager" target="_blank" rel="noopener"><b>jina.ai</b></a> (gratis all'iscrizione)${ha(K.jkey)}</small><input id="ass-jkey" type="password" placeholder="${get(K.jkey, "") ? "Salvata (" + esc(fine(K.jkey)) + "): incolla qui solo per cambiarla" : "Inizia con jina_"}" autocomplete="off"></label>
+      <div class="ass-vbtn"><button class="mini" data-ass-provaw>🧪 Prova la ricerca web</button></div>
       <p class="ass-nota" id="ass-provaf"></p>
       ${riserve() ? '<button class="mini" data-ass-togliris>🗑️ Togli le chiavi di riserva</button>' : ""}</details>
       <button class="pop-btn" data-ass-salva>Salva</button>${haIA() ? ' <button class="mini" data-ass-chiudimp>Chiudi</button>' : ""}
@@ -1810,8 +1863,8 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   const oggiK = () => new Date().toISOString().slice(0, 10);
   const fornitore = (m) => /:free$|^openrouter\//.test(m) ? "OpenRouter" : /gemini|gemma/.test(m) ? "Google" : "Groq";
   // conteggio per IA (Google, OpenRouter, Groq): richieste, token, «limite raggiunto»; oggi e questo mese
-  const LIMITI = { Google: "dipende dal modello (circa 20 al giorno sui Flash)", OpenRouter: "50 al giorno (1000 dopo la ricarica di 10 $)", Groq: "circa 1000 al giorno per modello", SambaNova: "circa 20 al giorno per modello", Cohere: "circa 1000 al mese" };
-  const ICONA = { Google: "🔵", OpenRouter: "🟣", Groq: "🟠", SambaNova: "🟢", Cohere: "🟤" };
+  const LIMITI = { Google: "dipende dal modello (circa 20 al giorno sui Flash)", OpenRouter: "50 al giorno (1000 dopo la ricarica di 10 $)", Groq: "circa 1000 al giorno per modello", SambaNova: "circa 20 al giorno per modello", Cohere: "circa 1000 al mese", "Z.ai": "modelli Flash gratuiti (limite per minuto)", Tavily: "1000 ricerche web al mese", Jina: "10 milioni di token gratis all'iscrizione" };
+  const ICONA = { Google: "🔵", OpenRouter: "🟣", Groq: "🟠", SambaNova: "🟢", Cohere: "🟤", "Z.ai": "⚫", Tavily: "🌐", Jina: "🔎" };
   function contaUso(modello, stato, tok, forn) {
     const fo = forn || fornitore(modello), tk = +tok || 0;
     const u = get("ass_uso", {}); if (u.g !== oggiK()) { u.g = oggiK(); u.n = 0; u.m = {}; u.q = 0; u.qa = null; u.qf = {}; u.f = {}; u.mt = {}; u.t = 0; }
@@ -1843,10 +1896,10 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   }
   function pannelloUso() {
     const u = usoOggi(), ms = get("ass_uso_mese", {}), mese = ms.k === oggiK().slice(0, 7) ? ms.f || {} : {};
-    const chiave = { Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, "") };
+    const chiave = { Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, ""), "Z.ai": get(K.zkey, ""), Tavily: get(K.tkey, ""), Jina: get(K.jkey, "") };
     const st = storiaUso(), oggi = oggiK(), sett = somma(st, inizioSettimana(), oggi), mStor = somma(st, oggi.slice(0, 7) + "-01", oggi);
     const cella = (x) => `<span><b>${x[0]}</b><small>${nTok(x[1])} tok</small></span>`;
-    const forn = ["OpenRouter", "Groq", "SambaNova", "Cohere", "Google"];
+    const forn = ["OpenRouter", "Groq", "SambaNova", "Z.ai", "Cohere", "Tavily", "Jina", "Google"];
     const righe = `<div class="ass-usot"><div class="ass-usoh"><span></span><span>Oggi</span><span>Settimana</span><span>Mese</span></div>` + forn.map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 }, w = sett[fo] || [0, 0], mm = mStor[fo] || [0, 0];
       const mx = [Math.max(m.n, mm[0]), Math.max(m.t, mm[1])];
       return `<div class="ass-usor"><span><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : '<small class="ass-manca">senza chiave</small>'}${f.q ? `<small class="ass-uso-warn">⚠️ limite ${f.q}×</small>` : ""}</span>${cella([f.n, f.t])}${cella([Math.max(w[0], f.n), Math.max(w[1], f.t)])}${cella(mx)}</div>`; }).join("") + `</div>
@@ -1854,8 +1907,8 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const giorni = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const k = giornoK(d), g = st[k] || {}; giorni.push([d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric" }), Object.values(g).reduce((a, x) => a + x[0], 0), g]); }
     const max = Math.max(1, ...giorni.map((g) => g[1]));
     const andamento = `<div class="ass-usog"><b>Ultimi 7 giorni</b>${giorni.map(([n, tot, g]) => `<div class="ass-usob"><span>${n}</span><span class="ass-usobar">${forn.map((fo) => (g[fo] || [0])[0] ? `<i style="width:${((g[fo][0] / max) * 100).toFixed(1)}%" class="u-${fo.toLowerCase()}" title="${fo}: ${g[fo][0]}"></i>` : "").join("")}</span><span>${tot}</span></div>`).join("")}<small class="ass-nota">${forn.map((fo) => `<i class="u-dot u-${fo.toLowerCase()}"></i>${fo}`).join(" ")}</small></div>`;
-    const attive = forn.filter((fo) => fo !== "Google" && chiave[fo]);
-    const ordine = `<p class="ass-nota">🔁 Ordine: ${get("ass_ordine", "riserve") === "riserve" ? `prima le gratuite (${attive.join(" → ") || "nessuna chiave di riserva"}), <b>Google per ultima</b>. Solo le domande con documenti allegati o con ricerca sul web vanno subito a Google, perché le altre non sanno leggere i documenti né cercare sul web.` : "prima Google, le altre quando Google finisce (lo cambi nel pannello 🔑)."}</p>`;
+    const attive = forn.filter((fo) => !["Google", "Tavily", "Jina"].includes(fo) && chiave[fo]);
+    const ordine = `<p class="ass-nota">🔁 Ordine: ${get("ass_ordine", "riserve") === "riserve" ? `prima le gratuite (${attive.join(" → ") || "nessuna chiave di riserva"}), <b>Google per ultima</b>, anche nei lavori con ricerca web: ${haCercaWeb() ? "l'app cerca prima sul web gratis (Tavily, Jina) e passa le fonti alle IA gratuite" : "⚠️ per ora senza chiave Tavily o Jina quei lavori vanno a Google: mettile nel pannello 🔑"}. Solo le domande con documenti allegati vanno subito a Google, perché solo lei sa leggerli.` : "prima Google, le altre quando Google finisce (lo cambi nel pannello 🔑)."}</p>`;
     const mod = Object.entries(u.m || {}).sort((a, b) => b[1] - a[1]);
     return `<div class="ass-docs ass-usobox"><b>📊 Consumi delle IA</b><button class="mini ass-usox" data-ass-uso aria-label="Chiudi">✕</button>
       <p>Oggi <b>${u.n}</b> richieste e <b>${nTok(u.t)}</b> token da questo telefono.${u.q ? ` <b>⚠️ ${u.q} volte un'IA ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e all'IA seguente.` : ""}</p>
@@ -2162,7 +2215,7 @@ Poi la RIUNIONE DEL CAFFÈ di domattina: ogni professionista passa ai colleghi d
     p.opp.avvisati = [...(p.opp.avvisati || []), n.id].slice(-100); p.opp.giorni = { [oggi]: ((p.opp.giorni || {})[oggi] || 0) + 1 }; salvaLista();
     const quando = String(n.pubblicata || n.visto || "").slice(0, 10);
     invia(`📣 AVVISO SPONTANEO IN RIUNIONE. È uscita ${quando === oggi ? "oggi" : "il " + quando.split("-").reverse().join("/")} questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}: ${n.link})${(an.norme || []).length ? ". Norme citate: " + an.norme.join(", ") : ""}${(an.scad || []).length ? ". Scadenze: " + an.scad.map((y) => y.c + " " + y.d).join(", ") : ""}${(an.euro || []).length ? ". Importi: " + an.euro.join(", ") : ""}.
-Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l'ha emanata). Se riguarda davvero questa pratica, intervieni tu per primo come farebbe un collega in ufficio: «Attenzione, è uscita…». Spiega in modo concreto cosa cambia PER QUESTA PRATICA (parametri, limiti, importi, scadenze, documenti, procedura), da quando vale, articolo e norma esatti, cosa dobbiamo cambiare da oggi e chi se ne occupa. Se serve un collega, chiamalo. Se per questa pratica non cambia nulla scrivi solo: «Novità letta: per questa pratica non cambia nulla.» Non inventare nulla: se il testo ufficiale non è ancora disponibile dillo.`, { pid, fig, nascondi: true, web: true, novita: n.id, intervento: "novità del giorno" });
+Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l'ha emanata). Se riguarda davvero questa pratica, intervieni tu per primo come farebbe un collega in ufficio: «Attenzione, è uscita…». Spiega in modo concreto cosa cambia PER QUESTA PRATICA (parametri, limiti, importi, scadenze, documenti, procedura), da quando vale, articolo e norma esatti, cosa dobbiamo cambiare da oggi e chi se ne occupa. Se serve un collega, chiamalo. Se per questa pratica non cambia nulla scrivi solo: «Novità letta: per questa pratica non cambia nulla.» Non inventare nulla: se il testo ufficiale non è ancora disponibile dillo.`, { pid, fig, nascondi: true, web: true, queryWeb: n.titolo, novita: n.id, intervento: "novità del giorno" });
   }
   // 📣 SMISTAMENTO AUTOMATICO: ogni giorno gli assistenti leggono le novità e decidono da soli quali toccano le pratiche
   // (in corso e archiviate); il tecnico competente scrive in chat, verificando sul web, e arriva una notifica. L'utente non decide nulla.
@@ -2187,7 +2240,7 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
     const an = (state.anteprime || {})[n.id] || {}, fig = figPerNotizia(p, n), arch = p.stato !== "aperta", quando = String(n.pubblicata || n.visto || "").slice(0, 10), oggi = new Date().toISOString().slice(0, 10);
     fetch("data/catasto/config.json").then((x) => x.json()).then((c) => c.topic_avvisi && fetch("https://ntfy.sh/" + c.topic_avvisi, { method: "POST", body: `${nomeFig(fig)} sulla pratica «${p.titolo.slice(0, 60)}»: ${perche}`.slice(0, 400), headers: { Title: "Novita per una tua pratica", Tags: "loudspeaker" } })).catch(() => {});
     invia(`📣 AVVISO SPONTANEO IN RIUNIONE${arch ? " (pratica archiviata: valuta se serve un seguito)" : ""}. È uscita ${quando === oggi ? "oggi" : "il " + quando.split("-").reverse().join("/")} questa novità: «${n.titolo}» (${n.fonte_nome || "fonte"}: ${n.link})${(an.norme || []).length ? ". Norme citate: " + an.norme.join(", ") : ""}${(an.scad || []).length ? ". Scadenze: " + an.scad.map((y) => y.c + " " + y.d).join(", ") : ""}${(an.euro || []).length ? ". Importi: " + an.euro.join(", ") : ""}. La segreteria l'ha collegata a questa pratica perché: ${perche}
-Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l'ha emanata). Intervieni tu per primo come un collega in ufficio: «Attenzione, è uscita…». Spiega in modo concreto cosa cambia PER QUESTA PRATICA (parametri, limiti, importi, scadenze, documenti, procedura), da quando vale, articolo e norma esatti, cosa dobbiamo fare da oggi e chi se ne occupa${arch ? "; essendo archiviata, di' se conviene ricontattare il cliente e perché" : ""}. Se serve un collega, chiamalo. Se verificando scopri che non cambia nulla scrivi solo: «Novità letta: per questa pratica non cambia nulla.» Non inventare nulla: se il testo ufficiale non è ancora disponibile dillo.`, { pid: p.id, fig, nascondi: true, web: true, novita: n.id, intervento: "novità del giorno" });
+Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l'ha emanata). Intervieni tu per primo come un collega in ufficio: «Attenzione, è uscita…». Spiega in modo concreto cosa cambia PER QUESTA PRATICA (parametri, limiti, importi, scadenze, documenti, procedura), da quando vale, articolo e norma esatti, cosa dobbiamo fare da oggi e chi se ne occupa${arch ? "; essendo archiviata, di' se conviene ricontattare il cliente e perché" : ""}. Se serve un collega, chiamalo. Se verificando scopri che non cambia nulla scrivi solo: «Novità letta: per questa pratica non cambia nulla.» Non inventare nulla: se il testo ufficiale non è ancora disponibile dillo.`, { pid: p.id, fig, nascondi: true, web: true, queryWeb: n.titolo, novita: n.id, intervento: "novità del giorno" });
   }
   // 💰 SCHEDA VANTAGGI della pratica: bonus, agevolazioni, offerte, sconti, procedure convenienti, verificati sul web.
   // Ogni giorno l'app ne aggiorna alcune (prima le pratiche toccate dalle novità del giorno), e se trova qualcosa di nuovo manda una notifica.
@@ -2208,7 +2261,7 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
       const domanda = `PRATICA (professionista: ${nomeFig(p.fig)}${(p.team || []).length ? ", squadra: " + p.team.map(nomeFig).join(", ") : ""}):\n${maschera(testoPratica(p), pid).replace(/\s+/g, " ").slice(0, 2500)}${im.comune ? "\nComune dell'immobile: " + im.comune + " (Campania)" : ""}${im.categoria ? "\nCategoria catastale: " + im.categoria : ""}
 \nNOVITÀ RACCOLTE DALL'APP NEGLI ULTIMI 60 GIORNI (bonus, bandi, incentivi, semplificazioni):\n${N.map((n, i) => `N${i + 1} ${String(n.pubblicata || n.visto || "").slice(0, 10)} · ${n.fonte_nome || ""}: ${n.titolo}${(AN[n.id] || {}).scad ? " · scadenze: " + AN[n.id].scad.join(", ") : ""} (${n.link})`).join("\n") || "nessuna"}
 ${gia ? "\nVANTAGGI GIÀ SEGNALATI (ricontrollali: tienili se valgono ancora, aggiorna importi e scadenze, togli quelli scaduti):\n" + gia : ""}${no ? "\nIL TITOLARE HA DETTO CHE NON INTERESSANO: " + no : ""}`;
-      const r = await rispondi(domanda, { senzaStoria: true, web: true, sistema: `Sei il consulente più sveglio di uno studio tecnico multidisciplinare in provincia di Caserta: «scaltro come una volpe», aggiornato ogni giorno. Il tuo compito: per QUESTA pratica e QUESTO cliente trova TUTTO quello che si può sfruttare per risparmiare, guadagnare o fare meglio: bonus edilizi ed energetici, detrazioni fiscali, contributi e bandi (Stato, Regione Campania, Comune, GSE, Camera di commercio, UE), crediti d'imposta, agevolazioni (prima casa, giovani, under 36, imprese, agricoltura), esenzioni, procedure semplificate o più rapide, sconti e offerte (fornitori, energia, assicurazioni, materiali), modi per valorizzare l'immobile, scadenze da non perdere.
+      const r = await rispondi(domanda, { senzaStoria: true, web: true, queryWeb: `bonus detrazioni contributi agevolazioni ${new Date().getFullYear()} ${maschera(p.titolo, pid).replace(/–.*$/, "")} ${im.comune || "Campania"}`, sistema: `Sei il consulente più sveglio di uno studio tecnico multidisciplinare in provincia di Caserta: «scaltro come una volpe», aggiornato ogni giorno. Il tuo compito: per QUESTA pratica e QUESTO cliente trova TUTTO quello che si può sfruttare per risparmiare, guadagnare o fare meglio: bonus edilizi ed energetici, detrazioni fiscali, contributi e bandi (Stato, Regione Campania, Comune, GSE, Camera di commercio, UE), crediti d'imposta, agevolazioni (prima casa, giovani, under 36, imprese, agricoltura), esenzioni, procedure semplificate o più rapide, sconti e offerte (fornitori, energia, assicurazioni, materiali), modi per valorizzare l'immobile, scadenze da non perdere.
 Oggi è il ${oggi()}. VERIFICA OGNI VOCE CON LA RICERCA WEB su fonti ufficiali (Agenzia delle Entrate, GSE, ENEA, MIMIT, MASE, Regione Campania, Gazzetta Ufficiale, Normattiva, Comune) e controlla che sia ANCORA IN VIGORE oggi, con importi e scadenze aggiornati. Niente invenzioni: se non trovi conferma, non metterla.
 Usa anche le novità raccolte dall'app (citale col codice N). Tieni conto dei dati della pratica: se manca un dato decisivo (es. ISEE, età, regime fiscale), metti la voce e scrivi nel campo "serve" cosa chiedere al cliente.
 Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le più convenienti prima. Ogni voce:
@@ -2216,7 +2269,7 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
       const t = String(r.testo || ""), j = t.slice(t.indexOf("["), t.lastIndexOf("]") + 1);
       let L = []; try { L = JSON.parse(j); } catch (e) { return false; }
       const q = pratica(pid); if (!q || !Array.isArray(L)) return false;
-      const prima = new Set((vt.voci || []).map((v) => nVt(v.tit))), webOk = (r.web || []).length > 0 || /gemini/i.test(r.modello || "");
+      const prima = new Set((vt.voci || []).map((v) => nVt(v.tit))), webOk = (r.web || []).length > 0;
       const ora = Date.now(), noSet = new Set((vt.no || []).map(nVt));
       const voci = L.filter((v) => v && v.tit && !noSet.has(nVt(v.tit))).slice(0, 10).map((v) => {
         const nn = /^N(\d+)$/i.exec(String(v.n || "").trim()), nw = nn ? N[+nn[1] - 1] : null, old = (vt.voci || []).find((x) => nVt(x.tit) === nVt(v.tit));
@@ -2232,12 +2285,12 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
   }
   // una volta al giorno: prima le pratiche toccate dalle novità del giorno, poi quelle senza scheda, poi le più vecchie (max 3 al giorno per non finire Gemini)
   async function vantaggiGiorno() {
-    const oggi = new Date().toISOString().slice(0, 10), st = get("ass_vant_g", {}); if (st.giorno === oggi && (st.fatte || 0) >= 3) return;
+    const oggi = new Date().toISOString().slice(0, 10), st = get("ass_vant_g", {}); if (st.giorno === oggi && (st.fatte || 0) >= 10) return;
     if (!haIA() || A.attesa || get("ass_avvisi", "si") !== "si") return;
     const fatte = st.giorno === oggi ? st.fatte || 0 : 0, toccate = new Set(((get("ass_smist", {}).ultimi) || []).map((x) => x.pid));
     const P = PR.filter((p) => p.stato === "aperta" && !p.corso && !(A.vtIn || {})[p.id] && !((p.vant || {}).t > Date.now() - 20 * 36e5))
       .sort((a, b) => (toccate.has(b.id) - toccate.has(a.id)) || (!b.vant - !a.vant) || ((a.vant || {}).t || 0) - ((b.vant || {}).t || 0));
-    const p = P.find((x) => toccate.has(x.id) || !x.vant || Date.now() - (x.vant.t || 0) > 6 * 864e5); if (!p) { put("ass_vant_g", { giorno: oggi, fatte: 3 }); return; }
+    const p = P.find((x) => toccate.has(x.id) || !x.vant || Date.now() - (x.vant.t || 0) > 6 * 864e5); if (!p) { put("ass_vant_g", { giorno: oggi, fatte: 10 }); return; }
     put("ass_vant_g", { giorno: oggi, fatte: fatte + 1 });
     await vantaggi(p.id, false);
   }
@@ -2247,7 +2300,7 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
   function pannelloVantaggi(p) {
     const vt = p.vant || {}, V = vt.voci || [], inCorso = (A.vtIn || {})[p.id];
     const quando = vt.t ? new Date(vt.t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-    let h = `<div class="ass-docs ass-vant"><b>💰 Vantaggi per questa pratica</b><p class="ass-nota">Bonus, detrazioni, contributi, agevolazioni, sconti, offerte e procedure più convenienti che si possono sfruttare per questo cliente. ${vt.t ? `Aggiornata il ${quando}${vt.web ? " · ✅ verificata sul web" : " · ⚠️ senza verifica sul web (Gemini non disponibile): ricontrolla le fonti"}.` : "Non ancora cercati."} L'app la ricontrolla da sola e ti avvisa quando esce qualcosa di nuovo.</p>`;
+    let h = `<div class="ass-docs ass-vant"><b>💰 Vantaggi per questa pratica</b><p class="ass-nota">Bonus, detrazioni, contributi, agevolazioni, sconti, offerte e procedure più convenienti che si possono sfruttare per questo cliente. ${vt.t ? `Aggiornata il ${quando}${vt.web ? " · ✅ verificata sul web" : " · ⚠️ senza verifica sul web: ricontrolla le fonti (metti la chiave Tavily o Jina nel pannello 🔑)"}.` : "Non ancora cercati."} L'app la ricontrolla da sola e ti avvisa quando esce qualcosa di nuovo.</p>`;
     h += `<button class="mini ass-si" data-ass-vtcerca${inCorso ? " disabled" : ""}>${inCorso ? "⏳ Sto cercando (verifico sul web)…" : vt.t ? "🔄 Ricontrolla adesso" : "🔎 Cerca i vantaggi adesso"}</button>`;
     if (A.vtErr) h += `<p class="ass-err">${esc(A.vtErr)}</p>`;
     if (vt.t && !V.length) h += `<p>Per ora non ho trovato vantaggi sicuri per questa pratica. Ricontrollo ogni giorno.</p>`;
@@ -2644,7 +2697,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const chi = opz.fig || A.fig; ultimaQ = testo || mostra;
       const hitC = opz.cache && opz.sostituisci == null ? cacheGet(opz.cache) : null;
       { const pn = pratica(pid); if (pn && pn.notaNorme) setTimeout(() => { delete pn.notaNorme; salvaLista(); }, 0); }
-      const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, web: !!opz.web, webFacoltativo: !!opz.webFacoltativo, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
+      const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, web: !!opz.web, webFacoltativo: !!opz.webFacoltativo, queryWeb: opz.queryWeb, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
       if (A.aperta === pid && !opz.inCoda) { if (mo) A.modulo = null; A.ptab = "chat"; } else if (A.aperta === pid) { if (mo && A.modulo === opz.modulo) A.modulo = null; } else if (docAz && !opz.scaletta) A.avviso = { t: `📄 Pronto: ${az[0].replace(/^\S+\s/, "")}`, pid, quando: Date.now() };
@@ -3870,7 +3923,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const tia = t.closest("[data-ass-titia]"); if (tia) { const p = pratica(A.aperta); if (!p) return; tia.disabled = true; tia.textContent = "🏷️ Scrivo il titolo…"; titolaPratica(p.id, true).then((ok) => { if (!ok) { A.errore = "Non sono riuscito a scrivere il titolo: riprova tra poco."; aggiorna(); } }); return; }
     const tit = t.closest("[data-ass-titoli]"); if (tit) { const L = PR.filter((p) => p.stato === "aperta" && !p.corso && !p.titMan && !p.titAuto); if (!L.length) { tit.textContent = "🏷️ Titoli già sistemati"; return; } if (!confirm(`Riscrivo come titoli da progetto i nomi di ${L.length} pratiche in corso? Quelli che rinomini a mano da adesso in poi non verranno più toccati.`)) return; tit.disabled = true; (async () => { let i = 0; for (const p of L) { tit.textContent = `🏷️ ${++i}/${L.length}…`; await titolaPratica(p.id); } aggiorna(); })(); return; }
     if (t.closest("[data-ass-vtcerca]")) { A.vtErr = ""; const pid = A.aperta; vantaggi(pid, true).then((ok) => { const q = pratica(pid); if (ok && q && q.vant) (q.vant.voci || []).forEach((v) => (v.nuovo = false)); salvaLista(); aggiorna(); }); return; }
-    const vtc = t.closest("[data-ass-vtchat]"); if (vtc) { const p = pratica(A.aperta), v = p && ((p.vant || {}).voci || [])[+vtc.dataset.assVtchat]; if (v) { v.nuovo = false; salvaLista(); A.ptab = "chat"; invia(`💰 Approfondiamo questo vantaggio per la pratica: «${v.tit}»${v.quanto ? " (" + v.quanto + ")" : ""}. ${v.perche} Dimmi se vale davvero per questo cliente, quanto si risparmia o si guadagna in concreto, requisiti, documenti, a chi va chiesto, scadenze e passi da fare. Verifica sul web la fonte ufficiale${v.link ? " (" + v.link + ")" : ""}.`, { pid: p.id, web: true }); } return; }
+    const vtc = t.closest("[data-ass-vtchat]"); if (vtc) { const p = pratica(A.aperta), v = p && ((p.vant || {}).voci || [])[+vtc.dataset.assVtchat]; if (v) { v.nuovo = false; salvaLista(); A.ptab = "chat"; invia(`💰 Approfondiamo questo vantaggio per la pratica: «${v.tit}»${v.quanto ? " (" + v.quanto + ")" : ""}. ${v.perche} Dimmi se vale davvero per questo cliente, quanto si risparmia o si guadagna in concreto, requisiti, documenti, a chi va chiesto, scadenze e passi da fare. Verifica sul web la fonte ufficiale${v.link ? " (" + v.link + ")" : ""}.`, { pid: p.id, web: true, queryWeb: v.tit + " requisiti scadenza " + new Date().getFullYear() }); } return; }
     const vtn = t.closest("[data-ass-vtno]"); if (vtn) { const p = pratica(A.aperta), vt = p && p.vant, v = vt && (vt.voci || [])[+vtn.dataset.assVtno]; if (v) { vt.no = [...(vt.no || []), v.tit].slice(-40); vt.voci.splice(+vtn.dataset.assVtno, 1); salvaLista(); aggiorna(); } return; }
     const ptb = t.closest("[data-ptab]");
     if (ptb) { A.ptab = ptb.dataset.ptab; A.vediDoc = null; A.gate = null; A.pdfMix = false; A.occhiDoc = null; A.verAperte = false; A.cmpVer = null; A.modDoc = false; A.stileEd = false; A.errore = ""; A.selCli = undefined; A.tmpImm = undefined; A.tmpNote = undefined; aggiorna(); return; }
@@ -3953,33 +4006,40 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const wd = t.closest("[data-ass-word]");
     if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta, m.mid), eDoc(m) ? titoloDoc(m).replace(/^\S+\s/, "") : ""); return; }
     if (t.closest("[data-ass-salva]")) {
-      const val = (id) => (($(id) || {}).value || "").replace(/\s+/g, ""), v = val("#ass-key"), o = val("#ass-okey"), g = val("#ass-gkey"), sn = val("#ass-skey"), co = val("#ass-ckey");
+      const val = (id) => (($(id) || {}).value || "").replace(/\s+/g, ""), v = val("#ass-key"), o = val("#ass-okey"), g = val("#ass-gkey"), sn = val("#ass-skey"), co = val("#ass-ckey"), za = val("#ass-zkey"), tv = val("#ass-tkey"), ji = val("#ass-jkey");
       if (v && !/^(AIza[\w-]{20,}|AQ\.[\w.-]{20,})$/.test(v)) { A.errore = "La chiave Google non sembra corretta: deve iniziare con AQ. oppure AIza (copiala intera, senza spazi)."; aggiorna(); return; }
       if (o && !/^sk-or-[\w-]{20,}$/.test(o)) { A.errore = "La chiave OpenRouter non sembra corretta: deve iniziare con sk-or- (copiala intera, senza spazi)."; aggiorna(); return; }
       if (g && !/^gsk_\w{20,}$/.test(g)) { A.errore = "La chiave Groq non sembra corretta: deve iniziare con gsk_ (copiala intera, senza spazi)."; aggiorna(); return; }
       if (sn && sn.length < 20) { A.errore = "La chiave SambaNova sembra troppo corta: copiala intera."; aggiorna(); return; }
       if (co && co.length < 20) { A.errore = "La chiave Cohere sembra troppo corta: copiala intera."; aggiorna(); return; }
-      if (!v && !o && !g && !sn && !co && !haIA()) { A.errore = "Incolla almeno una chiave (meglio quella di Google)."; aggiorna(); return; }
+      if (tv && !/^tvly-[\w-]{10,}$/.test(tv)) { A.errore = "La chiave Tavily non sembra corretta: deve iniziare con tvly-."; aggiorna(); return; }
+      if (ji && !/^jina_\w{10,}$/.test(ji)) { A.errore = "La chiave Jina non sembra corretta: deve iniziare con jina_."; aggiorna(); return; }
+      if (za && za.length < 20) { A.errore = "La chiave Z.ai sembra troppo corta: copiala intera."; aggiorna(); return; }
+      if (!v && !o && !g && !sn && !co && !za && !tv && !ji && !haIA()) { A.errore = "Incolla almeno una chiave (meglio quella di Google)."; aggiorna(); return; }
       const sk = get("ass_skip", {});
       if (v) { put(K.key, v); localStorage.removeItem(K.mod); }
       if (o) { put(K.okey, o); delete sk.openrouter; }
       if (g) { put(K.gkey, g); delete sk.groq; }
       if (sn) { put(K.skey, sn); delete sk.sambanova; localStorage.removeItem("ass_mod_sambanova"); }
       if (co) { put(K.ckey, co); delete sk.cohere; localStorage.removeItem("ass_mod_cohere"); }
+      if (za) { put(K.zkey, za); delete sk.zai; }
+      if (tv) { put(K.tkey, tv); delete sk.tavily; }
+      if (ji) { put(K.jkey, ji); delete sk.jina; }
       put("ass_ordine", ($("#ass-ordine") || {}).value || get("ass_ordine", "riserve"));
       if ($("#ass-omod")) put("ass_omod", $("#ass-omod").value);
       put("ass_skip", sk); A.errore = "";
-      const salv = [v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere"].filter(Boolean);
+      const salv = [v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
       if (salv.length) { A.impost = true; A.okChiavi = "✅ Salvata: " + salv.join(", ") + ". Qui sotto vedi lo stato di tutte le chiavi; tocca Chiudi quando hai finito."; aggiorna(); const b = $("#studio-box"); if (b) b.scrollIntoView({ block: "start" }); }
       else { A.impost = false; aggiorna(); }
       return;
     }
+    if (t.closest("[data-ass-provaw]")) { e.preventDefault(); provaWeb(); return; }
     const pf = t.closest("[data-ass-provaf]"); if (pf) { e.preventDefault(); provaForn(pf.dataset.assProvaf); return; }
     if (t.closest("[data-ass-orprova]")) { e.preventDefault(); provaOR(); return; }
     if (t.closest("[data-ass-oragg]")) { e.preventDefault(); const i = $("#ass-orinfo"); if (i) i.textContent = "⏳ Leggo l'elenco aggiornato…"; modelliOR(true).then((c) => { riempiOR(); if (i) i.textContent = `Elenco aggiornato: ${c.tutti.length} modelli gratuiti disponibili oggi.`; }).catch(() => { if (i) i.textContent = "Non riesco a leggere l'elenco adesso: riprova tra poco."; }); return; }
     if (t.closest("[data-ass-chiudimp]")) { A.okChiavi = ""; A.impost = false; A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-togliris]")) {
-      [K.okey, K.gkey, K.skey, K.ckey].forEach((k) => localStorage.removeItem(k)); if (!haIA()) A.impost = true; aggiorna(); return;
+      [K.okey, K.gkey, K.skey, K.ckey, K.zkey, K.tkey, K.jkey].forEach((k) => localStorage.removeItem(k)); if (!haIA()) A.impost = true; aggiorna(); return;
     }
     const pl = t.closest("[data-ass-parla]");
     if (pl) { A.fig = pl.dataset.assParla; put(K.fig, A.fig); aggiorna(); const i = $("#ass-in"); if (i) i.focus(); return; }

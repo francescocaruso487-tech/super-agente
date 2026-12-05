@@ -321,3 +321,11 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Spirito da consulente in tutte le istruzioni dei tecnici: consulenti svegli e «scaltri», propongono di loro iniziativa bonus, risparmi e alternative, anche per chi viene solo per un consiglio.
 - Barra della pratica a 7 schede.
 - Test: `replica/test/e2e/vantaggi.py`. `opportunita.py` fallisce già su main.
+
+## v176 (5 dic 2026)
+- Gemini ULTIMA in tutta l'app, anche nei lavori con ricerca web (caffè, avvisi sulle pratiche, apprendimento, scheda Vantaggi, «Approfondisci»). Prima l'app cerca sul web gratis (`cercaWeb`: Tavily, poi Jina; chiavi `ass_tkey`, `ass_jkey`; 6 ore in memoria) e passa i risultati alle IA gratuite nel prompt (`blocoWeb`, citazioni [W1]…); le fonti compaiono sotto la risposta come «🌐 Dal web». Se non ci sono chiavi di ricerca o non trovano niente, il lavoro va a Gemini con la sua ricerca web (la verifica non si perde mai). Solo i documenti allegati vanno subito a Gemini. Query mirate: `opz.queryWeb` (titolo della novità, vantaggio, pratica).
+- Nuova IA gratuita: Z.ai GLM Flash (`ass_zkey`, https://api.z.ai/api/paas/v4, glm-4.7-flash / glm-4.5-flash).
+- Pannello 🔑: Z.ai, Tavily e Jina con link, stato e «🧪 Prova la ricerca web». 📊 Consumi anche per Z.ai, Tavily e Jina.
+- Scheda Vantaggi: fino a 10 pratiche al giorno (prima 3); «verificata sul web» solo se ci sono fonti.
+- Istruzioni dei tecnici: si adattano al cliente e al suo problema, semplice o complesso, come in un vero ufficio.
+- Test: `replica/test/e2e/web_gratis.py`.
