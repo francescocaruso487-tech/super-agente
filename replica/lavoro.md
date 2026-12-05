@@ -272,3 +272,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 
 ## v166 (5 dic 2026)
 - Pannello 🔑: sotto ogni IA (Google, OpenRouter, Groq, SambaNova, Cohere) il link «🔗 Prendi la chiave sul sito» (o «Vedi o cambia la chiave sul sito» se è già salvata) alla pagina dove si crea la chiave.
+
+## v167 (5 dic 2026)
+- Menu dei modelli OpenRouter diviso in «🆓 Gratuiti» e «💰 A pagamento: servono crediti OpenRouter». A pagamento: i 3 più recenti di Claude, GPT, Gemini, DeepSeek, Llama, Qwen, Mistral, Grok, Kimi, GLM, con prezzo in $ per milione di token (domanda/risposta), dall'elenco pubblico (`ass_or_mod2.paga`). Mai nel giro automatico: si usano solo se Francesco li sceglie.
+- Se il modello a pagamento scelto risponde 402/403 (niente crediti) si salta solo quel modello per 6 ore, si risponde con un gratuito e la risposta lo dice in cima (`A.notaPaga`). Prima un 402 fermava tutto OpenRouter fino a domani. La 🧪 Prova spiega «è a pagamento e non ci sono crediti».
+- Test: `replica/test/e2e/modelli_pagamento.py`.

@@ -547,7 +547,15 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (!forza && c && Date.now() - c.t < 432e5 && (c.auto || []).length) return c;
     const r = await conTempo(OR + "/models", {}, 20000); if (!r.ok) throw new Error("Rete " + r.status);
     const pt = (id) => { const i = OR_PREF.findIndex((x) => x.test(id)); return i < 0 ? 99 : i; };
-    const tutti = ((await r.json()).data || [])
+    const dati = (await r.json()).data || [];
+    // a pagamento: pronti nel menu per quando ci sarà credito, mai usati in automatico. I più recenti delle famiglie principali.
+    const FAM = [["Claude", /^anthropic\/claude/], ["GPT", /^openai\/(gpt|o\d)/], ["Gemini", /^google\/gemini/], ["DeepSeek", /^deepseek\//], ["Llama", /^meta(-llama)?\//], ["Qwen", /^qwen\//], ["Mistral", /^mistralai\//], ["Grok", /^x-ai\//], ["Kimi", /^moonshotai\//], ["GLM", /^(z-ai|thudm)\//]];
+    const prezzo = (m) => +((m.pricing || {}).prompt || 0) * 1e6, prezzoOut = (m) => +((m.pricing || {}).completion || 0) * 1e6;
+    const paga = [];
+    for (const [fam, re] of FAM) dati.filter((m) => re.test(m.id) && !/:free$|:batch$|:extended$|:thinking$|guard|embed|image|audio|realtime|search/i.test(m.id) && prezzo(m) > 0 && ((m.architecture || {}).output_modalities || ["text"]).includes("text"))
+      .sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 3)
+      .forEach((m) => paga.push({ id: m.id, fam, nome: (m.name || m.id).replace(/^[^:]+:\s*/, ""), ctx: m.context_length || 0, pin: prezzo(m), pout: prezzoOut(m) }));
+    const tutti = dati
       .filter((m) => /:free$/.test(m.id) && ((m.architecture || {}).output_modalities || ["text"]).includes("text") && !/guard|embed|rerank|moderation/i.test(m.id))
       .sort((a, b) => pt(a.id) - pt(b.id) || (b.context_length || 0) - (a.context_length || 0))
       .map((m) => ({ id: m.id, nome: (m.name || m.id).replace(/\s*\(free\)\s*$/i, ""), ctx: m.context_length || 0 }));
@@ -555,7 +563,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     // giro automatico: niente modelli piccoli (sotto 8 miliardi), solo-codice o solo-immagini, contesto almeno 32 mila
     const auto = tutti.filter((m) => m.ctx >= 32000 && !/coder|code|vl\b|-vl|vision|omni|nano|tiny/i.test(m.id) && !(taglia(m.id) && taglia(m.id) < 8)).map((m) => m.id).slice(0, 10);
     auto.push(OR_AUTO);
-    const o = { t: Date.now(), auto, tutti }; put("ass_or_mod2", o); localStorage.removeItem("ass_or_mod");
+    const o = { t: Date.now(), auto, tutti, paga }; put("ass_or_mod2", o); localStorage.removeItem("ass_or_mod");
     return o;
   }
   // SambaNova (gratis, ~20 richieste al giorno per modello) e Cohere (gratis, ~1000 al mese): elenco letto con la chiave, un giorno in memoria
@@ -597,13 +605,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     let ultimo;
     for (const [nome, id, url, k, lista, h, mt] of forn) {
       const sc = id === "openrouter" ? get("ass_omod", "") : "";
-      for (const m of lista.filter((x) => x === sc || !(salta[x] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99)) {
+      for (const m of lista.filter((x) => (x === sc && !aPagamento(x)) || !(salta[x] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99)) {
         if (A.annullato) throw new Error("ANNULLATO");
         try {
           passo(`${perche}rispondo con ${nome} (${nomeOR(m)})…`);
           const testo = await chiamaOAI(url, k, m, msgs, h, mt);
           if (!testo) { ultimo = new Error("Risposta vuota"); continue; }
-          const nota = allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : "";
+          const nota = (A.notaPaga && aPagamento(get("ass_omod", "")) ? A.notaPaga + "\n\n" : "") + (allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : ""); A.notaPaga = "";
           return { testo: nota + testo, modello: `${nome} · ${m === OR_AUTO ? "scelta automatica" : nomeOR(m)}`, web: [], trovati };
         } catch (e) {
           ultimo = e;
@@ -611,6 +619,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
           if (e.stato === 0 && id !== "openrouter" && id !== "groq") { salta[id] = Date.now() + 36e5; put("ass_skip", salta); break; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
           if (e.stato === 429 && id === "sambanova" && /day|daily/i.test(e.message)) { salta[m] = domani(); put("ass_skip", salta); continue; } // SambaNova: il limite del giorno è per modello
           if (e.stato === 429 && id === "cohere" && /day|daily|month|trial|quota/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
+          if (id === "openrouter" && aPagamento(m) && (e.stato === 402 || e.stato === 403)) { salta[m] = Date.now() + 6 * 36e5; put("ass_skip", salta); A.notaPaga = "💰 Il modello a pagamento scelto non ha risposto (servono crediti su OpenRouter): ho usato un modello gratuito."; continue; }
           if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id !== "openrouter")) { salta[id] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); break; }
           if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
           if (e.stato === 429 && id === "openrouter" && /per.?min/i.test(e.message)) { salta[id] = Date.now() + 65000; put("ass_skip", salta); break; } // 20 al minuto: si aspetta un minuto, non si brucia il modello
@@ -654,8 +663,11 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const op = (v, t) => `<option value="${esc(v)}"${v === sc ? " selected" : ""}>${esc(t)}</option>`;
     return op("", "🔄 Automatico: sceglie l'app e cambia se uno è occupato") + op(OR_AUTO, "🎲 Lascia scegliere a OpenRouter") +
       (sc && sc !== OR_AUTO && !tutti.some((m) => m.id === sc) ? op(sc, nomeOR(sc)) : "") +
-      tutti.map((m) => op(m.id, `${m.nome}${m.ctx ? ` · ${Math.round(m.ctx / 1000)}k` : ""}`)).join("");
+      `<optgroup label="🆓 Gratuiti (${tutti.length})">` + tutti.map((m) => op(m.id, `${m.nome}${m.ctx ? ` · ${Math.round(m.ctx / 1000)}k` : ""}`)).join("") + "</optgroup>" +
+      (((c && c.paga) || []).length ? `<optgroup label="💰 A pagamento: servono crediti OpenRouter">` + c.paga.map((m) => op(m.id, `💰 ${m.fam} · ${m.nome} · ${prz(m.pin)}/${prz(m.pout)} $ per milione`)).join("") + "</optgroup>" : "");
   }
+  const prz = (x) => (x < 1 ? x.toFixed(2) : x < 10 ? x.toFixed(1) : Math.round(x)).toString().replace(".", ",");
+  const aPagamento = (id) => id && id !== OR_AUTO && !/:free$/.test(id);
   function riempiOR() { const s = $("#ass-omod"); if (s) { const v = s.value; s.innerHTML = opzioniOR(); if (v) s.value = v; } }
   async function provaOR() {
     const info = $("#ass-orinfo"), k = (($("#ass-okey") || {}).value || "").replace(/\s+/g, "") || get(K.okey, ""), m = (($("#ass-omod") || {}).value) || (await listaOR())[0];
@@ -669,7 +681,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       const txt = await chiamaOAI(OR, k, m, [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 200);
       scrivi(`✅ <b>${esc(nomeOR(m))}</b> risponde in ${((Date.now() - t0) / 1000).toFixed(1)} s: «${esc((txt || "(risposta vuota)").slice(0, 300))}»<br>${piano}`);
     } catch (e) {
-      const perche = e.stato === 429 ? (/per.?day|daily/i.test(e.message) ? "finite le richieste gratuite di oggi (ripartono all'1 di notte)" : "occupato in questo momento, riprova tra poco o scegline un altro") : e.stato === 404 ? "non è più gratuito o non esiste più: tocca 🔄 Aggiorna l'elenco" : e.stato === 401 ? "chiave non valida" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message;
+      const perche = e.stato === 402 || (e.stato === 403 && aPagamento(m)) ? "è a pagamento e sul conto OpenRouter non ci sono crediti: si attiverà dopo la ricarica" : e.stato === 429 ? (/per.?day|daily/i.test(e.message) ? "finite le richieste gratuite di oggi (ripartono all'1 di notte)" : "occupato in questo momento, riprova tra poco o scegline un altro") : e.stato === 404 ? "non è più gratuito o non esiste più: tocca 🔄 Aggiorna l'elenco" : e.stato === 401 ? "chiave non valida" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message;
       scrivi(`❌ ${esc(nomeOR(m))}: ${esc(perche)}.<br>${piano}`);
     }
   }
@@ -700,7 +712,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <label class="ass-campo"><small>OpenRouter: chiave da <a href="https://openrouter.ai/keys" target="_blank" rel="noopener"><b>openrouter.ai/keys</b></a>${ha(K.okey)}</small><input id="ass-okey" type="password" placeholder="${get(K.okey, "") ? "Salvata (" + esc(fine(K.okey)) + "): incolla qui solo per cambiarla" : "Inizia con sk-or-"}" autocomplete="off"></label>
       <label class="ass-campo"><small>OpenRouter: quale modello gratuito usare</small><select id="ass-omod">${opzioniOR()}</select></label>
       <div class="ass-vbtn"><button class="mini" data-ass-orprova>🧪 Prova questo modello</button><button class="mini" data-ass-oragg>🔄 Aggiorna l'elenco</button></div>
-      <p class="ass-nota" id="ass-orinfo">Gratis: 50 richieste al giorno in tutto su OpenRouter (20 al minuto). Dopo una ricarica una tantum di 10 $ diventano 1000 al giorno, sempre sui modelli gratuiti: l'app non cambia niente, se ne accorge da sola. In «Automatico» se un modello è occupato passa da solo al successivo.</p>
+      <p class="ass-nota" id="ass-orinfo">Gratis: 50 richieste al giorno in tutto su OpenRouter (20 al minuto). I modelli 💰 a pagamento (Claude, GPT, Gemini Pro…) sono già nel menu ma si usano solo se li scegli tu e solo con crediti sul conto: senza crediti l'app usa da sola un gratuito. Dopo una ricarica una tantum di 10 $ diventano 1000 al giorno, sempre sui modelli gratuiti: l'app non cambia niente, se ne accorge da sola. In «Automatico» se un modello è occupato passa da solo al successivo.</p>
       <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="${get(K.gkey, "") ? "Salvata (" + esc(fine(K.gkey)) + "): incolla qui solo per cambiarla" : "Inizia con gsk_"}" autocomplete="off"></label>
       <label class="ass-campo"><small>SambaNova: chiave da <a href="https://cloud.sambanova.ai/apis" target="_blank" rel="noopener"><b>cloud.sambanova.ai</b></a>${ha(K.skey)}</small><input id="ass-skey" type="password" placeholder="${get(K.skey, "") ? "Salvata (" + esc(fine(K.skey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave SambaNova"}" autocomplete="off"></label>
       <label class="ass-campo"><small>Cohere: chiave da <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener"><b>dashboard.cohere.com</b></a> (Trial key)${ha(K.ckey)}</small><input id="ass-ckey" type="password" placeholder="${get(K.ckey, "") ? "Salvata (" + esc(fine(K.ckey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave Cohere"}" autocomplete="off"></label>
