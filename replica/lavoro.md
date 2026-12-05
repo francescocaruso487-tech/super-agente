@@ -310,3 +310,6 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Prima le IA gratuite, Google per ultima, ovunque. I lavori automatici che chiedevano la ricerca web (riunione del caffè, avvisi spontanei delle novità nelle pratiche, apprendimento delle competenze) passavano sempre prima da Google: ora hanno `webFacoltativo` e provano prima le gratuite senza web; Google (con web) solo se nessuna risponde. Restano a Google per prime solo le domande con documenti allegati e la «verifica norme sul web» chiesta a mano.
 - Una tantum all'aggiornamento: `ass_ordine` torna a "riserve" (`ass_ordine_173`), nel caso fosse rimasto su «prima Google».
 - Test: `replica/test/e2e/ordine_gratis.py`.
+
+## v174 (5 dic 2026)
+- Annullata la parte della v173 sui lavori automatici: riunione del caffè, avvisi delle novità sulle pratiche e apprendimento tornano a usare Gemini con la ricerca web per primo (Francesco: quei lavori devono verificare le fonti sul web, vanno solo potenziati). Le domande normali restano: prima le gratuite, Google per ultima. L'opzione `webFacoltativo` resta nel codice, non usata.
