@@ -453,7 +453,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     let r = await conTempo(`${API}/models/${modello}:generateContent?key=${encodeURIComponent(key)}`, opz, 90000);
     if (r.status === 401) r = await conTempo(`${API}/models/${modello}:generateContent`, { ...opz, headers: { ...opz.headers, "x-goog-api-key": key } }, 90000);
     const d = await r.json().catch(() => ({}));
-    contaUso(modello, r.status);
+    contaUso(modello, r.status, (d.usageMetadata || {}).totalTokenCount, "Google");
     if (!r.ok) { const e = new Error((d.error && d.error.message) || "Errore " + r.status); e.stato = r.status; throw e; }
     return d;
   }
@@ -566,7 +566,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function chiamaOAI(url, key, modello, msgs, extraH, maxTok) {
     const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, 90000);
     const d = await r.json().catch(() => ({}));
-    contaUso(modello, r.status);
+    contaUso(modello, r.status, (d.usage || {}).total_tokens, url === OR ? "OpenRouter" : url === GQ ? "Groq" : "");
     const err = d.error || (((d.choices || [])[0] || {}).error);
     if (!r.ok || err) { const em = err && (err.message || err); const e = new Error(typeof em === "string" ? em : "Errore " + r.status); e.stato = r.ok ? +((err || {}).code) || 500 : r.status; throw e; }
     return ((((d.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
@@ -654,21 +654,25 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     }
   }
   function schermataChiave() {
-    const ha = (k) => (get(k, "") ? ' <small class="ass-nota">✅ già salvata: lascia vuoto per tenerla</small>' : "");
+    const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
+    const fine = (k) => { const v = get(k, ""); return v ? "…" + v.slice(-4) : ""; };
+    const stato = [["🔵 Google Gemini", K.key, "la principale: legge anche documenti e cerca sul web"], ["🟣 OpenRouter", K.okey, "tanti modelli gratuiti open source"], ["🟠 Groq", K.gkey, "riserva veloce"]]
+      .map(([n, k, d]) => `<div class="ass-comp ass-chrow"><span><b>${n}</b><br><small class="ass-nota">${d}</small></span><span>${get(k, "") ? `<b class="ass-ok">✅ salvata</b><br><small class="ass-nota">finisce con ${esc(fine(k))}</small>` : '<b class="ass-manca">❌ manca</b>'}</span></div>`).join("");
     return `<div class="ass-box"><h3>🤖 Assistenti professionali</h3>
       <p>Fai domande a un commercialista, geometra, ingegnere, notaio… virtuale che conosce anche gli aggiornamenti raccolti dall'app. Usa l'IA gratuita di Google (Gemini): serve una tua chiave personale, gratis, una sola volta.</p>
+      ${A.okChiavi ? `<p class="ass-okbox">${esc(A.okChiavi)}</p>` : ""}      <div class="ass-docs"><b>🔑 Le tue chiavi su questo telefono</b>${stato}<small class="ass-nota">Le chiavi non si rivedono per intero (per sicurezza): qui vedi se ci sono e le ultime 4 lettere. Per cambiarne una incolla la nuova nel suo campo e tocca Salva.</small></div>
       <ol><li>Apri <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a> con il tuo account Google.</li>
       <li>Tocca <b>Crea chiave API</b> (Create API key) e copiala.</li>
       <li>Incollala qui sotto e tocca Salva.</li></ol>
-      <label class="ass-campo"><small>🔑 Chiave Google Gemini${ha(K.key)}</small><input id="ass-key" type="password" placeholder="Incolla la chiave (inizia con AQ. o AIza)" autocomplete="off"></label>
-      <details class="ass-vimp"${get(K.okey, "") || get(K.gkey, "") ? "" : " open"}><summary>🛟 IA di riserva quando Google finisce le richieste (facoltative, gratis)</summary>
+      <label class="ass-campo"><small>🔑 Chiave Google Gemini${ha(K.key)}</small><input id="ass-key" type="password" placeholder="${get(K.key, "") ? "Salvata (" + esc(fine(K.key)) + "): incolla qui solo per cambiarla" : "Incolla la chiave (inizia con AQ. o AIza)"}" autocomplete="off"></label>
+      <details class="ass-vimp" open><summary>🛟 IA di riserva quando Google finisce le richieste (facoltative, gratis)</summary>
       <p class="ass-nota">Rispondono solo col testo: non leggono i documenti allegati e non cercano sul web (per quelle domande l'app usa sempre Google).</p>
       <label class="ass-campo"><small>Chi risponde per primo</small><select id="ass-ordine"><option value="riserve"${get("ass_ordine", "riserve") === "riserve" ? " selected" : ""}>Prima OpenRouter e Groq, Google alla fine (risparmia Google)</option><option value="google"${get("ass_ordine", "riserve") === "google" ? " selected" : ""}>Prima Google, le riserve quando finisce</option></select></label>
-      <label class="ass-campo"><small>OpenRouter: chiave da <a href="https://openrouter.ai/keys" target="_blank" rel="noopener"><b>openrouter.ai/keys</b></a>${ha(K.okey)}</small><input id="ass-okey" type="password" placeholder="Inizia con sk-or-" autocomplete="off"></label>
+      <label class="ass-campo"><small>OpenRouter: chiave da <a href="https://openrouter.ai/keys" target="_blank" rel="noopener"><b>openrouter.ai/keys</b></a>${ha(K.okey)}</small><input id="ass-okey" type="password" placeholder="${get(K.okey, "") ? "Salvata (" + esc(fine(K.okey)) + "): incolla qui solo per cambiarla" : "Inizia con sk-or-"}" autocomplete="off"></label>
       <label class="ass-campo"><small>OpenRouter: quale modello gratuito usare</small><select id="ass-omod">${opzioniOR()}</select></label>
       <div class="ass-vbtn"><button class="mini" data-ass-orprova>🧪 Prova questo modello</button><button class="mini" data-ass-oragg>🔄 Aggiorna l'elenco</button></div>
       <p class="ass-nota" id="ass-orinfo">Gratis: 50 richieste al giorno in tutto su OpenRouter (20 al minuto). Dopo una ricarica una tantum di 10 $ diventano 1000 al giorno, sempre sui modelli gratuiti: l'app non cambia niente, se ne accorge da sola. In «Automatico» se un modello è occupato passa da solo al successivo.</p>
-      <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="Inizia con gsk_" autocomplete="off"></label>
+      <label class="ass-campo"><small>Groq: chiave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener"><b>console.groq.com/keys</b></a>${ha(K.gkey)}</small><input id="ass-gkey" type="password" placeholder="${get(K.gkey, "") ? "Salvata (" + esc(fine(K.gkey)) + "): incolla qui solo per cambiarla" : "Inizia con gsk_"}" autocomplete="off"></label>
       ${get(K.okey, "") || get(K.gkey, "") ? '<button class="mini" data-ass-togliris>🗑️ Togli le chiavi di riserva</button>' : ""}</details>
       <button class="pop-btn" data-ass-salva>Salva</button>${haIA() ? ' <button class="mini" data-ass-chiudimp>Chiudi</button>' : ""}
       <p class="ass-nota">Le chiavi restano solo su questo telefono. Nei piani gratuiti Google e i modelli gratuiti di OpenRouter possono usare le domande per migliorare i loro servizi: non scrivere nomi, codici fiscali o dati personali dei clienti.</p>
@@ -1647,21 +1651,40 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   // ---------- 📊 contatore delle richieste gratuite (solo sul telefono) ----------
   const oggiK = () => new Date().toISOString().slice(0, 10);
   const fornitore = (m) => /:free$|^openrouter\//.test(m) ? "OpenRouter" : /gemini|gemma/.test(m) ? "Google" : "Groq";
-  function contaUso(modello, stato) {
-    const u = get("ass_uso", {}); if (u.g !== oggiK()) { u.g = oggiK(); u.n = 0; u.m = {}; u.q = 0; u.qa = null; }
-    u.n++; u.m[modello] = (u.m[modello] || 0) + 1; if (stato === 429) { u.q++; u.qa = Date.now(); u.qf = u.qf || {}; const fo = fornitore(modello); u.qf[fo] = (u.qf[fo] || 0) + 1; } put("ass_uso", u);
+  // conteggio per IA (Google, OpenRouter, Groq): richieste, token, «limite raggiunto»; oggi e questo mese
+  const LIMITI = { Google: "dipende dal modello (circa 20 al giorno sui Flash)", OpenRouter: "50 al giorno (1000 dopo la ricarica di 10 $)", Groq: "circa 1000 al giorno per modello" };
+  const ICONA = { Google: "🔵", OpenRouter: "🟣", Groq: "🟠" };
+  function contaUso(modello, stato, tok, forn) {
+    const fo = forn || fornitore(modello), tk = +tok || 0;
+    const u = get("ass_uso", {}); if (u.g !== oggiK()) { u.g = oggiK(); u.n = 0; u.m = {}; u.q = 0; u.qa = null; u.qf = {}; u.f = {}; u.mt = {}; u.t = 0; }
+    u.f = u.f || {}; u.mt = u.mt || {}; const f = (u.f[fo] = u.f[fo] || { n: 0, t: 0, q: 0 });
+    u.n++; f.n++; u.t = (u.t || 0) + tk; f.t += tk; u.m[modello] = (u.m[modello] || 0) + 1; u.mt[modello] = (u.mt[modello] || 0) + tk;
+    if (stato === 429) { u.q++; f.q++; u.qa = Date.now(); u.qf = u.qf || {}; u.qf[fo] = (u.qf[fo] || 0) + 1; }
+    put("ass_uso", u);
+    const mk = oggiK().slice(0, 7), ms = get("ass_uso_mese", {}); if (ms.k !== mk) { ms.k = mk; ms.f = {}; }
+    const fm = (ms.f[fo] = ms.f[fo] || { n: 0, t: 0 }); fm.n++; fm.t += tk; put("ass_uso_mese", ms);
   }
-  const usoOggi = () => { const u = get("ass_uso", {}); return u.g === oggiK() ? u : { n: 0, m: {}, q: 0 }; };
+  const usoOggi = () => { const u = get("ass_uso", {}); return u.g === oggiK() ? u : { n: 0, m: {}, q: 0, f: {}, mt: {}, t: 0 }; };
+  const nTok = (t) => !t ? "—" : t >= 1e6 ? (t / 1e6).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " mln" : t >= 1000 ? Math.round(t / 1000).toLocaleString("it-IT") + " mila" : String(t);
   function chipUso() {
-    const u = usoOggi(); if (!u.n) return "";
-    return `<button class="mini ass-uso-b${u.q ? " ass-uso-warn" : ""}${A.uso ? " on" : ""}" data-ass-uso aria-label="Richieste all'IA di oggi: ${u.n}${u.q ? ", limite raggiunto" : ""}">${u.q ? "⚠️" : "📊"} ${u.n}</button>`;
+    const u = usoOggi();
+    return `<button class="mini ass-uso-b${u.q ? " ass-uso-warn" : ""}${A.uso ? " on" : ""}" data-ass-uso aria-label="Consumi delle IA di oggi: ${u.n} richieste${u.q ? ", limite raggiunto" : ""}">${u.q ? "⚠️" : "📊"} ${u.n}</button>`;
   }
   function pannelloUso() {
-    const u = usoOggi();
-    return `<div class="ass-docs ass-usobox"><b>📊 Richieste gratuite di oggi</b><button class="mini ass-usox" data-ass-uso aria-label="Chiudi">✕</button><p>${u.n} richieste all'IA da questo telefono (Google e riserve).${u.q ? ` <b>⚠️ ${u.q} volte un'IA ha risposto «limite raggiunto»${u.qf ? ` (${Object.entries(u.qf).map(([k, v]) => k + " " + v).join(", ")})` : ""}</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e all'IA seguente (OpenRouter, Groq, Google, nell'ordine scelto).${riserve() ? "" : " Le riserve OpenRouter e Groq non sono ancora attive: tocca 🔑 accanto alla ricerca."}` : ""}</p>
-      ${Object.entries(u.m || {}).map(([m, n]) => `<div class="ass-comp"><span><b>${esc(m)}</b></span><span>${n}</span></div>`).join("")}
+    const u = usoOggi(), ms = get("ass_uso_mese", {}), mese = ms.k === oggiK().slice(0, 7) ? ms.f || {} : {};
+    const chiave = { Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, "") };
+    const righe = ["Google", "OpenRouter", "Groq"].map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 };
+      return `<div class="ass-usof"><div><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : ' <small class="ass-nota">(chiave mancante)</small>'}${f.q ? ` <span class="ass-uso-warn">⚠️ limite ${f.q}×</span>` : ""}</div>
+        <div class="ass-comp"><span>Oggi</span><span><b>${f.n}</b> ${f.n === 1 ? "richiesta" : "richieste"} · ${nTok(f.t)} token</span></div>
+        <div class="ass-comp"><span>Questo mese</span><span>${m.n} ${m.n === 1 ? "richiesta" : "richieste"} · ${nTok(m.t)} token</span></div>
+        <small class="ass-nota">Gratis: ${LIMITI[fo]}</small></div>`; }).join("");
+    const mod = Object.entries(u.m || {}).sort((a, b) => b[1] - a[1]);
+    return `<div class="ass-docs ass-usobox"><b>📊 Consumi delle IA</b><button class="mini ass-usox" data-ass-uso aria-label="Chiudi">✕</button>
+      <p>Oggi <b>${u.n}</b> richieste e <b>${nTok(u.t)}</b> token da questo telefono.${u.q ? ` <b>⚠️ ${u.q} volte un'IA ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e all'IA seguente.` : ""}</p>
+      ${righe}
+      ${mod.length ? `<details><summary>Per modello (oggi)</summary>${mod.map(([m, n]) => `<div class="ass-comp"><span>${esc(m.replace(/:free$/, ""))}</span><span>${n} · ${nTok((u.mt || {})[m])} token</span></div>`).join("")}</details>` : ""}
       ${(() => { let n = 0; try { for (const k of Object.keys(localStorage)) n += (localStorage.getItem(k) || "").length + k.length; } catch (e) {} const mb = n * 2 / 1048576, pc = Math.min(100, Math.round(mb / 5 * 100)); return `<p>💾 Memoria dell'app sul telefono: circa ${mb.toFixed(1)} MB su 5 (${pc}%)${pc >= 70 ? " — <b>quasi piena: fai la copia di sicurezza e archivia le pratiche chiuse</b>" : ""}. I documenti e le foto del Faldone stanno a parte e non contano qui.</p>`; })()}
-      <small class="ass-nota">I limiti gratuiti cambiano per modello e li decide Google: li vedi su Google AI Studio (Rate limits). Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). Il conteggio riparte ogni giorno.</small></div>`;
+      <small class="ass-nota">Token = pezzetti di testo letti e scritti dall'IA (domanda, documenti della pratica e risposta). Sui piani gratuiti conta soprattutto il numero di richieste. Consumano di più: 🤝 riunione (3-6 richieste), colloquio, scaletta + documento (2), 🐟 revisione a più occhi (1 per revisore). Il conteggio di oggi riparte ogni giorno, quello del mese il primo del mese.</small></div>`;
   }
   // ---------- ✍️ istruzioni personali del titolare, per professionista e per tutto lo Studio ----------
   const istrPers = () => get("ass_istrpers", {});
@@ -3625,11 +3648,15 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (g) { put(K.gkey, g); delete sk.groq; }
       put("ass_ordine", ($("#ass-ordine") || {}).value || get("ass_ordine", "riserve"));
       if ($("#ass-omod")) put("ass_omod", $("#ass-omod").value);
-      put("ass_skip", sk); A.impost = false; A.errore = ""; aggiorna(); return;
+      put("ass_skip", sk); A.errore = "";
+      const salv = [v && "Google", o && "OpenRouter", g && "Groq"].filter(Boolean);
+      if (salv.length) { A.impost = true; A.okChiavi = "✅ Salvata: " + salv.join(", ") + ". Qui sotto vedi lo stato di tutte le chiavi; tocca Chiudi quando hai finito."; aggiorna(); const b = $("#studio-box"); if (b) b.scrollIntoView({ block: "start" }); }
+      else { A.impost = false; aggiorna(); }
+      return;
     }
     if (t.closest("[data-ass-orprova]")) { e.preventDefault(); provaOR(); return; }
     if (t.closest("[data-ass-oragg]")) { e.preventDefault(); const i = $("#ass-orinfo"); if (i) i.textContent = "⏳ Leggo l'elenco aggiornato…"; modelliOR(true).then((c) => { riempiOR(); if (i) i.textContent = `Elenco aggiornato: ${c.tutti.length} modelli gratuiti disponibili oggi.`; }).catch(() => { if (i) i.textContent = "Non riesco a leggere l'elenco adesso: riprova tra poco."; }); return; }
-    if (t.closest("[data-ass-chiudimp]")) { A.impost = false; A.errore = ""; aggiorna(); return; }
+    if (t.closest("[data-ass-chiudimp]")) { A.okChiavi = ""; A.impost = false; A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-togliris]")) {
       localStorage.removeItem(K.okey); localStorage.removeItem(K.gkey); if (!haIA()) A.impost = true; aggiorna(); return;
     }
@@ -3659,7 +3686,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const es = t.closest("[data-ass-es]");
     if (es) { invia(es.dataset.assEs); return; }
     if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
-    if (t.closest("[data-ass-imp]")) { A.impost = true; aggiorna(); return; }
+    if (t.closest("[data-ass-imp]")) { A.okChiavi = ""; A.impost = true; aggiorna(); return; }
     if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");
     if (vb) { const i = +vb.dataset.assVoce, id = A.aperta + ":" + i; if (L && L.pid === A.aperta && L.mi === i) { L.stato === "pausa" ? riprendiLettura() : pausaLettura(); } else { zitto(); const m = msgs()[i]; if (m) leggi(compila(m.t, A.aperta, m.mid), id, m.fig || (pratica(A.aperta) || {}).fig); } aggiorna(); return; }

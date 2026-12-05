@@ -29,7 +29,7 @@ with sync_playwright() as p:
         if s=="[data-ass-invia]": pg.evaluate("(()=>{const b=document.createElement('button');b.setAttribute('data-ass-invia','');document.body.appendChild(b);b.click();b.remove()})()")
         else: pg.evaluate(f"document.querySelector('{s}').click()")
         pg.wait_for_timeout(400)
-    pg.fill("#ass-okey","sk-or-v1-"+"a"*40); c("[data-ass-salva]")
+    pg.fill("#ass-okey","sk-or-v1-"+"a"*40); c("[data-ass-salva]"); c("[data-ass-chiudimp]")
     print("giro automatico:",pg.evaluate("JSON.parse(localStorage.ass_or_mod2||'null')"))
     print("tasto chiavi:",pg.locator("[data-ass-imp]").count()); c("[data-ass-imp]"); pg.wait_for_timeout(600)
     if pg.locator("#ass-omod").count()==0: print("!! menu modello non trovato")

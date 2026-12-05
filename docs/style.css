@@ -886,3 +886,5 @@ details.ass-azioni{grid-template-columns:minmax(0,1fr)}
 .ass-uso-b{flex:0 0 auto;white-space:nowrap}
 .ass-usobox{position:relative}.ass-usox{position:absolute;top:8px;right:8px}
 .ass-titoli{margin:-2px 0 8px}
+.ass-ok{color:#1a7f37}.ass-manca{color:#b42318}.ass-okbox{background:#e6f6ea;color:#1a5c2c;border-radius:10px;padding:8px 10px}
+.ass-usof{border-top:1px solid var(--line);padding:8px 0}.ass-usof .ass-comp{padding:4px 0;border-top:0}.ass-usof .ass-comp span,.ass-chrow span{display:block}.ass-usof .ass-comp span:last-child,.ass-chrow span:last-child{text-align:right}

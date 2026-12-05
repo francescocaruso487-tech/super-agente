@@ -29,7 +29,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(350)
     print("campi chiave:",pg.locator("#ass-key").count(),pg.locator("#ass-okey").count(),pg.locator("#ass-gkey").count())
     pg.fill("#ass-okey","sk-or-sbagliata"); c("[data-ass-salva]"); print("errore:",pg.locator(".ass-err").inner_text())
-    pg.fill("#ass-key","AQ.Ab8RN6"+"x"*40); pg.fill("#ass-okey","sk-or-v1-"+"a"*40); pg.fill("#ass-gkey","gsk_"+"b"*40); c("[data-ass-salva]")
+    pg.fill("#ass-key","AQ.Ab8RN6"+"x"*40); pg.fill("#ass-okey","sk-or-v1-"+"a"*40); pg.fill("#ass-gkey","gsk_"+"b"*40); c("[data-ass-salva]"); c("[data-ass-chiudimp]")
     print("salvate:",pg.evaluate("[localStorage.ass_key,localStorage.ass_okey,localStorage.ass_gkey].map(x=>!!x)"))
     pg.screenshot(path="replica/screens/riserve_dopo_salva.png")
     c('[data-ass-fig="geometra"]'); c('[data-ass-nuovap]'); pg.fill("#ass-tit","Prova riserve"); c('[data-ass-crea]')

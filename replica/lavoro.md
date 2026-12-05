@@ -258,3 +258,8 @@ Agronomo e forestale, Esperto energia (EGE), Amministratore di condominio, Tecni
 - Limite di 20 al minuto: OpenRouter si ferma un minuto invece di segnare il modello come occupato per un'ora.
 - Dopo la ricarica di 10 $ non serve cambiare niente: il limite sale a 1000 al giorno da solo.
 - Test: `replica/test/e2e/openrouter_modelli.py`; `riserve.py` ancora verde.
+
+## v164 (5 dic 2026)
+- Pannello 🔑 chiaro: in alto «Le tue chiavi su questo telefono» con Google, OpenRouter, Groq e per ognuna ✅ salvata (con le ultime 4 lettere) o ❌ manca. Il campo di una chiave salvata dice «Salvata (…1234): incolla qui solo per cambiarla». Le riserve sono sempre aperte. Dopo Salva il pannello resta aperto con «✅ Salvata: …» (`A.okChiavi`) finché non tocchi Chiudi. Prima la chiave sembrava sparire e si vedeva solo Google.
+- 📊 Consumi delle IA: per Google, OpenRouter e Groq richieste e token di oggi e del mese (`ass_uso.f`, `ass_uso.mt`, `ass_uso_mese`), limite gratuito di ognuna, chiave mancante, «limite raggiunto». Token da `usageMetadata.totalTokenCount` (Google) e `usage.total_tokens` (OpenAI). Il bottoncino 📊 si vede sempre, anche a zero.
+- Test: `replica/test/e2e/chiavi_consumi.py`; `riserve.py` e `openrouter_modelli.py` ora toccano Chiudi dopo Salva.
