@@ -10,7 +10,7 @@ anche ad app chiusa (app gratuita ntfy, canale topic_avvisi in docs/data/catasto
 Nessuna IA: solo regole, così è gratis e non consuma domande. Non ripete gli avvisi già mandati.
 """
 import datetime as dt
-import json
+import json, os
 import re
 
 import requests
@@ -51,7 +51,8 @@ def quando(n):
 
 
 def main():
-    topic = carica(CFG, {}).get("topic_avvisi")
+    # 6/12: le notizie vanno sul canale NOTIZIE (secret NTFY_TOPIC, lo stesso della rassegna); topic_avvisi resta solo per lo STUDIO
+    topic = os.environ.get("NTFY_TOPIC") or carica(CFG, {}).get("topic_avvisi")
     st = carica(STATO, {"inviati": [], "settimana": ""})
     inv = set(st.get("inviati", []))
     ora = dt.datetime.now(dt.timezone.utc)

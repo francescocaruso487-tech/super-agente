@@ -434,3 +434,4 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - Anche le chiavi IA vanno nel KV del suo account (servono al Worker). Test: e2e/ufficio_h24.py; il Worker è provato in node con fetch finto.
 - v193: password dell'ufficio confrontata a tempo costante, attesa di 1,5 s sui tentativi sbagliati, «lavora adesso» al massimo ogni 10 minuti; nessun indirizzo del Worker restituisce le chiavi.
 - v194: tasto «🔍 Controlla l'ufficio» (ponte, memoria STUDIO, password, pratiche ricevute, giri e Cron, ultimo errore). Il codice del Worker non è cambiato. 6/12 SambaNova ora chiede la carta: Francesco non la vuole.
+- v195 (6/12): notifiche divise in due canali ntfy. 📰 NOTIZIE = secret NTFY_TOPIC (fetch.py, atti.py, riepilogo, e ora anche agenti.py: novità ufficiali, bandi, norme modificate, scadenze, riunione). 🏢 STUDIO = topic_avvisi (solo app e Worker: studio fuori orario, vantaggi, avvisi dei tecnici).
