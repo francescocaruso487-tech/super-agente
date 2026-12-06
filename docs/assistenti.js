@@ -2864,8 +2864,30 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
     const out = $("#ass-esito-h24"), sc = (h) => { if (out) out.innerHTML = h; };
     if (!ponte()) { sc("Prima crea il ponte e incolla il suo indirizzo qui sopra."); return; }
     sc("⏳ Collego l'ufficio e gli mando le pratiche aperte (senza nomi)…");
-    try { await h24Sync(); await h24Chiama("ora", {}); sc(`✅ Ufficio collegato: ${PR.filter((p) => p.stato === "aperta" && !p.corso).length} pratiche aperte in studio. Il primo tecnico ci sta già pensando; poi lavora da solo ogni ora, anche col telefono spento.`); }
+    try { await h24Sync(); await h24Chiama("ora", {}); if (!get("ass_h24_collegato", 0)) put("ass_h24_collegato", Date.now()); sc(`✅ Ufficio collegato: ${PR.filter((p) => p.stato === "aperta" && !p.corso).length} pratiche aperte in studio. Il primo tecnico ci sta già pensando; poi lavora da solo ogni ora, anche col telefono spento.`); }
     catch (e) { sc("❌ " + esc(e.message)); }
+  }
+  // 🔍 controllo completo dal telefono: ponte, memoria STUDIO, password, pratiche ricevute, giri automatici ogni ora
+  async function controllaUfficio() {
+    const out = $("#ass-esito-h24"), R = [], sc = () => { if (out) out.innerHTML = R.join("<br>"); }, hm = (t) => new Date(t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    if (!ponte()) { R.push("❌ Manca l'indirizzo del ponte (passo 8)."); return sc(); }
+    R.push("⏳ Controllo…"); sc(); R.length = 0;
+    try { const r = await fetch(ponte() + "/"), d = await r.json(); R.push(d.ponte ? "✅ Ponte raggiungibile" : "❌ All'indirizzo non risponde il ponte: ricontrolla l'indirizzo (passo 8)"); if (!d.ponte) return sc();
+      R.push(d.ufficio ? "✅ Memoria STUDIO collegata" : "❌ Manca la memoria STUDIO (passo 9), oppure nel Worker c'è ancora il codice vecchio (ricopialo, passo 7)"); if (!d.ufficio) return sc(); }
+    catch (e) { R.push("❌ Il ponte non risponde: ricontrolla l'indirizzo (passo 8)"); return sc(); }
+    let st = {};
+    try { await h24Sync(); const d = await h24Chiama("risultati"); st = d.stato || {}; R.push("✅ Password giusta: l'ufficio è tuo"); R.push(`✅ Pratiche aperte ricevute (senza nomi): ${st.inStudio || PR.filter((p) => p.stato === "aperta" && !p.corso).length}`); if ((d.risultati || []).length) R.push(`📬 ${d.risultati.length} risultati pronti: li porto adesso nelle pratiche`); }
+    catch (e) { R.push("❌ " + esc(e.message)); return sc(); }
+    let col = get("ass_h24_collegato", 0); if (!col) { col = Date.now(); put("ass_h24_collegato", col); }
+    if (!st.ultimo) R.push("⏳ Nessun giro ancora: tocca «🏢 Collega l'ufficio» e ricontrolla tra un'ora");
+    else {
+      R.push(`🕒 Giri fatti: ${st.giri || 0} · ultimo: ${hm(st.ultimo)}${st.ultimoOk ? " · ultima proposta riuscita: " + hm(st.ultimoOk) : ""}`);
+      if ((st.giri || 0) >= 2 && col && st.ultimo > col + 50 * 60000) R.push("✅ Lavora da solo ogni ora (l'orario Cron funziona)");
+      else R.push("⏳ Per sapere se l'orario Cron (passo 10) funziona: ricontrolla tra un'ora e mezza. Se i giri sono aumentati senza che tu abbia toccato niente, lavora da solo.");
+      if (Date.now() - st.ultimo > 3 * 36e5 && col && Date.now() - col > 3 * 36e5) R.push("❌ Nessun giro nelle ultime 3 ore: controlla il Cron «ogni ora» (passo 10)");
+      if (st.errore) R.push("⚠️ Ultimo problema: " + esc(st.errore));
+    }
+    sc(); h24Ritira().catch(() => {});
   }
   function schedaUfficio() {
     const s = h24Stato(), att = h24Attivo();
@@ -2875,7 +2897,7 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
           <li>Se il ponte esiste già: <b>📋 Copia il codice del ponte</b> qui sopra, apri il Worker <b>ponte</b> su Cloudflare → <b>Modifica codice</b>, incolla al posto del vecchio e <b>Deploy</b> (il codice nuovo contiene l'ufficio).</li>
           <li>Nel Worker <b>ponte</b> → <b>Impostazioni</b> (Settings) → <b>Associazioni</b> (Bindings) → <b>Aggiungi</b> → <b>KV namespace</b>. Nome della variabile: <b>STUDIO</b> (maiuscolo). Come namespace scegli <b>Crea nuovo</b> e chiamalo <b>studio</b>. Salva.</li>
           <li>Sempre in <b>Impostazioni</b> → <b>Trigger</b> (Trigger events) → <b>Aggiungi</b> → <b>Cron</b> → scegli <b>ogni ora</b> (oppure scrivi <b>0 * * * *</b>). Salva. Poi torna qui e tocca <b>🏢 Collega l'ufficio</b>.</li></ol></details>
-        <div class="ass-vbtn"><button class="mini ass-si" data-ass-h24prova>🏢 Collega l'ufficio</button><button class="chip${get("ass_h24", "si") === "si" ? " on" : ""}" data-ass-h24tog>${get("ass_h24", "si") === "si" ? "Acceso" : "Spento"}</button></div>
+        <div class="ass-vbtn"><button class="mini ass-si" data-ass-h24prova>🏢 Collega l'ufficio</button><button class="mini" data-ass-h24ctrl>🔍 Controlla l'ufficio</button><button class="chip${get("ass_h24", "si") === "si" ? " on" : ""}" data-ass-h24tog>${get("ass_h24", "si") === "si" ? "Acceso" : "Spento"}</button></div>
         <p class="ass-nota ass-kesito" id="ass-esito-h24">${esc(A.h24Err || "")}</p></div>`;
   }
   window._h24Sync = h24Sync; window._h24Ritira = h24Ritira; window._h24Giro = h24Giro;
@@ -4797,6 +4819,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-copiaponte]")) { e.preventDefault(); const b = t.closest("[data-ass-copiaponte]"), fatto = () => { b.textContent = "✅ Codice copiato: ora apri Cloudflare"; };
       (navigator.clipboard ? navigator.clipboard.writeText(codicePonte()) : Promise.reject()).then(fatto).catch(() => { const ta = document.createElement("textarea"); ta.value = codicePonte(); document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); fatto(); } catch (x) {} ta.remove(); }); return; }
     if (t.closest("[data-ass-h24prova]")) { e.preventDefault(); const v = (($("#ass-ponte") || {}).value || "").trim(); if (v) put("ass_ponte", v); provaUfficio(); return; }
+    if (t.closest("[data-ass-h24ctrl]")) { e.preventDefault(); controllaUfficio(); return; }
     if (t.closest("[data-ass-h24tog]")) { e.preventDefault(); put("ass_h24", get("ass_h24", "si") === "si" ? "no" : "si"); const b = t.closest("[data-ass-h24tog]"), on = get("ass_h24", "si") === "si"; b.classList.toggle("on", on); b.textContent = on ? "Acceso" : "Spento"; return; }
     if (t.closest("[data-ass-provatutte]")) { e.preventDefault(); const b = t.closest("[data-ass-provatutte]"); b.disabled = true; provaTutte().finally(() => { b.disabled = false; }); return; }
     if (t.closest("[data-ass-provag]")) { e.preventDefault(); provaGoogle(); return; }

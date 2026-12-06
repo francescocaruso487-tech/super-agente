@@ -13,7 +13,7 @@ def ponte(r):
     if u.endswith("/studio/risultati"): return r.fulfill(headers=h, json={"ok": True, "risultati": [x for x in RIS if x["id"] not in PRESI], "stato": {"ultimo": int(time.time() * 1000), "inStudio": 1}})
     if u.endswith("/studio/presi"): PRESI.extend(json.loads(r.request.post_data)["ids"]); return r.fulfill(headers=h, json={"ok": True})
     if u.endswith("/studio/ora"): return r.fulfill(headers=h, json={"ok": True})
-    return r.fulfill(headers=h, json={"ponte": "Super Agente", "ok": True})
+    return r.fulfill(headers=h, json={"ponte": "Super Agente", "ok": True, "ufficio": True})
 PR = [{"id": "p1", "titolo": "Rossi – CILA bagno", "fig": "geometra", "stato": "aperta", "agg": int(time.time() * 1000), "n": 2, "creata": 1, "cliente": "c1", "fatti": [{"t": "Mario Rossi vuole rifare il bagno"}]}]
 CL = [{"id": "c1", "nome": "Mario Rossi", "tipo": "privato"}]
 MSG = [{"r": "u", "t": "Mario Rossi vuole rifare il bagno", "d": 1}]
@@ -39,7 +39,12 @@ with sync_playwright() as p:
     check("Portato da casa" in (pg.locator(".ass-bg").inner_text() if pg.locator(".ass-bg").count() else ""), "Il Buongiorno lo mostra")
     pg.evaluate("window._h24Giro()"); pg.wait_for_timeout(1200)
     check(len([x for x in pg.evaluate("JSON.parse(localStorage.getItem('ass_p_p1'))") if x.get("serale")]) == 1, "Non lo ripete al giro dopo")
-    pg.evaluate("document.querySelector('[data-ass-chiavi], [data-ass-imp]') && document.querySelector('[data-ass-chiavi], [data-ass-imp]').click()"); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('[data-ass-imp]').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('[data-ass-h24ctrl]').click()"); pg.wait_for_timeout(1500)
+    e = pg.inner_text("#ass-esito-h24"); print(e)
+    check("Ponte raggiungibile" in e and "Memoria STUDIO" in e and "Password giusta" in e and "Giri fatti" in e, "Controllo dell'ufficio dal telefono")
+    pg.evaluate("document.querySelector('[data-ass-h24ctrl]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
+    pg.evaluate("0 && document.querySelector('[data-ass-chiavi], [data-ass-imp]') && document.querySelector('[data-ass-chiavi], [data-ass-imp]').click()"); pg.wait_for_timeout(400)
     pg.screenshot(path=OUT + "/h24.png")
     check(not errs, "Nessun errore JS %s" % errs[:2])
     b.close()

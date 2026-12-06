@@ -433,3 +433,4 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - App: preparaSera/applicaSera condivisi fra telefono e Worker; h24Sync (avvio, ogni 10 min, all'uscita dall'app), h24Ritira; studio locale saltato se l'ufficio ha lavorato nelle ultime 3 ore. Scheda «🏢 Ufficio sempre acceso» nel pannello 🔑 sotto il ponte, con i 3 passaggi.
 - Anche le chiavi IA vanno nel KV del suo account (servono al Worker). Test: e2e/ufficio_h24.py; il Worker è provato in node con fetch finto.
 - v193: password dell'ufficio confrontata a tempo costante, attesa di 1,5 s sui tentativi sbagliati, «lavora adesso» al massimo ogni 10 minuti; nessun indirizzo del Worker restituisce le chiavi.
+- v194: tasto «🔍 Controlla l'ufficio» (ponte, memoria STUDIO, password, pratiche ricevute, giri e Cron, ultimo errore). Il codice del Worker non è cambiato. 6/12 SambaNova ora chiede la carta: Francesco non la vuole.
