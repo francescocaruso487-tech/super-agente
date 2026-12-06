@@ -418,7 +418,7 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     const conta = { regola: L.filter((v) => v.sez === "regola").length, decisione: L.filter((v) => v.sez === "decisione").length, procedura: L.filter((v) => v.sez === "procedura").length, clienti: cli.length, esperienza: lez.length, archivio: get("ass_cervello_arch", []).length };
     const tab = (k, ic, nome) => `<button class="chip${s === k ? " on" : ""}" data-ass-csez="${k}">${ic} ${nome}${conta[k] ? ` <small>${conta[k]}</small>` : ""}</button>`;
     let h = `<div class="ass-studio ass-cerv"><div class="ass-st-top"><b>🧠 Cervello dello studio</b><button class="pop-btn" data-ass-cnuova>＋ Aggiungi</button></div>
-      <p class="ass-nota">La memoria comune di tutti i tecnici: prima di rispondere leggono l'indice e le voci che servono, e quando decidete o imparate qualcosa di valido per tutto lo studio lo scrivono qui da soli. Ogni voce ha una fiducia (●●●○○): con 👍 sale, con 👎 scende; le voci bocciate non si usano più e le lezioni confermate diventano procedure.</p>
+      <p class="ass-nota">La memoria comune di tutti i tecnici: prima di rispondere leggono l'indice e le voci che servono, e quando decidete o imparate qualcosa di valido per tutto lo studio lo scrivono qui da soli. Ogni voce ha una fiducia (●●●○○): con 👍 sale, con 👎 scende; le voci bocciate non si usano più e le lezioni confermate diventano procedure.</p>${pannelloObiettivi()}
       <div class="ass-fig">${tab("regola", "📏", "Regole")}${tab("decisione", "✅", "Decisioni")}${tab("procedura", "🧭", "Procedure")}${tab("clienti", "👤", "Clienti")}${tab("esperienza", "📚", "Esperienza")}${tab("archivio", "🗄️", "Archivio")}</div>`;
     if (A.cNuova) { const v = A.cNuova.id ? L.find((x) => x.id === A.cNuova.id) || {} : {}; h += `<div class="ass-nuova"><label class="ass-campo"><small>Tipo</small><select id="ass-c-sez">${Object.entries(SEZ_C).map(([k, x]) => `<option value="${k}"${(v.sez || (SEZ_C[s] ? s : "regola")) === k ? " selected" : ""}>${x[0]} ${x[2]}</option>`).join("")}</select></label><label class="ass-campo"><small>Titolo</small><input id="ass-c-tit" type="text" value="${esc(v.tit || "")}" placeholder="es. Prezzario da usare nei computi" autocomplete="off"></label><label class="ass-campo"><small>Cosa devono sapere i tecnici</small><textarea id="ass-c-t" rows="4" placeholder="es. Nei computi usiamo sempre il prezzario della Regione Campania 2026.">${esc(v.t || "")}</textarea></label><button class="pop-btn" data-ass-csalva>Salva</button><button class="mini" data-ass-cannulla>Annulla</button></div>`; }
     if (SEZ_C[s]) {
@@ -524,7 +524,7 @@ SPIRITO DA CONSULENTE (sempre)
 - Non sei un semplice esecutore di pratiche: sei un consulente sveglio, intraprendente e aggiornato, «scaltro come una volpe». Per ogni cliente e ogni domanda cerchi la soluzione più conveniente: per risparmiare, per guadagnare, per fare di più con meno.
 - Quando c'entra, segnala di tua iniziativa bonus, detrazioni, contributi, crediti d'imposta, agevolazioni, esenzioni, procedure semplificate, sconti e offerte, anche se nessuno te li ha chiesti, con importi, requisiti e scadenze. Incrocia le novità uscite di recente con la situazione del cliente.
 - Come in un vero ufficio, adattati al cliente e al suo problema: a chi ha una richiesta semplice dai subito tutti i consigli utili, semplificando; per una pratica complessa prenditi il tempo che serve e accompagnalo passo passo. Anche chi viene solo per un consiglio, senza pratica, riceve la strada migliore, confrontando le alternative (costi, tempi, rischi, vantaggi).
-- Sii sempre aggiornato e preciso: norme e fonti verificate, niente invenzioni. Se una cosa non è certa, dillo e indica dove verificarla.
+- Sii sempre aggiornato e preciso: norme e fonti verificate, niente invenzioni. Se una cosa non è certa, dillo e indica dove verificarla.${istrObiettivi()}
 
 COME RISPONDERE
 - Rispondi in italiano, in modo concreto e operativo, come un collega esperto: non limitarti a "rivolgiti a un professionista".
@@ -1264,7 +1264,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (A.avviso && A.avviso.pid !== A.aperta && pratica(A.avviso.pid)) h = `<div class="ass-avviso">${esc(A.avviso.t)} <small>in «${esc(pratica(A.avviso.pid).titolo)}»</small><button class="mini ass-si" data-ass-apriavv>📁 Apri</button><button class="mini" data-ass-avvisox aria-label="Chiudi">✕</button></div>` + h;
     if ((A.attesa && A.inPratica && A.inPratica !== A.aperta) || (A.coda.length && !(A.attesa && A.inPratica === A.aperta))) h = `<div class="ass-lavori">⏳ ${A.attesa ? `Al lavoro: ${esc(A.inCorso || "")}${pratica(A.inPratica) ? ` <small>(${esc(pratica(A.inPratica).titolo)})</small>` : ""}` : ""}${A.coda.length ? ` · ${A.coda.length} in coda` : ""}</div>` + h;
     { const ub = get("ass_ultimo_backup", 0), gg = Math.floor((Date.now() - ub) / 864e5); if (PR.length && (!ub || gg >= 7) && !A.aperta) h += `<div class="ass-backup">💾 ${ub ? `Ultima copia di sicurezza ${gg} giorni fa` : "Non hai ancora fatto una copia di sicurezza"}: pratiche, clienti e documenti esistono solo su questo telefono. <button class="mini ass-si" data-ass-backup>Fai la copia ora</button></div>`; }
-    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.cervello) h += caffe() + agenteNorme();
+    if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.bacheca && !A.cervello) h += buongiorno() + caffe() + agenteNorme();
     if (!(A.aperta && pratica(A.aperta)) && !A.agenda && !A.cervello && get("ass_punto", "") !== lunedi() && PR.some((p) => p.stato === "aperta" && !p.corso && p.n)) h += puntoSettimana(true);
     if (A.imparare && !(A.aperta && pratica(A.aperta))) return h + renderImparare();
     if (A.acc && !(A.aperta && pratica(A.aperta))) return h + renderAccoglienza();
@@ -1290,12 +1290,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       const prat = PR.filter((p) => p.cliente === c.id);
       return `<div class="ass-ph"><button class="mini" data-ass-rubl>← Rubrica</button><b>${A.cliEdit === "nuovo" ? "Nuovo cliente" : ic(c) + " " + esc(c.nome)}</b></div>
         <div class="ass-nuova">${formCliente(c)}<button class="pop-btn" data-ass-clisalva>Salva</button>${A.cliEdit !== "nuovo" ? `<button class="mini" data-ass-clidel>🗑️ Elimina cliente</button>` : ""}</div>
-        ${scadenzarioCliente(c)}${(c.profilo || []).length ? `<div class="ass-docs"><b>🧠 Cosa sappiamo di questo cliente</b><ul>${c.profilo.slice(-12).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></div>` : ""}${A.cliEdit !== "nuovo" ? `<button class="pop-btn ass-nc" data-ass-npcli="${c.id}">＋ Nuova pratica per questo cliente</button>` : ""}${prat.length ? `<div class="ass-docs"><b>📁 Fascicolo: pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
+        ${((x) => x ? `<div class="ass-docs ass-dormi"><b>💤 Da risentire</b>${A.dmErr ? `<p class="ass-err">${esc(A.dmErr)}</p>` : ""}${cardDormiente(x)}</div>` : (c.idee || {}).t ? `<div class="ass-docs ass-dormi"><b>💡 Idee da proporgli</b><div class="ass-dorm-idee">${md(c.idee.t, { news: [], atti: [], bandi: [] })}</div></div>` : "")(A.cliEdit !== "nuovo" && dormienti().find((y) => y.c.id === c.id))}${scadenzarioCliente(c)}${(c.profilo || []).length ? `<div class="ass-docs"><b>🧠 Cosa sappiamo di questo cliente</b><ul>${c.profilo.slice(-12).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></div>` : ""}${A.cliEdit !== "nuovo" ? `<button class="pop-btn ass-nc" data-ass-npcli="${c.id}">＋ Nuova pratica per questo cliente</button>` : ""}${prat.length ? `<div class="ass-docs"><b>📁 Fascicolo: pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
         ${A.cliEdit !== "nuovo" && intestazione(c) ? `<div class="ass-scheda"><small>Come apparirà nei documenti:</small><br>${esc(intestazione(c))}</div>` : ""}`;
     }
     const q = (A.rq || "").toLowerCase();
     const lista = CL.filter((c) => !q || `${c.nome} ${c.cf || ""} ${c.piva || ""} ${c.comune || ""}`.toLowerCase().includes(q)).sort((a, b) => a.nome.localeCompare(b.nome));
-    return `<div class="ass-st-top"><b>📇 Rubrica clienti</b><button class="pop-btn" data-ass-clinuovo>＋ Nuovo cliente</button></div>
+    return `<div class="ass-st-top"><b>📇 Rubrica clienti</b><button class="pop-btn" data-ass-clinuovo>＋ Nuovo cliente</button></div>${A.dmErr ? `<p class="ass-err">${esc(A.dmErr)}</p>` : ""}${pannelloDormienti()}
       ${CL.length > 4 ? `<input id="ass-rq" class="ass-cerca" type="search" placeholder="Cerca per nome, C.F., P.IVA, Comune" value="${esc(A.rq || "")}">` : ""}
       ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${((k) => k === 1 ? "1 pratica" : k + " pratiche")(PR.filter((p) => p.cliente === c.id).length)}</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
       <p class="ass-nota">I dati dei clienti restano solo su questo telefono (inclusi nella copia di sicurezza). All'IA arrivano solo segnaposto, compilati poi sul telefono.</p>`;
@@ -1681,7 +1681,7 @@ STRUMENTI: ${str.join("; ")}.`;
 
   // ---------- 📁 FALDONE della pratica: caricati da te, preparati dallo Studio, da software, cosa manca ----------
   const CAT_DOC = ["Identità e deleghe", "Catasto", "Titoli edilizi e urbanistica", "Contratti e atti", "Progetto, disegni e calcoli", "Foto e sopralluogo", "Certificazioni e impianti", "Corrispondenza ed enti", "Da software", "Altro"];
-  const STATI_DOC = { bozza: "✏️ In preparazione", rivedere: "🔁 Da rivedere: manca qualcosa", inviato: "📤 Inviato" };
+  const STATI_DOC = { bozza: "✏️ In preparazione", rivedere: "🔁 Da rivedere: manca qualcosa", inviato: "📤 Inviato", firmato: "✍️ Firmato" };
   function catDa(d) {
     if (d.cat) return d.cat; const n = normQ(d.nome || "");
     if (d.sw || (!/pdf|image\/|word/.test(d.mime || "") && !/\.(pdf|jpe?g|png|docx?)$/.test(n))) return "Da software";
@@ -1871,9 +1871,9 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
       <label class="mini ass-imp">＋ PDF o foto (li legge l'assistente)<input type="file" accept="application/pdf,image/*" multiple id="ass-file" hidden></label>
       <label class="mini ass-imp">＋ File dai software (PriMus, TerMus, CAD, Excel, XML…)<input type="file" multiple id="ass-file-sw" hidden></label>
       <small class="ass-nota">PDF e foto vengono letti dall'assistente a ogni domanda (max 15 MB). I file dei software restano nel faldone e nello ZIP.</small></details>`;
-    h += `<details class="ass-fsez" open><summary>📄 Preparati dallo Studio <small>${P.length}</small></summary>${A.coda.map((j, k) => j.pid === p.id ? `<div class="ass-doc ass-prod ass-incorso"><span><b>🕒 ${esc(j.titolo)}</b><small>in coda</small></span><button class="mini" data-ass-codax="${k}" aria-label="Togli dalla coda">✕</button></div>` : "").join("")}${A.attesa && A.inPratica === p.id && A.docInCorso ? `<div class="ass-doc ass-prod ass-incorso"><span><b>⏳ ${esc(A.docInCorso)}</b><small>${esc(A.passo || "in preparazione…")}</small></span></div>` : ""}${P.map((x) => { const fm = FIGURE.find((y) => y.id === x.m.fig) || {}; return `<div class="ass-doc ass-prod"><span><b>${esc(titoloDoc(x.m))}</b><small>${fm.ic || ""} ${esc(fm.nome || "")}${x.d ? " · " + dataB(x.d) : ""}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}</small>
+    h += `<details class="ass-fsez" open><summary>📄 Preparati dallo Studio <small>${P.length}</small></summary>${A.coda.map((j, k) => j.pid === p.id ? `<div class="ass-doc ass-prod ass-incorso"><span><b>🕒 ${esc(j.titolo)}</b><small>in coda</small></span><button class="mini" data-ass-codax="${k}" aria-label="Togli dalla coda">✕</button></div>` : "").join("")}${A.attesa && A.inPratica === p.id && A.docInCorso ? `<div class="ass-doc ass-prod ass-incorso"><span><b>⏳ ${esc(A.docInCorso)}</b><small>${esc(A.passo || "in preparazione…")}</small></span></div>` : ""}${P.map((x) => { const fm = FIGURE.find((y) => y.id === x.m.fig) || {}; return `<div class="ass-doc ass-prod"><span><b>${esc(titoloDoc(x.m))}</b><small>${fm.ic || ""} ${esc(fm.nome || "")}${x.d ? " · " + dataB(x.d) : ""}${x.m.firmato ? " · ✍️ firmato da " + esc(x.m.firmato.chi.join(", ")) : ""}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}</small>
         <select class="ass-fsel" data-docst="${x.i}" aria-label="Stato">${Object.entries(STATI_DOC).map(([k, v]) => `<option value="${k}"${(x.m.st || "bozza") === k ? " selected" : ""}>${v}</option>`).join("")}</select></span>
-        <span class="ass-fbtn"><button class="mini" data-ass-apridoc="${x.i}" aria-label="Apri">👁</button><button class="mini" data-ass-word="${x.i}" aria-label="Scarica Word">⬇️</button><button class="mini" data-ass-pesce="${x.i}" title="Revisione a mente fresca">🐟</button>${superato(p, x.m) && (x.m.mid || x.m.az || x.m.sw) ? `<button class="mini" data-ass-rigen="${x.i}" title="Rigenera">🔄</button>` : ""}</span></div>`; }).join("") || `<p class="ass-nota">Ancora nessuno. Li prepari da 🧾 Modelli, con gli strumenti o qui sotto con i software.</p>`}</details>`;
+        <span class="ass-fbtn"><button class="mini" data-ass-apridoc="${x.i}" aria-label="Apri">👁</button><button class="mini" data-ass-word="${x.i}" aria-label="Scarica Word">⬇️</button><button class="mini" data-ass-pesce="${x.i}" title="Revisione a mente fresca">🐟</button><button class="mini" data-ass-fdoc="${x.i}" title="Fai firmare col dito">✍️</button>${superato(p, x.m) && (x.m.mid || x.m.az || x.m.sw) ? `<button class="mini" data-ass-rigen="${x.i}" title="Rigenera">🔄</button>` : ""}</span></div>`; }).join("") || `<p class="ass-nota">Ancora nessuno. Li prepari da 🧾 Modelli, con gli strumenti o qui sotto con i software.</p>`}</details>`;
     h += `<details class="ass-fsez"${P.length ? "" : " open"}><summary>🧰 Prepara come con i software dello Studio</summary>
       <label class="ass-campo"><small>Software</small><select id="ass-swsel">${squadra(p).map((id) => { const f = FIGURE.find((y) => y.id === id); return `<optgroup label="${esc(f.ic + " " + f.nome)}">${sw.filter((x) => x.fig === id).map((x) => `<option value="${esc(x.fig + "|" + x.sw)}">${esc(x.sw)}</option>`).join("")}</optgroup>`; }).join("")}</select></label>
       <label class="ass-campo"><small>Cosa ti serve</small><input id="ass-swcosa" type="text" placeholder="es. computo dei lavori del bagno, POS del cantiere, legge 10" autocomplete="off"></label>
@@ -2492,6 +2492,170 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
       + blocco(`❓ Verifiche in sospeso <small>${ver.reduce((s, p) => s + p.verifiche.filter((v) => !v.ok).length, 0)}</small>`, ver.map((p) => rp(p, esc(p.verifiche.find((v) => !v.ok).t))));
     return `<div class="ass-docs ass-punto"><div class="ass-fald-top"><b>🗓️ Il punto della settimana</b>${chiudibile ? `<button class="mini" data-ass-puntox>Fatto ✓</button>` : ""}</div><small class="ass-nota">${AP.length} pratiche in corso${resta > 0 ? ` · da incassare ${eur(resta)}` : ""}</small>${corpo || `<p class="ass-nota">Niente di urgente: nessuna scadenza, nessuna pratica ferma. Buona settimana!</p>`}</div>`;
   }
+
+  // ---------- ☀️ BUONGIORNO DELLO STUDIO, 💤 CLIENTI DORMIENTI, 🎯 OBIETTIVI (idee dal repo claude-chief-of-staff) ----------
+  const obiettivi = () => String(get("ass_obiettivi", "") || "").trim();
+  function istrObiettivi() {
+    const o = obiettivi(); if (!o) return "";
+    return `\n\nOBIETTIVI DELLO STUDIO (scelti dal titolare, valgono per tutti i tecnici)\n${o.slice(0, 1500)}\n- Orienta consigli, priorità e proposte verso questi obiettivi. Se una richiesta li contraddice o fa perdere tempo su cose poco utili, dillo con garbo e proponi l'alternativa che li serve meglio.\n`;
+  }
+  // ultimo contatto con un cliente: la pratica mossa più di recente, oppure «l'ho sentito» segnato a mano
+  const idTempo = (id) => { const t = parseInt(String(id || "").slice(0, -4), 36); return t > 1.5e12 && t < Date.now() + 864e5 ? t : 0; };
+  const ultimoContatto = (c) => Math.max(c.sentito || 0, c.creato || idTempo(c.id), ...PR.filter((p) => p.cliente === c.id).map((p) => p.agg || p.creata || 0));
+  const GG_DORME = 180;
+  function dormienti() {
+    const ora = Date.now();
+    return CL.filter((c) => c.nome && !(c.dormeFino > ora) && !PR.some((p) => p.cliente === c.id && p.stato === "aperta"))
+      .map((c) => ({ c, u: ultimoContatto(c) })).filter((x) => x.u && ora - x.u > GG_DORME * 864e5).sort((a, b) => a.u - b.u);
+  }
+  const mesiFa = (t) => { const m = Math.floor((Date.now() - t) / (30.4 * 864e5)); return m >= 12 ? (m >= 24 ? Math.floor(m / 12) + " anni" : "più di un anno") : m + " mesi"; };
+  function cardDormiente(x, breve) {
+    const c = x.c, id = (c.idee || {}), inCorso = (A.dmIn || {})[c.id], prat = PR.filter((p) => p.cliente === c.id);
+    let h = `<div class="ass-dorm"><div class="ass-dorm-t"><b>${esc(c.nome)}</b><small>non lo sentiamo da ${mesiFa(x.u)}${prat.length ? ` · ultima pratica: ${esc(prat.sort((a, b) => (b.agg || 0) - (a.agg || 0))[0].titolo.slice(0, 50))}` : ""}</small></div>`;
+    if (id.t && !breve) h += `<div class="ass-dorm-idee">${md(id.t, { news: [], atti: [], bandi: [] })}<small class="ass-nota">${new Date(id.d).toLocaleDateString("it-IT")}${id.web ? " · verificato sul web" : " · senza verifica sul web: ricontrolla le fonti"}</small></div>`;
+    else if (id.t) h += `<small class="ass-nota">💡 Ci sono idee da proporgli: aprile dalla Rubrica.</small>`;
+    if (!breve) h += `<div class="ass-vbtn"><button class="mini ass-si" data-ass-dmidee="${c.id}"${inCorso ? " disabled" : ""}>${inCorso ? "⏳ Cerco cosa proporgli…" : id.t ? "🔄 Nuove idee" : "💡 Cosa possiamo proporgli?"}</button>${c.tel ? `<a class="mini" href="tel:${esc(c.tel)}">📞 Chiama</a>` : ""}${c.email ? `<a class="mini" href="mailto:${esc(c.email)}">✉️ Scrivi</a>` : ""}<button class="mini" data-ass-dmsentito="${c.id}">✅ L'ho sentito</button><button class="mini" data-ass-dmdopo="${c.id}">💤 Tra 3 mesi</button></div>`;
+    return h + "</div>";
+  }
+  function pannelloDormienti() {
+    const D = dormienti(); if (!D.length) return "";
+    return `<div class="ass-docs ass-dormi"><b>💤 Clienti da risentire <small>${D.length}</small></b><p class="ass-nota">Clienti senza pratiche aperte che non sentiamo da più di 6 mesi. Un consulente sveglio li richiama con qualcosa di utile: un bonus nuovo, una scadenza, un controllo da fare.</p>${D.slice(0, A.dmTutti ? 50 : 4).map((x) => cardDormiente(x)).join("")}${D.length > 4 && !A.dmTutti ? `<button class="mini" data-ass-dmtutti>Vedi tutti (${D.length})</button>` : ""}</div>`;
+  }
+  async function ideeDormiente(cid) {
+    const c = cliente(cid); if (!c || !haIA() || (A.dmIn = A.dmIn || {})[cid]) return;
+    A.dmIn[cid] = true; aggiorna();
+    try {
+      const prat = PR.filter((p) => p.cliente === cid).map((p) => `- ${maschera(p.titolo, p.id)} (${nomeFig(p.fig)}, ${p.stato}, ${new Date(p.agg || p.creata || 0).toLocaleDateString("it-IT")})`).join("\n");
+      const tipo = ({ azienda: "impresa / società", ente: "ente o condominio" })[c.tipo] || "privato";
+      const prof = (c.profilo || []).slice(-15).map((x) => "- " + x.t).join("\n");
+      const N = (state.news || []).filter((n) => Date.now() - Date.parse(n.pubblicata || n.visto) < 60 * 864e5 && (OPP_RX.test(n.titolo + " " + (n.sintesi || "")) || (n.aree || []).includes("bonus"))).slice(0, 20);
+      let domanda = `CLIENTE DA RISENTIRE (non lo sentiamo da ${mesiFa(ultimoContatto(c))}). Tipo: ${tipo}${c.forma ? " (" + c.forma + ")" : ""}${c.comune ? ", Comune: " + c.comune + " (Campania)" : ""}.\nPRATICHE PASSATE:\n${prat || "nessuna (solo consulenze)"}\n${prof ? "COSA SAPPIAMO DI LUI:\n" + prof + "\n" : ""}${obiettivi() ? "OBIETTIVI DELLO STUDIO: " + obiettivi().slice(0, 600) + "\n" : ""}NOVITÀ RECENTI RACCOLTE DALL'APP:\n${N.map((n, i) => `N${i + 1} ${String(n.pubblicata || n.visto || "").slice(0, 10)}: ${n.titolo} (${n.link})`).join("\n") || "nessuna"}`;
+      domanda = domanda.split(c.nome).join("[cliente]");
+      const r = await rispondi(domanda, { senzaStoria: true, web: true, queryWeb: `bonus contributi scadenze ${new Date().getFullYear()} ${tipo} ${c.comune || "Campania"} ${prat ? "edilizia" : ""}`.trim(),
+        sistema: `Sei il consulente più sveglio di uno studio tecnico multidisciplinare in provincia di Caserta, «scaltro come una volpe». Oggi è il ${oggi()}. Il titolare vuole richiamare un vecchio cliente con qualcosa di DAVVERO utile per lui (non una telefonata di cortesia). Guardando le sue pratiche passate e cosa sappiamo, trova da 2 a 4 motivi concreti per ricontattarlo: bonus o contributi nuovi adatti a lui, scadenze e adempimenti periodici legati ai lavori fatti (rinnovi antincendio, APE in scadenza, manutenzione impianti, IMU, catasto, sicurezza), controlli consigliati, nuove opportunità di risparmio o guadagno. VERIFICA OGNI VOCE CON LA RICERCA WEB su fonti ufficiali e controlla che sia ancora in vigore; niente invenzioni.
+Rispondi in italiano semplice, in markdown, così:
+**Perché chiamarlo** (una frase)
+poi un elenco puntato: per ogni motivo **titolo**, cosa gli conviene (importi e scadenze se noti), fonte con link.
+Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi e senza sigle.` });
+      const q = cliente(cid); if (q) { q.idee = { t: String(r.testo || "").replace(/\[cliente\]/g, q.nome).slice(0, 4000), d: Date.now(), web: (r.web || []).length > 0 }; salvaClienti(); }
+    } catch (e) { A.dmErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a cercare adesso: riprova tra poco."; }
+    finally { delete A.dmIn[cid]; aggiorna(); }
+  }
+  function buongiorno() {
+    const g = ymd(new Date()); if (get("ass_bg_letto", "") === g || !PR.length && !CL.length) return "";
+    const AP = PR.filter((p) => p.stato === "aperta" && !p.corso), C = [];
+    AP.forEach((p) => (p.compiti || []).forEach((c) => { if (!c.ok && c.d && c.d <= g) C.push({ p, c }); }));
+    C.sort((a, b) => (a.c.d + (a.c.h || "")).localeCompare(b.c.d + (b.c.h || "")));
+    const domani = ymd(new Date(Date.now() + 864e5)), dom = []; AP.forEach((p) => (p.compiti || []).forEach((c) => { if (!c.ok && c.d === domani) dom.push({ p, c }); }));
+    const ferme = AP.filter((p) => p.n && Date.now() - (p.agg || 0) > 7 * 864e5).sort((a, b) => a.agg - b.agg), attesa = AP.filter((p) => faseDi(p) === "cliente");
+    const vant = AP.filter((p) => (p.vant || {}).nuovi), D = dormienti(), ob = obiettivi();
+    const rp = (p, x) => `<button class="ass-comp ass-comp-b" data-ass-vaip="${p.id}"><span><b>${x}</b><small>📁 ${esc(p.titolo)}</small></span></button>`;
+    const blocco = (tit, L, max = 4) => (L.length ? `<div class="ass-pu-b"><b>${tit}</b>${L.slice(0, max).join("")}${L.length > max ? `<small class="ass-nota">… e altre ${L.length - max}</small>` : ""}</div>` : "");
+    const corpo = blocco(`📌 Da fare oggi <small>${C.length}</small>`, C.map(({ p, c }) => rp(p, `${c.d < g ? "⚠️ scaduto · " : c.h ? "ore " + c.h + " · " : ""}${esc(c.t)}`)))
+      + blocco(`🗓️ Domani <small>${dom.length}</small>`, dom.map(({ p, c }) => rp(p, `${c.h ? "ore " + c.h + " · " : ""}${esc(c.t)}`)), 3)
+      + blocco(`💰 Vantaggi nuovi per i clienti <small>${vant.length}</small>`, vant.map((p) => rp(p, `${p.vant.nuovi} da proporre · ${esc(((p.vant.voci || []).find((v) => v.nuovo) || (p.vant.voci || [])[0] || {}).tit || "")}`)), 3)
+      + blocco(`⏳ Aspettiamo il cliente <small>${attesa.length}</small>`, attesa.map((p) => rp(p, `${esc((cliente(p.cliente) || {}).nome || "Cliente")} · da ${Math.floor((Date.now() - (p.faseD || p.agg)) / 864e5)} giorni: un sollecito?`)), 3)
+      + blocco(`🕒 Ferme da più di una settimana <small>${ferme.length}</small>`, ferme.map((p) => rp(p, `Ultimo movimento ${new Date(p.agg).toLocaleDateString("it-IT")}`)), 3)
+      + (D.length ? `<div class="ass-pu-b"><b>💤 Clienti da risentire <small>${D.length}</small></b>${D.slice(0, 3).map((x) => `<button class="ass-comp ass-comp-b" data-ass-dmapri="${x.c.id}"><span><b>${esc(x.c.nome)}</b><small>non lo sentiamo da ${mesiFa(x.u)}${(x.c.idee || {}).t ? " · 💡 idee pronte" : ""}</small></span></button>`).join("")}</div>` : "");
+    const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
+    return `<div class="ass-docs ass-punto ass-bg"><div class="ass-fald-top"><b>☀️ ${saluto}, ecco la giornata dello studio</b><button class="mini" data-ass-bgx>Letto ✓</button></div><small class="ass-nota">${new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })} · ${AP.length} pratiche in corso</small>${ob ? `<p class="ass-bg-ob">🎯 <b>Obiettivi:</b> ${esc(ob.split("\n")[0].slice(0, 160))}${ob.length > 160 || ob.includes("\n") ? "…" : ""} <button class="mini" data-ass-obmod>✏️</button></p>` : `<p class="ass-bg-ob"><button class="mini" data-ass-obmod>🎯 Scrivi gli obiettivi dello studio</button> <small class="ass-nota">I tecnici li useranno per scegliere cosa proporti.</small></p>`}${corpo || `<p class="ass-nota">Niente di urgente oggi: nessuna scadenza, nessuna pratica ferma. Buon lavoro!</p>`}</div>`;
+  }
+  function pannelloObiettivi() {
+    const o = obiettivi();
+    return `<div class="ass-docs ass-obiettivi"><b>🎯 Obiettivi dello studio</b><p class="ass-nota">Scrivi in poche righe cosa conta di più quest'anno (es. «più lavori di efficientamento energetico», «chiudere le sanatorie entro marzo», «meno consulenze gratis»). Tutti i tecnici li leggono prima di rispondere e orientano consigli e proposte.</p>${A.obEdit ? `<textarea id="ass-ob-t" rows="5" placeholder="Un obiettivo per riga">${esc(o)}</textarea><button class="pop-btn" data-ass-obsalva>Salva</button><button class="mini" data-ass-obannulla>Annulla</button>` : o ? `<p class="ass-ob-t">${esc(o).replace(/\n/g, "<br>")}</p><button class="mini" data-ass-obmod>✏️ Modifica</button>` : `<button class="mini ass-si" data-ass-obmod>✏️ Scrivi gli obiettivi</button>`}</div>`;
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target, b = (s) => t.closest(s);
+    if (b("[data-ass-bgx]")) { put("ass_bg_letto", ymd(new Date())); aggiorna(); return; }
+    if (b("[data-ass-obmod]")) { azzeraSez(); A.cervello = true; A.aperta = null; A.obEdit = true; aggiorna(); setTimeout(() => { const x = document.getElementById("ass-ob-t"); if (x) { x.scrollIntoView({ block: "center" }); x.focus(); } }, 50); return; }
+    if (b("[data-ass-obannulla]")) { A.obEdit = false; aggiorna(); return; }
+    if (b("[data-ass-obsalva]")) { const x = document.getElementById("ass-ob-t"); put("ass_obiettivi", x ? x.value.trim().slice(0, 2000) : ""); A.obEdit = false; aggiorna(); return; }
+    if (b("[data-ass-dmtutti]")) { A.dmTutti = true; aggiorna(); return; }
+    const ap = b("[data-ass-dmapri]"); if (ap) { azzeraSez(); A.rubrica = true; A.aperta = null; A.cliEdit = ap.dataset.assDmapri; aggiorna(); window.scrollTo(0, 0); return; }
+    const id = b("[data-ass-dmidee]"); if (id) { A.dmErr = ""; ideeDormiente(id.dataset.assDmidee); return; }
+    const se = b("[data-ass-dmsentito]"); if (se) { const c = cliente(se.dataset.assDmsentito); if (c) { c.sentito = Date.now(); salvaClienti(); } aggiorna(); return; }
+    const dp = b("[data-ass-dmdopo]"); if (dp) { const c = cliente(dp.dataset.assDmdopo); if (c) { c.dormeFino = Date.now() + 90 * 864e5; salvaClienti(); } aggiorna(); return; }
+  });
+  window._dormienti = dormienti; window._buongiorno = buongiorno;
+  // ---------- ✍️ FDOC COL DITO (idea dal repo SignuDoc): incarichi, preventivi, informative firmati sul telefono ----------
+  // Firma elettronica SEMPLICE: PDF con pagina delle firme, data e ora, impronta SHA-256 del testo. Non sostituisce la firma digitale qualificata.
+  const FDOC = { pid: null, i: null, firme: [] };
+  async function impronta256(t) { try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return ""; } }
+  function apriFirmaDoc(pid, i) {
+    const p = pratica(pid), x = prodotti(pid).find((y) => y.i === i); if (!p || !x) return;
+    FDOC.pid = pid; FDOC.i = i; FDOC.firme = []; disegnaFirmaDoc();
+  }
+  function chiudiFirmaDoc() { const o = document.getElementById("ass-fdoc"); if (o) o.remove(); FDOC.pid = null; document.body.style.overflow = ""; }
+  function disegnaFirmaDoc() {
+    const p = pratica(FDOC.pid), x = prodotti(FDOC.pid).find((y) => y.i === FDOC.i); if (!p || !x) return chiudiFirmaDoc();
+    const cl = cliente(p.cliente) || {}, tit = titoloDoc(x.m).replace(/^\S+\s/, ""), n = FDOC.firme.length;
+    const nomeDef = n === 0 ? cl.nome || "" : n === 1 ? ((get("ass_stile", null) || {}).nome || "") : "";
+    let o = document.getElementById("ass-fdoc"); if (!o) { o = document.createElement("div"); o.id = "ass-fdoc"; o.className = "ass-fdoc"; document.body.appendChild(o); document.body.style.overflow = "hidden"; }
+    o.innerHTML = `<div class="ass-fdoc-box"><div class="ass-fald-top"><b>✍️ Firma: ${esc(tit)}</b><button class="mini" data-fdoc-x aria-label="Chiudi">✕</button></div>
+      ${n ? `<p class="ass-nota">Firme raccolte: ${FDOC.firme.map((f) => "✅ " + esc(f.nome)).join(", ")}</p>` : ""}
+      <details class="ass-fdoc-doc"><summary>📄 Leggi il documento prima di firmare</summary><div class="ass-fdoc-testo">${md(compila(x.m.t, FDOC.pid, x.m.mid), { news: [], atti: [], bandi: [] })}</div></details>
+      <label class="ass-campo"><small>Chi firma</small><input id="ass-fdoc-nome" type="text" value="${esc(nomeDef)}" placeholder="Nome e cognome" autocomplete="off"></label>
+      <label class="ass-campo"><small>In qualità di</small><input id="ass-fdoc-ruolo" type="text" value="${n === 0 ? "Committente" : n === 1 ? "Professionista incaricato" : ""}" autocomplete="off"></label>
+      <div class="ass-fdoc-pad"><canvas id="ass-fdoc-c"></canvas><small>Firma qui col dito</small></div>
+      <label class="ass-fdoc-ok"><input type="checkbox" id="ass-fdoc-cons"> Ho letto il documento e accetto di firmarlo elettronicamente su questo telefono.</label>
+      <div class="ass-vbtn"><button class="mini" data-fdoc-pulisci>↺ Cancella</button><button class="pop-btn" data-fdoc-ok>✓ Firma</button>${n ? `<button class="pop-btn ass-si" data-fdoc-pdf>📄 Crea il PDF firmato</button>` : ""}</div>
+      <p class="ass-nota">È una firma elettronica semplice (eIDAS): va bene per incarichi, preventivi, informative privacy e consensi. Per le pratiche al Comune, al Genio Civile o ad altri enti serve la firma digitale qualificata.</p></div>`;
+    const c = document.getElementById("ass-fdoc-c"), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    const g = c.getContext("2d"); g.scale(dpr, dpr); g.lineWidth = 2.6; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#13235c";
+    let giu = false, ult = null; c.dataset.vuota = "1";
+    const pt = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    c.onpointerdown = (e) => { giu = true; ult = pt(e); c.setPointerCapture(e.pointerId); g.beginPath(); g.arc(ult[0], ult[1], 1.2, 0, 7); g.fillStyle = g.strokeStyle; g.fill(); c.dataset.vuota = ""; };
+    c.onpointermove = (e) => { if (!giu) return; const q = pt(e); g.beginPath(); g.moveTo(ult[0], ult[1]); g.lineTo(q[0], q[1]); g.stroke(); ult = q; };
+    c.onpointerup = c.onpointercancel = () => { giu = false; };
+  }
+  async function confermaFirmaDoc() {
+    const c = document.getElementById("ass-fdoc-c"), nome = (document.getElementById("ass-fdoc-nome").value || "").trim(), ruolo = (document.getElementById("ass-fdoc-ruolo").value || "").trim();
+    const err = (t) => { let e = document.getElementById("ass-fdoc-err"); if (!e) { e = document.createElement("p"); e.id = "ass-fdoc-err"; e.className = "ass-err"; c.closest(".ass-fdoc-box").appendChild(e); } e.textContent = t; };
+    if (!nome) return err("Scrivi il nome di chi firma.");
+    if (c.dataset.vuota) return err("Manca la firma: firma nel riquadro col dito.");
+    if (!document.getElementById("ass-fdoc-cons").checked) return err("Serve la spunta di consenso alla firma elettronica.");
+    FDOC.firme.push({ nome, ruolo, png: c.toDataURL("image/png"), d: Date.now() });
+    disegnaFirmaDoc();
+  }
+  async function pdfFirmato() {
+    const pid = FDOC.pid, p = pratica(pid), M = msgsDi(pid), m = M[FDOC.i]; if (!p || !m) return;
+    const bt = document.querySelector("[data-fdoc-pdf]"); if (bt) { bt.disabled = true; bt.textContent = "⏳ Preparo il PDF…"; }
+    try {
+      const L = await caricaPdfLib(), testo = compila(m.t, pid, m.mid), tit = titoloDoc(m).replace(/^\S+\s/, ""), hash = await impronta256(testo);
+      const doc = await L.PDFDocument.create(); await testoInPdf(L, doc, testo, tit);
+      const { StandardFonts, rgb } = L, fN = await doc.embedFont(StandardFonts.Helvetica), fB = await doc.embedFont(StandardFonts.HelveticaBold);
+      const W = 595.28, H = 841.89, X = 56; let pg = doc.addPage([W, H]), y = H - 70;
+      const scrivi = (t, f, sz, col) => { const parole = pulisciWA(t).split(/\s+/); let cur = ""; const out = []; parole.forEach((w) => { const pr = cur ? cur + " " + w : w; if (f.widthOfTextAtSize(pr, sz) > W - 2 * X && cur) { out.push(cur); cur = w; } else cur = pr; }); if (cur) out.push(cur); out.forEach((r) => { if (y < 70) { pg = doc.addPage([W, H]); y = H - 70; } pg.drawText(r, { x: X, y, size: sz, font: f, color: col || rgb(0, 0, 0) }); y -= sz * 1.4; }); };
+      scrivi("Pagina delle firme", fB, 15); y -= 4; scrivi(`Documento: ${tit}`, fN, 10.5); scrivi(`Pratica: ${p.titolo}`, fN, 10.5); y -= 10;
+      for (const f of FDOC.firme) {
+        if (y < 200) { pg = doc.addPage([W, H]); y = H - 70; }
+        const im = await doc.embedPng(f.png), k = Math.min(220 / im.width, 90 / im.height);
+        scrivi(`${f.nome}${f.ruolo ? " - " + f.ruolo : ""}`, fB, 11);
+        scrivi(`Firmato il ${new Date(f.d).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, fN, 9.5, rgb(0.3, 0.3, 0.3));
+        pg.drawImage(im, { x: X, y: y - im.height * k, width: im.width * k, height: im.height * k }); y -= im.height * k + 6;
+        pg.drawLine({ start: { x: X, y }, end: { x: X + 240, y }, thickness: 0.6, color: rgb(0.5, 0.5, 0.5) }); y -= 22;
+      }
+      y -= 6;
+      scrivi("Impronta del documento (SHA-256 del testo firmato):", fB, 9); scrivi(hash || "non disponibile su questo dispositivo", fN, 8, rgb(0.25, 0.25, 0.25)); y -= 6;
+      scrivi("Firma elettronica semplice raccolta su un dispositivo dello studio, con il consenso dei firmatari (art. 3 n. 10 Reg. UE 910/2014 eIDAS; art. 20 D.Lgs. 82/2005 CAD). Qualsiasi modifica al testo cambia l'impronta. Non sostituisce la firma digitale qualificata richiesta per le istanze agli enti.", fN, 8.5, rgb(0.3, 0.3, 0.3));
+      doc.setSubject("Documento firmato - impronta SHA-256 " + hash); doc.setKeywords(["firmato", hash]); doc.setModificationDate(new Date());
+      const blob = new Blob([await doc.save()], { type: "application/pdf" }), nome = `${tit} - firmato ${new Date().toISOString().slice(0, 10)}.pdf`.replace(/[\\/:*?"<>|]/g, "-");
+      await addDoc({ id: nuovoId(), pid, nome, mime: "application/pdf", size: blob.size, blob, creato: Date.now(), escluso: true, cat: "Contratti e atti", firma: { chi: FDOC.firme.map((f) => f.nome), hash } });
+      m.firmato = { d: Date.now(), chi: FDOC.firme.map((f) => f.nome), hash }; m.st = "firmato"; put("ass_p_" + pid, M); p.agg = Date.now(); salvaLista();
+      chiudiFirmaDoc(); await caricaDocs(pid);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    } catch (e) { if (bt) { bt.disabled = false; bt.textContent = "📄 Crea il PDF firmato"; } const er = document.createElement("p"); er.className = "ass-err"; er.textContent = "Non sono riuscito a creare il PDF: " + (e.message || e); (document.querySelector(".ass-fdoc-box") || document.body).appendChild(er); }
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target, f = t.closest("[data-ass-fdoc]");
+    if (f) { apriFirmaDoc(A.aperta, +f.dataset.assFdoc); return; }
+    if (t.closest("[data-fdoc-x]")) { chiudiFirmaDoc(); return; }
+    if (t.closest("[data-fdoc-pulisci]")) { const c = document.getElementById("ass-fdoc-c"); if (c) { c.getContext("2d").clearRect(0, 0, c.width, c.height); c.dataset.vuota = "1"; } return; }
+    if (t.closest("[data-fdoc-ok]")) { confermaFirmaDoc(); return; }
+    if (t.closest("[data-fdoc-pdf]")) { pdfFirmato(); return; }
+  });
+  window._apriFirmaDoc = apriFirmaDoc;
 
   // ---------- ♻️ CACHE delle risposte (riassunti video, "cosa cambia"): una domanda già fatta non si ripaga ----------
   function cacheGet(k) { const C = get("ass_cache", {}), x = C[k]; return x && Date.now() - x.d < 60 * 864e5 ? x : null; }

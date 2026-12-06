@@ -988,3 +988,38 @@ p.ass-ctrl{padding:4px 8px;margin:4px 0}
 .ass-fidr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;color:var(--mute)}
 .ass-fid{font:12px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:1px;color:var(--ink-accent,var(--accent))}
 .ass-probl{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+/* v181 — Buongiorno dello studio, clienti da risentire, obiettivi, firma dei documenti */
+.ass-bg-ob{margin:8px 0 2px;font-size:14px;line-height:1.45}
+.ass-dormi .ass-dorm{border-top:1px solid var(--line);padding:10px 0}
+.ass-dorm-t b{display:block}
+.ass-dorm-t small{color:var(--mute);font-size:13px}
+.ass-dorm-idee{background:var(--chip);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.5}
+.ass-dorm-idee p{margin:4px 0}
+.ass-obiettivi textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg,var(--ink));padding:10px;font:inherit;margin:6px 0}
+.ass-ob-t{margin:6px 0;line-height:1.5}
+.ass-fdoc{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.ass-fdoc-box{width:min(100vw,560px);max-height:94vh;overflow:auto;background:var(--card);color:var(--fg,var(--ink));border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ass-fdoc-testo{max-height:34vh;overflow:auto;font-size:13px;line-height:1.45;background:var(--chip);border-radius:12px;padding:8px 12px}
+.ass-fdoc-pad{position:relative;margin:8px 0}
+.ass-fdoc-pad canvas{display:block;width:100%;height:190px;background:#fff;border:1.5px dashed var(--line);border-radius:14px;touch-action:none}
+.ass-fdoc-pad small{position:absolute;left:14px;bottom:10px;color:#999;font-size:12px;pointer-events:none}
+.ass-fdoc-ok{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0 10px}
+.ass-fdoc-ok input{margin-top:3px}
+/* v181 — schede illustrate per i clienti */
+.sk-ov{position:fixed;inset:0;z-index:9998;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.sk-box{max-width:560px;margin:0 auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+.sk-top{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
+.sk-top b{font-size:18px;font-weight:600;flex:1}
+.sk-voce{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin:8px 0;color:inherit}
+.sk-voce .sk-svg{width:110px;flex:none;border-radius:10px}
+.sk-voce small{display:block;color:var(--mute);font-size:13px}
+.sk-fig .sk-svg{width:100%;border-radius:16px;display:block}
+.sk-lett{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sk-r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.sk-r b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.sk-r small{display:block;color:var(--mute);font-size:12px}
+.sk-ctl{display:block;margin:10px 0}
+.sk-ctl input[type=range]{width:100%;margin-top:6px}
+.sk-seg{display:flex;gap:6px;flex-wrap:wrap}
+.sk-spiega{line-height:1.55}
+.sk-giro{transform-origin:center}
