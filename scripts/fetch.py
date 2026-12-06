@@ -22,6 +22,8 @@ import urllib.request
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notifica import scheda  # noqa: E402
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -763,7 +765,7 @@ def avvisi_modelli(new_items):
         offerta = "offerte_auto" in i.get("aree", []) or "incentivi_auto" in i.get("aree", [])
         if trovati and (offerta or prof.get("avvisi_modelli") == "tutto"):
             pz = f" · {i['prezzo']}" if i.get("prezzo") else ""
-            ntfy({"title": f"🚗 Offerta su {trovati[0].title()}{pz}", "message": i["titolo"][:300], "click": i["link"], "priority": 4, "tags": ["moneybag"]})
+            ntfy(scheda("auto", f"{trovati[0].title()}{pz}", [clean(i["titolo"])[:300]], link=i["link"], prio=4, fonte=i.get("fonte_nome")))
             inviati.add(i["id"])
     return len(inviati), inviati
 
@@ -807,14 +809,14 @@ def notify_new(new_items, aree_cfg):
         return n_mod
     if len(alerts) > MAX_PUSH_SINGLE:
         body = "\n".join(f"• {i['titolo'][:90]}" for i in alerts[:8])
-        ntfy({"title": f"{len(alerts)} nuove novità normative", "message": body, "priority": 3,
-              "tags": ["rotating_light"], **({"click": app_url()} if app_url() else {})})
+        ntfy(scheda("novita", f"{len(alerts)} novità normative", [f"• {clean(i['titolo'])[:110]}" for i in alerts[:8]] + (["…e altre nell'app"] if len(alerts) > 8 else []), vai="notizie"))
         return len(alerts) + n_mod
     for i in alerts:
         area = aree_cfg["aree"].get(i["aree"][0], {"nome": "Altro"})["nome"]
         sigla = {"tech": "📱 "}.get(i.get("nicchia"), "")
-        ntfy({"title": f"{sigla}{clean(i['titolo'])}"[:140], "message": corpo_notifica(i, area), "click": i["link"],
-              "priority": 4 if i["tipo"] == "ufficiale" else 3, "tags": ["rotating_light"] if i["tipo"] == "ufficiale" else ["newspaper"]})
+        riass = testo_notifica(i["titolo"], i.get("sintesi"), 2000).split("\n", 1)
+        ntfy(scheda("tech" if i.get("nicchia") == "tech" else "ufficiale" if i["tipo"] == "ufficiale" else "notizia", clean(i["titolo"]),
+                    [riass[1][:450] if len(riass) > 1 else ""], link=i["link"], prio=4 if i["tipo"] == "ufficiale" else 3, fonte=f"{i['fonte_nome']} · {area}"))
     return len(alerts) + n_mod
 
 
@@ -831,7 +833,7 @@ def send_digest(news, aree_cfg, ultimo=None):
     for nic, etichetta in etichette.items():
         rec = [i for i in recent if i.get("nicchia", "edilizia") == nic]
         if not rec:
-            ntfy({"title": f"{etichetta} · buongiorno", "message": "Nessuna novità nelle ultime 24 ore.", "priority": 2})
+            ntfy(scheda("buongiorno", etichetta, ["Nessuna novità nelle ultime 24 ore."], vai="notizie", prio=2))
             continue
         lines = []
         for key, cfg in aree_cfg["aree"].items():
@@ -846,8 +848,7 @@ def send_digest(news, aree_cfg, ultimo=None):
         msg = "\n".join(lines) or "\n".join(f"• {i['titolo'][:85]}" for i in rec[:8])
         while len(msg.encode()) > 3800:
             msg = msg.rsplit("\n", 1)[0]
-        ntfy({"title": f"{etichetta}: {len(rec)} novità nelle ultime 24h", "message": msg, "priority": 3,
-              "tags": ["sunrise"], **({"click": app_url()} if app_url() else {})})
+        ntfy(scheda("buongiorno", f"{etichetta}: {len(rec)} novità in 24 ore", msg.split("\n"), vai="notizie"))
         totale += len(rec)
     # promemoria gare in scadenza (entro 7 giorni)
     try:
@@ -867,8 +868,7 @@ def send_digest(news, aree_cfg, ultimo=None):
             sc.sort(key=lambda x: x[0])
             if sc:
                 righe = [f"• {d.strftime('%d/%m')} {b['titolo'][:70]}" + (f" ({b['ente'][:30]})" if b.get("ente") else "") for d, b in sc[:8]]
-                ntfy({"title": f"Gare in scadenza: {len(sc)} nei prossimi 7 giorni", "message": "\n".join(righe), "priority": 3,
-                      "tags": ["hourglass_flowing_sand"], **({"click": app_url()} if app_url() else {})})
+                ntfy(scheda("gare", f"{len(sc)} in scadenza nei prossimi 7 giorni", righe, vai="notizie"))
     except Exception as e:  # noqa: BLE001
         print("promemoria gare non inviato:", e)
     return totale

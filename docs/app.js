@@ -947,7 +947,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "195"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "196"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1133,4 +1133,6 @@ window.indietroApp = () => { if (uscitaAperta) { chiudiUscita(); return "chiusa-
 
 // scorciatoie dell'icona (tieni premuta l'icona dell'app): Studio, Nuovo cliente, Calcolatori
 (() => { try { const v = new URLSearchParams(location.search).get("vai"); if (!v) return; history.replaceState(history.state, "", location.pathname);
-  setTimeout(() => { vaiTab("studio"); const sel = { accoglienza: "[data-ass-acc]", calcoli: "[data-ass-calc]" }[v], b = sel && document.querySelector(sel); if (b) b.click(); }, 300); } catch (e) {} })();
+  if (v === "notizie") return; // la rassegna è già la prima schermata
+  setTimeout(() => { vaiTab("studio"); if (v.startsWith("pratica:")) { const b = document.createElement("button"); b.dataset.assApri = v.slice(8); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; }
+    const sel = { accoglienza: "[data-ass-acc]", calcoli: "[data-ass-calc]" }[v], b = sel && document.querySelector(sel); if (b) b.click(); }, 300); } catch (e) {} })();

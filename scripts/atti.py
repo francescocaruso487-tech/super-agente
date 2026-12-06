@@ -14,6 +14,10 @@ from pathlib import Path
 
 import requests
 
+import sys  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notifica import invia, scheda  # noqa: E402
+
 DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 SERIE = {"SG": "Serie Generale", "S1": "Corte Costituzionale", "S3": "Regioni"}
 H = {"User-Agent": "RassegnaBot/1.0 (uso personale)"}
@@ -84,11 +88,7 @@ def main():
     for a in noti[:5]:
         if not topic:
             break
-        try:
-            requests.post("https://ntfy.sh", json={"topic": topic, "title": ("📍 " + (a["descr"] or a["titolo"]))[:140],
-                "message": a["titolo"][:200] + " — Gazzetta Ufficiale", "click": a["link"], "priority": 3}, timeout=20)
-        except Exception:
-            pass
+        invia(topic, scheda("atto", a["descr"] or a["titolo"], [a["titolo"][:300]] if a.get("descr") else [], link=a["link"], fonte="Gazzetta Ufficiale"))
     per_id = {a["id"]: a for a in vecchi}
     per_id.update({a["id"]: a for a in nuovi})
     limite = (datetime.now(timezone.utc) - timedelta(days=120)).strftime("%Y-%m-%d")

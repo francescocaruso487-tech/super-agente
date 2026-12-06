@@ -10,10 +10,13 @@ anche ad app chiusa (app gratuita ntfy, canale topic_avvisi in docs/data/catasto
 Nessuna IA: solo regole, così è gratis e non consuma domande. Non ripete gli avvisi già mandati.
 """
 import datetime as dt
-import json, os
+import json, os, sys
 import re
 
 import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from notifica import invia, scheda  # noqa: E402
 
 CFG = "docs/data/catasto/config.json"
 NEWS = "docs/data/news.json"
@@ -32,15 +35,8 @@ def carica(p, d):
         return d
 
 
-def manda(topic, titolo, testo, tag, prio=3, link=APP):
-    if not topic:
-        print("[prova]", titolo, "|", testo[:200])
-        return
-    try:
-        requests.post(f"https://ntfy.sh/{topic}", data=testo.encode("utf-8")[:3800],
-                      headers={"Title": titolo.encode("utf-8"), "Tags": tag, "Priority": str(prio), "Click": link}, timeout=20)
-    except Exception as e:  # noqa: BLE001
-        print("ntfy:", e)
+def manda(topic, tipo, oggetto, righe, prio=3, link=None, vai="notizie", fonte=None):
+    invia(topic, scheda(tipo, oggetto, righe, link=link, vai=vai, prio=prio, fonte=fonte))
 
 
 def quando(n):
@@ -64,8 +60,8 @@ def main():
     rec = [n for n in news if (ora - quando(n)).total_seconds() < 30 * 3600 and (n.get("normativa") or n.get("tipo") == "ufficiale") and "n:" + n["id"] not in inv]
     if rec:
         rec.sort(key=quando, reverse=True)
-        righe = [f"• {n['titolo'][:140]} ({n.get('fonte_nome', '')})" for n in rec[:6]]
-        manda(topic, f"📰 {len(rec)} novità ufficiali", "\n".join(righe) + ("\n…e altre" if len(rec) > 6 else ""), "newspaper", 3)
+        righe = [f"• {n['titolo'][:120]} ({n.get('fonte_nome', '')})" for n in rec[:6]] + (["…e altre nell'app"] if len(rec) > 6 else [])
+        manda(topic, "ufficiale", f"{len(rec)} novità ufficiali", righe, 3, link=rec[0].get("link") if len(rec) == 1 else None)
         nuovi += ["n:" + n["id"] for n in rec]
 
     # 💶 bandi e contributi
@@ -73,7 +69,7 @@ def main():
     for n in ban[:4]:
         a = ant.get(n["id"], {})
         extra = " · ".join([*(a.get("euro") or [])[:1], *[f"{x['c']} {x['d']}" for x in (a.get("scad") or [])[:1]]])
-        manda(topic, "💶 Bando / contributo", f"{n['titolo'][:200]}\n{n.get('fonte_nome', '')}{' · ' + extra if extra else ''}", "moneybag", 4, n.get("link") or APP)
+        manda(topic, "bando", n["titolo"][:200], [f"👉 {extra}" if extra else ""], 4, link=n.get("link"), fonte=n.get("fonte_nome", ""))
         nuovi.append("b:" + n["id"])
 
     # ⚖️ norme modificate negli ultimi 3 giorni
@@ -86,7 +82,7 @@ def main():
         chiave = f"m:{k}:{u.get('d')}"
         if g <= 3 and chiave not in inv:
             art = ", ".join((u.get("art") or [])[:6])
-            manda(topic, f"⚖️ Modificata: {v.get('breve')}", f"{v.get('nome', '')}\nCon {u.get('atto', '')} (G.U. {u.get('d')}){': ' + art if art else ''}.\nControlla i documenti che la citano.", "scales", 4, v.get("url") or APP)
+            manda(topic, "norma", v.get("breve", ""), [v.get("nome", ""), f"Con {u.get('atto', '')} (G.U. {u.get('d')}){': ' + art if art else ''}.", "👉 Controlla i documenti che la citano."], 4, link=v.get("url"), fonte="Normattiva")
             nuovi.append(chiave)
 
     # ⏰ scadenze nei prossimi 15 giorni + calendario
@@ -102,7 +98,7 @@ def main():
     eventi.sort(key=lambda e: e[0])
     vicine = [e for e in eventi if (e[0] - ora.date()).days <= 15 and f"s:{e[1]['id']}:{e[0]}" not in inv]
     if vicine:
-        manda(topic, f"⏰ {len(vicine)} scadenze nei prossimi 15 giorni", "\n".join(f"• {d.strftime('%d/%m')} – {n['titolo'][:120]}" for d, n, _ in vicine[:8]), "alarm_clock", 4)
+        manda(topic, "scadenze", f"{len(vicine)} nei prossimi 15 giorni", [f"• {d.strftime('%d/%m')} – {n['titolo'][:110]}" for d, n, _ in vicine[:8]], 4)
         nuovi += [f"s:{n['id']}:{d}" for d, n, _ in vicine]
     ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rassegna//Scadenze//IT", "X-WR-CALNAME:Scadenze dalle notizie"]
     for d, n, x in eventi[:150]:
@@ -119,7 +115,7 @@ def main():
         uff = sum(1 for n in w if n.get("normativa") or n.get("tipo") == "ufficiale")
         nb = sum(1 for n in w if RX_BANDO.search(n["titolo"]))
         nm = sum(1 for v in carica(NORME, {}).get("norme", {}).values() if (v.get("ultima") or {}).get("d", "") >= (ora.date() - dt.timedelta(days=7)).isoformat())
-        manda(topic, "🗣️ Riunione della settimana", f"Ultimi 7 giorni: {len(w)} notizie, {uff} ufficiali, {nb} bandi, {nm} norme modificate, {len([e for e in eventi if (e[0] - ora.date()).days <= 30])} scadenze entro 30 giorni.\nApri lo Studio: il punto della settimana è pronto.", "calendar", 3)
+        manda(topic, "riunione", "la settimana in breve", [f"• {len(w)} notizie, di cui {uff} ufficiali", f"• {nb} bandi · {nm} norme modificate", f"• {len([e for e in eventi if (e[0] - ora.date()).days <= 30])} scadenze entro 30 giorni", "👉 Apri lo Studio: il punto della settimana è pronto."], 3, vai="studio")
         st["settimana"] = sett
 
     st["inviati"] = (st.get("inviati", []) + nuovi)[-3000:]

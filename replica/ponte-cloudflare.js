@@ -68,8 +68,13 @@ async function lavora(env) {
     const L = await leggi(env, "risultati", []);
     L.push({ id: ora.toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, j, mod: r.mod, web: web.map((w) => ({ title: w.title, uri: w.url })), ctrl, d: ora });
     await scrivi(env, "risultati", L.slice(-40));
-    if (!j.nulla && d.ntfy && !(ctrl && ctrl.esito === "dubbio"))
-      await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title: `🌙 ${p.figNome || "Un tecnico"} ha trovato una soluzione migliore`, message: `«${p.titolo}»: ${String(j.ora || "").slice(0, 300)}`, tags: ["crescent_moon"], priority: j.urgente ? 5 : 3 }) }).catch(() => {});
+    if (!j.nulla && d.ntfy && !(ctrl && ctrl.esito === "dubbio")) {
+      // stesso formato delle notifiche dell'app e del bot: «emoji Tipo · oggetto», righe, «— chi», tocco che apre la pratica
+      const pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim(), app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(p.id);
+      let title = `🌙 Soluzione migliore · ${pul(p.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
+      const righe = [pul(j.ora), j.perche ? "💡 " + pul(j.perche) : "", "👉 Apri la pratica e rispondi sì o no.", `— ${p.figNome || "Un tecnico"}${j.casa_chi ? ", dopo averne parlato con " + pul(j.casa_chi) : ""}`].filter(Boolean);
+      await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join("\n").slice(0, 3000), tags: ["crescent_moon"], priority: j.urgente ? 5 : 3, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
+    }
     st.errore = ""; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();
   } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[p.id] = ora - 17 * 36e5; }
   st.ultimo = Date.now(); await scrivi(env, "stato", st);
