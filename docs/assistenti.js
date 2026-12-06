@@ -912,21 +912,51 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     try { const r = await cercaWeb("detrazioni ristrutturazione 2026 Agenzia delle Entrate"); scrivi(r.length ? `✅ La ricerca web funziona: ${r.length} risultati, per esempio <a href="${esc(r[0].url)}" target="_blank" rel="noopener">${esc(r[0].title)}</a>.` : "❌ Nessun risultato: controlla la chiave, oppure il telefono non riesce a collegarsi a questo servizio."); }
     catch (e) { scrivi("❌ " + esc(e.message)); }
   }
+  async function provaGoogle() {
+    const out = $("#ass-esito-google"), scrivi = (h) => { if (out) out.innerHTML = h; };
+    const k = (($("#ass-key") || {}).value || "").replace(/\s+/g, "") || get(K.key, "");
+    if (!k) { scrivi("Prima incolla la chiave Google."); return; }
+    scrivi("⏳ Provo Google…");
+    try { localStorage.removeItem(K.mod); const l = await modelli(k); scrivi(`✅ <b>Google Gemini</b> funziona: ${l.length} modelli disponibili. Resta l'ultima riserva e legge i documenti.`); }
+    catch (e) { scrivi(`❌ Google: ${esc(e.message === "CHIAVE" ? "chiave non valida" : e.stato === 0 ? "il telefono non riesce a collegarsi" : e.message)}.`); }
+  }
+  // 🧪 Prova tutte: prova ogni IA una dopo l'altra e scrive il risultato nella sua scheda, poi un riepilogo in alto
+  async function provaTutte() {
+    // i risultati restano in memoria (A.esiti, A.ptRis): se lo Studio si ridisegna durante la prova non si perdono
+    A.esiti = {}; const scr = (h) => { A.ptRis = h; const r = $("#ass-provatutte"); if (r) r.innerHTML = h; };
+    const giro = [["openrouter", "OpenRouter", () => { A.esitoOR = true; return provaOR(); }], ...EXTRA.map((x) => [x.id, x.nome, () => provaForn(x.id)]),
+      ["groq", "Groq", () => provaForn("groq")], ["sambanova", "SambaNova", () => provaForn("sambanova")], ["zai", "Z.ai", () => provaForn("zai")], ["cohere", "Cohere", () => provaForn("cohere")],
+      ["tavily", "Ricerca web", () => { A.esitoWeb = "tavily"; return provaWeb(); }], ["google", "Google", provaGoogle]];
+    const ok = [], no = [], vuote = [];
+    for (const [id, nome, f] of giro) {
+      scr(`⏳ Provo ${esc(nome)}… (${ok.length + no.length + vuote.length + 1} di ${giro.length})`);
+      const el0 = $("#ass-esito-" + id); if (el0) el0.scrollIntoView({ block: "center", behavior: "smooth" });
+      try { await f(); } catch (e) {}
+      const el = $("#ass-esito-" + id), t = ((el || {}).textContent || "").trim(); if (el) A.esiti[id] = el.innerHTML;
+      // le emoji diventano icone nel testo, quindi si guarda il senso della frase e non il simbolo
+      if (/funziona|risponde in \d/.test(t) && !/non funziona/.test(t)) ok.push(nome); else if (/^Prima (incolla|scrivi)/.test(t)) vuote.push(nome); else no.push([nome, t.replace(/^\W*/, "").replace(new RegExp("^" + nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^:]*:\\s*", "i"), "").slice(0, 140) || "non risponde"]);
+    }
+    A.esiti.jina = A.esiti.tavily || ""; const j = $("#ass-esito-jina"); if (j) j.innerHTML = A.esiti.jina;
+    scr(`<b>✅ Funzionano (${ok.length}):</b> ${esc(ok.join(", ") || "nessuna")}` +
+      (no.length ? `<br><b>❌ Non funzionano (${no.length}):</b><br>${no.map(([n, m]) => `• <b>${esc(n)}</b>: ${esc(m)}`).join("<br>")}<br><small>L'app le salta da sola e usa le altre.</small>` : "") +
+      (vuote.length ? `<br><b>⚪ Senza chiave (${vuote.length}):</b> ${esc(vuote.join(", "))}` : ""));
+    const r = $("#ass-provatutte"); if (r) r.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
     const fine = (k) => { const v = get(k, ""); return v ? "…" + v.slice(-4) : ""; };
     // una scheda per ogni IA: se la chiave manca c'è il campo per incollarla, se c'è già lo dice e offre «Sostituisci»
-    const prova = (t) => t[0] === "or" ? "data-ass-orprova" : t[0] === "web" ? "data-ass-provaw" : `data-ass-provaf="${t[1]}"`;
+    const prova = (t) => t[0] === "g" ? "data-ass-provag" : t[0] === "or" ? "data-ass-orprova" : t[0] === "web" ? "data-ass-provaw" : `data-ass-provaf="${t[1]}"`;
     const scheda = ({ nome, k, id, d, link, ph, prv, libera, senzaCampo }) => {
       const c = k ? get(K[k], "") : "", attiva = !!c || libera;
       const stato = c ? '<b class="ass-ok">✅ Attiva</b>' : libera ? '<b class="ass-ok">✅ Attiva senza chiave</b>' : '<b class="ass-manca">❌ Manca la chiave</b>';
-      const campo = senzaCampo ? "" : c
+      const campo = senzaCampo ? `<div class="ass-kgia">🔓 <b>Non serve nessuna chiave</b>: è già pronta. Tocca 🧪 Prova per controllare che risponda.</div>` : c
         ? `<div class="ass-kgia">🔒 Chiave già inserita (finisce con <b>${esc(fine(K[k]))}</b>) <button class="mini" data-ass-kcambia="${k}">✏️ Sostituisci</button></div>
            <label class="ass-campo" id="ass-kbox-${k}" hidden><small>Incolla la nuova chiave: sostituirà quella vecchia quando tocchi Salva</small><input id="ass-${k}" type="password" placeholder="${esc(ph)}" autocomplete="off"></label>`
         : `<label class="ass-campo"><small>${libera ? "Chiave facoltativa: con la chiave hai più richieste" : "Incolla qui la chiave"}</small><input id="ass-${k}" type="password" placeholder="${esc(ph)}" autocomplete="off"></label>`;
       return `<div class="ass-kcard${attiva ? " on" : ""}"><div class="ass-khead"><b>${nome}</b>${stato}</div><small class="ass-nota">${d}</small>${campo}
         <div class="ass-vbtn">${link ? `<a class="mini ass-klink" href="${link}" target="_blank" rel="noopener">🔗 ${c ? "Apri il sito" : "Prendi la chiave gratis"}</a>` : ""}${prv ? `<button class="mini" ${prova(prv)}>🧪 Prova</button>` : ""}</div>
-        <p class="ass-nota ass-kesito" id="ass-esito-${id}"></p></div>`;
+        <p class="ass-nota ass-kesito" id="ass-esito-${id}">${(A.esiti || {})[id] || ""}</p></div>`;
     };
     const exS = (x) => scheda({ nome: x.ic + " " + x.nome, k: x.k, id: x.id, d: x.d, link: x.k ? x.link : "", ph: "Incolla la chiave " + x.nome, prv: ["f", x.id], libera: x.libera && libere(), senzaCampo: !x.k });
     const gruppi = [
@@ -940,11 +970,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       ["④ Ricerca web gratuita", "così anche le IA gratuite cercano e verificano le fonti", [
         scheda({ nome: "🌐 Tavily", k: "tkey", id: "tavily", d: "1000 ricerche web al mese.", link: "https://app.tavily.com/home", ph: "Inizia con tvly-", prv: ["web"] }),
         scheda({ nome: "🔎 Jina", k: "jkey", id: "jina", d: "Ricerca web e lettura delle pagine ufficiali.", link: "https://jina.ai/api-dashboard/key-manager", ph: "Inizia con jina_", prv: ["web"] })]],
-      ["⑤ Google Gemini, l'ultima riserva", "usata solo quando le altre non bastano, e per leggere i documenti allegati", [scheda({ nome: "🔵 Google Gemini", k: "key", id: "google", d: "Legge i documenti allegati e cerca sul web.", link: "https://aistudio.google.com/apikey", ph: "Inizia con AQ. o AIza" })]],
+      ["⑤ Google Gemini, l'ultima riserva", "usata solo quando le altre non bastano, e per leggere i documenti allegati", [scheda({ nome: "🔵 Google Gemini", k: "key", id: "google", d: "Legge i documenti allegati e cerca sul web.", link: "https://aistudio.google.com/apikey", ph: "Inizia con AQ. o AIza", prv: ["g"] })]],
     ];
     const tutte = [get(K.okey, ""), ...EXTRA.map(usaExtra), get(K.gkey, ""), get(K.skey, ""), get(K.zkey, ""), get(K.ckey, ""), get(K.tkey, ""), get(K.jkey, ""), get(K.key, "")], on = tutte.filter(Boolean).length;
     return `<div class="ass-box"><h3>🔑 Chiavi delle IA</h3>
       <p class="ass-kriep"><b>${on} attive su ${tutte.length}</b> · Dove vedi ❌ tocca «Prendi la chiave gratis», copiala, incollala nel campo e tocca <b>Salva</b>. Sono tutte gratis e senza carta.</p>
+      <div class="ass-vbtn"><button class="pop-btn" data-ass-provatutte>🧪 Prova tutte le IA</button></div>
+      <p class="ass-nota ass-kesito ass-ptris" id="ass-provatutte">${A.ptRis || ""}</p>
       ${A.okChiavi ? `<p class="ass-okbox">${esc(A.okChiavi)}</p>` : ""}${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
       ${gruppi.map(([t, sub, sc]) => `<div class="ass-kgruppo"><h4>${t}</h4><small class="ass-nota">${sub}</small>${sc.join("")}</div>`).join("")}
       <div class="ass-ksalva"><button class="pop-btn" data-ass-salva>Salva</button>${haIA() ? ' <button class="mini" data-ass-chiudimp>Chiudi</button>' : ""}</div>
@@ -4388,6 +4420,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const kc = t.closest("[data-ass-kcambia]"); if (kc) { e.preventDefault(); const bx = $("#ass-kbox-" + kc.dataset.assKcambia); if (bx) { bx.hidden = false; const i = bx.querySelector("input"); if (i) i.focus(); } kc.disabled = true; return; }
     if (t.closest("[data-ass-provaw]")) { e.preventDefault(); const es = (t.closest(".ass-kcard") || document).querySelector(".ass-kesito"); A.esitoWeb = t.closest(".ass-kcard") && es ? es.id.replace("ass-esito-", "") : ""; provaWeb(); return; }
     const pf = t.closest("[data-ass-provaf]"); if (pf) { e.preventDefault(); provaForn(pf.dataset.assProvaf); return; }
+    if (t.closest("[data-ass-provatutte]")) { e.preventDefault(); const b = t.closest("[data-ass-provatutte]"); b.disabled = true; provaTutte().finally(() => { b.disabled = false; }); return; }
+    if (t.closest("[data-ass-provag]")) { e.preventDefault(); provaGoogle(); return; }
     if (t.closest("[data-ass-orprova]")) { e.preventDefault(); A.esitoOR = !!t.closest(".ass-kcard"); provaOR(); return; }
     if (t.closest("[data-ass-oragg]")) { e.preventDefault(); const i = $("#ass-orinfo"); if (i) i.textContent = "⏳ Leggo l'elenco aggiornato…"; modelliOR(true).then((c) => { riempiOR(); if (i) i.textContent = `Elenco aggiornato: ${c.tutti.length} modelli gratuiti disponibili oggi.`; }).catch(() => { if (i) i.textContent = "Non riesco a leggere l'elenco adesso: riprova tra poco."; }); return; }
     if (t.closest("[data-ass-chiudimp]")) { A.okChiavi = ""; A.impost = false; A.errore = ""; aggiorna(); return; }

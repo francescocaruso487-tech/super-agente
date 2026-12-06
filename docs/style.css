@@ -1036,3 +1036,4 @@ p.ass-ctrl{padding:4px 8px;margin:4px 0}
 .ass-kesito:empty{display:none}
 .ass-ksalva{position:sticky;bottom:84px;z-index:3;display:flex;gap:10px;align-items:center;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}
 .ass-campo[hidden]{display:none!important}
+.ass-ptris{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}.ass-ptris:empty{display:none}
