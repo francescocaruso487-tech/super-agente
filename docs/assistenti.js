@@ -608,7 +608,25 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     put(K.mod, { k: key.slice(-6), t: Date.now(), lista });
     return lista;
   }
+  // 🌉 Ponte: Kilo, NVIDIA, SambaNova e Z.ai rifiutano le chiamate da un'app nel browser; se Francesco ha creato il ponte gratuito
+  // su Cloudflare (ass_ponte), le loro richieste passano da lì. Il codice del ponte è in replica/ponte-cloudflare.js e si copia dal pannello 🔑.
+  const PONTE_IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.sambanova.ai", "api.z.ai"];
+  const ponte = () => { let u = String(get("ass_ponte", "") || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u; return u; };
+  const viaPonte = (url) => { const p = ponte(); if (!p) return url; try { const u = new URL(url); if (PONTE_IA.includes(u.host)) return p + "/" + u.host + u.pathname + u.search; } catch (e) {} return url; };
+  const codicePonte = () => PONTE_CODICE.replace('const APP = "https://francescocaruso487-tech.github.io";', `const APP = "${location.origin}";`);
+  const PONTE_CODICE = "// 🌉 Ponte per Super Agente (Cloudflare Worker gratuito, senza carta).\n// Inoltra le richieste dell'app SOLO verso le IA che bloccano le chiamate dal browser e SOLO se arrivano dall'app.\n// Non salva niente: la chiave passa e basta. Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.\nconst APP = \"https://francescocaruso487-tech.github.io\";\nconst IA = [\"api.kilo.ai\", \"integrate.api.nvidia.com\", \"api.sambanova.ai\", \"api.z.ai\"];\nexport default {\n  async fetch(req) {\n    const o = req.headers.get(\"Origin\") || \"\";\n    const h = { \"Access-Control-Allow-Origin\": o || APP, \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\", \"Access-Control-Allow-Headers\": \"authorization,content-type\", \"Access-Control-Max-Age\": \"86400\", \"Vary\": \"Origin\" };\n    if (o && o !== APP) return new Response(\"Solo per l'app Super Agente\", { status: 403, headers: h });\n    if (req.method === \"OPTIONS\") return new Response(null, { status: 204, headers: h });\n    const u = new URL(req.url), [, host, ...resto] = u.pathname.split(\"/\");\n    if (!IA.includes(host)) return new Response(JSON.stringify({ ponte: \"Super Agente\", ok: !host }), { status: host ? 403 : 200, headers: { ...h, \"Content-Type\": \"application/json\" } });\n    const fh = new Headers(); for (const k of [\"authorization\", \"content-type\", \"accept\"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }\n    const r = await fetch(\"https://\" + host + \"/\" + resto.join(\"/\") + u.search, { method: req.method, headers: fh, body: req.method === \"GET\" ? undefined : await req.arrayBuffer() });\n    const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);\n    return new Response(r.body, { status: r.status, headers: out });\n  },\n};\n";
+  async function provaPonte() {
+    const out = $("#ass-esito-ponte"), scrivi = (h) => { if (out) out.innerHTML = h; };
+    const v = (($("#ass-ponte") || {}).value || "").trim(); if (v) put("ass_ponte", v);
+    const p = ponte(); if (!p) { scrivi("Prima incolla l'indirizzo del ponte (finisce con .workers.dev)."); return; }
+    scrivi("⏳ Provo il ponte…");
+    try { const r = await conTempo(p + "/", {}, 15000), d = await r.json().catch(() => ({}));
+      if (d.ponte === "Super Agente") { const sk = get("ass_skip", {}); Object.keys(sk).filter((k) => /^(kilo|nvidia|sambanova|zai)(#|$)/.test(k)).forEach((k) => delete sk[k]); put("ass_skip", sk); scrivi("✅ Il ponte funziona: Kilo, NVIDIA, SambaNova e Z.ai adesso passano da lì. Tocca 🧪 Prova tutte le IA per controllarle."); }
+      else scrivi("❌ A questo indirizzo risponde qualcos'altro: hai incollato il codice del ponte e toccato Deploy?"); }
+    catch (e) { scrivi("❌ Il ponte non risponde: controlla l'indirizzo (deve finire con .workers.dev) e che su Cloudflare tu abbia toccato Deploy dopo aver incollato il codice."); }
+  }
   const conTempo = (url, opz, ms) => {
+    url = viaPonte(url);
     const c = new AbortController(); A.ctrl = c;
     const t = setTimeout(() => c.abort(), ms);
     return fetch(url, { ...opz, signal: c.signal }).catch((e) => { const x = new Error(e.name === "AbortError" ? (A.annullato ? "ANNULLATO" : "TEMPO") : e.message); x.stato = e.name === "AbortError" && !A.annullato ? 408 : 0; throw x; }).finally(() => clearTimeout(t));
@@ -975,7 +993,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function provaTutte() {
     // i risultati restano in memoria (A.esiti, A.ptRis): se lo Studio si ridisegna durante la prova non si perdono
     A.esiti = {}; const scr = (h) => { A.ptRis = h; const r = $("#ass-provatutte"); if (r) r.innerHTML = h; };
-    const giro = [["openrouter", "OpenRouter", () => { A.esitoOR = true; return provaOR(); }], ...EXTRA.map((x) => [x.id, x.nome, () => provaForn(x.id)]),
+    const giro = [...(ponte() ? [["ponte", "Ponte", provaPonte]] : []), ["openrouter", "OpenRouter", () => { A.esitoOR = true; return provaOR(); }], ...EXTRA.map((x) => [x.id, x.nome, () => provaForn(x.id)]),
       ["groq", "Groq", () => provaForn("groq")], ["sambanova", "SambaNova", () => provaForn("sambanova")], ["zai", "Z.ai", () => provaForn("zai")], ["cohere", "Cohere", () => provaForn("cohere")],
       ["tavily", "Ricerca web", () => { A.esitoWeb = "tavily"; return provaWeb(); }], ["google", "Google", provaGoogle]];
     const ok = [], no = [], vuote = [], bloc = [];
@@ -989,7 +1007,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     }
     A.esiti.jina = A.esiti.tavily || ""; const j = $("#ass-esito-jina"); if (j) j.innerHTML = A.esiti.jina;
     scr(`<b>✅ Funzionano (${ok.length}):</b> ${esc(ok.join(", ") || "nessuna")}` +
-      (bloc.length ? `<br><b>🚫 Bloccate dal sito (${bloc.length}):</b> ${esc(bloc.join(", "))}<br><small>Non è colpa delle tue chiavi: questi servizi non accettano richieste che partono da un'app nel browser (come la nostra) e da qui non si può cambiare. L'app le salta senza perdere tempo; modelli simili li hai già con OpenRouter e le altre.</small>` : "") +
+      (bloc.length ? `<br><b>🚫 Bloccate dal sito (${bloc.length}):</b> ${esc(bloc.join(", "))}<br><small>Non è colpa delle tue chiavi: questi servizi non accettano richieste che partono da un'app nel browser (come la nostra) e da qui non si può cambiare. L'app le salta senza perdere tempo. ${!bloc.some((n) => /^(Kilo|NVIDIA|SambaNova|Z\.ai)/.test(n)) ? "" : ponte() ? "Il ponte è impostato ma non le fa passare: tocca 🧪 Prova nella scheda del ponte." : "Per sbloccare Kilo, NVIDIA, SambaNova e Z.ai crea il <b>🌉 Ponte</b> gratuito (scheda qui sotto, 10 minuti)."}</small>` : "") +
       (no.length ? `<br><b>❌ Non funzionano (${no.length}):</b><br>${no.map(([n, m]) => `• <b>${esc(n)}</b>: ${esc(m)}`).join("<br>")}<br><small>L'app le salta da sola e usa le altre.</small>` : "") +
       (vuote.length ? `<br><b>⚪ Senza chiave (${vuote.length}):</b> ${esc(vuote.join(", "))}` : ""));
     const r = $("#ass-provatutte"); if (r) r.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -1021,6 +1039,17 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
         scheda({ nome: "🟢 SambaNova", k: "skey", id: "sambanova", d: "gpt-oss, DeepSeek, Llama: poche richieste al giorno.", link: "https://cloud.sambanova.ai/apis", ph: "Incolla la chiave SambaNova", prv: ["f", "sambanova"] }),
         scheda({ nome: "⚫ Z.ai (GLM)", k: "zkey", id: "zai", d: "GLM Flash gratuiti.", link: "https://z.ai/manage-apikey/apikey-list", ph: "Incolla la chiave Z.ai", prv: ["f", "zai"] }),
         scheda({ nome: "🟤 Cohere", k: "ckey", id: "cohere", d: "Command: circa 1000 richieste al mese (Trial key).", link: "https://dashboard.cohere.com/api-keys", ph: "Incolla la chiave Cohere", prv: ["f", "cohere"] })]],
+      ["🌉 Ponte gratuito per le IA bloccate", "sblocca Kilo, NVIDIA, SambaNova e Z.ai (i loro siti rifiutano le app nel browser)", [`<div class="ass-kcard${ponte() ? " on" : ""}"><div class="ass-khead"><b>🌉 Ponte Cloudflare</b>${ponte() ? '<b class="ass-ok">✅ Impostato</b>' : '<b class="ass-manca">❌ Non ancora creato</b>'}</div>
+        <small class="ass-nota">Gratis, senza carta (100.000 richieste al giorno). Si crea una volta sola dal telefono, in circa 10 minuti.</small>
+        <details class="ass-kguida"${ponte() ? "" : " open"}><summary>Come si crea, passo passo</summary><ol class="ass-nota">
+          <li>Tocca qui sotto <b>📋 Copia il codice del ponte</b>.</li>
+          <li>Tocca <b>🔗 Apri Cloudflare</b> e registrati gratis con la tua email (non chiede la carta). Conferma l'email.</li>
+          <li>Nel menu scegli <b>Compute (Workers)</b> → <b>Workers e Pages</b> → <b>Crea</b> (Create) → <b>Inizia con Hello World</b>. Come nome scrivi <b>ponte</b> e tocca <b>Deploy</b>.</li>
+          <li>Tocca <b>Modifica codice</b> (Edit code), cancella tutto quello che c'è, tieni premuto e <b>Incolla</b>. Poi tocca <b>Deploy</b> (in alto a destra).</li>
+          <li>Copia l'indirizzo che compare (finisce con <b>.workers.dev</b>), incollalo nel campo qui sotto e tocca <b>Salva</b>, poi <b>🧪 Prova</b>.</li></ol></details>
+        <label class="ass-campo"><small>Indirizzo del ponte</small><input id="ass-ponte" type="url" inputmode="url" value="${esc(get("ass_ponte", ""))}" placeholder="ponte.tuonome.workers.dev" autocomplete="off"></label>
+        <div class="ass-vbtn"><button class="mini" data-ass-copiaponte>📋 Copia il codice del ponte</button><a class="mini ass-klink" href="https://dash.cloudflare.com/sign-up/workers-and-pages" target="_blank" rel="noopener">🔗 Apri Cloudflare</a><button class="mini" data-ass-provaponte>🧪 Prova</button></div>
+        <p class="ass-nota ass-kesito" id="ass-esito-ponte">${(A.esiti || {}).ponte || ""}</p></div>`]],
       ["④ Ricerca web gratuita", "così anche le IA gratuite cercano e verificano le fonti", [
         scheda({ nome: "🌐 Tavily", k: "tkey", id: "tavily", d: "1000 ricerche web al mese.", link: "https://app.tavily.com/home", ph: "Inizia con tvly-", prv: ["web"] }),
         scheda({ nome: "🔎 Jina", k: "jkey", id: "jina", d: "Ricerca web e lettura delle pagine ufficiali.", link: "https://jina.ai/api-dashboard/key-manager", ph: "Inizia con jina_", prv: ["web"] })]],
@@ -4465,6 +4494,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       const exK = EXTRA.filter((x) => x.k).map((x) => [x, val("#ass-" + x.k)]);
       if (exK.some(([x, kv]) => kv && kv.length < 16)) { A.errore = "Una delle chiavi delle altre IA gratuite sembra troppo corta: copiala intera."; aggiorna(); return; }
       if ($("#ass-libere")) put("ass_libere", !!$("#ass-libere").checked);
+      const ponteV = (($("#ass-ponte") || {}).value || "").trim(), pontePrima = get("ass_ponte", ""); if ($("#ass-ponte") && ponteV !== pontePrima) { put("ass_ponte", ponteV); const sk0 = get("ass_skip", {}); Object.keys(sk0).filter((k) => /^(kilo|nvidia|sambanova|zai)(#|$)/.test(k)).forEach((k) => delete sk0[k]); put("ass_skip", sk0); }
       if (!v && !o && !g && !sn && !co && !za && !wu && !wk && !tv && !ji && !exK.some(([, kv]) => kv) && !haIA()) { A.errore = "Incolla almeno una chiave (meglio quella di Google)."; aggiorna(); return; }
       const sk = get("ass_skip", {});
       if (v) { put(K.key, v); localStorage.removeItem(K.mod); }
@@ -4485,7 +4515,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       for (const kn of PIU) { const kv = val("#ass-piu-" + kn); if (!kv) continue; if (kv.length < 16) { A.errore = "Una delle chiavi in più sembra troppo corta: copiala intera."; aggiorna(); return; } if (kv !== get(K[kn], "") && !(PI[kn] || []).includes(kv)) { PI[kn] = [...(PI[kn] || []), kv].slice(0, 4); piuN++; } }
       if (piuN) put("ass_piu", PI);
       put("ass_skip", sk); A.errore = "";
-      const salv = [piuN && (piuN === 1 ? "una chiave in più" : piuN + " chiavi in più"), ...exK.filter(([, kv]) => kv).map(([x]) => x.nome), wu && wu !== wuPrima && "OmniRoute", wk && "chiave OmniRoute", v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
+      const salv = [ponteV !== pontePrima && (ponteV ? "ponte" : "ponte tolto"), piuN && (piuN === 1 ? "una chiave in più" : piuN + " chiavi in più"), ...exK.filter(([, kv]) => kv).map(([x]) => x.nome), wu && wu !== wuPrima && "OmniRoute", wk && "chiave OmniRoute", v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
       if (salv.length) { A.impost = true; A.okChiavi = "✅ Salvata: " + salv.join(", ") + ". Qui sotto vedi lo stato di tutte le chiavi; tocca Chiudi quando hai finito."; aggiorna(); const b = $("#studio-box"); if (b) b.scrollIntoView({ block: "start" }); }
       else { A.impost = false; aggiorna(); }
       return;
@@ -4495,6 +4525,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const kc = t.closest("[data-ass-kcambia]"); if (kc) { e.preventDefault(); const bx = $("#ass-kbox-" + kc.dataset.assKcambia); if (bx) { bx.hidden = false; const i = bx.querySelector("input"); if (i) i.focus(); } kc.disabled = true; return; }
     if (t.closest("[data-ass-provaw]")) { e.preventDefault(); const es = (t.closest(".ass-kcard") || document).querySelector(".ass-kesito"); A.esitoWeb = t.closest(".ass-kcard") && es ? es.id.replace("ass-esito-", "") : ""; provaWeb(); return; }
     const pf = t.closest("[data-ass-provaf]"); if (pf) { e.preventDefault(); provaForn(pf.dataset.assProvaf); return; }
+    if (t.closest("[data-ass-provaponte]")) { e.preventDefault(); provaPonte(); return; }
+    if (t.closest("[data-ass-copiaponte]")) { e.preventDefault(); const b = t.closest("[data-ass-copiaponte]"), fatto = () => { b.textContent = "✅ Codice copiato: ora apri Cloudflare"; };
+      (navigator.clipboard ? navigator.clipboard.writeText(codicePonte()) : Promise.reject()).then(fatto).catch(() => { const ta = document.createElement("textarea"); ta.value = codicePonte(); document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); fatto(); } catch (x) {} ta.remove(); }); return; }
     if (t.closest("[data-ass-provatutte]")) { e.preventDefault(); const b = t.closest("[data-ass-provatutte]"); b.disabled = true; provaTutte().finally(() => { b.disabled = false; }); return; }
     if (t.closest("[data-ass-provag]")) { e.preventDefault(); provaGoogle(); return; }
     if (t.closest("[data-ass-orprova]")) { e.preventDefault(); A.esitoOR = !!t.closest(".ass-kcard"); provaOR(); return; }

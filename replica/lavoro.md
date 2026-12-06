@@ -407,3 +407,7 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - «🧪 Prova» di ogni IA: se il primo modello non esiste più (404/400/«not exist/unavailable») prova i 2 successivi, così una chiave buona non sembra rotta. Prova di Groq e delle EXTRA online rilegge sempre l'elenco.
 - «Prova tutte»: nuovo gruppo «🚫 Bloccate dal sito» (non dipende dalle chiavi) separato dai veri errori.
 - Test: riserve.py ora risponde anche al GET /models di Groq.
+## v189 — 🌉 Ponte Cloudflare per le IA bloccate (6/12/2026)
+- Kilo, NVIDIA, SambaNova e Z.ai rifiutano le chiamate dal browser (CORS). Soluzione senza carta: un Cloudflare Worker gratuito (100.000 richieste/giorno) che Francesco crea dal telefono. Codice in `replica/ponte-cloudflare.js` (copiato dall'app con l'origine giusta, `codicePonte()`): inoltra SOLO verso quei 4 siti, SOLO dall'origine dell'app (altrimenti 403), passa solo Authorization/Content-Type/Accept, non salva niente; la radice risponde `{"ponte":"Super Agente"}`.
+- App: `ass_ponte` (indirizzo .workers.dev); `conTempo` passa da `viaPonte(url)`, che riscrive `https://<host>/…` in `<ponte>/<host>/…` solo per `PONTE_IA`. Scheda «🌉 Ponte Cloudflare» nel pannello 🔑 con guida in 5 passi, «📋 Copia il codice del ponte», «🔗 Apri Cloudflare», «🧪 Prova» (`provaPonte`, salva l'indirizzo e toglie i salti di quelle 4 IA). «Prova tutte» prova prima il ponte.
+- Test: `replica/test/e2e/ponte_cloudflare.py` (nessuna chiamata diretta ai 4 siti quando il ponte c'è).
