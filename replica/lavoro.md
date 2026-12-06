@@ -371,3 +371,10 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - Ordine in `rispondiRiserve`: OmniRoute per primo, poi OpenRouter, Groq, SambaNova, Z.ai, Cohere; Gemini sempre ultima. Spento (errore di rete) → saltato 5 minuti; 502/503/429 (nessuna IA libera) → saltato 15 minuti.
 - Pannello 🔑: riga di stato, sezione con istruzioni (CORS: aggiungere l'indirizzo dell'app nel pannello di OmniRoute; Chrome può chiedere il permesso per la rete locale), «🧪 Prova OmniRoute»; consumi 📊 con la riga OmniRoute.
 - Test: `replica/test/e2e/omniroute.py`.
+## v183 — Le IA gratuite di OmniRoute direttamente dal telefono (6/12/2026)
+- Francesco non ha PC e non vuole Termux: le IA gratuite dell'elenco di OmniRoute (open-sse/config/freeModelCatalog.data.ts e registry/*) chiamate direttamente dall'app, tabella `EXTRA` in assistenti.js.
+- Senza chiave (attive da subito, casella `ass_libere`, predefinita sì): **Kilo** (api.kilo.ai/api/gateway, `kilo-auto/free`) e **OVHcloud** (oai.endpoints.kepler.ai.cloud.ovh.net, gpt-oss-120b, 2 al minuto per modello). Con chiave gratuita senza carta: **Requesty** (`ass_rkey`, ~200/giorno), **NVIDIA** (`ass_nkey`), **SEA-LION** (`ass_lkey`); Kilo accetta anche una chiave (`ass_kkey`).
+- Giro: OmniRoute → OpenRouter → Groq → Kilo → Requesty → NVIDIA → SambaNova → Z.ai → SEA-LION → Cohere → OVHcloud → Gemini ultima. Se un servizio blocca le chiamate dal browser (CORS) l'app lo salta per un'ora da sola; «🧪 Prova» per ognuno.
+- Con le IA senza chiave `haIA()` è vero anche senza chiavi: l'app funziona appena installata. I test vecchi mettono `ass_libere=false`.
+- Non aggiunte: Cloudflare Workers AI (serve ID account e la sua API non accetta chiamate dal browser), Pollinations e LLM7 (piano gratuito chiuso secondo l'elenco OmniRoute), rivenditori poco noti.
+- Test: `replica/test/e2e/ia_gratis_omniroute.py`.

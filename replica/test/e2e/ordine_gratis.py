@@ -12,7 +12,7 @@ with sync_playwright() as p:
     br=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=br.new_context(viewport={"width":412,"height":915},service_workers="block")
     ctx.route("https://openrouter.ai/**",orr); ctx.route("https://generativelanguage.googleapis.com/**",gem)
-    ctx.add_init_script("localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_coll','false');if(!localStorage.ass_ordine_173)localStorage.setItem('ass_ordine','\"google\"')")
+    ctx.add_init_script("localStorage.setItem('ass_libere','false');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_coll','false');if(!localStorage.ass_ordine_173)localStorage.setItem('ass_ordine','\"google\"')")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8793/"); pg.wait_for_timeout(1500)
     print("ordine dopo l'aggiornamento (era google):",pg.evaluate("localStorage.ass_ordine"))

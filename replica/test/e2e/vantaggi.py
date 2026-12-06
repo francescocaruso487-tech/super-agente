@@ -18,7 +18,7 @@ with sync_playwright() as p:
     ctx.route("https://generativelanguage.googleapis.com/**",gem)
     ctx.route("https://ntfy.sh/**",lambda r:(ntfy.append((r.request.headers.get("title"),r.request.post_data)),r.fulfill(json={}))[1])
     ctx.route("**/data/catasto/config.json",lambda r:r.fulfill(json={"topic_avvisi":"prova"}))
-    ctx.add_init_script("localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_titoli_ok','true')")
+    ctx.add_init_script("localStorage.setItem('ass_libere','false');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_titoli_ok','true')")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8793/"); pg.wait_for_timeout(1500)
     pg.evaluate("vaiTab('studio'); window.aggiornaStudio()"); pg.wait_for_timeout(300)

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     ctx=br.new_context(viewport={"width":412,"height":915},service_workers="block")
     ctx.route("https://openrouter.ai/**",orr); ctx.route("https://api.tavily.com/**",tav); ctx.route("https://s.jina.ai/**",jina); ctx.route("https://generativelanguage.googleapis.com/**",gem)
     ctx.route("**/data/catasto/config.json",lambda r:r.fulfill(json={}))
-    ctx.add_init_script("localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_titoli_ok','true');localStorage.setItem('ass_avvisi','\"no\"')")
+    ctx.add_init_script("localStorage.setItem('ass_libere','false');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_titoli_ok','true');localStorage.setItem('ass_avvisi','\"no\"')")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8793/"); pg.wait_for_timeout(1500)
     pg.evaluate("vaiTab('studio'); window.aggiornaStudio()"); pg.wait_for_timeout(300)

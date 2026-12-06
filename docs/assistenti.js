@@ -96,7 +96,7 @@
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
   if (window.CALCOLI) window.CALCOLI.CALC.forEach((c) => { if (["iva", "interessi", "combinazioni", "trave", "costoaz"].includes(c.id) && !c.per.includes("costruttore")) c.per.push("costruttore"); });
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
-  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", wurl: "ass_wurl", wkey: "ass_wkey", wmod: "ass_wmod", tkey: "ass_tkey", jkey: "ass_jkey" };
+  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", wurl: "ass_wurl", wkey: "ass_wkey", wmod: "ass_wmod", kkey: "ass_kkey", rkey: "ass_rkey", nkey: "ass_nkey", lkey: "ass_lkey", tkey: "ass_tkey", jkey: "ass_jkey" };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   // salvataggio: se la memoria dell'app è piena non perdiamo dati in silenzio
   const put = (k, v) => {
@@ -115,7 +115,18 @@
   if (!get("ass_ordine_173", false)) { put("ass_ordine", "riserve"); put("ass_ordine_173", true); } // 5/12: Francesco vuole prima le IA gratuite, Google per ultima
   // OmniRoute: router gratuito che gira sul telefono (Termux) o su un PC di casa; l'indirizzo lo scrive Francesco
   const omniURL = () => { let u = String(get(K.wurl, "") || "").trim().replace(/\/+$/, ""); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "http://" + u; if (!/\/v1$/i.test(u)) u = u.replace(/\/v1\/.*$/i, "") + "/v1"; return u; };
-  const riserve = () => !!(omniURL() || get(K.okey, "") || get(K.gkey, "") || get(K.skey, "") || get(K.ckey, "") || get(K.zkey, ""));
+  // Altre IA gratuite prese dall'elenco di OmniRoute, chiamate direttamente dal telefono (niente server).
+  // Kilo e OVHcloud rispondono anche SENZA chiave (con la chiave gratuita hanno limiti più larghi).
+  const EXTRA = [
+    { id: "kilo", nome: "Kilo", url: "https://api.kilo.ai/api/gateway", k: "kkey", libera: true, mod: ["kilo-auto/free", "nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"], ic: "🟡", lim: "gratis senza chiave (sceglie da solo un modello libero)", link: "https://app.kilo.ai/profile", d: "funziona anche senza chiave: sceglie da solo un modello gratuito" },
+    { id: "requesty", nome: "Requesty", url: "https://router.requesty.ai/v1", k: "rkey", mod: ["google/gemma-4-31b-it", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"], ic: "🔴", lim: "circa 200 al giorno", link: "https://app.requesty.ai/api-keys", d: "circa 200 richieste gratis al giorno (Gemma, Nemotron)" },
+    { id: "nvidia", nome: "NVIDIA", url: "https://integrate.api.nvidia.com/v1", k: "nkey", mod: ["nvidia/nemotron-3.5-super-vl-120b-a12b"], ic: "🟩", lim: "circa 40 al minuto", link: "https://build.nvidia.com/settings/api-keys", d: "Nemotron 120B gratis (circa 40 al minuto)" },
+    { id: "sealion", nome: "SEA-LION", url: "https://api.sea-lion.ai/v1", k: "lkey", mod: ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT", "aisingapore/Llama-SEA-LION-v3.5-70B-R"], ic: "🦁", lim: "gratis con limite per minuto", link: "https://playground.sea-lion.ai/key-manager", d: "Qwen e Llama gratis (progetto pubblico di Singapore)" },
+    { id: "ovh", nome: "OVHcloud", url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", k: "", libera: true, mod: ["gpt-oss-120b", "Qwen3.6-27B", "Mistral-Small-3.2-24B-Instruct-2506"], ic: "🔷", lim: "senza chiave, 2 al minuto per modello", link: "https://endpoints.ai.cloud.ovh.net/", d: "europea, senza chiave: 2 richieste al minuto per modello" },
+  ];
+  const libere = () => get("ass_libere", true) !== false;
+  const usaExtra = (x) => !!((x.k && get(K[x.k], "")) || (x.libera && libere()));
+  const riserve = () => !!(EXTRA.some(usaExtra) || omniURL() || get(K.okey, "") || get(K.gkey, "") || get(K.skey, "") || get(K.ckey, "") || get(K.zkey, ""));
   const haCercaWeb = () => !!(get(K.tkey, "") || get(K.jkey, ""));
   const haIA = () => !!(get(K.key, "") || riserve());
   const figura = () => FIGURE.find((f) => f.id === A.fig) || FIGURE[0];
@@ -754,7 +765,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function chiamaOAI(url, key, modello, msgs, extraH, maxTok) {
     const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}), ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, 90000);
     const d = await r.json().catch(() => ({}));
-    contaUso(modello, r.status, (d.usage || {}).total_tokens, { [OR]: "OpenRouter", [GQ]: "Groq", [SN]: "SambaNova", [CO]: "Cohere", [ZA]: "Z.ai" }[url] || (url === omniURL() ? "OmniRoute" : ""));
+    contaUso(modello, r.status, (d.usage || {}).total_tokens, { [OR]: "OpenRouter", [GQ]: "Groq", [SN]: "SambaNova", [CO]: "Cohere", [ZA]: "Z.ai" }[url] || (url === omniURL() ? "OmniRoute" : (EXTRA.find((x) => x.url === url) || {}).nome || ""));
     const err = d.error || (((d.choices || [])[0] || {}).error);
     if (!r.ok || err) { const em = err && (err.message || err); const e = new Error(typeof em === "string" ? em : "Errore " + r.status); e.stato = r.ok ? +((err || {}).code) || 500 : r.status; throw e; }
     return ((((d.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
@@ -765,10 +776,14 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const wu = omniURL(); if (wu && !(salta.omniroute > Date.now())) forn.push(["OmniRoute", "omniroute", wu, get(K.wkey, ""), [get(K.wmod, "") || "auto"], {}, 4096]); // per prima: sceglie lei tra tante IA gratuite
     if (ok && !(salta.openrouter > Date.now())) forn.push(["OpenRouter", "openrouter", OR, ok, await listaOR(), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192]);
     if (gk && !(salta.groq > Date.now())) forn.push(["Groq", "groq", GQ, gk, GROQ_MOD, {}, 4096]);
+    const exF = (ids) => EXTRA.filter((x) => ids.includes(x.id) && usaExtra(x) && !(salta[x.id] > Date.now())).forEach((x) => forn.push([x.nome, x.id, x.url, x.k ? get(K[x.k], "") : "", x.mod, {}, 4096]));
+    exF(["kilo", "requesty", "nvidia"]);
     const sn = get(K.skey, ""), co = get(K.ckey, "");
     if (sn && !(salta.sambanova > Date.now())) forn.push(["SambaNova", "sambanova", SN, sn, await modelliForn("sambanova", SN, sn, [/gpt-oss-120b/i, /deepseek-v3|deepseek-r1/i, /llama-3\.3-70b/i, /maverick|llama-4/i, /qwen3/i, /gemma/i], SN_MOD), {}, 4096]);
     const za = get(K.zkey, ""); if (za && !(salta.zai > Date.now())) forn.push(["Z.ai GLM", "zai", ZA, za, ZA_MOD, {}, 4096]);
+    exF(["sealion"]);
     if (co && !(salta.cohere > Date.now())) forn.push(["Cohere", "cohere", CO, co, await modelliForn("cohere", CO, co, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)), {}, 4096]);
+    exF(["ovh"]); // OVHcloud per ultima tra le gratuite: senza chiave ma lenta (2 al minuto)
     // 🔍 doppio controllo: il controllore deve essere un'IA DIVERSA da quella che ha scritto (stesso fornitore = stessi errori)
     if (opz.evita) { const ev = String(opz.evita).split(" · ")[0].toLowerCase(), alt = forn.filter((f) => f[0].toLowerCase() !== ev); if (alt.length) forn.splice(0, forn.length, ...alt); }
     // ⚖️ 4 voci: ogni voce parte da un fornitore diverso, così i punti di vista non vengono tutti dalla stessa IA
@@ -862,6 +877,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function provaForn(id) {
     const out = $("#ass-provaf"), scrivi = (h) => { if (out) out.innerHTML = h; };
     if (id === "omniroute") { const u = (($("#ass-wurl") || {}).value || "").trim(), k = (($("#ass-wkey") || {}).value || "").replace(/\s+/g, ""), md = (($("#ass-wmod") || {}).value || "").trim(); if (u) put(K.wurl, u); if (k) put(K.wkey, k); if ($("#ass-wmod")) put(K.wmod, md); }
+    const ex = EXTRA.find((x) => x.id === id);
+    if (ex) { const out2 = $("#ass-provaf"), scr = (h) => { if (out2) out2.innerHTML = h; }; const kk = ex.k ? ((($("#ass-" + ex.k) || {}).value || "").replace(/\s+/g, "") || get(K[ex.k], "")) : "";
+      if (!kk && !ex.libera) { scr(`Prima incolla la chiave ${ex.nome}.`); return; }
+      scr(`⏳ Provo ${ex.nome}${kk ? "" : " senza chiave"}…`); const t0 = Date.now();
+      try { const txt = await chiamaOAI(ex.url, kk, ex.mod[0], [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); const sk = get("ass_skip", {}); delete sk[ex.id]; put("ass_skip", sk); scr(`✅ <b>${ex.nome}</b> funziona dal telefono (${esc(ex.mod[0])}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»`); }
+      catch (e) { scr(`❌ ${ex.nome}: ${esc(e.stato === 401 || e.stato === 403 ? (kk ? "chiave non valida" : "senza chiave non risponde: prendi la chiave gratuita") : e.stato === 429 ? "richieste gratuite finite per ora, riprova tra poco" : e.stato === 0 ? "questo servizio non accetta chiamate dalle app nel browser, oppure manca la rete: l'app lo salta da sola" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message)}.`); }
+      return; }
     const D = { omniroute: ["OmniRoute", omniURL(), "#ass-wkey", K.wkey, () => [get(K.wmod, "") || "auto"]], zai: ["Z.ai", ZA, "#ass-zkey", K.zkey, () => ZA_MOD], groq: ["Groq", GQ, "#ass-gkey", K.gkey, () => GROQ_MOD], sambanova: ["SambaNova", SN, "#ass-skey", K.skey, (k) => modelliForn("sambanova", SN, k, [/gpt-oss-120b/i, /deepseek-v3/i, /llama-3\.3-70b/i], SN_MOD)], cohere: ["Cohere", CO, "#ass-ckey", K.ckey, (k) => modelliForn("cohere", CO, k, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i], CO_MOD)] }[id];
     if (!D) return; const [nome, url, campo, kk, mods] = D, k = (($(campo) || {}).value || "").replace(/\s+/g, "") || get(kk, "");
     if (id === "omniroute" && !url) { scrivi("Prima scrivi l'indirizzo di OmniRoute (per esempio localhost:20128)."); return; }
@@ -883,7 +905,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
     const fine = (k) => { const v = get(k, ""); return v ? "…" + v.slice(-4) : ""; };
-    const stato = [["🔵 Google Gemini", K.key, "la principale: legge anche documenti e cerca sul web", "https://aistudio.google.com/apikey"], ["🔀 OmniRoute", K.wurl, "router gratuito: gira sul tuo telefono e sceglie tra tante IA gratuite", "https://github.com/cheaper-inference/OmniRoute/blob/main/docs/guides/TERMUX_GUIDE.md"], ["🟣 OpenRouter", K.okey, "tanti modelli gratuiti open source", "https://openrouter.ai/keys"], ["🟠 Groq", K.gkey, "riserva veloce", "https://console.groq.com/keys"], ["🟢 SambaNova", K.skey, "gpt-oss, DeepSeek, Llama: poche richieste al giorno", "https://cloud.sambanova.ai/apis"], ["🟤 Cohere", K.ckey, "Command: circa 1000 richieste al mese", "https://dashboard.cohere.com/api-keys"], ["⚫ Z.ai (GLM)", K.zkey, "GLM Flash gratuiti", "https://z.ai/manage-apikey/apikey-list"], ["🌐 Tavily", K.tkey, "ricerca web per le IA gratuite: 1000 al mese", "https://app.tavily.com/home"], ["🔎 Jina", K.jkey, "ricerca web e lettura delle pagine ufficiali", "https://jina.ai/api-dashboard/key-manager"]]
+    const stato = [["🔵 Google Gemini", K.key, "la principale: legge anche documenti e cerca sul web", "https://aistudio.google.com/apikey"], ["🔀 OmniRoute", K.wurl, "router gratuito: gira sul tuo telefono e sceglie tra tante IA gratuite", "https://github.com/cheaper-inference/OmniRoute/blob/main/docs/guides/TERMUX_GUIDE.md"], ["🟣 OpenRouter", K.okey, "tanti modelli gratuiti open source", "https://openrouter.ai/keys"], ...EXTRA.filter((x) => x.k).map((x) => [x.ic + " " + x.nome, K[x.k], x.d, x.link]), ["🟠 Groq", K.gkey, "riserva veloce", "https://console.groq.com/keys"], ["🟢 SambaNova", K.skey, "gpt-oss, DeepSeek, Llama: poche richieste al giorno", "https://cloud.sambanova.ai/apis"], ["🟤 Cohere", K.ckey, "Command: circa 1000 richieste al mese", "https://dashboard.cohere.com/api-keys"], ["⚫ Z.ai (GLM)", K.zkey, "GLM Flash gratuiti", "https://z.ai/manage-apikey/apikey-list"], ["🌐 Tavily", K.tkey, "ricerca web per le IA gratuite: 1000 al mese", "https://app.tavily.com/home"], ["🔎 Jina", K.jkey, "ricerca web e lettura delle pagine ufficiali", "https://jina.ai/api-dashboard/key-manager"]]
       .map(([n, k, d, l]) => k === K.wurl ? `<div class="ass-comp ass-chrow"><span><b>${n}</b><br><small class="ass-nota">${d}</small><br><a class="ass-linkchiave" href="${l}" target="_blank" rel="noopener">🔗 Come si installa (guida Termux)</a></span><span>${omniURL() ? `<b class="ass-ok">✅ impostato</b><br><small class="ass-nota">${esc(omniURL().replace(/^https?:\/\//, ""))}</small>` : '<b class="ass-manca">❌ non impostato</b>'}</span></div>` : `<div class="ass-comp ass-chrow"><span><b>${n}</b><br><small class="ass-nota">${d}</small><br><a class="ass-linkchiave" href="${l}" target="_blank" rel="noopener">🔗 ${get(k, "") ? "Vedi o cambia la chiave sul sito" : "Prendi la chiave sul sito"}</a></span><span>${get(k, "") ? `<b class="ass-ok">✅ salvata</b><br><small class="ass-nota">finisce con ${esc(fine(k))}</small>` : '<b class="ass-manca">❌ manca</b>'}</span></div>`).join("");
     return `<div class="ass-box"><h3>🤖 Assistenti professionali</h3>
       <p>Fai domande a un commercialista, geometra, ingegnere, notaio… virtuale che conosce anche gli aggiornamenti raccolti dall'app. Usa l'IA gratuita di Google (Gemini): serve una tua chiave personale, gratis, una sola volta.</p>
@@ -894,7 +916,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <label class="ass-campo"><small>🔑 Chiave Google Gemini${ha(K.key)}</small><input id="ass-key" type="password" placeholder="${get(K.key, "") ? "Salvata (" + esc(fine(K.key)) + "): incolla qui solo per cambiarla" : "Incolla la chiave (inizia con AQ. o AIza)"}" autocomplete="off"></label>
       <details class="ass-vimp" open><summary>🛟 IA di riserva quando Google finisce le richieste (facoltative, gratis)</summary>
       <p class="ass-nota">Rispondono solo col testo: non leggono i documenti allegati e non cercano sul web (per quelle domande l'app usa sempre Google).</p>
-      <label class="ass-campo"><small>Chi risponde per primo</small><select id="ass-ordine"><option value="riserve"${get("ass_ordine", "riserve") === "riserve" ? " selected" : ""}>Prima le IA di riserva (OmniRoute, OpenRouter, Groq, SambaNova, Cohere, Z.ai), Google alla fine</option><option value="google"${get("ass_ordine", "riserve") === "google" ? " selected" : ""}>Prima Google, le riserve quando finisce</option></select></label>
+      <label class="ass-campo"><small>Chi risponde per primo</small><select id="ass-ordine"><option value="riserve"${get("ass_ordine", "riserve") === "riserve" ? " selected" : ""}>Prima tutte le IA gratuite, Google alla fine</option><option value="google"${get("ass_ordine", "riserve") === "google" ? " selected" : ""}>Prima Google, le riserve quando finisce</option></select></label>
       <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA gratuite in una volta (prova per prima)</summary>
       <p class="ass-nota">OmniRoute è un programma gratuito che va <b>acceso</b> sul telefono (con l'app Termux) o su un PC di casa: si collegano lì gli account gratuiti (Groq, NVIDIA, Cloudflare, Kilo, GLM…) e lui sceglie ogni volta quello libero. Non regala richieste in più da solo: mette insieme quelle gratuite di tanti servizi. Se è spento l'app lo salta e passa alle altre, senza errori.</p>
       <ol class="ass-nota"><li>Installa <b>Termux</b> (da F-Droid) e scrivi: <code>pkg install nodejs git</code> poi <code>npx -y omniroute@latest</code></li><li>Nelle impostazioni Android togli a Termux l'ottimizzazione della batteria, così resta acceso.</li><li>Apri <b>localhost:20128</b> nel browser: collega gli account gratuiti (Providers), crea una chiave (API Keys) e in Sicurezza → CORS aggiungi <b>${esc(location.origin)}</b>.</li><li>Scrivi qui sotto indirizzo e chiave, poi tocca 🧪 Prova OmniRoute.</li></ol>
@@ -910,6 +932,10 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <label class="ass-campo"><small>SambaNova: chiave da <a href="https://cloud.sambanova.ai/apis" target="_blank" rel="noopener"><b>cloud.sambanova.ai</b></a>${ha(K.skey)}</small><input id="ass-skey" type="password" placeholder="${get(K.skey, "") ? "Salvata (" + esc(fine(K.skey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave SambaNova"}" autocomplete="off"></label>
       <label class="ass-campo"><small>Cohere: chiave da <a href="https://dashboard.cohere.com/api-keys" target="_blank" rel="noopener"><b>dashboard.cohere.com</b></a> (Trial key)${ha(K.ckey)}</small><input id="ass-ckey" type="password" placeholder="${get(K.ckey, "") ? "Salvata (" + esc(fine(K.ckey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave Cohere"}" autocomplete="off"></label>
       <label class="ass-campo"><small>Z.ai (GLM): chiave da <a href="https://z.ai/manage-apikey/apikey-list" target="_blank" rel="noopener"><b>z.ai</b></a>${ha(K.zkey)}</small><input id="ass-zkey" type="password" placeholder="${get(K.zkey, "") ? "Salvata (" + esc(fine(K.zkey)) + "): incolla qui solo per cambiarla" : "Incolla la chiave Z.ai"}" autocomplete="off"></label>
+      <p class="ass-nota"><b>🆓 Altre IA gratuite (dall'elenco di OmniRoute), tutte dal telefono</b>: Kilo e OVHcloud funzionano anche senza chiave; per le altre la chiave è gratis e senza carta.</p>
+      <div class="ass-check"><label><input type="checkbox" id="ass-libere"${libere() ? " checked" : ""}> Usa anche le IA gratuite che non chiedono chiave (Kilo, OVHcloud)</label></div>
+      ${EXTRA.filter((x) => x.k).map((x) => `<label class="ass-campo"><small>${x.nome}: chiave da <a href="${x.link}" target="_blank" rel="noopener"><b>${x.link.replace(/^https:\/\/|\/.*$/g, "")}</b></a>${x.libera ? " (facoltativa)" : ""}${ha(K[x.k])}</small><input id="ass-${x.k}" type="password" placeholder="${get(K[x.k], "") ? "Salvata (" + esc(fine(K[x.k])) + "): incolla qui solo per cambiarla" : "Incolla la chiave " + x.nome}" autocomplete="off"></label>`).join("")}
+      <div class="ass-vbtn">${EXTRA.map((x) => `<button class="mini" data-ass-provaf="${x.id}">🧪 Prova ${x.nome}</button>`).join("")}</div>
       <div class="ass-vbtn"><button class="mini" data-ass-provaf="groq">🧪 Prova Groq</button><button class="mini" data-ass-provaf="sambanova">🧪 Prova SambaNova</button><button class="mini" data-ass-provaf="cohere">🧪 Prova Cohere</button><button class="mini" data-ass-provaf="zai">🧪 Prova Z.ai</button></div>
       <p class="ass-nota"><b>🌐 Ricerca web gratuita per le IA gratuite</b>: così cercano e verificano le fonti anche loro, e Gemini resta l'ultima.</p>
       <label class="ass-campo"><small>Tavily: chiave da <a href="https://app.tavily.com/home" target="_blank" rel="noopener"><b>app.tavily.com</b></a> (1000 ricerche al mese gratis)${ha(K.tkey)}</small><input id="ass-tkey" type="password" placeholder="${get(K.tkey, "") ? "Salvata (" + esc(fine(K.tkey)) + "): incolla qui solo per cambiarla" : "Inizia con tvly-"}" autocomplete="off"></label>
@@ -1900,8 +1926,8 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   const oggiK = () => new Date().toISOString().slice(0, 10);
   const fornitore = (m) => /:free$|^openrouter\//.test(m) ? "OpenRouter" : /gemini|gemma/.test(m) ? "Google" : "Groq";
   // conteggio per IA (Google, OpenRouter, Groq): richieste, token, «limite raggiunto»; oggi e questo mese
-  const LIMITI = { OmniRoute: "somma dei piani gratuiti collegati nel suo pannello", Google: "dipende dal modello (circa 20 al giorno sui Flash)", OpenRouter: "50 al giorno (1000 dopo la ricarica di 10 $)", Groq: "circa 1000 al giorno per modello", SambaNova: "circa 20 al giorno per modello", Cohere: "circa 1000 al mese", "Z.ai": "modelli Flash gratuiti (limite per minuto)", Tavily: "1000 ricerche web al mese", Jina: "10 milioni di token gratis all'iscrizione" };
-  const ICONA = { OmniRoute: "🔀", Google: "🔵", OpenRouter: "🟣", Groq: "🟠", SambaNova: "🟢", Cohere: "🟤", "Z.ai": "⚫", Tavily: "🌐", Jina: "🔎" };
+  const LIMITI = { ...Object.fromEntries(EXTRA.map((x) => [x.nome, x.lim])), OmniRoute: "somma dei piani gratuiti collegati nel suo pannello", Google: "dipende dal modello (circa 20 al giorno sui Flash)", OpenRouter: "50 al giorno (1000 dopo la ricarica di 10 $)", Groq: "circa 1000 al giorno per modello", SambaNova: "circa 20 al giorno per modello", Cohere: "circa 1000 al mese", "Z.ai": "modelli Flash gratuiti (limite per minuto)", Tavily: "1000 ricerche web al mese", Jina: "10 milioni di token gratis all'iscrizione" };
+  const ICONA = { ...Object.fromEntries(EXTRA.map((x) => [x.nome, x.ic])), OmniRoute: "🔀", Google: "🔵", OpenRouter: "🟣", Groq: "🟠", SambaNova: "🟢", Cohere: "🟤", "Z.ai": "⚫", Tavily: "🌐", Jina: "🔎" };
   function contaUso(modello, stato, tok, forn) {
     const fo = forn || fornitore(modello), tk = +tok || 0;
     const u = get("ass_uso", {}); if (u.g !== oggiK()) { u.g = oggiK(); u.n = 0; u.m = {}; u.q = 0; u.qa = null; u.qf = {}; u.f = {}; u.mt = {}; u.t = 0; }
@@ -1933,10 +1959,10 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   }
   function pannelloUso() {
     const u = usoOggi(), ms = get("ass_uso_mese", {}), mese = ms.k === oggiK().slice(0, 7) ? ms.f || {} : {};
-    const chiave = { OmniRoute: omniURL(), Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, ""), "Z.ai": get(K.zkey, ""), Tavily: get(K.tkey, ""), Jina: get(K.jkey, "") };
+    const chiave = { ...Object.fromEntries(EXTRA.map((x) => [x.nome, usaExtra(x)])), OmniRoute: omniURL(), Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, ""), "Z.ai": get(K.zkey, ""), Tavily: get(K.tkey, ""), Jina: get(K.jkey, "") };
     const st = storiaUso(), oggi = oggiK(), sett = somma(st, inizioSettimana(), oggi), mStor = somma(st, oggi.slice(0, 7) + "-01", oggi);
     const cella = (x) => `<span><b>${x[0]}</b><small>${nTok(x[1])} tok</small></span>`;
-    const forn = ["OmniRoute", "OpenRouter", "Groq", "SambaNova", "Z.ai", "Cohere", "Tavily", "Jina", "Google"];
+    const forn = ["OmniRoute", "OpenRouter", "Groq", "Kilo", "Requesty", "NVIDIA", "SambaNova", "Z.ai", "SEA-LION", "Cohere", "OVHcloud", "Tavily", "Jina", "Google"];
     const righe = `<div class="ass-usot"><div class="ass-usoh"><span></span><span>Oggi</span><span>Settimana</span><span>Mese</span></div>` + forn.map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 }, w = sett[fo] || [0, 0], mm = mStor[fo] || [0, 0];
       const mx = [Math.max(m.n, mm[0]), Math.max(m.t, mm[1])];
       return `<div class="ass-usor"><span><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : `<small class="ass-manca">${fo === "OmniRoute" ? "non impostato" : "senza chiave"}</small>`}${f.q ? `<small class="ass-uso-warn">⚠️ limite ${f.q}×</small>` : ""}</span>${cella([f.n, f.t])}${cella([Math.max(w[0], f.n), Math.max(w[1], f.t)])}${cella(mx)}</div>`; }).join("") + `</div>
@@ -4316,7 +4342,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (tv && !/^tvly-[\w-]{10,}$/.test(tv)) { A.errore = "La chiave Tavily non sembra corretta: deve iniziare con tvly-."; aggiorna(); return; }
       if (ji && !/^jina_\w{10,}$/.test(ji)) { A.errore = "La chiave Jina non sembra corretta: deve iniziare con jina_."; aggiorna(); return; }
       if (za && za.length < 20) { A.errore = "La chiave Z.ai sembra troppo corta: copiala intera."; aggiorna(); return; }
-      if (!v && !o && !g && !sn && !co && !za && !wu && !wk && !tv && !ji && !haIA()) { A.errore = "Incolla almeno una chiave (meglio quella di Google)."; aggiorna(); return; }
+      const exK = EXTRA.filter((x) => x.k).map((x) => [x, val("#ass-" + x.k)]);
+      if (exK.some(([x, kv]) => kv && kv.length < 16)) { A.errore = "Una delle chiavi delle altre IA gratuite sembra troppo corta: copiala intera."; aggiorna(); return; }
+      if ($("#ass-libere")) put("ass_libere", !!$("#ass-libere").checked);
+      if (!v && !o && !g && !sn && !co && !za && !wu && !wk && !tv && !ji && !exK.some(([, kv]) => kv) && !haIA()) { A.errore = "Incolla almeno una chiave (meglio quella di Google)."; aggiorna(); return; }
       const sk = get("ass_skip", {});
       if (v) { put(K.key, v); localStorage.removeItem(K.mod); }
       if (o) { put(K.okey, o); delete sk.openrouter; }
@@ -4324,6 +4353,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (sn) { put(K.skey, sn); delete sk.sambanova; localStorage.removeItem("ass_mod_sambanova"); }
       if (co) { put(K.ckey, co); delete sk.cohere; localStorage.removeItem("ass_mod_cohere"); }
       if (za) { put(K.zkey, za); delete sk.zai; }
+      exK.forEach(([x, kv]) => { if (kv) { put(K[x.k], kv); delete sk[x.id]; } });
       const wuPrima = get(K.wurl, ""); if ($("#ass-wurl")) { put(K.wurl, wu); if (wu !== wuPrima) delete sk.omniroute; }
       if (wk) { put(K.wkey, wk); delete sk.omniroute; }
       if ($("#ass-wmod")) put(K.wmod, (($("#ass-wmod") || {}).value || "").trim() || "auto");
@@ -4332,7 +4362,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       put("ass_ordine", ($("#ass-ordine") || {}).value || get("ass_ordine", "riserve"));
       if ($("#ass-omod")) put("ass_omod", $("#ass-omod").value);
       put("ass_skip", sk); A.errore = "";
-      const salv = [wu && wu !== wuPrima && "OmniRoute", wk && "chiave OmniRoute", v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
+      const salv = [...exK.filter(([, kv]) => kv).map(([x]) => x.nome), wu && wu !== wuPrima && "OmniRoute", wk && "chiave OmniRoute", v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
       if (salv.length) { A.impost = true; A.okChiavi = "✅ Salvata: " + salv.join(", ") + ". Qui sotto vedi lo stato di tutte le chiavi; tocca Chiudi quando hai finito."; aggiorna(); const b = $("#studio-box"); if (b) b.scrollIntoView({ block: "start" }); }
       else { A.impost = false; aggiorna(); }
       return;
@@ -4343,7 +4373,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-oragg]")) { e.preventDefault(); const i = $("#ass-orinfo"); if (i) i.textContent = "⏳ Leggo l'elenco aggiornato…"; modelliOR(true).then((c) => { riempiOR(); if (i) i.textContent = `Elenco aggiornato: ${c.tutti.length} modelli gratuiti disponibili oggi.`; }).catch(() => { if (i) i.textContent = "Non riesco a leggere l'elenco adesso: riprova tra poco."; }); return; }
     if (t.closest("[data-ass-chiudimp]")) { A.okChiavi = ""; A.impost = false; A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-togliris]")) {
-      [K.wurl, K.wkey, K.wmod, K.okey, K.gkey, K.skey, K.ckey, K.zkey, K.tkey, K.jkey].forEach((k) => localStorage.removeItem(k)); if (!haIA()) A.impost = true; aggiorna(); return;
+      [K.wurl, K.wkey, K.wmod, K.kkey, K.rkey, K.nkey, K.lkey, K.okey, K.gkey, K.skey, K.ckey, K.zkey, K.tkey, K.jkey].forEach((k) => localStorage.removeItem(k)); if (!haIA()) A.impost = true; aggiorna(); return;
     }
     const pl = t.closest("[data-ass-parla]");
     if (pl) { A.fig = pl.dataset.assParla; put(K.fig, A.fig); aggiorna(); const i = $("#ass-in"); if (i) i.focus(); return; }
