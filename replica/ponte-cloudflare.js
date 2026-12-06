@@ -25,18 +25,20 @@ export default {
 };
 
 // ---------- 🏢 UFFICIO H24 ----------
+const uguali = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const leggi = async (env, k, d) => { try { return JSON.parse((await env.STUDIO.get(k)) || "null") ?? d; } catch (e) { return d; } };
 const scrivi = (env, k, v) => env.STUDIO.put(k, JSON.stringify(v));
 async function studio(req, env, ctx, azione, h) {
   if (!env.STUDIO) return json({ ok: false, errore: "manca il KV STUDIO" }, h);
+  // password di 48 caratteri creata dall'app; la prima volta la fissa il telefono. Le chiavi NON escono mai da qui: nessun indirizzo le restituisce.
   const pw = req.headers.get("x-studio") || "";
   let pwK = await env.STUDIO.get("pw");
-  if (!pwK && pw.length >= 24 && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
-  if (!pw || pw !== pwK) return json({ ok: false, errore: "password" }, h, 403);
+  if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
+  if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
   if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), stato: await leggi(env, "stato", {}) }, h);
   if (azione === "presi") { const { ids = [] } = await req.json(); await scrivi(env, "risultati", (await leggi(env, "risultati", [])).filter((x) => !ids.includes(x.id))); return json({ ok: true }, h); }
-  if (azione === "ora") { ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }
+  if (azione === "ora") { const st = await leggi(env, "stato", {}); if (Date.now() - (st.ultimo || 0) > 10 * 60000) ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }
   return json({ ok: false }, h, 404);
 }
 async function lavora(env) {
