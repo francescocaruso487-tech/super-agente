@@ -3,6 +3,8 @@
 // UFFICIO H24 (facoltativo, serve il KV «STUDIO» e un orario Cron): ogni ora un tecnico ripensa a una pratica aperta
 // (copia anonima mandata dall'app, senza nomi dei clienti), cerca sul web, fa il doppio controllo con un'altra IA
 // e, se trova una soluzione migliore, manda subito la notifica sul telefono. L'app ritira il risultato quando si apre.
+// CHAT (v198): se chiudi l'app mentre un tecnico ti sta rispondendo, l'app passa la domanda (anonima) all'ufficio,
+// che finisce la risposta da solo e ti manda la notifica «💬 Risposta pronta»; la trovi nella chat quando riapri.
 // Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
 const APP = "https://francescocaruso487-tech.github.io";
 const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.z.ai"];
@@ -15,13 +17,13 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const u = new URL(req.url), [, host, ...resto] = u.pathname.split("/");
     if (host === "studio") return studio(req, env, ctx, resto[0], h);
-    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO) }, h, host ? 403 : 200);
+    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true }, h, host ? 403 : 200);
     const fh = new Headers(); for (const k of ["authorization", "content-type", "accept"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }
     const r = await fetch("https://" + host + "/" + resto.join("/") + u.search, { method: req.method, headers: fh, body: req.method === "GET" ? undefined : await req.arrayBuffer() });
     const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);
     return new Response(r.body, { status: r.status, headers: out });
   },
-  async scheduled(ev, env, ctx) { if (env.STUDIO) ctx.waitUntil(lavora(env)); },
+  async scheduled(ev, env, ctx) { if (env.STUDIO) ctx.waitUntil(chatInSospeso(env).then(() => lavora(env))); },
 };
 
 // ---------- 🏢 UFFICIO H24 ----------
@@ -31,15 +33,48 @@ const scrivi = (env, k, v) => env.STUDIO.put(k, JSON.stringify(v));
 async function studio(req, env, ctx, azione, h) {
   if (!env.STUDIO) return json({ ok: false, errore: "manca il KV STUDIO" }, h);
   // password di 48 caratteri creata dall'app; la prima volta la fissa il telefono. Le chiavi NON escono mai da qui: nessun indirizzo le restituisce.
-  const pw = req.headers.get("x-studio") || "";
+  // la chat affidata alla chiusura dell'app arriva con sendBeacon (testo semplice, niente intestazioni): la password è nel corpo
+  let corpo = null; if (azione === "chat") { try { corpo = JSON.parse(await req.text()); } catch (e) { corpo = null; } }
+  const pw = req.headers.get("x-studio") || (corpo && typeof corpo.pw === "string" ? corpo.pw : "");
   let pwK = await env.STUDIO.get("pw");
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), stato: await leggi(env, "stato", {}) }, h);
-  if (azione === "presi") { const { ids = [] } = await req.json(); await scrivi(env, "risultati", (await leggi(env, "risultati", [])).filter((x) => !ids.includes(x.id))); return json({ ok: true }, h); }
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}) }, h);
+  if (azione === "presi") {
+    const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
+    if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
+    if (C.some((x) => ids.includes(x.id))) await scrivi(env, "chatris", C.filter((x) => !ids.includes(x.id)));
+    if (Q.some((x) => ids.includes(x.id))) await scrivi(env, "chat", Q.filter((x) => !ids.includes(x.id)));
+    return json({ ok: true }, h);
+  }
+  // 💬 risposta da finire con l'app chiusa: si prova subito (Cloudflare concede circa 30 secondi dopo la chiusura), altrimenti al giro dell'ora
+  if (azione === "chat") {
+    const j = corpo; if (!j || !j.id || !Array.isArray(j.msgs)) return json({ ok: false, errore: "dati" }, h, 400);
+    const Q = (await leggi(env, "chat", [])).filter((x) => x.id !== j.id && Date.now() - (x.d || 0) < 2 * 864e5);
+    Q.push({ id: String(j.id).slice(0, 80), pid: j.pid, uD: j.uD, titolo: String(j.titolo || "").slice(0, 120), fig: String(j.fig || "").slice(0, 60), msgs: j.msgs, d: Date.now() });
+    await scrivi(env, "chat", Q.slice(-10)); ctx.waitUntil(chatInSospeso(env, 25000));
+    return json({ ok: true }, h);
+  }
   if (azione === "ora") { const st = await leggi(env, "stato", {}); if (Date.now() - (st.ultimo || 0) > 10 * 60000) ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }
   return json({ ok: false }, h, 404);
+}
+async function chatInSospeso(env, presto) {
+  const Q = await leggi(env, "chat", []); if (!Q.length) return;
+  const d = await leggi(env, "dati", {}) || {}, fatti = [];
+  for (const job of Q.slice(0, presto ? 1 : 5)) {
+    try {
+      const r = await chiedi(d.chiavi || {}, job.msgs, null, presto);
+      const L = await leggi(env, "chatris", []); L.push({ id: job.id, pid: job.pid, uD: job.uD, testo: r.testo, mod: r.mod, d: Date.now() }); await scrivi(env, "chatris", L.slice(-20)); fatti.push(job.id);
+      if (d.ntfy) {
+        const app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(job.pid), pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+        let title = `💬 Risposta pronta · ${pul(job.titolo) || "pratica"}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
+        const testo = pul(r.testo.replace(/^\s*(FATTO|COMPITO|COINVOLGI|DOCUMENTO|CALCOLO|CERVELLO|NUOVA COMPETENZA)[^\n]*$/gim, "")).slice(0, 260);
+        await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: [testo + (r.testo.length > 260 ? "…" : ""), "👉 Apri la pratica per leggerla tutta.", `— ${job.fig || "Il tecnico"}`].join("\n"), tags: ["speech_balloon"], priority: 4, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
+      }
+    } catch (e) { if (presto) break; }
+  }
+  if (fatti.length) await scrivi(env, "chat", (await leggi(env, "chat", [])).filter((x) => !fatti.includes(x.id)));
 }
 async function lavora(env) {
   const d = await leggi(env, "dati", null), st = await leggi(env, "stato", {}), ora = Date.now();
@@ -111,7 +146,7 @@ async function modelli(url, key, pref, riserva) {
     const L = ids.filter((x) => pt(x) < 99).sort((a, b) => pt(a) - pt(b)); return L.length ? L.slice(0, 2) : riserva;
   } catch (e) { return riserva; }
 }
-async function chiedi(k, msgs, evita) {
+async function chiedi(k, msgs, evita, presto) {
   const F = [
     ["openrouter", "https://openrouter.ai/api/v1", k.okey, async () => ["openrouter/free", ...(k.omod ? [k.omod] : [])]],
     ["requesty", "https://router.requesty.ai/v1", k.rkey, async () => ["google/gemma-4-31b-it"]],
@@ -122,12 +157,15 @@ async function chiedi(k, msgs, evita) {
     ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
     ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
   ];
-  const err = [];
+  const err = [], t0 = Date.now();
+  // con l'app appena chiusa c'è poco tempo: prima le IA più veloci (Groq, Cohere)
+  if (presto) { const rk = (x) => { const i = ["groq", "cohere", "requesty"].indexOf(x[0]); return i < 0 ? 9 : i; }; F.sort((a, b) => rk(a) - rk(b)); }
   for (const [id, url, key, mods] of F) {
+    if (presto && Date.now() - t0 > presto) break;
     if (id === evita || (key === undefined || key === null) || (key === "" && id !== "kilo")) continue;
     for (const m of (await mods()).slice(0, 2)) {
       try {
-        const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(90000) });
+        const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(presto ? presto : 90000) });
         if (!r.ok) { err.push(id + " " + r.status); if (r.status === 401 || r.status === 403) break; continue; }
         const t = (((await r.json()).choices || [])[0] || {}).message || {}; const testo = String(t.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
         if (testo) return { testo, mod: id + " · " + m, forn: id };

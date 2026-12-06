@@ -124,15 +124,18 @@
     { id: "sealion", nome: "SEA-LION", url: "https://api.sea-lion.ai/v1", k: "lkey", mod: ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT", "aisingapore/Llama-SEA-LION-v3.5-70B-R"], ic: "🦁", lim: "gratis con limite per minuto", link: "https://playground.sea-lion.ai/key-manager", d: "Qwen e Llama gratis (progetto pubblico di Singapore)" },
   ];
   // elenco dei modelli gratuiti letto online (Kilo e OVHcloud lo pubblicano senza chiave), un giorno in memoria; i preferiti restano davanti
+  // ⚡ elenco modelli che non risponde: non si riprova a ogni messaggio (prima ogni domanda poteva aspettare 15 s per fornitore prima di partire)
+  const modKO = {}; const modFallito = (id) => modKO[id] && Date.now() - modKO[id] < 30 * 6e4;
   async function modelliEx(x) {
     if (!x.online) return x.mod;
     const c = get("ass_mod_" + x.id, null); if (c && Date.now() - c.t < 864e5 && c.lista.length) return c.lista;
+    if (modFallito(x.id)) return x.mod;
     try {
       const kk = (x.k ? get(K[x.k], "") : "") || x.anon || "", r = await conTempo(x.url + "/models", kk ? { headers: { Authorization: "Bearer " + kk } } : {}, 15000); if (!r.ok) throw new Error();
       const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && x.online(m) && !/embed|whisper|rerank|guard|safety|vl\b|-vl|vision|tts|audio|image|coder|\b[1-7]b\b/i.test(m));
       const lista = [...x.mod.filter((m) => ids.includes(m)), ...ids.filter((m) => !x.mod.includes(m))].slice(0, 8);
       if (!lista.length) throw new Error(); put("ass_mod_" + x.id, { t: Date.now(), lista }); return lista;
-    } catch (e) { return x.mod; }
+    } catch (e) { modKO[x.id] = Date.now(); return x.mod; }
   }
   // 6/12: la voce «mani libere» usava per sbaglio la stessa casella (ass_libere) delle IA senza chiave: ora ha la sua (ass_mani_libere)
   if (!get("ass_libere_fix187", false)) { if (get("ass_libere", true) === false) localStorage.removeItem("ass_libere"); put("ass_libere_fix187", true); }
@@ -621,7 +624,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   const ponte = () => { let u = String(get("ass_ponte", "") || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u; return u; };
   const viaPonte = (url) => { const p = ponte(); if (!p) return url; try { const u = new URL(url); if (PONTE_IA.includes(u.host)) return p + "/" + u.host + u.pathname + u.search; } catch (e) {} return url; };
   const codicePonte = () => PONTE_CODICE.replace('const APP = "https://francescocaruso487-tech.github.io";', `const APP = "${location.origin}";`);
-  const PONTE_CODICE = "// 🌉 Ponte e 🏢 Ufficio H24 per Super Agente (Cloudflare Worker gratuito, senza carta).\n// PONTE: inoltra le richieste dell'app SOLO verso le IA che bloccano le chiamate dal browser e SOLO se arrivano dall'app.\n// UFFICIO H24 (facoltativo, serve il KV «STUDIO» e un orario Cron): ogni ora un tecnico ripensa a una pratica aperta\n// (copia anonima mandata dall'app, senza nomi dei clienti), cerca sul web, fa il doppio controllo con un'altra IA\n// e, se trova una soluzione migliore, manda subito la notifica sul telefono. L'app ritira il risultato quando si apre.\n// Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.\nconst APP = \"https://francescocaruso487-tech.github.io\";\nconst IA = [\"api.kilo.ai\", \"integrate.api.nvidia.com\", \"api.z.ai\"];\nconst json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, \"Content-Type\": \"application/json\" } });\nexport default {\n  async fetch(req, env, ctx) {\n    const o = req.headers.get(\"Origin\") || \"\";\n    const h = { \"Access-Control-Allow-Origin\": o || APP, \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\", \"Access-Control-Allow-Headers\": \"authorization,content-type,x-studio\", \"Access-Control-Max-Age\": \"86400\", \"Vary\": \"Origin\" };\n    if (o && o !== APP) return new Response(\"Solo per l'app Super Agente\", { status: 403, headers: h });\n    if (req.method === \"OPTIONS\") return new Response(null, { status: 204, headers: h });\n    const u = new URL(req.url), [, host, ...resto] = u.pathname.split(\"/\");\n    if (host === \"studio\") return studio(req, env, ctx, resto[0], h);\n    if (!IA.includes(host)) return json({ ponte: \"Super Agente\", ok: !host, ufficio: !!(env && env.STUDIO) }, h, host ? 403 : 200);\n    const fh = new Headers(); for (const k of [\"authorization\", \"content-type\", \"accept\"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }\n    const r = await fetch(\"https://\" + host + \"/\" + resto.join(\"/\") + u.search, { method: req.method, headers: fh, body: req.method === \"GET\" ? undefined : await req.arrayBuffer() });\n    const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);\n    return new Response(r.body, { status: r.status, headers: out });\n  },\n  async scheduled(ev, env, ctx) { if (env.STUDIO) ctx.waitUntil(lavora(env)); },\n};\n\n// ---------- 🏢 UFFICIO H24 ----------\nconst uguali = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };\nconst leggi = async (env, k, d) => { try { return JSON.parse((await env.STUDIO.get(k)) || \"null\") ?? d; } catch (e) { return d; } };\nconst scrivi = (env, k, v) => env.STUDIO.put(k, JSON.stringify(v));\nasync function studio(req, env, ctx, azione, h) {\n  if (!env.STUDIO) return json({ ok: false, errore: \"manca il KV STUDIO\" }, h);\n  // password di 48 caratteri creata dall'app; la prima volta la fissa il telefono. Le chiavi NON escono mai da qui: nessun indirizzo le restituisce.\n  const pw = req.headers.get(\"x-studio\") || \"\";\n  let pwK = await env.STUDIO.get(\"pw\");\n  if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === \"sync\") { await env.STUDIO.put(\"pw\", pw); pwK = pw; }\n  if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: \"password\" }, h, 403); }\n  if (azione === \"sync\") { await scrivi(env, \"dati\", await req.json()); return json({ ok: true, stato: await leggi(env, \"stato\", {}) }, h); }\n  if (azione === \"risultati\") return json({ ok: true, risultati: await leggi(env, \"risultati\", []), stato: await leggi(env, \"stato\", {}) }, h);\n  if (azione === \"presi\") { const { ids = [] } = await req.json(); await scrivi(env, \"risultati\", (await leggi(env, \"risultati\", [])).filter((x) => !ids.includes(x.id))); return json({ ok: true }, h); }\n  if (azione === \"ora\") { const st = await leggi(env, \"stato\", {}); if (Date.now() - (st.ultimo || 0) > 10 * 60000) ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }\n  return json({ ok: false }, h, 404);\n}\nasync function lavora(env) {\n  const d = await leggi(env, \"dati\", null), st = await leggi(env, \"stato\", {}), ora = Date.now();\n  st.fatte = st.fatte || {}; st.ultimo = ora; st.giri = (st.giri || 0) + 1;\n  if (!d || !Array.isArray(d.pratiche)) { st.errore = \"nessuna pratica ricevuta dall'app\"; return scrivi(env, \"stato\", st); }\n  const quando = (p) => Math.max(st.fatte[p.id] || 0, p.seraD || 0);\n  const p = d.pratiche.filter((x) => quando(x) < ora - 20 * 36e5).sort((a, b) => quando(a) - quando(b))[0];\n  st.inStudio = d.pratiche.length;\n  if (!p) { st.errore = \"\"; return scrivi(env, \"stato\", st); }\n  st.fatte[p.id] = ora; await scrivi(env, \"stato\", st);\n  try {\n    const web = await cercaWeb(d.chiavi || {}, p.queryWeb);\n    const r = await chiedi(d.chiavi || {}, [{ role: \"system\", content: p.sistema + bloccoWeb(web) }, { role: \"user\", content: p.domanda }]);\n    const j = jsonDa(r.testo); if (!j) throw new Error(\"risposta dell'IA in formato sbagliato (\" + r.mod + \")\");\n    let ctrl = null;\n    if (!j.nulla && d.sisCtrl) {\n      try {\n        const testo = `Proposta per una pratica: ${j.ora}\\nPerché: ${j.perche}\\nNovità studiata: ${j.studio}\\nIdea da altra competenza: ${j.casa || \"-\"}\\nFonti: ${(j.fonti || []).map((w) => w.u).join(\" \")}`;\n        const w2 = await cercaWeb(d.chiavi || {}, String(j.ora || \"\").slice(0, 150));\n        const c = await chiedi(d.chiavi || {}, [{ role: \"system\", content: d.sisCtrl + bloccoWeb(w2) }, { role: \"user\", content: \"TESTO DA CONTROLLARE:\\n\" + testo }], r.forn);\n        const t = c.testo, dubbio = /ESITO:\\W*DA VERIFICARE/i.test(t), ok = /ESITO:\\W*CONFERMATO/i.test(t);\n        const punti = t.split(\"\\n\").map((x) => x.trim()).filter((x) => /^[-•*]\\s+/.test(x)).map((x) => x.replace(/^[-•*]\\s+/, \"\").replace(/\\*\\*/g, \"\").slice(0, 300)).slice(0, 4);\n        ctrl = { esito: dubbio || (!ok && punti.length) ? \"dubbio\" : ok ? \"ok\" : \"?\", punti, mod: c.mod, web: w2.length > 0, d: Date.now() };\n      } catch (e) { ctrl = null; }\n    }\n    const L = await leggi(env, \"risultati\", []);\n    L.push({ id: ora.toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, j, mod: r.mod, web: web.map((w) => ({ title: w.title, uri: w.url })), ctrl, d: ora });\n    await scrivi(env, \"risultati\", L.slice(-40));\n    if (!j.nulla && d.ntfy && !(ctrl && ctrl.esito === \"dubbio\")) {\n      // stesso formato delle notifiche dell'app e del bot: «emoji Tipo · oggetto», righe, «— chi», tocco che apre la pratica\n      const pul = (x) => String(x || \"\").replace(/\\*\\*/g, \"\").replace(/\\s+/g, \" \").trim(), app = (d.app || APP + \"/\") + \"?vai=pratica:\" + encodeURIComponent(p.id);\n      let title = `🌙 Soluzione migliore · ${pul(p.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + \"…\";\n      const righe = [pul(j.ora), j.perche ? \"💡 \" + pul(j.perche) : \"\", \"👉 Apri la pratica e rispondi sì o no.\", `— ${p.figNome || \"Un tecnico\"}${j.casa_chi ? \", dopo averne parlato con \" + pul(j.casa_chi) : \"\"}`].filter(Boolean);\n      await fetch(\"https://ntfy.sh/\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join(\"\\n\").slice(0, 3000), tags: [\"crescent_moon\"], priority: j.urgente ? 5 : 3, click: app, actions: [{ action: \"view\", label: \"📱 Apri nell'app\", url: app, clear: true }] }) }).catch(() => {});\n    }\n    st.errore = \"\"; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();\n  } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[p.id] = ora - 17 * 36e5; }\n  st.ultimo = Date.now(); await scrivi(env, \"stato\", st);\n}\nfunction jsonDa(t) {\n  const x0 = String(t || \"\").replace(/```(?:json)?/gi, \"\"), a = x0.indexOf(\"{\"), b = x0.lastIndexOf(\"}\"); if (a < 0 || b <= a) return null;\n  const x = x0.slice(a, b + 1);\n  for (const y of [x, x.replace(/[“”]/g, '\"').replace(/,\\s*([}\\]])/g, \"$1\")]) { try { const j = JSON.parse(y); if (j && typeof j === \"object\") return j; } catch (e) {} }\n  return null;\n}\nconst bloccoWeb = (L) => L.length ? `\\n\\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA ===\\nUsali per verificare e aggiornare quello che sai (prevalgono le fonti ufficiali). Cita la fonte col suo indirizzo e non inventare fonti.\\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\\n${w.content}`).join(\"\\n\\n\")}` : \"\";\nasync function cercaWeb(k, q) {\n  q = String(q || \"\").replace(/\\s+/g, \" \").trim().slice(0, 200); if (q.length < 4) return [];\n  try {\n    if (k.tkey) {\n      const r = await fetch(\"https://api.tavily.com/search\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + k.tkey }, body: JSON.stringify({ query: q, search_depth: \"advanced\", max_results: 6, country: \"italy\" }), signal: AbortSignal.timeout(30000) });\n      if (r.ok) { const d = await r.json(); const L = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || \"\").slice(0, 1000) })); if (L.length) return L; }\n    }\n  } catch (e) {}\n  try {\n    if (k.jkey) {\n      const r = await fetch(\"https://s.jina.ai/?q=\" + encodeURIComponent(q) + \"&gl=IT&hl=it\", { headers: { Authorization: \"Bearer \" + k.jkey, Accept: \"application/json\", \"X-Retain-Images\": \"none\" }, signal: AbortSignal.timeout(40000) });\n      if (r.ok) { const d = await r.json(); return (d.data || []).slice(0, 6).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || w.description || \"\").replace(/\\s+/g, \" \").slice(0, 1000) })); }\n    }\n  } catch (e) {}\n  return [];\n}\n// IA gratuite in ordine (Gemini per ultima); «evita» = la stessa IA non controlla se stessa\nasync function modelli(url, key, pref, riserva) {\n  try {\n    const r = await fetch(url + \"/models\", { headers: key ? { Authorization: \"Bearer \" + key } : {}, signal: AbortSignal.timeout(15000) }); if (!r.ok) return riserva;\n    const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && !/embed|whisper|rerank|guard|vision|vl\\b|-vl|tts|audio|image|coder/i.test(m));\n    const pt = (x) => { const i = pref.findIndex((re) => re.test(x)); return i < 0 ? 99 : i; };\n    const L = ids.filter((x) => pt(x) < 99).sort((a, b) => pt(a) - pt(b)); return L.length ? L.slice(0, 2) : riserva;\n  } catch (e) { return riserva; }\n}\nasync function chiedi(k, msgs, evita) {\n  const F = [\n    [\"openrouter\", \"https://openrouter.ai/api/v1\", k.okey, async () => [\"openrouter/free\", ...(k.omod ? [k.omod] : [])]],\n    [\"requesty\", \"https://router.requesty.ai/v1\", k.rkey, async () => [\"google/gemma-4-31b-it\"]],\n    [\"groq\", \"https://api.groq.com/openai/v1\", k.gkey, () => modelli(\"https://api.groq.com/openai/v1\", k.gkey, [/gpt-oss-120b/, /llama-3\\.3-70b/, /qwen/, /llama-4/], [\"openai/gpt-oss-120b\"])],\n    [\"kilo\", \"https://api.kilo.ai/api/gateway\", k.kkey || \"\", async () => [\"kilo-auto/free\"]],\n    [\"nvidia\", \"https://integrate.api.nvidia.com/v1\", k.nkey, async () => [\"nvidia/nemotron-3.5-super-vl-120b-a12b\"]],\n    [\"zai\", \"https://api.z.ai/api/paas/v4\", k.zkey, async () => [\"glm-4.7-flash\"]],\n    [\"cohere\", \"https://api.cohere.ai/compatibility/v1\", k.ckey, async () => [\"command-a-03-2025\"]],\n    [\"sealion\", \"https://api.sea-lion.ai/v1\", k.lkey, async () => [\"aisingapore/Qwen-SEA-LION-v4.5-27B-IT\"]],\n  ];\n  const err = [];\n  for (const [id, url, key, mods] of F) {\n    if (id === evita || (key === undefined || key === null) || (key === \"\" && id !== \"kilo\")) continue;\n    for (const m of (await mods()).slice(0, 2)) {\n      try {\n        const r = await fetch(url + \"/chat/completions\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\", ...(key ? { Authorization: \"Bearer \" + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(90000) });\n        if (!r.ok) { err.push(id + \" \" + r.status); if (r.status === 401 || r.status === 403) break; continue; }\n        const t = (((await r.json()).choices || [])[0] || {}).message || {}; const testo = String(t.content || \"\").replace(/<think>[\\s\\S]*?<\\/think>/g, \"\").trim();\n        if (testo) return { testo, mod: id + \" · \" + m, forn: id };\n      } catch (e) { err.push(id + \" \" + (e.name || \"errore\")); }\n    }\n  }\n  if (k.key && evita !== \"google\") {\n    try {\n      const r = await fetch(\"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=\" + encodeURIComponent(k.key), { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: msgs[0].content }] }, contents: msgs.slice(1).map((x) => ({ role: \"user\", parts: [{ text: x.content }] })), tools: [{ google_search: {} }] }), signal: AbortSignal.timeout(90000) });\n      if (r.ok) { const d = await r.json(); const testo = (((d.candidates || [])[0] || {}).content || {}).parts?.map((x) => x.text || \"\").join(\"\") || \"\"; if (testo) return { testo, mod: \"google · gemini\", forn: \"google\" }; }\n      err.push(\"google \" + r.status);\n    } catch (e) { err.push(\"google errore\"); }\n  }\n  throw new Error(\"nessuna IA disponibile: \" + err.slice(-4).join(\", \"));\n}\n";
+  const PONTE_CODICE = "// 🌉 Ponte e 🏢 Ufficio H24 per Super Agente (Cloudflare Worker gratuito, senza carta).\n// PONTE: inoltra le richieste dell'app SOLO verso le IA che bloccano le chiamate dal browser e SOLO se arrivano dall'app.\n// UFFICIO H24 (facoltativo, serve il KV «STUDIO» e un orario Cron): ogni ora un tecnico ripensa a una pratica aperta\n// (copia anonima mandata dall'app, senza nomi dei clienti), cerca sul web, fa il doppio controllo con un'altra IA\n// e, se trova una soluzione migliore, manda subito la notifica sul telefono. L'app ritira il risultato quando si apre.\n// CHAT (v198): se chiudi l'app mentre un tecnico ti sta rispondendo, l'app passa la domanda (anonima) all'ufficio,\n// che finisce la risposta da solo e ti manda la notifica «💬 Risposta pronta»; la trovi nella chat quando riapri.\n// Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.\nconst APP = \"https://francescocaruso487-tech.github.io\";\nconst IA = [\"api.kilo.ai\", \"integrate.api.nvidia.com\", \"api.z.ai\"];\nconst json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, \"Content-Type\": \"application/json\" } });\nexport default {\n  async fetch(req, env, ctx) {\n    const o = req.headers.get(\"Origin\") || \"\";\n    const h = { \"Access-Control-Allow-Origin\": o || APP, \"Access-Control-Allow-Methods\": \"GET,POST,OPTIONS\", \"Access-Control-Allow-Headers\": \"authorization,content-type,x-studio\", \"Access-Control-Max-Age\": \"86400\", \"Vary\": \"Origin\" };\n    if (o && o !== APP) return new Response(\"Solo per l'app Super Agente\", { status: 403, headers: h });\n    if (req.method === \"OPTIONS\") return new Response(null, { status: 204, headers: h });\n    const u = new URL(req.url), [, host, ...resto] = u.pathname.split(\"/\");\n    if (host === \"studio\") return studio(req, env, ctx, resto[0], h);\n    if (!IA.includes(host)) return json({ ponte: \"Super Agente\", ok: !host, ufficio: !!(env && env.STUDIO), chat: true }, h, host ? 403 : 200);\n    const fh = new Headers(); for (const k of [\"authorization\", \"content-type\", \"accept\"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }\n    const r = await fetch(\"https://\" + host + \"/\" + resto.join(\"/\") + u.search, { method: req.method, headers: fh, body: req.method === \"GET\" ? undefined : await req.arrayBuffer() });\n    const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);\n    return new Response(r.body, { status: r.status, headers: out });\n  },\n  async scheduled(ev, env, ctx) { if (env.STUDIO) ctx.waitUntil(chatInSospeso(env).then(() => lavora(env))); },\n};\n\n// ---------- 🏢 UFFICIO H24 ----------\nconst uguali = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };\nconst leggi = async (env, k, d) => { try { return JSON.parse((await env.STUDIO.get(k)) || \"null\") ?? d; } catch (e) { return d; } };\nconst scrivi = (env, k, v) => env.STUDIO.put(k, JSON.stringify(v));\nasync function studio(req, env, ctx, azione, h) {\n  if (!env.STUDIO) return json({ ok: false, errore: \"manca il KV STUDIO\" }, h);\n  // password di 48 caratteri creata dall'app; la prima volta la fissa il telefono. Le chiavi NON escono mai da qui: nessun indirizzo le restituisce.\n  const pw = req.headers.get(\"x-studio\") || \"\";\n  let pwK = await env.STUDIO.get(\"pw\");\n  if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === \"sync\") { await env.STUDIO.put(\"pw\", pw); pwK = pw; }\n  if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: \"password\" }, h, 403); }\n  if (azione === \"sync\") { await scrivi(env, \"dati\", await req.json()); return json({ ok: true, stato: await leggi(env, \"stato\", {}) }, h); }\n  if (azione === \"risultati\") return json({ ok: true, risultati: await leggi(env, \"risultati\", []), chat: await leggi(env, \"chatris\", []), attesa: (await leggi(env, \"chat\", [])).map((x) => x.id), stato: await leggi(env, \"stato\", {}) }, h);\n  if (azione === \"presi\") {\n    const { ids = [] } = await req.json(), R = await leggi(env, \"risultati\", []), C = await leggi(env, \"chatris\", []), Q = await leggi(env, \"chat\", []);\n    if (R.some((x) => ids.includes(x.id))) await scrivi(env, \"risultati\", R.filter((x) => !ids.includes(x.id)));\n    if (C.some((x) => ids.includes(x.id))) await scrivi(env, \"chatris\", C.filter((x) => !ids.includes(x.id)));\n    if (Q.some((x) => ids.includes(x.id))) await scrivi(env, \"chat\", Q.filter((x) => !ids.includes(x.id)));\n    return json({ ok: true }, h);\n  }\n  // 💬 risposta da finire con l'app chiusa: si prova subito (Cloudflare concede circa 30 secondi dopo la chiusura), altrimenti al giro dell'ora\n  if (azione === \"chat\") {\n    const j = await req.json(); if (!j || !j.id || !Array.isArray(j.msgs)) return json({ ok: false, errore: \"dati\" }, h, 400);\n    const Q = (await leggi(env, \"chat\", [])).filter((x) => x.id !== j.id && Date.now() - (x.d || 0) < 2 * 864e5);\n    Q.push({ id: String(j.id).slice(0, 80), pid: j.pid, uD: j.uD, titolo: String(j.titolo || \"\").slice(0, 120), fig: String(j.fig || \"\").slice(0, 60), msgs: j.msgs, d: Date.now() });\n    await scrivi(env, \"chat\", Q.slice(-10)); ctx.waitUntil(chatInSospeso(env, 25000));\n    return json({ ok: true }, h);\n  }\n  if (azione === \"ora\") { const st = await leggi(env, \"stato\", {}); if (Date.now() - (st.ultimo || 0) > 10 * 60000) ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }\n  return json({ ok: false }, h, 404);\n}\nasync function chatInSospeso(env, presto) {\n  const Q = await leggi(env, \"chat\", []); if (!Q.length) return;\n  const d = await leggi(env, \"dati\", {}) || {}, fatti = [];\n  for (const job of Q.slice(0, presto ? 1 : 5)) {\n    try {\n      const r = await chiedi(d.chiavi || {}, job.msgs, null, presto);\n      const L = await leggi(env, \"chatris\", []); L.push({ id: job.id, pid: job.pid, uD: job.uD, testo: r.testo, mod: r.mod, d: Date.now() }); await scrivi(env, \"chatris\", L.slice(-20)); fatti.push(job.id);\n      if (d.ntfy) {\n        const app = (d.app || APP + \"/\") + \"?vai=pratica:\" + encodeURIComponent(job.pid), pul = (x) => String(x || \"\").replace(/\\*\\*/g, \"\").replace(/\\s+/g, \" \").trim();\n        let title = `💬 Risposta pronta · ${pul(job.titolo) || \"pratica\"}`; if (title.length > 110) title = title.slice(0, 109).trim() + \"…\";\n        const testo = pul(r.testo.replace(/^\\s*(FATTO|COMPITO|COINVOLGI|DOCUMENTO|CALCOLO|CERVELLO|NUOVA COMPETENZA)[^\\n]*$/gim, \"\")).slice(0, 260);\n        await fetch(\"https://ntfy.sh/\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ topic: d.ntfy, title, message: [testo + (r.testo.length > 260 ? \"…\" : \"\"), \"👉 Apri la pratica per leggerla tutta.\", `— ${job.fig || \"Il tecnico\"}`].join(\"\\n\"), tags: [\"speech_balloon\"], priority: 4, click: app, actions: [{ action: \"view\", label: \"📱 Apri nell'app\", url: app, clear: true }] }) }).catch(() => {});\n      }\n    } catch (e) { if (presto) break; }\n  }\n  if (fatti.length) await scrivi(env, \"chat\", (await leggi(env, \"chat\", [])).filter((x) => !fatti.includes(x.id)));\n}\nasync function lavora(env) {\n  const d = await leggi(env, \"dati\", null), st = await leggi(env, \"stato\", {}), ora = Date.now();\n  st.fatte = st.fatte || {}; st.ultimo = ora; st.giri = (st.giri || 0) + 1;\n  if (!d || !Array.isArray(d.pratiche)) { st.errore = \"nessuna pratica ricevuta dall'app\"; return scrivi(env, \"stato\", st); }\n  const quando = (p) => Math.max(st.fatte[p.id] || 0, p.seraD || 0);\n  const p = d.pratiche.filter((x) => quando(x) < ora - 20 * 36e5).sort((a, b) => quando(a) - quando(b))[0];\n  st.inStudio = d.pratiche.length;\n  if (!p) { st.errore = \"\"; return scrivi(env, \"stato\", st); }\n  st.fatte[p.id] = ora; await scrivi(env, \"stato\", st);\n  try {\n    const web = await cercaWeb(d.chiavi || {}, p.queryWeb);\n    const r = await chiedi(d.chiavi || {}, [{ role: \"system\", content: p.sistema + bloccoWeb(web) }, { role: \"user\", content: p.domanda }]);\n    const j = jsonDa(r.testo); if (!j) throw new Error(\"risposta dell'IA in formato sbagliato (\" + r.mod + \")\");\n    let ctrl = null;\n    if (!j.nulla && d.sisCtrl) {\n      try {\n        const testo = `Proposta per una pratica: ${j.ora}\\nPerché: ${j.perche}\\nNovità studiata: ${j.studio}\\nIdea da altra competenza: ${j.casa || \"-\"}\\nFonti: ${(j.fonti || []).map((w) => w.u).join(\" \")}`;\n        const w2 = await cercaWeb(d.chiavi || {}, String(j.ora || \"\").slice(0, 150));\n        const c = await chiedi(d.chiavi || {}, [{ role: \"system\", content: d.sisCtrl + bloccoWeb(w2) }, { role: \"user\", content: \"TESTO DA CONTROLLARE:\\n\" + testo }], r.forn);\n        const t = c.testo, dubbio = /ESITO:\\W*DA VERIFICARE/i.test(t), ok = /ESITO:\\W*CONFERMATO/i.test(t);\n        const punti = t.split(\"\\n\").map((x) => x.trim()).filter((x) => /^[-•*]\\s+/.test(x)).map((x) => x.replace(/^[-•*]\\s+/, \"\").replace(/\\*\\*/g, \"\").slice(0, 300)).slice(0, 4);\n        ctrl = { esito: dubbio || (!ok && punti.length) ? \"dubbio\" : ok ? \"ok\" : \"?\", punti, mod: c.mod, web: w2.length > 0, d: Date.now() };\n      } catch (e) { ctrl = null; }\n    }\n    const L = await leggi(env, \"risultati\", []);\n    L.push({ id: ora.toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, j, mod: r.mod, web: web.map((w) => ({ title: w.title, uri: w.url })), ctrl, d: ora });\n    await scrivi(env, \"risultati\", L.slice(-40));\n    if (!j.nulla && d.ntfy && !(ctrl && ctrl.esito === \"dubbio\")) {\n      // stesso formato delle notifiche dell'app e del bot: «emoji Tipo · oggetto», righe, «— chi», tocco che apre la pratica\n      const pul = (x) => String(x || \"\").replace(/\\*\\*/g, \"\").replace(/\\s+/g, \" \").trim(), app = (d.app || APP + \"/\") + \"?vai=pratica:\" + encodeURIComponent(p.id);\n      let title = `🌙 Soluzione migliore · ${pul(p.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + \"…\";\n      const righe = [pul(j.ora), j.perche ? \"💡 \" + pul(j.perche) : \"\", \"👉 Apri la pratica e rispondi sì o no.\", `— ${p.figNome || \"Un tecnico\"}${j.casa_chi ? \", dopo averne parlato con \" + pul(j.casa_chi) : \"\"}`].filter(Boolean);\n      await fetch(\"https://ntfy.sh/\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join(\"\\n\").slice(0, 3000), tags: [\"crescent_moon\"], priority: j.urgente ? 5 : 3, click: app, actions: [{ action: \"view\", label: \"📱 Apri nell'app\", url: app, clear: true }] }) }).catch(() => {});\n    }\n    st.errore = \"\"; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();\n  } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[p.id] = ora - 17 * 36e5; }\n  st.ultimo = Date.now(); await scrivi(env, \"stato\", st);\n}\nfunction jsonDa(t) {\n  const x0 = String(t || \"\").replace(/```(?:json)?/gi, \"\"), a = x0.indexOf(\"{\"), b = x0.lastIndexOf(\"}\"); if (a < 0 || b <= a) return null;\n  const x = x0.slice(a, b + 1);\n  for (const y of [x, x.replace(/[“”]/g, '\"').replace(/,\\s*([}\\]])/g, \"$1\")]) { try { const j = JSON.parse(y); if (j && typeof j === \"object\") return j; } catch (e) {} }\n  return null;\n}\nconst bloccoWeb = (L) => L.length ? `\\n\\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA ===\\nUsali per verificare e aggiornare quello che sai (prevalgono le fonti ufficiali). Cita la fonte col suo indirizzo e non inventare fonti.\\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\\n${w.content}`).join(\"\\n\\n\")}` : \"\";\nasync function cercaWeb(k, q) {\n  q = String(q || \"\").replace(/\\s+/g, \" \").trim().slice(0, 200); if (q.length < 4) return [];\n  try {\n    if (k.tkey) {\n      const r = await fetch(\"https://api.tavily.com/search\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\", Authorization: \"Bearer \" + k.tkey }, body: JSON.stringify({ query: q, search_depth: \"advanced\", max_results: 6, country: \"italy\" }), signal: AbortSignal.timeout(30000) });\n      if (r.ok) { const d = await r.json(); const L = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || \"\").slice(0, 1000) })); if (L.length) return L; }\n    }\n  } catch (e) {}\n  try {\n    if (k.jkey) {\n      const r = await fetch(\"https://s.jina.ai/?q=\" + encodeURIComponent(q) + \"&gl=IT&hl=it\", { headers: { Authorization: \"Bearer \" + k.jkey, Accept: \"application/json\", \"X-Retain-Images\": \"none\" }, signal: AbortSignal.timeout(40000) });\n      if (r.ok) { const d = await r.json(); return (d.data || []).slice(0, 6).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || w.description || \"\").replace(/\\s+/g, \" \").slice(0, 1000) })); }\n    }\n  } catch (e) {}\n  return [];\n}\n// IA gratuite in ordine (Gemini per ultima); «evita» = la stessa IA non controlla se stessa\nasync function modelli(url, key, pref, riserva) {\n  try {\n    const r = await fetch(url + \"/models\", { headers: key ? { Authorization: \"Bearer \" + key } : {}, signal: AbortSignal.timeout(15000) }); if (!r.ok) return riserva;\n    const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && !/embed|whisper|rerank|guard|vision|vl\\b|-vl|tts|audio|image|coder/i.test(m));\n    const pt = (x) => { const i = pref.findIndex((re) => re.test(x)); return i < 0 ? 99 : i; };\n    const L = ids.filter((x) => pt(x) < 99).sort((a, b) => pt(a) - pt(b)); return L.length ? L.slice(0, 2) : riserva;\n  } catch (e) { return riserva; }\n}\nasync function chiedi(k, msgs, evita, presto) {\n  const F = [\n    [\"openrouter\", \"https://openrouter.ai/api/v1\", k.okey, async () => [\"openrouter/free\", ...(k.omod ? [k.omod] : [])]],\n    [\"requesty\", \"https://router.requesty.ai/v1\", k.rkey, async () => [\"google/gemma-4-31b-it\"]],\n    [\"groq\", \"https://api.groq.com/openai/v1\", k.gkey, () => modelli(\"https://api.groq.com/openai/v1\", k.gkey, [/gpt-oss-120b/, /llama-3\\.3-70b/, /qwen/, /llama-4/], [\"openai/gpt-oss-120b\"])],\n    [\"kilo\", \"https://api.kilo.ai/api/gateway\", k.kkey || \"\", async () => [\"kilo-auto/free\"]],\n    [\"nvidia\", \"https://integrate.api.nvidia.com/v1\", k.nkey, async () => [\"nvidia/nemotron-3.5-super-vl-120b-a12b\"]],\n    [\"zai\", \"https://api.z.ai/api/paas/v4\", k.zkey, async () => [\"glm-4.7-flash\"]],\n    [\"cohere\", \"https://api.cohere.ai/compatibility/v1\", k.ckey, async () => [\"command-a-03-2025\"]],\n    [\"sealion\", \"https://api.sea-lion.ai/v1\", k.lkey, async () => [\"aisingapore/Qwen-SEA-LION-v4.5-27B-IT\"]],\n  ];\n  const err = [], t0 = Date.now();\n  // con l'app appena chiusa c'è poco tempo: prima le IA più veloci (Groq, Cohere)\n  if (presto) { const rk = (x) => { const i = [\"groq\", \"cohere\", \"requesty\"].indexOf(x[0]); return i < 0 ? 9 : i; }; F.sort((a, b) => rk(a) - rk(b)); }\n  for (const [id, url, key, mods] of F) {\n    if (presto && Date.now() - t0 > presto) break;\n    if (id === evita || (key === undefined || key === null) || (key === \"\" && id !== \"kilo\")) continue;\n    for (const m of (await mods()).slice(0, 2)) {\n      try {\n        const r = await fetch(url + \"/chat/completions\", { method: \"POST\", headers: { \"Content-Type\": \"application/json\", ...(key ? { Authorization: \"Bearer \" + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(presto ? presto : 90000) });\n        if (!r.ok) { err.push(id + \" \" + r.status); if (r.status === 401 || r.status === 403) break; continue; }\n        const t = (((await r.json()).choices || [])[0] || {}).message || {}; const testo = String(t.content || \"\").replace(/<think>[\\s\\S]*?<\\/think>/g, \"\").trim();\n        if (testo) return { testo, mod: id + \" · \" + m, forn: id };\n      } catch (e) { err.push(id + \" \" + (e.name || \"errore\")); }\n    }\n  }\n  if (k.key && evita !== \"google\") {\n    try {\n      const r = await fetch(\"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=\" + encodeURIComponent(k.key), { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: msgs[0].content }] }, contents: msgs.slice(1).map((x) => ({ role: \"user\", parts: [{ text: x.content }] })), tools: [{ google_search: {} }] }), signal: AbortSignal.timeout(90000) });\n      if (r.ok) { const d = await r.json(); const testo = (((d.candidates || [])[0] || {}).content || {}).parts?.map((x) => x.text || \"\").join(\"\") || \"\"; if (testo) return { testo, mod: \"google · gemini\", forn: \"google\" }; }\n      err.push(\"google \" + r.status);\n    } catch (e) { err.push(\"google errore\"); }\n  }\n  throw new Error(\"nessuna IA disponibile: \" + err.slice(-4).join(\", \"));\n}\n";
   async function provaPonte() {
     const out = $("#ass-esito-ponte"), scrivi = (h) => { if (out) out.innerHTML = h; };
     const v = (($("#ass-ponte") || {}).value || "").trim(); if (v) put("ass_ponte", v);
@@ -632,11 +635,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       else scrivi("❌ A questo indirizzo risponde qualcos'altro: hai incollato il codice del ponte e toccato Deploy?"); }
     catch (e) { scrivi("❌ Il ponte non risponde: controlla l'indirizzo (deve finire con .workers.dev) e che su Cloudflare tu abbia toccato Deploy dopo aver incollato il codice."); }
   }
-  const conTempo = (url, opz, ms) => {
+  A.ctrls = new Set();
+  const conTempo = (url, opz, ms, segnale) => {
     url = viaPonte(url);
-    const c = new AbortController(); A.ctrl = c;
+    const c = new AbortController(); A.ctrl = c; A.ctrls.add(c);
     const t = setTimeout(() => c.abort(), ms);
-    return fetch(url, { ...opz, signal: c.signal }).catch((e) => { const x = new Error(e.name === "AbortError" ? (A.annullato ? "ANNULLATO" : "TEMPO") : e.message); x.stato = e.name === "AbortError" && !A.annullato ? 408 : 0; throw x; }).finally(() => clearTimeout(t));
+    if (segnale) { if (segnale.aborted) c.abort(); else segnale.addEventListener("abort", () => c.abort()); }
+    return fetch(url, { ...opz, signal: c.signal }).catch((e) => { const x = new Error(e.name === "AbortError" ? (A.annullato ? "ANNULLATO" : "TEMPO") : e.message); x.stato = e.name === "AbortError" && !A.annullato ? 408 : 0; throw x; }).finally(() => { clearTimeout(t); A.ctrls.delete(c); });
   };
   const passo = (t) => { A.passo = t; aggiorna(); };
   async function chiama(key, modello, corpo) {
@@ -687,6 +692,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       contents: [...storia, { role: "user", parts: [...(opz.parti || []), { text: domanda }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
+    if (A.chatCorrente && opz.chatD && opz.chatD === A.chatCorrente.uD && !A.chatCorrente.msgs) { try { A.chatCorrente.msgs = formatoOAI(base).msgs; } catch (e) {} }
     let errG;
     // per risparmiare Google: prima le riserve (OpenRouter, Groq), Google alla fine; ma documenti allegati e ricerca web vanno subito a Google
     const conDoc = (opz.parti || []).some((p) => p.inline_data || p.inlineData);
@@ -833,21 +839,22 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   async function modelliForn(id, url, key, pref, riserva) {
     const c = get("ass_mod_" + id, null);
     if (c && Date.now() - c.t < 864e5 && c.lista.length) return c.lista;
+    if (modFallito(id)) return riserva;
     try {
       const r = await conTempo(url + "/models", { headers: { Authorization: "Bearer " + key } }, 15000); if (!r.ok) throw new Error();
       const pt = (x) => { const i = pref.findIndex((re) => re.test(x)); return i < 0 ? 99 : i; };
       const lista = ((await r.json()).data || []).map((m) => m.id).filter((x) => x && !/embed|whisper|rerank|guard|vision|vl\b|-vl|tts|audio|image|8b|1b|3b/i.test(x)).sort((a, b) => pt(a) - pt(b)).slice(0, 6);
       if (!lista.length) throw new Error();
       put("ass_mod_" + id, { t: Date.now(), lista }); return lista;
-    } catch (e) { return riserva; }
+    } catch (e) { modKO[id] = Date.now(); return riserva; }
   }
   // ordine dei modelli per questa domanda: quello scelto da Francesco per primo, poi il giro automatico
   async function listaOR() {
-    const el = await modelliOR().catch(() => ({ auto: OR_RISERVA })), sc = get("ass_omod", "");
+    const el = modFallito("openrouter") ? { auto: get("ass_or_mod2", {}).auto || OR_RISERVA } : await modelliOR().catch(() => { modKO.openrouter = Date.now(); return { auto: (get("ass_or_mod2", {}) || {}).auto || OR_RISERVA }; }), sc = get("ass_omod", "");
     return sc ? [sc, ...el.auto.filter((x) => x !== sc)] : el.auto;
   }
-  async function chiamaOAI(url, key, modello, msgs, extraH, maxTok) {
-    const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}), ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, 90000);
+  async function chiamaOAI(url, key, modello, msgs, extraH, maxTok, ms, segnale) {
+    const r = await conTempo(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}), ...extraH }, body: JSON.stringify({ model: modello, messages: msgs, temperature: 0.3, max_tokens: maxTok }) }, ms || 90000, segnale);
     const d = await r.json().catch(() => ({}));
     contaUso(modello, r.status, (d.usage || {}).total_tokens, { [OR]: "OpenRouter", [GQ]: "Groq", [SN]: "SambaNova", [CO]: "Cohere", [ZA]: "Z.ai" }[url] || (url === omniURL() ? "OmniRoute" : (EXTRA.find((x) => x.url === url) || {}).nome || ""));
     const err = d.error || (((d.choices || [])[0] || {}).error);
@@ -862,15 +869,21 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const idK = (id, i) => (i ? id + "#" + (i + 1) : id);
     const usabile = (id, kn) => chiaviDi(kn).some((kk, i) => !(salta[idK(id, i)] > Date.now()));
     const metti = (nome, id, kn, url, lista, h, mt) => chiaviDi(kn).forEach((kk, i) => { if (!(salta[idK(id, i)] > Date.now())) forn.push([i ? `${nome} (chiave ${i + 1})` : nome, idK(id, i), url, kk, lista, h, mt]); });
-    if (usabile("openrouter", "okey")) metti("OpenRouter", "openrouter", "okey", OR, await listaOR(), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192);
+    // ⚡ gli elenchi dei modelli si leggono tutti insieme (prima uno dopo l'altro, fino a 15 s ciascuno)
+    const exL = EXTRA.filter(usaExtra), [lOR, lEx, lGq, lCo] = await Promise.all([
+      usabile("openrouter", "okey") ? listaOR() : null,
+      Promise.all(exL.map((x) => modelliEx(x))),
+      usabile("groq", "gkey") ? modelliGroq(chiaviDi("gkey")[0]) : null,
+      usabile("cohere", "ckey") ? modelliForn("cohere", CO, chiaviDi("ckey")[0], [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)) : null]);
+    if (lOR) metti("OpenRouter", "openrouter", "okey", OR, lOR, { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192);
     // 🔀 OmniRoute dentro l'app: tutte le IA gratuite del suo elenco, subito dopo OpenRouter
-    for (const x of EXTRA.filter(usaExtra)) {
-      if (x.k && chiaviDi(x.k).length) { if (usabile(x.id, x.k)) metti(x.nome, x.id, x.k, x.url, await modelliEx(x), {}, 4096); }
-      else if (!(salta[x.id] > Date.now())) forn.push([x.nome, x.id, x.url, x.anon || "", await modelliEx(x), {}, 4096]);
-    }
-    if (usabile("groq", "gkey")) metti("Groq", "groq", "gkey", GQ, await modelliGroq(chiaviDi("gkey")[0]), {}, 4096);
+    exL.forEach((x, i) => {
+      if (x.k && chiaviDi(x.k).length) { if (usabile(x.id, x.k)) metti(x.nome, x.id, x.k, x.url, lEx[i], {}, 4096); }
+      else if (!(salta[x.id] > Date.now())) forn.push([x.nome, x.id, x.url, x.anon || "", lEx[i], {}, 4096]);
+    });
+    if (lGq) metti("Groq", "groq", "gkey", GQ, lGq, {}, 4096);
     if (usabile("zai", "zkey")) metti("Z.ai GLM", "zai", "zkey", ZA, ZA_MOD, {}, 4096);
-    if (usabile("cohere", "ckey")) metti("Cohere", "cohere", "ckey", CO, await modelliForn("cohere", CO, chiaviDi("ckey")[0], [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)), {}, 4096);
+    if (lCo) metti("Cohere", "cohere", "ckey", CO, lCo, {}, 4096);
     // 🎯 IA giusta per il lavoro giusto (idea di free-claude-code): i lavori leggeri (giardiniere, traduzioni, regia, scelta dei colleghi)
     // non consumano le 50 richieste di OpenRouter, che restano per pareri, vantaggi e lavori con ricerca web
     const fisse = forn.filter((f) => f[1] === "omniroute" || (bid(f[1]) === "openrouter" && !opz.leggero)), inFondo = opz.leggero ? forn.filter((f) => bid(f[1]) === "openrouter") : [];
@@ -885,39 +898,64 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (opz.giro && forn.length > 1) { const k = opz.giro % forn.length; forn.push(...forn.splice(0, k)); }
     const perche = !errG ? "" : errG.stato === 429 ? "Google ha finito le richieste gratuite: " : "Google non risponde: ";
     let ultimo;
+    // ⚡ GARA tra le IA (come chi aspetta su WhatsApp, non si resta appesi): si parte con la prima; se dopo pochi secondi non ha
+    // ancora risposto parte in parallelo un'IA di un altro fornitore e vince la prima risposta buona (l'altra viene fermata).
+    // Prima: una alla volta, fino a 90 s ciascuna. Documenti lunghi: attesa più lunga e niente gara.
+    const coda = [], fermi = new Set();
     for (const [nome, idk, url, k, lista, h, mt] of forn) {
       const id = bid(idk), sc = id === "openrouter" ? get("ass_omod", "") : "", mk = (x) => (idk === id ? x : idk + "|" + x); // i limiti per modello valgono per chiave
-      for (const m of lista.filter((x) => (x === sc && !aPagamento(x)) || !(salta[mk(x)] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99)) {
-        if (A.annullato) throw new Error("ANNULLATO");
-        try {
-          passo(`${perche}rispondo con ${nome} (${nomeOR(m)})…`);
-          const t0 = Date.now(), testo = await chiamaOAI(url, k, m, msgs, h, mt);
-          if (!testo) { ultimo = new Error("Risposta vuota"); voto(id, false, Date.now() - t0); continue; }
-          voto(id, true, Date.now() - t0);
-          const nota = (A.notaPaga && aPagamento(get("ass_omod", "")) ? A.notaPaga + "\n\n" : "") + (allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : ""); A.notaPaga = "";
-          return { testo: nota + testo, modello: `${nome} · ${m === OR_AUTO ? "scelta automatica" : nomeOR(m)}`, web: [], trovati };
-        } catch (e) {
-          ultimo = e;
-          if (e.message === "ANNULLATO") throw e;
-          voto(id, false);
-          if (e.stato === 0 && id === "omniroute") { salta[idk] = Date.now() + 5 * 6e4; put("ass_skip", salta); break; } // OmniRoute spento: lo salta per 5 minuti
-          if ((e.stato === 0 || e.stato === 1113) && id !== "openrouter" && id !== "groq") { salta[idk] = Date.now() + 36e5; put("ass_skip", salta); break; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
-          if (id === "omniroute" && (e.stato === 503 || e.stato === 502 || e.stato === 429)) { salta[idk] = Date.now() + 15 * 6e4; put("ass_skip", salta); break; } // OmniRoute senza IA libere in questo momento: riprova tra 15 minuti
-          if (e.stato === 429 && id === "kilo") { salta[idk] = Date.now() + 2 * 6e4; put("ass_skip", salta); break; } // Kilo: il limite è sull'account, non sul modello
-          if (e.stato === 429 && id === "sambanova" && /day|daily/i.test(e.message)) { salta[mk(m)] = domani(); put("ass_skip", salta); continue; } // SambaNova: il limite del giorno è per modello
-          if (e.stato === 429 && id === "cohere" && /day|daily|month|trial|quota/i.test(e.message)) { salta[idk] = domani(); put("ass_skip", salta); break; }
-          if (id === "openrouter" && aPagamento(m) && (e.stato === 402 || e.stato === 403)) { salta[mk(m)] = Date.now() + 6 * 36e5; put("ass_skip", salta); A.notaPaga = "💰 Il modello a pagamento scelto non ha risposto (servono crediti su OpenRouter): ho usato un modello gratuito."; continue; }
-          if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id !== "openrouter")) { salta[idk] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); break; }
-          if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[idk] = domani(); put("ass_skip", salta); break; }
-          if (e.stato === 429 && id === "openrouter" && /per.?min/i.test(e.message)) { salta[idk] = Date.now() + 65000; put("ass_skip", salta); break; } // 20 al minuto: si aspetta un minuto, non si brucia il modello
-          if (e.stato === 429 || e.stato === 408) salta[mk(m)] = Date.now() + 36e5;
-          else if (e.stato === 404) salta[mk(m)] = Date.now() + 7 * 864e5;
-          else if (e.stato === 400) salta[mk(m)] = Date.now() + 864e5;
-          put("ass_skip", salta);
-        }
-      }
+      lista.filter((x) => (x === sc && !aPagamento(x)) || !(salta[mk(x)] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99).forEach((m) => coda.push({ nome, idk, url, k, m, h, mt, id, mk, sc }));
     }
-    throw ultimo || new Error("Nessuna risposta");
+    const lungo = !!opz.lungo || allegati, TMAX = lungo ? 90000 : 45000, GARA = lungo || opz.nogara ? 0 : (opz.leggero ? 20000 : 10000);
+    const fine = new AbortController(), inCorso = new Set();
+    const gestisci = (t, e) => {
+      const { id, idk, m, mk } = t;
+      voto(id, false);
+      if (e.stato === 0 && id === "omniroute") { salta[idk] = Date.now() + 5 * 6e4; put("ass_skip", salta); fermi.add(idk); return; } // OmniRoute spento: lo salta per 5 minuti
+      if ((e.stato === 0 || e.stato === 1113) && id !== "openrouter" && id !== "groq") { salta[idk] = Date.now() + 36e5; put("ass_skip", salta); fermi.add(idk); return; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
+      if (id === "omniroute" && (e.stato === 503 || e.stato === 502 || e.stato === 429)) { salta[idk] = Date.now() + 15 * 6e4; put("ass_skip", salta); fermi.add(idk); return; }
+      if (e.stato === 429 && id === "kilo") { salta[idk] = Date.now() + 2 * 6e4; put("ass_skip", salta); fermi.add(idk); return; } // Kilo: il limite è sull'account, non sul modello
+      if (e.stato === 429 && id === "sambanova" && /day|daily/i.test(e.message)) { salta[mk(m)] = domani(); put("ass_skip", salta); return; }
+      if (e.stato === 429 && id === "cohere" && /day|daily|month|trial|quota/i.test(e.message)) { salta[idk] = domani(); put("ass_skip", salta); fermi.add(idk); return; }
+      if (id === "openrouter" && aPagamento(m) && (e.stato === 402 || e.stato === 403)) { salta[mk(m)] = Date.now() + 6 * 36e5; put("ass_skip", salta); A.notaPaga = "💰 Il modello a pagamento scelto non ha risposto (servono crediti su OpenRouter): ho usato un modello gratuito."; return; }
+      if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id !== "openrouter")) { salta[idk] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); fermi.add(idk); return; }
+      if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[idk] = domani(); put("ass_skip", salta); fermi.add(idk); return; }
+      if (e.stato === 429 && id === "openrouter" && /per.?min/i.test(e.message)) { salta[idk] = Date.now() + 65000; put("ass_skip", salta); fermi.add(idk); return; } // 20 al minuto: si aspetta un minuto
+      if (e.stato === 429 || e.stato === 408) salta[mk(m)] = Date.now() + 36e5;
+      else if (e.stato === 404) salta[mk(m)] = Date.now() + 7 * 864e5;
+      else if (e.stato === 400) salta[mk(m)] = Date.now() + 864e5;
+      put("ass_skip", salta);
+    };
+    const prendi = (diverso) => {
+      const ok = (t) => !fermi.has(t.idk) && !((t.m !== t.sc || aPagamento(t.m)) && salta[t.mk(t.m)] > Date.now());
+      for (let i = 0; i < coda.length; i++) { const t = coda[i]; if (!ok(t)) { coda.splice(i--, 1); continue; } if (diverso && [...inCorso].some((x) => x.id === t.id)) continue; coda.splice(i, 1); return t; }
+      return null;
+    };
+    return await new Promise((risolvi, rifiuta) => {
+      let finito = false, timer = null;
+      const chiudi = (fn, v) => { if (finito) return; finito = true; clearTimeout(timer); fine.abort(); fn(v); };
+      const lancia = (diverso) => {
+        if (finito) return;
+        if (A.annullato) return chiudi(rifiuta, new Error("ANNULLATO"));
+        const t = prendi(diverso);
+        if (!t) { if (!inCorso.size) chiudi(rifiuta, ultimo || new Error("Nessuna risposta")); return; }
+        inCorso.add(t); const t0 = Date.now();
+        passo(inCorso.size > 1 ? `Ci mette troppo: provo in parallelo anche ${t.nome} (${nomeOR(t.m)})…` : `${perche}rispondo con ${t.nome} (${nomeOR(t.m)})…`);
+        chiamaOAI(t.url, t.k, t.m, msgs, t.h, t.mt, TMAX, fine.signal).then((testo) => {
+          inCorso.delete(t); if (finito) return;
+          if (!testo) { ultimo = new Error("Risposta vuota"); voto(t.id, false, Date.now() - t0); return lancia(); }
+          voto(t.id, true, Date.now() - t0);
+          const nota = (A.notaPaga && aPagamento(get("ass_omod", "")) ? A.notaPaga + "\n\n" : "") + (allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : ""); A.notaPaga = "";
+          chiudi(risolvi, { testo: nota + testo, modello: `${t.nome} · ${t.m === OR_AUTO ? "scelta automatica" : nomeOR(t.m)}`, web: [], trovati });
+        }, (e) => {
+          inCorso.delete(t); if (finito) return;
+          ultimo = e; if (e.message === "ANNULLATO") return chiudi(rifiuta, e);
+          gestisci(t, e); lancia();
+        });
+        if (GARA) { clearTimeout(timer); timer = setTimeout(() => { if (!finito && inCorso.size < 2) lancia(true); }, GARA); }
+      };
+      lancia();
+    });
   }
 
   // ---------- testo formattato ----------
@@ -1800,8 +1838,8 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
       const fm = FIGURE.find((x) => x.id === (m.fig || p.fig)) || f;
       if (m.r === "v" && (m.k === "ripreso" || m.k === "nota")) { h += `<div class="ass-verb">${m.k === "ripreso" ? "📂 " : ""}<b>${esc(m.t)}</b> <small>· ${dataB(m.d)}</small></div>`; return; }
       if (m.r === "v") { h += `<div class="ass-verb">📝 <b>Annotato</b> ${esc((m.t || []).join(", "))} <small>· salvato in rubrica e nei dati della pratica, solo sul telefono</small></div>`; return; }
-      if (m.r === "u" && m.att && A.attesa && A.inPratica === p.id) return; // in corso: lo mostra il riquadro di attesa qui sotto
-      if (m.r === "u") h += `<div class="ass-u${m.nr || m.att ? " ass-nr" : ""}" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}${m.r === "u" && (m.nr || m.att) ? `<small class="ass-nrb">⚠️ Nessuna IA ha risposto: il messaggio è salvato.${m.nrp ? "" : ` <button class="mini" data-ass-riprova="${i}">🔁 Riprova</button>`}</small>` : ""}</div>`;
+      if (m.r === "u" && m.att && !m.coda && A.attesa && A.inPratica === p.id && A.chatCorrente && A.chatCorrente.uD === m.d) return; // in corso: lo mostra il riquadro di attesa qui sotto
+      if (m.r === "u") h += `<div class="ass-u${m.nr || m.att ? " ass-nr" : ""}" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}${m.r === "u" && (m.nr || m.att) ? `<small class="ass-nrb">${m.uff ? "🏢 L'ufficio sta finendo la risposta: arriva qui (e con una notifica) anche ad app chiusa." : m.coda ? "🕒 In coda: parte appena finisce il lavoro in corso." : m.att && A.attesa ? "⏳ Il tecnico ci sta lavorando…" : m.att ? "⏳ Messaggio salvato: riprendo la risposta…" : "⚠️ Nessuna IA ha risposto: il messaggio è salvato."}${m.nrp || m.uff || m.coda || m.att ? "" : ` <button class="mini" data-ass-riprova="${i}">🔁 Riprova</button>`}</small>` : ""}</div>`;
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
@@ -2866,10 +2904,62 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
       if (p && x.j && !((p.sera || {}).d > x.d)) { await applicaSera(x.pid, x.j, { modello: x.mod, web: x.web || [] }, x.ctrl, false); if (!x.j.nulla) n++; }
       presi.push(x.id);
     }
+    for (const x of d.chat || []) { const r = rispostaUfficio(x); if (r !== null) presi.push(x.id); if (r) n++; }
+    // domande affidate che l'ufficio non ha più (né in attesa né pronte): ripartono dall'app
+    if (Array.isArray(d.attesa)) PR.forEach((p) => msgsDi(p.id).forEach((m) => { if (m.r === "u" && m.uff && !d.attesa.includes(p.id + ":" + m.d) && !(d.chat || []).some((x) => x.uD === m.d) && Date.now() - m.uff > 2 * 6e4) { delete m.uff; m.att = true; put("ass_p_" + p.id, msgsDi(p.id)); } }));
     if (presi.length) { await h24Chiama("presi", { ids: presi }); aggiorna(); }
     return n;
   }
-  async function h24Giro() { try { await h24Ritira(); await h24Sync(); A.h24Err = ""; } catch (e) { A.h24Err = e.message; } }
+  async function h24Giro() { try { await h24Ritira(); await h24Sync(); A.h24Err = ""; } catch (e) { A.h24Err = e.message; }
+    try { const d = await (await fetch(ponte() + "/")).json(); put("ass_h24_chatok", !!(d && d.chat && d.ufficio)); } catch (e) {} }
+  // ---------- 💬 chat che non si perde: se chiudi l'app mentre un tecnico risponde, la domanda passa all'ufficio H24 ----------
+  const chatId = (c) => c.pid + ":" + c.uD;
+  function h24ChatPresa(c) { if (h24On()) h24Chiama("presi", { ids: [chatId(c)] }).catch(() => {}); }
+  function h24Affida() {
+    const c = A.chatCorrente; if (!c || c.affidato || !c.msgs || !h24On() || get("ass_h24_chatok", false) !== true || !navigator.sendBeacon) return false;
+    const p = pratica(c.pid); if (!p) return false;
+    const msgs = c.msgs.map((m) => ({ role: m.role, content: String(m.content || "") })), peso = () => new TextEncoder().encode(JSON.stringify(msgs)).length;
+    while (peso() > 56000 && msgs.length > 2) msgs.splice(1, 1); // via i messaggi più vecchi (la domanda e le istruzioni restano)
+    if (peso() > 56000) msgs[0].content = msgs[0].content.slice(0, 24000);
+    const corpo = JSON.stringify({ pw: h24Pw(), id: chatId(c), pid: c.pid, uD: c.uD, titolo: titoloAnon(p), fig: nomeFig(c.fig), msgs });
+    let ok = false; try { ok = navigator.sendBeacon(ponte() + "/studio/chat", new Blob([corpo], { type: "text/plain" })); } catch (e) { ok = false; }
+    if (!ok) return false;
+    c.affidato = true; const M = msgsDi(c.pid), um = M.find((m) => m.r === "u" && m.d === c.uD); if (um) { um.uff = Date.now(); put("ass_p_" + c.pid, M); }
+    return true;
+  }
+  window._h24Affida = h24Affida;
+  // risposta finita dall'ufficio: va nella chat sotto la domanda, con i FATTI salvati nella memoria della pratica
+  function rispostaUfficio(x) {
+    const p = pratica(x.pid); if (!p) return false;
+    const M = msgsDi(x.pid), um = M.find((m) => m.r === "u" && m.d === x.uD);
+    if (!um || !(um.att || um.nr || um.uff || um.coda)) return false; // già risposto dall'app
+    if (A.chatCorrente && A.chatCorrente.uD === x.uD && A.attesa) return null; // l'app ci sta ancora lavorando: decide lei
+    let t = normTag(String(x.testo || "")); const nuovi = [];
+    t = t.replace(/^[ \t]*(FATT[OI])(?: (?:DEL )?CLIENTE)?[ \t]*:[ \t]*(.+)$/gm, (y, a, t2) => { nuovi.push(t2.trim().slice(0, 200)); return ""; }).replace(/^[ \t]*(COMPITO|COINVOLGI|DOCUMENTO|CALCOLO|CERVELLO|NUOVA COMPETENZA|DECISIONE|LEZIONE|TAPPA|APPRESO|APRI):.*$/gm, "").trim();
+    if (nuovi.length) { p.fatti = p.fatti || []; nuovi.forEach((t2) => { if (!p.fatti.some((y) => y.t.toLowerCase() === t2.toLowerCase())) p.fatti.push({ t: t2, fig: um.a || p.fig, d: Date.now() }); }); }
+    delete um.att; delete um.nr; delete um.uff; delete um.coda;
+    const k = M.indexOf(um); M.splice(k + 1, 0, { r: "a", fig: um.a || p.fig, t, mod: (x.mod || "IA") + " · ufficio H24", d: x.d || Date.now(), uff: true });
+    put("ass_p_" + x.pid, M); p.agg = Date.now(); p.n = M.length; salvaLista();
+    return true;
+  }
+  // all'apertura: i messaggi rimasti senza risposta (app chiusa a metà, o in coda) ripartono da soli
+  async function riprendiSospesi() {
+    if (A.attesa) return; // c'è già un lavoro in corso: ci si ripensa al prossimo ritorno nell'app
+    if (h24On()) { try { await h24Ritira(); } catch (e) {} }
+    if (A.attesa) return;
+    const L = []; PR.forEach((p) => { if (p.stato !== "aperta") return; msgsDi(p.id).forEach((m) => { if (m.r === "u" && (m.att || m.coda)) L.push([p.id, m]); }); });
+    for (const [pid, m] of L) {
+      if (A.chatCorrente && A.chatCorrente.uD === m.d) continue;
+      if (A.coda.some((j) => j.opz && j.opz.uD === m.d)) continue;
+      if (m.uff && Date.now() - m.uff < 75 * 6e4 && h24On()) continue; // ci sta lavorando l'ufficio (al massimo fino al giro dell'ora)
+      if (m.nrp || !haIA()) { delete m.att; delete m.coda; m.nr = true; put("ass_p_" + pid, msgsDi(pid)); continue; }
+      delete m.uff; invia(m.t, { pid, cliente: !!m.cli, fig: m.a, uD: m.d, tieniVoce: true });
+    }
+    if (L.length) aggiorna();
+  }
+  window._riprendiSospesi = riprendiSospesi;
+  setTimeout(() => { if (!window.__test_no_ripresa) riprendiSospesi(); }, 4000);
+  window.addEventListener("pagehide", () => h24Affida());
   async function provaUfficio() {
     const out = $("#ass-esito-h24"), sc = (h) => { if (out) out.innerHTML = h; };
     if (!ponte()) { sc("Prima crea il ponte e incolla il suo indirizzo qui sopra."); return; }
@@ -2883,7 +2973,8 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
     if (!ponte()) { R.push("❌ Manca l'indirizzo del ponte (passo 8)."); return sc(); }
     R.push("⏳ Controllo…"); sc(); R.length = 0;
     try { const r = await fetch(ponte() + "/"), d = await r.json(); R.push(d.ponte ? "✅ Ponte raggiungibile" : "❌ All'indirizzo non risponde il ponte: ricontrolla l'indirizzo (passo 8)"); if (!d.ponte) return sc();
-      R.push(d.ufficio ? "✅ Memoria STUDIO collegata" : "❌ Manca la memoria STUDIO (passo 9), oppure nel Worker c'è ancora il codice vecchio (ricopialo, passo 7)"); if (!d.ufficio) return sc(); }
+      R.push(d.ufficio ? "✅ Memoria STUDIO collegata" : "❌ Manca la memoria STUDIO (passo 9), oppure nel Worker c'è ancora il codice vecchio (ricopialo, passo 7)"); if (!d.ufficio) return sc();
+      put("ass_h24_chatok", !!d.chat); R.push(d.chat ? "✅ Finisce le risposte della chat anche se chiudi l'app" : "🆕 Ricopia il codice del ponte (passo 1 qui sotto): così l'ufficio finisce anche le risposte della chat quando chiudi l'app"); }
     catch (e) { R.push("❌ Il ponte non risponde: ricontrolla l'indirizzo (passo 8)"); return sc(); }
     let st = {};
     try { await h24Sync(); const d = await h24Chiama("risultati"); st = d.stato || {}; R.push("✅ Password giusta: l'ufficio è tuo"); R.push(`✅ Pratiche aperte ricevute (senza nomi): ${st.inStudio || PR.filter((p) => p.stato === "aperta" && !p.corso).length}`); if ((d.risultati || []).length) R.push(`📬 ${d.risultati.length} risultati pronti: li porto adesso nelle pratiche`); }
@@ -2903,6 +2994,7 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
     const s = h24Stato(), att = h24Attivo();
     return `<div class="ass-kcard${att ? " on" : ""}"><div class="ass-khead"><b>🏢 Ufficio sempre acceso (H24)</b>${att ? '<b class="ass-ok">✅ Al lavoro</b>' : '<b class="ass-manca">❌ Non ancora acceso</b>'}</div>
         <small class="ass-nota">Usa lo stesso ponte. Ogni ora un tecnico ripensa a una pratica aperta (ricerca web, persona di casa con un altro mestiere, doppio controllo) e se trova una soluzione migliore ti arriva subito la notifica, anche col telefono spento. Su Cloudflare va solo una copia delle pratiche aperte SENZA nomi dei clienti, protetta da una password che crea l'app.${s.ultimo ? ` Ultimo giro: ${new Date(s.ultimo).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${s.inStudio ? " · " + s.inStudio + " pratiche in studio" : ""}${s.errore ? " · ⚠️ " + esc(s.errore) : ""}.` : ""}</small>
+        ${att && !get("ass_h24_chatok", false) ? `<p class="ass-nota">🆕 <b>Novità v198:</b> se chiudi l'app mentre un tecnico ti risponde, la risposta la finisce l'ufficio e ti arriva la notifica. Per accenderla: <b>📋 Copia il codice del ponte</b>, incollalo nel Worker su Cloudflare al posto del vecchio e tocca <b>Deploy</b>.</p>` : ""}
         <details class="ass-kguida"${att ? "" : " open"}><summary>Come si accende (3 passaggi, una volta sola)</summary><ol class="ass-nota">
           <li>Se il ponte esiste già: <b>📋 Copia il codice del ponte</b> qui sopra, apri il Worker <b>ponte</b> su Cloudflare → <b>Modifica codice</b>, incolla al posto del vecchio e <b>Deploy</b> (il codice nuovo contiene l'ufficio).</li>
           <li>Nel Worker <b>ponte</b> → <b>Impostazioni</b> (Settings) → <b>Associazioni</b> (Bindings) → <b>Aggiungi</b> → <b>KV namespace</b>. Nome della variabile: <b>STUDIO</b> (maiuscolo). Come namespace scegli <b>Crea nuovo</b> e chiamalo <b>studio</b>. Salva.</li>
@@ -2913,7 +3005,10 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
   window._h24Sync = h24Sync; window._h24Ritira = h24Ritira; window._h24Giro = h24Giro;
   setTimeout(() => { if (h24On()) h24Giro(); }, 15000);
   setInterval(() => { if (h24On() && !document.hidden) h24Giro(); }, 10 * 60000);
-  document.addEventListener("visibilitychange", () => { if (!h24On()) return; if (document.hidden) { if (Date.now() - get("ass_h24_sync", 0) > 5 * 60000) h24Sync().catch(() => {}); } else h24Ritira().catch(() => {}); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { h24Affida(); if (h24On() && Date.now() - get("ass_h24_sync", 0) > 5 * 60000) h24Sync().catch(() => {}); }
+    else { (h24On() ? h24Ritira().catch(() => {}) : Promise.resolve()).then(() => setTimeout(riprendiSospesi, 500)); }
+  });
 
   // ---------- ☀️ BUONGIORNO DELLO STUDIO, 💤 CLIENTI DORMIENTI, 🎯 OBIETTIVI (idee dal repo claude-chief-of-staff) ----------
   const obiettivi = () => String(get("ass_obiettivi", "") || "").trim();
@@ -3348,7 +3443,11 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     if (!opz.cache && A.bozzaCache && testo === A.bozzaCache.q) { opz = Object.assign({}, opz, { cache: A.bozzaCache.k }); A.bozzaCache = null; }
     if ((!testo && !opz.azione && !opz.modulo && !opz.swDoc) || !pid) return;
     if (A.attesa) { // un lavoro è già in corso: questo va in coda e parte da solo dopo
-      if (!opz.nonInCoda) { A.coda.push({ testo, opz: Object.assign({}, opz, { pid, fig: opz.fig || A.fig, inCoda: true }), titolo: etichettaLavoro(testo, opz), pid }); if (A.aperta === pid && !opz.nascondi) A.bozza = ""; aggiorna(); }
+      if (!opz.nonInCoda) {
+        // 💾 anche il messaggio in coda si salva SUBITO nella chat (prima restava solo in memoria: chiudendo l'app andava perso)
+        let uD = opz.uD;
+        if (!uD && testo && !opz.nascondi && !opz.azione && !opz.modulo && !opz.swDoc) { const M0 = msgsDi(pid), um = { r: "u", t: testo, d: Date.now(), a: opz.fig || A.fig, att: true, coda: true, cli: opz.cliente ? true : undefined }; M0.push(um); put("ass_p_" + pid, M0); uD = um.d; }
+        A.coda.push({ testo, opz: Object.assign({}, opz, { pid, fig: opz.fig || A.fig, inCoda: true, uD }), titolo: etichettaLavoro(testo, opz), pid }); if (A.aperta === pid && !opz.nascondi) A.bozza = ""; aggiorna(); }
       return;
     }
     A.lavoro = pid;
@@ -3372,7 +3471,12 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     let autoC = null;
     // 💾 il messaggio dell'utente si salva SUBITO nella pratica (prima era salvato solo dopo la risposta dell'IA: se nessuna IA rispondeva, andava perso)
     let uMsg = null;
-    if (!opz.nascondi) { const M0 = msgsDi(pid); uMsg = { r: "u", t: mostra, d: Date.now(), a: opz.fig || A.fig, att: true }; M0.push(uMsg); put("ass_p_" + pid, M0); }
+    if (!opz.nascondi) { const M0 = msgsDi(pid), vec = opz.uD && M0.find((m) => m.r === "u" && m.d === opz.uD);
+      if (vec) { uMsg = vec; uMsg.att = true; delete uMsg.coda; delete uMsg.nr; } else { uMsg = { r: "u", t: mostra, d: Date.now(), a: opz.fig || A.fig, att: true }; M0.push(uMsg); }
+      if (opz.cliente) uMsg.cli = true; if (opz.azione || opz.modulo || opz.swDoc) uMsg.nrp = true;
+      put("ass_p_" + pid, M0); }
+    // 🏢 se chiudi l'app mentre aspetti, questa domanda (anonima) passa all'ufficio H24 che finisce la risposta
+    A.chatCorrente = uMsg && !uMsg.nrp ? { pid, uD: uMsg.d, fig: opz.fig || A.fig, msgs: null } : null;
     try {
       const docs = (A.docs[pid] || []).filter((d) => !d.escluso);
       let parti = [];
@@ -3383,7 +3487,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const chi = opz.fig || A.fig; ultimaQ = testo || mostra;
       const hitC = opz.cache && opz.sostituisci == null ? cacheGet(opz.cache) : null;
       { const pn = pratica(pid); if (pn && pn.notaNorme) setTimeout(() => { delete pn.notaNorme; salvaLista(); }, 0); }
-      const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, web: !!opz.web, webFacoltativo: !!opz.webFacoltativo, queryWeb: opz.queryWeb, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
+      const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, chatD: uMsg && uMsg.d, lungo: docAz && !opz.scaletta, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, web: !!opz.web, webFacoltativo: !!opz.webFacoltativo, queryWeb: opz.queryWeb, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
       if (uMsg) { delete uMsg.att; delete uMsg.nr; uMsg.doc = docs.length || undefined; uMsg.a = chi; if (!M.includes(uMsg)) M.push(uMsg); }
       if (A.aperta === pid && !opz.inCoda) { if (mo) A.modulo = null; A.ptab = "chat"; } else if (A.aperta === pid) { if (mo && A.modulo === opz.modulo) A.modulo = null; } else if (docAz && !opz.scaletta) A.avviso = { t: `📄 Pronto: ${az[0].replace(/^\S+\s/, "")}`, pid, quando: Date.now() };
@@ -3447,6 +3551,8 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       if (A.errore && uMsg && e.message !== "ANNULLATO") A.errore += " Il tuo messaggio è salvato nella pratica: tocca 🔁 Riprova sotto il messaggio quando vuoi.";
       if (e.message === "CHIAVE") A.impost = true;
     }
+    if (A.chatCorrente && A.chatCorrente.affidato) h24ChatPresa(A.chatCorrente); // l'app ha finito da sola: all'ufficio non serve più
+    A.chatCorrente = null;
     A.attesa = false; A.inPratica = null; A.docInCorso = null; A.lavoro = null;
     aggiorna(); if (A.aperta === pid) vaiUltimo();
     if (testo && !opz.nascondi && !opz.modulo && !opz.azione && !opz.swDoc && !A.errore) programmaUfficio(pid);
@@ -4257,8 +4363,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       // prima la risposta completa alle domande del cliente, poi (se attivo) il colloquio per raccogliere i dati
       invia(testo, { tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true).then(() => titolaPratica(p.id)); else if (!ripresa) titolaPratica(p.id); });
     } else if (!ripresa && get("ass_coll", true) && haIA()) {
-      const M = msgsDi(p.id); M.push({ r: "u", t: testo, d: Date.now() }); put("ass_p_" + p.id, M); aggiorna();
-      apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { M.pop(); put("ass_p_" + p.id, M); invia(testo, { tieniVoce: true }); } else titolaPratica(p.id); });
+      const M = msgsDi(p.id), um = { r: "u", t: testo, d: Date.now(), att: true }; M.push(um); put("ass_p_" + p.id, M); aggiorna();
+      apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { invia(testo, { tieniVoce: true, uD: um.d }); } else { delete um.att; put("ass_p_" + p.id, M); titolaPratica(p.id); } });
     } else invia(testo, { tieniVoce: true, cliente: domanda });
   }
   const nuovoClienteVoce = (testo) => accogli(testo, { voce: true });
@@ -4499,7 +4605,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-libere]")) { V.libere = !V.libere; put("ass_mani_libere", V.libere); V.libPausa = false; if (!V.libere && V.rec) { V.auto = false; try { V.rec.stop(); } catch (e2) {} } aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const pz = t.closest("[data-ass-pesce]"); if (pz) { A.gate = null; const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
-    const rpv = t.closest("[data-ass-riprova]"); if (rpv) { const M = msgsDi(A.aperta), k = +rpv.dataset.assRiprova, m = M[k]; if (m && m.r === "u" && !A.attesa) { M.splice(k, 1); put("ass_p_" + A.aperta, M); invia(m.t, { cliente: !!m.cli, fig: m.a }); } return; }
+    const rpv = t.closest("[data-ass-riprova]"); if (rpv) { const M = msgsDi(A.aperta), k = +rpv.dataset.assRiprova, m = M[k]; if (m && m.r === "u") { delete m.nr; m.att = true; put("ass_p_" + A.aperta, M); aggiorna(); invia(m.t, { cliente: !!m.cli, fig: m.a, uD: m.d }); } return; }
     const rg = t.closest("[data-ass-rigen]"); if (rg) { A.gate = null; const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; const k0 = +rg.dataset.assRigen; A.vediDoc = null; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true, sostituisci: k0 }); } return; }
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
     if (t.closest("[data-ass-studiaora]")) { studioQuotidiano(true).then(() => aggiorna()); aggiorna(); return; }
@@ -4865,7 +4971,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-invia]")) { invia(($("#ass-in") || {}).value); return; }
     const es = t.closest("[data-ass-es]");
     if (es) { invia(es.dataset.assEs); return; }
-    if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); return; }
+    if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); (A.ctrls || []).forEach((c) => c.abort()); return; }
     if (t.closest("[data-ass-imp]")) { A.okChiavi = ""; A.impost = true; aggiorna(); return; }
     if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");
