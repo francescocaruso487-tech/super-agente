@@ -401,3 +401,9 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - 🐞 Corretto: la voce «mani libere» usava la stessa casella `ass_libere` delle IA senza chiave (dire «basta» le spegneva, e averle accese faceva partire l'ascolto continuo). Ora la voce usa `ass_mani_libere`; una sola volta (`ass_libere_fix187`) un vecchio `ass_libere=false` viene tolto. I test vecchi mettono anche `ass_libere_fix187`.
 - Non preso: i modelli gratuiti di OpenCode Zen funzionano solo dentro OpenCode. ui-ux-pro-max: da usare più avanti con unslop per la grafica.
 - Test: `replica/test/e2e/idee_repo_ia.py` (porta 8794).
+## v188 — IA che davano ❌ nel «Prova tutte» (6/12/2026)
+- Dal telefono di Francesco: Groq ❌ «llama-3.3-70b-versatile does not exist», LLM7 ❌ «Model 'gpt-oss' unavailable»; Kilo, NVIDIA, SambaNova, Z.ai ❌ senza collegamento (CORS: i loro siti non accettano chiamate da un'app nel browser).
+- Groq: elenco dei modelli letto online (`modelliGroq`, `ass_mod_groq`, preferenze `GROQ_PREF`), riserva aggiornata senza llama-3.3. LLM7: `online` con chiave finta «unused» anche per /models.
+- «🧪 Prova» di ogni IA: se il primo modello non esiste più (404/400/«not exist/unavailable») prova i 2 successivi, così una chiave buona non sembra rotta. Prova di Groq e delle EXTRA online rilegge sempre l'elenco.
+- «Prova tutte»: nuovo gruppo «🚫 Bloccate dal sito» (non dipende dalle chiavi) separato dai veri errori.
+- Test: riserve.py ora risponde anche al GET /models di Groq.

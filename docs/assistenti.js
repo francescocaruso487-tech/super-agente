@@ -120,7 +120,7 @@
   const EXTRA = [
     { id: "kilo", nome: "Kilo", url: "https://api.kilo.ai/api/gateway", k: "kkey", libera: true, online: (m) => /:free$|^kilo-auto\/free$/.test(m), mod: ["kilo-auto/free", "nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"], ic: "🟡", lim: "gratis senza chiave (sceglie da solo un modello libero)", link: "https://app.kilo.ai/profile", d: "funziona anche senza chiave: sceglie da solo un modello gratuito" },
     // LLM7 (trovata nell'elenco di free-claude-code, dic 2026): risponde anche senza account con la chiave finta «unused»; il token gratuito via email alza i limiti
-    { id: "llm7", nome: "LLM7", url: "https://api.llm7.io/v1", k: "mkey", libera: true, anon: "unused", mod: ["gpt-oss", "gemma4:31b", "minimax-m2.7"], ic: "🟪", lim: "senza chiave circa 10 al minuto (40 con il token gratuito via email)", link: "https://token.llm7.io/", d: "funziona anche senza chiave (GPT-OSS 120B, Gemma 4, MiniMax); con il token gratuito via email ha più richieste" },
+    { id: "llm7", nome: "LLM7", url: "https://api.llm7.io/v1", k: "mkey", libera: true, anon: "unused", online: () => true, mod: ["gpt-oss", "gemma4:31b", "minimax-m2.7"], ic: "🟪", lim: "senza chiave circa 10 al minuto (40 con il token gratuito via email)", link: "https://token.llm7.io/", d: "funziona anche senza chiave (GPT-OSS 120B, Gemma 4, MiniMax); con il token gratuito via email ha più richieste" },
     { id: "requesty", nome: "Requesty", url: "https://router.requesty.ai/v1", k: "rkey", mod: ["google/gemma-4-31b-it", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"], ic: "🔴", lim: "circa 200 al giorno", link: "https://app.requesty.ai/api-keys", d: "circa 200 richieste gratis al giorno (Gemma, Nemotron)" },
     { id: "nvidia", nome: "NVIDIA", url: "https://integrate.api.nvidia.com/v1", k: "nkey", mod: ["nvidia/nemotron-3.5-super-vl-120b-a12b"], ic: "🟩", lim: "circa 40 al minuto", link: "https://build.nvidia.com/settings/api-keys", d: "Nemotron 120B gratis (circa 40 al minuto)" },
     { id: "sealion", nome: "SEA-LION", url: "https://api.sea-lion.ai/v1", k: "lkey", mod: ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT", "aisingapore/Llama-SEA-LION-v3.5-70B-R"], ic: "🦁", lim: "gratis con limite per minuto", link: "https://playground.sea-lion.ai/key-manager", d: "Qwen e Llama gratis (progetto pubblico di Singapore)" },
@@ -131,7 +131,7 @@
     if (!x.online) return x.mod;
     const c = get("ass_mod_" + x.id, null); if (c && Date.now() - c.t < 864e5 && c.lista.length) return c.lista;
     try {
-      const kk = x.k ? get(K[x.k], "") : "", r = await conTempo(x.url + "/models", kk ? { headers: { Authorization: "Bearer " + kk } } : {}, 15000); if (!r.ok) throw new Error();
+      const kk = (x.k ? get(K[x.k], "") : "") || x.anon || "", r = await conTempo(x.url + "/models", kk ? { headers: { Authorization: "Bearer " + kk } } : {}, 15000); if (!r.ok) throw new Error();
       const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && x.online(m) && !/embed|whisper|rerank|guard|safety|vl\b|-vl|vision|tts|audio|image|coder|\b[1-7]b\b/i.test(m));
       const lista = [...x.mod.filter((m) => ids.includes(m)), ...ids.filter((m) => !x.mod.includes(m))].slice(0, 8);
       if (!lista.length) throw new Error(); put("ass_mod_" + x.id, { t: Date.now(), lista }); return lista;
@@ -722,7 +722,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   // se l'elenco online non si carica: alcuni modelli gratuiti noti + "openrouter/free" (OpenRouter sceglie da solo un modello gratuito libero)
   const OR_RISERVA = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free", "openai/gpt-oss-120b:free", "baidu/ernie-5.5-flash-preview:free", "openrouter/free"];
   const OR_AUTO = "openrouter/free", OR_TENTATIVI = 8; // modelli provati al massimo per domanda (ogni tentativo conta nelle 50/1000 richieste del giorno)
-  const GROQ_MOD = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b", "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.1-8b-instant"];
+  const GROQ_MOD = ["openai/gpt-oss-120b", "qwen/qwen3-32b", "meta-llama/llama-4-scout-17b-16e-instruct", "openai/gpt-oss-20b"]; // riserva: l'elenco vero si legge online (Groq cambia spesso i modelli)
+  const GROQ_PREF = [/gpt-oss-120b/i, /llama-4-maverick/i, /qwen3-32b|qwen-?3/i, /kimi|glm/i, /llama-4-scout/i, /llama-3\.3-70b/i, /gpt-oss-20b/i];
+  const modelliGroq = (k) => modelliForn("groq", GQ, k, GROQ_PREF, GROQ_MOD);
   // preferiti per le risposte tecniche (i più grandi e affidabili prima); l'elenco dei gratuiti cambia spesso, quindi si legge online
   const OR_PREF = [/deepseek/, /qwen-?[34]/, /llama-?4|llama-3\.3-70b/, /nemotron-3-ultra|nemotron.*super/, /gpt-oss-120b/, /kimi|glm-?[45]|minimax/, /gemma-?4-31b|gemma-3-27b/, /mistral|magistral/, /hermes|ernie|ling|inkling|dots|flint|nemotron/];
   const taglia = (id) => { const m = id.match(/(\d+(?:\.\d+)?)b(?![a-z])/i); return m ? +m[1] : 0; };
@@ -824,7 +826,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       if (x.k && chiaviDi(x.k).length) { if (usabile(x.id, x.k)) metti(x.nome, x.id, x.k, x.url, await modelliEx(x), {}, 4096); }
       else if (!(salta[x.id] > Date.now())) forn.push([x.nome, x.id, x.url, x.anon || "", await modelliEx(x), {}, 4096]);
     }
-    if (usabile("groq", "gkey")) metti("Groq", "groq", "gkey", GQ, GROQ_MOD, {}, 4096);
+    if (usabile("groq", "gkey")) metti("Groq", "groq", "gkey", GQ, await modelliGroq(chiaviDi("gkey")[0]), {}, 4096);
     if (usabile("sambanova", "skey")) metti("SambaNova", "sambanova", "skey", SN, await modelliForn("sambanova", SN, chiaviDi("skey")[0], [/gpt-oss-120b/i, /deepseek-v3|deepseek-r1/i, /llama-3\.3-70b/i, /maverick|llama-4/i, /qwen3/i, /gemma/i], SN_MOD), {}, 4096);
     if (usabile("zai", "zkey")) metti("Z.ai GLM", "zai", "zkey", ZA, ZA_MOD, {}, 4096);
     if (usabile("cohere", "ckey")) metti("Cohere", "cohere", "ckey", CO, await modelliForn("cohere", CO, chiaviDi("ckey")[0], [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)), {}, 4096);
@@ -936,15 +938,19 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (ex) { const out2 = $("#ass-esito-" + id) || $("#ass-provaf"), scr = (h) => { if (out2) out2.innerHTML = h; }; const kk = ex.k ? ((($("#ass-" + ex.k) || {}).value || "").replace(/\s+/g, "") || get(K[ex.k], "")) : "";
       if (!kk && !ex.libera) { scr(`Prima incolla la chiave ${ex.nome}.`); return; }
       scr(`⏳ Provo ${ex.nome}${kk ? "" : " senza chiave"}…`); const t0 = Date.now();
-      try { const mods = await modelliEx(ex), txt = await chiamaOAI(ex.url, kk || ex.anon || "", mods[0], [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); const sk = get("ass_skip", {}); delete sk[ex.id]; put("ass_skip", sk); scr(`✅ <b>${ex.nome}</b> funziona dal telefono (${esc(mods[0])}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»${mods.length > 1 ? `<br>Modelli gratuiti nel giro: ${mods.length} (${esc(mods.slice(0, 4).join(", "))}${mods.length > 4 ? "…" : ""})` : ""}`); }
+      try { if (ex.online) localStorage.removeItem("ass_mod_" + ex.id); const mods = await modelliEx(ex); let mUs = mods[0], txt, ul;
+        for (const x of mods.slice(0, 3)) { mUs = x; try { txt = await chiamaOAI(ex.url, kk || ex.anon || "", x, [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); ul = null; break; } catch (e) { ul = e; if (!(e.stato === 404 || e.stato === 400 || /not exist|not found|unavailable|decommission/i.test(e.message))) throw e; } }
+        if (ul) throw ul; const sk = get("ass_skip", {}); delete sk[ex.id]; put("ass_skip", sk); scr(`✅ <b>${ex.nome}</b> funziona dal telefono (${esc(mUs)}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»${mods.length > 1 ? `<br>Modelli gratuiti nel giro: ${mods.length} (${esc(mods.slice(0, 4).join(", "))}${mods.length > 4 ? "…" : ""})` : ""}`); }
       catch (e) { scr(`❌ ${ex.nome}: ${esc(e.stato === 401 || e.stato === 403 ? (kk ? "chiave non valida" : "senza chiave non risponde: prendi la chiave gratuita") : e.stato === 429 ? "richieste gratuite finite per ora, riprova tra poco" : e.stato === 0 ? "questo servizio non accetta chiamate dalle app nel browser, oppure manca la rete: l'app lo salta da sola" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message)}.`); }
       return; }
-    const D = { omniroute: ["OmniRoute", omniURL(), "#ass-wkey", K.wkey, () => [get(K.wmod, "") || "auto"]], zai: ["Z.ai", ZA, "#ass-zkey", K.zkey, () => ZA_MOD], groq: ["Groq", GQ, "#ass-gkey", K.gkey, () => GROQ_MOD], sambanova: ["SambaNova", SN, "#ass-skey", K.skey, (k) => modelliForn("sambanova", SN, k, [/gpt-oss-120b/i, /deepseek-v3/i, /llama-3\.3-70b/i], SN_MOD)], cohere: ["Cohere", CO, "#ass-ckey", K.ckey, (k) => modelliForn("cohere", CO, k, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i], CO_MOD)] }[id];
+    const D = { omniroute: ["OmniRoute", omniURL(), "#ass-wkey", K.wkey, () => [get(K.wmod, "") || "auto"]], zai: ["Z.ai", ZA, "#ass-zkey", K.zkey, () => ZA_MOD], groq: ["Groq", GQ, "#ass-gkey", K.gkey, (k) => { localStorage.removeItem("ass_mod_groq"); return modelliGroq(k); }], sambanova: ["SambaNova", SN, "#ass-skey", K.skey, (k) => modelliForn("sambanova", SN, k, [/gpt-oss-120b/i, /deepseek-v3/i, /llama-3\.3-70b/i], SN_MOD)], cohere: ["Cohere", CO, "#ass-ckey", K.ckey, (k) => modelliForn("cohere", CO, k, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i], CO_MOD)] }[id];
     if (!D) return; const [nome, url, campo, kk, mods] = D, k = (($(campo) || {}).value || "").replace(/\s+/g, "") || get(kk, "");
     if (id === "omniroute" && !url) { scrivi("Prima scrivi l'indirizzo di OmniRoute (per esempio localhost:20128)."); return; }
     if (!k && id !== "omniroute") { scrivi(`Prima incolla la chiave ${nome}.`); return; }
-    scrivi(`⏳ Provo ${nome}…`); const m = (await mods(k))[0], t0 = Date.now();
-    try { const txt = await chiamaOAI(url, k, m, [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); scrivi(`✅ <b>${nome}</b> funziona (${esc(m)}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»`); }
+    scrivi(`⏳ Provo ${nome}…`); const L = await mods(k); let m = L[0], t0 = Date.now();
+    // se un modello non esiste più (404/400) si prova il successivo: la chiave può essere buona anche se un nome è vecchio
+    const provaM = async (msgs, mt) => { let ul; for (const x of L.slice(0, 3)) { m = x; t0 = Date.now(); try { return await chiamaOAI(url, k, x, msgs, {}, mt); } catch (e) { ul = e; if (!(e.stato === 404 || e.stato === 400 || /not exist|not found|unavailable|decommission/i.test(e.message))) throw e; } } throw ul; };
+    try { const txt = await provaM([{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], 200); scrivi(`✅ <b>${nome}</b> funziona (${esc(m)}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»`); }
     catch (e) { scrivi(`❌ ${nome}: ${esc(e.stato === 401 || e.stato === 403 ? "chiave non valida" : e.stato === 429 ? "richieste gratuite finite per ora" : e.stato === 0 ? (id === "omniroute" ? "non lo trovo: controlla che OmniRoute sia acceso (in Termux) e che nel suo pannello, in Sicurezza → CORS, ci sia l'indirizzo di questa app; se il telefono chiede il permesso di accedere ai dispositivi della rete locale, tocca Consenti" : "il telefono non riesce a collegarsi (rete, oppure questo servizio non accetta chiamate dalle app nel browser)") : e.stato === 503 && id === "omniroute" ? "è acceso ma non ha IA collegate libere: aggiungine qualcuna nel suo pannello (Providers)" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message)}.`); }
   }
   async function provaWeb() {
@@ -972,17 +978,18 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const giro = [["openrouter", "OpenRouter", () => { A.esitoOR = true; return provaOR(); }], ...EXTRA.map((x) => [x.id, x.nome, () => provaForn(x.id)]),
       ["groq", "Groq", () => provaForn("groq")], ["sambanova", "SambaNova", () => provaForn("sambanova")], ["zai", "Z.ai", () => provaForn("zai")], ["cohere", "Cohere", () => provaForn("cohere")],
       ["tavily", "Ricerca web", () => { A.esitoWeb = "tavily"; return provaWeb(); }], ["google", "Google", provaGoogle]];
-    const ok = [], no = [], vuote = [];
+    const ok = [], no = [], vuote = [], bloc = [];
     for (const [id, nome, f] of giro) {
       scr(`⏳ Provo ${esc(nome)}… (${ok.length + no.length + vuote.length + 1} di ${giro.length})`);
       const el0 = $("#ass-esito-" + id); if (el0) el0.scrollIntoView({ block: "center", behavior: "smooth" });
       try { await f(); } catch (e) {}
       const el = $("#ass-esito-" + id), t = ((el || {}).textContent || "").trim(); if (el) A.esiti[id] = el.innerHTML;
       // le emoji diventano icone nel testo, quindi si guarda il senso della frase e non il simbolo
-      if (/funziona|risponde in \d/.test(t) && !/non funziona/.test(t)) ok.push(nome); else if (/^Prima (incolla|scrivi)/.test(t)) vuote.push(nome); else no.push([nome, t.replace(/^\W*/, "").replace(new RegExp("^" + nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^:]*:\\s*", "i"), "").slice(0, 140) || "non risponde"]);
+      if (/funziona|risponde in \d/.test(t) && !/non funziona/.test(t)) ok.push(nome); else if (/^Prima (incolla|scrivi)/.test(t)) vuote.push(nome); else if (/non accetta chiamate|non riesce a collegarsi/.test(t)) bloc.push(nome); else no.push([nome, t.replace(/^\W*/, "").replace(new RegExp("^" + nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^:]*:\\s*", "i"), "").slice(0, 140) || "non risponde"]);
     }
     A.esiti.jina = A.esiti.tavily || ""; const j = $("#ass-esito-jina"); if (j) j.innerHTML = A.esiti.jina;
     scr(`<b>✅ Funzionano (${ok.length}):</b> ${esc(ok.join(", ") || "nessuna")}` +
+      (bloc.length ? `<br><b>🚫 Bloccate dal sito (${bloc.length}):</b> ${esc(bloc.join(", "))}<br><small>Non è colpa delle tue chiavi: questi servizi non accettano richieste che partono da un'app nel browser (come la nostra) e da qui non si può cambiare. L'app le salta senza perdere tempo; modelli simili li hai già con OpenRouter e le altre.</small>` : "") +
       (no.length ? `<br><b>❌ Non funzionano (${no.length}):</b><br>${no.map(([n, m]) => `• <b>${esc(n)}</b>: ${esc(m)}`).join("<br>")}<br><small>L'app le salta da sola e usa le altre.</small>` : "") +
       (vuote.length ? `<br><b>⚪ Senza chiave (${vuote.length}):</b> ${esc(vuote.join(", "))}` : ""));
     const r = $("#ass-provatutte"); if (r) r.scrollIntoView({ block: "start", behavior: "smooth" });

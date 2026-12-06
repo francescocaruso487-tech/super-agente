@@ -13,6 +13,7 @@ def orr(r):
     if "deepseek" in b["model"]: return r.fulfill(status=429,json={"error":{"message":"deepseek is temporarily rate-limited upstream","code":429}})
     return r.fulfill(json={"choices":[{"message":{"content":"Serve la **CILA** (risposta da OpenRouter)."}}]})
 def groq(r):
+    if r.request.method=="GET": return r.fulfill(status=500,json={},headers={"Access-Control-Allow-Origin":"*"})
     b=json.loads(r.request.post_data); log.append(("groq",b["model"]))
     return r.fulfill(json={"choices":[{"message":{"content":"<think>ragiono</think>Serve la **SCIA** (risposta da Groq)."}}]})
 with sync_playwright() as p:
