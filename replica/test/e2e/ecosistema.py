@@ -25,7 +25,7 @@ with sync_playwright() as p:
     print("documento dalla stanza →", ev("JSON.parse(localStorage.getItem('ass_pratiche')).slice(-1)[0].titolo"), "| modello aperto:", ev("!!document.querySelector('[data-ass-modx]')"))
     print("  guida con link:", ev("[...document.querySelectorAll('.ass-guida .ass-lnk')].map(a=>a.innerText)"))
     ev("while(window.indietroStudio()){} ; document.querySelector('[data-ass-tutte]').click()"); pg.wait_for_timeout(200); ev("[...document.querySelectorAll('[data-ass-apri]')].find(x=>x.dataset.assApri==='p1').click()"); pg.wait_for_timeout(300)
-    pg.fill("#ass-in","Devo rifare il bagno, cosa serve?"); ev("document.querySelector('#ass-in').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-ass-wa=ass-in]').click()"); pg.wait_for_timeout(1300)
+    pg.fill("#ass-in","Devo rifare il bagno, cosa serve?"); ev("document.querySelector('#ass-in').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-ass-wa=ass-in]').click()"); pg.wait_for_timeout(3000)
     print("prompt: sempre aggiornato", "SEMPRE AGGIORNATO" in sysp[-1], "| software", "DOCFA" in sysp[-1], "| novità materia", "Ultime novità della tua materia" in sysp[-1])
     print("collegati:", ev("[...document.querySelectorAll('.ass-coll .chip')].map(c=>c.innerText)"))
     ev("document.querySelector('.ass-coll [data-ass-pcalc]')?.click()"); pg.wait_for_timeout(300); print("  strumento dalla chat →", ev("(document.querySelector('#ass-calcdet[open] [data-calc-ap].on')||{}).innerText"))

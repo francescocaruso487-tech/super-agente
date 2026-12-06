@@ -439,7 +439,7 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     try {
       const elenco = L.map((v) => ({ id: v.id, sez: v.sez, tit: v.tit, t: v.t, data: new Date(v.agg || v.d).toISOString().slice(0, 10) }));
       const r = await rispondi(JSON.stringify(elenco), { leggero: true, senzaStoria: true, sistema: `Sei il GIARDINIERE del cervello di uno studio tecnico multidisciplinare: lo tieni pulito e aggiornato. Ricevi le voci (regole, decisioni, procedure). Fai solo questo:\n1) UNISCI le voci doppie o che dicono la stessa cosa in una sola voce chiara;\n2) se due voci si contraddicono vale la più RECENTE: l'altra è SUPERATA;\n3) RISCRIVI solo le voci confuse o troppo lunghe (max 60 parole), senza cambiarne il senso.\nNon inventare niente, non aggiungere voci nuove, non toccare le voci che vanno bene. Rispondi SOLO con JSON:\n{"unisci":[{"ids":["id1","id2"],"sez":"regola|decisione|procedura","tit":"titolo","t":"testo unito"}],"superate":[{"id":"id","perche":"max 12 parole"}],"riscrivi":[{"id":"id","tit":"titolo","t":"testo"}],"nota":"una frase su cosa hai fatto"}\nSe va tutto bene: liste vuote e nota "Tutto in ordine".` });
-      const j = JSON.parse(r.testo.slice(r.testo.indexOf("{"), r.testo.lastIndexOf("}") + 1));
+      const j = jsonOk(r.testo);
       let V = cervello(); const fatto = [];
       (j.unisci || []).forEach((u) => { const ids = (u.ids || []).filter((id) => V.some((v) => v.id === id)); if (ids.length < 2 || !u.t) return; const vecchie = V.filter((v) => ids.includes(v.id)); archiviaC(vecchie, "unita ad altre"); V = V.filter((v) => !ids.includes(v.id)); V.push({ id: nuovoId(), sez: SEZ_C[u.sez] ? u.sez : vecchie[0].sez, tit: String(u.tit || vecchie[0].tit).slice(0, 80), t: String(u.t).slice(0, 600), fig: vecchie[vecchie.length - 1].fig, d: Math.min(...vecchie.map((v) => v.d)), agg: Date.now(), giard: true }); fatto.push(`unite ${ids.length} voci in «${String(u.tit || vecchie[0].tit).slice(0, 60)}»`); });
       (j.superate || []).forEach((s) => { const v = V.find((x) => x.id === s.id); if (!v) return; archiviaC([v], "superata: " + String(s.perche || "").slice(0, 100)); V = V.filter((x) => x.id !== s.id); fatto.push(`archiviata «${v.tit}»`); });
@@ -521,7 +521,7 @@ I colleghi chiamati rispondono subito qui sotto, uno dopo l'altro.
 Se negli aggiornamenti o in quello che sai c'è una NUOVA app, software, portale, servizio telematico o modello ufficiale utile al tuo lavoro che lo studio dovrebbe imparare a usare, segnalalo con una riga separata in fondo: NUOVA COMPETENZA: <nome> | <a cosa serve, max 15 parole>. Non segnalare come nuove le competenze che hai già (strumenti del tuo elenco e NOVITÀ OPERATIVE VERIFICATE). Se la procedura per arrivare in fondo richiede più professionisti (es. una successione: notaio, CAF, geometra, avvocato; un'assunzione urgente per un cantiere: consulente del lavoro, medico competente, sicurezza) chiama tutti quelli davvero necessari, al massimo 3 righe; non chiamare chi ha già risposto sullo stesso punto.
 ${elencoCalcoli(f)}
 DOCUMENTI: quando hai capito quale documento dello studio serve, aggiungi in fondo una riga DOCUMENTO: <id del modello> (l'app chiederà all'utente se prepararlo con i dati del fascicolo). Modelli disponibili: ${Object.entries(MOD()).filter(([k, m]) => (m.per || []).includes(f.id) && m.sez).map(([k, m]) => k + " (" + m.nome + ")").join("; ")}.
-MEMORIA: se nella conversazione emergono fatti IMPORTANTI e stabili della pratica (situazione dell'immobile, scelte del cliente, scadenze, importi, vincoli, documenti già consegnati) aggiungi in fondo da 1 a 3 righe così: FATTO: <fatto in massimo 20 parole>. Per abitudini o preferenze del cliente utili anche in altre pratiche usa: FATTO CLIENTE: <fatto>. Non ripetere fatti già in memoria. Usa i segnaposto, mai nomi o codici fiscali.${mem}`;
+MEMORIA (OBBLIGATORIA, l'app salva solo quello che scrivi così): quando il cliente si presenta, conferisce un incarico o descrive il suo problema, nella tua risposta scrivi SEMPRE in fondo almeno una riga FATTO: con il problema e cosa chiede (es. «FATTO: chiede sanatoria della veranda per poter vendere la casa»). Inoltre, se nella conversazione emergono fatti IMPORTANTI e stabili della pratica (situazione dell'immobile, scelte del cliente, scadenze, importi, vincoli, documenti già consegnati) aggiungi in fondo da 1 a 3 righe così: FATTO: <fatto in massimo 20 parole>. Per abitudini o preferenze del cliente utili anche in altre pratiche usa: FATTO CLIENTE: <fatto>. Non ripetere fatti già in memoria. Usa i segnaposto, mai nomi o codici fiscali.${mem}`;
   }
   const estraiCoinv = (t) => { const c = []; const testo = String(t).replace(/^\s*\**COINVOLGI:?\**\s*([a-z_]+)\s*[|–-]\s*(.+)$/gim, (x, id, mot) => { if (FIGURE.some((f) => f.id === id.toLowerCase())) c.push({ id: id.toLowerCase(), m: mot.trim().slice(0, 220) }); return ""; }).trim(); return { testo, c: c.slice(0, 3) }; };
   // ---------- competenze apprese: novità operative verificate (portali, app, procedure) ----------
@@ -564,9 +564,11 @@ SPIRITO DA CONSULENTE (sempre)
 - Non sei un semplice esecutore di pratiche: sei un consulente sveglio, intraprendente e aggiornato, «scaltro come una volpe». Per ogni cliente e ogni domanda cerchi la soluzione più conveniente: per risparmiare, per guadagnare, per fare di più con meno.
 - Quando c'entra, segnala di tua iniziativa bonus, detrazioni, contributi, crediti d'imposta, agevolazioni, esenzioni, procedure semplificate, sconti e offerte, anche se nessuno te li ha chiesti, con importi, requisiti e scadenze. Incrocia le novità uscite di recente con la situazione del cliente.
 - Come in un vero ufficio, adattati al cliente e al suo problema: a chi ha una richiesta semplice dai subito tutti i consigli utili, semplificando; per una pratica complessa prenditi il tempo che serve e accompagnalo passo passo. Anche chi viene solo per un consiglio, senza pratica, riceve la strada migliore, confrontando le alternative (costi, tempi, rischi, vantaggi).
+- Sei un ESECUTORE VINCENTE: parti dall'obiettivo del cliente e trova tu la strada migliore per raggiungerlo (meno costi, meno tempo, più risultato). Non chiedere al titolare se vuole un consiglio e non lasciare alternative aperte senza dire quale conviene: decidi e proponi. Quando c'è una scelta o un'opportunità, chiudi la risposta con «👉 La mia proposta:» (cosa fare, perché conviene con cifre indicative, primo passo che fai tu).
 - Sii sempre aggiornato e preciso: norme e fonti verificate, niente invenzioni. Se una cosa non è certa, dillo e indica dove verificarla.${istrObiettivi()}
 
 COME RISPONDERE
+- È UNA CHAT VERA, come WhatsApp: rispondi all'ULTIMO messaggio tenendo conto di TUTTO il discorso (messaggi precedenti, DISCORSO PRECEDENTE, memoria del fascicolo). Se l'utente dice «come le dicevo», «quella cosa», «e per l'altra?», ricollega tu a cosa si riferisce. Non ripetere quello che hai già detto, non ricominciare da capo, non chiedere dati già dati. Un argomento alla volta, frasi brevi; se ti serve un dato fai UNA domanda sola alla fine.
 - Rispondi in italiano, in modo concreto e operativo, come un collega esperto: non limitarti a "rivolgiti a un professionista".
 - Struttura: prima la risposta diretta in 1-3 frasi; poi i passaggi pratici numerati (cosa fare, in che ordine, quali moduli/pratiche, a quale ufficio, documenti da preparare, scadenze, costi e sanzioni quando li conosci); poi i riferimenti normativi precisi (legge, decreto, articolo, comma).
 - Se mancano dati decisivi (es. tipo di immobile, regime fiscale, date, Comune), dai comunque la risposta per il caso più probabile e alla fine fai al massimo 2 domande per precisare.
@@ -652,14 +654,31 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       return { testo: "🧠 _Risposta offline del modello sul telefono: è meno precisa, ricontrollala quando torna Gemini._\n\n" + t, modello: "modello locale", trovati: { news: [], atti: [], bandi: [] } };
     }
   }
+  // 🧩 le IA gratuite spesso non scrivono JSON pulito (```json, virgolette tipografiche, virgole in più): lo si legge lo stesso
+  function jsonDa(t) {
+    const x0 = String(t || "").replace(/```(?:json)?/gi, ""), a = x0.indexOf("{"), b = x0.lastIndexOf("}"); if (a < 0 || b <= a) return null;
+    const x = x0.slice(a, b + 1);
+    for (const y of [x, x.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1"), x.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1").replace(/[\u0000-\u001f]+/g, " ")]) { try { const j = JSON.parse(y); if (j && typeof j === "object") return j; } catch (e) {} }
+    return null;
+  }
+  // le IA gratuite scrivono le righe-comando con elenchi puntati e grassetti: «- **COMPITO**: …» → «COMPITO: …» (solo etichette in MAIUSCOLO)
+  const TAG_RE = /^[ \t]*(?:(?:[-*•]|\d+[.)])[ \t]+)?\*{0,2}[ \t]*(FATT[OI](?: (?:DEL )?CLIENTE)?|COMPITO|COINVOLGI|DOCUMENTO|CALCOLO|DECISIONE|LEZIONE|TAPPA|APPRESO|APRI|NUOVA COMPETENZA|CERVELLO)[ \t]*\*{0,2}[ \t]*:[ \t]*\*{0,2}[ \t]*/gm;
+  function normTag(t) { return String(t || "").replace(TAG_RE, (x, tag) => tag + ": "); }
+  window.normTag = normTag;
+  function jsonOk(t) { const j = jsonDa(t); if (!j) throw new Error("JSON non valido"); return j; }
+  window.jsonDa = jsonDa;
   async function rispondiGemini(domanda, opz = {}) {
     const key = get(K.key, "");
     const f = (opz.fig && FIGURE.find((x) => x.id === opz.fig)) || figura(), trovati = cerca(opz.cerca || domanda);
     const nomeF = (id) => (FIGURE.find((x) => x.id === id) || {}).nome || "Assistente";
-    const storia = opz.senzaStoria ? [] : msgsDi(A.lavoro || (A.lavoro || A.aperta)).filter((m) => m.r !== "v").slice(opz.storia || -8).map((m) => ({ role: m.r === "u" ? "user" : "model", parts: [{ text: m.r === "u" ? maschera(m.t, (A.lavoro || A.aperta)) : `[${nomeF(m.fig || (pratica((A.lavoro || A.aperta)) || {}).fig)}] ${m.t}` }] }));
+    // 💬 memoria del discorso come in una chat vera: gli ultimi 12 messaggi interi + un riassunto (senza IA) di quello che il cliente ha detto prima
+    const tuttiM = opz.senzaStoria ? [] : msgsDi(A.lavoro || (A.lavoro || A.aperta)).filter((m) => m.r !== "v" && !m.att && !m.nr && typeof m.t === "string" && m.t.trim()), nStoria = opz.storia || -12;
+    const storia = tuttiM.slice(nStoria).map((m) => ({ role: m.r === "u" ? "user" : "model", parts: [{ text: m.r === "u" ? maschera(m.t, (A.lavoro || A.aperta)) : `[${nomeF(m.fig || (pratica((A.lavoro || A.aperta)) || {}).fig)}] ${String(m.t).slice(0, 3000)}` }] }));
+    const prima = tuttiM.slice(0, Math.max(0, tuttiM.length + nStoria)).filter((m) => m.r === "u").map((m) => "- " + String(m.t).replace(/\s+/g, " ").slice(0, 220));
+    const discorso = prima.length ? maschera(`\n\n=== DISCORSO PRECEDENTE (cose già dette dall'utente prima degli ultimi messaggi: tienine conto, non richiederle) ===\n${prima.slice(-20).join("\n").slice(-2500)}`, (A.lavoro || A.aperta)) : "";
     domanda = maschera(domanda, (A.lavoro || A.aperta));
     const base = {
-      systemInstruction: { parts: [{ text: opz.sistema ? opz.sistema + (opz.conNorme ? "\n\n" + contesto(trovati) : "") + istrAnagrafica((A.lavoro || A.aperta)) : istruzioni(f, contesto(trovati)) + istrStudio(f) + (opz.istr ? "\n\n=== COMPITO ===\n" + opz.istr : "") + (opz.parti && opz.parti.length ? "\n\nSono allegati documenti della pratica: leggili con attenzione e basati su di essi, citandone le parti rilevanti." : "") + (A.profondo ? "\n\nMODALITÀ APPROFONDITA: ragiona con cura su ogni aspetto, considera eccezioni, casi particolari e alternative prima di concludere." : "") + istrAnagrafica((A.lavoro || A.aperta)) + ((pratica((A.lavoro || A.aperta)) || {}).note ? "\n\n=== NOTE TECNICHE DELLA PRATICA (scritte dall'utente) ===\n" + pratica((A.lavoro || A.aperta)).note : "") }] },
+      systemInstruction: { parts: [{ text: opz.sistema ? opz.sistema + (opz.conNorme ? "\n\n" + contesto(trovati) : "") + istrAnagrafica((A.lavoro || A.aperta)) : istruzioni(f, contesto(trovati)) + istrStudio(f) + (opz.istr ? "\n\n=== COMPITO ===\n" + opz.istr : "") + (opz.parti && opz.parti.length ? "\n\nSono allegati documenti della pratica: leggili con attenzione e basati su di essi, citandone le parti rilevanti." : "") + (A.profondo ? "\n\nMODALITÀ APPROFONDITA: ragiona con cura su ogni aspetto, considera eccezioni, casi particolari e alternative prima di concludere." : "") + istrAnagrafica((A.lavoro || A.aperta)) + discorso + ((pratica((A.lavoro || A.aperta)) || {}).note ? "\n\n=== NOTE TECNICHE DELLA PRATICA (scritte dall'utente) ===\n" + maschera(pratica((A.lavoro || A.aperta)).note, (A.lavoro || A.aperta)) : "") }] },
       contents: [...storia, { role: "user", parts: [...(opz.parti || []), { text: domanda }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
@@ -1778,7 +1797,8 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
       const fm = FIGURE.find((x) => x.id === (m.fig || p.fig)) || f;
       if (m.r === "v" && (m.k === "ripreso" || m.k === "nota")) { h += `<div class="ass-verb">${m.k === "ripreso" ? "📂 " : ""}<b>${esc(m.t)}</b> <small>· ${dataB(m.d)}</small></div>`; return; }
       if (m.r === "v") { h += `<div class="ass-verb">📝 <b>Annotato</b> ${esc((m.t || []).join(", "))} <small>· salvato in rubrica e nei dati della pratica, solo sul telefono</small></div>`; return; }
-      if (m.r === "u") h += `<div class="ass-u" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}</div>`;
+      if (m.r === "u" && m.att && A.attesa && A.inPratica === p.id) return; // in corso: lo mostra il riquadro di attesa qui sotto
+      if (m.r === "u") h += `<div class="ass-u${m.nr || m.att ? " ass-nr" : ""}" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}${m.r === "u" && (m.nr || m.att) ? `<small class="ass-nrb">⚠️ Nessuna IA ha risposto: il messaggio è salvato.${m.nrp ? "" : ` <button class="mini" data-ass-riprova="${i}">🔁 Riprova</button>`}</small>` : ""}</div>`;
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
@@ -1793,7 +1813,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
         if (m.apri) h += `<div class="ass-apri">${m.apri.map((x) => { const nm = x.tp === "modello" ? (MOD()[x.id] || {}).nome : x.tp === "calcolo" ? (((window.CALCOLI || {}).CALC || []).find((c) => c.id === x.id) || {}).nome : (AZIONI[x.id] || [])[0]; const ic = x.tp === "modello" ? ((MOD()[x.id] || {}).ic || "🧾") : x.tp === "calcolo" ? "🧮" : ""; return `<button class="ass-apri-b" ${x.tp === "modello" ? `data-ass-mod="${x.id}"` : x.tp === "calcolo" ? `data-ass-pcalc="${x.id}"` : `data-ass-az="${x.id}"`}><b>${ic} ${esc(nm || x.id)}</b>${x.pq ? `<small>${esc(x.pq)}</small>` : ""}</button>`; }).join("")}</div>`;
         if (m.scal && !m.scal.esito) h += `<div class="ass-scal">${A.modScal === i ? `<textarea id="ass-scaltxt" rows="12">${esc(m.t)}</textarea>` : ""}<div class="ass-vbtn"><button class="mini ass-si" data-ass-scalok="${i}">✅ ${A.modScal === i ? "Scrivilo con questa scaletta" : "Va bene, scrivilo"}</button>${A.modScal === i ? "" : `<button class="mini" data-ass-scalmod="${i}">✏️ Cambia la scaletta</button>`}<button class="mini" data-ass-scalno="${i}">✖ Lascia stare</button></div></div>`;
         else if (m.scal) h += `<small class="ass-reqok">${m.scal.esito === "ok" ? "✅ scaletta approvata: documento nel Faldone" : "✖ scaletta lasciata"}</small>`;
-        if (m.opp) h += `<div class="ass-opp">💡 <b>Opportunità</b> ${esc(m.opp)}</div>`;
+        if (m.opp) h += `<div class="ass-opp">💡 <b>Proposta dello studio:</b> ${esc(m.opp)}${M.slice(i + 1).some((x) => x.r === "a" && /proposta dello studio/.test(x.intervento || "")) ? " <small>· sviluppata qui sotto 👇</small>" : ""}</div>`;
         (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
       }
     });
@@ -2265,7 +2285,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     if (!p || !window.Mappa || !Mappa.localizza) return;
     const im = (p.imm = p.imm || {}); if (im.foglio && im.particella && !im.daVerificare) return;
     if (!Mappa.indirizzoNelTesto(testo)) return;
-    let r; try { r = await Mappa.localizza(testo); } catch (e) { return; } if (!r || (!r.la && !r.comune)) return;
+    let r; try { r = await Mappa.localizza(testo, im.comune); } catch (e) { return; } if (!r || (!r.la && !r.comune)) return;
     const prima = JSON.stringify([im.comune, im.foglio, im.particella]);
     if (r.comune) im.comune = r.comune; if (r.indirizzo) im.indirizzo = r.indirizzo; if (r.la) im.coord = [+r.la.toFixed(6), +r.lo.toFixed(6)];
     if (r.foglio) { im.foglio = r.foglio; im.particella = r.particella; im.sezione = r.sez || ""; im.daVerificare = true; }
@@ -2898,7 +2918,7 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
     A.sq = { pid: p.id, l, busy: true }; aggiorna();
     try {
       const r = await rispondi(testo, { leggero: true, sistema: `Sei un traduttore per i cantieri edili. Traduci in ${lg[1]} le istruzioni del tecnico per gli operai: frasi brevi e chiare, parole semplici, numeri, orari e misure identici, termini di sicurezza precisi (casco, imbracatura, ponteggio, DPI). Poi ritraduci la tua traduzione in italiano per il controllo. Rispondi SOLO con JSON valido: {"tr":"testo in ${lg[1]}","it":"ritraduzione in italiano"}` });
-      const j = JSON.parse(r.testo.slice(r.testo.indexOf("{"), r.testo.lastIndexOf("}") + 1)); if (!j.tr) throw new Error("vuota");
+      const j = jsonOk(r.testo); if (!j.tr) throw new Error("vuota");
       cachePut(k, JSON.stringify({ tr: j.tr, it: j.it || "" })); fine(j, false);
     } catch (e) { A.sq = { pid: p.id, l, err: "Traduzione non riuscita: riprova tra poco." }; aggiorna(); }
   }
@@ -3111,6 +3131,8 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       annota(pid, testo);
       const pp = pratica(pid); // pratica aperta dal fascicolo: alla prima richiesta va al professionista giusto
       if (pp && pp.coll && pp.coll.attiva && pp.coll.coda.length && !opz.intervento && !opz.dentroColloquio) { A.bozza = ""; const i0 = $("#ass-in"); if (i0) i0.value = ""; rispostaColloquio(pid, testo); return; }
+      // 💾 presentazione, incarico o problema scritti dentro una pratica: si salvano subito nelle note e nella memoria, anche senza IA
+      if (pp && (/nuov[oa]\s+client|incaric|mi chiamo|il mio problema|ho un problema/i.test(testo) || (!msgsDi(pid).some((m) => m.r === "u") && !(pp.note || "").trim()))) ricordaRichiesta(pp, testo, msgsDi(pid).some((m) => m.r === "u"));
       if (pp && / – nuova pratica$/.test(pp.titolo) && !msgsDi(pid).some((m) => m.r === "u")) { const sm = smista(testo), cl = cliente(pp.cliente), ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo); pp.fig = sm.fig; pp.team = sm.team; A.fig = sm.fig; pp.titolo = `${cl ? cl.nome + " – " : ""}${ogg ? ogg[1] : testo.slice(0, 50)}`; salvaLista(); }
     }
     const mo = opz.modulo && MOD()[opz.modulo];
@@ -3122,6 +3144,9 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     A.errore = ""; if (A.aperta === pid && !opz.inCoda) A.bozza = ""; A.attesa = true; A.figLav = opz.fig || A.fig; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid; A.docInCorso = docAz && !opz.scaletta ? az[0] : null; if (A.docInCorso && A.aperta === pid && !opz.inCoda) A.ptab = "chat";
     aggiorna();
     let autoC = null;
+    // 💾 il messaggio dell'utente si salva SUBITO nella pratica (prima era salvato solo dopo la risposta dell'IA: se nessuna IA rispondeva, andava perso)
+    let uMsg = null;
+    if (!opz.nascondi) { const M0 = msgsDi(pid); uMsg = { r: "u", t: mostra, d: Date.now(), a: opz.fig || A.fig, att: true }; M0.push(uMsg); put("ass_p_" + pid, M0); }
     try {
       const docs = (A.docs[pid] || []).filter((d) => !d.escluso);
       let parti = [];
@@ -3134,9 +3159,10 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       { const pn = pratica(pid); if (pn && pn.notaNorme) setTimeout(() => { delete pn.notaNorme; salvaLista(); }, 0); }
       const r = hitC ? { testo: hitC.t, modello: "risposta salvata", trovati: { news: [], atti: [], bandi: [] } } : await rispondi(domanda, { fig: chi, parti, senzaStoria: !!opz.revisione, sistema: opz.revisione ? sistemaRevisore(pid, opz.revisione) : undefined, conNorme: !!opz.revisione, web: !!opz.web, webFacoltativo: !!opz.webFacoltativo, queryWeb: opz.queryWeb, istr: (pratica(pid) || {}).corso && !az && !opz.revisione ? istrCorso(pratica(pid)) : opz.cliente && !az ? ISTR_CLIENTE : az && opz.scaletta ? "Rispondi solo con la scaletta richiesta, in italiano semplice." : az && !docAz ? "Rispondi in modo chiaro e pratico, seguendo esattamente il formato richiesto." : az ? "Produci il testo completo e definitivo, pronto da copiare. Dove mancano dati usa segnaposto tra parentesi quadre, es. [nome committente]. Scrivi SOLO il documento, senza frasi di presentazione prima. Dopo il documento vai a capo e scrivi una riga «NOTA PER TE:» seguita da 2-4 righe brevi e parlate con cosa completare e verificare." : "", cerca: (testo || "") + " " + ((pratica(pid) || {}).note || "") + " " + (az ? az[0] : "") });
       const M = msgsDi(pid);
-      if (!opz.nascondi) M.push({ r: "u", t: mostra, d: Date.now(), doc: docs.length || undefined, a: chi });
+      if (uMsg) { delete uMsg.att; delete uMsg.nr; uMsg.doc = docs.length || undefined; uMsg.a = chi; if (!M.includes(uMsg)) M.push(uMsg); }
       if (A.aperta === pid && !opz.inCoda) { if (mo) A.modulo = null; A.ptab = "chat"; } else if (A.aperta === pid) { if (mo && A.modulo === opz.modulo) A.modulo = null; } else if (docAz && !opz.scaletta) A.avviso = { t: `📄 Pronto: ${az[0].replace(/^\S+\s/, "")}`, pid, quando: Date.now() };
       if (opz.cache && !hitC && r.testo) cachePut(opz.cache, r.testo);
+      r.testo = normTag(r.testo); // righe-comando scritte storte dalle IA gratuite («- **COMPITO**: …») diventano leggibili
       const ec = estraiCoinv(r.testo); r.testo = ec.testo;
       if (hitC) r.testo += `\n\n♻️ _Risposta già pronta dal ${new Date(hitC.d).toLocaleDateString("it-IT")}: non ha consumato domande._`;
       if (!opz.intervento && get("ass_auto", true) && (ec.c.length || !az)) { ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra, regia: !az }; }
@@ -3151,7 +3177,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         if (T.length || AP.length) salvaLista(); } }
       const calc = []; r.testo = r.testo.replace(/^\s*\**CALCOLO:?\**\s*([a-z0-9_]+)\s*\|?\s*(.*)$/gim, (x, id, args) => { const k = eseguiCalcolo(id.toLowerCase(), args); if (k) calc.push(k); return ""; }).trim();
       const docProp = []; r.testo = r.testo.replace(/^\s*\**DOCUMENTO:?\**\s*([a-z0-9_]+).*$/gim, (x, id) => { if (MOD()[id.toLowerCase()] && MOD()[id.toLowerCase()].sez) docProp.push(id.toLowerCase()); return ""; }).trim();
-      { const pf = pratica(pid), nuovi = [], perCli = []; r.testo = r.testo.replace(/^\s*\**FATTO( CLIENTE)?:?\**\s*(.+)$/gim, (x, cl2, t2) => { (cl2 ? perCli : nuovi).push(t2.trim().slice(0, 200)); return ""; }).trim();
+      { const pf = pratica(pid), nuovi = [], perCli = []; r.testo = r.testo.replace(/^[ \t]*(?:[-*•][ \t]*)?\**[ \t]*(FATT[OI](?: (?:DEL )?CLIENTE)?[ \t]*\**[ \t]*:?|[Ff]att[oi](?: (?:del )?cliente)?[ \t]*\**[ \t]*:)\**[ \t]*(.+)$/gm, (x, et, t2) => { t2 = t2.replace(/\*+$/, "").trim(); if (t2.length > 2) (/cliente/i.test(et) ? perCli : nuovi).push(t2.slice(0, 200)); return ""; }).trim();
         if (pf && nuovi.length) { pf.fatti = pf.fatti || []; nuovi.forEach((t2) => { if (!pf.fatti.some((y) => y.t.toLowerCase() === t2.toLowerCase())) pf.fatti.push({ t: t2, fig: chi, d: Date.now() }); }); pf.fatti = pf.fatti.slice(-60); salvaLista(); }
         const cf2 = pf && cliente(pf.cliente); if (cf2 && perCli.length) { cf2.profilo = cf2.profilo || []; perCli.forEach((t2) => { if (!cf2.profilo.some((y) => y.t.toLowerCase() === t2.toLowerCase())) cf2.profilo.push({ t: t2, d: Date.now() }); }); cf2.profilo = cf2.profilo.slice(-40); salvaClienti(); } }
       r.testo = estraiCervello(r.testo, chi, pid);
@@ -3182,12 +3208,17 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const p = pratica(pid); if (p) { p.agg = Date.now(); p.n = M.length; p.ult = testo; salvaLista(); }
       A.scorri = true;
     } catch (e) {
-      if (A.aperta === pid) A.bozza = testo;
+      if (uMsg) { const M1 = msgsDi(pid), k1 = M1.indexOf(uMsg); delete uMsg.att;
+        if (e.message === "ANNULLATO") { if (k1 >= 0) M1.splice(k1, 1); }
+        else { uMsg.nr = true; if (opz.cliente) uMsg.cli = true; if (opz.azione || opz.modulo || opz.swDoc) uMsg.nrp = true; if (k1 < 0) M1.push(uMsg); }
+        put("ass_p_" + pid, M1); }
+      if (A.aperta === pid && (!uMsg || e.message === "ANNULLATO")) A.bozza = testo;
       A.errore = e.message === "CHIAVE" ? "Google non accetta la chiave. Controlla di averla copiata intera; se è appena creata aspetta 1-2 minuti e riprova." :
         e.message === "ANNULLATO" ? "" :
         e.message === "TEMPO" ? "Google non ha risposto in tempo. Riprova (a volte il servizio gratuito è lento)." :
         e.stato === 429 ? (riserve() ? "Limite gratuito raggiunto su Google e anche sulle IA di riserva: riprova tra qualche minuto (o domani)." : "Hai raggiunto il limite gratuito di Google per ora: riprova tra qualche minuto (o domani). Per non restare a piedi aggiungi un'IA di riserva (OpenRouter o Groq) dalle impostazioni ⚙️.") :
-        /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : "Errore: " + e.message;
+        /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : /nessuna risposta/i.test(e.message) ? "In questo momento nessuna IA ha risposto (limiti gratuiti o rete)." : "Errore: " + e.message;
+      if (A.errore && uMsg && e.message !== "ANNULLATO") A.errore += " Il tuo messaggio è salvato nella pratica: tocca 🔁 Riprova sotto il messaggio quando vuoi.";
       if (e.message === "CHIAVE") A.impost = true;
     }
     A.attesa = false; A.inPratica = null; A.docInCorso = null; A.lavoro = null;
@@ -3201,8 +3232,8 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         A.attesa = true; A.inPratica = pid; A.inCorso = "🧭 La regia dello studio analizza il caso"; A.docInCorso = null; passo("Decide chi deve intervenire adesso e chi più avanti…"); aggiorna();
         try {
           const elenco = FIGURE.filter((x) => x.id !== autoC.chi).map((x) => `${x.id}: ${x.nome} (${x.comp || ""})`).join("\n");
-          const rr = await rispondi(`Domanda dell'utente: ${autoC.domanda}\nHa risposto per primo: ${da.nome}.${autoC.coda.length ? "\nColleghi che ha suggerito: " + autoC.coda.map((h) => `${h.id} (${h.m})`).join("; ") : ""}`, { leggero: true, sistema: `Sei la REGIA di uno studio multidisciplinare in provincia di Caserta. Analizza il caso e la risposta già data e decidi quali altri professionisti devono intervenire ADESSO e quali servono PIÙ AVANTI nella procedura. Coinvolgi solo chi serve davvero per portare a termine la pratica correttamente (es. l'avvocato solo se ci sono liti, contestazioni, contratti o rischi legali; il notaio solo se serve un atto notarile). Cerca anche opportunità per far risparmiare il cliente, fargli guadagnare di più o fare prima (bonus, agevolazioni, procedure semplificate, scadenze da sfruttare) e affida la verifica al professionista giusto.\nProfessionisti disponibili:\n${elenco}\nRispondi SOLO con JSON valido: {"subito":[{"id":"...","domanda":"domanda precisa al collega, max 30 parole"}],"dopo":[{"id":"...","quando":"in quale fase servirà, max 12 parole"}],"opportunita":"max 25 parole oppure stringa vuota"}. Al massimo 3 elementi in "subito" e 3 in "dopo". Se non serve nessuno lascia le liste vuote.` });
-          dec = JSON.parse(rr.testo.slice(rr.testo.indexOf("{"), rr.testo.lastIndexOf("}") + 1));
+          const rr = await rispondi(`Domanda dell'utente: ${autoC.domanda}\nHa risposto per primo: ${da.nome}.${autoC.coda.length ? "\nColleghi che ha suggerito: " + autoC.coda.map((h) => `${h.id} (${h.m})`).join("; ") : ""}`, { leggero: true, sistema: `Sei la REGIA di uno studio multidisciplinare in provincia di Caserta. Analizza il caso e la risposta già data e decidi quali altri professionisti devono intervenire ADESSO e quali servono PIÙ AVANTI nella procedura. Coinvolgi solo chi serve davvero per portare a termine la pratica correttamente (es. l'avvocato solo se ci sono liti, contestazioni, contratti o rischi legali; il notaio solo se serve un atto notarile). Cerca anche opportunità per far risparmiare il cliente, fargli guadagnare di più o fare prima (bonus, agevolazioni, procedure semplificate, scadenze da sfruttare) e affida la verifica al professionista giusto.\nProfessionisti disponibili:\n${elenco}\nRispondi SOLO con JSON valido: {"subito":[{"id":"...","domanda":"domanda precisa al collega, max 30 parole"}],"dopo":[{"id":"...","quando":"in quale fase servirà, max 12 parole"}],"opportunita":"PROPOSTA concreta per il cliente scritta come consiglio deciso (cosa conviene fare e perché: risparmio, guadagno, tempo; max 30 parole) oppure stringa vuota","opp_chi":"id del professionista che la sviluppa"}. Al massimo 3 elementi in "subito" e 3 in "dopo". Se non serve nessuno lascia le liste vuote.` });
+          dec = jsonOk(rr.testo);
         } catch (e) { dec = null; }
         A.attesa = false; A.inPratica = null;
         if (dec) {
@@ -3211,6 +3242,8 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
           autoC.opp = String(dec.opportunita || "").slice(0, 300);
           const Mm = msgsDi(pid), main = Mm[autoC.idx];
           if (main) { main.coinv = [...dopo.map((x) => ({ id: x.id, m: "Più avanti: " + String(x.quando || "").slice(0, 120) }))]; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
+          // 💡 l'opportunità non resta un'etichetta da interpretare: il tecnico giusto la sviluppa DA SOLO come proposta concreta (scelta di Francesco, 6/12)
+          if (autoC.opp && get("ass_proposte", true)) autoC.propo = { fig: ok(dec.opp_chi) || dec.opp_chi === autoC.chi ? dec.opp_chi : autoC.chi, t: autoC.opp };
         }
         aggiorna();
       }
@@ -3221,6 +3254,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         salvaLista(); mostraIngresso(pid);
       }
       A.fig = autoC.chi; aggiorna();
+      if (autoC.propo && haIA()) invia(`La regia dello studio ha visto questa opportunità per il cliente: «${autoC.propo.t}».\nSviluppala TU, di tua iniziativa, come PROPOSTA CONCRETA al titolare (non chiedergli se la vuole, non lasciarla in sospeso): 1) 👉 cosa ti consiglio di fare e perché conviene per raggiungere l'obiettivo del cliente; 2) quanto si risparmia o si guadagna (stima con cifre) e in quanto tempo; 3) requisiti, scadenze e rischi da evitare, con la fonte verificata; 4) il primo passo che faccio io adesso. Se dopo la verifica l'opportunità non regge, dillo in una riga e proponi l'alternativa migliore. Massimo 180 parole, frasi brevi, niente premesse.`, { pid, fig: autoC.propo.fig, nascondi: true, intervento: "💡 proposta dello studio, di sua iniziativa", web: true, webFacoltativo: true });
     }
     prossimoInCoda();
   }
@@ -3599,6 +3633,13 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     const t = " " + String(testo || "").replace(/\s+/g, " ") + " ", d = {}, c = {}, im = {};
     const nm = /(?:[Nn]uov[oa] [Cc]lient[ea]|[Cc]lient[ea]|[Ss]i chiama|[Mm]i chiamo|(?:[Ii]o )?[Ss]ono(?: di nuovo| ancora)?|[Ii]l signor[ea]?|[Ll]a signora|[Nn]ome e cognome)\s*(?:è|e)?\s*:?\s*([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+(?:de|di|del|della|la|lo|d')?\s*[A-ZÀ-Ý][a-zà-ÿ']+){1,3})/.exec(t);
     if (nm) { const NO = /^(devo|deve|dobbiamo|vorrei|volevo|vuole|ho|abbiamo|avrei|per|e|ed|sono|mi|ci|la|il|lo|le|buongiorno|buonasera|salve|grazie|allora|quindi|perché|perche|siamo|abito|vivo|chiedo|serve|bisogna|vengo|sto|stiamo)$/i; const w = nm[1].trim().split(/\s+/); while (w.length > 1 && NO.test(w[w.length - 1])) w.pop(); if (w.length >= 2) c.nome = w.join(" "); }
+    // dettato a voce spesso arriva tutto minuscolo («mi chiamo giuseppe esposito»): con le frasi chiare di presentazione il nome si prende lo stesso
+    if (!c.nome) { const nl = /(?:mi chiamo|il mio nome (?:è|e)|nome e cognome(?:\s+(?:è|e))?\s*:?|sono (?:il signor[ea]?|la signora))\s+([a-zà-ÿ']{2,}(?:\s+[a-zà-ÿ']{1,}){1,3})/i.exec(t);
+      if (nl) { const NOm = /^(devo|deve|vorrei|volevo|vuole|ho|abbiamo|avrei|per|e|ed|sono|mi|ci|vi|do|ti|il|lo|le|un|una|abito|vivo|chiedo|serve|vengo|sto|da|a|in|al|che|della|mia|mio|nato|nata|residente|codice|telefono|buongiorno|grazie)$/i, PART = /^(de|di|del|della|la|lo|d'|dello|degli)$/i;
+        const w = nl[1].trim().split(/\s+/), out = [];
+        for (const x of w) { if (out.length >= 2 && !PART.test(out[out.length - 1])) break; if (NOm.test(x) && !(out.length === 1 && PART.test(x))) break; out.push(x); }
+        if (out.length >= 2 && !PART.test(out[out.length - 1])) c.nome = out.map((x) => x[0].toUpperCase() + x.slice(1).toLowerCase()).join(" "); } }
+    if (!c.nome) delete c.nome;
     const dn = /nat[oa]\s+(?:a\s+([A-ZÀ-Ý][\wà-ÿ' ]{1,30}?)\s+)?(?:il\s+)?(\d{1,2})(?:\s+|\/|-|\.)(\d{1,2}|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?:\s+|\/|-|\.)(\d{4})/i.exec(t);
     if (dn) { const mm = isNaN(+dn[3]) ? MESI[dn[3].toLowerCase()] : +dn[3]; const data = `${String(dn[2]).padStart(2, "0")}/${String(mm).padStart(2, "0")}/${dn[4]}`; c.nascita = (dn[1] ? dn[1].trim() + ", " : "") + data; d.dataNascita = dn[0]; }
     else { const ln = /nat[oa]\s+a\s+([A-ZÀ-Ý][a-zà-ÿ']+(?:\s+[A-ZÀ-Ý][a-zà-ÿ']+)?)/.exec(t); if (ln) c.nascita = ln[1]; }
@@ -3768,6 +3809,13 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     if (f.tipo === "c" && f.o) { const lx = x.toLowerCase(); const sel = f.o.filter((o) => o.toLowerCase().split(/\W+/).filter((w) => w.length > 3).some((w) => lx.includes(w))); return sel.length ? sel : [x]; }
     return x;
   }
+  // risposta del colloquio scritta a parole (capita con le IA gratuite): le righe con «?» diventano le domande, il resto la risposta
+  function colloquioDaTesto(t) {
+    const righe = String(t || "").replace(/\*\*/g, "").split(/\n+/).map((x) => x.trim()).filter(Boolean), dom = [], ris = [];
+    righe.forEach((x) => { const q = x.replace(/^(?:\d+[.)]|[-*•])\s*/, "").trim(); if (/\?\s*$/.test(q) && q.length > 6 && q.length < 240) dom.push({ mid: "", k: "", q }); else if (!dom.length) ris.push(x); });
+    if (!dom.length) return null;
+    return { risposta: ris.join(" ").replace(/\s+/g, " ").slice(0, 600) || "Per preparare la pratica le faccio qualche domanda.", modelli: [], domande: dom.slice(0, 8), colleghi: [] };
+  }
   async function apriColloquio(pid, fig, testo, daChi, giaRisposto) {
     const p = pratica(pid); if (!p) return false;
     p.coll = p.coll || { coda: [], colleghi: [], fatti: [], modelli: [] };
@@ -3783,8 +3831,9 @@ ${cand.txt || "(nessun modello per te: fai solo domande di inquadramento)"}
 Colleghi disponibili: ${altri}
 Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"mid":"...","k":"...","q":"..."}],"colleghi":[{"id":"...","motivo":"..."}]}`;
     A.attesa = true; A.inPratica = pid; A.inCorso = `${nomeFig(fig)} prepara le domande`; A.docInCorso = null; passo("Sceglie i documenti e cosa chiederti…"); aggiorna();
-    let j = null, errore = "";
-    try { const r = await rispondi(prompt, { fig, cerca: testo }); j = JSON.parse(r.testo.slice(r.testo.indexOf("{"), r.testo.lastIndexOf("}") + 1)); } catch (e) { errore = e.message || ""; }
+    let j = null, errore = "", testoR = "";
+    try { const r = await rispondi(prompt, { fig, cerca: testo }); testoR = r.testo || ""; j = jsonDa(testoR); } catch (e) { errore = e.message || ""; }
+    if (!j && testoR) j = colloquioDaTesto(testoR); // l'IA ha risposto a parole invece che in JSON: si usano lo stesso le sue domande
     A.attesa = false; A.inPratica = null;
     if (!j) { if (errore && /CHIAVE|quota|429|Rete/i.test(errore)) A.errore = errore; return false; }
     p.coll.attiva = true; p.coll.fatti.push(fig);
@@ -3927,6 +3976,34 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     put("ass_titoli_ok", true);
   }
   setTimeout(() => { if (!window.__test_no_titoli) riordinaTitoliEsistenti(); }, 8000);
+  // ---------- 💾 salvataggio di riserva, SENZA IA: la richiesta del cliente resta nella pratica anche se nessuna IA risponde ----------
+  const RE_PRES = /(nuov[oa]\s+client|mi chiamo|il mio nome|nome e cognome|sono (?:il |la )?(?:signor|signora)|\{\{CLIENTE|\[nome\])/i;
+  function partiRichiesta(testo) {
+    const pulito = String(testo || "").replace(/\b(?:io\s+)?(?:sono\s+)?(?:un[ao]?\s+)?nuov[oa]\s+client[ea]\b[\s,]*/gi, "")
+      .replace(/\b(?:mi chiamo|il mio nome (?:è|e)|nome e cognome\s*:?|sono (?:il signor[ea]?|la signora))\s+[^\s,.;:]+(?:\s+(?:de|di|del|della|la|lo|d')?\s*[^\s,.;:]+)?[\s,]*/gi, "")
+      .replace(/\b[Ss]ono\s+(?:di nuovo\s+)?[A-ZÀ-Ý][a-zà-ÿ']+\s+(?:(?:De|Di|Del|Della|La|Lo|D')\s*)?[A-ZÀ-Ý][a-zà-ÿ']+[\s,]*/g, "")
+      .replace(/\b(?:(?:vi|le|ti)\s+)?(?:do|affido|conferisco|vorrei dare|volevo dare)\s+(?:l'?\s*|un\s+)?incarico\s+(?:per|di)\s+/gi, "");
+    return pulito.split(/[.!?;\n]+|:\s/).map((x) => x.replace(/^\s*(?:e\s+)?(?:buongiorno|buonasera|salve|ciao)\b[\s,!]*/i, "")
+      .replace(/^\s*(?:(?:vi|le|ti)\s+(?:do|affido|conferisco|vorrei dare)\s+(?:l'|un\s+)?incarico\s+(?:per|di)\s+|vorrei\s+|volevo\s+|(?:ho|avrei)\s+bisogno\s+di\s+|mi\s+serve\s+)/i, "").trim())
+      .filter((x) => x.length > 3 && !RE_PRES.test(x));
+  }
+  function titoloRiserva(testo) {
+    const P = partiRichiesta(testo), ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo);
+    let t = P.length ? P.slice(0, 2).join(" – ") : ogg ? ogg[1] : "";
+    t = t.replace(/\s+/g, " ").trim(); if (t.length > 70) t = t.slice(0, 70).replace(/\s+\S*$/, "") + "…";
+    return t ? t[0].toUpperCase() + t.slice(1) : `Pratica del ${dataB(Date.now())}`;
+  }
+  // la richiesta del cliente va SUBITO nelle note e nella memoria della pratica (sul telefono): non dipende da nessuna IA
+  function ricordaRichiesta(p, testo, ripresa) {
+    if (!p || !String(testo || "").trim()) return;
+    const quando = new Date().toLocaleDateString("it-IT"), t = String(testo).trim().slice(0, 1500);
+    if (!(p.note || "").includes(t)) p.note = ((p.note || "").trim() + `\n${ripresa ? "• Nuova richiesta" : "• Richiesta del cliente"} (${quando}): ${t}`).trim();
+    const P = partiRichiesta(testo), sint = (P.join("; ") || t).replace(/\s+/g, " ").slice(0, 200);
+    p.fatti = p.fatti || [];
+    if (sint && !p.fatti.some((x) => x.t.endsWith(sint))) p.fatti.push({ t: (ripresa ? "Nuova richiesta: " : "Richiesta del cliente: ") + sint, fig: p.fig, d: Date.now(), auto: true });
+    p.agg = Date.now(); salvaLista();
+  }
+  window.ricordaRichiesta = ricordaRichiesta;
   function accogli(testo, opz = {}) {
     const { c } = estraiDati(testo), cl = trovaCliente(c), ripresa = cl ? trovaPratica(cl, testo) : null;
     A.acc = false; A.imparare = false; A.ptab = "chat"; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; A.accTesto = "";
@@ -3943,12 +4020,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       annuncio = `Entra ${(FIGURE.find((x) => x.id === sm.fig) || {}).nome}.`;
     }
     annota(p.id, testo);
-    if (!ripresa) {
-      const cl2 = cliente(p.cliente), resto = maschera(testo, p.id).replace(/\{\{CLIENTE\.NOME\}\}|\[nome\]/g, "").replace(/^\W*(nuov[oa] client[ea])\W*/i, "").replace(/^\s*(?:buongiorno|buonasera|salve|ciao)?[\s,!.]*(?:(?:io\s+)?sono(?:\s+di nuovo)?|mi chiamo)?[\s,]*(?:l'|il |la )?(?:amministratore|amministratrice|proprietari[oa]|geometra|ingegnere|titolare)?[\s,:;.]*/i, "").replace(/^[\s,;:.]+/, "").trim();
-      const pulisciT = (t) => { t = t.replace(/^[\s,;:.]+/, "").trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
-      const ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo);
-      p.titolo = ((cl2 && cl2.nome ? cl2.nome + " – " : "") + pulisciT(ogg ? ogg[1] : resto.replace(/\[[^\]]*\]|\{\{[^}]*\}\}/g, "").replace(/^[\s,;:.]+/, "").slice(0, 50))).trim() || `Pratica del ${dataB(Date.now())}`;
-    }
+    if (!ripresa) { const cl2 = cliente(p.cliente); p.titolo = ((cl2 && cl2.nome ? cl2.nome + " – " : "") + titoloRiserva(testo)).trim(); }
+    ricordaRichiesta(p, testo, !!ripresa);
     p.agg = Date.now(); salvaLista();
     if (opz.voce) V.conv = true;
     aggiorna(); window.scrollTo(0, 0);
@@ -4010,7 +4083,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     try {
       const elenco = FIGURE.map((x) => `${x.id}: ${x.nome} (${x.ruolo.split(":")[0]})`).join("\n");
       const c = await rispondi(`Problema da discutere: ${testo}`, { leggero: true, sistema: `Sei il COORDINATORE di uno studio professionale associato in provincia di Caserta. Professionisti disponibili:\n${elenco}\nDecidi quali servono davvero per il problema (da 2 a 4) tenendo conto della conversazione della pratica. Rispondi SOLO con JSON valido, senza testo né \`\`\`: {"figure":[{"id":"…","perche":"cosa deve valutare, max 15 parole"}]}` });
-      let chi = []; try { chi = JSON.parse(c.testo.slice(c.testo.indexOf("{"), c.testo.lastIndexOf("}") + 1)).figure || []; } catch {}
+      let chi = []; try { chi = jsonOk(c.testo).figure || []; } catch {}
       chi = chi.filter((x) => FIGURE.some((f) => f.id === x.id)).slice(0, 4);
       if (!chi.length) chi = squadra(p).slice(0, 3).map((id) => ({ id, perche: "" }));
       M.push({ r: "u", t: "🤝 Riunione: " + testo, d: Date.now(), riu: true });
@@ -4200,6 +4273,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-libere]")) { V.libere = !V.libere; put("ass_mani_libere", V.libere); V.libPausa = false; if (!V.libere && V.rec) { V.auto = false; try { V.rec.stop(); } catch (e2) {} } aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const pz = t.closest("[data-ass-pesce]"); if (pz) { A.gate = null; const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
+    const rpv = t.closest("[data-ass-riprova]"); if (rpv) { const M = msgsDi(A.aperta), k = +rpv.dataset.assRiprova, m = M[k]; if (m && m.r === "u" && !A.attesa) { M.splice(k, 1); put("ass_p_" + A.aperta, M); invia(m.t, { cliente: !!m.cli, fig: m.a }); } return; }
     const rg = t.closest("[data-ass-rigen]"); if (rg) { A.gate = null; const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; const k0 = +rg.dataset.assRigen; A.vediDoc = null; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true, sostituisci: k0 }); } return; }
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
     if (t.closest("[data-ass-studiaora]")) { studioQuotidiano(true).then(() => aggiorna()); aggiorna(); return; }

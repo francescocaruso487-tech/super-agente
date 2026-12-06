@@ -459,12 +459,17 @@
   async function comuneVicino(t, pos) {
     const L = await elencoComuni(), T = String(t || ""); let best = null, bd = 1e9;
     const n = " " + norm(T) + " ";
+    // il nome del Comune dentro il nome della via non vale («via Roma 12 a Marcianise» → Marcianise, non Roma)
+    const VIA = /(?:^| )(via|viale|piazza|piazzale|corso|largo|vico|vicolo|traversa|strada|contrada|localita|loc|rione|parco)(?: (?:de|di|del|della|dei|degli|delle|dello|san|santa|santo))? $/;
     for (const c of L) { const k = norm(c[0]); if (k.length < 3 || !n.includes(" " + k + " ")) continue;
-      const i = norm(T).indexOf(k), d = pos == null ? 0 : Math.abs(i - norm(T.slice(0, pos)).length); if (d < bd || (d === bd && best && k.length > norm(best[0]).length)) { best = c; bd = d; } }
+      let i = -1, j = n.indexOf(" " + k + " "); while (j >= 0) { if (!VIA.test(n.slice(Math.max(0, j - 40), j + 1))) { i = j; break; } j = n.indexOf(" " + k + " ", j + 1); } if (i < 0) continue;
+      const d = pos == null ? 0 : Math.abs(i - norm(T.slice(0, pos)).length); if (d < bd || (d === bd && best && k.length > norm(best[0]).length)) { best = c; bd = d; } }
     return best;
   }
-  async function localizza(testo) {
-    const ind = indirizzoNelTesto(testo), c = await comuneVicino(testo, ind ? ind.pos : null);
+  async function localizza(testo, comuneNoto) {
+    const ind = indirizzoNelTesto(testo);
+    let c = null; if (comuneNoto) { const k = norm(comuneNoto); c = (await elencoComuni()).find((x) => norm(x[0]) === k) || null; }
+    if (!c) c = await comuneVicino(testo, ind ? ind.pos : null);
     if (!ind && !c) return null;
     const out = { comune: c ? titolo(c[0]) : "", cod: c ? c[1] : "", indirizzo: ind ? ind.via + (ind.n ? " " + ind.n : "") : "" };
     if (!ind) return out;
