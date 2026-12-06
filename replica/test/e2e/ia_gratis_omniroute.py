@@ -5,6 +5,9 @@ log=[]; H={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*"}
 def mk(nome,stato_key):
     def f(r):
         if r.request.method=="OPTIONS": return r.fulfill(status=204,headers=H)
+        if r.request.method=="GET":
+            M={"kilo":["kilo-auto/free","z-ai/glm-5:free","qwen/qwen3-235b:free","anthropic/claude-sonnet-5","nvidia/nemotron-nano-9b-v2:free"],"ovh":["gpt-oss-120b","Qwen3.6-27B","bge-m3-embed","Llama-3.1-8B-Instruct"]}.get(nome)
+            return r.fulfill(json={"data":[{"id":i} for i in M]},headers=H) if M else r.fulfill(status=404,json={},headers=H)
         b=json.loads(r.request.post_data); log.append((nome,b["model"],bool(r.request.headers.get("authorization"))))
         st=S.get(stato_key,"ok")
         if st=="cors": return r.abort("failed")
@@ -42,6 +45,8 @@ with sync_playwright() as p:
     def chiedi(q,et):
         n=len(log); pg.fill("#ass-in",q); c('[data-ass-invia]'); pg.wait_for_timeout(2500)
         print(et,[x[:2] for x in log[n:]],"|",pg.locator(".ass-a").last.inner_text()[:80].replace("\n"," | ")); return log[n:]
+    print("modelli Kilo letti online:",pg.evaluate("JSON.parse(localStorage.ass_mod_kilo||'null')"))
+    print("modelli OVH letti online:",pg.evaluate("JSON.parse(localStorage.ass_mod_ovh||'null')"))
     L=chiedi("Che pratica serve per una finestra?","1) Kilo senza chiave:"); assert L[0][0]=="kilo" and L[0][2]==False, L
     S["kilo"]="429"; pg.evaluate("localStorage.removeItem('ass_skip')"); L=chiedi("E un soppalco?","2) Kilo pieno:"); assert any(x[0]=="requesty" for x in L), L
     S["req"]="429"; L=chiedi("E una tettoia?","3) anche Requesty pieno:"); assert any(x[0] in ("sealion","ovh") for x in L), L

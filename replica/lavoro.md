@@ -378,3 +378,7 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - Con le IA senza chiave `haIA()` è vero anche senza chiavi: l'app funziona appena installata. I test vecchi mettono `ass_libere=false`.
 - Non aggiunte: Cloudflare Workers AI (serve ID account e la sua API non accetta chiamate dal browser), Pollinations e LLM7 (piano gratuito chiuso secondo l'elenco OmniRoute), rivenditori poco noti.
 - Test: `replica/test/e2e/ia_gratis_omniroute.py`.
+## v184 — OpenRouter e OmniRoute al massimo, tutto dentro l'app (6/12/2026)
+- Francesco usa solo il telefono (S25 Ultra) e non vuole Termux: la sezione OmniRoute-server (indirizzo/chiave/Termux) è nascosta, compare solo se `ass_wurl` è già impostato. «OmniRoute» nell'app = il gruppo `EXTRA` (Kilo, Requesty, NVIDIA, SEA-LION, OVHcloud), con le righe «🔀 OmniRoute · …» nel pannello 🔑.
+- Giro: OpenRouter → OmniRoute dentro l'app (Kilo → Requesty → NVIDIA → SEA-LION → OVHcloud) → Groq → SambaNova → Z.ai → Cohere → Gemini ultima.
+- Al massimo: OpenRouter fino a 16 modelli gratuiti nel giro automatico e 8 tentativi per domanda (`OR_TENTATIVI`); Kilo e OVHcloud leggono online tutti i loro modelli gratuiti (`modelliEx`, `ass_mod_kilo`/`ass_mod_ovh`, 1 giorno, max 8, niente modelli a pagamento/piccoli/immagini). Kilo con 429 si salta 2 minuti (limite sull'account).
