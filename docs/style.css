@@ -1024,3 +1024,15 @@ p.ass-ctrl{padding:4px 8px;margin:4px 0}
 .sk-spiega{line-height:1.55}
 .sk-giro{transform-origin:center}
 .u-omniroute{background:#0f766e}.u-kilo{background:#eab308}.u-requesty{background:#dc2626}.u-nvidia{background:#65a30d}.u-sea-lion{background:#b45309}.u-ovhcloud{background:#1d4ed8}.u-z\.ai{background:#111827}
+/* v185: pannello chiavi semplice, una scheda per IA */
+.ass-kriep{font-size:15px;line-height:1.45}
+.ass-kgruppo{margin:18px 0 6px}.ass-kgruppo h4{margin:0 0 2px;font-size:16px}
+.ass-kcard{border:1px solid var(--line);border-left:5px solid #dc2626;border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card,transparent)}
+.ass-kcard.on{border-left-color:#16a34a}
+.ass-khead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;margin-bottom:2px}
+.ass-khead b:last-child{font-size:14px;white-space:nowrap}
+.ass-kgia{margin:8px 0 2px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ass-klink{text-decoration:none;display:inline-flex;align-items:center}
+.ass-kesito:empty{display:none}
+.ass-ksalva{position:sticky;bottom:84px;z-index:3;display:flex;gap:10px;align-items:center;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}
+.ass-campo[hidden]{display:none!important}

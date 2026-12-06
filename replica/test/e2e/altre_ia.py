@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
     pg.fill("#ass-okey","sk-or-v1-"+"a"*40); pg.fill("#ass-skey","sn-"+"s"*30); pg.fill("#ass-ckey","c"*40); c("[data-ass-salva]")
     print("conferma:",pg.locator(".ass-okbox").inner_text())
-    print("stato:",pg.locator(".ass-docs").first.inner_text().replace("\n"," | ")[:600])
+    print("stato:",pg.locator(".ass-box").first.inner_text().replace("\n"," | ")[:600])
     c('[data-ass-provaf="sambanova"]'); pg.wait_for_timeout(600); print("prova SN:",pg.locator("#ass-provaf").inner_text())
     c('[data-ass-provaf="cohere"]'); pg.wait_for_timeout(600); print("prova CO:",pg.locator("#ass-provaf").inner_text())
     c('[data-ass-provaf="groq"]'); print("prova Groq senza chiave:",pg.locator("#ass-provaf").inner_text())

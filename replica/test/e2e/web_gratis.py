@@ -33,7 +33,7 @@ with sync_playwright() as p:
         else: pg.evaluate(f"document.querySelector('{s}').click()")
         pg.wait_for_timeout(500)
     pg.fill("#ass-key","AQ.Ab8RN6"+"x"*40); pg.fill("#ass-okey","sk-or-v1-"+"a"*40); c("[data-ass-salva]")
-    print("stato chiavi:",[x for x in pg.locator(".ass-docs").first.inner_text().split("\n") if x.strip()][-12:])
+    print("stato chiavi:",[x for x in pg.locator(".ass-box").first.inner_text().split("\n") if x.strip()][-12:])
     c("[data-ass-chiudimp]")
     c('[data-ass-fig="geometra"]'); c('[data-ass-nuovap]'); pg.fill("#ass-tit","Sostituzione caldaia – Aversa"); c('[data-ass-crea]')
     pid=pg.evaluate("JSON.parse(localStorage.ass_pratiche)[0].id")

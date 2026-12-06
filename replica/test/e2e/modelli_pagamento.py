@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.fill("#ass-okey","sk-or-v1-"+"a"*40); c("[data-ass-salva]"); pg.wait_for_timeout(800)
     print("auto:",pg.evaluate("JSON.parse(localStorage.ass_or_mod2).auto"))
     print("gruppi:",pg.eval_on_selector_all("#ass-omod optgroup","g=>g.map(x=>x.label+': '+[...x.children].map(o=>o.textContent).join(' | '))"))
-    pg.select_option("#ass-omod","anthropic/claude-opus-5.5"); c("[data-ass-orprova]"); pg.wait_for_timeout(800)
+    pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)"); pg.select_option("#ass-omod","anthropic/claude-opus-5.5"); c("[data-ass-orprova]"); pg.wait_for_timeout(800)
     print("prova pagamento:",pg.locator("#ass-orinfo").inner_text())
     c("[data-ass-salva]"); c("[data-ass-chiudimp]") if pg.locator("[data-ass-chiudimp]").count() else None
     c('[data-ass-fig="geometra"]'); c('[data-ass-nuovap]'); pg.fill("#ass-tit","Prova pagamento"); c('[data-ass-crea]')

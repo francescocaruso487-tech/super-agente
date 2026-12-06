@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.fill("#ass-wurl","omni.test:20128"); pg.fill("#ass-wkey","sk-omni-"+"x"*24); pg.fill("#ass-okey","sk-or-v1-"+"a"*40)
     c('[data-ass-provaf="omniroute"]'); pg.wait_for_timeout(600); print("prova:",pg.locator("#ass-provaf").inner_text())
     c("[data-ass-salva]"); print("conferma:",pg.locator(".ass-okbox").inner_text())
-    print("stato:",[l for l in pg.locator(".ass-docs").first.inner_text().split("\n") if "Omni" in l or "omni" in l])
+    print("stato:",[l for l in pg.locator(".ass-box").first.inner_text().split("\n") if "Omni" in l or "omni" in l])
     pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
     pg.screenshot(path="replica/screens/omniroute.png",full_page=True)
     c("[data-ass-chiudimp]")
