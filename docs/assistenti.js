@@ -96,7 +96,7 @@
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
   if (window.CALCOLI) window.CALCOLI.CALC.forEach((c) => { if (["iva", "interessi", "combinazioni", "trave", "costoaz"].includes(c.id) && !c.per.includes("costruttore")) c.per.push("costruttore"); });
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
-  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", wurl: "ass_wurl", wkey: "ass_wkey", wmod: "ass_wmod", kkey: "ass_kkey", rkey: "ass_rkey", nkey: "ass_nkey", lkey: "ass_lkey", tkey: "ass_tkey", jkey: "ass_jkey" };
+  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", wurl: "ass_wurl", wkey: "ass_wkey", wmod: "ass_wmod", kkey: "ass_kkey", rkey: "ass_rkey", nkey: "ass_nkey", lkey: "ass_lkey", mkey: "ass_mkey", tkey: "ass_tkey", jkey: "ass_jkey" };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   // salvataggio: se la memoria dell'app è piena non perdiamo dati in silenzio
   const put = (k, v) => {
@@ -119,6 +119,8 @@
   // Kilo e OVHcloud rispondono anche SENZA chiave (con la chiave gratuita hanno limiti più larghi).
   const EXTRA = [
     { id: "kilo", nome: "Kilo", url: "https://api.kilo.ai/api/gateway", k: "kkey", libera: true, online: (m) => /:free$|^kilo-auto\/free$/.test(m), mod: ["kilo-auto/free", "nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"], ic: "🟡", lim: "gratis senza chiave (sceglie da solo un modello libero)", link: "https://app.kilo.ai/profile", d: "funziona anche senza chiave: sceglie da solo un modello gratuito" },
+    // LLM7 (trovata nell'elenco di free-claude-code, dic 2026): risponde anche senza account con la chiave finta «unused»; il token gratuito via email alza i limiti
+    { id: "llm7", nome: "LLM7", url: "https://api.llm7.io/v1", k: "mkey", libera: true, anon: "unused", mod: ["gpt-oss", "gemma4:31b", "minimax-m2.7"], ic: "🟪", lim: "senza chiave circa 10 al minuto (40 con il token gratuito via email)", link: "https://token.llm7.io/", d: "funziona anche senza chiave (GPT-OSS 120B, Gemma 4, MiniMax); con il token gratuito via email ha più richieste" },
     { id: "requesty", nome: "Requesty", url: "https://router.requesty.ai/v1", k: "rkey", mod: ["google/gemma-4-31b-it", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"], ic: "🔴", lim: "circa 200 al giorno", link: "https://app.requesty.ai/api-keys", d: "circa 200 richieste gratis al giorno (Gemma, Nemotron)" },
     { id: "nvidia", nome: "NVIDIA", url: "https://integrate.api.nvidia.com/v1", k: "nkey", mod: ["nvidia/nemotron-3.5-super-vl-120b-a12b"], ic: "🟩", lim: "circa 40 al minuto", link: "https://build.nvidia.com/settings/api-keys", d: "Nemotron 120B gratis (circa 40 al minuto)" },
     { id: "sealion", nome: "SEA-LION", url: "https://api.sea-lion.ai/v1", k: "lkey", mod: ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT", "aisingapore/Llama-SEA-LION-v3.5-70B-R"], ic: "🦁", lim: "gratis con limite per minuto", link: "https://playground.sea-lion.ai/key-manager", d: "Qwen e Llama gratis (progetto pubblico di Singapore)" },
@@ -135,7 +137,21 @@
       if (!lista.length) throw new Error(); put("ass_mod_" + x.id, { t: Date.now(), lista }); return lista;
     } catch (e) { return x.mod; }
   }
+  // 6/12: la voce «mani libere» usava per sbaglio la stessa casella (ass_libere) delle IA senza chiave: ora ha la sua (ass_mani_libere)
+  if (!get("ass_libere_fix187", false)) { if (get("ass_libere", true) === false) localStorage.removeItem("ass_libere"); put("ass_libere_fix187", true); }
   const libere = () => get("ass_libere", true) !== false;
+  // 🔑🔑 più chiavi per la stessa IA (idea di free-claude-code): ass_piu = { okey: [seconda, terza…] }; la principale resta in K[...]
+  const PIU = ["okey", "gkey", "skey", "zkey", "ckey", ...EXTRA.filter((x) => x.k).map((x) => x.k)];
+  const piu = (kn) => ((get("ass_piu", {}) || {})[kn] || []).filter(Boolean);
+  const chiaviDi = (kn) => [get(K[kn], ""), ...piu(kn)].filter(Boolean);
+  const bid = (id) => String(id).split("#")[0];
+  // 🧠 giro che impara (idea di freellmapi): per ogni IA gli ultimi 20 esiti [riuscita 1/0, millisecondi, quando]
+  function voto(id, ok, ms) { const V = get("ass_voti", {}); V[id] = [...(V[id] || []), [ok ? 1 : 0, Math.round(ms || 0), Date.now()]].slice(-20); put("ass_voti", V); }
+  function punteggio(id) {
+    const L = (get("ass_voti", {})[id] || []).filter((x) => Date.now() - x[2] < 7 * 864e5), ok = L.filter((x) => x[0]);
+    const ms = ok.length ? ok.reduce((s, x) => s + x[1], 0) / ok.length : 20000;
+    return (ok.length + 1) / (L.length + 2) - Math.min(ms, 60000) / 600000; // affidabilità prima di tutto, poi velocità
+  }
   const usaExtra = (x) => !!((x.k && get(K[x.k], "")) || (x.libera && libere()));
   const riserve = () => !!(EXTRA.some(usaExtra) || omniURL() || get(K.okey, "") || get(K.gkey, "") || get(K.skey, "") || get(K.ckey, "") || get(K.zkey, ""));
   const haCercaWeb = () => !!(get(K.tkey, "") || get(K.jkey, ""));
@@ -422,7 +438,7 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     A.giardino = true; if (forza) aggiorna();
     try {
       const elenco = L.map((v) => ({ id: v.id, sez: v.sez, tit: v.tit, t: v.t, data: new Date(v.agg || v.d).toISOString().slice(0, 10) }));
-      const r = await rispondi(JSON.stringify(elenco), { senzaStoria: true, sistema: `Sei il GIARDINIERE del cervello di uno studio tecnico multidisciplinare: lo tieni pulito e aggiornato. Ricevi le voci (regole, decisioni, procedure). Fai solo questo:\n1) UNISCI le voci doppie o che dicono la stessa cosa in una sola voce chiara;\n2) se due voci si contraddicono vale la più RECENTE: l'altra è SUPERATA;\n3) RISCRIVI solo le voci confuse o troppo lunghe (max 60 parole), senza cambiarne il senso.\nNon inventare niente, non aggiungere voci nuove, non toccare le voci che vanno bene. Rispondi SOLO con JSON:\n{"unisci":[{"ids":["id1","id2"],"sez":"regola|decisione|procedura","tit":"titolo","t":"testo unito"}],"superate":[{"id":"id","perche":"max 12 parole"}],"riscrivi":[{"id":"id","tit":"titolo","t":"testo"}],"nota":"una frase su cosa hai fatto"}\nSe va tutto bene: liste vuote e nota "Tutto in ordine".` });
+      const r = await rispondi(JSON.stringify(elenco), { leggero: true, senzaStoria: true, sistema: `Sei il GIARDINIERE del cervello di uno studio tecnico multidisciplinare: lo tieni pulito e aggiornato. Ricevi le voci (regole, decisioni, procedure). Fai solo questo:\n1) UNISCI le voci doppie o che dicono la stessa cosa in una sola voce chiara;\n2) se due voci si contraddicono vale la più RECENTE: l'altra è SUPERATA;\n3) RISCRIVI solo le voci confuse o troppo lunghe (max 60 parole), senza cambiarne il senso.\nNon inventare niente, non aggiungere voci nuove, non toccare le voci che vanno bene. Rispondi SOLO con JSON:\n{"unisci":[{"ids":["id1","id2"],"sez":"regola|decisione|procedura","tit":"titolo","t":"testo unito"}],"superate":[{"id":"id","perche":"max 12 parole"}],"riscrivi":[{"id":"id","tit":"titolo","t":"testo"}],"nota":"una frase su cosa hai fatto"}\nSe va tutto bene: liste vuote e nota "Tutto in ordine".` });
       const j = JSON.parse(r.testo.slice(r.testo.indexOf("{"), r.testo.lastIndexOf("}") + 1));
       let V = cervello(); const fatto = [];
       (j.unisci || []).forEach((u) => { const ids = (u.ids || []).filter((id) => V.some((v) => v.id === id)); if (ids.length < 2 || !u.t) return; const vecchie = V.filter((v) => ids.includes(v.id)); archiviaC(vecchie, "unita ad altre"); V = V.filter((v) => !ids.includes(v.id)); V.push({ id: nuovoId(), sez: SEZ_C[u.sez] ? u.sez : vecchie[0].sez, tit: String(u.tit || vecchie[0].tit).slice(0, 80), t: String(u.t).slice(0, 600), fig: vecchie[vecchie.length - 1].fig, d: Math.min(...vecchie.map((v) => v.d)), agg: Date.now(), giard: true }); fatto.push(`unite ${ids.length} voci in «${String(u.tit || vecchie[0].tit).slice(0, 60)}»`); });
@@ -688,7 +704,20 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const msgs = [], sys = tx((base.systemInstruction || {}).parts);
     if (sys) msgs.push({ role: "system", content: sys });
     for (const c of base.contents) { const t = tx(c.parts); if (t) msgs.push({ role: c.role === "model" ? "assistant" : "user", content: t }); }
-    return { msgs, allegati };
+    return { msgs: accorcia(msgs), allegati };
+  }
+  // ✂️ richieste più corte (idee di free-claude-code e ponytail): stesso contenuto, meno testo inutile, così le richieste gratuite durano di più.
+  // Istruzioni e domanda restano intere; si tolgono spazi doppi, si accorciano i messaggi lunghi vecchi della conversazione e, se serve, i più vecchi.
+  function accorcia(msgs) {
+    if (get("ass_corto", true) === false) return msgs;
+    const prima = msgs.reduce((s, m) => s + m.content.length, 0);
+    const pul = (t) => t.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ");
+    const out = msgs.map((m, i) => { let c = pul(m.content); if (m.role !== "system" && i < msgs.length - 1 && c.length > 1500) c = c.slice(0, 1100) + "\n[…accorciato…]\n" + c.slice(-300); return { ...m, content: c }; });
+    let tot = out.reduce((s, m) => s + m.content.length, 0);
+    while (tot > 90000) { const j = out.findIndex((m, i) => m.role !== "system" && i < out.length - 1); if (j < 0) break; tot -= out[j].content.length; out.splice(j, 1); }
+    const ris = prima - tot;
+    if (ris > 0) { const r = get("ass_corto_ris", {}), g = new Date().toISOString().slice(0, 10); if (r.g !== g) { r.g = g; r.c = 0; } r.c += ris; r.tot = (r.tot || 0) + ris; put("ass_corto_ris", r); }
+    return out;
   }
   // se l'elenco online non si carica: alcuni modelli gratuiti noti + "openrouter/free" (OpenRouter sceglie da solo un modello gratuito libero)
   const OR_RISERVA = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free", "openai/gpt-oss-120b:free", "baidu/ernie-5.5-flash-preview:free", "openrouter/free"];
@@ -782,49 +811,65 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     return ((((d.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   }
   async function rispondiRiserve(base, trovati, errG, opz = {}) {
-    const { msgs, allegati } = formatoOAI(base), salta = get("ass_skip", {}), ok = get(K.okey, ""), gk = get(K.gkey, ""), forn = [];
+    const { msgs, allegati } = formatoOAI(base), salta = get("ass_skip", {}), forn = [];
     const domani = () => { const d = new Date(); d.setUTCHours(24, 0, 5, 0); return d.getTime(); }; // OpenRouter azzera il conteggio a mezzanotte UTC
     const wu = omniURL(); if (wu && !(salta.omniroute > Date.now())) forn.push(["OmniRoute", "omniroute", wu, get(K.wkey, ""), [get(K.wmod, "") || "auto"], {}, 4096]); // per prima: sceglie lei tra tante IA gratuite
-    if (ok && !(salta.openrouter > Date.now())) forn.push(["OpenRouter", "openrouter", OR, ok, await listaOR(), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192]);
+    // 🔑🔑 ogni chiave è un giro a sé: la 2ª chiave (id «groq#2») entra quando la 1ª ha finito le richieste del giorno
+    const idK = (id, i) => (i ? id + "#" + (i + 1) : id);
+    const usabile = (id, kn) => chiaviDi(kn).some((kk, i) => !(salta[idK(id, i)] > Date.now()));
+    const metti = (nome, id, kn, url, lista, h, mt) => chiaviDi(kn).forEach((kk, i) => { if (!(salta[idK(id, i)] > Date.now())) forn.push([i ? `${nome} (chiave ${i + 1})` : nome, idK(id, i), url, kk, lista, h, mt]); });
+    if (usabile("openrouter", "okey")) metti("OpenRouter", "openrouter", "okey", OR, await listaOR(), { "HTTP-Referer": location.origin + location.pathname, "X-Title": "Rassegna" }, 8192);
     // 🔀 OmniRoute dentro l'app: tutte le IA gratuite del suo elenco, subito dopo OpenRouter
-    for (const x of EXTRA.filter((x) => usaExtra(x) && !(salta[x.id] > Date.now()))) forn.push([x.nome, x.id, x.url, x.k ? get(K[x.k], "") : "", await modelliEx(x), {}, 4096]);
-    if (gk && !(salta.groq > Date.now())) forn.push(["Groq", "groq", GQ, gk, GROQ_MOD, {}, 4096]);
-    const sn = get(K.skey, ""), co = get(K.ckey, "");
-    if (sn && !(salta.sambanova > Date.now())) forn.push(["SambaNova", "sambanova", SN, sn, await modelliForn("sambanova", SN, sn, [/gpt-oss-120b/i, /deepseek-v3|deepseek-r1/i, /llama-3\.3-70b/i, /maverick|llama-4/i, /qwen3/i, /gemma/i], SN_MOD), {}, 4096]);
-    const za = get(K.zkey, ""); if (za && !(salta.zai > Date.now())) forn.push(["Z.ai GLM", "zai", ZA, za, ZA_MOD, {}, 4096]);
-    if (co && !(salta.cohere > Date.now())) forn.push(["Cohere", "cohere", CO, co, await modelliForn("cohere", CO, co, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)), {}, 4096]);
+    for (const x of EXTRA.filter(usaExtra)) {
+      if (x.k && chiaviDi(x.k).length) { if (usabile(x.id, x.k)) metti(x.nome, x.id, x.k, x.url, await modelliEx(x), {}, 4096); }
+      else if (!(salta[x.id] > Date.now())) forn.push([x.nome, x.id, x.url, x.anon || "", await modelliEx(x), {}, 4096]);
+    }
+    if (usabile("groq", "gkey")) metti("Groq", "groq", "gkey", GQ, GROQ_MOD, {}, 4096);
+    if (usabile("sambanova", "skey")) metti("SambaNova", "sambanova", "skey", SN, await modelliForn("sambanova", SN, chiaviDi("skey")[0], [/gpt-oss-120b/i, /deepseek-v3|deepseek-r1/i, /llama-3\.3-70b/i, /maverick|llama-4/i, /qwen3/i, /gemma/i], SN_MOD), {}, 4096);
+    if (usabile("zai", "zkey")) metti("Z.ai GLM", "zai", "zkey", ZA, ZA_MOD, {}, 4096);
+    if (usabile("cohere", "ckey")) metti("Cohere", "cohere", "ckey", CO, await modelliForn("cohere", CO, chiaviDi("ckey")[0], [/command-a(?!.*(vision|reason))/i, /command-r-plus/i, /command-r/i], CO_MOD).then((l) => l.slice(0, 2)), {}, 4096);
+    // 🎯 IA giusta per il lavoro giusto (idea di free-claude-code): i lavori leggeri (giardiniere, traduzioni, regia, scelta dei colleghi)
+    // non consumano le 50 richieste di OpenRouter, che restano per pareri, vantaggi e lavori con ricerca web
+    const fisse = forn.filter((f) => f[1] === "omniroute" || (bid(f[1]) === "openrouter" && !opz.leggero)), inFondo = opz.leggero ? forn.filter((f) => bid(f[1]) === "openrouter") : [];
+    let resto = forn.filter((f) => !fisse.includes(f) && !inFondo.includes(f));
+    // 🧠 giro che impara: dopo OpenRouter (che Francesco vuole per prima) le altre in ordine di affidabilità e velocità degli ultimi 7 giorni
+    if (get("ass_impara", true)) resto = resto.map((f, i) => [f, punteggio(bid(f[1])), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]);
+    forn.splice(0, forn.length, ...fisse, ...resto, ...inFondo);
     // 🔍 doppio controllo: il controllore deve essere un'IA DIVERSA da quella che ha scritto (stesso fornitore = stessi errori)
-    if (opz.evita) { const ev = String(opz.evita).split(" · ")[0].toLowerCase(), alt = forn.filter((f) => f[0].toLowerCase() !== ev); if (alt.length) forn.splice(0, forn.length, ...alt); }
+    const base0 = (n) => String(n).split(" · ")[0].replace(/ \(chiave \d+\)$/, "").toLowerCase();
+    if (opz.evita) { const ev = base0(opz.evita), alt = forn.filter((f) => base0(f[0]) !== ev); if (alt.length) forn.splice(0, forn.length, ...alt); }
     // ⚖️ 4 voci: ogni voce parte da un fornitore diverso, così i punti di vista non vengono tutti dalla stessa IA
     if (opz.giro && forn.length > 1) { const k = opz.giro % forn.length; forn.push(...forn.splice(0, k)); }
     const perche = !errG ? "" : errG.stato === 429 ? "Google ha finito le richieste gratuite: " : "Google non risponde: ";
     let ultimo;
-    for (const [nome, id, url, k, lista, h, mt] of forn) {
-      const sc = id === "openrouter" ? get("ass_omod", "") : "";
-      for (const m of lista.filter((x) => (x === sc && !aPagamento(x)) || !(salta[x] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99)) {
+    for (const [nome, idk, url, k, lista, h, mt] of forn) {
+      const id = bid(idk), sc = id === "openrouter" ? get("ass_omod", "") : "", mk = (x) => (idk === id ? x : idk + "|" + x); // i limiti per modello valgono per chiave
+      for (const m of lista.filter((x) => (x === sc && !aPagamento(x)) || !(salta[mk(x)] > Date.now())).slice(0, id === "openrouter" ? OR_TENTATIVI : 99)) {
         if (A.annullato) throw new Error("ANNULLATO");
         try {
           passo(`${perche}rispondo con ${nome} (${nomeOR(m)})…`);
-          const testo = await chiamaOAI(url, k, m, msgs, h, mt);
-          if (!testo) { ultimo = new Error("Risposta vuota"); continue; }
+          const t0 = Date.now(), testo = await chiamaOAI(url, k, m, msgs, h, mt);
+          if (!testo) { ultimo = new Error("Risposta vuota"); voto(id, false, Date.now() - t0); continue; }
+          voto(id, true, Date.now() - t0);
           const nota = (A.notaPaga && aPagamento(get("ass_omod", "")) ? A.notaPaga + "\n\n" : "") + (allegati ? "📎 _Risposta dell'IA di riserva: legge solo il testo, non i documenti allegati. Per l'analisi dei documenti riprova quando torna Gemini._\n\n" : ""); A.notaPaga = "";
           return { testo: nota + testo, modello: `${nome} · ${m === OR_AUTO ? "scelta automatica" : nomeOR(m)}`, web: [], trovati };
         } catch (e) {
           ultimo = e;
           if (e.message === "ANNULLATO") throw e;
-          if (e.stato === 0 && id === "omniroute") { salta[id] = Date.now() + 5 * 6e4; put("ass_skip", salta); break; } // OmniRoute spento: lo salta per 5 minuti
-          if ((e.stato === 0 || e.stato === 1113) && id !== "openrouter" && id !== "groq") { salta[id] = Date.now() + 36e5; put("ass_skip", salta); break; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
-          if (id === "omniroute" && (e.stato === 503 || e.stato === 502 || e.stato === 429)) { salta[id] = Date.now() + 15 * 6e4; put("ass_skip", salta); break; } // OmniRoute senza IA libere in questo momento: riprova tra 15 minuti
-          if (e.stato === 429 && id === "kilo") { salta[id] = Date.now() + 2 * 6e4; put("ass_skip", salta); break; } // Kilo: il limite è sull'account, non sul modello
-          if (e.stato === 429 && id === "sambanova" && /day|daily/i.test(e.message)) { salta[m] = domani(); put("ass_skip", salta); continue; } // SambaNova: il limite del giorno è per modello
-          if (e.stato === 429 && id === "cohere" && /day|daily|month|trial|quota/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
-          if (id === "openrouter" && aPagamento(m) && (e.stato === 402 || e.stato === 403)) { salta[m] = Date.now() + 6 * 36e5; put("ass_skip", salta); A.notaPaga = "💰 Il modello a pagamento scelto non ha risposto (servono crediti su OpenRouter): ho usato un modello gratuito."; continue; }
-          if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id !== "openrouter")) { salta[id] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); break; }
-          if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[id] = domani(); put("ass_skip", salta); break; }
-          if (e.stato === 429 && id === "openrouter" && /per.?min/i.test(e.message)) { salta[id] = Date.now() + 65000; put("ass_skip", salta); break; } // 20 al minuto: si aspetta un minuto, non si brucia il modello
-          if (e.stato === 429 || e.stato === 408) salta[m] = Date.now() + 36e5;
-          else if (e.stato === 404) salta[m] = Date.now() + 7 * 864e5;
-          else if (e.stato === 400) salta[m] = Date.now() + 864e5;
+          voto(id, false);
+          if (e.stato === 0 && id === "omniroute") { salta[idk] = Date.now() + 5 * 6e4; put("ass_skip", salta); break; } // OmniRoute spento: lo salta per 5 minuti
+          if ((e.stato === 0 || e.stato === 1113) && id !== "openrouter" && id !== "groq") { salta[idk] = Date.now() + 36e5; put("ass_skip", salta); break; } // il telefono non riesce a raggiungerla (rete o blocco del browser)
+          if (id === "omniroute" && (e.stato === 503 || e.stato === 502 || e.stato === 429)) { salta[idk] = Date.now() + 15 * 6e4; put("ass_skip", salta); break; } // OmniRoute senza IA libere in questo momento: riprova tra 15 minuti
+          if (e.stato === 429 && id === "kilo") { salta[idk] = Date.now() + 2 * 6e4; put("ass_skip", salta); break; } // Kilo: il limite è sull'account, non sul modello
+          if (e.stato === 429 && id === "sambanova" && /day|daily/i.test(e.message)) { salta[mk(m)] = domani(); put("ass_skip", salta); continue; } // SambaNova: il limite del giorno è per modello
+          if (e.stato === 429 && id === "cohere" && /day|daily|month|trial|quota/i.test(e.message)) { salta[idk] = domani(); put("ass_skip", salta); break; }
+          if (id === "openrouter" && aPagamento(m) && (e.stato === 402 || e.stato === 403)) { salta[mk(m)] = Date.now() + 6 * 36e5; put("ass_skip", salta); A.notaPaga = "💰 Il modello a pagamento scelto non ha risposto (servono crediti su OpenRouter): ho usato un modello gratuito."; continue; }
+          if (e.stato === 401 || e.stato === 402 || (e.stato === 403 && id !== "openrouter")) { salta[idk] = Date.now() + (e.stato === 402 ? domani() - Date.now() : 36e5); put("ass_skip", salta); break; }
+          if (e.stato === 429 && id === "openrouter" && /per.?day|daily|giorn/i.test(e.message)) { salta[idk] = domani(); put("ass_skip", salta); break; }
+          if (e.stato === 429 && id === "openrouter" && /per.?min/i.test(e.message)) { salta[idk] = Date.now() + 65000; put("ass_skip", salta); break; } // 20 al minuto: si aspetta un minuto, non si brucia il modello
+          if (e.stato === 429 || e.stato === 408) salta[mk(m)] = Date.now() + 36e5;
+          else if (e.stato === 404) salta[mk(m)] = Date.now() + 7 * 864e5;
+          else if (e.stato === 400) salta[mk(m)] = Date.now() + 864e5;
           put("ass_skip", salta);
         }
       }
@@ -891,7 +936,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (ex) { const out2 = $("#ass-esito-" + id) || $("#ass-provaf"), scr = (h) => { if (out2) out2.innerHTML = h; }; const kk = ex.k ? ((($("#ass-" + ex.k) || {}).value || "").replace(/\s+/g, "") || get(K[ex.k], "")) : "";
       if (!kk && !ex.libera) { scr(`Prima incolla la chiave ${ex.nome}.`); return; }
       scr(`⏳ Provo ${ex.nome}${kk ? "" : " senza chiave"}…`); const t0 = Date.now();
-      try { const mods = await modelliEx(ex), txt = await chiamaOAI(ex.url, kk, mods[0], [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); const sk = get("ass_skip", {}); delete sk[ex.id]; put("ass_skip", sk); scr(`✅ <b>${ex.nome}</b> funziona dal telefono (${esc(mods[0])}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»${mods.length > 1 ? `<br>Modelli gratuiti nel giro: ${mods.length} (${esc(mods.slice(0, 4).join(", "))}${mods.length > 4 ? "…" : ""})` : ""}`); }
+      try { const mods = await modelliEx(ex), txt = await chiamaOAI(ex.url, kk || ex.anon || "", mods[0], [{ role: "user", content: "Rispondi in italiano in una sola frase: chi sei e quale modello sei?" }], {}, 200); const sk = get("ass_skip", {}); delete sk[ex.id]; put("ass_skip", sk); scr(`✅ <b>${ex.nome}</b> funziona dal telefono (${esc(mods[0])}, ${((Date.now() - t0) / 1000).toFixed(1)} s): «${esc((txt || "(risposta vuota)").slice(0, 300))}»${mods.length > 1 ? `<br>Modelli gratuiti nel giro: ${mods.length} (${esc(mods.slice(0, 4).join(", "))}${mods.length > 4 ? "…" : ""})` : ""}`); }
       catch (e) { scr(`❌ ${ex.nome}: ${esc(e.stato === 401 || e.stato === 403 ? (kk ? "chiave non valida" : "senza chiave non risponde: prendi la chiave gratuita") : e.stato === 429 ? "richieste gratuite finite per ora, riprova tra poco" : e.stato === 0 ? "questo servizio non accetta chiamate dalle app nel browser, oppure manca la rete: l'app lo salta da sola" : e.stato === 408 ? "troppo lento, non ha risposto in tempo" : e.message)}.`); }
       return; }
     const D = { omniroute: ["OmniRoute", omniURL(), "#ass-wkey", K.wkey, () => [get(K.wmod, "") || "auto"]], zai: ["Z.ai", ZA, "#ass-zkey", K.zkey, () => ZA_MOD], groq: ["Groq", GQ, "#ass-gkey", K.gkey, () => GROQ_MOD], sambanova: ["SambaNova", SN, "#ass-skey", K.skey, (k) => modelliForn("sambanova", SN, k, [/gpt-oss-120b/i, /deepseek-v3/i, /llama-3\.3-70b/i], SN_MOD)], cohere: ["Cohere", CO, "#ass-ckey", K.ckey, (k) => modelliForn("cohere", CO, k, [/command-a(?!.*(vision|reason))/i, /command-r-plus/i], CO_MOD)] }[id];
@@ -952,12 +997,14 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       const stato = c ? '<b class="ass-ok">✅ Attiva</b>' : libera ? '<b class="ass-ok">✅ Attiva senza chiave</b>' : '<b class="ass-manca">❌ Manca la chiave</b>';
       const campo = senzaCampo ? `<div class="ass-kgia">🔓 <b>Non serve nessuna chiave</b>: è già pronta. Tocca 🧪 Prova per controllare che risponda.</div>` : c
         ? `<div class="ass-kgia">🔒 Chiave già inserita (finisce con <b>${esc(fine(K[k]))}</b>) <button class="mini" data-ass-kcambia="${k}">✏️ Sostituisci</button></div>
-           <label class="ass-campo" id="ass-kbox-${k}" hidden><small>Incolla la nuova chiave: sostituirà quella vecchia quando tocchi Salva</small><input id="ass-${k}" type="password" placeholder="${esc(ph)}" autocomplete="off"></label>`
+           <label class="ass-campo" id="ass-kbox-${k}" hidden><small>Incolla la nuova chiave: sostituirà quella vecchia quando tocchi Salva</small><input id="ass-${k}" type="password" placeholder="${esc(ph)}" autocomplete="off"></label>${PIU.includes(k) ? piuHtml(k) : ""}`
         : `<label class="ass-campo"><small>${libera ? "Chiave facoltativa: con la chiave hai più richieste" : "Incolla qui la chiave"}</small><input id="ass-${k}" type="password" placeholder="${esc(ph)}" autocomplete="off"></label>`;
       return `<div class="ass-kcard${attiva ? " on" : ""}"><div class="ass-khead"><b>${nome}</b>${stato}</div><small class="ass-nota">${d}</small>${campo}
         <div class="ass-vbtn">${link ? `<a class="mini ass-klink" href="${link}" target="_blank" rel="noopener">🔗 ${c ? "Apri il sito" : "Prendi la chiave gratis"}</a>` : ""}${prv ? `<button class="mini" ${prova(prv)}>🧪 Prova</button>` : ""}</div>
         <p class="ass-nota ass-kesito" id="ass-esito-${id}">${(A.esiti || {})[id] || ""}</p></div>`;
     };
+    // 🔑🔑 chiavi in più dello stesso servizio: entrano da sole quando la prima finisce le richieste del giorno
+    const piuHtml = (k) => { const L = piu(k); return L.map((x, i) => `<div class="ass-kgia">🔑 Chiave n. ${i + 2} (finisce con <b>${esc(x.slice(-4))}</b>) <button class="mini" data-ass-kpiux="${k}:${i}">🗑️ Togli</button></div>`).join("") + (L.length < 4 ? `<button class="mini ass-kpiu" data-ass-kpiu="${k}">➕ Aggiungi un'altra chiave</button><label class="ass-campo" id="ass-kpbox-${k}" hidden><small>Un'altra chiave dello stesso servizio: entra da sola quando la prima finisce le richieste del giorno (si salva con Salva)</small><input id="ass-piu-${k}" type="password" placeholder="Incolla l'altra chiave" autocomplete="off"></label>` : ""); };
     const exS = (x) => scheda({ nome: x.ic + " " + x.nome, k: x.k, id: x.id, d: x.d, link: x.k ? x.link : "", ph: "Incolla la chiave " + x.nome, prv: ["f", x.id], libera: x.libera && libere(), senzaCampo: !x.k });
     const gruppi = [
       ["① OpenRouter", "tanti modelli gratuiti, usata per prima", [scheda({ nome: "🟣 OpenRouter", k: "okey", id: "openrouter", d: "50 richieste gratis al giorno su tutti i modelli gratuiti (1000 dopo una ricarica di 10 $).", link: "https://openrouter.ai/keys", ph: "Inizia con sk-or-", prv: ["or"] })]],
@@ -985,7 +1032,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       <label class="ass-campo"><small>OpenRouter: quale modello gratuito usare</small><select id="ass-omod">${opzioniOR()}</select></label>
       <div class="ass-vbtn"><button class="mini" data-ass-orprova>🧪 Prova questo modello</button><button class="mini" data-ass-oragg>🔄 Aggiorna l'elenco</button></div>
       <p class="ass-nota" id="ass-orinfo">In «Automatico» l'app prova fino a 8 modelli gratuiti per domanda e passa da sola al successivo se uno è occupato. I modelli 💰 a pagamento si usano solo se li scegli tu e ci sono crediti sul conto.</p>
-      <div class="ass-check"><label><input type="checkbox" id="ass-libere"${libere() ? " checked" : ""}> Usa anche le IA gratuite che non chiedono chiave (Kilo, OVHcloud)</label></div>
+      <div class="ass-check"><label><input type="checkbox" id="ass-libere"${libere() ? " checked" : ""}> Usa anche le IA gratuite che non chiedono chiave (Kilo, LLM7, OVHcloud)</label></div>
 ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA gratuite in una volta (prova per prima)</summary>
       <p class="ass-nota">OmniRoute è un programma gratuito che va <b>acceso</b> sul telefono (con l'app Termux) o su un PC di casa: si collegano lì gli account gratuiti (Groq, NVIDIA, Cloudflare, Kilo, GLM…) e lui sceglie ogni volta quello libero. Non regala richieste in più da solo: mette insieme quelle gratuite di tanti servizi. Se è spento l'app lo salta e passa alle altre, senza errori.</p>
       <ol class="ass-nota"><li>Installa <b>Termux</b> (da F-Droid) e scrivi: <code>pkg install nodejs git</code> poi <code>npx -y omniroute@latest</code></li><li>Nelle impostazioni Android togli a Termux l'ottimizzazione della batteria, così resta acceso.</li><li>Apri <b>localhost:20128</b> nel browser: collega gli account gratuiti (Providers), crea una chiave (API Keys) e in Sicurezza → CORS aggiungi <b>${esc(location.origin)}</b>.</li><li>Scrivi qui sotto indirizzo e chiave, poi tocca 🧪 Prova OmniRoute.</li></ol>
@@ -1503,6 +1550,9 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
     return `<div class="ass-coll"><small>🔗 Collegati</small>${mods.map(([, k, mm]) => `<button class="chip" data-ass-mod="${k}" data-ass-dachat>${mm.ic || "📄"} ${esc(mm.nome)}</button>`).join("")}${cs.map(([, c]) => `<button class="chip" data-ass-pcalc="${c.id}">${c.ic} ${esc(c.nome)}</button>`).join("")}</div>`;
   }
   // dalle notizie allo Studio: la domanda arriva al professionista giusto, pronta da inviare
+  // 🕸️ per la mappa dei collegamenti (rete.js): apre una pratica nello Studio
+  window.FIGURE_STUDIO = FIGURE.map((f) => ({ id: f.id, ic: f.ic, nome: f.nome }));
+  window.apriPraticaStudio = (pid) => { const p = pratica(pid); if (!p) return; azzeraSez(); A.aperta = p.id; A.fig = p.fig; put(K.fig, A.fig); A.ptab = "chat"; A.scorri = true; if (window.vaiTab) window.vaiTab("studio"); aggiorna(); window.scrollTo(0, 0); };
   window.chiediAlloStudio = (id) => {
     const n = ((typeof state !== "undefined" && state.news) || []).find((x) => x.id === id); if (!n) return;
     const fi = FIGURE.find((x) => (n.prof || []).some((q) => x.prof.includes(q))) || FIGURE.find((x) => smista(n.titolo).fig === x.id) || FIGURE[0];
@@ -2007,12 +2057,23 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const u = usoOggi();
     return `<button class="mini ass-uso-b${u.q ? " ass-uso-warn" : ""}${A.uso ? " on" : ""}" data-ass-uso aria-label="Consumi delle IA di oggi: ${u.n} richieste${u.q ? ", limite raggiunto" : ""}">${u.q ? "⚠️" : "📊"} ${u.n}</button>`;
   }
+  // 🏆 voti delle IA (giro che impara) e testo risparmiato dalle richieste più corte
+  function affidabilita() {
+    const V = get("ass_voti", {}), nomi = { openrouter: "OpenRouter", groq: "Groq", sambanova: "SambaNova", zai: "Z.ai", cohere: "Cohere", omniroute: "OmniRoute", ...Object.fromEntries(EXTRA.map((x) => [x.id, x.nome])) };
+    const R = Object.keys(V).filter((id) => nomi[id]).map((id) => { const L = V[id].filter((x) => Date.now() - x[2] < 7 * 864e5), ok = L.filter((x) => x[0]); return [id, L.length, ok.length, ok.length ? ok.reduce((a, x) => a + x[1], 0) / ok.length : 0]; })
+      .filter((r) => r[1]).sort((a, b) => punteggio(b[0]) - punteggio(a[0]));
+    const r = get("ass_corto_ris", {}), oggiR = r.g === new Date().toISOString().slice(0, 10) ? r.c : 0, imp = get("ass_impara", true), corto = get("ass_corto", true) !== false;
+    return `<div class="ass-probl ass-voti"><b>🏆 Chi risponde meglio (ultimi 7 giorni)</b>${R.length ? R.map(([id, n, ok, ms]) => `<div class="ass-comp"><span>${ICONA[nomi[id]] || "•"} ${esc(nomi[id])}</span><span>${ok} su ${n} riuscite${ok ? " · " + (ms / 1000).toFixed(1).replace(".", ",") + " s" : ""}</span></div>`).join("") : '<small class="ass-nota">Ancora nessun dato: si riempie da solo man mano che le IA rispondono.</small>'}
+      <small class="ass-nota">${imp ? "Il giro impara da questi voti: dopo OpenRouter prova prima le IA più affidabili e veloci del momento. I lavori leggeri (giardiniere, traduzioni, scelta dei colleghi) non usano OpenRouter, così le sue richieste restano per pareri e vantaggi." : "Il giro segue l'ordine fisso."}</small>
+      <div class="ass-vbtn"><button class="chip${imp ? " on" : ""}" data-ass-imparagiro>🧠 Giro che impara: ${imp ? "sì" : "no"}</button><button class="chip${corto ? " on" : ""}" data-ass-corto>✂️ Richieste più corte: ${corto ? "sì" : "no"}</button></div>
+      ${r.tot ? `<small class="ass-nota">✂️ Testo tolto dalle richieste: oggi circa ${nTok(Math.round(oggiR / 4))} token, in tutto ${nTok(Math.round(r.tot / 4))}. Meno testo vuol dire che le richieste gratuite durano di più.</small>` : ""}</div>`;
+  }
   function pannelloUso() {
     const u = usoOggi(), ms = get("ass_uso_mese", {}), mese = ms.k === oggiK().slice(0, 7) ? ms.f || {} : {};
     const chiave = { ...Object.fromEntries(EXTRA.map((x) => [x.nome, usaExtra(x)])), OmniRoute: omniURL(), Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, ""), "Z.ai": get(K.zkey, ""), Tavily: get(K.tkey, ""), Jina: get(K.jkey, "") };
     const st = storiaUso(), oggi = oggiK(), sett = somma(st, inizioSettimana(), oggi), mStor = somma(st, oggi.slice(0, 7) + "-01", oggi);
     const cella = (x) => `<span><b>${x[0]}</b><small>${nTok(x[1])} tok</small></span>`;
-    const forn = [...(omniURL() ? ["OmniRoute"] : []), "OpenRouter", "Kilo", "Requesty", "NVIDIA", "SEA-LION", "OVHcloud", "Groq", "SambaNova", "Z.ai", "Cohere", "Tavily", "Jina", "Google"];
+    const forn = [...(omniURL() ? ["OmniRoute"] : []), "OpenRouter", "Kilo", "LLM7", "Requesty", "NVIDIA", "SEA-LION", "OVHcloud", "Groq", "SambaNova", "Z.ai", "Cohere", "Tavily", "Jina", "Google"];
     const righe = `<div class="ass-usot"><div class="ass-usoh"><span></span><span>Oggi</span><span>Settimana</span><span>Mese</span></div>` + forn.map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 }, w = sett[fo] || [0, 0], mm = mStor[fo] || [0, 0];
       const mx = [Math.max(m.n, mm[0]), Math.max(m.t, mm[1])];
       return `<div class="ass-usor"><span><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : `<small class="ass-manca">${fo === "OmniRoute" ? "non impostato" : "senza chiave"}</small>`}${f.q ? `<small class="ass-uso-warn">⚠️ limite ${f.q}×</small>` : ""}</span>${cella([f.n, f.t])}${cella([Math.max(w[0], f.n), Math.max(w[1], f.t)])}${cella(mx)}</div>`; }).join("") + `</div>
@@ -2025,7 +2086,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const mod = Object.entries(u.m || {}).sort((a, b) => b[1] - a[1]);
     return `<div class="ass-docs ass-usobox"><b>📊 Consumi delle IA</b><button class="mini ass-usox" data-ass-uso aria-label="Chiudi">✕</button>
       <p>Oggi <b>${u.n}</b> richieste e <b>${nTok(u.t)}</b> token da questo telefono.${u.q ? ` <b>⚠️ ${u.q} volte un'IA ha risposto «limite raggiunto»</b> (l'ultima alle ${new Date(u.qa).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}): l'app passa da sola al modello successivo e all'IA seguente.` : ""}</p>
-      ${ordine}${righe}${andamento}
+      ${ordine}${righe}${andamento}${affidabilita()}
       ${(() => { const P = get("ass_problemi", []).filter((x) => Date.now() - x.d < 7 * 864e5); return `<div class="ass-probl"><b>⚠️ Lavori automatici non riusciti</b>${P.length ? P.slice(0, 8).map((x) => `<div class="ass-comp"><span>${esc(x.dove)}</span><span><small>${new Date(x.d).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${esc(x.msg)}</small></span></div>`).join("") + `<button class="mini" data-ass-problx>Ho visto, svuota</button>` : `<p class="ass-nota">Nessun problema negli ultimi 7 giorni: avvisi, vantaggi, giardiniere e studio quotidiano sono andati a buon fine.</p>`}</div>`; })()}
       <button class="chip${get("ass_doppio", true) ? " on" : ""}" data-ass-doppio title="Una seconda IA, diversa dalla prima, ricontrolla avvisi e vantaggi prima che arrivino a te (1 richiesta in più per ogni avviso)">🔍 Doppio controllo automatico: ${get("ass_doppio", true) ? "sì" : "no"}</button>
       ${mod.length ? `<details><summary>Per modello (oggi)</summary>${mod.map(([m, n]) => `<div class="ass-comp"><span>${esc(m.replace(/:free$/, ""))}</span><span>${n} · ${nTok((u.mt || {})[m])} token</span></div>`).join("")}</details>` : ""}
@@ -2800,7 +2861,7 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
     if (hit) { try { return fine(JSON.parse(hit.t), true); } catch (e) {} }
     A.sq = { pid: p.id, l, busy: true }; aggiorna();
     try {
-      const r = await rispondi(testo, { sistema: `Sei un traduttore per i cantieri edili. Traduci in ${lg[1]} le istruzioni del tecnico per gli operai: frasi brevi e chiare, parole semplici, numeri, orari e misure identici, termini di sicurezza precisi (casco, imbracatura, ponteggio, DPI). Poi ritraduci la tua traduzione in italiano per il controllo. Rispondi SOLO con JSON valido: {"tr":"testo in ${lg[1]}","it":"ritraduzione in italiano"}` });
+      const r = await rispondi(testo, { leggero: true, sistema: `Sei un traduttore per i cantieri edili. Traduci in ${lg[1]} le istruzioni del tecnico per gli operai: frasi brevi e chiare, parole semplici, numeri, orari e misure identici, termini di sicurezza precisi (casco, imbracatura, ponteggio, DPI). Poi ritraduci la tua traduzione in italiano per il controllo. Rispondi SOLO con JSON valido: {"tr":"testo in ${lg[1]}","it":"ritraduzione in italiano"}` });
       const j = JSON.parse(r.testo.slice(r.testo.indexOf("{"), r.testo.lastIndexOf("}") + 1)); if (!j.tr) throw new Error("vuota");
       cachePut(k, JSON.stringify({ tr: j.tr, it: j.it || "" })); fine(j, false);
     } catch (e) { A.sq = { pid: p.id, l, err: "Traduzione non riuscita: riprova tra poco." }; aggiorna(); }
@@ -3104,7 +3165,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         A.attesa = true; A.inPratica = pid; A.inCorso = "🧭 La regia dello studio analizza il caso"; A.docInCorso = null; passo("Decide chi deve intervenire adesso e chi più avanti…"); aggiorna();
         try {
           const elenco = FIGURE.filter((x) => x.id !== autoC.chi).map((x) => `${x.id}: ${x.nome} (${x.comp || ""})`).join("\n");
-          const rr = await rispondi(`Domanda dell'utente: ${autoC.domanda}\nHa risposto per primo: ${da.nome}.${autoC.coda.length ? "\nColleghi che ha suggerito: " + autoC.coda.map((h) => `${h.id} (${h.m})`).join("; ") : ""}`, { sistema: `Sei la REGIA di uno studio multidisciplinare in provincia di Caserta. Analizza il caso e la risposta già data e decidi quali altri professionisti devono intervenire ADESSO e quali servono PIÙ AVANTI nella procedura. Coinvolgi solo chi serve davvero per portare a termine la pratica correttamente (es. l'avvocato solo se ci sono liti, contestazioni, contratti o rischi legali; il notaio solo se serve un atto notarile). Cerca anche opportunità per far risparmiare il cliente, fargli guadagnare di più o fare prima (bonus, agevolazioni, procedure semplificate, scadenze da sfruttare) e affida la verifica al professionista giusto.\nProfessionisti disponibili:\n${elenco}\nRispondi SOLO con JSON valido: {"subito":[{"id":"...","domanda":"domanda precisa al collega, max 30 parole"}],"dopo":[{"id":"...","quando":"in quale fase servirà, max 12 parole"}],"opportunita":"max 25 parole oppure stringa vuota"}. Al massimo 3 elementi in "subito" e 3 in "dopo". Se non serve nessuno lascia le liste vuote.` });
+          const rr = await rispondi(`Domanda dell'utente: ${autoC.domanda}\nHa risposto per primo: ${da.nome}.${autoC.coda.length ? "\nColleghi che ha suggerito: " + autoC.coda.map((h) => `${h.id} (${h.m})`).join("; ") : ""}`, { leggero: true, sistema: `Sei la REGIA di uno studio multidisciplinare in provincia di Caserta. Analizza il caso e la risposta già data e decidi quali altri professionisti devono intervenire ADESSO e quali servono PIÙ AVANTI nella procedura. Coinvolgi solo chi serve davvero per portare a termine la pratica correttamente (es. l'avvocato solo se ci sono liti, contestazioni, contratti o rischi legali; il notaio solo se serve un atto notarile). Cerca anche opportunità per far risparmiare il cliente, fargli guadagnare di più o fare prima (bonus, agevolazioni, procedure semplificate, scadenze da sfruttare) e affida la verifica al professionista giusto.\nProfessionisti disponibili:\n${elenco}\nRispondi SOLO con JSON valido: {"subito":[{"id":"...","domanda":"domanda precisa al collega, max 30 parole"}],"dopo":[{"id":"...","quando":"in quale fase servirà, max 12 parole"}],"opportunita":"max 25 parole oppure stringa vuota"}. Al massimo 3 elementi in "subito" e 3 in "dopo". Se non serve nessuno lascia le liste vuote.` });
           dec = JSON.parse(rr.testo.slice(rr.testo.indexOf("{"), rr.testo.lastIndexOf("}") + 1));
         } catch (e) { dec = null; }
         A.attesa = false; A.inPratica = null;
@@ -3131,7 +3192,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   function prossimoInCoda() { if (!A.attesa && A.coda.length) { const j = A.coda.shift(); aggiorna(); setTimeout(() => invia(j.testo, j.opz), 250); } }
   function etichettaLavoro(testo, opz) { return opz.swDoc ? "🧰 " + opz.swDoc : opz.azione && AZIONI[opz.azione] ? AZIONI[opz.azione][0] : opz.modulo && MOD()[opz.modulo] ? "📄 " + MOD()[opz.modulo].nome : opz.revisione ? "🐟 Revisione" : "💬 " + String(testo || "").slice(0, 60); }
   // ---------- voce: ascolta le risposte e detta le domande (gratis, funzioni del telefono) ----------
-  const V = { on: get("ass_voce", true), parla: null, rec: null, coda: [], occupato: false, src: null, ctx: null, gen: 0, fronte: {}, noti: {}, recenti: new Set(), mano: 0, libere: get("ass_libere", false), libPausa: false };
+  const V = { on: get("ass_voce", true), parla: null, rec: null, coda: [], occupato: false, src: null, ctx: null, gen: 0, fronte: {}, noti: {}, recenti: new Set(), mano: 0, libere: get("ass_mani_libere", false), libPausa: false };
   // impostazioni voce: motore (auto = Gemini finché c'è quota, poi telefono), voce Gemini, voce del telefono, velocità, voci diverse per professionista
   const VI = () => Object.assign({ motore: "auto", gvoce: "Charon", tvoce: "", vel: 1, diverse: true }, get("ass_vimp", {}));
   const GVOCI = [["Charon", "Charon · maschile, informativa"], ["Kore", "Kore · femminile, decisa"], ["Iapetus", "Iapetus · maschile, chiara"], ["Sulafat", "Sulafat · femminile, calda"], ["Achird", "Achird · maschile, cordiale"], ["Aoede", "Aoede · femminile, leggera"], ["Orus", "Orus · maschile, ferma"], ["Schedar", "Schedar · equilibrata"]];
@@ -3468,7 +3529,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       V.rec = null; const e2 = $("#" + idCampo); if (e2) e2.value = correggiDettatura(e2.value || V.dettato || ""); const txt = e2 ? e2.value.trim() : String(V.dettato || "").trim(); V.dettato = "";
       clearTimeout(V.silT);
       if (V.auto && idCampo === "ass-in" && A.aperta) { V.auto = false; // conversazione continua: parte da solo
-        if (txt && /^\s*(basta|stop|fine conversazione|smetti di ascoltare)\b/i.test(txt)) { V.libere = false; put("ass_libere", false); A.bozza = ""; aggiorna(); return; }
+        if (txt && /^\s*(basta|stop|fine conversazione|smetti di ascoltare)\b/i.test(txt)) { V.libere = false; put("ass_mani_libere", false); A.bozza = ""; aggiorna(); return; }
         if (txt) { if (e2) e2.value = ""; A.bozza = ""; if (/\b(fine|chiudi(amo)?|termina) (la )?riunione\b|\babbiamo finito\b/i.test(txt)) chiudiRiunione(); else invia(txt); return; }
         V.libPausa = true; aggiorna(); return; }
       V.auto = false;
@@ -3912,7 +3973,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const M = msgsDi(pid), inizio = M.length;
     try {
       const elenco = FIGURE.map((x) => `${x.id}: ${x.nome} (${x.ruolo.split(":")[0]})`).join("\n");
-      const c = await rispondi(`Problema da discutere: ${testo}`, { sistema: `Sei il COORDINATORE di uno studio professionale associato in provincia di Caserta. Professionisti disponibili:\n${elenco}\nDecidi quali servono davvero per il problema (da 2 a 4) tenendo conto della conversazione della pratica. Rispondi SOLO con JSON valido, senza testo né \`\`\`: {"figure":[{"id":"…","perche":"cosa deve valutare, max 15 parole"}]}` });
+      const c = await rispondi(`Problema da discutere: ${testo}`, { leggero: true, sistema: `Sei il COORDINATORE di uno studio professionale associato in provincia di Caserta. Professionisti disponibili:\n${elenco}\nDecidi quali servono davvero per il problema (da 2 a 4) tenendo conto della conversazione della pratica. Rispondi SOLO con JSON valido, senza testo né \`\`\`: {"figure":[{"id":"…","perche":"cosa deve valutare, max 15 parole"}]}` });
       let chi = []; try { chi = JSON.parse(c.testo.slice(c.testo.indexOf("{"), c.testo.lastIndexOf("}") + 1)).figure || []; } catch {}
       chi = chi.filter((x) => FIGURE.some((f) => f.id === x.id)).slice(0, 4);
       if (!chi.length) chi = squadra(p).slice(0, 3).map((id) => ({ id, perche: "" }));
@@ -4100,7 +4161,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-lavanti]")) { avanti(); return; }
     if (t.closest("[data-ass-lascolta]")) { const pid = A.aperta, M = msgsDi(pid); let k = V.fronte[pid]; while (k != null && k < M.length && !parlaVoce(M[k])) k++; if (k != null && k < M.length) { const da = V.fronte[pid]; ascoltaDa(pid, k); if (V.fronte[pid] == null || V.fronte[pid] > da) aggiorna(); } return; }
     if (t.closest("[data-ass-ltutti]")) { svelaTutto(); aggiorna(); return; }
-    if (t.closest("[data-ass-libere]")) { V.libere = !V.libere; put("ass_libere", V.libere); V.libPausa = false; if (!V.libere && V.rec) { V.auto = false; try { V.rec.stop(); } catch (e2) {} } aggiorna(); return; }
+    if (t.closest("[data-ass-libere]")) { V.libere = !V.libere; put("ass_mani_libere", V.libere); V.libPausa = false; if (!V.libere && V.rec) { V.auto = false; try { V.rec.stop(); } catch (e2) {} } aggiorna(); return; }
     if (t.closest("[data-ass-lvai]")) { const el = document.querySelector("#studio-box .ass-leggo") || document.querySelector(`#studio-box .ass-a[data-mi="${L && L.mi}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
     const pz = t.closest("[data-ass-pesce]"); if (pz) { A.gate = null; const M = msgsDi(A.aperta), m = M[+pz.dataset.assPesce]; if (m) { const nome = m.mid ? (MOD()[m.mid] || {}).nome : ((AZIONI[m.az] || [])[0] || "documento"); invia("🐟 Revisione a mente fresca", { revisione: { nome, mid: m.mid, i: +pz.dataset.assPesce }, fig: m.fig, extra: `DOCUMENTO DA RIVEDERE:\n${String(m.t).slice(0, 12000)}` }); } return; }
     const rg = t.closest("[data-ass-rigen]"); if (rg) { A.gate = null; const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; const k0 = +rg.dataset.assRigen; A.vediDoc = null; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true, sostituisci: k0 }); } return; }
@@ -4210,6 +4271,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-swvai]")) { const v = (($("#ass-swsel") || {}).value || "").split("|"), cosa = (($("#ass-swcosa") || {}).value || "").trim(); if (v[1]) invia(cosa, { swDoc: v.slice(1).join("|"), fig: v[0] }); return; }
     if (t.closest("[data-ass-problx]")) { put("ass_problemi", []); aggiorna(); return; }
     if (t.closest("[data-ass-doppio]")) { put("ass_doppio", !get("ass_doppio", true)); aggiorna(); return; }
+    if (t.closest("[data-ass-imparagiro]")) { put("ass_impara", !get("ass_impara", true)); aggiorna(); return; }
+    if (t.closest("[data-ass-corto]")) { put("ass_corto", get("ass_corto", true) === false); aggiorna(); return; }
     const dcx = t.closest("[data-ass-ctrl]"); if (dcx) { controllaMsg(A.aperta, +dcx.dataset.assCtrl); return; }
     const sm = t.closest("[data-ass-semplice]"); if (sm) { const M = msgsDi(A.aperta), m = M[+sm.dataset.assSemplice]; if (m) invia("🤔 Non ho capito bene: me lo spieghi in modo più semplice?", { extra: `Rispiega la tua risposta qui sotto IN MODO MOLTO SEMPLICE, come a una persona che non è del mestiere: frasi brevi, niente sigle (o spiegale), un esempio concreto della vita di tutti i giorni, e alla fine «In pratica:» con 2-3 cose da fare. Non aggiungere argomenti nuovi.\n\nRISPOSTA DA RISPIEGARE:\n${String(m.t).slice(0, 6000)}`, fig: m.fig }); return; }
     const icp = t.closest("[data-ass-incompiti]"); if (icp) { const M = msgsDi(A.aperta), m = M[+icp.dataset.assIncompiti]; if (m) invia("📋 Trasforma questa risposta in compiti", { compiti: true, extra: `Trasforma la risposta qui sotto in COMPITI concreti per lo studio, in ordine, uno per riga, usando ESATTAMENTE il formato «COMPITO: <id del professionista> | <cosa fare, chiaro e breve> | <quando: es. entro 7 giorni, entro il 15 gennaio, subito>». Indica chi lo fa scegliendo tra i professionisti della squadra. Prima dei compiti scrivi una frase di riepilogo. Niente altro testo.\n\nRISPOSTA:\n${String(m.t).slice(0, 6000)}`, fig: m.fig }); return; }
@@ -4411,12 +4474,17 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       if (ji) { put(K.jkey, ji); delete sk.jina; }
       put("ass_ordine", ($("#ass-ordine") || {}).value || get("ass_ordine", "riserve"));
       if ($("#ass-omod")) put("ass_omod", $("#ass-omod").value);
+      const PI = get("ass_piu", {}); let piuN = 0;
+      for (const kn of PIU) { const kv = val("#ass-piu-" + kn); if (!kv) continue; if (kv.length < 16) { A.errore = "Una delle chiavi in più sembra troppo corta: copiala intera."; aggiorna(); return; } if (kv !== get(K[kn], "") && !(PI[kn] || []).includes(kv)) { PI[kn] = [...(PI[kn] || []), kv].slice(0, 4); piuN++; } }
+      if (piuN) put("ass_piu", PI);
       put("ass_skip", sk); A.errore = "";
-      const salv = [...exK.filter(([, kv]) => kv).map(([x]) => x.nome), wu && wu !== wuPrima && "OmniRoute", wk && "chiave OmniRoute", v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
+      const salv = [piuN && (piuN === 1 ? "una chiave in più" : piuN + " chiavi in più"), ...exK.filter(([, kv]) => kv).map(([x]) => x.nome), wu && wu !== wuPrima && "OmniRoute", wk && "chiave OmniRoute", v && "Google", o && "OpenRouter", g && "Groq", sn && "SambaNova", co && "Cohere", za && "Z.ai", tv && "Tavily", ji && "Jina"].filter(Boolean);
       if (salv.length) { A.impost = true; A.okChiavi = "✅ Salvata: " + salv.join(", ") + ". Qui sotto vedi lo stato di tutte le chiavi; tocca Chiudi quando hai finito."; aggiorna(); const b = $("#studio-box"); if (b) b.scrollIntoView({ block: "start" }); }
       else { A.impost = false; aggiorna(); }
       return;
     }
+    const kp = t.closest("[data-ass-kpiu]"); if (kp) { e.preventDefault(); const bx = $("#ass-kpbox-" + kp.dataset.assKpiu); if (bx) { bx.hidden = false; const i = bx.querySelector("input"); if (i) i.focus(); } kp.hidden = true; return; }
+    const kx = t.closest("[data-ass-kpiux]"); if (kx) { e.preventDefault(); const [kn, i] = kx.dataset.assKpiux.split(":"), PI = get("ass_piu", {}); (PI[kn] || []).splice(+i, 1); put("ass_piu", PI); A.okChiavi = "🗑️ Chiave in più tolta."; aggiorna(); return; }
     const kc = t.closest("[data-ass-kcambia]"); if (kc) { e.preventDefault(); const bx = $("#ass-kbox-" + kc.dataset.assKcambia); if (bx) { bx.hidden = false; const i = bx.querySelector("input"); if (i) i.focus(); } kc.disabled = true; return; }
     if (t.closest("[data-ass-provaw]")) { e.preventDefault(); const es = (t.closest(".ass-kcard") || document).querySelector(".ass-kesito"); A.esitoWeb = t.closest(".ass-kcard") && es ? es.id.replace("ass-esito-", "") : ""; provaWeb(); return; }
     const pf = t.closest("[data-ass-provaf]"); if (pf) { e.preventDefault(); provaForn(pf.dataset.assProvaf); return; }

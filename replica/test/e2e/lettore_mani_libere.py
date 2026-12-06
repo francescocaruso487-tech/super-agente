@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.click("[data-ass-libere]"); pg.wait_for_timeout(1500)
     print("barra in ascolto:",(pg.evaluate("(document.querySelector('#ass-lbar')||{}).innerText||''")).replace("\n"," | "))
     pg.wait_for_timeout(9000)
-    print("dopo:",utenti()); print("avvii microfono:",pg.evaluate("window.__avvii"), "| conversazione continua:",pg.evaluate("localStorage.getItem('ass_libere')"))
+    print("dopo:",utenti()); print("avvii microfono:",pg.evaluate("window.__avvii"), "| conversazione continua:",pg.evaluate("localStorage.getItem('ass_mani_libere')"))
     # riunione con i colleghi, letta un parere alla volta
     pg.fill("#ass-in","Come dividiamo l'eredità tra i fratelli?"); pg.evaluate("document.querySelector('#ass-in').dispatchEvent(new Event('input',{bubbles:true}))")
     pg.evaluate("document.querySelector('[data-ass-riunione]').click()")

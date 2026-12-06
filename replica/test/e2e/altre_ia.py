@@ -18,7 +18,7 @@ with sync_playwright() as p:
     br=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=br.new_context(viewport={"width":412,"height":915},service_workers="block")
     ctx.route("https://openrouter.ai/**",orr); ctx.route("https://api.sambanova.ai/**",sn); ctx.route("https://api.cohere.ai/**",co); ctx.route("https://generativelanguage.googleapis.com/**",lambda r:r.fulfill(status=500))
-    ctx.add_init_script("localStorage.setItem('ass_libere','false');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_coll','false')")
+    ctx.add_init_script("localStorage.setItem('ass_libere','false');localStorage.setItem('ass_libere_fix187','true');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_coll','false')")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8793/"); pg.wait_for_timeout(1500)
     pg.evaluate("vaiTab('studio'); window.aggiornaStudio()"); pg.wait_for_timeout(300)
