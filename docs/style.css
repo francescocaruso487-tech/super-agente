@@ -1056,3 +1056,6 @@ p.ass-ctrl{padding:4px 8px;margin:4px 0}
 .ass-u.ass-nr { opacity: .92; border: 1px dashed var(--warn, #c98a00); }
 .ass-nrb { display: block; margin-top: 6px; font-size: .82em; }
 .ass-nrb .mini { margin-left: 4px; }
+.ass-titolare{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ass-titolare input{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg,var(--ink));padding:8px;font:inherit}
+.ass-titolare .chip{margin-top:6px}

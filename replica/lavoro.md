@@ -420,3 +420,9 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - Regole: MEMORIA obbligatoria (almeno un FATTO: col problema quando il cliente si presenta o dà l'incarico), «È UNA CHAT VERA, come WhatsApp», «ESECUTORE VINCENTE» con «👉 La mia proposta:». Memoria del discorso: ultimi 12 messaggi + DISCORSO PRECEDENTE (vecchi messaggi dell'utente, senza IA). Note della pratica mascherate prima di andare all'IA.
 - Opportunità della regia: non più un banner da interpretare; il tecnico giusto (opp_chi) la sviluppa da solo come proposta concreta (opzione ass_proposte, sì di default), con verifica web.
 - Test: e2e/salva_nuovo_cliente.py (25 controlli), e2e/proposte_auto.py. Giro completo: 17 test falliscono già sulla versione precedente (selettori vecchi, es. #ass-key), nessuno rotto da v190.
+
+## v191 — Il titolare e i tecnici che «ci ripensano a casa» (6/12/2026)
+- Istruzioni dei tecnici: blocco «IL TITOLARE» (chi scrive è il capo dello studio, porta i clienti, «Ragazzi, buongiorno, nuovo cliente» → risposta da riunione). Nome facoltativo in ass_titolare (Cervello → Obiettivi → «👔 Il titolare sei tu»).
+- Studio fuori orario (studioSerale/seraPratica): per ogni pratica aperta il tecnico studia con ricerca web, ne parla con una persona di casa con un altro mestiere (CERCHIA per figura, es. ingegnere → moglie commercialista) e confronta con le decisioni prese. JSON → messaggio 🌙 nella chat della pratica (m.serale) con «👉 La mia proposta», doppio controllo, notifica ntfy; p.sera per il Buongiorno (blocco «🌙 Portato da casa») e per la chat (istrSera). Nessuna novità → p.sera.nulla.
+- Ritmo: a ogni apertura e ogni 30 minuti con l'app aperta, 2 pratiche per giro, ogni pratica al massimo una volta ogni 20 ore (ass_sera_g, interruttore ass_sera). Prossimo passo: ufficio H24 su Cloudflare (Worker con cron + KV, copia anonima delle pratiche) approvato da Francesco.
+- Test: e2e/studio_titolare_serale.py.

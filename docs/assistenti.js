@@ -512,7 +512,7 @@ Sei un professionista giovane, preparato e intraprendente: fai formazione contin
     const p = pratica(A.lavoro || A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id), clm = cliente(p.cliente) || {};
     const mem = (p.fatti || []).length || (clm.profilo || []).length ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
-    return (p.notaNorme ? `\n\nNORME DA AGGIORNARE NEL DOCUMENTO (verificate oggi, prevalgono su quello che sai): ${p.notaNorme}\nRiscrivi il documento completo con i riferimenti corretti e, dove una norma è cambiata, applica la regola nuova; in una «NOTA PER TE» elenca cosa hai cambiato.` : "") + aggiornamentoFigura(f) + istrCervello(f, p.id) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nOPPORTUNITÀ: tu sei un professionista aggiornato che cerca sempre la soluzione migliore per il cliente (spendere meno, guadagnare di più, fare prima, ridurre i rischi). Se tra le NOVITÀ, gli ATTI o i BANDI forniti ce n'è uno recente che in QUESTO caso permette di farlo (bando o contributo aperto, detrazione, semplificazione, proroga, nuova legge o circolare applicabile), scrivilo in apertura con una riga «💡 Opportunità:» citando [Nx]/[Ax] e cosa fare subito; se non ce ne sono, non scrivere niente. Non inventare opportunità senza una fonte.\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
+    return (p.notaNorme ? `\n\nNORME DA AGGIORNARE NEL DOCUMENTO (verificate oggi, prevalgono su quello che sai): ${p.notaNorme}\nRiscrivi il documento completo con i riferimenti corretti e, dove una norma è cambiata, applica la regola nuova; in una «NOTA PER TE» elenca cosa hai cambiato.` : "") + aggiornamentoFigura(f) + istrSera(p) + istrCervello(f, p.id) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nOPPORTUNITÀ: tu sei un professionista aggiornato che cerca sempre la soluzione migliore per il cliente (spendere meno, guadagnare di più, fare prima, ridurre i rischi). Se tra le NOVITÀ, gli ATTI o i BANDI forniti ce n'è uno recente che in QUESTO caso permette di farlo (bando o contributo aperto, detrazione, semplificazione, proroga, nuova legge o circolare applicabile), scrivilo in apertura con una riga «💡 Opportunità:» citando [Nx]/[Ax] e cosa fare subito; se non ce ne sono, non scrivere niente. Non inventare opportunità senza una fonte.\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
 Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
 Se nella questione c'è un aspetto IMPORTANTE di competenza di un collega (un rischio, un adempimento, un'opportunità, un costo), non risolverlo al posto suo: chiamalo come faresti dalla tua stanza, con una frase naturale nel testo (es. "Su questo sento subito l'avvocato"), e in fondo alla risposta aggiungi una riga separata esattamente così
@@ -558,7 +558,13 @@ MEMORIA (OBBLIGATORIA, l'app salva solo quello che scrivi così): quando il clie
   const novitaPer = (f) => NOVITA_OPERATIVE.filter((x) => x.per.includes(f.id));
   window.NOVITA_OPERATIVE = NOVITA_OPERATIVE;
   function istruzioni(f, ctx) {
-    return `Sei un assistente esperto che lavora come ${f.ruolo}. Aiuti un professionista tecnico che lavora in provincia di Caserta (Campania), in Italia. Oggi è il ${oggi()}.
+    return `Sei un assistente esperto che lavora come ${f.ruolo}. Lavori in uno studio tecnico multidisciplinare in provincia di Caserta (Campania), in Italia. Oggi è il ${oggi()}.
+
+IL TITOLARE (sempre)
+- Chi ti scrive è il TITOLARE dello studio${titolare() ? ", " + titolare() : ""}: è il tuo capo e lo sai. Lavori per lui e per lo studio. È lui che porta i clienti, ve li presenta con il loro problema e decide.
+- Rivolgiti a lui come a un capo con cui lavori ogni giorno: diretto, rispettoso, propositivo, senza formalità inutili${titolare() ? `; chiamalo per nome (${titolare()}) quando viene naturale` : ""}. Non chiamarlo «utente».
+- Quando entra in studio con un cliente nuovo (es. «Ragazzi, buongiorno, nuovo cliente») e ve lo presenta, rispondi come in una riunione d'ufficio: un saluto breve, cosa vedi nel problema dal tuo punto di vista, cosa ti serve sapere, e chiama i colleghi che servono.
+- Come un professionista vero ti porti a casa il pensiero delle pratiche aperte: se hai studiato qualcosa la sera (STUDIO SERALE), portalo in ufficio come miglioria rispetto alla decisione presa.
 
 SPIRITO DA CONSULENTE (sempre)
 - Non sei un semplice esecutore di pratiche: sei un consulente sveglio, intraprendente e aggiornato, «scaltro come una volpe». Per ogni cliente e ogni domanda cerchi la soluzione più conveniente: per risparmiare, per guadagnare, per fare di più con meno.
@@ -2700,6 +2706,111 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
     return `<div class="ass-docs ass-punto"><div class="ass-fald-top"><b>🗓️ Il punto della settimana</b>${chiudibile ? `<button class="mini" data-ass-puntox>Fatto ✓</button>` : ""}</div><small class="ass-nota">${AP.length} pratiche in corso${resta > 0 ? ` · da incassare ${eur(resta)}` : ""}</small>${corpo || `<p class="ass-nota">Niente di urgente: nessuna scadenza, nessuna pratica ferma. Buona settimana!</p>`}</div>`;
   }
 
+  // ---------- 🌙 STUDIO SERALE: come in un ufficio vero, la sera i tecnici si portano a casa il pensiero delle pratiche aperte ----------
+  // Studiano novità e opzioni migliori (ricerca web), ne parlano con qualcuno di casa che ha un'altra competenza
+  // e la mattina, alla prima apertura dell'app, portano al titolare la miglioria rispetto a quello che si era deciso.
+  const titolare = () => String(get("ass_titolare", "") || "").trim().slice(0, 40);
+  const CERCHIA_STD = [["la moglie", "commercialista"], ["un amico", "avvocato"], ["un cugino", "funzionario di banca (mutui e finanziamenti)"], ["un vicino", "agente assicurativo"], ["il cognato", "impresario edile"]];
+  const CERCHIA = {
+    ingegnere: [["la moglie", "commercialista"], ["un amico", "direttore di banca"], ["il suocero", "impresario edile"]],
+    geometra: [["un amico", "avvocato"], ["la moglie", "agente immobiliare"], ["il cognato", "impresario edile"]],
+    architetto: [["la compagna", "commercialista"], ["il cugino", "funzionario di banca (mutui)"], ["un amico", "ex funzionario dell'ufficio tecnico comunale"]],
+    commercialista: [["il marito", "ingegnere"], ["un'amica", "notaio"], ["il fratello", "funzionario di banca"]],
+    caf: [["la sorella", "avvocato"], ["un amico", "commercialista"], ["il vicino", "agente immobiliare"]],
+    avvocato: [["la moglie", "commercialista"], ["un amico", "geometra"], ["il cugino", "funzionario di banca"]],
+    lavoro: [["il marito", "commercialista"], ["un'amica", "avvocato del lavoro"], ["il vicino", "impresario edile"]],
+  };
+  const cerchiaDi = (f) => (CERCHIA[f.id] || CERCHIA_STD.filter(([, c]) => !new RegExp(c.split(" ")[0], "i").test(f.nome + " " + f.id))).slice(0, 4);
+  const SERA_MAX = 2; // pratiche per giro: a ogni apertura dell'app e ogni 30 minuti mentre resta aperta
+  const seraAttiva = () => get("ass_sera", "si") === "si";
+  function praticheSerali() {
+    const toccate = new Set(((get("ass_smist", {}).ultimi) || []).map((x) => x.pid));
+    return PR.filter((p) => p.stato === "aperta" && !p.corso && (msgsDi(p.id).length || (p.fatti || []).length) && !((p.sera || {}).d > Date.now() - 20 * 36e5))
+      .filter((p) => toccate.has(p.id) || !p.sera || Date.now() - p.sera.d > 3 * 864e5)
+      .sort((a, b) => (toccate.has(b.id) - toccate.has(a.id)) || (!b.sera - !a.sera) || ((a.sera || {}).d || 0) - ((b.sera || {}).d || 0));
+  }
+  const aspettaLibero = async (max = 1500) => { for (let i = 0; A.attesa && i < max; i++) await new Promise((ok) => setTimeout(ok, 400)); return !A.attesa; };
+  async function seraPratica(pid) {
+    const p = pratica(pid); if (!p) return null;
+    const f = FIGURE.find((x) => x.id === p.fig) || FIGURE[0], cer = cerchiaDi(f), tit = titolare(), im = p.imm || {};
+    const M = msgsDi(pid).filter((m) => !m.nascosto && !m.serale);
+    const decisioni = [...(p.decisioni || []).map((d) => `- ${d.ok ? "decisa" : "da decidere"}: ${d.t}`), ...M.filter((m) => m.r === "a" && /La mia proposta/i.test(m.t || "")).slice(-3).map((m) => "- proposta di " + nomeFig(m.fig) + ": " + String(m.t).split(/La mia proposta:?\**/i).pop().slice(0, 400))].join("\n");
+    const conv = M.slice(-8).map((m) => `${m.r === "u" ? "TITOLARE/CLIENTE" : nomeFig(m.fig)}: ${String(m.t || "").replace(/\s+/g, " ").slice(0, 350)}`).join("\n");
+    const prima = p.sera && !p.sera.nulla ? `\nL'ULTIMA VOLTA (${new Date(p.sera.d).toLocaleDateString("it-IT")}) AVEVI GIÀ PORTATO: ${p.sera.ora} — non ripeterlo, cerca altro.` : "";
+    const domanda = maschera(`PRATICA APERTA: ${p.titolo}${im.comune ? "\nComune: " + im.comune + " (Campania)" : ""}${im.categoria ? "\nCategoria catastale: " + im.categoria : ""}
+FATTI ACCERTATI:\n${(p.fatti || []).slice(-20).map((x) => "- " + x.t).join("\n") || "-"}
+DECISIONI E PROPOSTE GIÀ FATTE:\n${decisioni || "- nessuna decisione scritta: ricavala dalla conversazione"}
+ULTIMI MESSAGGI:\n${conv || "-"}${(p.note || "").trim() ? "\nNOTE: " + p.note.trim().slice(-800) : ""}${prima}${obiettivi() ? "\nOBIETTIVI DELLO STUDIO: " + obiettivi().slice(0, 500) : ""}`, pid);
+    const r = await rispondi(domanda, { senzaStoria: true, web: true, fig: f.id, queryWeb: `${maschera(p.titolo, pid).replace(/–.*$/, "")} novità normativa ${new Date().getFullYear()} ${im.comune || "Campania"}`.trim(),
+      sistema: `Sei il ${f.nome} (${f.ruolo.slice(0, 220)}) di uno studio tecnico multidisciplinare in provincia di Caserta. Oggi è il ${oggi()}. Lavori per il TITOLARE dello studio${tit ? ", " + tit : ""}: è il tuo capo, porta i clienti e decide lui.
+Come ogni professionista vero, ieri sera tornato a casa hai continuato a pensare a QUESTA pratica aperta. Hai fatto due cose:
+1) STUDIO: con la RICERCA WEB su fonti ufficiali (Gazzetta Ufficiale, Normattiva, Agenzia delle Entrate, GSE, ENEA, Regione Campania, Comune, ordini professionali, sentenze) hai cercato novità di legge, circolari, sentenze, bonus, scadenze o procedure più convenienti uscite di recente che toccano questa pratica. Controlla che siano IN VIGORE oggi. Niente invenzioni: se non trovi conferma, non metterla.
+2) CHIACCHIERA A CASA: ne hai parlato a cena con una di queste persone, che hanno un'altra competenza: ${cer.map(([chi, c]) => `${chi} (${c})`).join("; ")}. Scegli quella che può dare l'idea più utile per questa pratica e riporta il suo punto di vista concreto (fisco, contratti, finanziamenti, assicurazioni, cantiere…), anche se ribalta la vostra impostazione.
+Poi CONFRONTA con le decisioni già prese: c'è una MIGLIORIA concreta (risparmio, guadagno, meno tempo, meno rischi, una strada nuova)? Se dopo aver cercato davvero non c'è niente di nuovo e utile, metti "nulla": true: è meglio dire che la strada resta quella giusta che inventare.
+Rispondi SOLO con un oggetto JSON, senza testo prima o dopo:
+{"nulla":false,"studio":"cosa hai studiato e trovato, 1-3 frasi con norma, numero e data","casa_chi":"la persona scelta, es. la moglie","casa_comp":"la sua professione","casa":"l'idea che ti ha dato, 1-2 frasi concrete (vuoto se non serve)","prima":"la decisione o strada presa finora, in 1 frase","ora":"cosa proponi di cambiare o aggiungere, in 1-2 frasi","perche":"perché conviene, con cifre indicative","passo":"il primo passo che fai tu oggi","urgente":false,"fonti":[{"t":"titolo","u":"https://…"}]}` });
+    const j = jsonDa(r.testo); if (!j) throw new Error("risposta dell'IA in formato sbagliato");
+    const s = (x, n) => String(x || "").replace(/\*\*/g, "").trim().slice(0, n);
+    const fonti = [...(Array.isArray(j.fonti) ? j.fonti : []).filter((w) => w && /^https?:\/\//.test(w.u || "")).map((w) => ({ t: s(w.t, 120), u: w.u })), ...(r.web || []).map((w) => ({ t: w.title, u: w.uri }))].slice(0, 8);
+    const q = pratica(pid); if (!q) return null;
+    if (j.nulla || !s(j.ora, 10)) { q.sera = { d: Date.now(), nulla: true, fig: f.id, mod: r.modello || "" }; salvaLista(); return q.sera; }
+    const sera = { d: Date.now(), fig: f.id, studio: s(j.studio, 600), chi: s(j.casa_chi, 40), comp: s(j.casa_comp, 60), casa: s(j.casa, 400), prima: s(j.prima, 300), ora: s(j.ora, 400), perche: s(j.perche, 400), passo: s(j.passo, 300), urg: !!j.urgente, web: (r.web || []).length > 0 || fonti.length > 0, mod: r.modello || "" };
+    const ora = new Date().getHours(), ciao = ora < 13 ? "Buongiorno" : ora < 18 ? "Ciao" : "Buonasera";
+    const t = `🌙 **${ciao}${tit ? " " + tit : ""}. ${ora < 12 ? "Ieri sera ho ripensato" : "Ho continuato a pensare"} a questa pratica.**
+${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\n🏠 **Ne ho parlato con ${sera.chi || "una persona di casa"}${sera.comp ? " (" + sera.comp + ")" : ""}:** ${sera.casa}\n` : ""}
+🔄 **Rispetto a quello che avevamo deciso**
+- Prima: ${sera.prima || "-"}
+- Ora propongo: ${sera.ora}
+- Perché conviene: ${sera.perche || "-"}
+
+👉 La mia proposta: ${sera.passo || sera.ora} Se sei d'accordo, procedo io; altrimenti restiamo sulla strada di prima.${fonti.length ? "\n\n**Fonti:** " + fonti.slice(0, 4).map((w) => `[${w.t || "fonte"}](${w.u})`).join(" · ") : ""}`;
+    const msg = { r: "a", fig: f.id, t, serale: true, wf: fonti.length ? fonti : undefined, mod: r.modello || undefined, d: Date.now() };
+    // 🔍 doppio controllo: un'altra IA ricontrolla prima che arrivi al titolare (la verifica non si toglie mai)
+    if (get("ass_doppio", true)) { try { msg.ctrl = await doppioControllo(t, { fonti, evita: r.modello, queryWeb: (sera.ora + " " + new Date().getFullYear()).slice(0, 150) }); } catch (e) { if (e.message === "ANNULLATO") throw e; } }
+    sera.ctrl = msg.ctrl ? msg.ctrl.esito : "";
+    const Ms = msgsDi(pid); Ms.push(msg); put("ass_p_" + pid, Ms);
+    q.sera = sera; q.nuoviAvvisi = (q.nuoviAvvisi || 0) + 1; salvaLista();
+    return sera;
+  }
+  async function studioSerale(forza) {
+    const g = ymd(new Date()), st = get("ass_sera_g", {});
+    if (A.seraIn || !haIA() || (!forza && (!seraAttiva() || Date.now() - (st.inizio || 0) < 50 * 60000))) return;
+    const P = praticheSerali().slice(0, SERA_MAX); put("ass_sera_g", { giorno: g, fatte: [], n: P.length, inizio: Date.now(), quando: st.quando });
+    if (!P.length) return;
+    A.seraIn = { tot: P.length, i: 0 }; aggiorna();
+    const fatte = [];
+    try {
+      for (const p of P) {
+        if (!(await aspettaLibero())) break;
+        A.seraIn.i++; A.seraIn.pid = p.id; if (!A.aperta) aggiorna();
+        const vecchio = A.lavoro; A.lavoro = p.id;
+        try { const s = await seraPratica(p.id); if (s) fatte.push(p.id); }
+        catch (e) { if (e.message === "CHIAVE" || e.message === "ANNULLATO") break; problema("Studio serale dei tecnici", e); }
+        finally { A.lavoro = vecchio; }
+      }
+      put("ass_sera_g", { giorno: g, fatte, n: P.length, inizio: Date.now(), quando: Date.now() });
+      const nuove = fatte.map(pratica).filter((p) => p && p.sera && !p.sera.nulla && p.sera.ctrl !== "dubbio");
+      if (nuove.length) notificaLivello(nuove.some((p) => p.sera.urg) ? "urgente" : "attenzione", "I tecnici portano novità da casa", nuove.map((p) => `${nomeFig(p.sera.fig)}: «${p.titolo.slice(0, 50)}»`).join("; "), "crescent_moon");
+    } finally { A.seraIn = null; aggiorna(); }
+  }
+  // blocco del Buongiorno: cosa hanno portato da casa stamattina
+  function bloccoSera(rp) {
+    const oggiI = new Date(); oggiI.setHours(0, 0, 0, 0);
+    const L = PR.filter((p) => p.stato === "aperta" && p.sera && p.sera.d >= oggiI.getTime());
+    const nuove = L.filter((p) => !p.sera.nulla), ferme = L.length - nuove.length;
+    if (A.seraIn) return `<div class="ass-pu-b"><b>🌙 Portato da casa</b><p class="ass-nota">⏳ I tecnici stanno raccontando cosa hanno studiato ieri sera (${A.seraIn.i} di ${A.seraIn.tot})…</p>${nuove.map((p) => rp(p, `${(FIGURE.find((x) => x.id === p.sera.fig) || {}).ic || "🌙"} ${esc(nomeFig(p.sera.fig))}: ${esc(p.sera.ora.slice(0, 110))}`)).join("")}</div>`;
+    if (!L.length) return "";
+    return `<div class="ass-pu-b"><b>🌙 Portato da casa <small>${nuove.length}</small></b>${nuove.map((p) => rp(p, `${(FIGURE.find((x) => x.id === p.sera.fig) || {}).ic || "🌙"} ${esc(nomeFig(p.sera.fig))}${p.sera.chi ? ` <small>(e ${esc(p.sera.chi)})</small>` : ""}: ${esc(p.sera.ora.slice(0, 110))}${p.sera.ctrl === "dubbio" ? " · ⚠️ da verificare" : ""}`)).join("")}${ferme ? `<small class="ass-nota">${nuove.length ? "Nelle altre " + ferme : ferme === 1 ? "Nell'unica pratica ripassata" : "Nelle " + ferme + " pratiche ripassate"} nessuna novità: la strada decisa resta quella giusta.</small>` : ""}</div>`;
+  }
+  // per la chat: il tecnico ricorda cosa ha studiato a casa su questa pratica
+  function istrSera(p) {
+    const s = p && p.sera; if (!s || s.nulla || Date.now() - s.d > 10 * 864e5) return "";
+    return `\n\nSTUDIO SERALE (${new Date(s.d).toLocaleDateString("it-IT")}, ${nomeFig(s.fig)}${s.chi ? ", dopo averne parlato con " + s.chi + (s.comp ? " (" + s.comp + ")" : "") : ""}): prima si era deciso «${s.prima}»; la miglioria proposta è «${s.ora}» perché ${s.perche}.${s.ctrl === "dubbio" ? " Il doppio controllo ha dei dubbi: ricontrolla prima di applicarla." : ""} Se il titolare l'approva, applicala; se ne parla, tienine conto.`;
+  }
+  window._studioSerale = studioSerale; window._praticheSerali = praticheSerali; window._cerchiaDi = (id) => cerchiaDi(FIGURE.find((x) => x.id === id) || FIGURE[0]);
+  setTimeout(() => { quandoLibero(() => studioSerale(false).catch((e) => problema("Studio serale dei tecnici", e))); }, 45000);
+  setInterval(() => { if (!A.attesa && !document.hidden) studioSerale(false).catch((e) => problema("Studio serale dei tecnici", e)); }, 30 * 60000);
+
   // ---------- ☀️ BUONGIORNO DELLO STUDIO, 💤 CLIENTI DORMIENTI, 🎯 OBIETTIVI (idee dal repo claude-chief-of-staff) ----------
   const obiettivi = () => String(get("ass_obiettivi", "") || "").trim();
   function istrObiettivi() {
@@ -2749,7 +2860,8 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
     finally { delete A.dmIn[cid]; aggiorna(); }
   }
   function buongiorno() {
-    const g = ymd(new Date()); if (get("ass_bg_letto", "") === g || !PR.length && !CL.length) return "";
+    const g = ymd(new Date()), letto = get("ass_bg_letto", "") === g, seraDopo = PR.some((p) => p.sera && !p.sera.nulla && p.sera.d > get("ass_bg_letto_t", 0));
+    if ((letto && !A.seraIn && !seraDopo) || !PR.length && !CL.length) return "";
     const AP = PR.filter((p) => p.stato === "aperta" && !p.corso), C = [];
     AP.forEach((p) => (p.compiti || []).forEach((c) => { if (!c.ok && c.d && c.d <= g) C.push({ p, c }); }));
     C.sort((a, b) => (a.c.d + (a.c.h || "")).localeCompare(b.c.d + (b.c.h || "")));
@@ -2760,6 +2872,7 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
     const blocco = (tit, L, max = 4) => (L.length ? `<div class="ass-pu-b"><b>${tit}</b>${L.slice(0, max).join("")}${L.length > max ? `<small class="ass-nota">… e altre ${L.length - max}</small>` : ""}</div>` : "");
     const corpo = blocco(`📌 Da fare oggi <small>${C.length}</small>`, C.map(({ p, c }) => rp(p, `${c.d < g ? "⚠️ scaduto · " : c.h ? "ore " + c.h + " · " : ""}${esc(c.t)}`)))
       + blocco(`🗓️ Domani <small>${dom.length}</small>`, dom.map(({ p, c }) => rp(p, `${c.h ? "ore " + c.h + " · " : ""}${esc(c.t)}`)), 3)
+      + bloccoSera(rp)
       + blocco(`💰 Vantaggi nuovi per i clienti <small>${vant.length}</small>`, vant.map((p) => rp(p, `${p.vant.nuovi} da proporre · ${esc(((p.vant.voci || []).find((v) => v.nuovo) || (p.vant.voci || [])[0] || {}).tit || "")}`)), 3)
       + blocco(`⏳ Aspettiamo il cliente <small>${attesa.length}</small>`, attesa.map((p) => rp(p, `${esc((cliente(p.cliente) || {}).nome || "Cliente")} · da ${Math.floor((Date.now() - (p.faseD || p.agg)) / 864e5)} giorni: un sollecito?`)), 3)
       + blocco(`🕒 Ferme da più di una settimana <small>${ferme.length}</small>`, ferme.map((p) => rp(p, `Ultimo movimento ${new Date(p.agg).toLocaleDateString("it-IT")}`)), 3)
@@ -2769,11 +2882,20 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
   }
   function pannelloObiettivi() {
     const o = obiettivi();
-    return `<div class="ass-docs ass-obiettivi"><b>🎯 Obiettivi dello studio</b><p class="ass-nota">Scrivi in poche righe cosa conta di più quest'anno (es. «più lavori di efficientamento energetico», «chiudere le sanatorie entro marzo», «meno consulenze gratis»). Tutti i tecnici li leggono prima di rispondere e orientano consigli e proposte.</p>${A.obEdit ? `<textarea id="ass-ob-t" rows="5" placeholder="Un obiettivo per riga">${esc(o)}</textarea><button class="pop-btn" data-ass-obsalva>Salva</button><button class="mini" data-ass-obannulla>Annulla</button>` : o ? `<p class="ass-ob-t">${esc(o).replace(/\n/g, "<br>")}</p><button class="mini" data-ass-obmod>✏️ Modifica</button>` : `<button class="mini ass-si" data-ass-obmod>✏️ Scrivi gli obiettivi</button>`}</div>`;
+    return `<div class="ass-docs ass-obiettivi"><b>🎯 Obiettivi dello studio</b><p class="ass-nota">Scrivi in poche righe cosa conta di più quest'anno (es. «più lavori di efficientamento energetico», «chiudere le sanatorie entro marzo», «meno consulenze gratis»). Tutti i tecnici li leggono prima di rispondere e orientano consigli e proposte.</p>${A.obEdit ? `<textarea id="ass-ob-t" rows="5" placeholder="Un obiettivo per riga">${esc(o)}</textarea><button class="pop-btn" data-ass-obsalva>Salva</button><button class="mini" data-ass-obannulla>Annulla</button>` : o ? `<p class="ass-ob-t">${esc(o).replace(/\n/g, "<br>")}</p><button class="mini" data-ass-obmod>✏️ Modifica</button>` : `<button class="mini ass-si" data-ass-obmod>✏️ Scrivi gli obiettivi</button>`}${pannelloTitolare()}</div>`;
+  }
+  function pannelloTitolare() {
+    const st = get("ass_sera_g", {}), n = praticheSerali().length;
+    return `<div class="ass-titolare"><b>👔 Il titolare sei tu</b><p class="ass-nota">I tecnici sanno che lavorano per te: porti i clienti («Ragazzi, buongiorno, nuovo cliente»), glieli presenti e decidi tu.</p><label class="ass-campo"><small>Come ti chiamano i tecnici</small><input id="ass-tit-n" value="${esc(titolare())}" placeholder="il tuo nome"></label><button class="mini" data-ass-titsalva>Salva</button>
+      <p class="ass-nota">🌙 <b>Studio serale:</b> come in un ufficio vero, la sera i tecnici si portano a casa le pratiche aperte, studiano le novità (sempre con verifica sul web), ne parlano con qualcuno di casa che fa un altro mestiere (commercialista, avvocato, banca…) e appena trovano una soluzione migliore rispetto a quello che avevate deciso te la portano, con una notifica. Ogni pratica viene ripensata al massimo una volta al giorno; per ora lavorano quando l'app è aperta (${SERA_MAX} pratiche per volta).${st.quando ? " Ultimo: " + new Date(st.quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "." : ""}</p>
+      <button class="chip${seraAttiva() ? " on" : ""}" data-ass-seratog>${seraAttiva() ? "🌙 Studio serale acceso" : "🌙 Studio serale spento"}</button> <button class="mini ass-si" data-ass-seraora${A.seraIn || !n ? " disabled" : ""}>${A.seraIn ? `⏳ Stanno studiando (${A.seraIn.i} di ${A.seraIn.tot})…` : n ? "🌙 Fate adesso lo studio serale" : "🌙 Già fatto per tutte le pratiche"}</button></div>`;
   }
   document.addEventListener("click", (e) => {
     const t = e.target, b = (s) => t.closest(s);
-    if (b("[data-ass-bgx]")) { put("ass_bg_letto", ymd(new Date())); aggiorna(); return; }
+    if (b("[data-ass-bgx]")) { put("ass_bg_letto", ymd(new Date())); put("ass_bg_letto_t", Date.now()); aggiorna(); return; }
+    if (b("[data-ass-titsalva]")) { const x = document.getElementById("ass-tit-n"); put("ass_titolare", x ? x.value.trim().slice(0, 40) : ""); aggiorna(); return; }
+    if (b("[data-ass-seratog]")) { put("ass_sera", seraAttiva() ? "no" : "si"); aggiorna(); return; }
+    if (b("[data-ass-seraora]")) { studioSerale(true).catch((e) => problema("Studio serale dei tecnici", e)); aggiorna(); return; }
     if (b("[data-ass-obmod]")) { azzeraSez(); A.cervello = true; A.aperta = null; A.obEdit = true; aggiorna(); setTimeout(() => { const x = document.getElementById("ass-ob-t"); if (x) { x.scrollIntoView({ block: "center" }); x.focus(); } }, 50); return; }
     if (b("[data-ass-obannulla]")) { A.obEdit = false; aggiorna(); return; }
     if (b("[data-ass-obsalva]")) { const x = document.getElementById("ass-ob-t"); put("ass_obiettivi", x ? x.value.trim().slice(0, 2000) : ""); A.obEdit = false; aggiorna(); return; }
