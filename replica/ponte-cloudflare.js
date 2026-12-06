@@ -5,7 +5,7 @@
 // e, se trova una soluzione migliore, manda subito la notifica sul telefono. L'app ritira il risultato quando si apre.
 // Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
 const APP = "https://francescocaruso487-tech.github.io";
-const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.sambanova.ai", "api.z.ai"];
+const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.z.ai"];
 const json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, "Content-Type": "application/json" } });
 export default {
   async fetch(req, env, ctx) {
@@ -118,16 +118,13 @@ async function chiedi(k, msgs, evita) {
     ["groq", "https://api.groq.com/openai/v1", k.gkey, () => modelli("https://api.groq.com/openai/v1", k.gkey, [/gpt-oss-120b/, /llama-3\.3-70b/, /qwen/, /llama-4/], ["openai/gpt-oss-120b"])],
     ["kilo", "https://api.kilo.ai/api/gateway", k.kkey || "", async () => ["kilo-auto/free"]],
     ["nvidia", "https://integrate.api.nvidia.com/v1", k.nkey, async () => ["nvidia/nemotron-3.5-super-vl-120b-a12b"]],
-    ["sambanova", "https://api.sambanova.ai/v1", k.skey, async () => ["gpt-oss-120b", "DeepSeek-V3.1"]],
     ["zai", "https://api.z.ai/api/paas/v4", k.zkey, async () => ["glm-4.7-flash"]],
     ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
     ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
-    ["ovh", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "", async () => ["gpt-oss-120b"]],
-    ["llm7", "https://api.llm7.io/v1", k.mkey || "unused", async () => ["gpt-oss"]],
   ];
   const err = [];
   for (const [id, url, key, mods] of F) {
-    if (id === evita || (key === undefined || key === null) || (key === "" && !["kilo", "ovh"].includes(id))) continue;
+    if (id === evita || (key === undefined || key === null) || (key === "" && id !== "kilo")) continue;
     for (const m of (await mods()).slice(0, 2)) {
       try {
         const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(90000) });
