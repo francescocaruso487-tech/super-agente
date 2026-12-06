@@ -1,19 +1,141 @@
-// 🌉 Ponte per Super Agente (Cloudflare Worker gratuito, senza carta).
-// Inoltra le richieste dell'app SOLO verso le IA che bloccano le chiamate dal browser e SOLO se arrivano dall'app.
-// Non salva niente: la chiave passa e basta. Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
+// 🌉 Ponte e 🏢 Ufficio H24 per Super Agente (Cloudflare Worker gratuito, senza carta).
+// PONTE: inoltra le richieste dell'app SOLO verso le IA che bloccano le chiamate dal browser e SOLO se arrivano dall'app.
+// UFFICIO H24 (facoltativo, serve il KV «STUDIO» e un orario Cron): ogni ora un tecnico ripensa a una pratica aperta
+// (copia anonima mandata dall'app, senza nomi dei clienti), cerca sul web, fa il doppio controllo con un'altra IA
+// e, se trova una soluzione migliore, manda subito la notifica sul telefono. L'app ritira il risultato quando si apre.
+// Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
 const APP = "https://francescocaruso487-tech.github.io";
 const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.sambanova.ai", "api.z.ai"];
+const json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, "Content-Type": "application/json" } });
 export default {
-  async fetch(req) {
+  async fetch(req, env, ctx) {
     const o = req.headers.get("Origin") || "";
-    const h = { "Access-Control-Allow-Origin": o || APP, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "authorization,content-type", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+    const h = { "Access-Control-Allow-Origin": o || APP, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "authorization,content-type,x-studio", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
     if (o && o !== APP) return new Response("Solo per l'app Super Agente", { status: 403, headers: h });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     const u = new URL(req.url), [, host, ...resto] = u.pathname.split("/");
-    if (!IA.includes(host)) return new Response(JSON.stringify({ ponte: "Super Agente", ok: !host }), { status: host ? 403 : 200, headers: { ...h, "Content-Type": "application/json" } });
+    if (host === "studio") return studio(req, env, ctx, resto[0], h);
+    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO) }, h, host ? 403 : 200);
     const fh = new Headers(); for (const k of ["authorization", "content-type", "accept"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }
     const r = await fetch("https://" + host + "/" + resto.join("/") + u.search, { method: req.method, headers: fh, body: req.method === "GET" ? undefined : await req.arrayBuffer() });
     const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);
     return new Response(r.body, { status: r.status, headers: out });
   },
+  async scheduled(ev, env, ctx) { if (env.STUDIO) ctx.waitUntil(lavora(env)); },
 };
+
+// ---------- 🏢 UFFICIO H24 ----------
+const leggi = async (env, k, d) => { try { return JSON.parse((await env.STUDIO.get(k)) || "null") ?? d; } catch (e) { return d; } };
+const scrivi = (env, k, v) => env.STUDIO.put(k, JSON.stringify(v));
+async function studio(req, env, ctx, azione, h) {
+  if (!env.STUDIO) return json({ ok: false, errore: "manca il KV STUDIO" }, h);
+  const pw = req.headers.get("x-studio") || "";
+  let pwK = await env.STUDIO.get("pw");
+  if (!pwK && pw.length >= 24 && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
+  if (!pw || pw !== pwK) return json({ ok: false, errore: "password" }, h, 403);
+  if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), stato: await leggi(env, "stato", {}) }, h);
+  if (azione === "presi") { const { ids = [] } = await req.json(); await scrivi(env, "risultati", (await leggi(env, "risultati", [])).filter((x) => !ids.includes(x.id))); return json({ ok: true }, h); }
+  if (azione === "ora") { ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }
+  return json({ ok: false }, h, 404);
+}
+async function lavora(env) {
+  const d = await leggi(env, "dati", null), st = await leggi(env, "stato", {}), ora = Date.now();
+  st.fatte = st.fatte || {}; st.ultimo = ora; st.giri = (st.giri || 0) + 1;
+  if (!d || !Array.isArray(d.pratiche)) { st.errore = "nessuna pratica ricevuta dall'app"; return scrivi(env, "stato", st); }
+  const quando = (p) => Math.max(st.fatte[p.id] || 0, p.seraD || 0);
+  const p = d.pratiche.filter((x) => quando(x) < ora - 20 * 36e5).sort((a, b) => quando(a) - quando(b))[0];
+  st.inStudio = d.pratiche.length;
+  if (!p) { st.errore = ""; return scrivi(env, "stato", st); }
+  st.fatte[p.id] = ora; await scrivi(env, "stato", st);
+  try {
+    const web = await cercaWeb(d.chiavi || {}, p.queryWeb);
+    const r = await chiedi(d.chiavi || {}, [{ role: "system", content: p.sistema + bloccoWeb(web) }, { role: "user", content: p.domanda }]);
+    const j = jsonDa(r.testo); if (!j) throw new Error("risposta dell'IA in formato sbagliato (" + r.mod + ")");
+    let ctrl = null;
+    if (!j.nulla && d.sisCtrl) {
+      try {
+        const testo = `Proposta per una pratica: ${j.ora}\nPerché: ${j.perche}\nNovità studiata: ${j.studio}\nIdea da altra competenza: ${j.casa || "-"}\nFonti: ${(j.fonti || []).map((w) => w.u).join(" ")}`;
+        const w2 = await cercaWeb(d.chiavi || {}, String(j.ora || "").slice(0, 150));
+        const c = await chiedi(d.chiavi || {}, [{ role: "system", content: d.sisCtrl + bloccoWeb(w2) }, { role: "user", content: "TESTO DA CONTROLLARE:\n" + testo }], r.forn);
+        const t = c.testo, dubbio = /ESITO:\W*DA VERIFICARE/i.test(t), ok = /ESITO:\W*CONFERMATO/i.test(t);
+        const punti = t.split("\n").map((x) => x.trim()).filter((x) => /^[-•*]\s+/.test(x)).map((x) => x.replace(/^[-•*]\s+/, "").replace(/\*\*/g, "").slice(0, 300)).slice(0, 4);
+        ctrl = { esito: dubbio || (!ok && punti.length) ? "dubbio" : ok ? "ok" : "?", punti, mod: c.mod, web: w2.length > 0, d: Date.now() };
+      } catch (e) { ctrl = null; }
+    }
+    const L = await leggi(env, "risultati", []);
+    L.push({ id: ora.toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, j, mod: r.mod, web: web.map((w) => ({ title: w.title, uri: w.url })), ctrl, d: ora });
+    await scrivi(env, "risultati", L.slice(-40));
+    if (!j.nulla && d.ntfy && !(ctrl && ctrl.esito === "dubbio"))
+      await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title: `🌙 ${p.figNome || "Un tecnico"} ha trovato una soluzione migliore`, message: `«${p.titolo}»: ${String(j.ora || "").slice(0, 300)}`, tags: ["crescent_moon"], priority: j.urgente ? 5 : 3 }) }).catch(() => {});
+    st.errore = ""; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();
+  } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[p.id] = ora - 17 * 36e5; }
+  st.ultimo = Date.now(); await scrivi(env, "stato", st);
+}
+function jsonDa(t) {
+  const x0 = String(t || "").replace(/```(?:json)?/gi, ""), a = x0.indexOf("{"), b = x0.lastIndexOf("}"); if (a < 0 || b <= a) return null;
+  const x = x0.slice(a, b + 1);
+  for (const y of [x, x.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1")]) { try { const j = JSON.parse(y); if (j && typeof j === "object") return j; } catch (e) {} }
+  return null;
+}
+const bloccoWeb = (L) => L.length ? `\n\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA ===\nUsali per verificare e aggiornare quello che sai (prevalgono le fonti ufficiali). Cita la fonte col suo indirizzo e non inventare fonti.\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\n${w.content}`).join("\n\n")}` : "";
+async function cercaWeb(k, q) {
+  q = String(q || "").replace(/\s+/g, " ").trim().slice(0, 200); if (q.length < 4) return [];
+  try {
+    if (k.tkey) {
+      const r = await fetch("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k.tkey }, body: JSON.stringify({ query: q, search_depth: "advanced", max_results: 6, country: "italy" }), signal: AbortSignal.timeout(30000) });
+      if (r.ok) { const d = await r.json(); const L = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || "").slice(0, 1000) })); if (L.length) return L; }
+    }
+  } catch (e) {}
+  try {
+    if (k.jkey) {
+      const r = await fetch("https://s.jina.ai/?q=" + encodeURIComponent(q) + "&gl=IT&hl=it", { headers: { Authorization: "Bearer " + k.jkey, Accept: "application/json", "X-Retain-Images": "none" }, signal: AbortSignal.timeout(40000) });
+      if (r.ok) { const d = await r.json(); return (d.data || []).slice(0, 6).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || w.description || "").replace(/\s+/g, " ").slice(0, 1000) })); }
+    }
+  } catch (e) {}
+  return [];
+}
+// IA gratuite in ordine (Gemini per ultima); «evita» = la stessa IA non controlla se stessa
+async function modelli(url, key, pref, riserva) {
+  try {
+    const r = await fetch(url + "/models", { headers: key ? { Authorization: "Bearer " + key } : {}, signal: AbortSignal.timeout(15000) }); if (!r.ok) return riserva;
+    const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && !/embed|whisper|rerank|guard|vision|vl\b|-vl|tts|audio|image|coder/i.test(m));
+    const pt = (x) => { const i = pref.findIndex((re) => re.test(x)); return i < 0 ? 99 : i; };
+    const L = ids.filter((x) => pt(x) < 99).sort((a, b) => pt(a) - pt(b)); return L.length ? L.slice(0, 2) : riserva;
+  } catch (e) { return riserva; }
+}
+async function chiedi(k, msgs, evita) {
+  const F = [
+    ["openrouter", "https://openrouter.ai/api/v1", k.okey, async () => ["openrouter/free", ...(k.omod ? [k.omod] : [])]],
+    ["requesty", "https://router.requesty.ai/v1", k.rkey, async () => ["google/gemma-4-31b-it"]],
+    ["groq", "https://api.groq.com/openai/v1", k.gkey, () => modelli("https://api.groq.com/openai/v1", k.gkey, [/gpt-oss-120b/, /llama-3\.3-70b/, /qwen/, /llama-4/], ["openai/gpt-oss-120b"])],
+    ["kilo", "https://api.kilo.ai/api/gateway", k.kkey || "", async () => ["kilo-auto/free"]],
+    ["nvidia", "https://integrate.api.nvidia.com/v1", k.nkey, async () => ["nvidia/nemotron-3.5-super-vl-120b-a12b"]],
+    ["sambanova", "https://api.sambanova.ai/v1", k.skey, async () => ["gpt-oss-120b", "DeepSeek-V3.1"]],
+    ["zai", "https://api.z.ai/api/paas/v4", k.zkey, async () => ["glm-4.7-flash"]],
+    ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
+    ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
+    ["ovh", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "", async () => ["gpt-oss-120b"]],
+    ["llm7", "https://api.llm7.io/v1", k.mkey || "unused", async () => ["gpt-oss"]],
+  ];
+  const err = [];
+  for (const [id, url, key, mods] of F) {
+    if (id === evita || (key === undefined || key === null) || (key === "" && !["kilo", "ovh"].includes(id))) continue;
+    for (const m of (await mods()).slice(0, 2)) {
+      try {
+        const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(90000) });
+        if (!r.ok) { err.push(id + " " + r.status); if (r.status === 401 || r.status === 403) break; continue; }
+        const t = (((await r.json()).choices || [])[0] || {}).message || {}; const testo = String(t.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+        if (testo) return { testo, mod: id + " · " + m, forn: id };
+      } catch (e) { err.push(id + " " + (e.name || "errore")); }
+    }
+  }
+  if (k.key && evita !== "google") {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(k.key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: msgs[0].content }] }, contents: msgs.slice(1).map((x) => ({ role: "user", parts: [{ text: x.content }] })), tools: [{ google_search: {} }] }), signal: AbortSignal.timeout(90000) });
+      if (r.ok) { const d = await r.json(); const testo = (((d.candidates || [])[0] || {}).content || {}).parts?.map((x) => x.text || "").join("") || ""; if (testo) return { testo, mod: "google · gemini", forn: "google" }; }
+      err.push("google " + r.status);
+    } catch (e) { err.push("google errore"); }
+  }
+  throw new Error("nessuna IA disponibile: " + err.slice(-4).join(", "));
+}
