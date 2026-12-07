@@ -3242,13 +3242,15 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
       ${t && t.collegato ? `<p class="ass-nota">✅ Collegato al bot <b>@${esc(t.bot)}</b>. Scrivigli o mandagli un vocale: risponde un tecnico con le pratiche (senza nomi). Le soluzioni trovate di notte arrivano anche lì con 👍 / 👎. Ogni mattina alle 8 ti manda il Buongiorno dello studio (o scrivi <b>/oggi</b>).</p><button class="mini" data-ass-tgtogli>Scollega Telegram</button>`
       : t && t.codice ? `<p class="ass-nota">Ultimo passo: apri <a href="https://t.me/${esc(t.bot)}" target="_blank" rel="noopener">@${esc(t.bot)}</a> e scrivi <b>/start ${esc(t.codice)}</b>. Poi torna qui e tocca 🔍 Controlla l'ufficio.</p><button class="mini" data-ass-tgtogli>Annulla</button>`
       : `<ol class="ass-nota"><li>Su Telegram apri <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, scrivi <b>/newbot</b>, dagli un nome (es. «Studio Francesco») e un nome utente che finisce con «bot».</li><li>Copia il <b>token</b> che ti dà (numeri, due punti, lettere) e incollalo qui sotto.</li></ol>
-        <input id="ass-tg-tok" placeholder="123456789:AA…" autocomplete="off"><button class="mini ass-si" data-ass-tgcollega${A.tgIn ? " disabled" : ""}>${A.tgIn ? "⏳ Collego…" : "✈️ Collega Telegram"}</button>`}
+        <input id="ass-tg-tok" placeholder="123456789:AA…" autocomplete="off" value="${esc(A.tgTok || "")}" oninput="this.dataset.v=1"><button class="mini ass-si" data-ass-tgcollega${A.tgIn ? " disabled" : ""}>${A.tgIn ? "⏳ Collego…" : "✈️ Collega Telegram"}</button>`}
       ${A.tgErr ? `<p class="ass-nota">⚠️ ${esc(A.tgErr)}</p>` : ""}</div>`;
   }
   async function collegaTelegram(togli) {
+    // il token si legge PRIMA di ridisegnare il pannello (ridisegnando il campo si svuota)
+    const grezzo = (($("#ass-tg-tok") || {}).value || A.tgTok || "").trim(); A.tgTok = grezzo;
     A.tgIn = true; A.tgErr = ""; aggiorna();
-    try { const grezzo = (($("#ass-tg-tok") || {}).value || "").trim(), RT = /\d{5,}:[A-Za-z0-9_-]{30,}/, tok = (grezzo.match(RT) || grezzo.replace(/\s+/g, "").match(RT) || [])[0] || "";
-      if (!togli && !tok) throw new Error(grezzo ? "nel testo incollato non trovo il token: deve essere tipo 123456789:AAH… (numeri, due punti, circa 35 lettere)" : "incolla prima il token che ti ha dato @BotFather"); const d = await h24Chiama("telegram", togli ? { togli: true } : { token: tok }); put("ass_tg", d.tg || null); }
+    try { const RT = /\d{5,}:[A-Za-z0-9_-]{30,}/, tok = (grezzo.match(RT) || grezzo.replace(/\s+/g, "").match(RT) || [])[0] || "";
+      if (!togli && !tok) throw new Error(grezzo ? "nel testo incollato non trovo il token: deve essere tipo 123456789:AAH… (numeri, due punti, circa 35 lettere)" : "incolla prima il token che ti ha dato @BotFather"); const d = await h24Chiama("telegram", togli ? { togli: true } : { token: tok }); put("ass_tg", d.tg || null); A.tgTok = ""; }
     catch (e) { A.tgErr = e.message === "password" ? "Prima collega l'ufficio H24 (sopra)." : e.message; } finally { A.tgIn = false; aggiorna(); }
   }
   // messaggi e risposte arrivati da Telegram mentre l'app era chiusa

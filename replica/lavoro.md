@@ -490,3 +490,6 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 
 ## v204 (7 dic 2026) — token di Telegram più tollerante
 - Francesco riceveva «il token non sembra quello di @BotFather»: ora app e Worker cercano il token (numeri:~35 caratteri) dentro tutto il testo incollato (anche con la frase di BotFather intorno, spazi o a capo). Messaggio d'errore più chiaro nell'app. Worker da ricopiare.
+
+## v205 (7 dic 2026) — Telegram: il token si perdeva
+- Il vero motivo dell'errore: collegaTelegram() ridisegnava il pannello (aggiorna) PRIMA di leggere il campo, che quindi arrivava vuoto («incolla prima il token…» / al Worker «non sembra di BotFather»). Ora legge il campo prima, lo tiene in A.tgTok e il campo lo mostra di nuovo se il pannello si ridisegna.

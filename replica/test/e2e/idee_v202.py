@@ -86,7 +86,7 @@ with sync_playwright() as p:
     check(lin and lin.get("y1") == lin.get("y2"), "la linea quasi orizzontale viene raddrizzata")
     # 4) Telegram
     pg.evaluate("localStorage.setItem('ass_h24','\"si\"')")
-    pg.evaluate("(()=>{const i=document.createElement('input');i.id='ass-tg-tok';i.value='123456:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';document.body.appendChild(i)})()")
+    pg.evaluate("(()=>{const i=document.createElement('input');i.id='ass-tg-tok';i.value='Use this token to access the HTTP API:\\n123456:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\\nKeep your token secure';document.body.appendChild(i);const o=window.aggiornaStudio;window.aggiornaStudio=()=>{i.value='';o&&o()};})()")
     clic("[data-ass-tgcollega]"); pg.wait_for_timeout(800)
     tgl = [x for x in log if x["n"] == "tg"]
     check(tgl and tgl[0]["b"]["token"].startswith("123456:") and pg.evaluate("JSON.parse(localStorage.getItem('ass_tg')).codice") == "123456", "token mandato all'ufficio, codice da scrivere al bot")
