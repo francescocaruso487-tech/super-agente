@@ -43,7 +43,7 @@ SENTINELLE = [
         ("prov-albo", "Provincia di Caserta · albo", "https://www.provincia.caserta.it/", r"albo\s*pretorio|albo on.?line", EDILE),
     ]),
     ("comuni", "Comuni della zona", "📍", [
-        (f"albo-{c.split('.')[1] if c.count('.') > 1 else c}", f"{n} · albo pretorio", f"https://{c}/", r"albo\s*pretorio|albo on.?line", EDILE)
+        (f"albo-{c.split('.')[2]}", f"{n} · albo pretorio", f"https://{c}/", r"albo\s*pretorio|albo on.?line", EDILE)
         for n, c in [("Marcianise", "www.comune.marcianise.ce.it"), ("Maddaloni", "www.comune.maddaloni.ce.it"), ("San Nicola la Strada", "www.comune.sannicolalastrada.ce.it"),
                      ("Santa Maria Capua Vetere", "www.comune.santamariacapuavetere.ce.it"), ("Capua", "www.comune.capua.ce.it"), ("Aversa", "www.comune.aversa.ce.it"),
                      ("Casagiove", "www.comune.casagiove.ce.it"), ("Recale", "www.comune.recale.ce.it"), ("San Marco Evangelista", "www.comune.sanmarcoevangelista.ce.it"),
@@ -58,7 +58,7 @@ SENTINELLE = [
         ("reg-bandi", "Regione · bandi", "https://www.regione.campania.it/", r"\bbandi\b|avvisi e bandi", TUTTO),
         ("adb", "Autorità di bacino · PAI e avvisi", "https://www.distrettoappenninomeridionale.it/", None, TUTTO),
         ("arpac", "ARPA Campania · novità", "https://www.arpacampania.it/", None, TUTTO),
-        ("sabap", "Soprintendenza Caserta e Benevento", "https://soprintendenza.caserta.beniculturali.it/", None, TUTTO),
+        ("sabap", "Soprintendenza Caserta e Benevento", ["https://sabapce-bn.cultura.gov.it/", "https://cultura.gov.it/ente/soprintendenza-archeologia-belle-arti-e-paesaggio-per-le-province-di-caserta-e-benevento"], None, TUTTO),
         ("acer", "ACER Campania · avvisi", "https://www.acercampania.it/", None, TUTTO),
     ]),
     ("fisco", "Fisco e catasto", "🧾", [
@@ -71,7 +71,7 @@ SENTINELLE = [
     ]),
     ("energia", "Energia e bonus", "⚡", [
         ("enea-detr", "ENEA · detrazioni fiscali", "https://www.efficienzaenergetica.enea.it/detrazioni-fiscali.html", None, TUTTO),
-        ("enea-bonus", "ENEA · portale bonus casa", "https://bonuscasa.enea.it/", None, TUTTO),
+        ("enea-bonus", "ENEA · portale bonus casa", ["https://bonusfiscali.enea.it/", "https://detrazionifiscali.enea.it/"], None, TUTTO),
         ("gse-ct", "GSE · Conto termico", "https://www.gse.it/servizi-per-te/efficienza-energetica/conto-termico", None, TUTTO),
         ("gse-cer", "GSE · autoconsumo e comunità energetiche", "https://www.gse.it/servizi-per-te/autoconsumo", None, TUTTO),
         ("gse-news", "GSE · news", "https://www.gse.it/media/comunicati-stampa", None, TUTTO),
@@ -91,8 +91,8 @@ SENTINELLE = [
     ]),
     ("professione", "Ordini e professione", "📐", [
         ("ing-ce", "Ordine Ingegneri Caserta", "https://caserta.ordingegneri.it/", None, TUTTO),
-        ("geom-ce", "Collegio Geometri Caserta", "https://www.collegiogeometricaserta.it/", None, TUTTO),
-        ("arch-ce", "Ordine Architetti Caserta", "https://www.architetticaserta.it/", None, TUTTO),
+        ("geom-ce", "Collegio Geometri Caserta", ["https://www.geometrice.it/", "https://www.collegiogeometri.caserta.it/", "https://www.geometricaserta.it/"], None, TUTTO),
+        ("arch-ce", "Ordine Architetti Caserta", ["https://www.ordinearchitetticaserta.it/", "https://www.architetticaserta.org/", "https://www.ordinearchitetti.ce.it/"], None, TUTTO),
         ("cni", "Consiglio nazionale ingegneri · circolari", "https://www.cni.it/", None, TUTTO),
         ("cng", "Consiglio nazionale geometri", "https://www.cng.it/", None, TUTTO),
         ("trib-smcv", "Tribunale S. Maria C.V. · avvisi", "https://www.tribunale.santamariacapuavetere.giustizia.it/", None, r"CTU|consulent|perit|ast|avviso|albo|elenc"),
@@ -100,8 +100,8 @@ SENTINELLE = [
     ("portali", "Portali e software", "💻", [
         ("sister", "Sister · avvisi", "https://sister.agenziaentrate.gov.it/", None, TUTTO),
         ("iiug", "Impresa in un giorno (SUAP)", "https://www.impresainungiorno.gov.it/", None, TUTTO),
-        ("italiasempl", "Italia Semplice · modulistica", "https://www.italiasemplice.gov.it/modulistica/", None, TUTTO),
-        ("cslp", "Consiglio superiore lavori pubblici", "https://www.cslp.mit.gov.it/", None, TUTTO),
+        ("italiasempl", "Italia Semplice · modulistica", ["https://www.italiasemplice.gov.it/", "https://www.funzionepubblica.gov.it/semplificazione/modulistica"], None, TUTTO),
+        ("cslp", "Consiglio superiore lavori pubblici", ["https://cslp.mit.gov.it/", "https://www.mit.gov.it/temi/consiglio-superiore-dei-lavori-pubblici"], None, TUTTO),
     ]),
 ]
 RUMORE = re.compile(r"cookie|privacy policy|javascript|accedi|login|cerca nel sito|vai al contenuto|copyright|tutti i diritti|seguici|newsletter|^\W*$|visite|aggiornat[oa] (il|alle)|\b\d{1,2}:\d{2}\b|meteo|°C", re.I)
@@ -181,20 +181,34 @@ def main():
     for sid, snome, sic, L in SENTINELLE:
         for pid, pnome, url, segui, filtro in L:
             st = stato["pagine"].get(pid, {})
-            info = {"sent": sid, "nome": pnome, "url": url, "ok": False, "err": "", "ultimo_cambio": (vecchio.get("pagine", {}).get(pid) or {}).get("ultimo_cambio", "")}
+            info = {"sent": sid, "nome": pnome, "url": url[0] if isinstance(url, list) else url, "ok": False, "err": "", "ultimo_cambio": (vecchio.get("pagine", {}).get(pid) or {}).get("ultimo_cambio", "")}
             try:
                 dove = st.get("dove") if segui and st.get("dove") and st.get("dove_d", 0) > time.time() - 7 * 86400 else None
                 if segui and not dove:
-                    base_url, h0 = scarica(url, s)
+                    base_url, h0 = scarica(url[0] if isinstance(url, list) else url, s)
                     dove = trova_link(base_url, h0, segui)
                     if not dove:
                         raise ValueError("link non trovato nella home")
                     st["dove"], st["dove_d"] = dove, time.time()
-                vero, html = scarica(dove or url, s)
-                info["url"] = vero
-                R = righe(vero, html)
+                cand = [dove] if dove else (url if isinstance(url, list) else [url])
+                if st.get("buono") in cand:
+                    cand = [st["buono"]] + [c for c in cand if c != st["buono"]]
+                R, err, vero = [], "", cand[0]
+                for u in cand:  # indirizzi alternativi dello stesso ente: si tiene il primo che risponde
+                    try:
+                        vero, html = scarica(u, s)
+                        R = righe(vero, html)
+                        if len(R) >= 5:
+                            break
+                        err = "pagina fatta in JavaScript: il bot non la legge"
+                    except Exception as e:
+                        err, vero = str(e)[:140], u
+                    R = []
                 if len(R) < 5:
-                    raise ValueError("pagina vuota o protetta")
+                    raise ValueError(err or "pagina vuota")
+                if not dove:
+                    st["buono"] = vero
+                info["url"] = vero
                 imp = {impronta(x): x for x in R}
                 prima = set(st.get("imp", []))
                 if prima:
