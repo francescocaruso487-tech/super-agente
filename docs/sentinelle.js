@@ -58,7 +58,7 @@
   });
   // all'avvio: unisce i cambiamenti alle novità (dopo che le notizie sono arrivate)
   let prove = 0;
-  const unisci = async () => { if (typeof state !== "undefined" && state && state.news && state.news.length) { inNovita(await carica()); return; } if (++prove < 30) setTimeout(unisci, 1000); };
+  const unisci = async () => { if (typeof state !== "undefined" && state && state.news && state.news.length) { const D = await carica(); inNovita(D); if (window.abbinaSentinelle) window.abbinaSentinelle(D); return; } if (++prove < 30) setTimeout(unisci, 1000); };
   setTimeout(unisci, 1500);
   window.SENTINELLE = { apri, chiudi, carica, inNovita };
 })();

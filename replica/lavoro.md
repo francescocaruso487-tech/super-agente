@@ -476,3 +476,14 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - ✈️ Telegram nel Worker: l'app manda il token di @BotFather (/studio/telegram con la password dell'ufficio) → setWebhook su /tg/<segreto> con secret_token, codice di 6 cifre; «/start CODICE» collega SOLO quella chat privata. Messaggi e vocali (Whisper di Cloudflare) → risponde un tecnico con le pratiche anonime (ultimi 6 scambi come memoria); «DA FARE: …» diventa promemoria nell'app (ass_tg_fare, riquadro «Da Telegram» nello Studio). Le soluzioni notturne arrivano anche su Telegram con 👍/👎 (tg_dec → p.sera.tg e un fatto nella pratica). Ritiro con /studio/risultati (telegram, tgDec, tg) e /studio/presi.
 - Francesco deve ricopiare il codice del ponte (anche per la v201).
 - Test: e2e/idee_v202.py, worker/telegram_aeree.mjs; ripassati idee_v201, idee_github, ocr_vero, mappa, ia_cloudflare.mjs.
+
+## v203 (7 dic 2026) — terza rosa: tutte e 7
+- ☀️ Buongiorno su Telegram: il Cron del Worker, tra le 8 e le 11 ora italiana (Intl Europe/Rome), una volta al giorno (KV tg_bg), manda scadenze di oggi e dei prossimi 3 giorni, urgenze del capo, pratiche ferme da 10+ giorni, novità delle sentinelle dell'ultimo giorno (legge data/sentinelle.json dall'app). Niente IA. Comando /oggi per averlo subito. L'app manda in sync un'«agenda» anonima (titoloAnon, prio, fase, compiti mascherati).
+- 📂 Faldone che si legge da solo: leggiFaldoneUno() ogni 2 minuti (un documento alla volta, ass_fald_auto): PDF (testo o OCR della prima pagina) e immagini non da sopralluogo; categoria dal testo (CAT_TESTO) se era Altro/Foto/Da software; righe con scadenza/entro/valido fino + data futura → compiti {da, prova, auto}. Testo salvato in d.testo (20k).
+- 📋 Checklist dei documenti: tipo di pratica anche dal titolo (chiavi di GUIDE, sanatoria→salvacasa) e spunta anche col testo letto dei documenti.
+- 📨 Solleciti pronti: al giro del capo, pratiche in attesa del cliente da 5+ giorni → messaggio con segnaposto (p.sollecito), mostrato nel riquadro del capo con WhatsApp (wa.me, prefisso 39), email e copia; inviato → fatto nella pratica.
+- 🛰️ Sentinella per pratica: abbinaSentinelle() mette nei fatti delle pratiche le righe degli albi del loro Comune (max 5 per giro), e se la riga nomina la via completa o foglio+particella crea un compito «Controllare l'atto…» e alza la priorità.
+- 💶 Parcella suggerita (Faldone): forbice min/consigliato/max con voci, spese vive, perché e fonti (ricerca web, DM 17/06/2016 come riferimento), pesando i compensi delle pratiche simili (campo p.compenso). Solo dati anonimi all'IA.
+- 🧰 Skill per Claude: .claude/skills/aggiungi-sentinella e sistema-sentinelle.
+- Worker cambiato: Francesco deve ricopiarlo.
+- Test: e2e/idee_v203.py, worker/telegram_aeree.mjs (Buongiorno).

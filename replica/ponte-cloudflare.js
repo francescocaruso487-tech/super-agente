@@ -33,7 +33,7 @@ export default {
     const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);
     return new Response(r.body, { status: r.status, headers: out });
   },
-  async scheduled(ev, env, ctx) { AIB = env.AI || null; if (env.STUDIO) ctx.waitUntil(chatInSospeso(env).then(() => lavora(env))); },
+  async scheduled(ev, env, ctx) { AIB = env.AI || null; if (env.STUDIO) ctx.waitUntil(buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => lavora(env))); },
 };
 
 // ---------- 🕰️ FOTO AEREE STORICHE (v202): il Geoportale Nazionale risponde solo in http e l'app è in https,
@@ -108,6 +108,33 @@ async function studio(req, env, ctx, azione, h) {
   return json({ ok: false }, h, 404);
 }
 
+// ---------- ☀️ BUONGIORNO SU TELEGRAM (v203): alle 8 ora italiana, anche con l'app chiusa ----------
+// Scadenze di oggi e dei prossimi 3 giorni, urgenze decise dal capo dei tecnici, pratiche ferme, novità delle sentinelle.
+// Niente IA: è un riepilogo dei dati anonimi che l'app ha già mandato all'ufficio.
+const oraRoma = (t) => { const f = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false }).formatToParts(new Date(t)), g = (k) => (f.find((x) => x.type === k) || {}).value;
+  return { giorno: `${g("year")}-${g("month")}-${g("day")}`, ora: +g("hour") % 24 }; };
+async function buongiornoTg(env, forza) {
+  const c = await leggi(env, "tg", null); if (!c || !c.chat) return false;
+  const R = oraRoma(Date.now()), st = await leggi(env, "tg_bg", {});
+  if (!forza && (R.ora < 8 || R.ora > 11 || st.giorno === R.giorno)) return false;
+  const d = await leggi(env, "dati", {}), A = d.agenda || [], oggi = R.giorno;
+  const tra = (n) => oraRoma(Date.now() + n * 864e5).giorno, fra3 = tra(3);
+  const scad = A.flatMap((p) => (p.compiti || []).map((k) => ({ p, k }))).filter((x) => x.k.d <= fra3).sort((a, b) => (a.k.d + a.k.h).localeCompare(b.k.d + b.k.h));
+  const quando = (x) => (x < oggi ? "⚠️ scaduto" : x === oggi ? "oggi" : x === tra(1) ? "domani" : x.split("-").reverse().slice(0, 2).join("/"));
+  const urg = A.filter((p) => p.prio === 1), ferme = A.filter((p) => p.agg && Date.now() - p.agg > 10 * 864e5);
+  let sen = [];
+  try { const j = await (await fetch((d.app || APP + "/").replace(/\/?$/, "/") + "data/sentinelle.json")).json(); sen = (j.cambi || []).filter((x) => Date.now() - Date.parse(x.d) < 864e5).slice(-4); } catch (e) {}
+  const r = [`☀️ <b>Buongiorno!</b> ${A.length} pratiche in corso.`];
+  if (scad.length) r.push("", "📌 <b>Scadenze</b>", ...scad.slice(0, 8).map((x) => `• ${quando(x.k.d)}${x.k.h ? " ore " + x.k.h : ""}: ${tgEsc(x.k.t)} <i>(${tgEsc(x.p.titolo)})</i>`));
+  if (urg.length) r.push("", "🔥 <b>Prima di tutto</b> (dice il capo)", ...urg.slice(0, 4).map((p) => `• ${tgEsc(p.titolo)}${p.perche ? " — " + tgEsc(p.perche) : ""}`));
+  if (ferme.length) r.push("", `🕒 <b>Ferme da più di 10 giorni:</b> ${ferme.slice(0, 5).map((p) => tgEsc(p.titolo)).join(", ")}`);
+  if (sen.length) r.push("", "🛰️ <b>Novità dagli enti</b>", ...sen.map((x) => `• ${tgEsc(x.pnome)}: ${tgEsc(((x.righe || [])[0] || {}).t || "")}`));
+  if (r.length === 1) r.push("", "Niente scadenze nei prossimi 3 giorni. Buon lavoro!");
+  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: r.join("\n").slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
+  await scrivi(env, "tg_bg", { giorno: R.giorno, d: Date.now() });
+  return true;
+}
+
 // ---------- ✈️ TELEGRAM (v202): parli con lo studio anche con l'app chiusa ----------
 // Francesco crea un bot con @BotFather e incolla il token nell'app; l'app lo manda qui (con la password dell'ufficio), il Worker
 // registra il proprio indirizzo segreto come webhook e dà un codice: «/start CODICE» al bot collega SOLO la sua chat.
@@ -168,6 +195,7 @@ async function tgGestisci(env, c, up) {
     testo = String((r && r.text) || "").trim(); if (!testo) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Non ho capito il vocale, riprova." });
   }
   if (!testo || /^\/start/.test(testo)) return;
+  if (/^\/(oggi|buongiorno)\b/i.test(testo)) { await buongiornoTg(env, true); return; }
   await tgApi(c.token, "sendChatAction", { chat_id: c.chat, action: "typing" }).catch(() => {});
   const d = await leggi(env, "dati", {}), P = (d.pratiche || []).slice(0, 25).map((p, i) => `P${i + 1} · ${p.titolo} (segue: ${p.figNome || p.fig}${p.prio === 1 ? ", URGENTE" : ""})`).join("\n");
   const storia = (await leggi(env, "tg_storia", [])).slice(-6);

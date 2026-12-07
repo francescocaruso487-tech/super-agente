@@ -234,7 +234,18 @@ window.creaAttrezzi = function (S) {
     else A.ocrProva[k] = "";
     aggiorna();
   }
-  window.ATTREZZI_S = { mostraProva, rigaProva, nuovoSchizzo: (...a) => nuovoSchizzo(...a) };
+  // 📂 v203: testo di un documento del Faldone, letto sul telefono (PDF: testo vero, se è una scansione la prima pagina con l'OCR)
+  async function testoDi(blob, mime) {
+    if (/pdf/.test(mime || "")) {
+      const L = await caricaPdfjs(), doc = await L.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false, disableFontFace: true }).promise;
+      let t = await testoPDF(doc);
+      if (t.replace(/\s/g, "").length < 40) { const pg = await doc.getPage(1), vp = pg.getViewport({ scale: 2 }), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; t = await ocrBlob(await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9))); }
+      return t;
+    }
+    if (/^image\//.test(mime || "")) return ocrBlob(blob);
+    return "";
+  }
+  window.ATTREZZI_S = { mostraProva, rigaProva, nuovoSchizzo: (...a) => nuovoSchizzo(...a), testoDi };
   async function salvaOCR() {
     const o = A.ocr, p = pratica(A.aperta); if (!o || !p) return;
     const testo = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo;

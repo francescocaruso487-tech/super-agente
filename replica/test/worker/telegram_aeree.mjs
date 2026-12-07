@@ -43,6 +43,10 @@ await manda({ callback_query: { id: "q1", from: { id: 7 }, data: "s:" + rid, mes
 [, R] = await chiama("/studio/risultati", { studio: PW }); ok(R.tgDec.length === 1 && R.tgDec[0].ok === true && R.tgDec[0].rid === rid, "👍 registrato per l'app");
 await chiama("/studio/presi", { corpo: { ids: [R.telegram[0].id, R.tgDec[0].id] }, studio: PW });
 [, R] = await chiama("/studio/risultati", { studio: PW }); ok(!R.telegram.length && !R.tgDec.length, "dopo il ritiro la coda è vuota");
+// ☀️ Buongiorno (comando /oggi, alle 8 parte da solo col Cron)
+{ const D = JSON.parse(KV.get("dati")); const oggi = new Date().toISOString().slice(0, 10); D.agenda = [{ id: "p1", titolo: "CILA bagno", prio: 1, perche: "scade la CILA", agg: Date.now(), compiti: [{ t: "Depositare la CILA", d: oggi, h: "10:00" }] }, { id: "p2", titolo: "APE villetta", prio: 2, agg: Date.now() - 20 * 864e5, compiti: [] }]; KV.set("dati", JSON.stringify(D)); }
+n = tg.length; await manda({ message: { chat: { id: 7, type: "private" }, text: "/oggi" } });
+const bg = tg.slice(n).find((x) => x.met === "sendMessage"); ok(bg && /Buongiorno/.test(bg.b.text) && /oggi ore 10:00: Depositare la CILA/.test(bg.b.text) && /Prima di tutto/.test(bg.b.text) && /Ferme da più di 10 giorni:<\/b> APE villetta/.test(bg.b.text), "Buongiorno con scadenze, urgenze e pratiche ferme");
 // foto aeree
 let [s1, , r1] = await chiama("/aeree?map=/ms_ogc/WMS_v1.3/raster/ortofoto_bn_94.map&SERVICE=WMS&REQUEST=GetMap&LAYERS=OI.ORTOIMMAGINI.1994.33&BBOX=41,14,41.1,14.1", { origin: "" });
 ok(s1 === 200 && pcn.length === 1 && pcn[0].startsWith("http://wms.pcn.minambiente.it/ogc?map=") && r1.headers.get("access-control-allow-origin"), "foto aerea 1994 passa dal ponte");
