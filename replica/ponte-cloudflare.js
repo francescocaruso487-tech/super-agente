@@ -149,7 +149,7 @@ async function tgManda(env, testo, tasti) {
   return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: testo.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true, ...(tasti ? { reply_markup: { inline_keyboard: tasti } } : {}) });
 }
 async function tgImposta(req, env, h, origine) {
-  const b = await req.json().catch(() => ({})), tok = String(b.token || "").trim();
+  const b = await req.json().catch(() => ({})), RT = /\d{5,}:[A-Za-z0-9_-]{30,}/, tok = ((String(b.token || "").match(RT) || String(b.token || "").replace(/\s+/g, "").match(RT) || [])[0] || "");
   if (b.togli) { const c = await leggi(env, "tg", null); if (c) await tgApi(c.token, "deleteWebhook", {}).catch(() => {}); await env.STUDIO.delete("tg"); return json({ ok: true, tg: null }, h); }
   if (!/^\d{5,}:[\w-]{30,}$/.test(tok)) return json({ ok: false, errore: "il token non sembra quello di @BotFather" }, h, 400);
   try {

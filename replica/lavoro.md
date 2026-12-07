@@ -487,3 +487,6 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 - 🧰 Skill per Claude: .claude/skills/aggiungi-sentinella e sistema-sentinelle.
 - Worker cambiato: Francesco deve ricopiarlo.
 - Test: e2e/idee_v203.py, worker/telegram_aeree.mjs (Buongiorno).
+
+## v204 (7 dic 2026) — token di Telegram più tollerante
+- Francesco riceveva «il token non sembra quello di @BotFather»: ora app e Worker cercano il token (numeri:~35 caratteri) dentro tutto il testo incollato (anche con la frase di BotFather intorno, spazi o a capo). Messaggio d'errore più chiaro nell'app. Worker da ricopiare.
