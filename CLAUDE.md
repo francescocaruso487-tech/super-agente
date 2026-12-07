@@ -1,0 +1,35 @@
+# Super Agente / Rassegna — manuale per chi lavora sull'app (Claude)
+
+App personale di Francesco, tecnico in provincia di Caserta: PWA su GitHub Pages (`docs/`), bot su GitHub Actions (`scripts/`),
+Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Francesco non è un programmatore: decide lui, Claude costruisce.
+
+## Come parlare con Francesco
+- Sempre in **italiano semplice**, niente termini tecnici; frasi intere, risultati prima di tutto.
+- Prima di lavori grossi porta **una rosa breve con una raccomandazione** e chiedi quali applicare (gli piace scegliere).
+- Quando ha detto sì a qualcosa, fallo tutto e pubblica: non richiedere conferme per ogni passo.
+- Se deve fare lui un passo (Cloudflare, chiavi, Telegram) dagli i passi numerati, uno per riga, con i nomi esatti dei tasti.
+
+## Regole che non si toccano
+1. **Mai togliere o indebolire la verifica sul web** nei lavori automatici (riunioni, avvisi, vantaggi, notizie, studio). `python3 replica/test/guardia_web.py` deve passare.
+2. **Solo cose gratuite** e senza carta di credito. I piani a pagamento solo se lo dice lui.
+3. **Ordine delle IA**: prima OpenRouter, poi le altre gratuite (Cloudflare, OmniRoute/EXTRA, Groq, Z.ai, Cohere…), **Gemini per ultima**. I documenti allegati possono andare subito a Gemini.
+4. **Dati dei clienti**: all'IA vanno i segnaposto (`{{CLIENTE.NOME}}`…), mai nomi, codici fiscali o indirizzi veri; nelle notifiche ntfy mai il nome del cliente (`titoloAnon`).
+5. **Due canali ntfy separati**: 📰 Notizie = secret `NTFY_TOPIC` (script del bot); 🏢 Studio = `topic_avvisi` (app e Worker). Formato unico: `scripts/notifica.py` = `schedaNtfy` = Worker.
+6. **Icone**: niente emoji nuove come icone di interfaccia senza aggiungerle alla mappa di `docs/icone.js`.
+7. I tecnici sono **consulenti scaltri**: autonomi, studiano da soli, incrociano ogni novità con ogni cliente e propongono la soluzione più conveniente. Si potenziano, non si riducono per risparmiare richieste.
+8. Ogni modifica al codice del Worker va ricopiata da Francesco su Cloudflare: diglielo sempre, e aggiorna la stringa `PONTE_CODICE` in `docs/assistenti.js` (è `JSON.stringify` del file).
+
+## Dove sta cosa
+- `docs/assistenti.js` lo Studio (tecnici, pratiche, chat, IA, ufficio H24); `docs/app.js` notizie e caricamento dati (`VERSIONE_APP`);
+  `docs/locale.js` IA sul telefono (transformers.js, web-llm); `docs/whisper.js` dettatura; `docs/mappa.js` mappa e catasto.
+- `docs/data/*.json` li scrivono i bot: non modificarli a mano. Bot principali: `fetch.py` (notizie), `sentenze.py` (TAR/CdS),
+  `sentinelle.py` (pagine degli enti senza notizie, ogni 3 ore, stato nella cache di Actions), `agenti.py`, `notifica.py` (formato ntfy).
+- Pannelli di Altro in file propri: `schede.js`, `rete.js`, `sentinelle.js` (aggiungili anche a `SHELL` in `docs/sw.js`).
+- Il «capo dei tecnici» (`capoGiro`, `pagellaTecnici` in assistenti.js) dà `p.prio` 1-3 e allarga `p.team`: l'ufficio H24 segue `prio`.
+- `replica/lavoro.md` diario di ogni versione: aggiungi sempre un blocco.
+- Test: `replica/test/e2e/*.py` (playwright, server `cd docs && python3 -m http.server <porta>` sulla porta scritta in cima al test),
+  `replica/test/worker/*.mjs` (Worker in node con KV e fetch finti).
+
+## Pubblicare
+Usa la skill `pubblica-versione` (`.claude/skills/pubblica-versione/SKILL.md`). In breve: controlla il numero su main,
+alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.py`.

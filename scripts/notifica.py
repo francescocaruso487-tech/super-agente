@@ -22,6 +22,7 @@ TIPI = {
     "riunione": ("🗣️", "Riunione", "speaking_head"),
     "auto": ("🚗", "Offerta auto", "red_car"),
     "atto": ("📍", "Gazzetta · Campania", "round_pushpin"),
+    "sentinella": ("🛰️", "Sentinella", "satellite"),
     "prova": ("🔔", "Prova", "bell"),
 }
 

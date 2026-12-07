@@ -1102,3 +1102,9 @@ button,[role=button],.tap,.chip,.mini,.more,.bottom button,.ui-riga{touch-action
 .oggi-box{box-shadow:none}
 @media (prefers-reduced-motion:reduce){.card,.tab.active{animation:none!important}.sheet-box{transition:none}}
 .ass-piede{justify-content:flex-start}.ass-piede>small:empty{display:none}.ass-piede>small{flex-basis:100%}
+/* v201 sentinelle */
+.sen-c{border:1px solid var(--bordo,#ddd);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}
+.sen-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.sen-h small{opacity:.7;white-space:nowrap}
+.sen-r{display:block;font-size:.9em;line-height:1.35;color:inherit;text-decoration:none}a.sen-r{color:var(--accento,#2563eb)}
+.sen-st{margin-top:8px;display:flex;flex-direction:column;gap:4px}.sen-st>b{margin-top:8px}
+.sen-p{display:flex;justify-content:space-between;gap:8px;font-size:.88em}.sen-p small{opacity:.7;text-align:right}

@@ -114,7 +114,8 @@ async function lavora(env) {
   st.fatte = st.fatte || {}; st.ultimo = ora; st.giri = (st.giri || 0) + 1;
   if (!d || !Array.isArray(d.pratiche)) { st.errore = "nessuna pratica ricevuta dall'app"; return scrivi(env, "stato", st); }
   const quando = (p) => Math.max(st.fatte[p.id] || 0, p.seraD || 0);
-  const p = d.pratiche.filter((x) => quando(x) < ora - 20 * 36e5).sort((a, b) => quando(a) - quando(b))[0];
+  // v201: il capo dei tecnici dà le precedenze (1 urgente, 2 normale, 3 può aspettare); a pari precedenza la più vecchia
+  const p = d.pratiche.filter((x) => quando(x) < ora - (x.prio === 1 ? 10 : 20) * 36e5).sort((a, b) => (a.prio || 2) - (b.prio || 2) || quando(a) - quando(b))[0];
   st.inStudio = d.pratiche.length;
   if (!p) { st.errore = ""; return scrivi(env, "stato", st); }
   st.fatte[p.id] = ora; await scrivi(env, "stato", st);

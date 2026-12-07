@@ -947,7 +947,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "200"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "201"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -982,9 +982,13 @@ async function carica(forza) {
     j("sentenze").then((sd) => {
       const L = ((sd && sd.sentenze) || []); state.sentenze = L;
       const AREE = { abusi: "edilizia", sanatoria: "edilizia", titoli: "edilizia", urbanistica: "edilizia", vincoli: "ambiente", oneri: "edilizia", espropri: "legale", appalti: "appalti", antincendio: "antincendio", ambiente: "ambiente", commercio: "imprese", condominio: "immobiliare" };
+      // v201: «202606860» → «6860/2026»; oggetto tutto MAIUSCOLO → frase normale (sigle come TAR, PUC, SCIA restano)
+      const numSent = (n, d) => { const m = String(n || "").match(/^(\d{4})0*(\d+)$/); return m ? `${m[2]}/${m[1]}` : `${n}/${String(d).slice(0, 4)}`; };
+      const frase = (t) => { t = String(t || "").replace(/\s+/g, " ").trim(); if (t.replace(/[^A-Za-zÀ-ú]/g, "").length < 6 || t !== t.toUpperCase()) return t; const LUO = /^(caserta|napoli|salerno|avellino|benevento|campania|marcianise|maddaloni|aversa|capua|italia|stato|regione|provincia|comune)$/i, SIG = /^(TAR|CDS|PUC|PRG|PdC|SCIA|CILA|CILAS|DIA|SUE|SUAP|ASL|ARPAC|ANAC|DPR|DM|DL|DLGS|L\.R\.|UE|IMU|TARI|VIA|VAS|ERP|IACP|ENEL|RFI|ANAS)$/i;
+        const r = t.toLowerCase().split(" ").map((w) => SIG.test(w.replace(/[.,;:()]/g, "")) ? w.toUpperCase() : LUO.test(w.replace(/[.,;:()]/g, "")) ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(" "); return r.charAt(0).toUpperCase() + r.slice(1); };
       const lim = Date.now() - 120 * 864e5, vis = new Set(state.news.map((n) => n.id));
       L.filter((x) => Date.parse(x.data) >= lim && !vis.has("sent-" + x.id)).forEach((x) => state.news.push({
-        id: "sent-" + x.id, titolo: `⚖️ ${x.sede}, ${String(x.tipo || "sentenza").toLowerCase()} n. ${x.num}/${String(x.data).slice(0, 4)}: ${x.oggetto}${x.esito ? " (" + x.esito.toLowerCase() + ")" : ""}`,
+        id: "sent-" + x.id, titolo: `⚖️ ${x.sede}, ${String(x.tipo || "sentenza").toLowerCase()} n. ${numSent(x.num, x.data)}: ${frase(x.oggetto)}${x.esito ? " (" + x.esito.toLowerCase() + ")" : ""}`,
         link: x.link, fonte: "giustizia-amm", fonte_nome: x.sede, tipo: "ufficiale", normativa: true, sentenza: true,
         aree: [...new Set(["legale", ...(x.temi || []).map((t) => AREE[t]).filter(Boolean)])], prof: ["avvocato", "geometra", "ingegnere", "architetto"],
         sintesi: [x.disp ? "Decisione: " + x.disp.replace(/^P\.\s?Q\.\s?M\.?\s*/i, "").slice(0, 400) : "", x.estratto ? "Motivazione: " + x.estratto.slice(0, 500) : ""].filter(Boolean).join(" "),

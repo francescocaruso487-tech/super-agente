@@ -1,0 +1,23 @@
+---
+name: pubblica-versione
+description: Pubblica una nuova versione dell'app Super Agente su GitHub Pages senza errori (numero, prove, diario, controllo online).
+---
+
+# Pubblicare una versione dell'app
+
+1. **Numero**: `git fetch --depth=5 origin main` e leggi `VERSIONE_APP` in `git show origin/main:docs/app.js`.
+   Un altro thread può aver già pubblicato: la tua versione è quella su main + 1. Se lavori su una copia vecchia, fai rebase su `origin/main` prima.
+2. **Alza la versione in 3 posti**: `docs/sw.js` (`VERSIONE = "vNNN"`), `docs/app.js` (`VERSIONE_APP = "NNN"`), tutti i `?v=` in `docs/index.html`.
+   Se aggiungi un file JS nuovo: mettilo in `index.html` con `?v=` e nella lista `SHELL` di `docs/sw.js`. Le librerie pesanti vanno in `docs/vendor/` (cache separata).
+3. **Prove**:
+   - `node -e "new Function(require('fs').readFileSync('docs/assistenti.js','utf8'))"` (e gli altri file toccati) per la sintassi;
+   - `python3 replica/test/guardia_web.py` (obbligatoria: la verifica web non si perde mai);
+   - il test e2e della funzione nuova (scrivine uno in `replica/test/e2e/`, con IA finte via `ctx.route`) e quelli vicini;
+   - se tocchi il Worker: `node replica/test/worker/*.mjs`.
+   Già rotti prima di v200 (non sono colpa tua): `faldone.py`, il controllo «Priority 5» di `idee_ecc.py`.
+   I test che salvano schermate cambiano `replica/screens/*.png`: rimettili com'erano (`git checkout replica/screens`) se non servono.
+4. **Diario**: aggiungi in fondo a `replica/lavoro.md` un blocco `## vNNN (data) — titolo` con cosa è cambiato, nomi delle chiavi localStorage nuove e test.
+5. **Commit su main** con le righe di attribuzione richieste dalla sessione, poi push (`git -c push.negotiate=true push origin HEAD:main`).
+6. **Controllo online**: `python3 replica/test/dopo_pubblicazione.py NNN` (github.io è spesso bloccato dalla rete della sessione: lo script controlla Pages via `gh` e prova la copia locale).
+7. Se hai aggiunto un workflow: controlla il primo giro con `gh api repos/francescocaruso487-tech/super-agente/actions/runs?per_page=5`.
+8. **Messaggio a Francesco**: cosa cambia per lui in italiano semplice e, se serve, i suoi passi (es. ricopiare il codice del ponte su Cloudflare).
