@@ -25,6 +25,8 @@ export default {
     const u = new URL(req.url), [, host, ...resto] = u.pathname.split("/");
     if (host === "studio") return studio(req, env, ctx, resto[0], h);
     if (host === "cf") return iaCloudflare(req, env, resto.join("/"), h);
+    if (host === "aeree") return aeree(req, u, h);
+    if (host === "tg") return telegram(req, env, ctx, resto[0] || "");
     if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true, ai: !!AIB }, h, host ? 403 : 200);
     const fh = new Headers(); for (const k of ["authorization", "content-type", "accept"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }
     const r = await fetch("https://" + host + "/" + resto.join("/") + u.search, { method: req.method, headers: fh, body: req.method === "GET" ? undefined : await req.arrayBuffer() });
@@ -33,6 +35,17 @@ export default {
   },
   async scheduled(ev, env, ctx) { AIB = env.AI || null; if (env.STUDIO) ctx.waitUntil(chatInSospeso(env).then(() => lavora(env))); },
 };
+
+// ---------- 🕰️ FOTO AEREE STORICHE (v202): il Geoportale Nazionale risponde solo in http e l'app è in https,
+// quindi le immagini passano di qui. Solo le 5 ortofoto (1988, 1994, 2000, 2006, 2012) e solo GetMap; tenute in cache 7 giorni.
+const PCN = /^\/ms_ogc\/WMS_v1\.3\/raster\/ortofoto_(colore_(12|06|00)|bn_(94|88))\.map$/;
+async function aeree(req, u, h) {
+  const q = u.searchParams, rq = q.get("REQUEST") || q.get("request") || "";
+  if (req.method !== "GET" || !PCN.test(q.get("map") || "") || rq.toLowerCase() !== "getmap") return json({ errore: "solo foto aeree del Geoportale" }, h, 400);
+  const r = await fetch("http://wms.pcn.minambiente.it/ogc" + u.search, { cf: { cacheTtl: 604800, cacheEverything: true } });
+  const out = new Headers(h); out.set("Content-Type", r.headers.get("content-type") || "image/png"); out.set("Cache-Control", "public, max-age=604800");
+  return new Response(r.body, { status: r.status, headers: out });
+}
 
 // ---------- ☁️ IA DI CLOUDFLARE per l'app (stesso formato di OpenAI: /cf/v1/chat/completions, /cf/v1/models, /cf/trascrivi) ----------
 async function iaCloudflare(req, env, via, h) {
@@ -73,12 +86,13 @@ async function studio(req, env, ctx, azione, h) {
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}) }, h);
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env) }, h);
   if (azione === "presi") {
     const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
     if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
     if (C.some((x) => ids.includes(x.id))) await scrivi(env, "chatris", C.filter((x) => !ids.includes(x.id)));
     if (Q.some((x) => ids.includes(x.id))) await scrivi(env, "chat", Q.filter((x) => !ids.includes(x.id)));
+    for (const k of ["tg_in", "tg_dec"]) { const T = await leggi(env, k, []); if (T.some((x) => ids.includes(x.id))) await scrivi(env, k, T.filter((x) => !ids.includes(x.id))); }
     return json({ ok: true }, h);
   }
   // 💬 risposta da finire con l'app chiusa: si prova subito (Cloudflare concede circa 30 secondi dopo la chiusura), altrimenti al giro dell'ora
@@ -89,8 +103,81 @@ async function studio(req, env, ctx, azione, h) {
     await scrivi(env, "chat", Q.slice(-10)); ctx.waitUntil(chatInSospeso(env, 25000));
     return json({ ok: true }, h);
   }
+  if (azione === "telegram") return tgImposta(req, env, h, new URL(req.url).origin);
   if (azione === "ora") { const st = await leggi(env, "stato", {}); if (Date.now() - (st.ultimo || 0) > 10 * 60000) ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }
   return json({ ok: false }, h, 404);
+}
+
+// ---------- ✈️ TELEGRAM (v202): parli con lo studio anche con l'app chiusa ----------
+// Francesco crea un bot con @BotFather e incolla il token nell'app; l'app lo manda qui (con la password dell'ufficio), il Worker
+// registra il proprio indirizzo segreto come webhook e dà un codice: «/start CODICE» al bot collega SOLO la sua chat.
+// Scrivi o mandi un vocale (trascritto con Whisper di Cloudflare): risponde un tecnico con le pratiche aperte ANONIME.
+// Le soluzioni trovate di notte arrivano anche lì con i tasti 👍 / 👎; l'app ritira messaggi e risposte quando si apre.
+const TG = "https://api.telegram.org/bot";
+const tgEsc = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function tgStato(env) { const c = await leggi(env, "tg", null); return c ? { bot: c.bot || "", collegato: !!c.chat, codice: c.chat ? "" : c.codice } : null; }
+async function tgApi(tok, metodo, corpo) { const r = await fetch(TG + tok + "/" + metodo, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo || {}) }); const d = await r.json().catch(() => ({})); if (!d.ok) throw new Error(d.description || "Telegram " + r.status); return d.result; }
+async function tgManda(env, testo, tasti) {
+  if (!env.STUDIO) return; const c = await leggi(env, "tg", null); if (!c || !c.chat) return;
+  return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: testo.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true, ...(tasti ? { reply_markup: { inline_keyboard: tasti } } : {}) });
+}
+async function tgImposta(req, env, h, origine) {
+  const b = await req.json().catch(() => ({})), tok = String(b.token || "").trim();
+  if (b.togli) { const c = await leggi(env, "tg", null); if (c) await tgApi(c.token, "deleteWebhook", {}).catch(() => {}); await env.STUDIO.delete("tg"); return json({ ok: true, tg: null }, h); }
+  if (!/^\d{5,}:[\w-]{30,}$/.test(tok)) return json({ ok: false, errore: "il token non sembra quello di @BotFather" }, h, 400);
+  try {
+    const me = await tgApi(tok, "getMe"), a = new Uint8Array(16); crypto.getRandomValues(a);
+    const seg = [...a].map((x) => x.toString(16).padStart(2, "0")).join(""), codice = String(100000 + (a[0] * 65536 + a[1] * 256 + a[2]) % 900000);
+    await tgApi(tok, "setWebhook", { url: origine + "/tg/" + seg, secret_token: seg, allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
+    await scrivi(env, "tg", { token: tok, seg, codice, bot: me.username || "", chat: null, d: Date.now() });
+    return json({ ok: true, tg: { bot: me.username || "", collegato: false, codice } }, h);
+  } catch (e) { return json({ ok: false, errore: String(e.message || e).slice(0, 160) }, h, 400); }
+}
+async function telegram(req, env, ctx, seg) {
+  if (!env.STUDIO || req.method !== "POST") return new Response("no", { status: 404 });
+  const c = await leggi(env, "tg", null);
+  if (!c || !seg || !uguali(seg, c.seg) || !uguali(req.headers.get("x-telegram-bot-api-secret-token") || "", c.seg)) return new Response("no", { status: 403 });
+  const up = await req.json().catch(() => ({}));
+  ctx.waitUntil(tgGestisci(env, c, up).catch(() => {}));
+  return new Response("ok");
+}
+async function tgGestisci(env, c, up) {
+  if (up.callback_query) {
+    const q = up.callback_query; if (String(q.from && q.from.id) !== String(c.chat)) return;
+    const [v, rid] = String(q.data || "").split(":"), D = await leggi(env, "tg_dec", []);
+    D.push({ id: "dec-" + rid, rid, ok: v === "s", d: Date.now() }); await scrivi(env, "tg_dec", D.slice(-50));
+    await tgApi(c.token, "answerCallbackQuery", { callback_query_id: q.id, text: v === "s" ? "Segnato: va bene 👍" : "Segnato: no 👎" });
+    if (q.message) await tgApi(c.token, "editMessageReplyMarkup", { chat_id: c.chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: v === "s" ? "👍 Hai detto sì" : "👎 Hai detto no", callback_data: "x:" + rid }]] } }).catch(() => {});
+    return;
+  }
+  const m = up.message; if (!m || !m.chat) return;
+  const testo0 = String(m.text || "").trim();
+  if (!c.chat) {
+    const k = /^\/start\s+(\d{6})$/.exec(testo0);
+    if (k && k[1] === c.codice && m.chat.type === "private") { c.chat = m.chat.id; await scrivi(env, "tg", c); await tgApi(c.token, "sendMessage", { chat_id: m.chat.id, text: "✅ Collegato allo studio. Scrivimi o mandami un vocale: risponde un tecnico. Le soluzioni trovate di notte ti arrivano anche qui." }); }
+    else await tgApi(c.token, "sendMessage", { chat_id: m.chat.id, text: "Per collegarti scrivi /start seguito dal codice che vedi nell'app." }).catch(() => {});
+    return;
+  }
+  if (String(m.chat.id) !== String(c.chat)) return; // solo la chat di Francesco
+  let testo = testo0;
+  if (!testo && (m.voice || m.audio)) {
+    if (!AIB) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Per i vocali serve l'associazione Workers AI «AI» nel Worker. Intanto scrivimi." });
+    const f = await tgApi(c.token, "getFile", { file_id: (m.voice || m.audio).file_id }), b = new Uint8Array(await (await fetch("https://api.telegram.org/file/bot" + c.token + "/" + f.file_path)).arrayBuffer());
+    let bin = ""; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+    const r = await AIB.run(CF_WHISPER, { audio: btoa(bin), language: "it", task: "transcribe", vad_filter: true });
+    testo = String((r && r.text) || "").trim(); if (!testo) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Non ho capito il vocale, riprova." });
+  }
+  if (!testo || /^\/start/.test(testo)) return;
+  await tgApi(c.token, "sendChatAction", { chat_id: c.chat, action: "typing" }).catch(() => {});
+  const d = await leggi(env, "dati", {}), P = (d.pratiche || []).slice(0, 25).map((p, i) => `P${i + 1} · ${p.titolo} (segue: ${p.figNome || p.fig}${p.prio === 1 ? ", URGENTE" : ""})`).join("\n");
+  const storia = (await leggi(env, "tg_storia", [])).slice(-6);
+  const sis = `Sei un tecnico dello studio tecnico del titolare, che ti scrive da Telegram con l'app chiusa. Rispondi in italiano semplice, breve (massimo 12 righe), concreto, come un collega. Pratiche aperte dello studio (anonime):\n${P || "nessuna"}\nSe chiede di ricordare o fare qualcosa, conferma e scrivi in fondo una riga «DA FARE: …» (l'app la aggiungerà quando si apre). Non inventare norme: se non sei sicuro dillo.`;
+  let ris;
+  try { ris = await chiedi(d.chiavi || {}, [{ role: "system", content: sis }, ...storia.flatMap((x) => [{ role: "user", content: x.u }, { role: "assistant", content: x.a }]), { role: "user", content: testo }], null, 25000); }
+  catch (e) { ris = { testo: "Adesso nessuna IA risponde: te lo segno e ci pensiamo quando apri l'app.", mod: "" }; }
+  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: String(ris.testo || "").slice(0, 4000) + (m.voice ? `\n\n🎙️ Ho capito: «${testo.slice(0, 200)}»` : "") });
+  await scrivi(env, "tg_storia", [...storia, { u: testo.slice(0, 800), a: String(ris.testo || "").slice(0, 800) }].slice(-6));
+  const I = await leggi(env, "tg_in", []); I.push({ id: "tg-" + Date.now().toString(36), u: testo.slice(0, 1000), a: String(ris.testo || "").slice(0, 2000), voce: !!m.voice, mod: ris.mod || "", d: Date.now() }); await scrivi(env, "tg_in", I.slice(-40));
 }
 async function chatInSospeso(env, presto) {
   const Q = await leggi(env, "chat", []); if (!Q.length) return;
@@ -143,6 +230,10 @@ async function lavora(env) {
       let title = `🌙 Soluzione migliore · ${pul(p.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
       const righe = [pul(j.ora), j.perche ? "💡 " + pul(j.perche) : "", "👉 Apri la pratica e rispondi sì o no.", `— ${p.figNome || "Un tecnico"}${j.casa_chi ? ", dopo averne parlato con " + pul(j.casa_chi) : ""}`].filter(Boolean);
       await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join("\n").slice(0, 3000), tags: ["crescent_moon"], priority: j.urgente ? 5 : 3, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
+    }
+    if (!j.nulla && !(ctrl && ctrl.esito === "dubbio")) {
+      const rid = L[L.length - 1].id, pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+      await tgManda(env, `🌙 <b>Soluzione migliore</b> · ${tgEsc(pul(p.titolo))}\n\n${tgEsc(pul(j.ora))}${j.perche ? "\n\n💡 " + tgEsc(pul(j.perche)) : ""}\n\n— ${tgEsc(p.figNome || "Un tecnico")}`, [[{ text: "👍 Va bene", callback_data: "s:" + rid }, { text: "👎 No", callback_data: "n:" + rid }]]).catch(() => {});
     }
     st.errore = ""; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();
   } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[p.id] = ora - 17 * 36e5; }

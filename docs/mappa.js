@@ -14,6 +14,11 @@
   const MP = { aperta: false };
   let mis = null; // 📏 misura: { pts: [[la, lo]], layer }
   let gpsW = null, io = null, segui = false, attesaGps = null, satL = null, risL = [];
+  // 🕰️ foto aeree storiche (v202): Esri Wayback (2014 → oggi, una per anno) + Geoportale Nazionale 1988-2012 (via il ponte)
+  const WAYBACK = "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json";
+  const PCN = [["2012", "ortofoto_colore_12", "colori"], ["2006", "ortofoto_colore_06", "colori"], ["2000", "ortofoto_colore_00", "colori"], ["1994", "ortofoto_bn_94", "bianco e nero"], ["1988", "ortofoto_bn_88", "bianco e nero"]];
+  const AN = { aperta: false, anni: null, scelto: "", conf: false, pos: 50 };
+  let stoL = null;
   let map = null, img = null, sel = null, vicini = null, omiL = null, ctx = {}, idx = {}, comuni = null, omiCache = {}, ultimo = null, strati = null;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -324,19 +329,64 @@
   }
   function puntoMisura(la, lo) { mis.pts.push([la, lo]); disegnaMisura(); }
 
+  // ---------- 🕰️ COM'ERA: foto aeree degli anni passati, con il confronto a tendina rispetto a oggi ----------
+  const ponteMappa = () => { try { return String(JSON.parse(localStorage.getItem("ass_ponte") || '""') || "").replace(/\/+$/, ""); } catch (e) { return ""; } };
+  async function anniDisponibili() {
+    if (AN.anni) return AN.anni;
+    const L = [];
+    try {
+      const d = await (await fetch(WAYBACK)).json(), per = {};
+      for (const [k, v] of Object.entries(d)) { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(v.itemTitle || ""); if (!m || !v.itemURL) continue; if (!per[m[1]] || per[m[1]].data < m[0]) per[m[1]] = { data: m[0], url: v.itemURL.replace("{level}", "{z}").replace("{row}", "{y}").replace("{col}", "{x}") }; }
+      Object.entries(per).forEach(([a, v]) => L.push({ id: "wb" + a, anno: a, data: v.data, url: v.url, tipo: "wb", nota: "foto satellitare Esri del " + v.data.split("-").reverse().join("/") }));
+    } catch (e) {}
+    const pt = ponteMappa();
+    PCN.forEach(([a, m, c]) => L.push({ id: "pcn" + a, anno: a, mappa: m, tipo: "pcn", off: !pt, nota: `ortofoto ${c} del Geoportale Nazionale (volo ${a})` }));
+    L.sort((x, y) => y.anno.localeCompare(x.anno));
+    return (AN.anni = L);
+  }
+  async function barraAnni() {
+    const b = $("#mp-anni"); if (!b) return;
+    b.hidden = !strati.anni;
+    if (!strati.anni) { AN.scelto = ""; AN.conf = false; if (stoL && map) { map.removeLayer(stoL); stoL = null; } return; }
+    b.innerHTML = `<small>Carico gli anni disponibili…</small>`;
+    const L = await anniDisponibili();
+    b.innerHTML = `<div class="mp-anni-l">${L.map((x) => `<button class="chip${AN.scelto === x.id ? " on" : ""}" data-mp-anno="${x.id}"${x.off ? " disabled" : ""} title="${esc(x.nota)}">${x.anno}${x.tipo === "pcn" ? "*" : ""}</button>`).join("")}</div>
+      <div class="mp-anni-c"><button class="chip${AN.conf ? " on" : ""}" data-mp-conf>↔️ Confronta con oggi</button>${AN.conf ? `<input type="range" id="mp-tenda" min="0" max="100" value="${AN.pos}" aria-label="Sposta la tendina">` : ""}</div>
+      <small id="mp-anni-n">${AN.scelto ? esc((L.find((x) => x.id === AN.scelto) || {}).nota || "") : "Scegli un anno: la foto di quell'anno copre la mappa."}${L.some((x) => x.off) ? " · *1988-2012 si vedono solo con il ponte Cloudflare acceso." : " · *Geoportale Nazionale."}</small>`;
+    const r = $("#mp-tenda"); if (r) r.oninput = () => { AN.pos = +r.value; if (map) map.render(); };
+  }
+  async function mettiAnno() {
+    if (!map) return;
+    if (stoL) { map.removeLayer(stoL); stoL = null; }
+    const x = (AN.anni || []).find((y) => y.id === AN.scelto);
+    if (x) {
+      stoL = x.tipo === "wb"
+        ? new ol.layer.Tile({ zIndex: 2, preload: 1, source: new ol.source.XYZ({ url: x.url, maxZoom: 19, attributions: [] }) })
+        : new ol.layer.Image({ zIndex: 2, source: new ol.source.ImageWMS({ url: ponteMappa() + "/aeree?map=/ms_ogc/WMS_v1.3/raster/" + x.mappa + ".map", projection: "EPSG:4326", ratio: 1, params: { LAYERS: `OI.ORTOIMMAGINI.${x.anno}.33,OI.ORTOIMMAGINI.${x.anno}.32`, FORMAT: "image/jpeg", VERSION: "1.3.0", STYLES: "" } }) });
+      // tendina: la foto storica si vede solo a sinistra della linea, a destra resta il satellite di oggi
+      stoL.on("prerender", (e) => { if (!AN.conf) return; const c = e.context, w = c.canvas.width * AN.pos / 100; c.save(); c.beginPath(); c.rect(0, 0, w, c.canvas.height); c.clip(); });
+      stoL.on("postrender", (e) => { if (!AN.conf) return; const c = e.context, w = c.canvas.width * AN.pos / 100; c.restore(); c.save(); c.fillStyle = "#fff"; c.fillRect(w - 1, 0, 2, c.canvas.height); c.restore(); });
+      map.addLayer(stoL);
+      if (AN.conf && !strati.sat) { strati.sat = true; applicaStrati(); const ch = $('[data-mp-strato="sat"]'); if (ch) ch.classList.add("on"); }
+    }
+    barraAnni();
+  }
+  window._mappaAnni = { anniDisponibili, AN };
+
   // ---------- apertura ----------
   async function apri(opz = {}) {
-    ctx = opz; strati = Object.assign({ part: true, fabb: true, fogli: false, omi: true, sat: false, rischio: false, prat: true, foto: true }, ls.get("mappa_strati", {}));
+    ctx = opz; strati = Object.assign({ part: true, fabb: true, fogli: false, omi: true, sat: false, rischio: false, prat: true, foto: true }, ls.get("mappa_strati", {})); strati.anni = false;
     let el = $("#mappa-sheet"); if (el) el.remove();
     el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
     el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
-      <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button></div>
+      <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["anni", "🕰️ Com'era"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button></div>
+      <div id="mp-anni" class="mp-anni" hidden></div>
       <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
-      <div class="mp-attr">Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar</div>`;
+      <div class="mp-attr">Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar · Foto storiche © Esri Wayback, Geoportale Nazionale (MASE)</div>`;
     document.body.appendChild(el); MP.aperta = true;
     try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
-    G.S = {}; img = null; satL = null; risL = []; io = null; segui = false;
+    G.S = {}; img = null; satL = null; risL = []; io = null; segui = false; stoL = null; AN.scelto = ""; AN.conf = false;
     map = new ol.Map({ target: "mp-map", layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
       view: new ol.View({ center: ol.proj.fromLonLat([12.5, 41.9]), zoom: 6, maxZoom: 21, constrainRotation: false, enableRotation: true }),
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
@@ -416,6 +466,9 @@
   }
   async function clic(e) {
     const t = e.target, st = t.closest("[data-mp-strato]");
+    if (st && st.dataset.mpStrato === "anni") { strati.anni = !strati.anni; st.classList.toggle("on", strati.anni); return barraAnni(); }
+    const ay = t.closest("[data-mp-anno]"); if (ay) { AN.scelto = AN.scelto === ay.dataset.mpAnno ? "" : ay.dataset.mpAnno; return mettiAnno(); }
+    if (t.closest("[data-mp-conf]")) { AN.conf = !AN.conf; return mettiAnno(); }
     if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else if (["sat", "rischio", "prat", "foto"].includes(k)) applicaStrati(); else aggiornaWms(); return; }
     const pr = t.closest("[data-mp-prat]"); if (pr && ctx.apriPratica) { const id = pr.dataset.mpPrat; chiudi(); ctx.apriPratica(id); return; }
     const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;

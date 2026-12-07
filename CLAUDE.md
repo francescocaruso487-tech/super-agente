@@ -29,6 +29,8 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 - `replica/lavoro.md` diario di ogni versione: aggiungi sempre un blocco.
 - Test: `replica/test/e2e/*.py` (playwright, server `cd docs && python3 -m http.server <porta>` sulla porta scritta in cima al test),
   `replica/test/worker/*.mjs` (Worker in node con KV e fetch finti).
+- Worker: rotte `/studio/*` (ufficio H24, password x-studio), `/cf/*` (IA di Cloudflare), `/aeree` (foto storiche Geoportale, solo GetMap), `/tg/<segreto>` (webhook Telegram).
+- Mai aggirare i blocchi anti-robot dei siti (403/428) con lettori o proxy esterni: se una pagina non si legge, si dice.
 
 ## Pubblicare
 Usa la skill `pubblica-versione` (`.claude/skills/pubblica-versione/SKILL.md`). In breve: controlla il numero su main,

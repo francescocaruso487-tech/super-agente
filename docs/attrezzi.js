@@ -165,9 +165,12 @@ window.creaAttrezzi = function (S) {
   async function ocrBlob(blob) {
     const T = await caricaTesseract(), D = OCR_DIR();
       const avanza = (m) => { if (!A.ocr || !A.ocr.stato) return; const pc = Math.round((m.progress || 0) * 100), fase = /recogniz/.test(m.status || "") ? `Leggo il testo… ${pc}%` : /load|initializ/.test(m.status || "") ? "Preparo il lettore…" : ""; if (fase && fase !== A.ocr.stato) { A.ocr.stato = fase; const el = $("#ass-ocr-stato"); if (el) el.textContent = "⏳ " + fase; } };
-      const lavoro = (async () => { const wk = await T.createWorker("ita", 1, { workerPath: D + "worker.min.js", corePath: D, langPath: D, gzip: true, logger: avanza }); try { return await wk.recognize(blob); } finally { wk.terminate(); } })();
+      const lavoro = (async () => { const wk = await T.createWorker("ita", 1, { workerPath: D + "worker.min.js", corePath: D, langPath: D, gzip: true, logger: avanza }); try { return await wk.recognize(blob, {}, { text: true, blocks: true }); } finally { wk.terminate(); } })();
       const r = await Promise.race([lavoro, new Promise((_, ko) => setTimeout(() => ko(new Error("tempo")), 180000))]);
-      return ((r && r.data && r.data.text) || "").trim();
+      // 🔍 v202: righe con la loro posizione nella foto, per mostrare la «prova» di ogni dato letto
+      const d = (r && r.data) || {}, righe = d.lines || (d.blocks || []).flatMap((b) => (b.paragraphs || []).flatMap((p) => p.lines || []));
+      ocrBlob.righe = righe.filter((l) => l && l.bbox && l.text).map((l) => ({ t: l.text.trim(), b: l.bbox }));
+      return (d.text || "").trim();
   }
   // PDF (visure, atti): prima il testo del PDF, se è una scansione leggo la pagina come foto
   const PDF_DIR = () => new URL("vendor/pdf/", location.href).href;
@@ -194,7 +197,7 @@ window.creaAttrezzi = function (S) {
         testo = await ocrBlob(await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9)));
       }
       if (!testo) throw new Error("vuoto");
-      A.ocr = { blob: file, testo, pid, pdf: true }; A.campi["ass-t-ocrtxt"] = testo;
+      A.ocr = { blob: file, testo, pid, pdf: true, righe: [] }; A.campi["ass-t-ocrtxt"] = testo;
     } catch (e) { A.ocr = null; A.errore = e.message === "rete" ? "Non riesco ad aprire il lettore PDF: riprova." : e && e.name === "PasswordException" ? "Il PDF è protetto da password: salvalo di nuovo senza password." : "Non riesco a leggere questo PDF."; }
     aggiorna();
   }
@@ -207,11 +210,31 @@ window.creaAttrezzi = function (S) {
       A.ocr = { stato: "Preparo il lettore… (la prima volta ci vuole qualche secondo in più)", blob, w, h, pid }; aggiorna();
       const testo = await ocrBlob(blob);
       if (!testo) throw new Error("vuoto");
-      A.ocr = { blob, w, h, testo, pid }; A.campi["ass-t-ocrtxt"] = testo;
+      A.ocr = { blob, w, h, testo, pid, righe: ocrBlob.righe || [] }; A.campi["ass-t-ocrtxt"] = testo;
     } catch (e) { A.ocr = null; A.errore = e.message === "rete" ? "Non riesco ad aprire il lettore: controlla la connessione e riprova (serve solo la prima volta)." : e.message === "tempo" ? "La lettura ci mette troppo: riprova con una foto più vicina al documento." : "Non riesco a leggere questa foto: riprova con più luce e il documento dritto."; }
     if (A.ocr && !A.ocr.testo && !A.ocr.stato) A.ocr = null;
     aggiorna();
   }
+  // ---------- 🔍 LA PROVA (v202): per ogni dato letto, la riga del documento da cui viene e, nelle foto, il ritaglio dell'originale ----------
+  const tok = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((x) => x.length >= 2);
+  function rigaProva(v, righe) {
+    const T = tok(v); if (!T.length) return null; let best = null, bs = 0;
+    righe.forEach((r, i) => { const L = tok(r.t || r).join(" "), sc = T.filter((x) => L.includes(x)).length / T.length; if (sc > bs) { bs = sc; best = { r, i, sc }; } });
+    return bs >= 0.5 ? best : null;
+  }
+  async function ritaglio(o, b) {
+    const im = await createImageBitmap(o.blob), pad = 14, x = Math.max(0, b.x0 - pad), y = Math.max(0, b.y0 - pad), w = Math.min(im.width - x, b.x1 - b.x0 + pad * 2), h = Math.min(im.height - y, b.y1 - b.y0 + pad * 2);
+    const c = document.createElement("canvas"), sc = Math.min(1, 640 / w); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+    c.getContext("2d").drawImage(im, x, y, w, h, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.85);
+  }
+  async function mostraProva(k, v) {
+    const o = A.ocr; if (!o) return; A.ocrProva = A.ocrProva || {};
+    const m = o.righe && o.righe.length ? rigaProva(v, o.righe) : null;
+    if (m && o.blob && !o.pdf) { try { A.ocrProva[k] = await ritaglio(o, m.r.b); } catch (e) { A.ocrProva[k] = ""; } }
+    else A.ocrProva[k] = "";
+    aggiorna();
+  }
+  window.ATTREZZI_S = { mostraProva, rigaProva, nuovoSchizzo: (...a) => nuovoSchizzo(...a) };
   async function salvaOCR() {
     const o = A.ocr, p = pratica(A.aperta); if (!o || !p) return;
     const testo = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo;
@@ -257,6 +280,21 @@ window.creaAttrezzi = function (S) {
     else if (f.t === "riquadro") { g.strokeRect(Math.min(f.x1, f.x2), Math.min(f.y1, f.y2), Math.abs(f.x2 - f.x1), Math.abs(f.y2 - f.y1)); etichetta(f.s, Math.min(f.x1, f.x2), Math.min(f.y1, f.y2) - 8 * k); }
     else if (f.t === "quota") { const a = Math.atan2(f.y2 - f.y1, f.x2 - f.x1), n = 12 * k; g.beginPath(); g.moveTo(f.x1, f.y1); g.lineTo(f.x2, f.y2); [[f.x1, f.y1], [f.x2, f.y2]].forEach(([x, y]) => { g.moveTo(x - n * Math.sin(a), y + n * Math.cos(a)); g.lineTo(x + n * Math.sin(a), y - n * Math.cos(a)); }); g.stroke(); etichetta(f.s, (f.x1 + f.x2) / 2, (f.y1 + f.y2) / 2 - 10 * k); }
     else if (f.t === "testo") etichetta(f.s, f.x1, f.y1);
+    else if (f.t === "mano" && f.p && f.p.length > 1) { g.lineJoin = "round"; g.beginPath(); g.moveTo(f.p[0][0], f.p[0][1]); f.p.slice(1).forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); }
+    else if (f.t === "linea") { g.beginPath(); g.moveTo(f.x1, f.y1); g.lineTo(f.x2, f.y2); g.stroke(); etichetta(f.s, (f.x1 + f.x2) / 2 + 6 * k, (f.y1 + f.y2) / 2 - 8 * k); }
+  }
+  // ✏️ v202: schizzo del sopralluogo su un foglio quadrettato (pianta a mano, prospetto, particolare), salvato come le foto
+  async function nuovoSchizzo() {
+    const p = pratica(A.aperta); if (!p) return; const S = sopr(p);
+    const c = document.createElement("canvas"); c.width = 1600; c.height = 1200; const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    for (let x = 0; x <= c.width; x += 40) { g.strokeStyle = x % 200 ? "#eef2f7" : "#d7dee8"; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, c.height); g.stroke(); }
+    for (let y = 0; y <= c.height; y += 40) { g.strokeStyle = y % 200 ? "#eef2f7" : "#d7dee8"; g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
+    g.fillStyle = "#94a3b8"; g.font = "22px Arial"; g.fillText(`Schizzo · ${new Date().toLocaleDateString("it-IT")} · 1 quadretto grande = 5 quadretti`, 20, c.height - 18);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/png")), id = nuovoId();
+    await addDoc({ id, pid: p.id, nome: `Schizzo sopralluogo ${S.foto.length + 1}.png`, mime: "image/png", size: blob.size, blob, w: c.width, h: c.height, creato: Date.now(), escluso: true, priv: true, cat: "Foto e sopralluogo" });
+    S.foto.push({ id, nota: "Schizzo", d: Date.now(), ts: Date.now(), gps: null, schizzo: true }); salvaLista(); await caricaDocs(p.id);
+    SG.strumento = "mano"; SG.colore = "#111827"; return apriSegna(id, []);
   }
   async function apriSegna(fotoId, forme) {
     const p = pratica(A.aperta); if (!p) return; const S = sopr(p), f = S.foto.find((x) => x.id === fotoId); if (!f) return;
@@ -265,8 +303,8 @@ window.creaAttrezzi = function (S) {
     SG.forme = forme || (f.forme ? JSON.parse(JSON.stringify(f.forme)) : []); SG.foto = fotoId;
     const ov = document.createElement("div"); ov.id = "ass-segna"; ov.className = "uscita on";
     const btn = (v, l) => `<button class="mini${SG.strumento === v ? " on" : ""}" data-sg="${v}">${l}</button>`;
-    ov.innerHTML = `<div class="uscita-box ass-segna-box"><b>✏️ Segna sulla foto</b><div class="ass-sg-t">${btn("freccia", "➜ Freccia")}${btn("cerchio", "◯ Cerchio")}${btn("riquadro", "▭ Riquadro")}${btn("quota", "↔ Quota")}${btn("testo", "T Testo")}</div>
-      <div class="ass-sg-t"><input id="ass-sg-txt" placeholder="Scritta (es. crepa 3 mm, 2,40 m)" value="${esc(SG.testo)}"><button class="mini${SG.colore === "#ef4444" ? " on" : ""}" data-sgc="#ef4444" style="color:#ef4444">●</button><button class="mini${SG.colore === "#facc15" ? " on" : ""}" data-sgc="#facc15" style="color:#ca8a04">●</button><button class="mini${SG.colore === "#2563eb" ? " on" : ""}" data-sgc="#2563eb" style="color:#2563eb">●</button></div>
+    ov.innerHTML = `<div class="uscita-box ass-segna-box"><b>✏️ Segna sulla foto</b><div class="ass-sg-t">${btn("mano", "✎ Mano libera")}${btn("linea", "／ Linea")}${btn("freccia", "➜ Freccia")}${btn("cerchio", "◯ Cerchio")}${btn("riquadro", "▭ Riquadro")}${btn("quota", "↔ Quota")}${btn("testo", "T Testo")}</div>
+      <div class="ass-sg-t"><input id="ass-sg-txt" placeholder="Scritta (es. crepa 3 mm, 2,40 m)" value="${esc(SG.testo)}"><button class="mini${SG.colore === "#ef4444" ? " on" : ""}" data-sgc="#ef4444" style="color:#ef4444">●</button><button class="mini${SG.colore === "#facc15" ? " on" : ""}" data-sgc="#facc15" style="color:#ca8a04">●</button><button class="mini${SG.colore === "#2563eb" ? " on" : ""}" data-sgc="#2563eb" style="color:#2563eb">●</button><button class="mini${SG.colore === "#111827" ? " on" : ""}" data-sgc="#111827" style="color:#111827">●</button></div>
       <canvas id="ass-sg-c"></canvas><div class="uscita-az"><button class="mini" data-sgf="annulla">↶ Annulla</button><button class="mini" data-sgf="chiudi">Chiudi</button>${f.orig ? `<button class="mini" data-sgf="orig">Foto originale</button>` : ""}<button class="pop-btn" data-sgf="salva">💾 Salva</button></div></div>`;
     document.body.appendChild(ov);
     const c = ov.querySelector("canvas"), g = c.getContext("2d"); c.width = img.naturalWidth || 1200; c.height = img.naturalHeight || 900; const k = c.width / 1000;
@@ -274,9 +312,12 @@ window.creaAttrezzi = function (S) {
     ridisegna();
     const pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
     let cur = null;
-    c.addEventListener("pointerdown", (e) => { const [x, y] = pt(e); SG.testo = (ov.querySelector("#ass-sg-txt") || {}).value || ""; if (SG.strumento === "testo") { if (SG.testo) { SG.forme.push({ t: "testo", x1: x, y1: y, c: SG.colore, s: SG.testo }); ridisegna(); } return; } cur = { t: SG.strumento, x1: x, y1: y, x2: x, y2: y, c: SG.colore, s: SG.testo }; c.setPointerCapture(e.pointerId); });
-    c.addEventListener("pointermove", (e) => { if (!cur) return; [cur.x2, cur.y2] = pt(e); ridisegna(cur); });
-    const su = () => { if (cur && (Math.abs(cur.x2 - cur.x1) > 8 || Math.abs(cur.y2 - cur.y1) > 8)) SG.forme.push(cur); cur = null; ridisegna(); }; c.addEventListener("pointerup", su); c.addEventListener("pointercancel", su);
+    c.addEventListener("pointerdown", (e) => { const [x, y] = pt(e); SG.testo = (ov.querySelector("#ass-sg-txt") || {}).value || ""; if (SG.strumento === "testo") { if (SG.testo) { SG.forme.push({ t: "testo", x1: x, y1: y, c: SG.colore, s: SG.testo }); ridisegna(); } return; } cur = { t: SG.strumento, x1: x, y1: y, x2: x, y2: y, c: SG.colore, s: SG.strumento === "mano" ? "" : SG.testo, ...(SG.strumento === "mano" ? { p: [[x, y]] } : {}) }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener("pointermove", (e) => { if (!cur) return; [cur.x2, cur.y2] = pt(e);
+      if (cur.t === "mano") cur.p.push([Math.round(cur.x2), Math.round(cur.y2)]);
+      if (cur.t === "linea") { const dx = cur.x2 - cur.x1, dy = cur.y2 - cur.y1, a = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI); if (a < 7 || a > 173) cur.y2 = cur.y1; else if (Math.abs(a - 90) < 7) cur.x2 = cur.x1; }
+      ridisegna(cur); });
+    const su = () => { if (cur && (cur.t === "mano" ? cur.p.length > 2 : Math.abs(cur.x2 - cur.x1) > 8 || Math.abs(cur.y2 - cur.y1) > 8)) SG.forme.push(cur); cur = null; ridisegna(); }; c.addEventListener("pointerup", su); c.addEventListener("pointercancel", su);
     ov.addEventListener("click", async (e) => { const b = e.target.closest("[data-sg],[data-sgc],[data-sgf]"); if (!b) return;
       if (b.dataset.sg) { SG.strumento = b.dataset.sg; ov.querySelectorAll("[data-sg]").forEach((x) => x.classList.toggle("on", x === b)); return; }
       if (b.dataset.sgc) { SG.colore = b.dataset.sgc; ov.querySelectorAll("[data-sgc]").forEach((x) => x.classList.toggle("on", x === b)); return; }
@@ -319,7 +360,7 @@ window.creaAttrezzi = function (S) {
     if (R) h += `<div class="ass-tabw"><table class="ass-ril"><tr><th>Vano</th><th>Misure</th><th>m²</th><th>h</th><th>m³</th></tr>${righeRilievo(R).map((r) => `<tr><td>${esc(r[0])}<small>${esc(r[5])}</small></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table></div><div class="ass-calcres">${totRilievo(R).map(([k, v]) => `<div class="calc-riga"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}<small class="ass-nota">Misure nette dettate. Superficie commerciale indicativa secondo il DPR 138/1998 (balconi 30% fino a 25 m², accessori 25%, aree scoperte 10%): per la perizia usa le misure lorde.</small></div>`;
     if (R) h += `<div class="ass-schema"><b>📐 Schema dei locali</b><div class="ass-schema-svg">${schemaSVG(R)}</div><div class="ass-stato-az"><button class="mini" data-ass-schema="1">⬇️ Scarica immagine</button><button class="mini" data-ass-schema="0">📁 Metti nel Faldone</button></div><small class="ass-nota">Ogni vano ha le sue misure; la disposizione non è quella reale. Finisce anche nel verbale di sopralluogo.</small></div>`;
     h += `</div><div class="ass-docs ass-attr"><b>📸 Sopralluogo</b><small class="ass-nota">Scatta le foto e detta una nota per ognuna: l'app prepara il verbale di sopralluogo in Word con le foto. Le foto restano sul telefono: solo se tocchi «🤖 Trova i difetti» quella foto viene mandata a Gemini per l'analisi (evita foto con persone o targhe).</small>
-      <div class="ass-stato-az"><label class="mini ass-imp on">📷 Scatta<input type="file" accept="image/*" capture="environment" multiple id="ass-t-foto" hidden></label><label class="mini ass-imp">🖼️ Dalla galleria<input type="file" accept="image/*" multiple id="ass-t-fotog" hidden></label></div>
+      <div class="ass-stato-az"><label class="mini ass-imp on">📷 Scatta<input type="file" accept="image/*" capture="environment" multiple id="ass-t-foto" hidden></label><label class="mini ass-imp">🖼️ Dalla galleria<input type="file" accept="image/*" multiple id="ass-t-fotog" hidden></label><button class="mini" data-ass-schizzo>✏️ Nuovo schizzo</button></div>
       <label class="ass-check"><label><input type="checkbox" data-ass-timbro${S.timbro === false ? "" : " checked"}> Scrivi data, ora e posizione GPS sulle foto</label></label>${A.fotoStato ? `<p class="ass-nota">⏳ ${esc(A.fotoStato)}</p>` : ""}`;
     S.foto.forEach((f, i) => { const d = D.find((x) => x.id === f.id); h += `<div class="ass-foto">${d ? `<img src="${urlDoc(d)}" alt="Foto ${i + 1}">` : `<div class="ass-foto-x">foto ${i + 1}</div>`}<div><small class="ass-fmeta">📅 ${f.ts ? quando(f.ts) : "—"}${f.gps ? ` · <a href="https://www.google.com/maps?q=${f.gps.lat},${f.gps.lon}" target="_blank" rel="noopener">📍 ${coord(f.gps)}</a>${f.gps.da === "telefono" ? " (dal telefono)" : ""}` : " · 📍 posizione non disponibile"}</small><div class="ass-tbox"><textarea id="ass-t-fn-${f.id}" rows="2" placeholder="Nota sulla foto ${i + 1} (cosa si vede, difetti, misure)…">${esc(f.nota || "")}</textarea>${micT("ass-t-fn-" + f.id)}</div><div class="ass-fbtn ass-fotoaz"><button class="mini" data-ass-segna="${f.id}">✏️ Segna</button><button class="mini" data-ass-difetti="${f.id}" ${A.attesa ? "disabled" : ""}>🤖 Trova i difetti</button><button class="mini" data-ass-fotodel="${f.id}" aria-label="Togli la foto">✕</button></div></div></div>`; });
     h += `<div class="ass-tbox"><textarea id="ass-t-snote" rows="3" placeholder="Note generali del sopralluogo (presenti, condizioni, cosa fare)…">${esc(S.note || "")}</textarea>${micT("ass-t-snote")}</div>`;
@@ -332,7 +373,9 @@ window.creaAttrezzi = function (S) {
     else if (o.stato) h += `<p class="ass-nota ass-ocr-wait" id="ass-ocr-stato">⏳ ${esc(o.stato)}</p>`;
     else { const tx = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo, ed = estraiDati(prepOCR(tx)), L = [...Object.entries(ed.c), ...Object.entries(ed.im)];
       h += `<small class="ass-nota">Testo letto (correggi se serve):</small><div class="ass-tbox"><textarea id="ass-t-ocrtxt" rows="6">${esc(tx)}</textarea></div>
-      <div class="ass-calcres"><div class="ass-calcres-t">Dati riconosciuti</div>${L.length ? L.map(([k, v]) => `<div class="calc-riga"><span>${esc(({ nome: "Nome", nascita: "Nascita", rendita: "Rendita (€)", cf: "Codice fiscale", tel: "Telefono", email: "Email", indirizzo: "Indirizzo", comune: "Comune", foglio: "Foglio", particella: "Particella", sub: "Subalterno", categoria: "Categoria" })[k] || k)}</span><b>${esc(v)}</b></div>`).join("") : `<p class="ass-nota">Nessun dato riconosciuto: correggi il testo o salva solo la foto.</p>`}</div>
+      <div class="ass-calcres"><div class="ass-calcres-t">Dati riconosciuti</div>${L.length ? L.map(([k, v]) => { const pr = rigaProva(v, tx.split("\n").filter((x) => x.trim())), fp = (A.ocrProva || {})[k];
+        return `<div class="calc-riga"><span>${esc(({ nome: "Nome", nascita: "Nascita", rendita: "Rendita (€)", cf: "Codice fiscale", tel: "Telefono", email: "Email", indirizzo: "Indirizzo", comune: "Comune", foglio: "Foglio", particella: "Particella", sub: "Subalterno", categoria: "Categoria" })[k] || k)}</span><b>${esc(v)}</b></div>
+        <div class="ass-prova">${pr ? `<small>📍 dal documento, riga ${pr.i + 1}: «${esc(pr.r.trim().slice(0, 160))}»${pr.sc < 1 ? " <i>(somiglia)</i>" : ""}</small>` : `<small>⚠️ non trovo la riga da cui viene: controlla a mano</small>`}${!o.pdf && (o.righe || []).length ? (fp ? `<img src="${fp}" alt="Prova dalla foto: ${esc(k)}">` : fp === "" ? `<small>non trovato nella foto</small>` : `<button class="mini" data-ass-ocrprova="${esc(k)}|${esc(v)}">📷 Fammelo vedere nella foto</button>`) : ""}</div>`; }).join("") : `<p class="ass-nota">Nessun dato riconosciuto: correggi il testo o salva solo la foto.</p>`}</div>
       <div class="ass-stato-az"><button class="mini on" data-ass-ocrok>✅ Salva nel fascicolo</button><button class="mini" data-ass-ocrno>Annulla</button></div>`; }
     return h + `</div>`;
   }
