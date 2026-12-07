@@ -60,7 +60,32 @@
     const r = await off.startRendering(); return r.getChannelData(0);
   }
 
+  // ☁️ v200: Whisper grande sul Worker di Cloudflare (associazione AI): più preciso per le riunioni lunghe, non scarica niente.
+  // L'audio va a pezzi di 4 minuti (WAV 16 kHz) all'indirizzo /cf/trascrivi del ponte; se non risponde si usa Whisper sul telefono.
+  const lj = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const ponteCF = () => { let u = String(lj("ass_ponte") || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u; return u && lj("ass_cf_ok") ? u : ""; };
+  function wav(pcm) {
+    const b = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 0x7fff, true);
+    return new Blob([b], { type: "audio/wav" });
+  }
+  async function trascriviCF(blob, onStato) {
+    const u = ponteCF(); if (!u) throw new Error("Cloudflare non collegato");
+    const audio = await a16k(blob), PZ = 16000 * 240, out = [], n = Math.ceil(audio.length / PZ) || 1;
+    for (let i = 0; i < n; i++) {
+      S.stato = n > 1 ? `Trascrivo con Cloudflare… pezzo ${i + 1} di ${n}` : "Trascrivo con Cloudflare…"; avvisa(onStato);
+      const r = await fetch(u + "/cf/trascrivi", { method: "POST", headers: { Authorization: "Bearer " + (lj("ass_h24_pw") || "") }, body: wav(audio.subarray(i * PZ, (i + 1) * PZ)) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error((d.error && d.error.message) || "Cloudflare " + r.status);
+      out.push(String(d.text || "").trim());
+    }
+    S.stato = "Pronto"; avvisa(onStato);
+    return out.filter(Boolean).join(" ");
+  }
+
   async function trascrivi(blob, onStato) {
+    if (motore() === "cloudflare" && ponteCF()) { try { return await trascriviCF(blob, onStato); } catch (e) { S.stato = "Cloudflare non risponde: uso Whisper sul telefono…"; avvisa(onStato); } }
     const p = await prepara(onStato);
     S.stato = "Trascrivo sul telefono…"; avvisa(onStato);
     const audio = await a16k(blob);
@@ -76,7 +101,7 @@
     R.pezzi = []; R.rec = new MediaRecorder(R.stream);
     R.rec.ondataavailable = (e) => { if (e.data && e.data.size) R.pezzi.push(e.data); };
     R.rec.start(1000);
-    prepara().catch(() => {}); // intanto scalda il modello
+    if (!(motore() === "cloudflare" && ponteCF())) prepara().catch(() => {}); // intanto scalda il modello
   }
   function ferma(onStato) {
     return new Promise((ok, ko) => {
@@ -91,5 +116,5 @@
   }
   const disponibile = () => !!(window.MediaRecorder && navigator.mediaDevices && window.WebAssembly && window.DecompressionStream && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
 
-  window.Whisper = { MODELLI, motore, modello, prepara, trascrivi, avvia, ferma, disponibile, stato: () => S.stato, pronto: () => lg("dett_pronto", "") === modello(), _S: S, _a16k: a16k, _libreria: libreria };
+  window.Whisper = { MODELLI, motore, modello, cloudflare: () => !!ponteCF(), _wav: wav, prepara, trascrivi, avvia, ferma, disponibile, stato: () => S.stato, pronto: () => lg("dett_pronto", "") === modello(), _S: S, _a16k: a16k, _libreria: libreria };
 })();

@@ -1,0 +1,33 @@
+name: Sentenze (TAR Campania e Consiglio di Stato)
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+  push:
+    paths: ["scripts/sentenze.py"]
+permissions:
+  contents: write
+concurrency:
+  group: sentenze
+  cancel-in-progress: false
+jobs:
+  sentenze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Sentenze da OpenGA
+        continue-on-error: true
+        run: python scripts/sentenze.py
+      - name: Salva
+        run: |
+          git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
+          [ -f docs/data/sentenze.json ] && git add docs/data/sentenze.json
+          git diff --cached --quiet || git commit -m "Sentenze: TAR Campania e Consiglio di Stato"
+          git pull --rebase -X theirs origin main
+          git push

@@ -5,9 +5,15 @@
 // e, se trova una soluzione migliore, manda subito la notifica sul telefono. L'app ritira il risultato quando si apre.
 // CHAT (v198): se chiudi l'app mentre un tecnico ti sta rispondendo, l'app passa la domanda (anonima) all'ufficio,
 // che finisce la risposta da solo e ti manda la notifica «💬 Risposta pronta»; la trovi nella chat quando riapri.
+// IA DI CLOUDFLARE (v200, facoltativa, serve l'associazione «Workers AI» chiamata AI): modelli gratuiti dentro il tuo account
+// (Gemma 4, GLM, Nemotron; circa 10.000 «neuroni» al giorno = un centinaio di risposte) per l'app, per l'ufficio H24,
+// per trascrivere le riunioni (Whisper) e per leggere le foto. Niente chiavi: la usa solo chi conosce la password dell'ufficio.
 // Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
 const APP = "https://francescocaruso487-tech.github.io";
 const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.z.ai"];
+const CF_MOD = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash", "@cf/nvidia/nemotron-3-120b-a12b"];
+const CF_WHISPER = "@cf/openai/whisper-large-v3-turbo";
+let AIB = null; // associazione Workers AI (env.AI), letta a ogni richiesta e a ogni giro
 const json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, "Content-Type": "application/json" } });
 export default {
   async fetch(req, env, ctx) {
@@ -15,16 +21,43 @@ export default {
     const h = { "Access-Control-Allow-Origin": o || APP, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "authorization,content-type,x-studio", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
     if (o && o !== APP) return new Response("Solo per l'app Super Agente", { status: 403, headers: h });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+    AIB = (env && env.AI) || null;
     const u = new URL(req.url), [, host, ...resto] = u.pathname.split("/");
     if (host === "studio") return studio(req, env, ctx, resto[0], h);
-    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true }, h, host ? 403 : 200);
+    if (host === "cf") return iaCloudflare(req, env, resto.join("/"), h);
+    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true, ai: !!AIB }, h, host ? 403 : 200);
     const fh = new Headers(); for (const k of ["authorization", "content-type", "accept"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }
     const r = await fetch("https://" + host + "/" + resto.join("/") + u.search, { method: req.method, headers: fh, body: req.method === "GET" ? undefined : await req.arrayBuffer() });
     const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);
     return new Response(r.body, { status: r.status, headers: out });
   },
-  async scheduled(ev, env, ctx) { if (env.STUDIO) ctx.waitUntil(chatInSospeso(env).then(() => lavora(env))); },
+  async scheduled(ev, env, ctx) { AIB = env.AI || null; if (env.STUDIO) ctx.waitUntil(chatInSospeso(env).then(() => lavora(env))); },
 };
+
+// ---------- ☁️ IA DI CLOUDFLARE per l'app (stesso formato di OpenAI: /cf/v1/chat/completions, /cf/v1/models, /cf/trascrivi) ----------
+async function iaCloudflare(req, env, via, h) {
+  if (!AIB) return json({ error: { message: "manca l'associazione Workers AI (AI) nel Worker" } }, h, 404);
+  // con l'ufficio acceso serve la sua password (Authorization: Bearer …), così nessun altro consuma i tuoi neuroni gratuiti
+  const pwK = env.STUDIO ? await env.STUDIO.get("pw") : null, pw = String(req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (pwK && !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ error: { message: "password" } }, h, 401); }
+  if (via === "v1/models") return json({ data: CF_MOD.map((id) => ({ id })) }, h);
+  try {
+    if (via === "trascrivi" && req.method === "POST") {
+      const b = new Uint8Array(await req.arrayBuffer()); if (!b.length) return json({ error: { message: "audio vuoto" } }, h, 400);
+      let bin = ""; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      const r = await AIB.run(CF_WHISPER, { audio: btoa(bin), language: "it", task: "transcribe", vad_filter: true });
+      return json({ text: String((r && r.text) || "").trim() }, h);
+    }
+    if (via === "v1/chat/completions" && req.method === "POST") {
+      const j = await req.json(), m = CF_MOD.includes(j.model) ? j.model : CF_MOD[0];
+      const r = await AIB.run(m, { messages: j.messages, max_tokens: Math.min(+j.max_tokens || 2500, 4096), temperature: j.temperature ?? 0.4 });
+      return json({ model: m, choices: [{ message: { role: "assistant", content: testoCF(r) } }], usage: (r && r.usage) || {} }, h);
+    }
+  } catch (e) { const t = String(e.message || e); return json({ error: { message: t.slice(0, 300) } }, h, /4006|neuron|daily|limit/i.test(t) ? 429 : 502); }
+  return json({ error: { message: "indirizzo sconosciuto" } }, h, 404);
+}
+// Workers AI risponde nel formato di OpenAI (choices) per i modelli nuovi e con { response } per i vecchi
+const testoCF = (r) => String((((r && r.choices) || [])[0] || {}).message?.content ?? (r && r.response) ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 
 // ---------- 🏢 UFFICIO H24 ----------
 const uguali = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -157,13 +190,20 @@ async function chiedi(k, msgs, evita, presto) {
     ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
     ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
   ];
+  // ☁️ IA di Cloudflare (associazione AI): gratis dentro l'account, subito dopo OpenRouter
+  if (AIB) F.splice(1, 0, ["cloudflare", "", "cf", async () => CF_MOD.slice(0, 2)]);
   const err = [], t0 = Date.now();
   // con l'app appena chiusa c'è poco tempo: prima le IA più veloci (Groq, Cohere)
-  if (presto) { const rk = (x) => { const i = ["groq", "cohere", "requesty"].indexOf(x[0]); return i < 0 ? 9 : i; }; F.sort((a, b) => rk(a) - rk(b)); }
+  if (presto) { const rk = (x) => { const i = ["groq", "cloudflare", "cohere", "requesty"].indexOf(x[0]); return i < 0 ? 9 : i; }; F.sort((a, b) => rk(a) - rk(b)); }
   for (const [id, url, key, mods] of F) {
     if (presto && Date.now() - t0 > presto) break;
     if (id === evita || (key === undefined || key === null) || (key === "" && id !== "kilo")) continue;
     for (const m of (await mods()).slice(0, 2)) {
+      if (id === "cloudflare") {
+        try { const testo = testoCF(await AIB.run(m, { messages: msgs, max_tokens: 2500, temperature: 0.4 })); if (testo) return { testo, mod: id + " · " + m.replace(/^@cf\//, ""), forn: id }; err.push(id + " vuota"); }
+        catch (e) { err.push(id + " " + String(e.message || e).slice(0, 40)); if (/4006|neuron|daily/i.test(String(e.message || e))) break; }
+        continue;
+      }
       try {
         const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(presto ? presto : 90000) });
         if (!r.ok) { err.push(id + " " + r.status); if (r.status === 401 || r.status === 403) break; continue; }
