@@ -1870,8 +1870,8 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
       const fm = FIGURE.find((x) => x.id === (m.fig || p.fig)) || f;
       if (m.r === "v" && (m.k === "ripreso" || m.k === "nota")) { h += `<div class="ass-verb">${m.k === "ripreso" ? "📂 " : ""}<b>${esc(m.t)}</b> <small>· ${dataB(m.d)}</small></div>`; return; }
       if (m.r === "v") { h += `<div class="ass-verb">📝 <b>Annotato</b> ${esc((m.t || []).join(", "))} <small>· salvato in rubrica e nei dati della pratica, solo sul telefono</small></div>`; return; }
-      if (m.r === "u" && m.att && !m.coda && A.attesa && A.inPratica === p.id && A.chatCorrente && A.chatCorrente.uD === m.d) return; // in corso: lo mostra il riquadro di attesa qui sotto
-      if (m.r === "u") h += `<div class="ass-u${m.nr || m.att ? " ass-nr" : ""}" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}${m.r === "u" && (m.nr || m.att) ? `<small class="ass-nrb">${m.uff ? "🏢 L'ufficio sta finendo la risposta: arriva qui (e con una notifica) anche ad app chiusa." : m.coda ? "🕒 In coda: parte appena finisce il lavoro in corso." : m.att && A.attesa ? "⏳ Il tecnico ci sta lavorando…" : m.att ? "⏳ Messaggio salvato: riprendo la risposta…" : "⚠️ Nessuna IA ha risposto: il messaggio è salvato."}${m.nrp || m.uff || m.coda || m.att ? "" : ` <button class="mini" data-ass-riprova="${i}">🔁 Riprova</button>`}</small>` : ""}</div>`;
+      const corr = m.r === "u" && m.att && !m.coda && A.attesa && A.inPratica === p.id && A.chatCorrente && A.chatCorrente.uD === m.d; // in corso: sotto c'è «sta scrivendo…»
+      if (m.r === "u") h += `<div class="ass-u${(m.nr || m.att) && !corr ? " ass-nr" : ""}" data-mi="${i}">${m.a && squadra(p).length > 1 ? `<small class="ass-a-dest">a ${fm && FIGURE.find((x) => x.id === m.a) ? FIGURE.find((x) => x.id === m.a).ic + " " + esc(FIGURE.find((x) => x.id === m.a).nome) : ""}</small>` : ""}${esc(m.t)}${m.doc ? `<small class="ass-d">📎 ${m.doc} doc.</small>` : ""}${m.d ? `<small class="ass-d">${dataB(m.d)}</small>` : ""}${m.r === "u" && (m.nr || m.att) && !corr ? `<small class="ass-nrb">${m.uff ? "🏢 L'ufficio sta finendo la risposta: arriva qui (e con una notifica) anche ad app chiusa." : m.coda ? "🕒 In coda: parte appena finisce il lavoro in corso." : m.att && A.attesa ? "⏳ Il tecnico ci sta lavorando…" : m.att ? "⏳ Messaggio salvato: riprendo la risposta…" : "⚠️ Nessuna IA ha risposto: il messaggio è salvato."}${m.nrp || m.uff || m.coda || m.att ? "" : ` <button class="mini" data-ass-riprova="${i}">🔁 Riprova</button>`}</small>` : ""}</div>`;
       else {
         const tr = m.tr || { news: [], atti: [], bandi: [] };
         const usati = tr.news.filter((_, k) => m.t.includes(`[N${k + 1}]`));
@@ -1886,14 +1886,18 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
         if (m.apri) h += `<div class="ass-apri">${m.apri.map((x) => { const nm = x.tp === "modello" ? (MOD()[x.id] || {}).nome : x.tp === "calcolo" ? (((window.CALCOLI || {}).CALC || []).find((c) => c.id === x.id) || {}).nome : (AZIONI[x.id] || [])[0]; const ic = x.tp === "modello" ? ((MOD()[x.id] || {}).ic || "🧾") : x.tp === "calcolo" ? "🧮" : ""; return `<button class="ass-apri-b" ${x.tp === "modello" ? `data-ass-mod="${x.id}"` : x.tp === "calcolo" ? `data-ass-pcalc="${x.id}"` : `data-ass-az="${x.id}"`}><b>${ic} ${esc(nm || x.id)}</b>${x.pq ? `<small>${esc(x.pq)}</small>` : ""}</button>`; }).join("")}</div>`;
         if (m.scal && !m.scal.esito) h += `<div class="ass-scal">${A.modScal === i ? `<textarea id="ass-scaltxt" rows="12">${esc(m.t)}</textarea>` : ""}<div class="ass-vbtn"><button class="mini ass-si" data-ass-scalok="${i}">✅ ${A.modScal === i ? "Scrivilo con questa scaletta" : "Va bene, scrivilo"}</button>${A.modScal === i ? "" : `<button class="mini" data-ass-scalmod="${i}">✏️ Cambia la scaletta</button>`}<button class="mini" data-ass-scalno="${i}">✖ Lascia stare</button></div></div>`;
         else if (m.scal) h += `<small class="ass-reqok">${m.scal.esito === "ok" ? "✅ scaletta approvata: documento nel Faldone" : "✖ scaletta lasciata"}</small>`;
-        if (m.opp) h += `<div class="ass-opp">💡 <b>Proposta dello studio:</b> ${esc(m.opp)}${M.slice(i + 1).some((x) => x.r === "a" && /proposta dello studio/.test(x.intervento || "")) ? " <small>· sviluppata qui sotto 👇</small>" : ""}</div>`;
-        (m.coinv || []).forEach((c, k) => { const fc = FIGURE.find((x) => x.id === c.id); if (fc) h += `<div class="ass-bussa${c.fatto ? " fatto" : ""}"><span class="ass-ic">${fc.ic}</span><span><b>${c.fatto ? `📣 Chiamato: ${esc(fc.nome)}` : `Bussa: ${esc(fc.nome)}`}</b><small>${esc(c.m)}</small></span>${c.fatto ? "" : `<button class="pop-btn" data-ass-bussa="${i}:${k}">Fallo entrare</button>`}</div>`; });
+        // v206 REGOLA 2: sotto la risposta una riga per il vantaggio e i tasti «Chiedi anche a…»; parte solo quello che tocchi tu
+        if (m.opp) { const svil = M.slice(i + 1).some((x) => x.r === "a" && /proposta dello studio/.test(x.intervento || "")); h += `<div class="ass-opp ass-opp-riga">💡 <span><b>Opportunità:</b> ${esc(m.opp)}</span>${svil ? " <small>· sviluppata qui sotto</small>" : A.attesa ? "" : ` <button class="mini ass-si" data-ass-oppsvil="${i}">👉 Sviluppala</button>`}</div>`; }
+        { const CV = (m.coinv || []).map((c, k) => ({ c, k, fc: FIGURE.find((x) => x.id === c.id) })).filter((x) => x.fc), ora = CV.filter((x) => !x.c.fatto && !/^Più avanti/.test(x.c.m || "")), poi = CV.filter((x) => !x.c.fatto && /^Più avanti/.test(x.c.m || "")), fatti = CV.filter((x) => x.c.fatto);
+          if (ora.length) h += `<div class="ass-anche"><small>Chiedi anche a</small>${ora.map((x) => `<button class="chip" data-ass-bussa="${i}:${x.k}" title="${esc(x.c.m || "")}">${x.fc.ic} ${esc(x.fc.nome)}</button>`).join("")}</div>`;
+          if (poi.length) h += `<small class="ass-poi">⏳ Più avanti servirà: ${poi.map((x) => `${x.fc.ic} ${esc(x.fc.nome)} <i>(${esc(x.c.m.replace(/^Più avanti:\s*/, ""))})</i>`).join(" · ")}</small>`;
+          if (fatti.length) h += `<small class="ass-poi">📣 Chiamat${fatti.length === 1 ? "o" : "i"}: ${fatti.map((x) => `${x.fc.ic} ${esc(x.fc.nome)}`).join(", ")}</small>`; }
       }
     });
-    if (A.attesa && A.inPratica === p.id && !lettoreAttivo()) h += `<div class="ass-u">${esc(A.inCorso || "")}</div><div class="ass-a ass-load">⏳ ${A.docInCorso ? `Sto preparando <b>${esc(A.docInCorso)}</b> nel Faldone. ` : ""}${esc(A.passo || "Cerco negli aggiornamenti dell'app…")}<br><small>Può volerci fino a un minuto.${A.coda.length ? ` Poi: ${A.coda.length} in coda.` : ""} Intanto puoi lavorare su altro.</small> <button class="mini" data-ass-stop>Annulla</button></div>`;
+    if (A.attesa && A.inPratica === p.id) { const fw = FIGURE.find((x) => x.id === A.figLav) || f; h += `<div class="ass-scrive"><span class="ass-scrive-t"><b>✍️ ${A.docInCorso ? `${esc(fw.nome)} prepara ${esc(A.docInCorso.replace(/^\S+\s/, ""))}` : `${esc(fw.nome)} sta scrivendo`}<i class="ass-puntini"><i></i><i></i><i></i></i></b>${A.passo || A.coda.length ? `<small>${esc(A.passo || "")}${A.coda.length ? `${A.passo ? " · " : ""}poi ${A.coda.length} in coda` : ""}</small>` : ""}</span><button class="mini" data-ass-stop aria-label="Ferma">■ Ferma</button></div>`; }
     if (A.errore) h += `<p class="ass-err">${esc(A.errore)}</p>`;
     const sq = squadra(p);
-    h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${get("ass_auto", true) ? " on" : ""}" data-ass-auto title="I colleghi chiamati rispondono subito">🚪 Porte aperte</button><button class="chip" data-ass-colloquio title="Il professionista ti fa le domande per compilare i documenti">🗣️ Colloquio</button></div>
+    h += `</div><div class="ass-parla"><small>Parla con</small><div class="ass-fig">${sq.map((id) => { const x = FIGURE.find((y) => y.id === id); return `<button class="chip${id === A.fig ? " on" : ""}" data-ass-parla="${id}">${x.ic} ${esc(nomeP(x))}</button>`; }).join("")}<button class="chip" data-ass-chiama>＋ Chiama un collega</button><button class="chip${entrano() ? " on" : ""}" data-ass-auto title="Sì = dopo la risposta i colleghi entrano da soli uno dopo l'altro. No = li chiami tu col tasto «Chiedi anche a»">🚪 Colleghi da soli: ${entrano() ? "sì" : "no"}</button><button class="chip" data-ass-colloquio title="Il professionista ti fa le domande per compilare i documenti">🗣️ Colloquio</button></div>
       ${A.chiama ? `<div class="ass-fig ass-chiama">${FIGURE.filter((x) => !sq.includes(x.id)).map((x) => `<button class="chip" data-ass-aggiungi="${x.id}">${x.ic} ${esc(x.nome)}</button>`).join("")}</div>` : ""}</div>
       ${V.conv ? `<button class="pop-btn ass-chiudiriu" data-ass-chiudiriu>📝 Fine riunione e verbale</button>` : ""}
       ${p.corso && !A.attesa ? `<div class="ass-fig ass-sicuro"><small>Quanto sei sicuro?</small><button class="chip" data-ass-sicuro="Sicuro">😎 Sicuro</button><button class="chip" data-ass-sicuro="Così così">🤔 Così così</button><button class="chip" data-ass-sicuro="Tiro a indovinare">🎲 Tiro a indovinare</button></div>` : ""}<div class="wa-dock">${pillLibere()}${barraMsg("ass-in", A.bozza, ((pratica(A.aperta) || {}).coll || {}).attiva ? "Rispondi alla domanda…" : "Scrivi un messaggio…")}</div>
@@ -1935,7 +1939,33 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
       notaio: ["Si può vendere una casa con una piccola difformità catastale?", "Quali imposte paga chi compra la prima casa da privato?"],
     })[f.id] || [];
   }
-  function aggiorna() { controllaUscita(); if (A.aperta) sorveglia(A.aperta); const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { box.innerHTML = render(); lettoreInAlto(); setTimeout(() => segna(false), 0); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u && !lettoreAttivo()) u.scrollIntoView({ block: "start" }); } } }
+  function aggiorna() { controllaUscita(); if (A.aperta) sorveglia(A.aperta); const box = $("#studio-box"); if (box && document.body.dataset.tab === "studio") { const giu = inFondo(); ridisegnaTenendo(box, render()); lettoreInAlto(); if (giu) A.seguo = true; setTimeout(() => segna(false), 0); const c = box.querySelector(".ass-chat"); if (c && A.scorri) { A.scorri = false; const u = c.lastElementChild; if (u && !lettoreAttivo() && A.seguo) u.scrollIntoView({ block: "start" }); } } }
+  // v206: ridisegna lo Studio ma lascia AL SUO POSTO il campo in cui stai scrivendo (testo, cursore e tastiera restano)
+  function ridisegnaTenendo(box, html) {
+    const a = document.activeElement;
+    if (!a || !a.id || !box.contains(a) || !/^(TEXTAREA|INPUT)$/.test(a.tagName)) { box.innerHTML = html; return; }
+    const tmp = document.createElement("div"); tmp.innerHTML = html;
+    const nu = tmp.querySelector("#" + CSS.escape(a.id)); if (!nu || nu.tagName !== a.tagName) { box.innerHTML = html; return; }
+    const vec = [], nuo = []; for (let x = a; x !== box; x = x.parentNode) vec.unshift(x); for (let x = nu; x !== tmp; x = x.parentNode) nuo.unshift(x);
+    if (vec.length !== nuo.length || vec.some((x, k) => x.tagName !== nuo[k].tagName)) { box.innerHTML = html; return; }
+    const attr = (o, n) => { [...o.attributes].forEach((x) => { if (!n.hasAttribute(x.name) && x.name !== "style") o.removeAttribute(x.name); }); [...n.attributes].forEach((x) => { if (x.name !== "style" && o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value); }); };
+    let op = box, np = tmp;
+    for (let d = 0; d < vec.length; d++) {
+      const tieni = vec[d], nk = nuo[d], figli = [...np.childNodes], k = figli.indexOf(nk);
+      [...op.childNodes].forEach((x) => { if (x !== tieni) x.remove(); });
+      figli.slice(0, k).forEach((x) => op.insertBefore(x, tieni)); figli.slice(k + 1).forEach((x) => op.appendChild(x));
+      attr(tieni, nk); op = tieni; np = nk;
+    }
+  }
+  // v206 REGOLA 4: la chat scende da sola solo se eri già in fondo; altrimenti compare «↓ nuovi»
+  const inFondo = () => { const se = document.scrollingElement || document.documentElement; return se.scrollTop + window.innerHeight >= se.scrollHeight - 260; };
+  window.addEventListener("scroll", () => { if (document.body.dataset.tab !== "studio" || !A.aperta) return; const f = inFondo(); if (f !== A.seguo) { A.seguo = f; if (f && A.nuovi) { A.nuovi = 0; pillNuovi(); } } }, { passive: true });
+  function pillNuovi() {
+    let b = document.getElementById("ass-nuovi"); const n = A.nuovi || 0;
+    if (!n || !A.aperta || document.body.dataset.tab !== "studio") { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.id = "ass-nuovi"; b.className = "ass-nuovi"; b.onclick = () => { A.nuovi = 0; A.seguo = true; pillNuovi(); const L2 = document.querySelectorAll("#studio-box .ass-a, #studio-box .ass-u, #studio-box .ass-scrive"), x = L2[L2.length - 1]; if (x) x.scrollIntoView({ block: "end", behavior: "smooth" }); }; document.body.appendChild(b); }
+    b.textContent = `↓ ${n === 1 ? "1 nuovo" : n + " nuovi"}`;
+  }
   // strumenti che rispondono a voce in chat (non sono documenti da mettere nel Faldone)
   const NON_DOC = ["checklist", "controlla", "decidi", "insegna", "piano", "diagnosi", "lezioni", "decisioni", "quale"];
   function promptQuale(p) {
@@ -3713,6 +3743,9 @@ Rispondi in italiano semplice con: «🐟 Revisione a mente fresca» come titolo
 Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNTO DI VISTA DEL ${info.punto.nome.toUpperCase()} (${String(info.punto.ruolo || "").split(":")[0]}): concentrati sugli aspetti della tua professione e dillo nel titolo («🐟 Revisione del ${info.punto.nome}»).` : ""}${(p.fatti || []).length ? "\nFatti accertati della pratica: " + p.fatti.map((x) => x.t).join("; ") : ""}${info.mid ? "\nDati del modulo compilati:\n" + datiPerIA(p, info.mid) : ""}`;
   }
 
+  // v206 REGOLA 1: quello che scrivi o detti non si tocca mai. Si svuota il riquadro solo se il testo è proprio quello appena inviato da te
+  // (prima ogni risposta di un collega svuotava il riquadro e cancellava la domanda che stavi scrivendo).
+  function svuotaBozza(testo) { const t = String(testo || "").trim(); if (!t) return; if (String(A.bozza || "").trim() === t) A.bozza = ""; const i0 = $("#ass-in"); if (i0 && i0.value.trim() === t) { i0.value = ""; aggiornaBarra(i0); } }
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = opz.pid || A.aperta;
@@ -3724,7 +3757,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         // 💾 anche il messaggio in coda si salva SUBITO nella chat (prima restava solo in memoria: chiudendo l'app andava perso)
         let uD = opz.uD;
         if (!uD && testo && !opz.nascondi && !opz.azione && !opz.modulo && !opz.swDoc) { const M0 = msgsDi(pid), um = { r: "u", t: testo, d: Date.now(), a: opz.fig || A.fig, att: true, coda: true, cli: opz.cliente ? true : undefined }; M0.push(um); put("ass_p_" + pid, M0); uD = um.d; }
-        A.coda.push({ testo, opz: Object.assign({}, opz, { pid, fig: opz.fig || A.fig, inCoda: true, uD }), titolo: etichettaLavoro(testo, opz), pid }); if (A.aperta === pid && !opz.nascondi) A.bozza = ""; aggiorna(); }
+        A.coda.push({ testo, opz: Object.assign({}, opz, { pid, fig: opz.fig || A.fig, inCoda: true, uD }), titolo: etichettaLavoro(testo, opz), pid }); if (A.aperta === pid && !opz.nascondi) svuotaBozza(testo); aggiorna(); }
       return;
     }
     A.lavoro = pid;
@@ -3743,7 +3776,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     const docAz = !!az && !NON_DOC.includes(opz.azione);
     if (docAz && !opz.scaletta && !opz.scalOk && opz.azione !== "ricerca" && opz.azione !== "sintesi" && get("ass_scaletta", true)) opz = Object.assign({}, opz, { scaletta: true });
     const mostra = az ? `${opz.scaletta ? "📑 Scaletta: " : ""}${az[0]}${testo ? " — " + testo : ""}` : testo;
-    A.errore = ""; if (A.aperta === pid && !opz.inCoda) A.bozza = ""; A.attesa = true; A.figLav = opz.fig || A.fig; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid; A.docInCorso = docAz && !opz.scaletta ? az[0] : null; if (A.docInCorso && A.aperta === pid && !opz.inCoda) A.ptab = "chat";
+    A.errore = ""; if (A.aperta === pid && !opz.inCoda && !opz.nascondi) svuotaBozza(testo); A.attesa = true; A.figLav = opz.fig || A.fig; A.annullato = false; A.inCorso = mostra; A.passo = ""; A.inPratica = pid; A.docInCorso = docAz && !opz.scaletta ? az[0] : null; if (A.docInCorso && A.aperta === pid && !opz.inCoda) A.ptab = "chat";
     aggiorna();
     let autoC = null;
     // 💾 il messaggio dell'utente si salva SUBITO nella pratica (prima era salvato solo dopo la risposta dell'IA: se nessuna IA rispondeva, andava perso)
@@ -3751,7 +3784,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     if (!opz.nascondi) { const M0 = msgsDi(pid), vec = opz.uD && M0.find((m) => m.r === "u" && m.d === opz.uD);
       if (vec) { uMsg = vec; uMsg.att = true; delete uMsg.coda; delete uMsg.nr; } else { uMsg = { r: "u", t: mostra, d: Date.now(), a: opz.fig || A.fig, att: true }; M0.push(uMsg); }
       if (opz.cliente) uMsg.cli = true; if (opz.azione || opz.modulo || opz.swDoc) uMsg.nrp = true;
-      put("ass_p_" + pid, M0); }
+      put("ass_p_" + pid, M0); if (A.aperta === pid) { A.seguo = true; A.nuovi = 0; pillNuovi(); } }
     // 🏢 se chiudi l'app mentre aspetti, questa domanda (anonima) passa all'ufficio H24 che finisce la risposta
     A.chatCorrente = uMsg && !uMsg.nrp ? { pid, uD: uMsg.d, fig: opz.fig || A.fig, msgs: null } : null;
     try {
@@ -3772,7 +3805,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       r.testo = normTag(r.testo); // righe-comando scritte storte dalle IA gratuite («- **COMPITO**: …») diventano leggibili
       const ec = estraiCoinv(r.testo); r.testo = ec.testo;
       if (hitC) r.testo += `\n\n♻️ _Risposta già pronta dal ${new Date(hitC.d).toLocaleDateString("it-IT")}: non ha consumato domande._`;
-      if (!opz.intervento && get("ass_auto", true) && (ec.c.length || !az)) { ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra, regia: !az }; }
+      if (!opz.intervento && get("ass_auto", true) && (ec.c.length || !az)) { if (entrano()) ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra, regia: !az }; }
       if (opz.quadro || opz.compiti) { const pq = pratica(pid), comp = []; r.testo = r.testo.replace(/^\s*\**COMPITO:?\**\s*([a-z_]+)\s*\|\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, id, t2, q) => { comp.push({ cr: Date.now(), fig: FIGURE.some((f) => f.id === id.toLowerCase()) ? id.toLowerCase() : "", t: t2.trim().slice(0, 160), q: (q || "").trim().slice(0, 60), ok: false }); return ""; }).trim(); if (comp.length && pq) { pq.compiti = [...(pq.compiti || []), ...comp]; r.testo += `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.`; } }
       { const pp = pratica(pid); if (pp) { pp.team = [...new Set([...(pp.team || []), chi])]; } }
       if (opz.azione === "lezioni") { const pl = pratica(pid), nuove = []; r.testo.replace(/^\s*\**LEZIONE:?\**\s*(.+)$/gim, (x, t2) => { nuove.push({ t: t2.trim().slice(0, 240), fig: chi, team: (pl && pl.team) || [], d: Date.now(), pid }); return x; }); if (nuove.length) { put("ass_lezioni", [...get("ass_lezioni", []).filter((x) => x.pid !== pid), ...nuove].slice(-150)); r.testo += `\n\n📚 **${nuove.length} lezioni** salvate nell'esperienza dello studio: i colleghi le useranno nelle pratiche simili.`; } }
@@ -3819,7 +3852,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         if (e.message === "ANNULLATO") { if (k1 >= 0) M1.splice(k1, 1); }
         else { uMsg.nr = true; if (opz.cliente) uMsg.cli = true; if (opz.azione || opz.modulo || opz.swDoc) uMsg.nrp = true; if (k1 < 0) M1.push(uMsg); }
         put("ass_p_" + pid, M1); }
-      if (A.aperta === pid && (!uMsg || e.message === "ANNULLATO")) A.bozza = testo;
+      if (A.aperta === pid && (!uMsg || e.message === "ANNULLATO") && !opz.nascondi && !String(A.bozza || "").trim()) A.bozza = testo;
       A.errore = e.message === "CHIAVE" ? "Google non accetta la chiave. Controlla di averla copiata intera; se è appena creata aspetta 1-2 minuti e riprova." :
         e.message === "ANNULLATO" ? "" :
         e.message === "TEMPO" ? "Google non ha risposto in tempo. Riprova (a volte il servizio gratuito è lento)." :
@@ -3838,7 +3871,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const da = FIGURE.find((x) => x.id === autoC.chi), fatti = [autoC.chi], ok = (id) => FIGURE.some((f) => f.id === id) && id !== autoC.chi;
       if (autoC.regia) {
         let dec = null;
-        A.attesa = true; A.inPratica = pid; A.inCorso = "🧭 La regia dello studio analizza il caso"; A.docInCorso = null; passo("Decide chi deve intervenire adesso e chi più avanti…"); aggiorna();
+        A.attesa = true; A.inPratica = pid; A.inCorso = "🧭 La regia dello studio analizza il caso"; A.docInCorso = null; passo("Guardo se serve un collega o c'è un vantaggio per il cliente…"); aggiorna();
         try {
           const elenco = FIGURE.filter((x) => x.id !== autoC.chi).map((x) => `${x.id}: ${x.nome} (${x.comp || ""})`).join("\n");
           const rr = await rispondi(`Domanda dell'utente: ${autoC.domanda}\nHa risposto per primo: ${da.nome}.${autoC.coda.length ? "\nColleghi che ha suggerito: " + autoC.coda.map((h) => `${h.id} (${h.m})`).join("; ") : ""}`, { leggero: true, sistema: `Sei la REGIA di uno studio multidisciplinare in provincia di Caserta. Analizza il caso e la risposta già data e decidi quali altri professionisti devono intervenire ADESSO e quali servono PIÙ AVANTI nella procedura. Coinvolgi solo chi serve davvero per portare a termine la pratica correttamente (es. l'avvocato solo se ci sono liti, contestazioni, contratti o rischi legali; il notaio solo se serve un atto notarile). Cerca anche opportunità per far risparmiare il cliente, fargli guadagnare di più o fare prima (bonus, agevolazioni, procedure semplificate, scadenze da sfruttare) e affida la verifica al professionista giusto.\nProfessionisti disponibili:\n${elenco}\nRispondi SOLO con JSON valido: {"subito":[{"id":"...","domanda":"domanda precisa al collega, max 30 parole"}],"dopo":[{"id":"...","quando":"in quale fase servirà, max 12 parole"}],"opportunita":"PROPOSTA concreta per il cliente scritta come consiglio deciso (cosa conviene fare e perché: risparmio, guadagno, tempo; max 30 parole) oppure stringa vuota","opp_chi":"id del professionista che la sviluppa"}. Al massimo 3 elementi in "subito" e 3 in "dopo". Se non serve nessuno lascia le liste vuote.` });
@@ -3850,23 +3883,29 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
           autoC.coda = sub.map((x) => ({ id: x.id, m: String(x.domanda || "").slice(0, 220) }));
           autoC.opp = String(dec.opportunita || "").slice(0, 300);
           const Mm = msgsDi(pid), main = Mm[autoC.idx];
-          if (main) { main.coinv = [...dopo.map((x) => ({ id: x.id, m: "Più avanti: " + String(x.quando || "").slice(0, 120) }))]; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
+          const piuAvanti = dopo.map((x) => ({ id: x.id, m: "Più avanti: " + String(x.quando || "").slice(0, 120) }));
+          // v206 REGOLA 2: i colleghi non entrano più da soli; sotto la risposta compare «Chiedi anche a…» e decidi tu
+          if (main && !entrano()) { const gia = (main.coinv || []).filter((c) => !/^Più avanti/.test(c.m || "")); main.coinv = [...gia, ...autoC.coda.filter((c) => !gia.some((y) => y.id === c.id)), ...piuAvanti].slice(0, 6); autoC.coda = []; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
+          else if (main) { main.coinv = piuAvanti; if (autoC.opp) main.opp = autoC.opp; put("ass_p_" + pid, Mm); }
           // 💡 l'opportunità non resta un'etichetta da interpretare: il tecnico giusto la sviluppa DA SOLO come proposta concreta (scelta di Francesco, 6/12)
-          if (autoC.opp && get("ass_proposte", true)) autoC.propo = { fig: ok(dec.opp_chi) || dec.opp_chi === autoC.chi ? dec.opp_chi : autoC.chi, t: autoC.opp };
+          if (autoC.opp) { const of = ok(dec.opp_chi) || dec.opp_chi === autoC.chi ? dec.opp_chi : autoC.chi; if (main) { main.oppChi = of; put("ass_p_" + pid, Mm); } if (entrano() && get("ass_proposte", true)) autoC.propo = { fig: of, t: autoC.opp }; }
         }
         aggiorna();
       }
       // i colleghi non entrano da soli: chiedono il permesso, uno alla volta
       const pg = pratica(pid);
-      if (pg && autoC.coda.length) {
+      if (pg && autoC.coda.length && entrano()) {
         pg.giro = { coda: autoC.coda.filter((c, k, L) => ok(c.id) && L.findIndex((y) => y.id === c.id) === k).slice(0, 3).map((c) => ({ id: c.id, m: c.m, da: c.da || autoC.chi })), entrati: 0, chi: autoC.chi, domanda: autoC.domanda, opp: autoC.opp || "" };
         salvaLista(); mostraIngresso(pid);
       }
       A.fig = autoC.chi; aggiorna();
-      if (autoC.propo && haIA()) invia(`La regia dello studio ha visto questa opportunità per il cliente: «${autoC.propo.t}».\nSviluppala TU, di tua iniziativa, come PROPOSTA CONCRETA al titolare (non chiedergli se la vuole, non lasciarla in sospeso): 1) 👉 cosa ti consiglio di fare e perché conviene per raggiungere l'obiettivo del cliente; 2) quanto si risparmia o si guadagna (stima con cifre) e in quanto tempo; 3) requisiti, scadenze e rischi da evitare, con la fonte verificata; 4) il primo passo che faccio io adesso. Se dopo la verifica l'opportunità non regge, dillo in una riga e proponi l'alternativa migliore. Massimo 180 parole, frasi brevi, niente premesse.`, { pid, fig: autoC.propo.fig, nascondi: true, intervento: "💡 proposta dello studio, di sua iniziativa", web: true, webFacoltativo: true });
+      if (autoC.propo && haIA()) invia(promptProposta(autoC.propo.t), { pid, fig: autoC.propo.fig, nascondi: true, intervento: "💡 proposta dello studio, di sua iniziativa", web: true, webFacoltativo: true });
     }
     prossimoInCoda();
   }
+  // v206: con «Colleghi da soli: no» (predefinito) i colleghi e la proposta partono solo se li tocchi; «sì» = come prima (entrano uno dopo l'altro)
+  function entrano() { return get("ass_entrano", false); }
+  function promptProposta(t) { return `La regia dello studio ha visto questa opportunità per il cliente: «${t}».\nSviluppala TU, di tua iniziativa, come PROPOSTA CONCRETA al titolare (non chiedergli se la vuole, non lasciarla in sospeso): 1) 👉 cosa ti consiglio di fare e perché conviene per raggiungere l'obiettivo del cliente; 2) quanto si risparmia o si guadagna (stima con cifre) e in quanto tempo; 3) requisiti, scadenze e rischi da evitare, con la fonte verificata; 4) il primo passo che faccio io adesso. Se dopo la verifica l'opportunità non regge, dillo in una riga e proponi l'alternativa migliore. Massimo 180 parole, frasi brevi, niente premesse.`; }
   A.coda = A.coda || [];
   function prossimoInCoda() { if (!A.attesa && A.coda.length) { const j = A.coda.shift(); aggiorna(); setTimeout(() => invia(j.testo, j.opz), 250); } }
   function etichettaLavoro(testo, opz) { return opz.swDoc ? "🧰 " + opz.swDoc : opz.azione && AZIONI[opz.azione] ? AZIONI[opz.azione][0] : opz.modulo && MOD()[opz.modulo] ? "📄 " + MOD()[opz.modulo].nome : opz.revisione ? "🐟 Revisione" : "💬 " + String(testo || "").slice(0, 60); }
@@ -3955,7 +3994,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   function segna(scorri = true) {
     document.querySelectorAll("#studio-box .ass-leggo").forEach((e) => e.classList.remove("ass-leggo"));
     if (!L || !L.u.length) return; const u = L.u[Math.min(L.k, L.u.length - 1)], el = bloccoDi(u);
-    const bar = $("#ass-lbar"); if (bar) { const t = bar.querySelector(".ass-lbar-t"), pr = bar.querySelector(".ass-lbar-p i"), pl = bar.querySelector("[data-ass-lplay]"); if (t) t.textContent = `${L.stato === "pausa" ? "⏸ In pausa" : L.stato === "prep" ? "⏳ Preparo la voce" : "🔊 Leggo"} · frase ${Math.min(L.k + 1, L.u.length)} di ${L.u.length}`; if (pr) pr.style.width = Math.round((L.k / Math.max(1, L.u.length)) * 100) + "%"; if (pl) { pl.textContent = L.stato === "pausa" ? "▶️" : "⏸"; pl.setAttribute("aria-label", L.stato === "pausa" ? "Riprendi" : "Pausa"); } }
+    const bar = $("#ass-lbar"); if (bar) { const t = bar.querySelector(".ass-lbar-t"), pr = bar.querySelector(".ass-lbar-p i"), pl = bar.querySelector("[data-ass-lplay]"); if (t) t.textContent = L.stato === "pausa" ? "⏸ In pausa" : L.stato === "prep" ? "⏳ Preparo la voce" : "🔊 Leggo"; if (pr) pr.style.width = Math.round((L.k / Math.max(1, L.u.length)) * 100) + "%"; if (pl) { pl.textContent = L.stato === "pausa" ? "▶️" : "⏸"; pl.setAttribute("aria-label", L.stato === "pausa" ? "Riprendi" : "Pausa"); } }
     { const vn = document.querySelector(`#studio-box .ass-a[data-mi="${L.mi}"] .ass-vn`); if (vn) { const ii = vn.querySelector("i"), bb = vn.querySelector(".ass-vn-b"); vn.classList.add("qui"); if (ii) ii.style.width = Math.round((L.k / Math.max(1, L.u.length)) * 100) + "%"; if (bb) bb.textContent = L.stato === "pausa" ? "▶" : "⏸"; } }
     if (!el) return; el.classList.add("ass-leggo");
     if (scorri && L.stato === "play" && Date.now() - V.mano > 6000) { const r = el.getBoundingClientRect(), basso = window.innerHeight - 190; if (r.top < altoLettore() || r.bottom > basso) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
@@ -3964,20 +4003,11 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   // sta fuori dalla scheda (che ha un'animazione) così resta davvero fermo in alto mentre scorri
   function lettoreInAlto() { let d = document.getElementById("ass-lettore"); if (!d) { d = document.createElement("div"); d.id = "ass-lettore"; document.body.appendChild(d); } const c = d.firstElementChild; d.innerHTML = barraLettura(); if (c && d.firstElementChild) d.firstElementChild.style.animation = "none"; } // l'entrata animata solo la prima volta
   function barraLettura() {
-    const pid = A.aperta; if (!pid) return ""; const M = msgsDi(pid), qi = V.fronte[pid];
-    const legge = L && L.pid === pid; if (!legge && qi == null && !(V.libere && V.rec && V.recCampo === "ass-in")) return "";
-    const fig = (id) => FIGURE.find((x) => x.id === id) || { ic: "🤖", nome: "Assistente" };
-    const coda = []; if (qi != null) for (let k = qi; k < M.length; k++) { const m = M[k]; if (m.r === "a" && !m.req && !coda.includes(m.fig || "")) coda.push(m.fig || ""); }
-    const prep = A.attesa && A.inPratica === pid ? (A.passo || "Un collega sta preparando la risposta…") : "";
-    const qhtml = coda.length || prep ? `<div class="ass-lbar-q">${coda.length ? `<span>In coda: ${coda.map((id) => `${fig(id).ic} ${esc(fig(id).nome)}`).join(" · ")}</span>` : ""}${prep ? `<span class="ass-lbar-prep">⏳ ${esc(prep)}</span>` : ""}</div>` : "";
-    if (!legge && qi == null) return `<div class="ass-lbar ass-lbar-asc" id="ass-lbar"><div class="ass-lbar-h"><span class="ass-lbar-ic">🎧</span><span class="ass-lbar-n"><b>Ti ascolto…</b><small class="ass-lbar-t">Parla pure: quando fai una pausa invio io</small></span><button class="mini" data-ass-libere aria-label="Spegni conversazione continua">✕</button></div></div>`;
-    if (!legge) { const n = M.slice(qi).filter((m) => m.r === "a" && !m.req).length;
-      return `<div class="ass-lbar" id="ass-lbar"><div class="ass-lbar-h"><span class="ass-lbar-ic">📩</span><span class="ass-lbar-n"><b>${n === 1 ? "1 messaggio" : n + " messaggi"} in attesa</b><small class="ass-lbar-t">${V.on ? "▶ per ascoltarli in ordine, oppure leggi e tocca Avanti" : "Leggi con calma, poi tocca Avanti"}</small></span></div>${qhtml}<div class="ass-lbar-r">${V.on ? `<button class="mini ass-lplay" data-ass-lascolta aria-label="Ascolta il prossimo">▶</button>` : ""}<button class="pop-btn ass-lavanti" data-ass-lavanti>⏭ Avanti</button><button class="mini" data-ass-ltutti>Mostra tutti</button></div></div>`; }
-    const m = L.mi != null ? M[L.mi] || {} : {}, f = fig(L.x.fig || m.fig), chi = m.sintesi ? (m.verbale ? "📝 Verbale della riunione" : m.riu ? "🤝 Sintesi della riunione" : "🧭 Quadro finale") : `${esc(f.nome)}`;
-    const da = m.intervento ? m.intervento.replace(/^entra in riunione, /, "") : m.riu && !m.sintesi ? "parere in riunione" : "";
-    return `<div class="ass-lbar" id="ass-lbar"><div class="ass-lbar-p"><i style="width:${Math.round((L.k / Math.max(1, L.u.length)) * 100)}%"></i></div>
-      <div class="ass-lbar-h"><span class="ass-lbar-ic">${f.ic}</span><span class="ass-lbar-n"><b>${chi}</b><small class="ass-lbar-t">${L.stato === "pausa" ? "⏸ In pausa" : L.stato === "prep" ? "⏳ Preparo la voce" : "🔊 Leggo"} · frase ${Math.min(L.k + 1, L.u.length)} di ${L.u.length}</small>${da ? `<small class="ass-lbar-da">↪ ${esc(da)}</small>` : ""}</span><button class="mini" data-ass-lstop aria-label="Ferma e mostra tutto">✕</button></div>
-      ${qhtml}<div class="ass-lbar-r"><button class="mini" data-ass-lprev aria-label="Frase prima">⏪</button><button class="mini ass-lplay" data-ass-lplay aria-label="${L.stato === "pausa" ? "Riprendi" : "Pausa"}">${L.stato === "pausa" ? "▶️" : "⏸"}</button><button class="mini" data-ass-lnext aria-label="Frase dopo">⏩</button><button class="mini" data-ass-lvai aria-label="Vai al punto">📍</button><button class="pop-btn ass-lavanti" data-ass-lavanti aria-label="Passa al prossimo messaggio">⏭ ${coda.length ? "Prossimo" : "Salta"}</button></div></div>`;
+    // v206 REGOLA 3: niente riquadro grande. Solo mentre un audio suona (o è in pausa) c'è una striscia sottile: chi parla, ⏸/▶, ✕
+    const pid = A.aperta; if (!pid || !L || L.pid !== pid) return "";
+    const M = msgsDi(pid), m = L.mi != null ? M[L.mi] || {} : {}, f = FIGURE.find((x) => x.id === (L.x.fig || m.fig)) || { ic: "🤖", nome: "Assistente" };
+    const chi = m.sintesi ? (m.verbale ? "📝 Verbale" : m.riu ? "🤝 Sintesi della riunione" : "🧭 Quadro finale") : esc(f.nome);
+    return `<div class="ass-lbar ass-lbar-mini" id="ass-lbar"><div class="ass-lbar-p"><i style="width:${Math.round((L.k / Math.max(1, L.u.length)) * 100)}%"></i></div><div class="ass-lbar-h"><button class="mini ass-lplay" data-ass-lplay aria-label="${L.stato === "pausa" ? "Riprendi" : "Pausa"}">${L.stato === "pausa" ? "▶️" : "⏸"}</button><span class="ass-lbar-n" data-ass-lvai><b>${f.ic} ${chi}</b><small class="ass-lbar-t">${L.stato === "pausa" ? "⏸ In pausa" : L.stato === "prep" ? "⏳ Preparo la voce" : "🔊 Leggo"}</small></span><button class="mini" data-ass-lstop aria-label="Ferma l'audio">✕</button></div></div>`;
   }
   // voce del telefono: una frase alla volta (così si può mettere in pausa e riprendere dal punto giusto)
   function parlaDa() {
@@ -4071,7 +4101,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       const m = M[i]; if (!m) continue;
       if (m.r === "u") { delete V.fronte[pid]; continue; } // hai scritto tu: si vede tutto
       if (V.fronte[pid] != null || m.r !== "a") continue;
-      if (deveAspettare(pid, i, M)) V.fronte[pid] = i; else V.recenti.add(pid + ":" + i);
+      V.recenti.add(pid + ":" + i); // v206: ogni messaggio si vede subito (niente più «N messaggi in attesa · Avanti»)
     }
   }
   function svela(id) {
@@ -4168,7 +4198,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   // ---------- barra messaggi stile WhatsApp: scrivi o detta, rileggi, poi invia tu ----------
   const ICO = { mic: '<svg viewBox="0 0 24 24" class="wa-ic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>', invia: '<svg viewBox="0 0 24 24" class="wa-ic"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>', stop: '<svg viewBox="0 0 24 24" class="wa-ic"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' };
   // porta in vista l'ultimo messaggio, sopra la barra di scrittura
-  function vaiUltimo() { setTimeout(() => { if (lettoreAttivo()) return; const L = document.querySelectorAll("#studio-box .ass-a, #studio-box .ass-u"), x = L[L.length - 1]; if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80); }
+  function vaiUltimo() { setTimeout(() => { if (lettoreAttivo()) return; if (!A.seguo) { A.nuovi = (A.nuovi || 0) + 1; pillNuovi(); return; } const L = document.querySelectorAll("#studio-box .ass-a, #studio-box .ass-u, #studio-box .ass-scrive"), x = L[L.length - 1]; if (x) x.scrollIntoView({ block: "end", behavior: "smooth" }); }, 80); }
   // 🎧 conversazione continua (tipo Gemini Live): finita la risposta, il microfono si riapre da solo
   const SR_OK = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   function pillLibere() {
@@ -4184,7 +4214,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   }, 900);
   function barraMsg(id, testo, ph) {
     const reg = V.rec && V.recCampo === id, modo = reg ? "stop" : String(testo || "").trim() ? "invia" : "mic";
-    return `<div class="wa-bar${reg ? " wa-reg" : ""}"><textarea id="${id}" rows="1" placeholder="${esc(ph)}">${esc(testo || "")}</textarea><button class="wa-btn wa-${modo}" data-ass-wa="${id}" aria-label="${modo === "mic" ? "Parla" : modo === "stop" ? "Ho finito di parlare" : "Invia"}" ${A.attesa && modo === "invia" ? "disabled" : ""}>${ICO[modo]}</button></div>${A.whisperStato ? `<small class="wa-hint wa-whisper">${esc(A.whisperStato)}</small>` : ""}${reg ? `<small class="wa-hint">🔴 Ti sto ascoltando… tocca ⏹ quando hai finito: il testo resta qui da rileggere prima di inviarlo.</small>` : ""}`;
+    return `<div class="wa-bar${reg ? " wa-reg" : ""}"><textarea id="${id}" rows="1" placeholder="${esc(ph)}">${esc(testo || "")}</textarea><button class="wa-btn wa-${modo}" data-ass-wa="${id}" aria-label="${modo === "mic" ? "Parla" : modo === "stop" ? "Ho finito di parlare" : "Invia"}" >${ICO[modo]}</button></div>${A.whisperStato ? `<small class="wa-hint wa-whisper">${esc(A.whisperStato)}</small>` : ""}${reg ? `<small class="wa-hint">🔴 Ti sto ascoltando… tocca ⏹ quando hai finito: il testo resta qui da rileggere prima di inviarlo.</small>` : ""}`;
   }
   function aggiornaBarra(el) {
     if (!el || !el.id) return; const b = document.querySelector(`[data-ass-wa="${el.id}"]`); if (!b || (V.rec && V.recCampo === el.id)) return;
@@ -4196,13 +4226,13 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { A.errore = "La dettatura non è disponibile qui: usa il microfono della tastiera."; aggiorna(); return; }
     if (V.rec) { try { V.rec.stop(); } catch (e) {} return; }
-    pausaLettura();
+    if (L) { zitto(); lettoreInAlto(); } // v206: parli tu → l'audio si ferma e la striscia in alto sparisce
     if (!auto && window.Whisper && (Whisper.motore() === "whisper" || (Whisper.motore() === "cloudflare" && Whisper.cloudflare())) && Whisper.disponibile()) return dettaWhisper(idCampo);
     const r = new SR(), el = $("#" + idCampo), base = el ? el.value.trim() : ""; let fin = "";
     r.lang = "it-IT"; r.interimResults = true; r.continuous = true; V.invia = false; V.auto = !!auto; V.sentito = false; V.dettato = "";
     // mani libere: se non dici niente per 12 secondi mi fermo; dopo che hai parlato, una pausa di 2 secondi = invia
     if (auto) { clearTimeout(V.silT); V.silT = setTimeout(() => { if (V.rec === r && !V.sentito) { V.libPausa = true; try { r.stop(); } catch (e) {} } }, 12000); }
-    r.onresult = (ev) => { if (auto) { V.sentito = true; clearTimeout(V.silT); V.silT = setTimeout(() => { if (V.rec === r) try { r.stop(); } catch (e) {} }, 2000); } let tmp = ""; fin = ""; for (let k = 0; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript + " "; else tmp += x[0].transcript; } V.dettato = correggiDettatura((base ? base + " " : "") + fin + tmp).replace(/\s+/g, " ").trimStart(); const e2 = $("#" + idCampo); if (e2) e2.value = V.dettato; if (idCampo === "ass-in") A.bozza = V.dettato; };
+    r.onresult = (ev) => { if (auto) { V.sentito = true; clearTimeout(V.silT); V.silT = setTimeout(() => { if (V.rec === r) try { r.stop(); } catch (e) {} }, 2000); } let tmp = ""; fin = ""; for (let k = 0; k < ev.results.length; k++) { const x = ev.results[k]; if (x.isFinal) fin += x[0].transcript + " "; else tmp += x[0].transcript; } V.dettato = correggiDettatura((base ? base + " " : "") + fin + tmp).replace(/\s+/g, " ").trimStart(); if (idCampo === "ass-in") A.bozza = V.dettato; const e2 = $("#" + idCampo); if (e2) e2.value = V.dettato; if (idCampo === "ass-in") A.bozza = V.dettato; };
     r.onerror = (ev) => { if (V.auto && ev.error !== "no-speech") V.libPausa = true; if (ev.error === "not-allowed" || ev.error === "service-not-allowed") A.errore = "Consenti all'app l'uso del microfono per dettare."; };
     r.onend = () => {
       V.rec = null; const e2 = $("#" + idCampo); if (e2) e2.value = correggiDettatura(e2.value || V.dettato || ""); const txt = e2 ? e2.value.trim() : String(V.dettato || "").trim(); V.dettato = "";
@@ -4806,7 +4836,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   async function esporta() {
     const docs = [];
     try { for (const p of PR) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); } } catch (e) {}
-    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
+    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
     const dati = { app: "Rassegna-assistenti", v: 2, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico(), documenti: docs, impostazioni: imp };
     put("ass_ultimo_backup", Date.now());
     const a = document.createElement("a");
@@ -5275,7 +5305,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const gu = t.closest("[data-ass-guida]");
     if (gu) { const mid = gu.dataset.assGuida, m = MOD()[mid], p = pratica(A.aperta); if (!m || !p) return; A.modulo = null;
       invia(`Spiegami come procedere nel mio caso per: ${m.nome}`, { extra: `Sto compilando il modello "${m.nome}" (${m.norma || ""}). Spiegami passo passo come procedere nel MIO caso con i dati inseriti finora: cosa manca e quali dati raccogliere, cosa verificare prima, a quale ufficio e come si presenta, tempi, costi, errori da evitare. Spiega i termini tecnici di altre professioni in modo semplice ma senza banalizzare: chi legge è un tecnico edile esperto, non del settore specifico.\nDati inseriti:\n${datiPerIA(p, mid)}` }); return; }
-    if (t.closest("[data-ass-auto]")) { put("ass_auto", !get("ass_auto", true)); aggiorna(); return; }
+    if (t.closest("[data-ass-auto]")) { put("ass_entrano", !entrano()); aggiorna(); return; }
+    const osv = t.closest("[data-ass-oppsvil]");
+    if (osv) { const M = msgs(), m = M[+osv.dataset.assOppsvil]; if (m && m.opp) invia(promptProposta(m.opp), { fig: m.oppChi || m.fig || A.fig, nascondi: true, intervento: "💡 proposta dello studio, chiesta da te", web: true, webFacoltativo: true }); return; }
     if (t.closest("[data-ass-chiama]")) { A.chiama = !A.chiama; aggiorna(); return; }
     const ag = t.closest("[data-ass-aggiungi]");
     if (ag) { const p = pratica(A.aperta); if (p) { p.team = [...new Set([...(p.team || []), ag.dataset.assAggiungi])]; salvaLista(); A.fig = ag.dataset.assAggiungi; A.chiama = false; aggiorna(); } return; }

@@ -19,6 +19,13 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 7. I tecnici sono **consulenti scaltri**: autonomi, studiano da soli, incrociano ogni novità con ogni cliente e propongono la soluzione più conveniente. Si potenziano, non si riducono per risparmiare richieste.
 8. Ogni modifica al codice del Worker va ricopiata da Francesco su Cloudflare: diglielo sempre, e aggiorna la stringa `PONTE_CODICE` in `docs/assistenti.js` (è `JSON.stringify` del file).
 
+## Regole della chat coi tecnici (v206, scelte da Francesco)
+1. Quello che Francesco scrive o detta non si tocca mai (niente `A.bozza = ""` se non per il testo appena inviato da lui; `aggiorna()` non ricrea il campo attivo).
+2. Una domanda = una risposta: niente catene automatiche di messaggi; colleghi e opportunità sono tasti sotto la risposta (il giro automatico solo con `ass_entrano`).
+3. Niente riquadri grandi sopra la chat: l'audio parte dal ▶ nel messaggio; in alto solo una striscia sottile mentre suona; il microfono la chiude.
+4. La chat scende da sola solo se lui è già in fondo; altrimenti «↓ nuovi».
+5. Mentre lo studio lavora: una sola riga «sta scrivendo… ■ Ferma», e può scrivere/inviare (va in coda).
+
 ## Dove sta cosa
 - `docs/assistenti.js` lo Studio (tecnici, pratiche, chat, IA, ufficio H24); `docs/app.js` notizie e caricamento dati (`VERSIONE_APP`);
   `docs/locale.js` IA sul telefono (transformers.js, web-llm); `docs/whisper.js` dettatura; `docs/mappa.js` mappa e catasto.

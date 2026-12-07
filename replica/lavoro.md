@@ -493,3 +493,14 @@ Spunti dal toolkit open source ECC di affaan-m (github.com/affaan-m/ECC, licenza
 
 ## v205 (7 dic 2026) — Telegram: il token si perdeva
 - Il vero motivo dell'errore: collegaTelegram() ridisegnava il pannello (aggiorna) PRIMA di leggere il campo, che quindi arrivava vuoto («incolla prima il token…» / al Worker «non sembra di BotFather»). Ora legge il campo prima, lo tiene in A.tgTok e il campo lo mostra di nuovo se il pannello si ridisegna.
+
+## v206 (7 dic 2026) — chat coi tecnici: 5 regole semplici
+Francesco: «all'improvviso, mentre faccio una richiesta, si intasa, si sovrascrive» e il riquadro in alto non gli piaceva. Rifatto con IA finte:
+una domanda produceva 9 messaggi e 10 chiamate in 30 s, e ogni risposta di un collega svuotava il riquadro di scrittura («Poi chiedi anche per il condono del garage» → «l garage»).
+Regole prese da ChatGPT/Claude/WhatsApp/Open WebUI, scelte tutte e 5 da Francesco:
+1. **Il testo che scrivi o detti non si tocca mai**: `svuotaBozza(testo)` svuota solo se il testo è quello appena inviato; `ridisegnaTenendo()` in `aggiorna()` lascia al suo posto il campo con il cursore (niente tastiera che si chiude); la dettatura scrive anche in `A.bozza`.
+2. **Una domanda = una risposta**: la regia resta (consulenti scaltri) ma i colleghi non entrano da soli: sotto la risposta «Chiedi anche a» (chip `data-ass-bussa`), «⏳ Più avanti servirà», riga «💡 Opportunità … 👉 Sviluppala» (`data-ass-oppsvil`, `m.oppChi`, `promptProposta`). Vecchio giro automatico facoltativo: chip «🚪 Colleghi da soli: sì/no» = chiave **`ass_entrano`** (predefinito no).
+3. **Via il riquadro in alto**: niente più messaggi nascosti dietro «Avanti» (sorveglia non imposta più `V.fronte`); `barraLettura()` è una striscia sottile solo mentre suona un audio (⏸/▶, nome, ✕); il microfono ferma l'audio (`zitto()`).
+4. **Scorrimento**: `A.seguo` (sei in fondo?) decide se la chat scende da sola; se stai leggendo più su compare «↓ N nuovi» (`#ass-nuovi`, `pillNuovi`). Quando scrivi tu si torna in fondo.
+5. **Una riga «✍️ X sta scrivendo… ■ Ferma»** (`.ass-scrive`) al posto del riquadro di attesa; il tasto Invia non è più disattivato: il messaggio va in coda.
+Test: `replica/test/e2e/chat_regole_semplici.py` (porta 8806, tutto ok). `bussa.py` e `proposte_auto.py` ora accendono `ass_entrano` (provano il giro facoltativo). `indietro_audio.py` falliva già su v205.

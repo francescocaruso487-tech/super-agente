@@ -1,3 +1,4 @@
+# v206: questo test prova il giro automatico dei colleghi, che ora è facoltativo («Colleghi da soli: sì», ass_entrano)
 # v190: l'«Opportunità» della regia non resta un banner da interpretare: il tecnico la sviluppa da solo come proposta concreta.
 # Anche: JSON della regia scritto storto (```json, virgola in più) letto lo stesso. Server: cd docs && python3 -m http.server 8792
 import json, sys
@@ -11,7 +12,7 @@ def orr(r):
     elif "TITOLO DA PROGETTO" in tutto: txt = "Sanatoria veranda – Caserta"
     else: log.append("risposta"); txt = "Per la veranda serve la sanatoria (accertamento di conformità).\n\n👉 La mia proposta: partiamo dal rilievo."
     return r.fulfill(json={"choices": [{"message": {"content": txt}}], "usage": {"total_tokens": 300}}, headers=H)
-INIT = "if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_libere','false');localStorage.setItem('ass_libere_fix187','true');localStorage.setItem('ass_auto','true');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_okey',JSON.stringify('sk-or-v1-'+'a'.repeat(40)));}"
+INIT = "if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_libere','false');localStorage.setItem('ass_libere_fix187','true');localStorage.setItem('ass_auto','true');localStorage.setItem('ass_entrano','true');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_okey',JSON.stringify('sk-or-v1-'+'a'.repeat(40)));}"
 def ok(c, cosa):
     print(("  ✓ " if c else "  ✗ ") + cosa)
     if not c: KO.append(cosa)
@@ -31,7 +32,7 @@ with sync_playwright() as p:
     ok(len(pr) == 1 and pr[0].get("fig") == "commercialista", f"proposta scritta dal tecnico giusto: {[m.get('fig') for m in pr]}")
     ok(any(m.get("opp") for m in M), "JSON della regia scritto storto letto lo stesso")
     txt = pg.evaluate("document.querySelector('.ass-opp')?.innerText||''")
-    ok("Proposta dello studio" in txt and "sviluppata qui sotto" in txt, f"banner chiaro: {txt[:90]}")
+    ok("Opportunità" in txt and "sviluppata qui sotto" in txt, f"banner chiaro: {txt[:90]}")
     ok(not errs, f"nessun errore JS {errs}")
     b.close()
 print("TUTTO OK" if not KO else f"FALLITI {len(KO)}: {KO}"); sys.exit(1 if KO else 0)
