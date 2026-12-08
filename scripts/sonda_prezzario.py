@@ -39,13 +39,16 @@ print(sorted(api)[:150])
 print("== Dove il programma usa gli indirizzi del prezzario (pezzi di testo)")
 if "rs" in dir() and rs is not None:
     T = rs.text
-    for kw in ["apillppv2", "apiUrl", "baseUrl", "apiBase", "environment", "export-type", "download-document", "xlsx", "csv", "xml"]:
-        for m in list(re.finditer(re.escape(kw), T))[:6]:
-            print(f"  [{kw}] ...{T[max(0, m.start() - 250):m.end() + 250]}...".replace("\n", " "))
+    for kw in ["config.json", "assets/config", ".import(", "export-price-list-front-end", "apillppv2-years-v2", "apillppv2-price-list", "process-state", "exportType=", "export-types"]:
+        for m in list(re.finditer(re.escape(kw), T))[:3]:
+            print(f"  [{kw}] ...{T[max(0, m.start() - 700):m.end() + 700]}...".replace("\n", " "))
+    for c in re.findall(r'["`\']([A-Za-z0-9_/.\-]*config[A-Za-z0-9_\-]*\.json)["`\']', T)[:5]:
+        rc = prendi(urllib.parse.urljoin(BASE, c), "config")
+        if rc is not None and rc.status_code == 200: print("   ", rc.text[:1500])
 print("== Prove su indirizzi tipici (solo lettura)")
-for p in ["robots.txt", "api", "api/prezzari", "api/v1/prezzari", "swagger", "openapi.json", "sitemap.xml"]:
+for p in []:
     r2 = prendi(urllib.parse.urljoin(BASE, p), "prova")
     if r2 is not None and r2.status_code == 200 and len(r2.content) < 200000: print("   ", r2.text[:800].replace("\n", " "))
-for l in sorted(interessanti)[:10]:
+for l in []:
     prendi(l, "file")
 print("FINE")
