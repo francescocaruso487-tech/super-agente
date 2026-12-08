@@ -31,6 +31,7 @@ export default {
     if (host === "studio") return studio(req, env, ctx, resto[0], h);
     if (host === "cf") return iaCloudflare(req, env, resto.join("/"), h);
     if (host === "aeree") return aeree(req, u, h);
+    if (host === "geo") return geo(req, u, h);
     if (host === "leggi") return leggiPagina(req, env, ctx, h);
     if (host === "tg") return telegram(req, env, ctx, resto[0] || "");
     if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true, ai: !!AIB, browser: !!(env && env.BROWSER) }, h, host ? 403 : 200);
@@ -113,6 +114,23 @@ async function aeree(req, u, h) {
   const r = await fetch("http://wms.pcn.minambiente.it/ogc" + u.search, { cf: { cacheTtl: 604800, cacheEverything: true } });
   const out = new Headers(h); out.set("Content-Type", r.headers.get("content-type") || "image/png"); out.set("Cache-Control", "public, max-age=604800");
   return new Response(r.body, { status: r.status, headers: out });
+}
+
+// ---------- 🧭 MOTORE DELLE MAPPE (v216): alcuni portali pubblici (ISPRA, Open-Meteo, OpenStreetMap, PVGIS, SITAP) non rispondono
+// al browser del telefono (CORS) o solo in http: le loro domande passano di qui. SOLO verso questi portali, GET o POST piccoli,
+// risposte GET in cache 1 giorno. Niente dati dei clienti: passano solo coordinate e domande cartografiche.
+const GEO = /^(sinacloud\.isprambiente\.it|api\.open-meteo\.com|overpass-api\.de|overpass\.private\.coffee|re\.jrc\.ec\.europa\.eu|sitap\.cultura\.gov\.it|sitap\.beniculturali\.it|geomaps\.regione\.campania\.it|carto\.cs\.ingv\.it)$/;
+async function geo(req, u, h) {
+  let t; try { t = new URL(u.searchParams.get("u") || ""); } catch (e) { return json({ errore: "indirizzo non valido" }, h, 400); }
+  if (!/^https?:$/.test(t.protocol) || !GEO.test(t.hostname)) return json({ errore: "solo portali delle mappe" }, h, 400);
+  if (req.method !== "GET" && req.method !== "POST") return json({ errore: "usa GET o POST" }, h, 405);
+  const body = req.method === "POST" ? await req.text() : undefined; if (body && body.length > 4000) return json({ errore: "domanda troppo lunga" }, h, 413);
+  try {
+    if (t.port) return json({ errore: "porta non ammessa" }, h, 400);
+    const r = await fetch(t.href, { method: req.method, redirect: "manual", headers: { "User-Agent": "SuperAgente-mappe/1.0", ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, body, ...(body ? {} : { cf: { cacheTtl: 86400, cacheEverything: true } }) });
+    const out = new Headers(h); out.set("Content-Type", r.headers.get("content-type") || "application/json"); out.set("Cache-Control", "public, max-age=3600");
+    return new Response(r.body, { status: r.status, headers: out });
+  } catch (e) { return json({ errore: String(e.message || e).slice(0, 160) }, h, 502); }
 }
 
 // ---------- 📖 LEGGI QUESTA PAGINA (v210): idea presa da obscura (browser per agenti, Apache-2.0), da cui Cloudflare è partito

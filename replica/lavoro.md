@@ -708,3 +708,17 @@ il ragionamento lo legge sempre prima il titolare, niente familiari (il cliente 
 Controlli fatti: amico_fiducia.py e buongiorno_firma_schede.py TUTTO OK, guardia_web OK, controlli_base OK, ESLint 0 errori.
 Revisione separata: corretta la notifica che diceva «verificato sul web» anche senza fonti; accolti i dubbi (anagrafica della pratica aperta
 non più mandata, nomi tolti a parole intere, bozza del messaggio salvata a ogni tasto, tolto `amicoNo` mai scritto).
+
+## v217 (8/12) — la mappa diventa un motore dello studio (prima ondata delle idee 1–25)
+- `docs/geo.js` nuovo «motore delle mappe»: interroga Regione Campania (vincolo idrogeologico, Natura 2000, parchi, strumento urbanistico, uso del suolo, cavità, ASL),
+  ISPRA (frane e alluvioni PAI), INGV (ag) + zona sismica dei Comuni (Protezione Civile) con «Controllo tra fonti», zona climatica (DPR 412/1993),
+  quota (Open-Meteo), OpenStreetMap/Overpass (fiume 150 m e 10 m, cimitero 200 m, ferrovia 30 m, strade, elettrodotti, bosco). Ogni riga ha esito e fonte.
+  Diretto se il portale lo permette (`docs/data/portali.json`, bot `scripts/portali_mappe.py` ogni lunedì), altrimenti dal ponte `/geo` (solo 9 portali, niente porte, niente reindirizzamenti).
+- Mappa: al tocco riga veloce (UTM, quota, zona sismica e climatica) e tasto «🧭 Scheda completa» con «Metti la scheda nella pratica»; frane/alluvioni del pannello ora passano da `Geo.chiama`.
+- Pratica, tab Dati: «📍 Il luogo» si compila da solo (`aggiornaLuogo`, `p.luogo` con `chiave` del punto: se cambia particella o punto la scheda scade e si rifà),
+  «🔄 Aggiorna», «📄 Quadro dei vincoli nel Faldone» (docx). I tecnici ricevono i dati della mappa come [Mx] senza coordinate (`luogoIA`), segnaposto `LUOGO.*` per i moduli;
+  in chat le domande su vincoli/fasce/sismica aspettano al massimo 15 s la scheda fresca.
+- Test: `replica/test/e2e/mappa_luogo.py` (porta 8792), `replica/test/worker/geo_ponte.mjs`.
+Controlli fatti: mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; tutti i test del Worker OK; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
+Revisione separata: corretta la scheda che poteva restare del punto vecchio (chiave del punto, nuova ricerca se il punto cambia durante la prima); accolti i dubbi sul ponte
+(niente reindirizzamenti né porte), messaggio se il Word non si crea, parole chiave della chat più strette. Lasciati: ponte senza password (come le altre rotte), spazio ~5-10 KB per pratica.

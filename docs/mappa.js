@@ -179,7 +179,7 @@
   }
   // cosa dice il PAI nel punto toccato (indicativo: fa fede il piano dell'Autorità di bacino)
   async function rischioInPunto(la, lo) {
-    const q = (u) => fetch(`${u}/identify?f=json&geometry=${lo},${la}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&returnGeometry=false&mapExtent=${lo - 0.005},${la - 0.005},${lo + 0.005},${la + 0.005}&imageDisplay=400,400,96`).then((r) => r.json());
+    const q = (u) => { const url = `${u}/identify?f=json&geometry=${lo},${la}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&returnGeometry=false&mapExtent=${lo - 0.005},${la - 0.005},${lo + 0.005},${la + 0.005}&imageDisplay=400,400,96`; return window.Geo ? Geo.chiama(url) : fetch(url).then((r) => r.json()); };
     const [fr, al] = await Promise.all([q(RISCHIO.frane).catch(() => null), q(RISCHIO.alluv).catch(() => null)]);
     const f = fr && (fr.results || []).map((x) => (x.attributes || {}).per_fr_ita || x.value).filter(Boolean);
     const a = al && (al.results || []).sort((x, y) => x.layerId - y.layerId).map((x) => x.layerName).filter(Boolean);
@@ -202,7 +202,7 @@
 
   // ---------- pannello informazioni ----------
   // pannello in basso: si chiude con ✕ (o col tasto indietro), si riduce con ▾ e si riduce da solo quando sposti la mappa
-  function pannello(html) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
+  function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
   function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
   function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
   async function mostra(info) {
@@ -218,7 +218,7 @@
     } else {
       h += `<b>📍 ${esc(comune || "Punto scelto")}</b><small>${info.noIdx ? "Questo comune non è ancora pronto per riconoscere le particelle al tocco: leggi il numero sulla mappa. " + (info.chiesto === "ok" || info.chiesto === "già" ? "Ho chiesto di prepararlo: sarà pronto entro circa un'ora." : "") : "Qui non c'è una particella (strada, acqua o fuori mappa)."}</small>`;
     }
-    h += `<div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div id="mp-ris"><small>⏳ Controllo frane e alluvioni…</small></div><div class="mp-az">`;
+    h += `<div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div id="mp-ris"><small>⏳ Controllo frane e alluvioni…</small></div><div id="mp-punto"></div><div class="mp-az"><button class="pop-btn" data-mp="scheda">🧭 Scheda completa: vincoli, rischi e fasce</button>`;
     if (P && P.length) {
       if (ctx.usa) h += `<button class="pop-btn" data-mp="usa">📁 Metti nella pratica</button>`;
       if (ctx.faldone) h += `<button class="pop-btn sec" data-mp="estratto">📎 Estratto nel Faldone</button>`;
@@ -230,6 +230,8 @@
     h += `<a class="pop-btn sec" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}" target="_blank" rel="noopener">🚶 Street View</a>`;
     h += `<a class="pop-btn sec" href="https://sitap.cultura.gov.it/" target="_blank" rel="noopener">🏛️ Vincoli paesaggistici (SITAP)</a></div>`;
     pannello(h);
+    if (window.Geo) comuneEsigla(comune).then((cs) => Geo.rapido({ la, lo, comune: cs[0], sigla: cs[1] })).then((L) => { const el = $("#mp-punto"); if (!el || ultimo !== info) return;
+      el.innerHTML = `<small>${L.map((r) => `${esc(r.k.replace(/ \(.*$/, "").replace(/ e gradi giorno$/, ""))}: <b>${esc(r.v.replace(/ \(.*$/, "").replace(/ · quota della casa.*$/, ""))}</b>`).join(" · ")}</small>`; }).catch(() => {});
     rischioInPunto(la, lo).then((r) => { const el = $("#mp-ris"); if (!el || ultimo !== info) return; info.rischio = r;
       if (r.frane == null && r.alluv == null) { el.innerHTML = `<small>⚠️ Frane e alluvioni: il servizio ISPRA non risponde ora.</small>`; return; }
       const t = (v, n) => v == null ? `${n}: non verificato` : v ? `${n}: <b>${esc(v)}</b>` : `${n}: nessuna area PAI`;
@@ -439,6 +441,11 @@
     attesaGps = { ultimo: ultimoVisto, timer: setTimeout(() => { if (!attesaGps) return; attesaGps = null; segui = false; chipQui(); msg("Il GPS non risponde ancora." + (ultimoVisto ? " Ti mostro l'ultimo punto guardato." : "")); }, 20000) };
   }
 
+  // nome del Comune e sigla della provincia (per la zona sismica e climatica)
+  async function comuneEsigla(nome) { const c = nome ? await comuneDaNome(nome) : null; return c ? [titolo(c[0]), c[2] || ""] : [nome || "", ""]; }
+  // centro di una particella (per le pratiche che hanno foglio e particella ma non il punto)
+  async function centroParticella(comune, foglio, particella, sez) { return dovePratica({ comune, foglio, particella, sez }); }
+
   // ---------- 📁 pratiche e 📷 foto del sopralluogo sulla mappa ----------
   const spillo = (col, ic, testo) => new ol.style.Style({ image: new ol.style.Circle({ radius: 13, fill: new ol.style.Fill({ color: col }), stroke: new ol.style.Stroke({ color: "#fff", width: 2 }) }),
     text: new ol.style.Text({ text: ic, font: "14px system-ui, sans-serif" }) });
@@ -478,6 +485,13 @@
     const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;
     if (az === "chiudi") { chiudi(); return; }
     if (az === "chiudi-info") { chiudiInfo(); return; }
+    if (az === "scheda" && window.Geo && ultimo) { const I = ultimo; b.textContent = "⏳ Interrogo i portali…"; b.disabled = true;
+      try { const cs = await comuneEsigla(I.comune), S = await Geo.scheda({ la: I.la, lo: I.lo, comune: cs[0], sigla: cs[1], foglio: I.foglio ? String(I.foglio) : "", particella: I.part || "", superficie: Math.round(I.area || 0), omi: I.omi });
+        if (ultimo !== I) return; I.scheda = S;
+        pannello(`<b>🧭 Scheda del punto${I.comune ? " · " + esc(I.comune) : ""}${I.foglio ? ` · fg ${esc(I.foglio)} part. ${esc(I.part)}` : ""}</b>${Geo.html(S, esc)}<div class="mp-az">${ctx.luogo ? `<button class="pop-btn" data-mp="luogo">📁 Metti la scheda nella pratica</button>` : ""}<button class="pop-btn sec" data-mp="indietro-punto">📍 Torna al punto</button></div>`, true);
+      } catch (x) { b.textContent = "Non riuscito: riprova"; b.disabled = false; } return; }
+    if (az === "luogo" && ctx.luogo && ultimo && ultimo.scheda) { ctx.luogo(ultimo.scheda, { la: ultimo.la, lo: ultimo.lo }); b.textContent = "Nella pratica ✓"; return; }
+    if (az === "indietro-punto" && ultimo) { mostra(ultimo); return; }
     if (az === "riduci") { riduci(); return; }
     if (az === "vai") return cerca($("#mp-q").value);
     if (az === "misura") { if (mis) { G.pulisci("mis"); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
@@ -551,6 +565,6 @@
 
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
   MP.indietro = () => chiudiInfo() || chiudi();
-  Object.assign(MP, { localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0) });
+  Object.assign(MP, { centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0) });
   window.Mappa = MP;
 })();
