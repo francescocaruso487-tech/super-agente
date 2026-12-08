@@ -1,14 +1,33 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v213";
+const VERSIONE = "v214";
 // librerie pesanti (lettore documenti): non cambiano tra le versioni, si scaricano una volta sola
 const VENDOR = "vendor-ocr-5.1.1";
-const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "calcoli.js", "guide.js", "attrezzi.js", "assistenti.js", "mappa.js", "whisper.js", "locale.js", "ui.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "calcoli.js", "guide.js", "attrezzi.js", "assistenti.js", "mappa.js", "whisper.js", "locale.js", "ui.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "bim.js", "prezzario.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR && k !== "condivisi" && k !== "prezzario-dati").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// 📤 v214: «Condividi → Super Agente» (Web Share Target). Android manda qui i file e i testi condivisi da WhatsApp, Gmail, Galleria…
+// Si mettono da parte nella cache «condivisi» (restano sul telefono) e si apre l'app, che li propone per la pratica giusta.
+self.addEventListener("fetch", (e) => {
+  const req = e.request, u = new URL(req.url);
+  if (req.method !== "POST" || u.origin !== location.origin || !u.pathname.endsWith("/condividi")) return;
+  e.respondWith((async () => {
+    try {
+      const f = await req.formData(), c = await caches.open("condivisi"), t = Date.now();
+      const testo = [f.get("title"), f.get("text"), f.get("url")].filter((x) => typeof x === "string" && x.trim()).join("\n").slice(0, 4000);
+      let i = 0;
+      for (const x of f.getAll("file")) {
+        if (!x || typeof x === "string" || !x.size) continue;
+        await c.put(new Request("./condivisi/" + t + "-" + i++), new Response(x, { headers: { "content-type": x.type || "application/octet-stream", "x-nome": encodeURIComponent(x.name || "file"), "x-testo": encodeURIComponent(testo.slice(0, 1500)) } }));
+      }
+      if (!i && testo) await c.put(new Request("./condivisi/" + t + "-t"), new Response(testo, { headers: { "content-type": "text/plain;charset=utf-8", "x-nome": encodeURIComponent("Testo condiviso"), "x-testo": "" } }));
+    } catch (err) { /* se qualcosa va storto si apre comunque l'app */ }
+    return Response.redirect(new URL("./?vai=condivisi", location.href).href, 303);
+  })());
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request;

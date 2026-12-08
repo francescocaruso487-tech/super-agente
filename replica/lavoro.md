@@ -637,3 +637,32 @@ Idee prese dai progetti di agenti più usati su GitHub/GitLab (Ralph loop di ver
   `ass_lezioni` e `ass_lez_tel` nella copia di sicurezza; dubbi accolti: tappa in chiave piccola a parte (`cervelli_tappa`, meno CPU),
   impronta «stesso risultato» salvata solo per i risultati puliti/notificati, la prova del funzionario urgente passa prima della lavagna,
   diario onesto se il secondo tentativo sul telefono fallisce, lezioni sempre passate da `maschera`.
+
+## v214 (8/12/2026) — Condividi, pagina per il cliente, BIM in 3D, prezzario Campania
+Scelte di Francesco dalla rosa dell'8/12 (NO allo studio dentro l'app Claude). Tutto dal telefono.
+- 📤 **Condividi → Super Agente**: `share_target` nel manifest (POST `./condividi`, PDF/immagini/IFC/testo). Il service worker salva i file
+  nella cache «condivisi» e riapre l'app su `?vai=condivisi`; `ritiraCondivisi` li mette nel Faldone in attesa (pid `_cond`, `ass_cond` max 40),
+  `indovinaPratica` (senza IA: nome del cliente, titolo, comune) propone la pratica; riquadro «📤 Condivisi con l'app» nello Studio.
+- 👥 **Pagina per il cliente**: link segreto (token 40 hex) dal Faldone (`bloccoCliente`, con WhatsApp). Sul ponte va il MINIMO
+  (`datiCliente`: titolo senza nome, fasi, documenti mancanti, prossimo passo, messaggio, nome/telefono dello STUDIO) in KV `cli_<tok>`
+  per 180 giorni; rotta pubblica `/cliente/<tok>` (CSP stretta, noindex) con caricamento di foto/PDF (max 10 MB, 20 file, KV `cuf_` 30 gg),
+  avviso ntfy/Telegram senza nome; l'app li ritira (`daPaginaCliente`) nel Faldone. Si ripubblica da sola a ogni sync se cambia.
+- 🧊 **Visore BIM**: `docs/bim.js` + `vendor/bim-0.0.81` (three.js + web-ifc, MPL-2.0/MIT, caricati solo quando servono). Apre gli .ifc
+  del Faldone (fino a 150 MB, non vanno all'IA) o da Altro → «Modello 3D (BIM)»: piani uno alla volta, taglio, misura tra due punti, tocco = cos'è.
+- 💶 **Prezzario Campania**: `docs/prezzario.js` (SheetJS 0.18.5 in vendor, Apache-2.0). Il portale della Regione blocca i robot dal sandbox
+  (403) ed è un'app in JavaScript: Francesco scarica il file (XLS/CSV/XML) dal portale sul telefono e lo carica nel computo; resta nel telefono
+  (cache «prezzario-dati», `ass_prezzario`). «🔎 Prezzario» su ogni voce + «Usa»; `proponiVoci` passa all'IA i 60 candidati e, se il codice
+  esiste (`PREZZARIO.voce`), prezzo e unità sono SEMPRE quelli della Regione. Sempre aggiornato: avviso se l'anno è passato o se la sentinella
+  «reg-lp» (pagina lavori pubblici e prezzario) vede un cambio dopo il caricamento. CSV decodificato a mano (UTF-8 o Windows-1252).
+- Francesco deve ricopiare il codice del ponte su Cloudflare (rotte `/cliente/*`, `/studio/cliente`).
+- Test: `replica/test/worker/cliente_v214.mjs`, `replica/test/e2e/novita_v214.py` (porta 8814, IFC di esempio in `e2e/dati`).
+- Controlli fatti: `controlli_base.py` (con il nuovo controllo «ogni emoji di icone.js ha il suo disegno»), `guardia_web.py`, ESLint, tutti i 9
+  test del Worker (cliente_v214 18 prove), e2e `novita_v214.py` (condividi, pagina cliente, BIM, prezzario: TUTTO OK) e tutti i 111 e2e:
+  le 18 prove vecchie che non passano falliscono uguali sulla v213 (pannelli cambiati in versioni passate); `idee_v202` e `titolo_progetto`
+  passano da sole (lente solo con 6 prove insieme). Revisore separato, corretti: il service worker cancellava a ogni aggiornamento le cache
+  «condivisi» e «prezzario-dati» (ora restano; se il prezzario sparisce lo dice); documento del cliente doppio con due ritiri insieme
+  (`A.cliRit`); pratica eliminata → link del cliente spento e i file arrivati dopo vanno tra i Condivisi invece di perdersi; nome del file
+  del cliente tolto dalla notifica ntfy; icone 🧊 e ➕ vuote (mancava il disegno); `_cond` e `ass_cond` nella copia di sicurezza (+ errore
+  della copia mostrato). Dubbi accolti: tetto ai file condivisi (40 MB, 150 MB per gli IFC), lista dei condivisi riletta prima di salvarla,
+  visore 3D chiuso mentre carica. Lasciati: ritardo di sincronizzazione del KV tra sedi (stesso schema già usato per Telegram); documenti
+  del cliente sul KV fino al ritiro (max 30 giorni), scelta di Francesco.

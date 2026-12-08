@@ -20,6 +20,8 @@ let AIB = null; // associazione Workers AI (env.AI), letta a ogni richiesta e a 
 const json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, "Content-Type": "application/json" } });
 export default {
   async fetch(req, env, ctx) {
+    // 👥 v214: la pagina del cliente si apre da qualsiasi telefono (non dall'app), quindi viene prima del controllo sull'origine
+    if (new URL(req.url).pathname.startsWith("/cliente/")) return paginaCliente(req, env, ctx, new URL(req.url));
     const o = req.headers.get("Origin") || "";
     const h = { "Access-Control-Allow-Origin": o || APP, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "authorization,content-type,x-studio", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
     if (o && o !== APP) return new Response("Solo per l'app Super Agente", { status: 403, headers: h });
@@ -42,6 +44,65 @@ export default {
     const leggero = /^\*\/\d+ /.test(String((ev && ev.cron) || "")); // il Cron «*/5 * * * *» fa solo promemoria e resoconto; quello di ogni ora fa tutto
     ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? null : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).then(() => cervelliH24(env).catch(() => {})))); },
 };
+
+// ---------- 👥 PAGINA PER IL CLIENTE (v214): un link personale per ogni pratica, creato dal titolare nell'app ----------
+// Il cliente vede a che punto è la pratica, cosa manca da parte sua e il messaggio dello studio, e carica foto o PDF.
+// Sul Worker c'è solo il MINIMO: titolo senza nome, fase, documenti che mancano, messaggio scritto dal titolare, recapiti dello studio.
+// Niente nomi, codici fiscali o indirizzi del cliente. Il link è segreto (40 caratteri a caso), si toglie con un tocco e scade da solo.
+// I file caricati restano qui al massimo 30 giorni: l'app li ritira nel Faldone e li cancella. Al massimo 20 file da 10 MB per pratica.
+const CLI_MB = 10e6, CLI_MAX = 20;
+async function paginaCliente(req, env, ctx, u) {
+  const [, , tok, az] = u.pathname.split("/"), hh = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };
+  const html = (P, s) => new Response(htmlCliente(P), { status: s || 200, headers: { ...hh, "Content-Type": "text/html;charset=utf-8", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; form-action 'none'; frame-ancestors 'none'" } });
+  if (!env.STUDIO || !/^[0-9a-f]{40}$/.test(tok || "")) return html(null, 404);
+  const P = await leggi(env, "cli_" + tok, null);
+  if (!P || (P.scade && Date.now() > P.scade)) return az ? json({ errore: "Il link non è più attivo: chieda allo studio." }, hh, 404) : html(null, 404);
+  if (!az && req.method === "GET") return html(P);
+  if (az === "carica" && req.method === "POST") {
+    if ((P.up || []).length >= CLI_MAX) return json({ errore: `Ha già mandato ${CLI_MAX} file: per gli altri li porti o li mandi allo studio.` }, hh, 429);
+    const mime = String(req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(mime)) return json({ errore: "Si possono mandare solo foto o PDF." }, hh, 415);
+    if (+(req.headers.get("content-length") || 0) > CLI_MB) return json({ errore: "Il file deve essere più piccolo di 10 MB." }, hh, 413);
+    const b = await req.arrayBuffer(); if (!b.byteLength || b.byteLength > CLI_MB) return json({ errore: "Il file deve essere più piccolo di 10 MB." }, hh, 413);
+    let nome = "documento"; try { nome = decodeURIComponent(req.headers.get("x-nome") || "documento"); } catch (e) {}
+    nome = nome.replace(/[^\w .,()àèéìòù'-]/gi, "_").slice(0, 80) || "documento";
+    const id = "cu" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ora = Date.now();
+    await env.STUDIO.put("cuf_" + id, b, { metadata: { mime, nome }, expirationTtl: 30 * 86400 });
+    P.up = [...(P.up || []), { id, nome, size: b.byteLength, d: ora }]; await scrivi(env, "cli_" + tok, P);
+    const C = await leggi(env, "cli_in", []); C.push({ id, pid: P.pid, nome, mime, size: b.byteLength, d: ora }); await scrivi(env, "cli_in", C.slice(-80));
+    const d = await leggi(env, "dati", {});
+    if (d.ntfy) { const app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(P.pid); let title = `📥 Documento dal cliente · ${P.titolo || "pratica"}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
+      ctx.waitUntil(fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: [`Il cliente ha mandato ${/^image\//.test(mime) ? "una foto" : "un PDF"} dalla sua pagina.`, "👉 Apri l'app: entra da solo nel Faldone della pratica.", "— Pagina del cliente"].join("\n"), tags: ["inbox_tray"], priority: 3, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {})); }
+    ctx.waitUntil(tgManda(env, `📥 <b>Documento dal cliente</b> · ${tgEsc(P.titolo || "pratica")}\n\n«${tgEsc(nome)}» dalla sua pagina. Entra nel Faldone quando apri l'app.`).catch(() => {}));
+    return json({ ok: true, up: P.up.map((x) => ({ nome: x.nome, d: x.d })) }, hh);
+  }
+  return json({ errore: "indirizzo sconosciuto" }, hh, 404);
+}
+async function studioCliente(req, env, h) {
+  const b = await req.json().catch(() => ({})), tok = String(b.tok || "");
+  if (!/^[0-9a-f]{40}$/.test(tok)) return json({ ok: false, errore: "link non valido" }, h, 400);
+  if (b.via) { await env.STUDIO.delete("cli_" + tok); return json({ ok: true }, h); }
+  const v = await leggi(env, "cli_" + tok, null), x = b.dati || {}, cl = (t, n) => String(t || "").slice(0, n), arr = (a, k, n) => (Array.isArray(a) ? a : []).slice(0, k).map((y) => cl(y, n));
+  const P = { pid: cl(b.pid, 40), titolo: cl(x.titolo, 120), fasi: arr(x.fasi, 6, 30), fase: Math.max(0, Math.min(5, +x.fase || 0)), manca: arr(x.manca, 15, 200), passo: cl(x.passo, 300), msg: cl(x.msg, 1200),
+    studio: { nome: cl((x.studio || {}).nome, 80), tel: cl((x.studio || {}).tel, 30), email: cl((x.studio || {}).email, 80) }, agg: Date.now(), scade: Date.now() + 180 * 864e5, up: (v && v.up) || [], d: (v && v.d) || Date.now() };
+  await scrivi(env, "cli_" + tok, P); return json({ ok: true, up: P.up.length }, h);
+}
+const cliEsc = (t) => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function htmlCliente(P) {
+  const testa = `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${P ? "La sua pratica" : "Link non attivo"}</title>
+<style>body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f9;color:#1b2333}main{max-width:560px;margin:0 auto;padding:18px}h1{font-size:1.3em;margin:.2em 0 .1em}.c{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 1px 3px #0001}.f{display:flex;gap:4px;margin:10px 0}.f span{flex:1;height:8px;border-radius:4px;background:#dde3ee}.f span.s{background:#1d4fb8}small,.n{color:#5b667a}ul{padding-left:1.2em;margin:.4em 0}li{margin:.25em 0}.b{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#1d4fb8;color:#fff;font-size:1em;font-weight:600}.ok{color:#17703a}.err{color:#b42318}a{color:#1d4fb8}</style></head><body><main>`;
+  if (!P) return testa + `<div class="c"><h1>Link non attivo</h1><p>Questo link non è più valido. Per sapere a che punto è la sua pratica chiami lo studio.</p></div></main></body></html>`;
+  const s = P.studio || {}, fasi = P.fasi.length ? P.fasi : ["Nuova", "In corso", "Aspettiamo lei", "Inviata", "Chiusa"];
+  return testa + `<p class="n">${cliEsc(s.nome || "Lo studio tecnico")}</p><h1>${cliEsc(P.titolo || "La sua pratica")}</h1>
+<div class="c"><b>A che punto siamo</b><div class="f">${fasi.map((x, i) => `<span class="${i <= P.fase ? "s" : ""}" title="${cliEsc(x)}"></span>`).join("")}</div><p><b>${cliEsc(fasi[P.fase] || "")}</b>${P.passo ? "<br>" + cliEsc(P.passo) : ""}</p><small>Aggiornato il ${new Date(P.agg).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</small></div>
+${P.msg ? `<div class="c"><b>Messaggio dello studio</b><p>${cliEsc(P.msg).replace(/\n/g, "<br>")}</p></div>` : ""}
+<div class="c"><b>Cosa ci serve da lei</b>${P.manca.length ? `<ul>${P.manca.map((x) => `<li>${cliEsc(x)}</li>`).join("")}</ul>` : `<p class="ok">Per ora niente: abbiamo tutto quello che serve. Grazie!</p>`}
+<p><input id="f" type="file" accept="image/*,application/pdf" multiple hidden><button class="b" id="bt">📎 Mandaci foto o documenti</button></p><p id="es" aria-live="polite"></p><small>Solo foto o PDF, fino a 10 MB ciascuno. Arrivano direttamente allo studio.</small>
+<ul id="up">${(P.up || []).map((x) => `<li>✅ ${cliEsc(x.nome)} <small>(${new Date(x.d).toLocaleDateString("it-IT")})</small></li>`).join("")}</ul></div>
+<div class="c"><b>Per parlare con lo studio</b><p>${s.tel ? `📞 <a href="tel:${cliEsc(String(s.tel).replace(/[^\d+]/g, ""))}">${cliEsc(s.tel)}</a><br>` : ""}${s.email ? `✉️ <a href="mailto:${cliEsc(s.email)}">${cliEsc(s.email)}</a>` : ""}</p><small>Questa pagina è personale: non la inoltri ad altri.</small></div>
+<script>const f=document.getElementById("f"),es=document.getElementById("es"),up=document.getElementById("up");document.getElementById("bt").onclick=()=>f.click();
+f.onchange=async()=>{for(const x of f.files){es.className="";es.textContent="Invio di «"+x.name+"»…";try{const r=await fetch(location.pathname.replace(/\\/$/,"")+"/carica",{method:"POST",headers:{"Content-Type":x.type||"application/octet-stream","x-nome":encodeURIComponent(x.name)},body:x});const j=await r.json();if(!r.ok)throw new Error(j.errore||"errore "+r.status);const li=document.createElement("li");li.textContent="✅ "+x.name;up.appendChild(li);es.className="ok";es.textContent="Ricevuto, grazie!"}catch(e){es.className="err";es.textContent="Non è andato: "+e.message;break}}f.value=""};</script></main></body></html>`;
+}
 
 // ---------- 🕰️ FOTO AEREE STORICHE (v202): il Geoportale Nazionale risponde solo in http e l'app è in https,
 // quindi le immagini passano di qui. Solo le 5 ortofoto (1988, 1994, 2000, 2006, 2012) e solo GetMap; tenute in cache 7 giorni.
@@ -124,7 +185,7 @@ async function studio(req, env, ctx, azione, h) {
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
   if (azione === "presi") {
     const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
     if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
@@ -132,6 +193,7 @@ async function studio(req, env, ctx, azione, h) {
     if (Q.some((x) => ids.includes(x.id))) await scrivi(env, "chat", Q.filter((x) => !ids.includes(x.id)));
     for (const k of ["tg_in", "tg_dec"]) { const T = await leggi(env, k, []); if (T.some((x) => ids.includes(x.id))) await scrivi(env, k, T.filter((x) => !ids.includes(x.id))); }
     const S = await leggi(env, "smist", {}); if ((S.hits || []).some((x) => ids.includes(x.id))) { S.hits = S.hits.filter((x) => !ids.includes(x.id)); await scrivi(env, "smist", S); }
+    const CI = await leggi(env, "cli_in", []); if (CI.some((x) => ids.includes(x.id))) { for (const x of CI.filter((y) => ids.includes(y.id))) await env.STUDIO.delete("cuf_" + x.id); await scrivi(env, "cli_in", CI.filter((x) => !ids.includes(x.id))); }
     const CV = await leggi(env, "cervelli", {}); if ((CV.ris || []).some((x) => ids.includes(x.id))) { CV.ris = CV.ris.filter((x) => !ids.includes(x.id)); await scrivi(env, "cervelli", CV); }
     return json({ ok: true }, h);
   }
@@ -145,6 +207,13 @@ async function studio(req, env, ctx, azione, h) {
   }
   if (azione === "telegram") return tgImposta(req, env, h, new URL(req.url).origin);
   // 📸📄 v212: l'app scarica da qui la foto o il documento mandato su Telegram (solo quelli arrivati dalla chat di Francesco)
+  if (azione === "cliente") return studioCliente(req, env, h);
+  // 📥 v214: file mandato dal cliente dalla sua pagina (l'app lo scarica e lo mette nel Faldone)
+  if (azione === "file" && new URL(req.url).searchParams.get("c")) {
+    const id = new URL(req.url).searchParams.get("c"), r = /^cu[0-9a-z]{6,20}$/.test(id) ? await env.STUDIO.getWithMetadata("cuf_" + id, "arrayBuffer") : null;
+    if (!r || !r.value) return json({ ok: false, errore: "file non trovato" }, h, 404);
+    return new Response(r.value, { headers: { ...h, "Content-Type": (r.metadata && r.metadata.mime) || "application/octet-stream" } });
+  }
   if (azione === "file") {
     const mid = new URL(req.url).searchParams.get("m") || "", M = (await leggi(env, "tg_media", [])).find((x) => x.id === mid), c = await leggi(env, "tg", null);
     if (!M || !c) return json({ ok: false, errore: "file non trovato" }, h, 404);

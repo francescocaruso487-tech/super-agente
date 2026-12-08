@@ -31,4 +31,8 @@ for py in sorted((R / "scripts").glob("*.py")):
     try: py_compile.compile(str(py), doraise=True); bene = True
     except py_compile.PyCompileError as e: bene = False; print("   ", str(e)[:300])
     if not bene: ok(False, f"scripts/{py.name} si avvia")
+# icone: ogni emoji della mappa deve avere il suo disegno (se no l'icona esce vuota)
+_ic = (D / "icone.js").read_text(encoding="utf-8")
+_I = json.loads(re.search(r"const I = (\{.*?\});", _ic).group(1)); _E = json.loads(re.search(r"const E = (\{.*?\});", _ic).group(1))
+ok(all(v in _I for v in _E.values()), "icone.js: ogni emoji ha il suo disegno (%s)" % [k for k, v in _E.items() if v not in _I])
 print("TUTTO OK" if not KO else f"FALLITI {len(KO)}: {KO}"); sys.exit(1 if KO else 0)

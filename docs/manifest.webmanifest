@@ -62,5 +62,35 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./condividi",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "file",
+          "accept": [
+            "application/pdf",
+            "image/*",
+            "application/*",
+            "text/*",
+            "audio/*",
+            "video/*",
+            ".ifc",
+            ".dwg",
+            ".dxf",
+            ".p7m",
+            ".docx",
+            ".xlsx",
+            ".zip"
+          ]
+        }
+      ]
+    }
+  }
 }
