@@ -40,6 +40,7 @@ PORTALI = {
     "regione_ctr": ("Regione Campania – carta tecnica 2020", "https://geomaps.regione.campania.it/federated/services/Amministrativo/CTR2020/MapServer/WMSServer?service=WMS&request=GetCapabilities", "GET", None),
     "ingv": ("INGV – pericolosità sismica", INGV + f"/query?f=json&geometry={LO},{LA}&geometryType=esriGeometryPoint&inSR=4326&distance=6000&units=esriSRUnit_Meter&outFields=ag,lat,lon&returnGeometry=false", "GET", None),
     "quota": ("Open-Meteo – quota sul mare", f"https://api.open-meteo.com/v1/elevation?latitude={LA}&longitude={LO}", "GET", None),
+    "osm2": ("OpenStreetMap – Overpass di riserva", "https://overpass.private.coffee/api/interpreter", "POST", f'[out:json][timeout:20];(way(around:400,{LA},{LO})["highway"~"^(motorway|trunk|primary|secondary)$"];);out tags 3;'),
     "osm": ("OpenStreetMap – Overpass (fiumi, cimiteri, ferrovie, strade)", OVERPASS, "POST", f'[out:json][timeout:20];(way(around:400,{LA},{LO})["highway"~"^(motorway|trunk|primary|secondary)$"];);out tags 3;'),
     "pvgis": ("Unione Europea – PVGIS (sole e fotovoltaico)", f"https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat={LA}&lon={LO}&peakpower=1&loss=14&outputformat=json", "GET", None),
     "wayback": ("Esri – foto aeree storiche (Wayback)", "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json", "GET", None),
@@ -129,7 +130,56 @@ def rndt(comuni):
     return out
 
 
+def chiave(nome, sigla):
+    import unicodedata
+    n = unicodedata.normalize("NFD", str(nome)).encode("ascii", "ignore").decode().lower()
+    n = re.sub(r"[^a-z0-9]+", " ", n).strip()
+    return f"{n}|{str(sigla).strip().upper()}"
+
+
+def zone_comuni():
+    """Zona sismica (Protezione Civile, CC BY 4.0, copia di ferdi2005/zonasismica) e zona climatica con gradi giorno
+    (DPR 412/1993 all. A, raccolta di onData/aborruso) per ogni Comune. Scrive docs/data/zone_comuni.json."""
+    Z, fonti = {}, {}
+    try:
+        t = requests.get("https://raw.githubusercontent.com/ferdi2005/zonasismica/master/classificazione2024.csv", headers=UA, timeout=60).content.decode("utf-8-sig")
+        for r in t.splitlines()[1:]:
+            c = r.split(";")
+            if len(c) >= 6 and c[5].strip():
+                Z.setdefault(chiave(c[3], c[2]), {})["s"] = c[5].strip()
+        fonti["sismica"] = "Dipartimento della Protezione Civile, classificazione sismica dei Comuni (CC BY 4.0)"
+    except Exception as e:  # noqa: BLE001
+        fonti["sismica_errore"] = str(e)[:200]
+    try:
+        g = requests.get("https://api.github.com/gists/ba9bddd3e3c849a473d13b869ca91547", headers=UA, timeout=60).json()
+        f = next(v for k, v in g["files"].items() if k.endswith(".csv"))
+        t = f.get("content") or requests.get(f["raw_url"], headers=UA, timeout=60).text
+        import csv
+        import io
+        rd = csv.DictReader(io.StringIO(t))
+        for r in rd:
+            k = {x.lower(): (v or "").strip() for x, v in r.items() if x}
+            nome = k.get("comune") or k.get("nome") or ""
+            sig = k.get("provincia") or k.get("prov") or k.get("sigla") or ""
+            zc = k.get("zona_climatica") or k.get("zona") or ""
+            gg = k.get("gradi_giorno") or k.get("gg") or ""
+            alt = k.get("altitudine") or k.get("alt") or ""
+            if nome and zc:
+                d = Z.setdefault(chiave(nome, sig), {})
+                d["c"], d["gg"], d["alt"] = zc.upper(), gg, alt
+        fonti["climatica"] = "DPR 412/1993 allegato A (raccolta onData): zona climatica, gradi giorno, quota della casa comunale"
+        fonti["colonne_climatica"] = rd.fieldnames
+    except Exception as e:  # noqa: BLE001
+        fonti["climatica_errore"] = str(e)[:200]
+    out = {"aggiornato": datetime.now(timezone.utc).isoformat(timespec="seconds"), "fonti": fonti, "z": Z}
+    if len(Z) > 1000:
+        with open("docs/data/zone_comuni.json", "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print("zone comuni:", len(Z), fonti)
+
+
 def main():
+    zone_comuni()
     ris = [prova(k, *v) for k, v in PORTALI.items()]
     sit = [strati_wms(u) for u in SITAP]
     for s in sit:
