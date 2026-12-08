@@ -152,11 +152,21 @@ def zone_comuni():
         fonti["sismica_errore"] = str(e)[:200]
     try:
         g = requests.get("https://api.github.com/gists/ba9bddd3e3c849a473d13b869ca91547", headers=UA, timeout=60).json()
-        f = next(v for k, v in g["files"].items() if k.endswith(".csv"))
-        t = f.get("content") or requests.get(f["raw_url"], headers=UA, timeout=60).text
         import csv
         import io
-        rd = csv.DictReader(io.StringIO(t))
+        fonti["file_climatica"] = list(g["files"].keys())
+        rd = None
+        for nomef, f in g["files"].items():  # il gist ha più file: si usa quello con la colonna della zona climatica
+            if not nomef.lower().endswith(".csv"):
+                continue
+            t = f.get("content") if not f.get("truncated") else None
+            t = t or requests.get(f["raw_url"], headers=UA, timeout=60).text
+            prova_rd = csv.DictReader(io.StringIO(t))
+            if any("zona" in (x or "").lower() for x in (prova_rd.fieldnames or [])):
+                rd = prova_rd
+                break
+        if rd is None:
+            raise ValueError("nessun CSV con la zona climatica nel gist")
         for r in rd:
             k = {x.lower(): (v or "").strip() for x, v in r.items() if x}
             nome = k.get("comune") or k.get("nome") or ""
