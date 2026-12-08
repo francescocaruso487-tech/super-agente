@@ -25,6 +25,7 @@ TIPI = {
     "sentinella": ("🛰️", "Sentinella", "satellite"),
     "prova": ("🔔", "Prova", "bell"),
     "controllo": ("🛠️", "Controllo app", "hammer_and_wrench"),
+    "amico": ("🤝", "Amico di fiducia", "handshake"),
 }
 
 

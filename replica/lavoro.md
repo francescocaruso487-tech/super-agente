@@ -685,3 +685,26 @@ Francesco: incollare 120 mila caratteri nell'editor di Cloudflare dal telefono s
 - Ora: barra in alto al pannello con ▾ (riduci/riapri) e ✕ (chiudi; in misura spegne anche la misura). Trascinando la mappa il pannello si riduce da solo; toccando il pannello ridotto si riapre. Tasto indietro del telefono: prima chiude il pannello, poi la mappa (`Mappa.indietro`). Altezza massima 38vh.
 - Test: `replica/test/e2e/mappa_pannello.py` (nuovo), `mappa.py` aggiornato (indietro in due passi), `mappa_gps.py`, `chat_mappa.py`.
 - Controlli fatti: guardia_web OK, controlli_base TUTTO OK, ESLint senza errori, mappa_pannello/mappa/mappa_gps/chat_mappa senza errori. Revisione separata: 1 problema grave (pannello «chiuso» ancora visibile come striscia, mancava `.mp-info[hidden]{display:none}`) corretto e aggiunto al test; dubbio sul primo tocco del pannello ridotto che non eseguiva i tasti: corretto (solo i tocchi fuori da tasti e link lo riaprono).
+
+## v216 (8/12/2026) — 🤝 L'amico di fiducia di ogni cliente
+Richiesta di Francesco: i tecnici non seguono solo la pratica ma LA PERSONA, per anni, in tutto (casa, bonus, tasse, soldi, impresa),
+come migliori amici super competenti che la aggiornano passo passo. Scelte: qualsiasi cliente, partecipano tutti i tecnici,
+il ragionamento lo legge sempre prima il titolare, niente familiari (il cliente è uno).
+- Rubrica → scheda cliente: riquadro «🤝 Il suo amico di fiducia» (`schedaAmico`). Tecnico di riferimento (`c.amicoFig`, se manca quello
+  delle sue pratiche), che chiede a tutta la squadra. `studiaAmico(cid)`: ripassa tutte le pratiche (obiettivi, vantaggi, scadenze, strategia),
+  il profilo e le novità degli ultimi 45 giorni, con ricerca web obbligatoria e doppio controllo con un'altra IA. Esce: Come sta /
+  Cosa gli conviene adesso / Da tenere d'occhio / Come ci ho ragionato + messaggio pronto (`---MESSAGGIO---`) da amico.
+  Messaggio modificabile (salvato a ogni tasto), tasti WhatsApp, Email, Copia, «Gliel'ho mandato» (`c.amico.inviato`, aggiorna `c.sentito`).
+  Le volte precedenti restano in `c.amico.storia` (max 8) e l'amico dice cosa è cambiato.
+- Privacy: `anonCliente` toglie nome e cognome (parole intere; imprese/enti solo nome intero), telefono, email, CF, P.IVA, indirizzo, PEC;
+  in memoria il testo resta anonimo con «[cliente]» e il nome si rimette solo sullo schermo (`amicoTesto`). Opzione nuova di `rispondi`:
+  `senzaAnagrafica` (non aggiunge l'anagrafica della pratica aperta in quel momento).
+- Giro automatico `amiciGiorno` (2,5 minuti dopo l'apertura, max 3 clienti al giorno, `ass_amico_g`; spegnibile con `ass_amici`="no"):
+  ripassa i clienti ogni 14 giorni (7 se hanno pratiche in corso), prima i mai studiati. Notifica 🤝 «Amico di fiducia · un tuo cliente»
+  senza nomi (tipo `amico` anche in `scripts/notifica.py`), il tocco apre la scheda (`?vai=cliente:<id>` in app.js).
+- Buongiorno: blocco «🤝 Gli amici di fiducia hanno novità»; in Rubrica il cliente mostra «🤝 novità».
+- I tecnici delle pratiche leggono nella memoria del fascicolo cosa ha notato l'amico di fiducia (`istrStudio`).
+- Test: `replica/test/e2e/amico_fiducia.py` (porta 8817).
+Controlli fatti: amico_fiducia.py e buongiorno_firma_schede.py TUTTO OK, guardia_web OK, controlli_base OK, ESLint 0 errori.
+Revisione separata: corretta la notifica che diceva «verificato sul web» anche senza fonti; accolti i dubbi (anagrafica della pratica aperta
+non più mandata, nomi tolti a parole intere, bozza del messaggio salvata a ogni tasto, tolto `amicoNo` mai scritto).

@@ -516,7 +516,7 @@ Sei un professionista giovane, preparato e intraprendente: fai formazione contin
   function istrStudio(f) {
     const p = pratica(A.lavoro || A.aperta); if (!p) return "";
     const altri = FIGURE.filter((x) => x.id !== f.id), clm = cliente(p.cliente) || {};
-    const mem = (p.fatti || []).length || (clm.profilo || []).length ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
+    const mem = (p.fatti || []).length || (clm.profilo || []).length || (clm.amico || {}).t ? maschera(`\n\n=== MEMORIA DEL FASCICOLO (fatti già accertati: usali, non richiederli) ===\n${(p.fatti || []).slice(-30).map((x) => "- " + x.t).join("\n")}${(clm.profilo || []).length ? "\nSul cliente (anche da altre pratiche): " + clm.profilo.slice(-15).map((x) => x.t).join("; ") : ""}${(clm.amico || {}).t ? "\nL'amico di fiducia del cliente (studio del " + new Date(clm.amico.d).toLocaleDateString("it-IT") + ") ha notato: " + String(clm.amico.t).replace(/\*\*/g, "").split(/Come ci ho ragionato/i)[0].replace(/\s+/g, " ").slice(0, 700) : ""}${(p.note || "").trim() ? "\nNote della pratica: " + p.note.trim().slice(-1500) : ""}`, p.id) : "";
     return (p.notaNorme ? `\n\nNORME DA AGGIORNARE NEL DOCUMENTO (verificate oggi, prevalgono su quello che sai): ${p.notaNorme}\nRiscrivi il documento completo con i riferimenti corretti e, dove una norma è cambiata, applica la regola nuova; in una «NOTA PER TE» elenca cosa hai cambiato.` : "") + aggiornamentoFigura(f) + istrSera(p) + istrCervello(f, p.id) + istrSquadra(p) + istrScheda(f) + istrPersDi(f) + istrFaldone(p) + `\n\nOPPORTUNITÀ: tu sei un professionista aggiornato che cerca sempre la soluzione migliore per il cliente (spendere meno, guadagnare di più, fare prima, ridurre i rischi). Se tra le NOVITÀ, gli ATTI o i BANDI forniti ce n'è uno recente che in QUESTO caso permette di farlo (bando o contributo aperto, detrazione, semplificazione, proroga, nuova legge o circolare applicabile), scrivilo in apertura con una riga «💡 Opportunità:» citando [Nx]/[Ax] e cosa fare subito; se non ce ne sono, non scrivere niente. Non inventare opportunità senza una fonte.\n\nFONTI E INCOGNITE: nelle risposte tecniche (norme, calcoli, pratiche, scadenze; NON nei documenti da consegnare) chiudi con due righe brevi: «📌 Su cosa mi baso:» (norme, dati della pratica, fonti dello studio) e «❓ Da verificare:» (cosa non hai potuto controllare: regolamenti locali, dati mancanti, interpretazioni incerte).` + `\n\n=== STUDIO ASSOCIATO ===
 Sei il professionista "${f.nome}" e lavori in uno studio multidisciplinare con le porte aperte: ogni collega è nella sua stanza e lo chiami al volo. Non usare nomi di persona. Colleghi (id: competenze): ${altri.map((x) => `${x.id} = ${x.nome} (${x.comp || ""})`).join("; ")}. Già coinvolti in questa pratica: ${squadra(p).map((id) => (FIGURE.find((x) => x.id === id) || {}).nome).join(", ")}.
 Nella conversazione le risposte dei colleghi sono precedute dal loro nome tra parentesi quadre: tienine conto, completale e se non sei d'accordo dillo con garbo.
@@ -749,7 +749,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const pagine = !opz.sistema && /https?:\/\//.test(domanda) ? await pagineIncollate(domanda).catch(() => "") : "";
     domanda = maschera(domanda + pagine, (A.lavoro || A.aperta)); // anche le pagine lette: un albo può contenere il nome del cliente
     const base = {
-      systemInstruction: { parts: [{ text: opz.sistema ? opz.sistema + (opz.conNorme ? "\n\n" + contesto(trovati) : "") + istrAnagrafica((A.lavoro || A.aperta)) : istruzioni(f, contesto(trovati) + normeRecenti(domanda + " " + ((pratica(A.lavoro || A.aperta) || {}).note || ""))) + istrStudio(f) + (opz.istr ? "\n\n=== COMPITO ===\n" + opz.istr : "") + (opz.parti && opz.parti.length ? "\n\nSono allegati documenti della pratica: leggili con attenzione e basati su di essi, citandone le parti rilevanti." : "") + (A.profondo ? "\n\nMODALITÀ APPROFONDITA: ragiona con cura su ogni aspetto, considera eccezioni, casi particolari e alternative prima di concludere." : "") + istrAnagrafica((A.lavoro || A.aperta)) + discorso + ((pratica((A.lavoro || A.aperta)) || {}).note ? "\n\n=== NOTE TECNICHE DELLA PRATICA (scritte dall'utente) ===\n" + maschera(pratica((A.lavoro || A.aperta)).note, (A.lavoro || A.aperta)) : "") }] },
+      systemInstruction: { parts: [{ text: opz.sistema ? opz.sistema + (opz.conNorme ? "\n\n" + contesto(trovati) : "") + (opz.senzaAnagrafica ? "" : istrAnagrafica((A.lavoro || A.aperta))) : istruzioni(f, contesto(trovati) + normeRecenti(domanda + " " + ((pratica(A.lavoro || A.aperta) || {}).note || ""))) + istrStudio(f) + (opz.istr ? "\n\n=== COMPITO ===\n" + opz.istr : "") + (opz.parti && opz.parti.length ? "\n\nSono allegati documenti della pratica: leggili con attenzione e basati su di essi, citandone le parti rilevanti." : "") + (A.profondo ? "\n\nMODALITÀ APPROFONDITA: ragiona con cura su ogni aspetto, considera eccezioni, casi particolari e alternative prima di concludere." : "") + istrAnagrafica((A.lavoro || A.aperta)) + discorso + ((pratica((A.lavoro || A.aperta)) || {}).note ? "\n\n=== NOTE TECNICHE DELLA PRATICA (scritte dall'utente) ===\n" + maschera(pratica((A.lavoro || A.aperta)).note, (A.lavoro || A.aperta)) : "") }] },
       contents: [...storia, { role: "user", parts: [...(opz.parti || []), { text: domanda }] }],
       generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
     };
@@ -1636,6 +1636,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
       if (!c) { A.cliEdit = null; return renderRubrica(); }
       const prat = PR.filter((p) => p.cliente === c.id);
       return `<div class="ass-ph"><button class="mini" data-ass-rubl>← Rubrica</button><b>${A.cliEdit === "nuovo" ? "Nuovo cliente" : ic(c) + " " + esc(c.nome)}</b></div>
+        ${A.cliEdit !== "nuovo" ? schedaAmico(c) : ""}
         <div class="ass-nuova">${formCliente(c)}<button class="pop-btn" data-ass-clisalva>Salva</button>${A.cliEdit !== "nuovo" ? `<button class="mini" data-ass-clidel>🗑️ Elimina cliente</button>` : ""}</div>
         ${((x) => x ? `<div class="ass-docs ass-dormi"><b>💤 Da risentire</b>${A.dmErr ? `<p class="ass-err">${esc(A.dmErr)}</p>` : ""}${cardDormiente(x)}</div>` : (c.idee || {}).t ? `<div class="ass-docs ass-dormi"><b>💡 Idee da proporgli</b><div class="ass-dorm-idee">${md(c.idee.t, { news: [], atti: [], bandi: [] })}</div></div>` : "")(A.cliEdit !== "nuovo" && dormienti().find((y) => y.c.id === c.id))}${scadenzarioCliente(c)}${(c.profilo || []).length ? `<div class="ass-docs"><b>🧠 Cosa sappiamo di questo cliente</b><ul>${c.profilo.slice(-12).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></div>` : ""}${A.cliEdit !== "nuovo" ? `<button class="pop-btn ass-nc" data-ass-npcli="${c.id}">＋ Nuova pratica per questo cliente</button>` : ""}${prat.length ? `<div class="ass-docs"><b>📁 Fascicolo: pratiche di questo cliente (${prat.length})</b>${prat.map((p) => { const fg = FIGURE.find((x) => x.id === p.fig) || {}; return `<button class="ass-faldone" data-ass-vaip="${p.id}"><span class="ass-ic">${fg.ic || "📁"}</span><span class="ass-ft"><b>${esc(p.titolo)}</b><small>${esc(fg.nome || "")} · ${p.stato === "aperta" ? "in corso" : "archiviata"} · agg. ${dataB(p.agg)}</small></span></button>`; }).join("")}</div>` : ""}
         ${A.cliEdit !== "nuovo" && intestazione(c) ? `<div class="ass-scheda"><small>Come apparirà nei documenti:</small><br>${esc(intestazione(c))}</div>` : ""}`;
@@ -1644,7 +1645,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
     const lista = CL.filter((c) => !q || `${c.nome} ${c.cf || ""} ${c.piva || ""} ${c.comune || ""}`.toLowerCase().includes(q)).sort((a, b) => a.nome.localeCompare(b.nome));
     return `<div class="ass-st-top"><b>📇 Rubrica clienti</b><button class="pop-btn" data-ass-clinuovo>＋ Nuovo cliente</button></div>${A.dmErr ? `<p class="ass-err">${esc(A.dmErr)}</p>` : ""}${pannelloDormienti()}
       ${CL.length > 4 ? `<input id="ass-rq" class="ass-cerca" type="search" placeholder="Cerca per nome, C.F., P.IVA, Comune" value="${esc(A.rq || "")}">` : ""}
-      ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${((k) => k === 1 ? "1 pratica" : k + " pratiche")(PR.filter((p) => p.cliente === c.id).length)}</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
+      ${lista.length ? lista.map((c) => `<button class="ass-faldone" data-ass-cli="${c.id}"><span class="ass-ic">${ic(c)}</span><span class="ass-ft"><b>${esc(c.nome)}${(c.amico || {}).nuovo ? ` <small class="ass-nuovo">🤝 novità</small>` : ""}</b><small>${esc([c.cf || c.piva, c.comune].filter(Boolean).join(" · ") || "dati da completare")}</small><small>${((k) => k === 1 ? "1 pratica" : k + " pratiche")(PR.filter((p) => p.cliente === c.id).length)}</small></span></button>`).join("") : `<div class="ass-vuoto"><p>${CL.length ? "Nessun cliente trovato." : "Nessun cliente. Aggiungili qui o quando crei una pratica: i loro dati compariranno da soli in relazioni, lettere e istanze."}</p></div>`}
       <p class="ass-nota">I dati dei clienti restano solo su questo telefono (inclusi nella copia di sicurezza). All'IA arrivano solo segnaposto, compilati poi sul telefono.</p>`;
   }
   // ---------- compensi della pratica ----------
@@ -2938,12 +2939,12 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
   // 🔔 formato UNICO delle notifiche (uguale per il canale 📰 Notizie del bot e 🏢 Studio): vedi scripts/notifica.py
   // titolo «emoji Tipo · oggetto», testo con riga principale, punti «•», «👉 cosa fare», «— chi · fonte»; il tocco apre la pratica nell'app.
   // Il canale ntfy è pubblico per chi conosce il nome: mai nomi di clienti (titoli mascherati).
-  const TIPI_NTFY = { sera: ["🌙", "Soluzione migliore", "crescent_moon"], vantaggio: ["💰", "Vantaggio per un cliente", "moneybag"], avviso: ["📣", "Novità per una pratica", "loudspeaker"], prova: ["🔔", "Prova", "bell"], funzionario: ["🧑‍⚖️", "Prova del funzionario", "judge"] };
+  const TIPI_NTFY = { sera: ["🌙", "Soluzione migliore", "crescent_moon"], vantaggio: ["💰", "Vantaggio per un cliente", "moneybag"], avviso: ["📣", "Novità per una pratica", "loudspeaker"], prova: ["🔔", "Prova", "bell"], funzionario: ["🧑‍⚖️", "Prova del funzionario", "judge"], amico: ["🤝", "Amico di fiducia", "handshake"] };
   function schedaNtfy(tipo, oggetto, righe, o = {}) {
     const [em, nome, tag] = TIPI_NTFY[tipo] || TIPI_NTFY.avviso, pulisci = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
     let titolo = `${em} ${nome}${oggetto ? " · " + pulisci(oggetto) : ""}`; if (titolo.length > 110) titolo = titolo.slice(0, 109).trim() + "…";
     const corpo = (righe || []).map(pulisci).filter(Boolean); if (o.fonte) corpo.push("— " + pulisci(o.fonte));
-    const app = new URL(location.pathname, location.origin).href + (o.pid ? "?vai=pratica:" + encodeURIComponent(o.pid) : "");
+    const app = new URL(location.pathname, location.origin).href + (o.pid ? "?vai=pratica:" + encodeURIComponent(o.pid) : o.vai ? "?vai=" + encodeURIComponent(o.vai) : "");
     return { title: titolo, message: corpo.join("\n").slice(0, 3000) || titolo, tags: [tag], priority: o.prio || 3, click: o.link || app, actions: [...(o.link ? [{ action: "view", label: "🔗 Leggi la fonte", url: o.link, clear: true }] : []), { action: "view", label: "📱 Apri nell'app", url: app, clear: true }] };
   }
   const titoloAnon = (p) => maschera(p.titolo, p.id).replace(/\s*[–-]\s*(\{\{[^}]+\}\}|\[[^\]]+\])/g, "").replace(/(\{\{[^}]+\}\}|\[[^\]]+\])\s*[–-]\s*/g, "").replace(/\{\{[^}]+\}\}|\[(?:nome|cliente)\]/g, "").trim().slice(0, 70) || "una pratica";
@@ -4315,6 +4316,135 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
     } catch (e) { A.dmErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a cercare adesso: riprova tra poco."; }
     finally { delete A.dmIn[cid]; aggiorna(); }
   }
+  // ==================== 🤝 L'AMICO DI FIDUCIA (v216) ====================
+  // Francesco (8/12): ogni cliente ha nello studio dei «migliori amici» super competenti, che seguono LA PERSONA negli anni,
+  // non solo la pratica: casa, bonus, tasse, soldi, impresa. Studiano di continuo, gli trovano i bonus, lo fanno spendere meno
+  // e lo aggiornano passo passo, come l'assistente di un politico. Il ragionamento lo legge SEMPRE prima il titolare;
+  // al cliente arriva solo il messaggio che il titolare decide di mandare. Il cliente è uno solo (niente familiari).
+  // All'IA: niente nome, telefono, email, codice fiscale o indirizzo; solo segnaposto «[cliente]», tipo, Comune e pratiche mascherate.
+  const AMICO_GG = 14, AMICO_GG_ATTIVO = 7, AMICO_MAX_G = 3;
+  const amicoRif = (c) => { if (c.amicoFig && FIGURE.some((x) => x.id === c.amicoFig)) return c.amicoFig;
+    const n = {}; PR.filter((p) => p.cliente === c.id).forEach((p) => { n[p.fig] = (n[p.fig] || 0) + 1; });
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "geometra"; };
+  const nomeChiamata = (c) => (c.tipo && c.tipo !== "privato") ? c.nome : String(c.nome || "").trim().split(/\s+/)[0] || c.nome;
+  // toglie dal testo il nome e il cognome del cliente (anche separati), il telefono e l'email
+  function anonCliente(t, c) {
+    let s = String(t || "");
+    const rx = (w) => new RegExp("(^|[^\\p{L}\\p{N}])" + String(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=$|[^\\p{L}\\p{N}])", "gu");
+    // privati: nome intero e poi nome e cognome presi da soli (parole intere); imprese ed enti: solo il nome intero
+    const parole = !c.tipo || c.tipo === "privato" ? String(c.nome || "").split(/\s+/).filter((w) => w.length >= 3) : [];
+    [c.nome, ...parole].filter(Boolean).forEach((w) => { s = s.replace(rx(w), "$1[cliente]"); });
+    [c.tel, c.email, c.cf, c.piva, c.indirizzo, c.pec].filter((x) => x && String(x).length >= 4).forEach((w) => { s = s.split(String(w)).join("[dato riservato]"); });
+    return s.replace(/(\[cliente\]\s*){2,}/g, "[cliente] ");
+  }
+  const amicoTesto = (t, c) => String(t || "").replace(/\[cliente\]/g, nomeChiamata(c));
+  function amicoDaStudiare(c, ora = Date.now()) {
+    const k = c.amico || {}, attivo = PR.some((p) => p.cliente === c.id && p.stato === "aperta");
+    if (!c.nome || (!PR.some((p) => p.cliente === c.id) && !(c.profilo || []).length)) return false;
+    return !k.d || ora - k.d > (attivo ? AMICO_GG_ATTIVO : AMICO_GG) * 864e5;
+  }
+  async function studiaAmico(cid, manuale) {
+    const c = cliente(cid); if (!c || !haIA() || (A.amIn = A.amIn || {})[cid]) return false;
+    if (A.attesa && !manuale) return false;
+    A.amIn[cid] = true; aggiorna();
+    try {
+      const rif = amicoRif(c), P = PR.filter((p) => p.cliente === cid).sort((a, b) => (b.agg || 0) - (a.agg || 0)).slice(0, 12);
+      const prat = P.map((p) => {
+        const v = ((p.vant || {}).voci || []).slice(0, 4).map((x) => x.tit).join("; "), comp = (p.compiti || []).filter((x) => !x.ok && x.d).slice(0, 3).map((x) => `${x.t} (${x.d})`).join("; ");
+        return `- ${maschera(p.titolo, p.id)} · ${nomeFig(p.fig)} · ${p.stato === "aperta" ? "IN CORSO" : "chiusa"} · ultimo movimento ${new Date(p.agg || p.creata || 0).toLocaleDateString("it-IT")}${(p.obiettivo || {}).t ? "\n  obiettivo: " + maschera(p.obiettivo.t, p.id) : ""}${(p.imm || {}).comune ? "\n  immobile a " + p.imm.comune + ((p.imm || {}).categoria ? ", categoria " + p.imm.categoria : "") : ""}${v ? "\n  vantaggi già trovati: " + v : ""}${comp ? "\n  scadenze: " + comp : ""}${(p.strat || {}).a ? "\n  strategia: " + maschera(String(p.strat.a).slice(0, 200), p.id) : ""}`;
+      }).join("\n");
+      const tipo = ({ azienda: "impresa / società", ente: "ente o condominio" })[c.tipo] || "privato";
+      const prof = (c.profilo || []).slice(-20).map((x) => "- " + x.t).join("\n");
+      const prima = (c.amico || {}).t ? String(c.amico.t).slice(0, 1500) : "";
+      const N = (state.news || []).filter((n) => Date.now() - Date.parse(n.pubblicata || n.visto) < 45 * 864e5 && !dubbia(n) && (OPP_RX.test(n.titolo + " " + (n.sintesi || "")) || (n.aree || []).includes("bonus")))
+        .sort((a, b) => Date.parse(b.pubblicata || b.visto) - Date.parse(a.pubblicata || a.visto)).slice(0, 20);
+      let domanda = `IL TUO AMICO E CLIENTE: [cliente]. Tipo: ${tipo}${c.forma ? " (" + c.forma + ")" : ""}${c.comune ? ", vive/lavora a " + c.comune + " (Campania)" : ""}. Cliente dello studio dal ${new Date(c.creato || idTempo(c.id) || ultimoContatto(c)).toLocaleDateString("it-IT")}, ultimo contatto ${new Date(ultimoContatto(c)).toLocaleDateString("it-IT")}${(c.amico || {}).inviato ? ", ultimo messaggio mandato il " + new Date(c.amico.inviato).toLocaleDateString("it-IT") : ""}.
+PRATICHE CON LO STUDIO (le più recenti prima):\n${prat || "nessuna pratica: finora solo consulenze"}
+${prof ? "COSA SAPPIAMO DI LUI (abitudini, beni, preferenze):\n" + prof + "\n" : ""}${obiettivi() ? "OBIETTIVI DELLO STUDIO: " + obiettivi().slice(0, 500) + "\n" : ""}${prima ? "\nCOSA GLI AVEVI SCRITTO L'ULTIMA VOLTA (" + new Date(c.amico.d).toLocaleDateString("it-IT") + "): ricontrolla, aggiorna e dimmi cosa è CAMBIATO da allora:\n" + prima + "\n" : ""}
+NOVITÀ RACCOLTE DALL'APP NEGLI ULTIMI 45 GIORNI:\n${N.map((n, i) => `N${i + 1} ${String(n.pubblicata || n.visto || "").slice(0, 10)} · ${n.fonte_nome || ""}: ${n.titolo} (${n.link})`).join("\n") || "nessuna"}`;
+      domanda = anonCliente(domanda, c);
+      const R = FIGURE.find((x) => x.id === rif) || FIGURE[0], squadra = FIGURE.filter((x) => x.id !== rif).map((x) => x.ic + " " + x.nome).join(", ");
+      const r = await rispondi(domanda, { senzaStoria: true, senzaAnagrafica: true, web: true, queryWeb: `bonus agevolazioni detrazioni scadenze ${new Date().getFullYear()} ${tipo} ${c.comune || "Campania"} ${P.slice(0, 2).map((p) => maschera(p.titolo, p.id).replace(/–.*$/, "")).join(" ")}`.replace(/\{\{[^}]+\}\}|\[cliente\]/g, "").trim().slice(0, 200),
+        sistema: `Sei ${R.ic} ${R.nome}, il tecnico di riferimento di questo cliente in uno studio multidisciplinare in provincia di Caserta. Ma per lui sei soprattutto un AMICO DI FIDUCIA: gli vuoi bene, lo segui da anni in TUTTO (casa e immobili, bonus, tasse, soldi e risparmio, mutui e assicurazioni, bollette ed energia, lavoro e impresa), come il migliore amico che fa l'ingegnere o il consulente e ti avvisa prima ancora che tu glielo chieda. Sei super aggiornato: studi ogni giorno, fai i corsi, conosci tutti gli strumenti.
+Con te lavora tutto lo studio, ognuno dal suo mestiere: ${squadra}. Prima di scrivere chiediti, mestiere per mestiere, se c'è qualcosa che QUESTO cliente dovrebbe sapere o fare adesso per risparmiare, guadagnare, stare in regola o vivere più tranquillo. Scegli solo le cose che contano davvero per lui (niente elenco generico).
+Oggi è il ${oggi()}. VERIFICA OGNI FATTO con la ricerca web su fonti ufficiali (Agenzia delle Entrate, GSE, ENEA, INPS, MIMIT, Regione Campania, Gazzetta Ufficiale, Normattiva, Comune) e controlla che sia ANCORA IN VIGORE, con importi e scadenze aggiornati. Niente invenzioni: se non trovi conferma non metterlo. Se manca un dato decisivo (ISEE, età, reddito, regime fiscale), scrivi cosa chiedergli. Niente investimenti in borsa o prodotti finanziari specifici: per i soldi resta su risparmio, agevolazioni, tasse, mutui, assicurazioni e bollette.
+Il titolare dello studio${titolare() ? " (" + titolare() + ")" : ""} legge SEMPRE il tuo ragionamento prima di decidere se mandare il messaggio al cliente. Scrivi in italiano semplice, caldo, senza sigle non spiegate. Usa sempre «[cliente]» per il cliente.
+Rispondi in markdown, ESATTAMENTE così:
+**Come sta [cliente]** (2-3 frasi: a che punto è con lo studio, cosa è cambiato dall'ultima volta)
+**Cosa gli conviene adesso** (da 1 a 5 punti, i più utili prima: **titolo** — chi dello studio se ne occupa — quanto gli fa risparmiare o guadagnare — entro quando — fonte con link)
+**Da tenere d'occhio** (scadenze e controlli dei prossimi 12 mesi: detrazioni a rate, APE, caldaia e impianti, IMU, polizze, rinnovi, pratiche ferme; con la data quando la sai)
+**Come ci ho ragionato** (2-4 punti: perché proprio queste cose, cosa hai scartato, cosa chiedergli)
+---MESSAGGIO---
+(un messaggio breve da mandargli su WhatsApp, da amico che gli vuole bene: dagli del tu se è un privato, saluta con calore, 2-4 frasi con la cosa più utile e cosa fare, niente sigle; chiudi con la firma dello studio${titolare() ? " a nome di " + titolare() : ""})` });
+      const tutto = String(r.testo || ""), parti = tutto.split(/-{2,}\s*MESSAGGIO\s*-{2,}/i), ora = Date.now();
+      let ctrl = null;
+      if (get("ass_doppio", true) && parti[0].trim().length > 40) {
+        try { ctrl = await doppioControllo(parti[0], { evita: r.modello, max: 4, fonti: (r.web || []).map((w) => ({ t: w.title, u: w.uri })) }); }
+        catch (e) { if (e.message === "ANNULLATO") throw e; problema("Doppio controllo dell'amico di fiducia", e); }
+      }
+      const q = cliente(cid); if (!q) return false;
+      const storia = [...(((q.amico || {}).storia) || []), ...((q.amico || {}).t ? [{ d: q.amico.d, t: String(q.amico.t).slice(0, 600) }] : [])].slice(-8);
+      q.amico = { t: anonCliente(parti[0].trim(), q).slice(0, 5000), msg: anonCliente((parti[1] || "").trim(), q).slice(0, 1200), d: ora, web: (r.web || []).length > 0, mod: r.modello || "", rif, ctrl, storia,
+        fonti: (r.web || []).slice(0, 8).map((w) => ({ t: w.title, u: w.uri })), nuovo: !manuale, inviato: (q.amico || {}).inviato || 0 };
+      salvaClienti(); risolto("L'amico di fiducia", "Amici di fiducia del giorno");
+      if (!manuale && (!ctrl || ctrl.esito !== "dubbio")) {
+        const n = (q.amico.t.split(/\*\*Cosa gli conviene adesso\*\*/i)[1] || "").split(/\*\*Da tenere d'occhio\*\*/i)[0].split("\n").filter((x) => /^\s*([-•*]|\d+[.)])\s+/.test(x)).length;
+        notificaLivello("attenzione", "amico", "un tuo cliente", [`${R.ic} Il tecnico di riferimento ha ripassato tutta la storia di un tuo cliente${n ? ` e ha ${n === 1 ? "un consiglio" : n + " consigli"} per lui` : ""}.`, "👉 Apri la sua scheda: trovi il ragionamento e il messaggio pronto da mandargli, se ti va."], { vai: "cliente:" + cid, fonte: q.amico.web ? "verificato sul web" + (ctrl ? " e col doppio controllo" : "") : "senza verifica sul web: ricontrolla le fonti" });
+      }
+      return true;
+    } catch (e) {
+      if (manuale) A.amErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a studiarlo adesso: riprova tra poco.";
+      else problema("L'amico di fiducia", e);
+      return false;
+    } finally { delete A.amIn[cid]; aggiorna(); }
+  }
+  // ogni giorno l'app fa ripassare qualche cliente: prima chi ha pratiche in corso o non è mai stato studiato, poi i più vecchi
+  async function amiciGiorno() {
+    const g = ymd(new Date()), st = get("ass_amico_g", {}), fatte = st.giorno === g ? st.fatte || 0 : 0;
+    if (fatte >= AMICO_MAX_G || !haIA() || A.attesa || get("ass_avvisi", "si") !== "si" || get("ass_amici", "si") !== "si") return;
+    const ora = Date.now(), L = CL.filter((c) => amicoDaStudiare(c, ora) && !(A.amIn || {})[c.id])
+      .sort((a, b) => (!!b.amico === !!a.amico ? 0 : a.amico ? 1 : -1) || (PR.some((p) => p.cliente === b.id && p.stato === "aperta") - PR.some((p) => p.cliente === a.id && p.stato === "aperta")) || (((a.amico || {}).d || 0) - ((b.amico || {}).d || 0)));
+    if (!L.length) return;
+    put("ass_amico_g", { giorno: g, fatte: fatte + 1 });
+    await studiaAmico(L[0].id, false);
+  }
+  function schedaAmico(c) {
+    const k = c.amico || {}, inCorso = (A.amIn || {})[c.id], rif = amicoRif(c), R = FIGURE.find((x) => x.id === rif) || {};
+    const scegli = `<label class="ass-campo"><small>Il suo tecnico di riferimento (gli altri lo aiutano)</small><select data-ass-amfig="${c.id}">${FIGURE.map((x) => `<option value="${x.id}"${x.id === rif ? " selected" : ""}>${x.ic} ${esc(x.nome)}</option>`).join("")}</select></label>`;
+    if (k.nuovo) setTimeout(() => { const q = cliente(c.id); if (q && q.amico) { q.amico.nuovo = false; salvaClienti(); } }, 0);
+    let h = `<div class="ass-docs ass-amico" id="ass-amico"><div class="ass-fald-top"><b>🤝 Il suo amico di fiducia</b>${k.nuovo ? `<small class="ass-nuovo">NUOVO</small>` : ""}</div>
+      <p class="ass-nota">${esc(R.ic || "")} <b>${esc(R.nome || "")}</b> segue ${esc(nomeChiamata(c))} come un amico che gli vuole bene: ripassa tutta la sua storia, chiede agli altri tecnici, cerca bonus e risparmi verificati sul web e lo aggiorna passo passo. Tu leggi sempre prima il ragionamento.</p>${scegli}`;
+    if (A.amErr && A.amErrC === c.id) h += `<p class="ass-err">${esc(A.amErr)}</p>`;
+    if (k.t) {
+      h += `<div class="ass-amico-t">${md(amicoTesto(k.t, c), { news: [], atti: [], bandi: [] })}</div><small class="ass-nota">Studiato il ${new Date(k.d).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}${k.mod ? " da " + esc(k.mod) : ""}${k.web ? " · verificato sul web" : " · senza verifica sul web: ricontrolla le fonti"}</small>${ctrlHtml(k.ctrl)}`;
+      if (k.msg) h += `<div class="ass-amico-msg"><b>💬 Messaggio pronto per ${esc(nomeChiamata(c))}</b><textarea id="ass-am-msg-${c.id}" rows="5">${esc(amicoTesto(k.msg, c))}</textarea>
+        <div class="ass-vbtn">${c.tel ? `<button class="mini ass-si" data-ass-amwa="${c.id}">📱 WhatsApp</button>` : ""}${c.email ? `<button class="mini" data-ass-amem="${c.id}">✉️ Email</button>` : ""}<button class="mini" data-ass-amcp="${c.id}">📋 Copia</button><button class="mini" data-ass-aminv="${c.id}">✔️ Gliel'ho mandato</button></div>
+        <small class="ass-nota">${k.inviato ? "Ultimo messaggio mandato il " + new Date(k.inviato).toLocaleDateString("it-IT") + ". " : ""}Lo puoi correggere prima di mandarlo. Parte solo se lo mandi tu.</small></div>`;
+      if ((k.storia || []).length) h += `<details class="ass-amico-st"><summary><small>📒 Le volte precedenti (${k.storia.length})</small></summary>${k.storia.slice().reverse().map((x) => `<p class="ass-nota"><b>${new Date(x.d).toLocaleDateString("it-IT")}</b> ${esc(amicoTesto(x.t, c).replace(/\*\*/g, "").slice(0, 300))}…</p>`).join("")}</details>`;
+    } else h += `<p class="ass-nota">${amicoDaStudiare(c) || PR.some((p) => p.cliente === c.id) || (c.profilo || []).length ? "Non l'ha ancora studiato: lo fa da solo nei prossimi giorni, oppure tocca qui sotto." : "Quando avrà una pratica o qualche informazione in più, il suo amico di fiducia comincerà a seguirlo."}</p>`;
+    h += `<div class="ass-vbtn"><button class="mini ass-si" data-ass-amstudia="${c.id}"${inCorso ? " disabled" : ""}>${inCorso ? "⏳ Sta ripassando la sua storia…" : k.t ? "🔄 Ripassalo adesso" : "🤝 Studialo adesso"}</button></div></div>`;
+    return h;
+  }
+  function amiciConNovita() { return CL.filter((c) => (c.amico || {}).nuovo); }
+  // il messaggio corretto da Francesco non si perde mai: salvato a ogni tasto (anonimo, col segnaposto)
+  document.addEventListener("input", (e) => {
+    const x = e.target; if (!x || !x.id || !x.id.startsWith("ass-am-msg-")) return;
+    const c = cliente(x.id.slice(11)); if (c && c.amico) { c.amico.msg = anonCliente(x.value, c).slice(0, 2000); salvaClienti(); }
+  });
+  document.addEventListener("change", (e) => {
+    const s = e.target.closest && e.target.closest("[data-ass-amfig]"); if (!s) return;
+    const c = cliente(s.dataset.assAmfig); if (c) { c.amicoFig = s.value; salvaClienti(); aggiorna(); }
+  });
+  document.addEventListener("click", (e) => {
+    const b = (s) => e.target.closest(s), testoMsg = (cid) => { const x = document.getElementById("ass-am-msg-" + cid); return x ? x.value.trim() : ""; };
+    const st = b("[data-ass-amstudia]"); if (st) { A.amErr = ""; A.amErrC = st.dataset.assAmstudia; studiaAmico(st.dataset.assAmstudia, true); return; }
+    const wa = b("[data-ass-amwa]"); if (wa) { const c = cliente(wa.dataset.assAmwa); if (!c) return; let n = String(c.tel || "").replace(/[^\d]/g, ""); if (n.length === 10 && n[0] === "3") n = "39" + n; window.open("https://wa.me/" + n + "?text=" + encodeURIComponent(testoMsg(c.id)), "_blank"); return; }
+    const em = b("[data-ass-amem]"); if (em) { const c = cliente(em.dataset.assAmem); if (!c) return; location.href = "mailto:" + encodeURIComponent(c.email) + "?subject=" + encodeURIComponent("Un pensiero per te") + "&body=" + encodeURIComponent(testoMsg(c.id)); return; }
+    const cp = b("[data-ass-amcp]"); if (cp) { const t = testoMsg(cp.dataset.assAmcp); if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { cp.textContent = "✅ Copiato"; }).catch(() => {}); return; }
+    const iv = b("[data-ass-aminv]"); if (iv) { const c = cliente(iv.dataset.assAminv); if (c && c.amico) { c.amico.inviato = Date.now(); c.amico.nuovo = false; c.sentito = Date.now(); salvaClienti(); } aggiorna(); return; }
+  });
+  window._studiaAmico = studiaAmico; window._amiciGiorno = amiciGiorno; window._anonCliente = anonCliente;
+  setTimeout(() => { quandoLibero(() => amiciGiorno().catch((e) => problema("Amici di fiducia del giorno", e))); }, 150000);
   function buongiorno() {
     const g = ymd(new Date()), letto = get("ass_bg_letto", "") === g, seraDopo = PR.some((p) => p.sera && !p.sera.nulla && p.sera.d > get("ass_bg_letto_t", 0));
     if ((letto && !A.seraIn && !seraDopo) || !PR.length && !CL.length) return "";
@@ -4332,6 +4462,7 @@ Chiudi con «**Cosa dirgli al telefono:**» e 2-3 frasi pronte da usare, cortesi
       + blocco(`💰 Vantaggi nuovi per i clienti <small>${vant.length}</small>`, vant.map((p) => rp(p, `${p.vant.nuovi} da proporre · ${esc(((p.vant.voci || []).find((v) => v.nuovo) || (p.vant.voci || [])[0] || {}).tit || "")}`)), 3)
       + blocco(`⏳ Aspettiamo il cliente <small>${attesa.length}</small>`, attesa.map((p) => rp(p, `${esc((cliente(p.cliente) || {}).nome || "Cliente")} · da ${Math.floor((Date.now() - (p.faseD || p.agg)) / 864e5)} giorni: un sollecito?`)), 3)
       + blocco(`🕒 Ferme da più di una settimana <small>${ferme.length}</small>`, ferme.map((p) => rp(p, `Ultimo movimento ${new Date(p.agg).toLocaleDateString("it-IT")}`)), 3)
+      + ((AM) => AM.length ? `<div class="ass-pu-b"><b>🤝 Gli amici di fiducia hanno novità <small>${AM.length}</small></b>${AM.slice(0, 3).map((c) => `<button class="ass-comp ass-comp-b" data-ass-dmapri="${c.id}"><span><b>${esc(c.nome)}</b><small>${esc(nomeFig(amicoRif(c)))} ha ripassato la sua storia: consigli e messaggio pronto</small></span></button>`).join("")}</div>` : "")(amiciConNovita())
       + (D.length ? `<div class="ass-pu-b"><b>💤 Clienti da risentire <small>${D.length}</small></b>${D.slice(0, 3).map((x) => `<button class="ass-comp ass-comp-b" data-ass-dmapri="${x.c.id}"><span><b>${esc(x.c.nome)}</b><small>non lo sentiamo da ${mesiFa(x.u)}${(x.c.idee || {}).t ? " · 💡 idee pronte" : ""}</small></span></button>`).join("")}</div>` : "");
     const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
     return `<div class="ass-docs ass-punto ass-bg"><div class="ass-fald-top"><b>☀️ ${saluto}, ecco la giornata dello studio</b><button class="mini" data-ass-bgx>Letto ✓</button></div><small class="ass-nota">${new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })} · ${AP.length} pratiche in corso</small>${ob ? `<p class="ass-bg-ob">🎯 <b>Obiettivi:</b> ${esc(ob.split("\n")[0].slice(0, 160))}${ob.length > 160 || ob.includes("\n") ? "…" : ""} <button class="mini" data-ass-obmod>✏️</button></p>` : `<p class="ass-bg-ob"><button class="mini" data-ass-obmod>🎯 Scrivi gli obiettivi dello studio</button> <small class="ass-nota">I tecnici li useranno per scegliere cosa proporti.</small></p>`}${corpo || `<p class="ass-nota">Niente di urgente oggi: nessuna scadenza, nessuna pratica ferma. Buon lavoro!</p>`}</div>`;
