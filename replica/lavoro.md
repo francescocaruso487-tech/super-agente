@@ -734,3 +734,20 @@ Controlli fatti: mappa_ondata2, mappa_luogo, mappa_pannello, mappa_gps, mappa, c
 Revisione separata (provata sul catasto vero di I676, 57.374 particelle): corretti i confinanti persi (14% prima, conto nei due sensi, 3 ms a lotto) e la pendenza
 massima su linee corte (celle da 90 m). Accolti: strade/acque a parte, indice vecchio non più calcolato da solo, tasto profilo da 2 punti, «⏳» nel giro, verde tolto con ✕.
 Da provare sul telefono: Google Maps nel browser mostra meno tappe dell'app Maps.
+
+## v219 (8/12/2026) — 🤝 L'amico di fiducia lavora anche ad app chiusa (ufficio H24)
+Francesco ha detto «Procedi» al passo proposto dopo la v216.
+- App: `preparaAmico(c)` (domanda ANONIMA, uguale per telefono e ufficio) e `applicaAmico(cid, testo, o)` (salva in `c.amico`, la volta prima va nello storico,
+  non sovrascrive uno studio più recente; `c.amico.h24` se viene dall'ufficio). `h24Sync` manda `amici` (max 20 clienti con pratiche o profilo:
+  id, tecnico, domanda/sistema/queryWeb anonimi, data dell'ultimo studio). `h24Ritira` applica `d.amici` e salva lo stato in `ass_amici_h24`.
+  Con l'ufficio attivo `amiciGiorno` sul telefono non lavora (niente doppioni). La scheda dice «☁️ Lavora anche ad app chiusa» e l'ultimo problema.
+- Worker: `amiciH24` (un cliente all'ora, max 3 al giorno, ogni 14 giorni o 7 con pratiche in corso; prima chi ha pratiche in corso),
+  ricerca web obbligatoria (Tavily/Jina, altrimenti Gemini con Google; senza nessuna delle due non studia e lo scrive in `amiciSt.errore`),
+  doppio controllo con un'altra IA (`d.sisCtrl`), risultati in KV `amici_ris` (ritirati e cancellati con `presi`), stato `amici_st`.
+  Notifica 🤝 «Amico di fiducia · un tuo cliente» (ntfy Studio + Telegram) senza nomi, che apre `?vai=cliente:<id>`.
+  Gira nel Cron dei 5 minuti (giro leggero, più richieste libere) e in coda a quello dell'ora; `lavora` ora ha il suo `.catch` così non blocca i giri dopo.
+- `guardia_web.py` controlla anche `studiaAmico`. Test: `replica/test/worker/amico_h24.mjs` (nuovo), `amico_fiducia.py` esteso (sync anonima, ritiro, niente doppioni).
+- Il workflow «Aggiorna il ponte» ricopia il Worker su Cloudflare da solo; PONTE_CODICE aggiornato.
+Controlli fatti: amico_fiducia.py TUTTO OK, tutti i test del Worker OK, chat_veloce_sospesi/novita_v214/idee_v203/buongiorno_firma_schede OK, guardia_web OK, controlli_base OK, ESLint 0.
+Revisione separata: corretto il cliente «prenotato» prima del lavoro (ora riprova il giorno dopo se il giro si interrompe), `.catch` su `lavora`,
+`try` per ogni cliente nella sync. Dubbi lasciati: limite di richieste di Cloudflare (mitigato col giro dei 5 minuti), ritardo del KV su `presi` (stesso schema già usato).

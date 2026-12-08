@@ -44,7 +44,7 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 - Test: `replica/test/e2e/*.py` (playwright, server `cd docs && python3 -m http.server <porta>` sulla porta scritta in cima al test),
   `replica/test/worker/*.mjs` (Worker in node con KV e fetch finti).
 - v212 Telegram (tutto nel Worker, `tgPiu`/`tgTasto`/`tgMedia`): menu a tasti, tecnico a scelta (`tg_fig`, «Ingegnere: …») con ricerca web e fonti, ⏰ promemoria (`quandoDa` capisce le date SENZA IA, `tg_prom`, secondo Cron `*/5 * * * *` = giro leggero), 📸📄 foto/documenti (`tg_media`, l'app li scarica da `/studio/file?m=`), ➕ nuovo cliente (il testo non va all'IA; l'app usa `annota` per la rubrica), 🌙 resoconto alle 19 (`seraTg`). Nell'app: `daTelegram` (un ritiro alla volta, `A.tgRit`), `ass_tg_sosp` (file senza pratica).
-- v216 🤝 Amico di fiducia (Rubrica): `studiaAmico`/`amiciGiorno`/`schedaAmico`, dati in `c.amico` (anonimo, «[cliente]»), `c.amicoFig`, `anonCliente`; segue la PERSONA in tutto, il titolare legge sempre prima.
+- v216 🤝 Amico di fiducia (Rubrica): `studiaAmico`/`amiciGiorno`/`schedaAmico`, dati in `c.amico` (anonimo, «[cliente]»), `c.amicoFig`, `anonCliente`; segue la PERSONA in tutto, il titolare legge sempre prima. v219: anche nel Worker (`amiciH24`, KV `amici_ris`/`amici_st`; app `preparaAmico`/`applicaAmico`).
 - Worker: rotte `/studio/*` (ufficio H24, password x-studio), `/cf/*` (IA di Cloudflare), `/aeree` (foto storiche Geoportale, solo GetMap), `/tg/<segreto>` (webhook Telegram).
 - Mai aggirare i blocchi anti-robot dei siti (403/428) con lettori o proxy esterni: se una pagina non si legge, si dice.
 

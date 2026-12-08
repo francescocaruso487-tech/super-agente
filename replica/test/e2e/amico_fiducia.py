@@ -20,6 +20,13 @@ def rntfy(r):
     try: ntfy.append(json.loads(r.request.post_data))
     except Exception: pass
     return r.fulfill(json={"ok": True})
+PT = {"sync": [], "presi": [], "ris": []}
+def rponte(r):
+    u = r.request.url; H = {"Access-Control-Allow-Origin": "*"}
+    if u.endswith("/studio/sync"): PT["sync"].append(r.request.post_data); return r.fulfill(json={"ok": True, "stato": {"ultimo": int(time.time() * 1000)}}, headers=H)
+    if u.endswith("/studio/risultati"): return r.fulfill(json={"ok": True, "risultati": [], "chat": [], "attesa": [], "amici": PT["ris"], "amiciSt": {"n": 1, "ok": 1, "errore": ""}, "stato": {"ultimo": int(time.time() * 1000)}}, headers=H)
+    if u.endswith("/studio/presi"): PT["presi"].append(r.request.post_data); PT["ris"] = []; return r.fulfill(json={"ok": True}, headers=H)
+    return r.fulfill(json={"ponte": "Super Agente", "ok": True, "ufficio": True, "chat": True}, headers=H)
 vecchio = int((time.time() - 400 * 86400) * 1000)
 PR = [{"id": "p1", "titolo": "Rossi – CILA bagno", "fig": "geometra", "stato": "aperta", "agg": int(time.time() * 1000), "n": 2, "creata": 1, "cliente": "c1"},
       {"id": "p2", "titolo": "Bianchi – APE", "fig": "ingegnere", "stato": "chiusa", "agg": vecchio, "n": 1, "creata": 1, "cliente": "c2"}]
@@ -74,6 +81,17 @@ with sync_playwright() as p:
     pg.fill("#ass-in", "Che documenti servono?"); pg.evaluate("document.querySelector('#ass-in').dispatchEvent(new Event('input',{bubbles:true}))"); pg.evaluate("document.querySelector('[data-ass-wa=ass-in]').click()"); pg.wait_for_timeout(1800)
     ch = [x for x in log if x.startswith("CHAT")]
     check(ch and ch[-1] == "CHAT AMICO_IN_PROMPT", "I tecnici della pratica sanno cosa ha notato l'amico di fiducia (%s)" % ch[-1:])
+    # ☁️ v218: ufficio H24 acceso: l'app manda la storia ANONIMA dei clienti e ritira gli studi fatti ad app chiusa
+    ctx.route("https://ponte-prova.esempio.workers.dev/**", rponte)
+    PT["ris"] = [{"id": "am1", "cid": "c2", "rif": "ingegnere", "testo": "**Come sta [cliente]** Tutto bene.\n\n**Cosa gli conviene adesso**\n- **Bonus mobili** — 50%\n\n**Da tenere d'occhio**\n- IMU\n\n**Come ci ho ragionato**\n- così\n---MESSAGGIO---\nCiao [cliente], novità sul bonus mobili!", "mod": "groq · x", "web": [{"title": "AdE", "uri": "https://www.agenziaentrate.gov.it"}], "ctrl": {"esito": "ok", "punti": [], "mod": "cohere", "web": True, "d": 1}, "d": int(time.time() * 1000) + 5000}]
+    pg.evaluate("localStorage.setItem('ass_ponte',JSON.stringify('https://ponte-prova.esempio.workers.dev'));localStorage.setItem('ass_h24','\"si\"')")
+    pg.evaluate("window._h24Giro()"); pg.wait_for_timeout(2500)
+    sb = PT["sync"][-1] if PT["sync"] else "{}"; sj = json.loads(sb)
+    check(len(sj.get("amici", [])) == 2 and not any(w in json.dumps(sj.get("amici"), ensure_ascii=False) for w in ["Lucia", "Bianchi", "Mario", "Rossi", "3331234567", "lucia@", "BNCLCU"]) and "AMICO DI FIDUCIA" in sj["amici"][0]["sistema"], "All'ufficio H24 va la storia dei clienti SENZA nomi né recapiti")
+    a2 = pg.evaluate("JSON.parse(localStorage.getItem('ass_clienti')).find(c=>c.id==='c2').amico")
+    check(a2 and a2.get("h24") and "Bonus mobili" in a2["t"] and a2["nuovo"] is True and len(a2.get("storia", [])) >= 1 and PT["presi"] and "am1" in PT["presi"][-1], "Studio fatto dall'ufficio ritirato: nuovo, la volta prima finisce nello storico, l'ufficio lo cancella")
+    n0 = len([x for x in log if x.startswith("AMICO")]); pg.evaluate("localStorage.removeItem('ass_amico_g'); window._amiciGiorno()"); pg.wait_for_timeout(1200)
+    check(len([x for x in log if x.startswith("AMICO")]) == n0, "Con l'ufficio acceso il telefono non rifà lo stesso lavoro")
     # apertura dalla notifica
     pg.goto("http://localhost:8817/?vai=cliente:c2"); pg.wait_for_timeout(1800)
     check(pg.locator("#ass-amico").count() == 1 and pg.locator("[data-ass-amstudia=c2]").count() == 1, "Il tocco sulla notifica apre la scheda del cliente")

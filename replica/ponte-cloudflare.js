@@ -43,7 +43,8 @@ export default {
   // v212: con un secondo Cron ogni 5 minuti («*/5 * * * *») partono subito i ⏰ promemoria; il giro completo resta sul Cron di ogni ora
   async scheduled(ev, env, ctx) { AIB = env.AI || null; if (!env.STUDIO) return;
     const leggero = /^\*\/\d+ /.test(String((ev && ev.cron) || "")); // il Cron «*/5 * * * *» fa solo promemoria e resoconto; quello di ogni ora fa tutto
-    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? null : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).then(() => cervelliH24(env).catch(() => {})))); },
+    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? amiciH24(env).catch(() => {}) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})))); },
+  // v218: con il Cron dei 5 minuti l'amico di fiducia lavora in un giro tutto suo (più richieste libere); senza, chiude il giro dell'ora
 };
 
 // ---------- 👥 PAGINA PER IL CLIENTE (v214): un link personale per ogni pratica, creato dal titolare nell'app ----------
@@ -203,7 +204,7 @@ async function studio(req, env, ctx, azione, h) {
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
   if (azione === "presi") {
     const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
     if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
@@ -212,6 +213,7 @@ async function studio(req, env, ctx, azione, h) {
     for (const k of ["tg_in", "tg_dec"]) { const T = await leggi(env, k, []); if (T.some((x) => ids.includes(x.id))) await scrivi(env, k, T.filter((x) => !ids.includes(x.id))); }
     const S = await leggi(env, "smist", {}); if ((S.hits || []).some((x) => ids.includes(x.id))) { S.hits = S.hits.filter((x) => !ids.includes(x.id)); await scrivi(env, "smist", S); }
     const CI = await leggi(env, "cli_in", []); if (CI.some((x) => ids.includes(x.id))) { for (const x of CI.filter((y) => ids.includes(y.id))) await env.STUDIO.delete("cuf_" + x.id); await scrivi(env, "cli_in", CI.filter((x) => !ids.includes(x.id))); }
+    const AR = await leggi(env, "amici_ris", []); if (AR.some((x) => ids.includes(x.id))) await scrivi(env, "amici_ris", AR.filter((x) => !ids.includes(x.id)));
     const CV = await leggi(env, "cervelli", {}); if ((CV.ris || []).some((x) => ids.includes(x.id))) { CV.ris = CV.ris.filter((x) => !ids.includes(x.id)); await scrivi(env, "cervelli", CV); }
     return json({ ok: true }, h);
   }
@@ -1012,6 +1014,58 @@ async function lavora(env) {
     st.errore = ""; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();
   } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[p.id] = ora - 17 * 36e5; }
   st.ultimo = Date.now(); await scrivi(env, "stato", st);
+}
+// ---------- 🤝 AMICO DI FIDUCIA H24 (v218): anche ad app chiusa il tecnico di riferimento ripassa la storia di un cliente ----------
+// L'app manda la domanda già ANONIMA («[cliente]», niente nome, telefono, email, CF). Al massimo 3 clienti al giorno, uno all'ora;
+// ogni cliente ogni 14 giorni (7 se ha pratiche in corso). Sempre con ricerca web (Tavily/Jina, altrimenti Gemini con Google)
+// e doppio controllo con un'altra IA. Notifica senza nomi; il ragionamento lo legge il titolare quando apre l'app.
+const AMICI_MAX_G = 3;
+async function amiciStato(env) { const st = await leggi(env, "amici_st", {}); return { giorno: st.giorno || "", n: st.n || 0, ultimo: st.ultimo || 0, ok: st.ok || 0, errore: st.errore || "" }; }
+async function amiciH24(env) {
+  const d = await leggi(env, "dati", null); if (!d || !Array.isArray(d.amici) || !d.amici.length) return;
+  const st = await leggi(env, "amici_st", {}), ora = Date.now(), g = oraRoma(ora).giorno;
+  if (st.giorno !== g) { st.giorno = g; st.n = 0; }
+  if ((st.n || 0) >= AMICI_MAX_G || ora - (st.ultimo || 0) < 50 * 60000) return;
+  st.fatte = st.fatte || {};
+  const quando = (a) => Math.max(+a.d || 0, st.fatte[a.id] || 0), ogni = (a) => (a.attivo ? 7 : 14) * 864e5;
+  const a = d.amici.filter((x) => x && x.id && x.domanda && ora - quando(x) > ogni(x)).sort((x, y) => (!!y.attivo - !!x.attivo) || quando(x) - quando(y))[0];
+  if (!a) return;
+  // prenotato come «riprova domani»: se Cloudflare chiude il giro a metà il cliente non resta saltato per due settimane
+  st.fatte[a.id] = ora - ogni(a) + 864e5; st.ultimo = ora; st.n = (st.n || 0) + 1; await scrivi(env, "amici_st", st);
+  const k = d.chiavi || {};
+  try {
+    let web = await cercaWeb(k, a.queryWeb), r;
+    if (web.length) r = await chiedi(k, [{ role: "system", content: a.sistema + bloccoWeb(web) }, { role: "user", content: a.domanda }]);
+    else if (k.key) { r = await gemini(k, a.sistema, [{ text: a.domanda }], true, 90000); web = r.fonti || []; } // la verifica sul web non si salta mai
+    else throw new Error("manca una chiave per la ricerca web (Tavily, Jina o Gemini)");
+    const parti = String(r.testo || "").split(/-{2,}\s*MESSAGGIO\s*-{2,}/i);
+    if (parti[0].trim().length < 40) throw new Error("risposta troppo corta (" + r.mod + ")");
+    let ctrl = null;
+    if (d.sisCtrl) {
+      try {
+        const w2 = await cercaWeb(k, String(a.queryWeb || "").slice(0, 150));
+        const c = await chiedi(k, [{ role: "system", content: d.sisCtrl + bloccoWeb(w2) }, { role: "user", content: "TESTO DA CONTROLLARE:\n" + parti[0].slice(0, 6000) + (web.length ? "\n\nFONTI CITATE DAL COLLEGA:\n" + web.map((w) => "- " + (w.title || "") + " " + w.url).join("\n") : "") }], r.forn);
+        const t = c.testo, dubbio = /ESITO:\W*DA VERIFICARE/i.test(t), ok = /ESITO:\W*CONFERMATO/i.test(t);
+        const punti = t.split("\n").map((x) => x.trim()).filter((x) => /^[-•*]\s+/.test(x)).map((x) => x.replace(/^[-•*]\s+/, "").replace(/\*\*/g, "").slice(0, 300)).slice(0, 4);
+        ctrl = { esito: dubbio || (!ok && punti.length) ? "dubbio" : ok ? "ok" : "?", punti, mod: c.mod, web: w2.length > 0, d: Date.now() };
+      } catch (e) { ctrl = null; }
+    }
+    const L = await leggi(env, "amici_ris", []), id = "am" + ora.toString(36) + Math.random().toString(36).slice(2, 6);
+    L.push({ id, cid: a.id, rif: a.rif, testo: String(r.testo).slice(0, 8000), mod: r.mod, web: web.slice(0, 8).map((w) => ({ title: w.title, uri: w.url })), ctrl, d: ora });
+    await scrivi(env, "amici_ris", L.slice(-30));
+    st.fatte[a.id] = ora;
+    if (!(ctrl && ctrl.esito === "dubbio")) {
+      const pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+      const n = (parti[0].split(/Cosa gli conviene adesso/i)[1] || "").split(/Da tenere d.occhio/i)[0].split("\n").filter((x) => /^\s*([-•*]|\d+[.)])\s+/.test(x)).length;
+      const riga = `${pul(a.ic)} Il tecnico di riferimento ha ripassato tutta la storia di un tuo cliente${n ? ` e ha ${n === 1 ? "un consiglio" : n + " consigli"} per lui` : ""}.`;
+      if (d.ntfy) { const app = (d.app || APP + "/") + "?vai=cliente:" + encodeURIComponent(a.id);
+        await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title: "🤝 Amico di fiducia · un tuo cliente", message: [riga, "👉 Apri la sua scheda: trovi il ragionamento e il messaggio pronto da mandargli, se ti va.", "— " + pul(a.figNome || "Un tecnico") + " · " + (web.length ? "verificato sul web" : "senza fonti web: ricontrolla") + (ctrl ? " e col doppio controllo" : "") + " · ufficio H24"].join("\n"), tags: ["handshake"], priority: 2, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {}); }
+      await tgManda(env, `🤝 <b>Amico di fiducia</b> · un tuo cliente\n\n${tgEsc(riga)}\nTrovi il ragionamento e il messaggio pronto nella sua scheda, quando apri l'app.`).catch(() => {});
+    }
+    st.ok = (st.ok || 0) + 1; st.errore = "";
+  } catch (e) { st.errore = String(e.message || e).slice(0, 200); st.fatte[a.id] = ora - ogni(a) + 864e5; st.n = Math.max(0, (st.n || 1) - 1); } // riprova domani, senza contarlo
+  st.fatte = Object.fromEntries(Object.entries(st.fatte).filter(([, t]) => ora - t < 30 * 864e5));
+  await scrivi(env, "amici_st", st);
 }
 function jsonDa(t) {
   const x0 = String(t || "").replace(/```(?:json)?/gi, ""), a = x0.indexOf("{"), b = x0.lastIndexOf("}"); if (a < 0 || b <= a) return null;
