@@ -542,3 +542,28 @@ Idea di Francesco: non un cervello unico ma tanti piccoli cervelli/robot special
 - `vantaggi(pid, manuale, tentativo)`: nel giro automatico, se l'errore è di rete/tempo (408, Failed to fetch, TEMPO, offline) non si segna subito: `riprovaVantaggi` riprova appena torna la rete (evento `online` + 20 s) o tra 3 minuti, al massimo 2 volte; solo al terzo fallimento va in `ass_problemi`.
 - `risolto(...dove)`: quando la scheda riesce toglie da `ass_problemi` gli avvisi «Scheda Vantaggi di una pratica» e «Vantaggi del giorno».
 - Test: `replica/test/e2e/vantaggi_riprova.py` (porta 8794), `vantaggi.py`, `guardia_web.py`.
+
+## v209 (8 dic 2026) — Idee dal post di Felix Rieseberg «How to be more ambitious» (tutte e 6 scelte da Francesco)
+- 🎯 Obiettivo del cliente (`p.obiettivo` {t, da: titolare|tecnico|stratega, fig, d}): il risultato, non il modulo. I tecnici lo scrivono con una
+  riga «OBIETTIVO: …» (tolta dal testo da `estraiObiettivo`, aggiunta a TAG_RE e al filtro delle notifiche del Worker), lo stratega lo prende da
+  `strat.a`, il titolare lo scrive nel Faldone (`bloccoObiettivo`). Entra in `ctxPratica` (quindi anche nei cervelli H24) e in `istrSquadra`.
+- 🧠 Istruzioni dei tecnici: «IL RISULTATO, NON IL MODULO» (e dopo cosa succede?) e «COME IL MIGLIORE DEL SETTORE» (dati veri, metodo, cosa lo
+  dimostra; versione più profonda, non più lunga).
+- 🔍 Secondo parere in chat (`serveParere`, `PARERE_RX`, opzione `ass_parere`, predefinito sì; serve anche `ass_doppio`): risposte con norme,
+  importi o scadenze e i documenti preparati le ricontrolla da sola un'IA diversa (`doppioControllo` con `evita`). La risposta si vede subito,
+  il bollino arriva dopo; nessun messaggio in più (regola v206). Se l'IA non risponde resta il tasto «Riprova».
+- 🧑‍⚖️ Prova del funzionario (`sisFunz`, `cervelloFunzionario`, `applicaFunz`, `p.funz` {esito passa|integrazioni|bocciata, ente, giudizio,
+  rischi[{t, grav, norma, rimedio, ok}], fonti, web, h24}): istruttoria del funzionario più severo, sempre con ricerca web (aggiunta a guardia_web).
+  Automatica: `funzionarioPresto(p)` quando si prepara un documento o la pratica passa a «In corso»/«Inviata» (dopo 20 s se libero, oppure
+  all'ufficio H24); il capo la fa nel giro (`funzServe`, tetto 3 al giorno); ogni 7 giorni o se la pratica è cambiata (dopo 1 giorno).
+  Notifica (tipo «funzionario», tag judge) solo con rischi gravi. Riquadro nel Faldone con «grave/media/lieve» e rimedio; tocco = sistemato.
+  Passando a «Inviata» con rischi gravi aperti compare l'avviso. `istrFunz` nel prompt. Nella squadra dei cervelli: «Funzionario».
+- ☁️ Worker: cervelliH24 con `funz` (tetto 4/giorno); passa davanti se `funzPresto`, poi checklist, poi funzionario, poi strategia.
+  L'app manda nel sync `sisFunz` e nelle impronte `serveFunz`, `funzPresto`, `fzDom` (domanda anonima, documenti solo per categoria: `p.docCat`).
+  Notifica ntfy Studio + Telegram con rischi gravi. Ritiro `tipo: "funz"`. PONTE_CODICE aggiornato: **Francesco deve ricopiare il codice del ponte.**
+- 🏆 Traguardi misurati (`TRAG`, `misureTraguardi` con cache 10 min, `ass_traguardi`, pannello nel Cervello sotto gli obiettivi): % pratiche che
+  passano il funzionario, % risposte confermate dal secondo parere (30 giorni), giorni medi apertura→invio (`p.inviataD`, nuovo), pratiche ferme
+  da più di 10 giorni. Entrano nelle istruzioni (`istrTraguardi` dentro `istrObiettivi`).
+- CLAUDE.md: sezione «Lavorare con ambizione» (risultato e non compito, versione più profonda, mai giudicarsi da soli, squadra di mestieri).
+- Test: `replica/test/e2e/rieseberg_v209.py` (porta 8809, `SCHERMATE=cartella` per le schermate), `replica/test/worker/funzionario_h24.mjs`;
+  ripassati squadra_v207, chat_regole_semplici, ufficio_h24, studio_titolare_serale, vantaggi (stesso esito di prima), tutti i test del Worker, guardia_web.

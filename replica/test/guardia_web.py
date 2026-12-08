@@ -14,6 +14,7 @@ LAVORI = {  # lavoro automatico -> perché deve verificare sul web
     "studioQuotidiano": "studio quotidiano e riunione del caffè",
     "autoApprendimento": "apprendimento automatico delle competenze",
     "doppioControllo": "doppio controllo dei fatti",
+    "cervelloFunzionario": "prova del funzionario prima della presentazione",
 }
 errori = []
 for f, cosa in LAVORI.items():

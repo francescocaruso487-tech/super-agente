@@ -1132,3 +1132,13 @@ button,[role=button],.tap,.chip,.mini,.more,.bottom button,.ui-riga{touch-action
 .ass-poi{display:block;margin:2px 0 8px;color:var(--mute);font-size:12.5px;line-height:1.4}
 .ass-nuovi{position:fixed;z-index:14;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom,0px));padding:8px 16px;min-height:40px;border-radius:20px;border:0;background:var(--accent);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 body:not([data-tab="studio"]) .ass-nuovi{display:none}
+/* v209: obiettivo del cliente, prova del funzionario, traguardi dello studio */
+.ass-obp{padding:10px 12px;margin:8px 0;border:1px solid var(--line);border-radius:14px}
+.ass-obp p{margin:6px 0}
+.ass-obp textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--fg,var(--ink));padding:10px;font:inherit;margin:6px 0}
+.ass-trag .ass-comp{align-items:center;gap:10px}
+.ass-trag-t{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
+.ass-trag-t input{width:64px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg,var(--ink));font:inherit;text-align:right}
+.ass-fzr small{display:block;white-space:normal}
+.ass-fzg{flex:0 0 auto;font-size:.72em;font-weight:600;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.ass-fzg-alta{background:rgba(220,38,38,.14);color:#dc2626}.ass-fzg-media{background:rgba(234,138,0,.16);color:#c26a00}.ass-fzg-bassa{background:rgba(37,99,235,.12);color:#2563eb}

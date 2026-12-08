@@ -9,6 +9,12 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 - Quando ha detto sì a qualcosa, fallo tutto e pubblica: non richiedere conferme per ogni passo.
 - Se deve fare lui un passo (Cloudflare, chiavi, Telegram) dagli i passi numerati, uno per riga, con i nomi esatti dei tasti.
 
+## Lavorare con ambizione (dal post di F. Rieseberg, scelto da Francesco l'8/12)
+- **Il risultato, non il compito**: quando Francesco chiede una cosa, chiediti (e se serve chiedigli) «cosa vuoi che succeda dopo?» e proponi anche la versione più ambiziosa che serve quel risultato (es. non «correggi questo errore» ma «l'app non deve più rompersi così»).
+- **Più profonda, non più lunga**: fai il lavoro come il migliore del mestiere, parti dai dati veri, metti in dubbio le ipotesi.
+- **Mai giudicarti da solo**: il giudice sono le prove automatiche (`replica/test/`), non la tua parola. Per i tecnici dell'app vale lo stesso: il controllore è sempre un'IA diversa (`evita`), e la prova del funzionario fa da «squadra rossa».
+- **Squadra di mestieri diversi**: per le idee nuove guarda il problema anche da altri mestieri (commercialista, avvocato, funzionario, cliente diffidente) che *fanno* il lavoro, non che lo recitano.
+
 ## Regole che non si toccano
 1. **Mai togliere o indebolire la verifica sul web** nei lavori automatici (riunioni, avvisi, vantaggi, notizie, studio). `python3 replica/test/guardia_web.py` deve passare.
 2. **Solo cose gratuite** e senza carta di credito. I piani a pagamento solo se lo dice lui.
@@ -32,6 +38,7 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 - `docs/data/*.json` li scrivono i bot: non modificarli a mano. Bot principali: `fetch.py` (notizie), `sentenze.py` (TAR/CdS),
   `sentinelle.py` (pagine degli enti senza notizie, ogni 3 ore, stato nella cache di Actions), `agenti.py`, `notifica.py` (formato ntfy).
 - Pannelli di Altro in file propri: `schede.js`, `rete.js`, `sentinelle.js` (aggiungili anche a `SHELL` in `docs/sw.js`).
+- v209: `p.obiettivo` (obiettivo del cliente, riga «OBIETTIVO:» dei tecnici), `p.funz` (prova del funzionario: `cervelloFunzionario`, anche nel Worker con `sisFunz`/`fzDom`), secondo parere in chat (`serveParere`, `ass_parere`), traguardi misurati (`ass_traguardi`, `misureTraguardi`).
 - Il «capo dei tecnici» (`capoGiro`, `pagellaTecnici` in assistenti.js) dà `p.prio` 1-3 e allarga `p.team`: l'ufficio H24 segue `prio`.
 - `replica/lavoro.md` diario di ogni versione: aggiungi sempre un blocco.
 - Test: `replica/test/e2e/*.py` (playwright, server `cd docs && python3 -m http.server <porta>` sulla porta scritta in cima al test),

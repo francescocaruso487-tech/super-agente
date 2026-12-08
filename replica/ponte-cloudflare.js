@@ -219,7 +219,7 @@ async function chatInSospeso(env, presto) {
       if (d.ntfy) {
         const app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(job.pid), pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
         let title = `💬 Risposta pronta · ${pul(job.titolo) || "pratica"}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
-        const testo = pul(r.testo.replace(/^\s*(FATTO|COMPITO|COINVOLGI|DOCUMENTO|CALCOLO|CERVELLO|NUOVA COMPETENZA)[^\n]*$/gim, "")).slice(0, 260);
+        const testo = pul(r.testo.replace(/^\s*(FATTO|COMPITO|COINVOLGI|DOCUMENTO|CALCOLO|CERVELLO|NUOVA COMPETENZA|OBIETTIVO)[^\n]*$/gim, "")).slice(0, 260);
         await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: [testo + (r.testo.length > 260 ? "…" : ""), "👉 Apri la pratica per leggerla tutta.", `— ${job.fig || "Il tecnico"}`].join("\n"), tags: ["speech_balloon"], priority: 4, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
       }
     } catch (e) { if (presto) break; }
@@ -288,7 +288,9 @@ function cervLog(C, chi, t, err) { C.log = [{ d: Date.now(), chi, t: String(t).s
 // Le istruzioni arrivano dall'app (sisStrat, sisComuni, sisCkn: una sola fonte), i dati delle pratiche sono ANONIMI.
 // Ogni giro (ogni ora) fa UN lavoro, con un tetto al giorno per non finire le IA gratuite; sempre con la ricerca web,
 // e la strategia passa anche dal doppio controllo di un'altra IA. L'app ritira i risultati quando si apre.
-const TETTO = { strat: 6, comuni: 2, ckn: 3 };
+// v209: 🧑‍⚖️ FUNZIONARIO: prima che una pratica parta (documento preparato, passaggio a «In corso» o «Inviata», pratica cambiata)
+// fa l'istruttoria come il funzionario più severo dell'ente e cerca ogni motivo per bocciarla, con il rimedio (sisFunz dall'app).
+const TETTO = { strat: 6, comuni: 2, ckn: 3, funz: 4 };
 async function cervelliH24(env) {
   const d = await leggi(env, "dati", null); if (!d || !Array.isArray(d.impronte) || !d.sisStrat) return;
   const C = await leggi(env, "cervelli", {}), ora = Date.now(), giorno = oraRoma(ora).giorno;
@@ -298,17 +300,22 @@ async function cervelliH24(env) {
   const aperte = d.impronte.filter((p) => p.stato === "aperta" && p.ctx).sort((a, b) => (a.prio || 2) - (b.prio || 2));
   // il capo sceglie: prima i comuni senza scheda, poi le checklist che mancano o sono da rifare, poi le strategie più vecchie
   const com = fatto("comuni") && (d.comuni || []).find((c) => !c.d && !fatteC[c.k] || (c.d && ora - c.d > 30 * 864e5 && ora - (fatteC[c.k] || 0) > 30 * 864e5));
-  const ckn = !com && fatto("ckn") && aperte.find((p) => p.serveCkn && ora - (fatteP["ckn" + p.id] || 0) > 3 * 864e5);
-  const str = !com && !ckn && fatto("strat") && aperte.filter((p) => ora - Math.max(p.stratD || 0, fatteP["str" + p.id] || 0) > (p.prio === 1 ? 2 : 4) * 864e5)[0];
-  const lavoro = com ? "comuni" : ckn ? "ckn" : str ? "strat" : ""; if (!lavoro) return;
+  const puoF = (p) => d.sisFunz && p.serveFunz && p.fzDom && ora - (fatteP["fz" + p.id] || 0) > (p.funzPresto ? 36e5 : 864e5);
+  // il funzionario passa davanti quando una pratica sta per partire (documento pronto, passaggio di fase)
+  let fz = !com && fatto("funz") && aperte.find((p) => p.funzPresto && puoF(p));
+  const ckn = !com && !fz && fatto("ckn") && aperte.find((p) => p.serveCkn && ora - (fatteP["ckn" + p.id] || 0) > 3 * 864e5);
+  if (!com && !fz && !ckn && fatto("funz")) fz = aperte.find(puoF);
+  const str = !com && !ckn && !fz && fatto("strat") && aperte.filter((p) => ora - Math.max(p.stratD || 0, fatteP["str" + p.id] || 0) > (p.prio === 1 ? 2 : 4) * 864e5)[0];
+  const lavoro = com ? "comuni" : fz ? "funz" : ckn ? "ckn" : str ? "strat" : ""; if (!lavoro) return;
   C.ultimo = ora; C.fatti[lavoro] = (C.fatti[lavoro] || 0) + 1;
-  if (com) fatteC[com.k] = ora; if (ckn) fatteP["ckn" + ckn.id] = ora; if (str) fatteP["str" + str.id] = ora;
+  if (com) fatteC[com.k] = ora; if (ckn) fatteP["ckn" + ckn.id] = ora; if (fz) fatteP["fz" + fz.id] = ora; if (str) fatteP["str" + str.id] = ora;
   C.fatteC = fatteC; C.fatteP = Object.fromEntries(Object.entries(fatteP).filter(([, t]) => ora - t < 40 * 864e5));
   await scrivi(env, "cervelli", C);
   const k = d.chiavi || {}, oggiIt = new Date(ora).toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric" });
   try {
     let q, sis, dom;
     if (com) { q = `Comune di ${com.nome} regolamento edilizio comunale vigente PUC sportello unico edilizia oneri urbanizzazione`; sis = d.sisComuni; dom = `Comune: ${com.nome} (Campania). Oggi è il ${oggiIt}.`; }
+    else if (fz) { q = `${fz.titolo} istruttoria documenti richiesti integrazioni ${fz.comune || "Campania"}`; sis = d.sisFunz; dom = fz.fzDom; }
     else if (ckn) { q = `${ckn.titolo} requisiti norme DPR 380/2001 ${ckn.comune || "Campania"}`; sis = d.sisCkn; dom = `PRATICA: ${ckn.ctx}${ckn.comune ? "\nComune: " + ckn.comune + " (Campania)" : ""}${ckn.categoria ? "\nCategoria catastale: " + ckn.categoria : ""}\nOggi è il ${oggiIt}.`; }
     else { q = `${str.titolo} bonus agevolazioni procedura più veloce ${new Date(ora).getFullYear()} ${str.comune || "Campania"}`; sis = d.sisStrat; dom = `PRATICA (segue: ${str.fig}${str.team ? ", squadra: " + str.team : ""}): ${str.ctx}${str.comune ? "\nComune: " + str.comune + " (Campania)" : ""}${str.categoria ? "\nCategoria catastale: " + str.categoria : ""}${str.vant ? "\nVantaggi già trovati per questo cliente: " + str.vant : ""}\nOggi è il ${oggiIt}.`; }
     const web = await cercaWeb(k, q);
@@ -328,9 +335,17 @@ async function cervelliH24(env) {
       } catch (e) { ctrl = null; }
     }
     const C2 = await leggi(env, "cervelli", {}), id = lavoro + "-" + ora.toString(36);
-    C2.ris = [...(C2.ris || []), { id, tipo: lavoro, pid: (ckn || str || {}).id, k: com ? com.k : undefined, nome: com ? com.nome : undefined, j, ctrl, web: web.map((w) => ({ title: w.title, uri: w.url })), mod: r.mod, d: ora }].slice(-60);
-    cervLog(C2, lavoro, com ? `Scheda del Comune di ${com.nome} preparata` : ckn ? `Checklist con le norme pronta (${ckn.titolo})` : `Strategia con ${(j.strade || []).length} strade pronta (${str.titolo})${ctrl && ctrl.esito === "dubbio" ? ": il doppio controllo ha dei dubbi" : ""}`);
+    C2.ris = [...(C2.ris || []), { id, tipo: lavoro, pid: (ckn || str || fz || {}).id, k: com ? com.k : undefined, nome: com ? com.nome : undefined, j, ctrl, web: web.map((w) => ({ title: w.title, uri: w.url })), mod: r.mod, d: ora }].slice(-60);
+    cervLog(C2, lavoro, com ? `Scheda del Comune di ${com.nome} preparata` : ckn ? `Checklist con le norme pronta (${ckn.titolo})` : fz ? `Prova del funzionario fatta (${fz.titolo}): ${j.esito === "passa" ? "passa" : j.esito === "bocciata" ? "la boccerebbe" : "chiederebbe integrazioni"}` : `Strategia con ${(j.strade || []).length} strade pronta (${str.titolo})${ctrl && ctrl.esito === "dubbio" ? ": il doppio controllo ha dei dubbi" : ""}`);
     await scrivi(env, "cervelli", C2);
+    const alti = fz ? (Array.isArray(j.rischi) ? j.rischi : []).filter((x) => x && x.t && x.grav === "alta") : [];
+    if (fz && alti.length) {
+      const pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim(), app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(fz.id);
+      let title = `🧑‍⚖️ Prova del funzionario · ${pul(fz.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
+      const righe = [j.giudizio ? pul(j.giudizio) : "", ...alti.slice(0, 3).map((x) => "• " + pul(x.t)), "👉 Apri la pratica: per ogni rischio c'è il rimedio.", "— Il funzionario dello studio" + (j.ente ? " (" + pul(j.ente) + ")" : "")].filter(Boolean);
+      if (d.ntfy) await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join("\n").slice(0, 3000), tags: ["judge"], priority: fz.prio === 1 || j.esito === "bocciata" ? 5 : 3, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
+      await tgManda(env, `🧑‍⚖️ <b>Prova del funzionario</b> · ${tgEsc(pul(fz.titolo))}\n\n${tgEsc(righe.slice(0, 4).join("\n"))}`).catch(() => {});
+    }
     if (str && (j.strade || []).length && !(ctrl && ctrl.esito === "dubbio")) {
       const pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim(), app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(str.id);
       let title = `🧭 Strategia pronta · ${pul(str.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
