@@ -1,0 +1,18 @@
+# Sonda una tantum del portale del prezzario della Regione Campania (8/12, ok di Francesco). Solo lettura, si lancia a mano.
+name: Sonda prezzario
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests && python3 scripts/sonda_prezzario.py
