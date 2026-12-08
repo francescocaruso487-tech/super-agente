@@ -36,6 +36,12 @@ for s in script[:12]:
     for m in re.findall(r'https?://[A-Za-z0-9.\-]+(?::\d+)?/[A-Za-z0-9_\-/.]*', rs.text):
         if "w3.org" not in m and "github" not in m: api.add(m)
 print(sorted(api)[:150])
+print("== Dove il programma usa gli indirizzi del prezzario (pezzi di testo)")
+if "rs" in dir() and rs is not None:
+    T = rs.text
+    for kw in ["apillppv2", "apiUrl", "baseUrl", "apiBase", "environment", "export-type", "download-document", "xlsx", "csv", "xml"]:
+        for m in list(re.finditer(re.escape(kw), T))[:6]:
+            print(f"  [{kw}] ...{T[max(0, m.start() - 250):m.end() + 250]}...".replace("\n", " "))
 print("== Prove su indirizzi tipici (solo lettura)")
 for p in ["robots.txt", "api", "api/prezzari", "api/v1/prezzari", "swagger", "openapi.json", "sitemap.xml"]:
     r2 = prendi(urllib.parse.urljoin(BASE, p), "prova")
