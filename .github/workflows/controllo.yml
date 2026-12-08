@@ -1,0 +1,52 @@
+# v210 — Controllo automatico a ogni pubblicazione (idea dall'elenco kodustech/awesome-code-review-tools: ESLint).
+# Se una versione nuova ha un errore che rompe l'app, lo trova un robot prima che Francesco apra l'app,
+# e manda una notifica sul canale 📰 Notizie. Gratis (GitHub Actions su repo pubblico).
+name: Controllo app
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**.js", "docs/index.html", "replica/ponte-cloudflare.js", "scripts/**.py", "replica/test/**", ".github/lint/**", ".github/workflows/controllo.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: controllo-${{ github.sha }}
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Errori nel codice dell'app (ESLint, solo errori veri)
+        run: |
+          cd .github/lint && npm install --no-save --no-audit --no-fund eslint@9 globals@16 >/dev/null && cd ../..
+          .github/lint/node_modules/.bin/eslint -c .github/lint/eslint.config.mjs docs replica/ponte-cloudflare.js
+      - name: Versione, file dell'app, ponte e bot
+        run: python3 replica/test/controlli_base.py
+      - name: La guardia dei comandi pericolosi funziona
+        run: python3 replica/test/guardia_comandi.py
+      - name: La verifica sul web non si perde
+        run: python3 replica/test/guardia_web.py
+      - name: Avvisa Francesco se qualcosa non va
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          pip install -q requests
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from notifica import scheda, invia
+          v = open("docs/app.js", encoding="utf-8").read().split('VERSIONE_APP = "')[1].split('"')[0]
+          url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          invia(os.environ.get("NTFY_TOPIC"), scheda("controllo", f"v{v}: il controllo automatico ha trovato un errore",
+                ["La versione appena pubblicata potrebbe avere un problema.", "Scrivi a Claude «sistema l'errore del controllo» e lo correggiamo."], link=url, prio=4))
+          PY

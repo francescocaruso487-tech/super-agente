@@ -8,6 +8,9 @@
 // IA DI CLOUDFLARE (v200, facoltativa, serve l'associazione «Workers AI» chiamata AI): modelli gratuiti dentro il tuo account
 // (Gemma 4, GLM, Nemotron; circa 10.000 «neuroni» al giorno = un centinaio di risposte) per l'app, per l'ufficio H24,
 // per trascrivere le riunioni (Whisper) e per leggere le foto. Niente chiavi: la usa solo chi conosce la password dell'ufficio.
+// LEGGI QUESTA PAGINA (v210, facoltativa, serve l'associazione «Browser Run» chiamata BROWSER): il browser di Cloudflare
+// apre le pagine fatte in JavaScript (Comuni, Regione…) e le passa ai tecnici come testo. Gratis 10 minuti al giorno.
+// Browser normale, niente trucchi: se un sito blocca i robot, il blocco resta e lo diciamo.
 // Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
 const APP = "https://francescocaruso487-tech.github.io";
 const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.z.ai"];
@@ -26,8 +29,9 @@ export default {
     if (host === "studio") return studio(req, env, ctx, resto[0], h);
     if (host === "cf") return iaCloudflare(req, env, resto.join("/"), h);
     if (host === "aeree") return aeree(req, u, h);
+    if (host === "leggi") return leggiPagina(req, env, ctx, h);
     if (host === "tg") return telegram(req, env, ctx, resto[0] || "");
-    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true, ai: !!AIB }, h, host ? 403 : 200);
+    if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true, ai: !!AIB, browser: !!(env && env.BROWSER) }, h, host ? 403 : 200);
     const fh = new Headers(); for (const k of ["authorization", "content-type", "accept"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }
     const r = await fetch("https://" + host + "/" + resto.join("/") + u.search, { method: req.method, headers: fh, body: req.method === "GET" ? undefined : await req.arrayBuffer() });
     const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);
@@ -45,6 +49,37 @@ async function aeree(req, u, h) {
   const r = await fetch("http://wms.pcn.minambiente.it/ogc" + u.search, { cf: { cacheTtl: 604800, cacheEverything: true } });
   const out = new Headers(h); out.set("Content-Type", r.headers.get("content-type") || "image/png"); out.set("Cache-Control", "public, max-age=604800");
   return new Response(r.body, { status: r.status, headers: out });
+}
+
+// ---------- 📖 LEGGI QUESTA PAGINA (v210): idea presa da obscura (browser per agenti, Apache-2.0), da cui Cloudflare è partito
+// per il suo browser. Usa l'associazione Browser Run (env.BROWSER.quickAction, senza librerie). Risultato in cache 1 giorno
+// per non consumare i 10 minuti gratuiti. Solo indirizzi pubblici http(s). Mai aggirare i blocchi anti-robot.
+const PRIVATO = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[|.*\.local$|.*\.internal$)/i;
+const BLOCCO = /access denied|attention required|verify you are human|captcha|cloudflare ray id|403 forbidden|request blocked|richiesta bloccata/i;
+async function leggiPagina(req, env, ctx, h) {
+  if (!env.BROWSER || !env.BROWSER.quickAction) return json({ errore: "manca l'associazione Browser Run (BROWSER) nel Worker" }, h, 404);
+  // serve SEMPRE la password dell'ufficio: senza, chiunque potrebbe usare il tuo browser e i tuoi 10 minuti gratuiti
+  const pwK = env.STUDIO ? await env.STUDIO.get("pw") : null, pw = String(req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!pwK) return json({ errore: "prima collega l'ufficio H24 (memoria STUDIO e password)" }, h, 401);
+  if (!uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ errore: "password" }, h, 401); }
+  if (req.method !== "POST") return json({ errore: "usa POST" }, h, 405);
+  const j = await req.json().catch(() => ({})); let url;
+  try { url = new URL(String(j.url || "")); } catch (e) { return json({ errore: "indirizzo non valido" }, h, 400); }
+  if (!/^https?:$/.test(url.protocol) || PRIVATO.test(url.hostname)) return json({ errore: "solo pagine pubbliche" }, h, 400);
+  const ck = new Request("https://leggi.cache/" + encodeURIComponent(url.href)), cache = caches.default;
+  const c = await cache.match(ck); if (c) return json({ ...(await c.json()), cache: true }, h);
+  let t = "";
+  try {
+    let r = await env.BROWSER.quickAction("markdown", { url: url.href, gotoOptions: { waitUntil: "networkidle2", timeout: 25000 } });
+    if (r instanceof Response) { const tx = await r.text(); if (!r.ok) throw Object.assign(new Error(tx.slice(0, 200)), { stato: r.status }); try { r = JSON.parse(tx); } catch (e) { r = tx; } }
+    t = typeof r === "string" ? r : String((r && (r.result ?? r.markdown ?? r.content)) || "");
+  } catch (e) { const m = String(e.message || e); return json({ errore: /429|limit|quota|minut/i.test(m) || e.stato === 429 ? "finiti i 10 minuti gratuiti di oggi: riprova domani" : m.slice(0, 200) }, h, e.stato === 429 || /429/.test(m) ? 429 : 502); }
+  t = t.replace(/\n{3,}/g, "\n\n").trim();
+  if (BLOCCO.test(t.slice(0, 2000)) && t.length < 3000) return json({ errore: "il sito blocca i robot: non aggiriamo il blocco" }, h, 451);
+  if (t.length < 80) return json({ errore: "la pagina è vuota anche nel browser" }, h, 422);
+  const out = { url: url.href, testo: t.slice(0, 30000), d: Date.now() };
+  ctx.waitUntil(cache.put(ck, new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" } })));
+  return json(out, h);
 }
 
 // ---------- ☁️ IA DI CLOUDFLARE per l'app (stesso formato di OpenAI: /cf/v1/chat/completions, /cf/v1/models, /cf/trascrivi) ----------

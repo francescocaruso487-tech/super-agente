@@ -5,22 +5,37 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/sentinelle.py, .github/workflows/sentinelle.yml]
+    paths: [scripts/sentinelle.py, scripts/sentinelle_salva.py, .github/workflows/sentinelle.yml]
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: sentinelle
   cancel-in-progress: false
 jobs:
+  # v210: il giro (con il browser obscura scaricato da fuori) NON ha il permesso di scrivere nel repo.
+  # Il salvataggio lo fa un secondo lavoro, senza obscura, che controlla i file prima di pubblicarli.
   giro:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests beautifulsoup4 lxml
+      - run: pip install requests beautifulsoup4 lxml pillow
+      # v210: obscura (Apache-2.0), browser senza testa per le pagine fatte in JavaScript che rispondono.
+      # Versione NORMALE (archivio senza «-stealth»): mai aggirare i blocchi anti-robot. Se non si scarica, le sentinelle vanno come prima.
+      - name: Browser per le pagine in JavaScript
+        continue-on-error: true
+        run: |
+          mkdir -p "$HOME/obscura"
+          curl -sSfL https://github.com/h4ckf0r0day/obscura/releases/latest/download/obscura-x86_64-linux.tar.gz -o /tmp/obscura.tgz
+          sha256sum /tmp/obscura.tgz
+          tar xzf /tmp/obscura.tgz -C "$HOME/obscura"
+          OB=$(find "$HOME/obscura" -type f -name obscura | head -1)
+          echo "OBSCURA=$OB" >> "$GITHUB_ENV"
       - name: Ricorda le pagine viste
         uses: actions/cache/restore@v4
         with:
@@ -36,11 +51,37 @@ jobs:
         with:
           path: .sentinelle
           key: sentinelle-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sentinelle
+          path: |
+            docs/data/sentinelle.json
+            docs/data/foto-sentinelle/
+          if-no-files-found: error
+          retention-days: 2
+  salva:
+    needs: giro
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: sentinelle
+          path: /tmp/giro
+      - name: Controlla e copia (solo JSON valido e foto JPEG)
+        run: python scripts/sentinelle_salva.py /tmp/giro
       - name: Salva
         run: |
           git config user.name "rassegna-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/data/sentinelle.json
+          git add -A docs/data/sentinelle.json
+          git add -A docs/data/foto-sentinelle 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Sentinelle: giro"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

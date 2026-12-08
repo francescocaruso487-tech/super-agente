@@ -1106,6 +1106,7 @@ button,[role=button],.tap,.chip,.mini,.more,.bottom button,.ui-riga{touch-action
 .sen-c{border:1px solid var(--bordo,#ddd);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:4px}
 .sen-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.sen-h small{opacity:.7;white-space:nowrap}
 .sen-r{display:block;font-size:.9em;line-height:1.35;color:inherit;text-decoration:none}a.sen-r{color:var(--accento,#2563eb)}
+.sen-foto{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;margin:4px 0}.sen-foto img{width:100%;max-height:220px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--bordo,#ddd)}.sen-foto small{opacity:.75}
 .sen-st{margin-top:8px;display:flex;flex-direction:column;gap:4px}.sen-st>b{margin-top:8px}
 .sen-p{display:flex;justify-content:space-between;gap:8px;font-size:.88em}.sen-p small{opacity:.7;text-align:right}
 /* v202 com'era: foto aeree storiche */
@@ -1142,3 +1143,14 @@ body:not([data-tab="studio"]) .ass-nuovi{display:none}
 .ass-fzr small{display:block;white-space:normal}
 .ass-fzg{flex:0 0 auto;font-size:.72em;font-weight:600;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
 .ass-fzg-alta{background:rgba(220,38,38,.14);color:#dc2626}.ass-fzg-media{background:rgba(234,138,0,.16);color:#c26a00}.ass-fzg-bassa{background:rgba(37,99,235,.12);color:#2563eb}
+
+/* v210 calendario del mese (Agenda) */
+.ass-cal{border:1px solid var(--bordo,#ddd);border-radius:14px;padding:10px;margin:8px 0}
+.ass-cal-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ass-cal-top b{flex:1}.ass-cal-top small{opacity:.7}
+.ass-cal-sett,.ass-cal-griglia{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.ass-cal-sett span{font-size:.75em;opacity:.65}
+.ass-cal-g{min-height:42px;border:1px solid transparent;border-radius:9px;background:none;color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0;cursor:pointer}
+.ass-cal-g.vuoto{cursor:default}.ass-cal-g i{font-style:normal;font-size:.75em;color:var(--accento,#2563eb);line-height:1}
+.ass-cal-g.pieno{background:rgba(37,99,235,.08)}.ass-cal-g.oggi{border-color:var(--accento,#2563eb);font-weight:700}
+.ass-cal-g.scaduto i{color:#c2410c}.ass-cal-g.scelto{background:var(--accento,#2563eb);color:#fff}.ass-cal-g.scelto i{color:#fff}
+.ass-cal-gio{margin-top:8px;display:flex;flex-direction:column;gap:4px}

@@ -46,6 +46,15 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 - Worker: rotte `/studio/*` (ufficio H24, password x-studio), `/cf/*` (IA di Cloudflare), `/aeree` (foto storiche Geoportale, solo GetMap), `/tg/<segreto>` (webhook Telegram).
 - Mai aggirare i blocchi anti-robot dei siti (403/428) con lettori o proxy esterni: se una pagina non si legge, si dice.
 
+## Strumenti di controllo (v210, scelti da Francesco l'8/12)
+- Skill: `trova-la-causa` (prima di correggere, da superpowers), `prova-prima-di-dire-fatto` (prima di dire «fatto», da superpowers),
+  `revisione-separata` (un aiutante separato legge le modifiche prima di pubblicare, da gstack).
+- Guardia `.claude/hooks/guardia.py` (da gstack /careful): blocca push forzati, `rm -r` su cartelle dell'app, cancellazioni via API e modifiche a mano di `docs/data`. Prova: `replica/test/guardia_comandi.py`.
+- A ogni push: workflow «Controllo app» (ESLint solo errori veri + `replica/test/controlli_base.py` + guardie) e «Sicurezza (CodeQL)»;
+  poi «Salute app» apre l'app vera su Pages e ne misura la velocità (`scripts/salute_app.py`). Se qualcosa è rosso Francesco riceve una notifica: correggi subito.
+- App v210: memoria a strati (`p.strati`, `stratiPratica`, `cercaStoria`, `ass_strati`), «Leggi questa pagina» (`leggiPagina`, rotta `/leggi` del Worker con l'associazione Browser Run «BROWSER», `ass_browser_ok`),
+  calendario del mese nell'Agenda (`calendarioMese`), modelli di pratica (`MODELLI_PRATICA`, `applicaModello`), sentinelle con obscura (versione normale, MAI stealth) e foto-prova in `docs/data/foto-sentinelle` (max 40).
+
 ## Pubblicare
 Usa la skill `pubblica-versione` (`.claude/skills/pubblica-versione/SKILL.md`). In breve: controlla il numero su main,
 alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.py`.

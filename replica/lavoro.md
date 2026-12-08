@@ -567,3 +567,29 @@ Idea di Francesco: non un cervello unico ma tanti piccoli cervelli/robot special
 - CLAUDE.md: sezione «Lavorare con ambizione» (risultato e non compito, versione più profonda, mai giudicarsi da soli, squadra di mestieri).
 - Test: `replica/test/e2e/rieseberg_v209.py` (porta 8809, `SCHERMATE=cartella` per le schermate), `replica/test/worker/funzionario_h24.mjs`;
   ripassati squadra_v207, chat_regole_semplici, ufficio_h24, studio_titolare_serale, vantaggi (stesso esito di prima), tutti i test del Worker, guardia_web.
+
+## v210 (8 dic 2026) — 12 idee da 8 repo segnalati da Francesco (tutte scelte da lui)
+Fonti: kodustech/awesome-code-review-tools (1), garrytan/gstack MIT (2, 3, 7, 8), obra/superpowers MIT (4), ranxianglei/billion-context (5, solo l'idea),
+h4ckf0r0day/obscura Apache-2.0 (6, 9, 10), AppFlowy (11, 12, solo l'idea). Scartati: claude-mem (da PC, abbiamo già memoria), Ilm-Alan/frontend-design (c'è già unslop).
+- 1 Controllo automatico: `.github/workflows/controllo.yml` (ESLint con sole regole da errore vero, `.github/lint/`; `replica/test/controlli_base.py`: versione nei 3 posti,
+  file in SHELL, PONTE_CODICE uguale, script Python che si avviano; guardie) + notifica 🛠️ «Controllo app» su 📰 Notizie se fallisce; `codeql.yml` (JS, Python, Actions).
+  ESLint ha trovato una chiave doppia `_indice` in `docs/mappa.js` (tolta, valeva la seconda).
+- 2 Skill `revisione-separata` (aiutante separato + CodeQL + riga «Controlli fatti» nel diario); `pubblica-versione` aggiornata (passi 3b e 6b).
+- 3 Guardia `.claude/hooks/guardia.py` + `.claude/settings.json` (PreToolUse): push forzati, cancellare main, `rm -r` su docs/scripts/replica/.github/.claude, DELETE via API, scrivere a mano docs/data. Test `replica/test/guardia_comandi.py` (22).
+- 4 Skill `trova-la-causa` e `prova-prima-di-dire-fatto` (adattate da superpowers).
+- 5 Memoria a strati: `stratiPratica(pid)` dopo ogni risposta riassume a blocchi di 20 i messaggi oltre gli ultimi 12 (`p.strati` [{da, fino, n, t, liv}], max 8, i 4 più vecchi
+  si uniscono in uno strato superiore); `rispondiGemini` manda gli strati + le frasi dopo l'ultimo strato + `cercaStoria` (passaggi esatti dei messaggi vecchi a parole chiave).
+  Interruttore `ass_strati` (contatore 📊, nella copia di sicurezza). Test `e2e/memoria_strati.py` (porta 8811).
+- 6 Sentinelle: pagine che rispondono ma sono in JavaScript → `scarica_js` con obscura (archivio normale, mai stealth; env ripulito; tetto 12 minuti a giro); pagine di «verifica anti-robot» = blocco.
+  Il giro gira SENZA permesso di scrittura; il lavoro `salva` controlla con `scripts/sentinelle_salva.py` (JSON valido, solo JPEG veri) e pubblica. Pannello: «letta col browser».
+- 7-8 `scripts/salute_app.py` + `salute.yml` (dopo «Controllo app»): apre l'app pubblicata 3 volte, errori JS, versione, Studio e schede; mediana dei tempi in cache `.salute`, avviso se +50% e +1 s.
+- 9 Worker: rotta `/leggi` (associazione Browser Run «BROWSER», `quickAction("markdown")`, cache 1 giorno, solo pagine pubbliche, password dell'ufficio SEMPRE, 451 se il sito blocca i robot);
+  `/` risponde `browser`. App: `leggiPagina` (riserva Jina Reader), link incollati in chat letti e mascherati, fonte ufficiale corta in `cercaWeb` letta intera; `ass_browser_ok`.
+  Test `worker/leggi_pagina.mjs`, `e2e/leggi_pagina.py` (8814). Francesco deve ricopiare il ponte e aggiungere l'associazione.
+- 10 Foto-prova delle sentinelle: screenshot obscura → JPEG 480 px in `docs/data/foto-sentinelle` (ultime 40) + `sha` del testo; niente foto degli albi pretori (nomi di privati).
+- 11 Calendario del mese nell'Agenda (`calendarioMese`, `A.calMese`, `A.calGiorno`). 12 Modelli di pratica (`MODELLI_PRATICA`: CILA, SCIA, PdC, sanatoria, DOCFA, successione,
+  APE, bonus casa, agibilità, SCIA antincendio; `applicaModello`: compiti, documenti da chiedere nelle note, obiettivo, squadra). Test `e2e/calendario_modelli.py` (8815).
+- Controlli fatti: ESLint OK, controlli_base OK, guardia_comandi 22/22, guardia_web OK, 6/6 test del Worker, e2e memoria_strati, leggi_pagina, calendario_modelli,
+  chat_regole_semplici, chat_veloce_sospesi, proposte_auto OK; mappa_gps e chat_mappa senza errori. Revisione separata: 4 problemi gravi corretti (browser delle sentinelle
+  con permesso di scrittura → lavoro separato; `/leggi` aperto senza password → sempre password; `stratiPratica` rimetteva `A.lavoro` a una risposta in corso → solo se è ancora suo,
+  stesso fix in `titolaPratica`; pagine incollate non mascherate → mascherate) + dubbi: link non letto dichiarato all'IA, cache senza fallimenti, foto più recenti per data.

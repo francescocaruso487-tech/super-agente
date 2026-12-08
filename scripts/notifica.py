@@ -24,6 +24,7 @@ TIPI = {
     "atto": ("📍", "Gazzetta · Campania", "round_pushpin"),
     "sentinella": ("🛰️", "Sentinella", "satellite"),
     "prova": ("🔔", "Prova", "bell"),
+    "controllo": ("🛠️", "Controllo app", "hammer_and_wrench"),
 }
 
 

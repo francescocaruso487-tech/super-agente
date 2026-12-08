@@ -1,0 +1,30 @@
+// v210: «Leggi questa pagina» nel Worker (associazione Browser Run finta): password, indirizzi privati, cache, blocchi anti-robot, limite
+// uso: node replica/test/worker/leggi_pagina.mjs
+import W from "../../ponte-cloudflare.js";
+const KV = new Map(), viste = [], CACHE = new Map();
+globalThis.caches = { default: { match: async (r) => (CACHE.has(r.url) ? new Response(CACHE.get(r.url)) : undefined), put: async (r, res) => { CACHE.set(r.url, await res.text()); } } };
+const BROWSER = { quickAction: async (az, o) => { viste.push([az, o.url]); if (BROWSER.finiti) return new Response("Too many requests", { status: 429 });
+  if (/blocca/.test(o.url)) return new Response(JSON.stringify({ success: true, result: "Attention Required! Cloudflare Ray ID 123. Verify you are human." }));
+  if (/vuota/.test(o.url)) return new Response(JSON.stringify({ success: true, result: "" }));
+  return new Response(JSON.stringify({ success: true, result: "# Albo pretorio\n\n" + "Determina n. 12 lavori di manutenzione strade comunali. ".repeat(5) })); } };
+const env = { BROWSER, STUDIO: { get: async (k) => KV.get(k) ?? null, put: async (k, v) => { KV.set(k, v); } } };
+const PW = "d".repeat(48), APP = "https://francescocaruso487-tech.github.io";
+KV.set("pw", PW);
+const chiama = async (corpo, { auth = PW, e = env, metodo = "POST" } = {}) => { const att = []; const c = { waitUntil(p) { att.push(p); } };
+  const hd = { Origin: APP, "Content-Type": "application/json" }; if (auth) hd.Authorization = "Bearer " + auth;
+  const r = await W.fetch(new Request("https://ponte.x.workers.dev/leggi", { method: metodo, headers: hd, body: metodo === "POST" ? JSON.stringify(corpo) : undefined }), e, c);
+  await Promise.all(att); return [r.status, await r.json().catch(() => ({}))]; };
+let ko = 0; const ok = (c, t) => { console.log((c ? "  ✓ " : "  ✗ ") + t); if (!c) ko++; };
+let r0 = await (await W.fetch(new Request("https://ponte.x.workers.dev/", { headers: { Origin: APP } }), env, { waitUntil() {} })).json();
+ok(r0.browser === true, "il ponte dice che sa leggere le pagine");
+let [st, d] = await chiama({ url: "https://comune.esempio.it/albo" }, { e: { BROWSER, STUDIO: { get: async () => null } } }); ok(st === 401 && viste.length === 0, "senza password dell'ufficio il browser non si usa (niente proxy aperto)");
+[st, d] = await chiama({ url: "https://comune.esempio.it/albo" }, { e: { STUDIO: env.STUDIO } }); ok(st === 404 && /Browser Run/.test(d.errore), "senza associazione BROWSER: errore chiaro");
+[st, d] = await chiama({ url: "https://comune.esempio.it/albo" }, { auth: "sbagliata" }); ok(st === 401, "serve la password dell'ufficio");
+[st, d] = await chiama({ url: "http://192.168.1.1/admin" }); ok(st === 400, "indirizzi privati rifiutati");
+[st, d] = await chiama({ url: "file:///etc/passwd" }); ok(st === 400, "solo http/https");
+[st, d] = await chiama({ url: "https://comune.esempio.it/albo" }); ok(st === 200 && /Determina n\. 12/.test(d.testo), "legge la pagina come testo");
+[st, d] = await chiama({ url: "https://comune.esempio.it/albo" }); ok(st === 200 && d.cache === true && viste.length === 1, "la seconda volta usa la copia del giorno (non consuma minuti)");
+[st, d] = await chiama({ url: "https://sito.blocca.it/" }); ok(st === 451 && /non aggiriamo/.test(d.errore), "sito che blocca i robot: il blocco resta");
+[st, d] = await chiama({ url: "https://pagina.vuota.it/" }); ok(st === 422, "pagina vuota: errore chiaro");
+BROWSER.finiti = true; [st, d] = await chiama({ url: "https://altro.it/x" }); ok(st === 429 && /10 minuti/.test(d.errore), "minuti gratuiti finiti → 429");
+console.log(ko ? `FALLITI ${ko}` : "TUTTO OK"); process.exit(ko ? 1 : 0);

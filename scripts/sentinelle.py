@@ -13,6 +13,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 from urllib.parse import urljoin, urlparse
@@ -115,6 +117,83 @@ def leggi(p, d):
         return d
 
 
+# 🌐 v210 (idea da obscura, Apache-2.0): le pagine fatte in JavaScript che RISPONDONO (non bloccano) si aprono con obscura,
+# un browser senza testa, nella versione NORMALE: mai la versione «stealth», che serve ad aggirare i blocchi anti-robot.
+# Le pagine che bloccano i robot (403/428) restano bloccate: lì obscura non si usa mai.
+OBSCURA = os.environ.get("OBSCURA") or shutil.which("obscura")
+# il browser non vede i segreti del lavoro (niente NTFY_TOPIC né token): solo PATH e HOME
+ENV_OB = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": os.environ.get("HOME", "/tmp"), "LANG": "C.UTF-8"}
+# tetto di tempo per il browser in un giro, così il lavoro non scade e il salvataggio avviene sempre
+BUDGET_OB = [12 * 60]
+SFIDA = re.compile(r"just a moment|checking your browser|attention required|verify you are human|cf-browser-verification|captcha|challenge-platform|access denied", re.I)
+
+
+def ob_run(args, timeout):
+    if BUDGET_OB[0] <= 0:
+        raise ValueError("tempo del browser finito per questo giro")
+    t0 = time.time()
+    try:
+        return subprocess.run([OBSCURA] + args, capture_output=True, text=True, timeout=min(timeout, BUDGET_OB[0]), env=ENV_OB)
+    finally:
+        BUDGET_OB[0] -= time.time() - t0
+
+
+def scarica_js(url):
+    if not OBSCURA:
+        raise ValueError("pagina fatta in JavaScript: il bot non la legge")
+    try:
+        r = ob_run(["fetch", url, "--dump", "html", "--wait-until", "load", "--timeout", "30", "--wait", "4"], 75)
+    except subprocess.TimeoutExpired:
+        raise ValueError("pagina fatta in JavaScript: il browser non ha finito in tempo")
+    if r.returncode or len(r.stdout) < 200:
+        raise ValueError("pagina fatta in JavaScript: anche il browser la vede vuota")
+    return url, r.stdout
+
+
+# 📸 v210 (idea da obscura): quando una sentinella vede un cambiamento, una FOTO della pagina in quel momento,
+# con l'impronta SHA-256 del testo letto: è la prova di cosa c'era scritto e quando (utile se poi la pagina cambia o sparisce).
+# Foto piccole (480 px, JPEG) e solo le ultime 40 nel repo, per non appesantirlo.
+FOTO_DIR = "docs/data/foto-sentinelle"
+FOTO_MAX = 40
+
+
+def foto_pagina(url, nome):
+    if not OBSCURA:
+        return None
+    os.makedirs(FOTO_DIR, exist_ok=True)
+    png = os.path.join(FOTO_DIR, nome + ".png")
+    try:
+        r = ob_run(["fetch", url, "--wait-until", "load", "--timeout", "30", "--wait", "3", "--screenshot", png], 75)
+        if r.returncode or not os.path.exists(png):
+            return None
+        from PIL import Image
+        im = Image.open(png).convert("RGB")
+        im = im.crop((0, 0, im.width, min(im.height, int(im.width * 1.6))))
+        im.thumbnail((480, 2000))
+        jpg = os.path.join(FOTO_DIR, nome + ".jpg")
+        im.save(jpg, "JPEG", quality=55, optimize=True)
+        return jpg[len("docs/"):]
+    except Exception as e:  # noqa: BLE001
+        print("foto:", type(e).__name__, str(e)[:80])
+        return None
+    finally:
+        if os.path.exists(png):
+            os.remove(png)
+
+
+def pulisci_foto(cambi):
+    if not os.path.isdir(FOTO_DIR):
+        return
+    recenti = [c["foto"].split("/")[-1] for c in sorted(cambi, key=lambda c: c.get("d", "")) if c.get("foto")]
+    tenere = set(recenti[-FOTO_MAX:])  # le 40 più RECENTI (per data del cambiamento)
+    for f in os.listdir(FOTO_DIR):
+        if f not in tenere:
+            os.remove(os.path.join(FOTO_DIR, f))
+    for c in cambi:
+        if c.get("foto") and c["foto"].split("/")[-1] not in tenere:
+            c.pop("foto", None)
+
+
 def scarica(url, s):
     r = s.get(url, timeout=35, allow_redirects=True)
     r.raise_for_status()
@@ -199,8 +278,18 @@ def main():
                         vero, html = scarica(u, s)
                         R = righe(vero, html)
                         if len(R) >= 5:
+                            info.pop("js", None)
                             break
-                        err = "pagina fatta in JavaScript: il bot non la legge"
+                        # la pagina risponde ma il testo lo scrive JavaScript: la apre il browser (solo se NON ci ha bloccato).
+                        # Una «sfida» anti-robot (Just a moment, captcha…) è un blocco: non la si fa risolvere al browser.
+                        if SFIDA.search(html[:20000]):
+                            raise ValueError("il sito blocca i robot (pagina di verifica): non aggiriamo il blocco")
+                        vero, html = scarica_js(vero)
+                        R = righe(vero, html)
+                        if len(R) >= 5:
+                            info["js"] = True
+                            break
+                        err = "pagina fatta in JavaScript: anche col browser non si legge"
                     except Exception as e:
                         err, vero = str(e)[:140], u
                     R = []
@@ -216,6 +305,12 @@ def main():
                     if nuove and len(nuove) <= 60:
                         c = {"id": pid + "-" + ora[:13], "sent": sid, "sic": sic, "snome": snome, "pag": pid, "pnome": pnome, "url": vero, "d": ora,
                              "righe": [{"t": x["t"], **({"u": x["u"]} if x.get("u") else {})} for x in sorted(nuove, key=lambda y: (0 if y.get("u") else 1))[:12]], "n": len(nuove)}
+                        c["sha"] = hashlib.sha256(html.encode("utf-8", "ignore")).hexdigest()
+                        # niente foto degli albi pretori: contengono nomi di privati e il repo è pubblico (resta l'impronta SHA-256)
+                        if len(nuovi_tot) < 10 and "albo" not in pid:
+                            f = foto_pagina(vero, re.sub(r"[^a-z0-9-]", "", c["id"].lower().replace(":", "-")))
+                            if f:
+                                c["foto"] = f
                         cambi.append(c)
                         nuovi_tot.append(c)
                         info["ultimo_cambio"] = ora
@@ -232,6 +327,7 @@ def main():
             time.sleep(0.8)
     lim = (dt.datetime.utcnow() - dt.timedelta(days=60)).isoformat()
     cambi = [c for c in cambi if c["d"] >= lim][-400:]
+    pulisci_foto(cambi)
     S = [{"id": sid, "nome": snome, "ic": sic, "pagine": [p[0] for p in L]} for sid, snome, sic, L in SENTINELLE]
     os.makedirs(os.path.dirname(STATO), exist_ok=True)
     with open(STATO, "w", encoding="utf-8") as f:

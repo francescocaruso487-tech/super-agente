@@ -1,0 +1,37 @@
+# v210 — CodeQL (dall'elenco kodustech/awesome-code-review-tools): cerca problemi di sicurezza nel codice
+# dell'app, del ponte e dei bot. Gratis sui repo pubblici. I risultati li legge Claude (API code-scanning) prima di pubblicare.
+name: Sicurezza (CodeQL)
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**.js", "replica/ponte-cloudflare.js", "scripts/**.py", ".github/workflows/**"]
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  analisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python, actions]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          config: |
+            paths-ignore:
+              - docs/vendor
+              - docs/data
+              - replica/screens
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:${{ matrix.language }}
