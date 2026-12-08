@@ -37,7 +37,10 @@ export default {
     const out = new Headers(r.headers); for (const [k, v] of Object.entries(h)) out.set(k, v);
     return new Response(r.body, { status: r.status, headers: out });
   },
-  async scheduled(ev, env, ctx) { AIB = env.AI || null; if (env.STUDIO) ctx.waitUntil(buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).then(() => cervelliH24(env).catch(() => {}))); },
+  // v212: con un secondo Cron ogni 5 minuti («*/5 * * * *») partono subito i ⏰ promemoria; il giro completo resta sul Cron di ogni ora
+  async scheduled(ev, env, ctx) { AIB = env.AI || null; if (!env.STUDIO) return;
+    const leggero = /^\*\/\d+ /.test(String((ev && ev.cron) || "")); // il Cron «*/5 * * * *» fa solo promemoria e resoconto; quello di ogni ora fa tutto
+    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? null : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).then(() => cervelliH24(env).catch(() => {})))); },
 };
 
 // ---------- 🕰️ FOTO AEREE STORICHE (v202): il Geoportale Nazionale risponde solo in http e l'app è in https,
@@ -141,6 +144,14 @@ async function studio(req, env, ctx, azione, h) {
     return json({ ok: true }, h);
   }
   if (azione === "telegram") return tgImposta(req, env, h, new URL(req.url).origin);
+  // 📸📄 v212: l'app scarica da qui la foto o il documento mandato su Telegram (solo quelli arrivati dalla chat di Francesco)
+  if (azione === "file") {
+    const mid = new URL(req.url).searchParams.get("m") || "", M = (await leggi(env, "tg_media", [])).find((x) => x.id === mid), c = await leggi(env, "tg", null);
+    if (!M || !c) return json({ ok: false, errore: "file non trovato" }, h, 404);
+    try { const f = await tgApi(c.token, "getFile", { file_id: M.fid }), r = await fetch("https://api.telegram.org/file/bot" + c.token + "/" + f.file_path); if (!r.ok) throw new Error("Telegram " + r.status);
+      return new Response(r.body, { headers: { ...h, "Content-Type": M.mime || "application/octet-stream" } }); }
+    catch (e) { return json({ ok: false, errore: String(e.message || e).slice(0, 120) }, h, 502); }
+  }
   if (azione === "ora") { const st = await leggi(env, "stato", {}); if (Date.now() - (st.ultimo || 0) > 10 * 60000) ctx.waitUntil(lavora(env)); return json({ ok: true }, h); }
   return json({ ok: false }, h, 404);
 }
@@ -193,7 +204,8 @@ async function tgImposta(req, env, h, origine) {
     const me = await tgApi(tok, "getMe"), a = new Uint8Array(16); crypto.getRandomValues(a);
     const seg = [...a].map((x) => x.toString(16).padStart(2, "0")).join(""), codice = String(100000 + (a[0] * 65536 + a[1] * 256 + a[2]) % 900000);
     await tgApi(tok, "setWebhook", { url: origine + "/tg/" + seg, secret_token: seg, allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
-    await scrivi(env, "tg", { token: tok, seg, codice, bot: me.username || "", chat: null, d: Date.now() });
+    await tgApi(tok, "setMyCommands", { commands: TG_CMD.map(([command, description]) => ({ command, description })) }).catch(() => {});
+    await scrivi(env, "tg", { token: tok, seg, codice, bot: me.username || "", chat: null, d: Date.now(), v212: 1 });
     return json({ ok: true, tg: { bot: me.username || "", collegato: false, codice } }, h);
   } catch (e) { return json({ ok: false, errore: String(e.message || e).slice(0, 160) }, h, 400); }
 }
@@ -208,6 +220,9 @@ async function telegram(req, env, ctx, seg) {
 async function tgGestisci(env, c, up) {
   if (up.callback_query) {
     const q = up.callback_query; if (String(q.from && q.from.id) !== String(c.chat)) return;
+    // v212: tasti nuovi (pratiche, tecnico, promemoria, foto e documenti); «x:» è un tasto già usato e non fa niente
+    if (/^x:/.test(String(q.data || ""))) return tgApi(c.token, "answerCallbackQuery", { callback_query_id: q.id }).catch(() => {});
+    if (!/^[sn]:/.test(String(q.data || ""))) return tgTasto(env, c, q, String(q.data || ""));
     const [v, rid] = String(q.data || "").split(":"), D = await leggi(env, "tg_dec", []);
     D.push({ id: "dec-" + rid, rid, ok: v === "s", d: Date.now() }); await scrivi(env, "tg_dec", D.slice(-50));
     await tgApi(c.token, "answerCallbackQuery", { callback_query_id: q.id, text: v === "s" ? "Segnato: va bene 👍" : "Segnato: no 👎" });
@@ -218,11 +233,13 @@ async function tgGestisci(env, c, up) {
   const testo0 = String(m.text || "").trim();
   if (!c.chat) {
     const k = /^\/start\s+(\d{6})$/.exec(testo0);
-    if (k && k[1] === c.codice && m.chat.type === "private") { c.chat = m.chat.id; await scrivi(env, "tg", c); await tgApi(c.token, "sendMessage", { chat_id: m.chat.id, text: "✅ Collegato allo studio. Scrivimi o mandami un vocale: risponde un tecnico. Le soluzioni trovate di notte ti arrivano anche qui." }); }
+    if (k && k[1] === c.codice && m.chat.type === "private") { c.chat = m.chat.id; await scrivi(env, "tg", c); await tgApi(c.token, "sendMessage", { chat_id: m.chat.id, text: "✅ Collegato allo studio. Scrivimi o mandami un vocale: risponde un tecnico. Le soluzioni trovate di notte ti arrivano anche qui.\n\n" + TG_AIUTO, parse_mode: "HTML", reply_markup: TG_MENU }); }
     else await tgApi(c.token, "sendMessage", { chat_id: m.chat.id, text: "Per collegarti scrivi /start seguito dal codice che vedi nell'app." }).catch(() => {});
     return;
   }
   if (String(m.chat.id) !== String(c.chat)) return; // solo la chat di Francesco
+  await tgComandi(env, c);
+  if (m.photo || m.document) return tgMedia(env, c, m);
   let testo = testo0;
   if (!testo && (m.voice || m.audio)) {
     if (!AIB) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Per i vocali serve l'associazione Workers AI «AI» nel Worker. Intanto scrivimi." });
@@ -232,18 +249,351 @@ async function tgGestisci(env, c, up) {
     testo = String((r && r.text) || "").trim(); if (!testo) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Non ho capito il vocale, riprova." });
   }
   if (!testo || /^\/start/.test(testo)) return;
-  if (/^\/(oggi|buongiorno)\b/i.test(testo)) { await buongiornoTg(env, true); return; }
+  if (await tgPiu(env, c, m, testo)) return;
   await tgApi(c.token, "sendChatAction", { chat_id: c.chat, action: "typing" }).catch(() => {});
-  const d = await leggi(env, "dati", {}), P = (d.pratiche || []).slice(0, 25).map((p, i) => `P${i + 1} · ${p.titolo} (segue: ${p.figNome || p.fig}${p.prio === 1 ? ", URGENTE" : ""})`).join("\n");
+  const d = await leggi(env, "dati", {}), k = d.chiavi || {}, P = (d.pratiche || []).slice(0, 25).map((p, i) => `P${i + 1} · ${p.titolo} (segue: ${p.figNome || p.fig}${p.prio === 1 ? ", URGENTE" : ""})`).join("\n");
+  // 🧑‍🔧 v212: risponde il tecnico scelto col tasto, o quello nominato all'inizio («Ingegnere: …»)
+  const F = figureTg(d), sc = (await leggi(env, "tg_fig", {})).id; let fig = F.find((x) => x.id === sc) || null;
+  const pre = /^\s*([^:,\n]{3,40}?)\s*[:,]\s*([\s\S]{3,})$/.exec(testo);
+  if (pre) { const n = tgNorm(pre[1]).replace(/^(il|l|un|una|lo|la|chiedi al|chiedi all|per il|per l)\s+/, ""); const f = n.length >= 3 && F.find((x) => x.id === n || tgNorm(x.nome).startsWith(n) || tgNorm(x.nome).split(" ")[0] === n); if (f) { fig = f; testo = pre[2].trim(); } }
   const storia = (await leggi(env, "tg_storia", [])).slice(-6);
-  const sis = `Sei un tecnico dello studio tecnico del titolare, che ti scrive da Telegram con l'app chiusa. Rispondi in italiano semplice, breve (massimo 12 righe), concreto, come un collega. Pratiche aperte dello studio (anonime):\n${P || "nessuna"}\nSe chiede di ricordare o fare qualcosa, conferma e scrivi in fondo una riga «DA FARE: …» (l'app la aggiungerà quando si apre). Non inventare norme: se non sei sicuro dillo.`;
-  let ris;
-  try { ris = await chiedi(d.chiavi || {}, [{ role: "system", content: sis }, ...storia.flatMap((x) => [{ role: "user", content: x.u }, { role: "assistant", content: x.a }]), { role: "user", content: testo }], null, 25000); }
-  catch (e) { ris = { testo: "Adesso nessuna IA risponde: te lo segno e ci pensiamo quando apri l'app.", mod: "" }; }
-  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: String(ris.testo || "").slice(0, 4000) + (m.voice ? `\n\n🎙️ Ho capito: «${testo.slice(0, 200)}»` : "") });
+  // 🔎 v212: per norme, bonus, procedure e scadenze prima si cerca sul web (Tavily o Jina; senza chiavi di ricerca, Gemini con Google)
+  // Cloudflare lascia circa 30 secondi dopo la risposta a Telegram: un'unica scadenza di 25 secondi per ricerca e risposta
+  const t0 = Date.now(), resto = () => Math.max(3000, 25000 - (Date.now() - t0));
+  const serveWeb = TG_WEB.test(testo) || testo.length > 90; let web = [];
+  if (serveWeb) web = await cercaWeb(k, `${testo.slice(0, 160)} ${new Date().getFullYear()}`, 8000);
+  const sis = `Sei ${fig ? (/^[aeiouAEIOU]/.test(fig.nome) ? "l'" : "il ") + fig.nome : "un tecnico"} dello studio tecnico del titolare (provincia di Caserta), che ti scrive da Telegram con l'app chiusa.${fig && fig.ruolo ? " Il tuo mestiere: " + String(fig.ruolo).slice(0, 400) : ""} Oggi è il ${oraRoma(Date.now()).giorno.split("-").reverse().join("/")}. Rispondi in italiano semplice, breve (massimo 12 righe), concreto, come un collega scaltro che cerca sempre la soluzione più conveniente. Pratiche aperte dello studio (anonime):\n${P || "nessuna"}\nSe chiede di ricordare o fare qualcosa, conferma e scrivi in fondo una riga «DA FARE: …» (l'app la aggiungerà quando si apre). Non inventare norme, importi o scadenze: ${serveWeb ? "usa i risultati della ricerca web e controlla che siano ANCORA IN VIGORE oggi; se non trovi conferma dillo." : "se non sei sicuro dillo."}` + bloccoWeb(web);
+  const msgs = [{ role: "system", content: sis }, ...storia.flatMap((x) => [{ role: "user", content: x.u }, { role: "assistant", content: x.a }]), { role: "user", content: testo }];
+  let ris = null;
+  if (serveWeb && !web.length && k.key) { try { ris = await gemini(k, sis, [{ text: storia.map((x) => `Titolare: ${x.u}\nTu: ${x.a}`).join("\n\n") + (storia.length ? "\n\n" : "") + "Titolare: " + testo }], true, 15000); web = ris.fonti || []; } catch (e) { ris = null; } }
+  if (!ris) { try { ris = await chiedi(k, msgs, null, resto()); } catch (e) { ris = { testo: "Adesso nessuna IA risponde: te lo segno e ci pensiamo quando apri l'app.", mod: "" }; } }
+  const fonti = web.filter((w) => w && w.url).slice(0, 3);
+  const testa = fig ? `${fig.ic ? fig.ic + " " : ""}${fig.nome}:\n` : "";
+  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: (testa + String(ris.testo || "")).slice(0, 3500) + (fonti.length ? "\n\n🔎 Controllato sul web:\n" + fonti.map((w) => "• " + tgTaglia(w.title, 70) + "\n  " + w.url).join("\n") : "") + (m.voice ? `\n\n🎙️ Ho capito: «${testo.slice(0, 200)}»` : ""), disable_web_page_preview: true });
   await scrivi(env, "tg_storia", [...storia, { u: testo.slice(0, 800), a: String(ris.testo || "").slice(0, 800) }].slice(-6));
-  const I = await leggi(env, "tg_in", []); I.push({ id: "tg-" + Date.now().toString(36), u: testo.slice(0, 1000), a: String(ris.testo || "").slice(0, 2000), voce: !!m.voice, mod: ris.mod || "", d: Date.now() }); await scrivi(env, "tg_in", I.slice(-40));
+  await tgIn(env, { id: "tg-" + Date.now().toString(36), u: testo.slice(0, 1000), a: String(ris.testo || "").slice(0, 2000), voce: !!m.voice, mod: ris.mod || "", fig: fig ? fig.id : "", web: fonti.map((w) => ({ t: w.title, u: w.url })), d: Date.now() });
 }
+// ---------- ✈️ TELEGRAM PIÙ (v212): le 7 idee scelte da Francesco l'8/12 ----------
+// 📋 menu a tasti fisso · 🧑‍🔧 tecnico a scelta e 🔎 risposte controllate sul web · ⏰ promemoria all'ora giusta (anche ad app chiusa)
+// 📸 foto dal sopralluogo descritte e messe nella pratica · 📄 documenti letti, riassunti e messi nel Faldone
+// ➕ nuovo cliente (il testo NON va a nessuna IA: lo legge solo l'app) · 🌙 resoconto della sera alle 19.
+// Le foto e i documenti restano su Telegram: qui si tiene solo il loro codice, e l'app li scarica quando si apre.
+const TG_MENU = { keyboard: [[{ text: "📋 Pratiche" }, { text: "📌 Scadenze" }], [{ text: "💰 Vantaggi" }, { text: "⏰ Promemoria" }], [{ text: "🧑‍🔧 Tecnico" }, { text: "➕ Nuovo cliente" }], [{ text: "🌙 Resoconto" }, { text: "❓ Aiuto" }]], resize_keyboard: true, is_persistent: true };
+const TG_TASTI = { "📋 Pratiche": "pratiche", "📌 Scadenze": "scadenze", "💰 Vantaggi": "vantaggi", "⏰ Promemoria": "promemoria", "🧑‍🔧 Tecnico": "tecnico", "➕ Nuovo cliente": "nuovo", "🌙 Resoconto": "sera", "❓ Aiuto": "aiuto" };
+const TG_CMD = [["menu", "Mostra i tasti"], ["pratiche", "Pratiche in corso"], ["scadenze", "Scadenze dei prossimi giorni"], ["vantaggi", "Bonus e vantaggi trovati"], ["promemoria", "I tuoi promemoria"], ["tecnico", "Scegli a chi chiedere"], ["nuovo", "Nuovo cliente"], ["oggi", "Il buongiorno di oggi"], ["sera", "Resoconto della sera"], ["aiuto", "Cosa so fare"]];
+const TG_FIG = [["geometra", "Geometra"], ["ingegnere", "Ingegnere"], ["architetto", "Architetto"], ["commercialista", "Commercialista"], ["energia", "Esperto energia (EGE)"], ["avvocato", "Avvocato"]];
+const CAT_DOC = ["Identità e deleghe", "Catasto", "Titoli edilizi e urbanistica", "Contratti e atti", "Progetto, disegni e calcoli", "Foto e sopralluogo", "Certificazioni e impianti", "Corrispondenza ed enti", "Da software", "Altro"];
+const TG_AIUTO = `<b>Ecco cosa so fare</b>
+💬 Scrivimi o mandami un vocale: risponde il tecnico che hai scelto. Per norme, bonus e scadenze prima controlla sul web e ti dice le fonti.
+👉 Per chiedere a un tecnico preciso comincia col suo nome, per esempio «Ingegnere: …».
+⏰ «Ricordami domani alle 10 di chiamare il Comune»: te lo ricordo a quell'ora, anche con l'app chiusa.
+📸 Mandami le foto del sopralluogo: le descrivo e le metto nella pratica giusta.
+📄 Mandami un PDF o la foto di un documento: lo leggo, ti faccio il riassunto e lo metto nel Faldone.
+➕ «Nuovo cliente, sanatoria di una veranda a Marcianise»: quando apri l'app trovi la pratica pronta.
+☀️ Alle 8 il buongiorno, 🌙 alle 19 il resoconto della sera.
+I tasti qui sotto restano sempre a portata di mano.`;
+const figureTg = (d) => (Array.isArray(d.figure) && d.figure.length ? d.figure : TG_FIG.map(([id, nome]) => ({ id, nome })));
+const tgNorm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const id36 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const tgTaglia = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+async function tgIn(env, voce) { const I = await leggi(env, "tg_in", []); I.push(voce); await scrivi(env, "tg_in", I.slice(-60)); }
+// aggiorna una voce non ancora ritirata dall'app, altrimenti ne aggiunge una che l'app applica alla cosa già salvata
+async function tgInAgg(env, rif, patch, tipo) {
+  const I = await leggi(env, "tg_in", []), x = I.find((y) => y.id === "tg-" + rif);
+  if (x) Object.assign(x, patch); else I.push({ id: "tg-" + tipo + id36(), tipo, rif, ...patch, d: Date.now() });
+  await scrivi(env, "tg_in", I.slice(-60));
+}
+async function tgComandi(env, c) {
+  if (c.v212) return; c.v212 = 1; await scrivi(env, "tg", c);
+  await tgApi(c.token, "setMyCommands", { commands: TG_CMD.map(([command, description]) => ({ command, description })) }).catch(() => {});
+}
+
+// ----- ⏰ PROMEMORIA: si capisce la data senza IA (così nomi e telefoni scritti nel promemoria non escono mai) -----
+const NUMW = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12, tredici: 13, quattordici: 14, quindici: 15, sedici: 16, diciassette: 17, diciotto: 18, diciannove: 19, venti: 20, ventuno: 21, ventidue: 22, ventitre: 23, trenta: 30, quaranta: 40, quarantacinque: 45 };
+const NUM_RX = "(\\d{1,3}|" + Object.keys(NUMW).sort((a, b) => b.length - a.length).join("|") + ")";
+const num = (x) => (/^\d+$/.test(x) ? +x : NUMW[x] || 0);
+const GIORNI = ["domenica", "lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato"];
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+function romaParti(t) {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).formatToParts(new Date(t)), g = (k) => (f.find((x) => x.type === k) || {}).value;
+  return { y: +g("year"), mo: +g("month"), d: +g("day"), h: +g("hour") % 24, mi: +g("minute"), wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(g("weekday")) };
+}
+function romaUtc(y, mo, d, h, mi) {
+  const voluto = Date.UTC(y, mo - 1, d, h, mi); let g = voluto;
+  for (let i = 0; i < 3; i++) { const p = romaParti(g), diff = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - voluto; if (!diff) break; g -= diff; }
+  return g;
+}
+function quandoDa(testo, ora = Date.now()) {
+  let s = " " + String(testo).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’`]/g, "'") + " ";
+  const via = []; const togli = (m) => { if (m) { via.push(m[0].trim()); s = s.replace(m[0], " "); } };
+  const mattina = /mattin|stamani/.test(s), P = romaParti(ora); let giorno = null, h = null, mi = 0, rel = null, defH = 9;
+  // tra 10 minuti / tra un'ora / tra mezz'ora / fra 2 giorni
+  let m = new RegExp("\\b(?:tra|fra)\\s+(?:" + NUM_RX + "\\s*'?\\s*(minut[oi]|or[ae]|giorn[oi]|settiman[ae])|(mezz\\s*'?\\s*ora))\\b").exec(s);
+  if (m) { togli(m); if (m[3]) rel = 30 * 60000; else { const n = num(m[1]), u = m[2]; rel = n * (/^minut/.test(u) ? 60000 : /^or/.test(u) ? 36e5 : /^giorn/.test(u) ? 864e5 : 7 * 864e5); if (/^(giorn|settiman)/.test(u)) { rel = null; giorno = new Date(Date.UTC(P.y, P.mo - 1, P.d) + n * (/^giorn/.test(u) ? 1 : 7) * 864e5); } } }
+  const conDate = (dd) => { const x = new Date(Date.UTC(P.y, P.mo - 1, P.d) + dd * 864e5); return x; };
+  if ((m = /\b(stamattina|stamani|oggi pomeriggio|oggi|stasera|stanotte|dopodomani|domattina|domani sera|domani pomeriggio|domani mattina|domani)\b/.exec(s))) {
+    togli(m); const w = m[1]; giorno = conDate(/dopodomani/.test(w) ? 2 : /domattina|domani/.test(w) ? 1 : 0);
+    defH = /sera|stasera|stanotte/.test(w) ? 19 : /pomeriggio/.test(w) ? 15 : 9;
+  }
+  if ((m = /\b(?:a |verso )?mezzogiorno\b/.exec(s))) { togli(m); h = 12; }
+  else if ((m = /\b(?:a |verso )?mezzanotte\b/.exec(s))) { togli(m); h = 23; mi = 59; }
+  else if ((m = new RegExp("\\b(?:alle ore|alle|all'|ore|verso le|per le|a)\\s*" + NUM_RX + "(?:[:.](\\d{2})|\\s+e\\s+(mezza|un quarto|tre quarti|" + NUM_RX.slice(1, -1) + "))?(?:\\s+(?:di |del |della )?(mattina|pomeriggio|sera|notte))?\\b").exec(s)) && num(m[1]) <= 24 && (/(alle|all'|ore|verso|per le)/.test(m[0]) || m[2] || m[3])) {
+    togli(m); h = num(m[1]); mi = m[2] ? +m[2] : m[3] === "mezza" ? 30 : m[3] === "un quarto" ? 15 : m[3] === "tre quarti" ? 45 : m[3] ? num(m[3]) : 0;
+    const parte = m[4] || (mattina ? "mattina" : defH === 19 ? "sera" : defH === 15 ? "pomeriggio" : "");
+    if ((parte === "pomeriggio" || parte === "sera") && h < 12) h += 12; else if (!parte && h >= 1 && h <= 7) h += 12;
+    if (h === 24) h = 0;
+  }
+  if ((m = /\b(lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica)( prossim[oa])?\b/.exec(s))) {
+    togli(m); const wd = GIORNI.indexOf(m[1]); let dd = (wd - P.wd + 7) % 7; if (dd === 0 || m[2]) dd = dd || 7; giorno = conDate(dd);
+  }
+  if ((m = /\b(?:il |l'|per il )?(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/.exec(s)) && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) {
+    togli(m); let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : P.y; giorno = new Date(Date.UTC(y, +m[2] - 1, +m[1]));
+    if (!m[3] && romaUtc(y, +m[2], +m[1], 23, 59) < ora) giorno = new Date(Date.UTC(y + 1, +m[2] - 1, +m[1]));
+  } else if ((m = new RegExp("\\b(?:il |l'|per il )?(\\d{1,2}|primo|" + Object.keys(NUMW).join("|") + ")\\s+(" + MESI.join("|") + ")(?:\\s+(\\d{4}))?\\b").exec(s))) {
+    togli(m); const dd = m[1] === "primo" ? 1 : num(m[1]), mo = MESI.indexOf(m[2]) + 1; let y = m[3] ? +m[3] : P.y;
+    if (!m[3] && romaUtc(y, mo, dd, 23, 59) < ora) y++; giorno = new Date(Date.UTC(y, mo - 1, dd));
+  }
+  let t = null;
+  if (rel) t = ora + rel;
+  else if (giorno || h !== null) {
+    const g = giorno || conDate(0), y = g.getUTCFullYear(), mo = g.getUTCMonth() + 1, dd = g.getUTCDate();
+    t = romaUtc(y, mo, dd, h === null ? defH : h, h === null ? 0 : mi);
+    if (!giorno && t <= ora + 60000) t = romaUtc(conDate(1).getUTCFullYear(), conDate(1).getUTCMonth() + 1, conDate(1).getUTCDate(), h, mi);
+  }
+  if (!t || t <= ora) return null;
+  let cosa = String(testo);
+  for (const v of via) { const rx = new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’`]").split("").map((ch) => /[aeiou]/.test(ch) ? "[" + ch + "àáèéìíòóùú]" : ch).join(""), "i"); cosa = cosa.replace(rx, " "); }
+  cosa = cosa.replace(/^\s*\/?(ricordami|ricorda(mi)?|promemoria|avvisami|rammentami)\b\s*[:,]?\s*/i, "").replace(/^\s*(di|che|per)\s+/i, "").replace(/\s+([,.;:!?])/g, "$1").replace(/\s{2,}/g, " ").replace(/^[\s,.;:-]+|[\s,;:-]+$/g, "").trim();
+  return { t, cosa: cosa || "promemoria" };
+}
+function quandoLeggibile(t, ora = Date.now()) {
+  const p = romaParti(t), o = romaParti(ora), dom = romaParti(ora + 864e5), hh = String(p.h).padStart(2, "0") + ":" + String(p.mi).padStart(2, "0");
+  const stesso = (a) => a.y === p.y && a.mo === p.mo && a.d === p.d;
+  if (stesso(o)) return "oggi alle " + hh; if (stesso(dom)) return "domani alle " + hh;
+  return `${["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"][p.wd]} ${p.d}/${p.mo}${p.y !== o.y ? "/" + p.y : ""} alle ${hh}`;
+}
+async function tgPromemoria(env, c, testo) {
+  const q = quandoDa(testo); if (!q) return false;
+  const P = await leggi(env, "tg_prom", []), x = { id: id36(), t: q.t, cosa: q.cosa.slice(0, 300), d: Date.now() };
+  P.push(x); await scrivi(env, "tg_prom", P.slice(-60));
+  await tgIn(env, { id: "tg-pr" + x.id, tipo: "prom", rif: x.id, t: x.t, cosa: x.cosa, d: x.d });
+  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: `⏰ Va bene, te lo ricordo <b>${quandoLeggibile(x.t)}</b>:\n${tgEsc(x.cosa)}`, parse_mode: "HTML", reply_markup: { inline_keyboard: [[{ text: "❌ Annulla", callback_data: "rc:" + x.id }]] } });
+  return true;
+}
+async function promemoriaTg(env) {
+  const c = await leggi(env, "tg", null); if (!c || !c.chat) return 0;
+  const P = await leggi(env, "tg_prom", []), ora = Date.now(), dovuti = P.filter((x) => !x.inv && x.t <= ora + 90000);
+  if (!dovuti.length) return 0;
+  // si segnano come mandati PRIMA di mandarli (così due giri insieme non li mandano due volte) e si riscrive la lista appena riletta
+  const segna = async (ids, v) => { const F = await leggi(env, "tg_prom", []); F.forEach((x) => { if (ids.includes(x.id)) x.inv = v; }); await scrivi(env, "tg_prom", F.filter((x) => !x.inv || ora - x.inv < 3 * 864e5)); };
+  await segna(dovuti.map((x) => x.id), ora); const falliti = [];
+  for (const x of dovuti) await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: `⏰ <b>Promemoria</b>\n${tgEsc(x.cosa)}`, parse_mode: "HTML", reply_markup: { inline_keyboard: [[{ text: "✅ Fatto", callback_data: "r:ok:" + x.id }, { text: "⏰ Tra 1 ora", callback_data: "r:1h:" + x.id }, { text: "📅 Domani", callback_data: "r:dm:" + x.id }]] } }).catch(() => falliti.push(x.id));
+  if (falliti.length) await segna(falliti, 0);
+  return dovuti.length;
+}
+
+// ----- 📋 MENU: pratiche, scadenze, vantaggi, promemoria, tecnico -----
+async function tgElenco(env, c, cosa) {
+  const d = await leggi(env, "dati", {}), A = d.agenda || [], R = oraRoma(Date.now());
+  const manda = (text, tasti) => tgApi(c.token, "sendMessage", { chat_id: c.chat, text: text.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true, reply_markup: tasti ? { inline_keyboard: tasti } : TG_MENU });
+  if (cosa === "pratiche") {
+    if (!A.length) return manda("Non ho pratiche in corso: apri l'app una volta per mandarmele.");
+    const L = A.slice().sort((a, b) => (a.prio || 2) - (b.prio || 2)).slice(0, 12);
+    return manda(`📋 <b>Pratiche in corso</b> (${A.length})\nTocca una pratica per vedere a che punto è.`, L.map((p) => [{ text: `${p.prio === 1 ? "🔥 " : ""}${tgTaglia(p.titolo, 38)}`, callback_data: "p:" + p.id }]));
+  }
+  if (cosa === "scadenze") {
+    const fra = oraRoma(Date.now() + 14 * 864e5).giorno, L = A.flatMap((p) => (p.compiti || []).map((k) => ({ p, k }))).filter((x) => x.k.d <= fra).sort((a, b) => (a.k.d + a.k.h).localeCompare(b.k.d + b.k.h));
+    const P = (await leggi(env, "tg_prom", [])).filter((x) => !x.inv).sort((a, b) => a.t - b.t);
+    const r = ["📌 <b>Scadenze dei prossimi 14 giorni</b>"];
+    if (L.length) r.push(...L.slice(0, 15).map((x) => `• ${x.k.d < R.giorno ? "⚠️ scaduto " : ""}${x.k.d.split("-").reverse().slice(0, 2).join("/")}${x.k.h ? " ore " + x.k.h : ""}: ${tgEsc(x.k.t)} <i>(${tgEsc(x.p.titolo)})</i>`)); else r.push("Nessuna scadenza nelle pratiche.");
+    if (P.length) r.push("", "⏰ <b>Promemoria</b>", ...P.slice(0, 8).map((x) => `• ${quandoLeggibile(x.t)}: ${tgEsc(x.cosa)}`));
+    return manda(r.join("\n"));
+  }
+  if (cosa === "vantaggi") {
+    const V = (d.impronte || []).filter((p) => p.stato === "aperta" && p.vant);
+    if (!V.length) return manda("💰 Per ora nessun vantaggio trovato nelle pratiche in corso. I tecnici li cercano ogni giorno e te li mando appena escono.");
+    return manda(["💰 <b>Vantaggi trovati per i clienti</b>", ...V.slice(0, 12).map((p) => `\n<b>${tgEsc(p.titolo)}</b>\n${p.vant.split("; ").slice(0, 4).map((v) => "• " + tgEsc(v)).join("\n")}`)].join("\n"));
+  }
+  if (cosa === "promemoria") {
+    const P = (await leggi(env, "tg_prom", [])).filter((x) => !x.inv).sort((a, b) => a.t - b.t);
+    if (!P.length) return manda("⏰ Nessun promemoria. Scrivi per esempio «ricordami domani alle 10 di chiamare il Comune».");
+    return manda(["⏰ <b>I tuoi promemoria</b>", ...P.slice(0, 15).map((x) => `• ${quandoLeggibile(x.t)}: ${tgEsc(x.cosa)}`)].join("\n"), P.slice(0, 10).map((x) => [{ text: "❌ " + tgTaglia(x.cosa, 30), callback_data: "rc:" + x.id }]));
+  }
+  if (cosa === "tecnico") {
+    const F = figureTg(d), scelto = (await leggi(env, "tg_fig", {})).id || "";
+    const righe = []; for (let i = 0; i < Math.min(F.length, 22); i += 2) righe.push(F.slice(i, i + 2).map((f) => ({ text: (f.id === scelto ? "✅ " : "") + (f.ic ? f.ic + " " : "") + tgTaglia(f.nome, 22), callback_data: "f:" + f.id })));
+    righe.push([{ text: (scelto ? "" : "✅ ") + "🤝 Decide lo studio", callback_data: "f:-" }]);
+    return manda("🧑‍🔧 <b>A chi vuoi chiedere?</b>\nResta scelto finché non lo cambi. Per una domanda sola puoi anche cominciare col nome, per esempio «Avvocato: …».", righe);
+  }
+}
+async function tgPratica(env, c, pid) {
+  const d = await leggi(env, "dati", {}), a = (d.agenda || []).find((x) => x.id === pid), im = (d.impronte || []).find((x) => x.id === pid), st = await leggi(env, "stato", {});
+  if (!a && !im) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Questa pratica non c'è più tra quelle in corso." });
+  const R = await leggi(env, "risultati", []), ult = R.filter((x) => x.pid === pid && x.j && !x.j.nulla).pop(), nov = (st.novita || {})[pid];
+  const r = [`📂 <b>${tgEsc((a || im).titolo)}</b>`];
+  if (im && im.fig) r.push(`Segue: ${tgEsc(im.fig)}${im.team ? " (con " + tgEsc(im.team) + ")" : ""}`);
+  if (a && a.fase) r.push(`Fase: ${tgEsc(a.fase)}`);
+  if (a && a.prio === 1) r.push(`🔥 Urgente${a.perche ? ": " + tgEsc(a.perche) : ""}`);
+  if (a && (a.compiti || []).length) r.push("", "📌 <b>Prossime cose da fare</b>", ...a.compiti.map((k) => `• ${k.d.split("-").reverse().slice(0, 2).join("/")}${k.h ? " ore " + k.h : ""}: ${tgEsc(k.t)}`));
+  if (im && im.vant) r.push("", "💰 <b>Vantaggi</b>", ...im.vant.split("; ").slice(0, 4).map((v) => "• " + tgEsc(v)));
+  if (nov) r.push("", `📣 <b>Ultima novità</b>: ${tgEsc(nov.t)}`);
+  if (ult) r.push("", `🌙 <b>Ultima idea dei tecnici</b>: ${tgEsc(tgTaglia(ult.j.ora, 300))}`);
+  if (a && a.agg) r.push("", `<i>Ultimo lavoro: ${quandoLeggibile(a.agg).replace(/^oggi/, "oggi").replace(/ alle .*$/, "")}</i>`);
+  return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: r.join("\n").slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
+}
+
+// ----- ➕ NUOVO CLIENTE: il testo non passa da nessuna IA; l'app crea la pratica e sceglie il tecnico quando si apre -----
+async function tgNuova(env, c, testo) {
+  testo = String(testo || "").trim(); if (testo.length < 4) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Scrivimi qualche parola in più su cosa serve al cliente." });
+  const id = "nv" + id36(), d = await leggi(env, "dati", {}), F = figureTg(d).slice(0, 8);
+  await tgIn(env, { id: "tg-" + id, tipo: "nuova", testo: testo.slice(0, 1500), fig: "", d: Date.now() });
+  const righe = []; for (let i = 0; i < F.length; i += 2) righe.push(F.slice(i, i + 2).map((f) => ({ text: (f.ic ? f.ic + " " : "") + tgTaglia(f.nome, 22), callback_data: "nf:" + id + ":" + f.id })));
+  return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: `➕ <b>Nuova pratica pronta</b>\n«${tgEsc(tgTaglia(testo, 300))}»\n\nQuando apri l'app la trovi tra le pratiche, con il tecnico giusto. Se vuoi sceglierlo tu, tocca qui sotto.`, parse_mode: "HTML", reply_markup: { inline_keyboard: righe } });
+}
+
+// ----- 📸📄 FOTO E DOCUMENTI -----
+async function b64Di(b) { let bin = ""; for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(bin); }
+async function gemini(k, sistema, parti, web, ms) {
+  if (!k.key) throw new Error("manca la chiave Gemini");
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(k.key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: [{ role: "user", parts: parti }], ...(web ? { tools: [{ google_search: {} }] } : {}) }), signal: AbortSignal.timeout(ms || 25000) });
+  if (!r.ok) throw new Error("google " + r.status);
+  const d = await r.json(), cand = (d.candidates || [])[0] || {}, testo = ((cand.content || {}).parts || []).map((x) => x.text || "").join("").trim();
+  const fonti = (((cand.groundingMetadata || {}).groundingChunks) || []).map((x) => x.web).filter(Boolean).map((w) => ({ title: w.title || w.uri, url: w.uri }));
+  if (!testo) throw new Error("google vuota"); return { testo, mod: "google · gemini", forn: "google", fonti };
+}
+// foto: prima l'IA di Cloudflare che vede le immagini (dentro l'account di Francesco), poi Gemini
+async function guardaFoto(k, prompt, b64, mime) {
+  if (AIB) { try { const t = testoCF(await AIB.run(CF_MOD[0], { messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:${mime};base64,${b64}` } }] }], max_tokens: 1200, temperature: 0.2 })); if (t) return { testo: t, mod: "cloudflare · gemma 4" }; } catch (e) {} }
+  return gemini(k, "Rispondi solo con il JSON richiesto.", [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }]);
+}
+async function tgMedia(env, c, m) {
+  const foto = m.photo ? m.photo[m.photo.length - 1] : null, doc = foto ? null : m.document, f = foto || doc;
+  if (!f) return;
+  if ((f.file_size || 0) > 19.5e6) return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "Il file è troppo grande per Telegram (massimo 20 MB): caricalo dall'app." });
+  await tgApi(c.token, "sendChatAction", { chat_id: c.chat, action: foto ? "upload_photo" : "upload_document" }).catch(() => {});
+  const d = await leggi(env, "dati", {}), k = d.chiavi || {}, A = (d.agenda || []).slice(0, 25), mime = foto ? "image/jpeg" : String(doc.mime_type || "application/octet-stream");
+  const img = /^image\//.test(mime), pdf = mime === "application/pdf", oggi = oraRoma(Date.now()).giorno.split("-").reverse().join("-");
+  const elenco = A.map((p, i) => `P${i + 1} · ${p.titolo}`).join("\n") || "nessuna";
+  const didasc = String(m.caption || "").trim();
+  const chiede = `${foto ? "Il titolare dello studio ti manda una FOTO fatta durante un sopralluogo" : img ? "Il titolare ti manda l'immagine di un documento o di un luogo" : "Il titolare ti manda un DOCUMENTO"}${didasc ? ` con questa nota: «${didasc}»` : ""}.
+Rispondi SOLO con un oggetto JSON, senza testo prima o dopo:
+{"tipo":"foto sopralluogo|visura|planimetria|atto|certificato|preventivo|lettera|altro","titolo":"nome breve per il file, senza nomi di persone","descr":"${foto ? "cosa si vede, in 2-4 frasi semplici" : "riassunto in 3-5 frasi semplici"}","punti":["${foto ? "cose da notare per un tecnico: crepe, umidità, distacchi, opere forse non autorizzate, impianti, sicurezza" : "dati chiave: importi, superfici, categorie e rendite catastali, date, scadenze, protocolli"}"],"scadenze":["eventuali scadenze scritte nel documento, con la data"],"cat":"una tra: ${CAT_DOC.join(", ")}","pratica":"codice P della pratica a cui si riferisce, solo se è chiaro, altrimenti vuoto"}
+Pratiche in corso dello studio:
+${elenco}`;
+  // 1) si salva SUBITO il codice del file (così non si perde anche se l'IA è lenta e Cloudflare chiude), 2) si legge, 3) si aggiorna
+  const M = { id: "m" + id36(), fid: f.file_id, mime, nome: doc && doc.file_name ? doc.file_name : `${foto ? "Foto sopralluogo" : "Documento"} ${oggi}${foto ? ".jpg" : ""}`, pid: "", ptit: "", genere: foto ? "foto sopralluogo" : "documento", descr: "", punti: [], scad: [], cat: foto ? "Foto e sopralluogo" : "Altro", nota: didasc.slice(0, 500), foto: !!foto, mod: "", size: f.file_size || 0, d: Date.now(), letto: false };
+  { const L = await leggi(env, "tg_media", []); L.push(M); await scrivi(env, "tg_media", L.slice(-40)); }
+  await tgIn(env, { ...M, id: "tg-" + M.id, tipo: "media", rif: M.id });
+  let J = null, mod = "", letto = true;
+  const leggiFile = async () => {
+    const tf = await tgApi(c.token, "getFile", { file_id: f.file_id }), b = new Uint8Array(await (await fetch("https://api.telegram.org/file/bot" + c.token + "/" + tf.file_path)).arrayBuffer());
+    const piccolo = b.length <= 4e6; // all'IA il file intero solo fino a 4 MB (memoria e tempo del piano gratuito)
+    if (img) { if (!piccolo) return false; const r = await guardaFoto(k, chiede, await b64Di(b), mime); J = jsonDa(r.testo); mod = r.mod; return true; }
+    let testo = "";
+    if (AIB && AIB.toMarkdown) { try { const md = await AIB.toMarkdown([{ name: doc.file_name || "documento", blob: new Blob([b], { type: mime }) }]); testo = String(((md || [])[0] || {}).data || "").trim(); } catch (e) {} }
+    if (testo.length > 40) { const r = await chiedi(k, [{ role: "system", content: "Sei il tecnico più preciso di uno studio tecnico in provincia di Caserta. Leggi il documento e rispondi solo con il JSON richiesto." }, { role: "user", content: chiede + "\n\nTESTO DEL DOCUMENTO:\n" + testo.slice(0, 14000) }], null, 15000); J = jsonDa(r.testo); mod = r.mod; return true; }
+    if (pdf && k.key && piccolo) { const r = await gemini(k, "Rispondi solo con il JSON richiesto.", [{ text: chiede }, { inline_data: { mime_type: mime, data: await b64Di(b) } }], false, 15000); J = jsonDa(r.testo); mod = r.mod; return true; }
+    return false;
+  };
+  try { letto = await Promise.race([leggiFile(), new Promise((ok) => setTimeout(() => ok(false), 22000))]); } catch (e) { letto = false; }
+  J = J || {}; const n = /^P(\d+)$/i.exec(String(J.pratica || "").trim()), p = n ? A[+n[1] - 1] : null;
+  const cat = CAT_DOC.includes(J.cat) ? J.cat : M.cat;
+  const nome = doc && doc.file_name ? doc.file_name : `${tgTaglia(J.titolo || (foto ? "Foto sopralluogo" : "Documento"), 60).replace(/[\\/:*?"<>|]/g, "-")} ${oggi}${foto ? ".jpg" : ""}`;
+  const agg = { nome, pid: p ? p.id : "", ptit: p ? p.titolo : "", genere: String(J.tipo || M.genere).slice(0, 40), descr: String(J.descr || "").slice(0, 900), punti: (Array.isArray(J.punti) ? J.punti : []).map(String).filter(Boolean).slice(0, 8), scad: (Array.isArray(J.scadenze) ? J.scadenze : []).map(String).filter(Boolean).slice(0, 5), cat, mod, letto: !!letto };
+  Object.assign(M, agg, { sc: A.slice(0, 8).map((x) => x.id) });
+  const r = [`${foto ? "📸 <b>Foto ricevuta</b>" : "📄 <b>Documento ricevuto</b>"}${p ? " · per <i>" + tgEsc(p.titolo) + "</i>" : ""}`];
+  if (M.descr) r.push("", tgEsc(M.descr));
+  if (M.punti.length) r.push("", ...M.punti.map((x) => (foto ? "⚠️ " : "• ") + tgEsc(x)));
+  if (M.scad.length) r.push("", "⏰ <b>Scadenze</b>", ...M.scad.map((x) => "• " + tgEsc(x)));
+  if (!letto) r.push("", "Non sono riuscito a leggerlo adesso, ma l'ho messo da parte: lo trovi nell'app.");
+  r.push("", `📂 Va nel Faldone${p ? " della pratica" : ""} (${cat}) quando apri l'app.${p ? "" : " Scegli la pratica qui sotto."}`, "✍️ Per aggiungere una nota rispondi a questo messaggio, anche con un vocale.");
+  const tasti = p ? [[{ text: "📂 Cambia pratica", callback_data: "fa:" + M.id }]] : [...M.sc.map((pid, i) => [{ text: tgTaglia(A[i].titolo, 38), callback_data: "fp:" + M.id + ":" + i }]), [{ text: "➕ È un cliente nuovo", callback_data: "fn:" + M.id }]];
+  const msg = await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: r.join("\n").slice(0, 4000), parse_mode: "HTML", reply_markup: { inline_keyboard: tasti } }).catch(() => null);
+  { const L = await leggi(env, "tg_media", []), x = L.find((y) => y.id === M.id); if (x) { Object.assign(x, agg, { sc: M.sc, bm: msg && msg.message_id }); await scrivi(env, "tg_media", L); } }
+  await tgInAgg(env, M.id, agg, "mediainfo");
+}
+
+// ----- 🌙 RESOCONTO DELLA SERA (alle 19 ora italiana, o col tasto) -----
+async function seraTg(env, forza) {
+  const c = await leggi(env, "tg", null); if (!c || !c.chat) return false;
+  const R = oraRoma(Date.now()), st = await leggi(env, "tg_sera", {});
+  if (!forza && (R.ora < 19 || R.ora > 22 || st.giorno === R.giorno)) return false;
+  const oggiD = (t) => t && oraRoma(t).giorno === R.giorno;
+  const d = await leggi(env, "dati", {}), A = d.agenda || [], tit = (pid) => ((A.find((x) => x.id === pid) || (d.impronte || []).find((x) => x.id === pid) || {}).titolo || "una pratica");
+  const Ris = (await leggi(env, "risultati", [])).filter((x) => oggiD(x.d)), C = await leggi(env, "cervelli", {}), log = (C.log || []).filter((x) => oggiD(x.d) && !x.err);
+  const S = await leggi(env, "smist", {}), hits = (S.hits || []).filter((x) => oggiD(x.d)), stato = await leggi(env, "stato", {});
+  const domani = oraRoma(Date.now() + 864e5).giorno, scad = A.flatMap((p) => (p.compiti || []).map((k) => ({ p, k }))).filter((x) => x.k.d === domani);
+  const P = (await leggi(env, "tg_prom", [])).filter((x) => !x.inv && oraRoma(x.t).giorno === domani);
+  const quando = (p) => Math.max((stato.fatte || {})[p.id] || 0, p.seraD || 0), prossime = (d.pratiche || []).slice().sort((a, b) => (a.prio || 2) - (b.prio || 2) || quando(a) - quando(b)).slice(0, 3);
+  const r = ["🌙 <b>Resoconto della sera</b>"];
+  const idee = Ris.filter((x) => x.j && !x.j.nulla);
+  if (idee.length) r.push("", "💡 <b>Idee dei tecnici oggi</b>", ...idee.slice(0, 5).map((x) => `• <i>${tgEsc(tit(x.pid))}</i>: ${tgEsc(tgTaglia(x.j.ora, 200))}${x.ctrl && x.ctrl.esito === "dubbio" ? " (da verificare)" : ""}`));
+  else if (Ris.length) r.push("", `🔧 I tecnici hanno ripensato a ${Ris.length} ${Ris.length === 1 ? "pratica" : "pratiche"}: le decisioni prese vanno bene così.`);
+  if (log.length) r.push("", "🤖 <b>La squadra dei cervelli</b>", ...log.slice(0, 6).map((x) => `• ${tgEsc(tgTaglia(x.t, 160))}`));
+  if (hits.length) r.push("", `📣 <b>Novità collegate alle pratiche:</b> ${hits.length}`, ...hits.slice(0, 4).map((h) => `• <i>${tgEsc(h.titolo)}</i>: ${tgEsc(tgTaglia(h.nt, 140))}`));
+  if (scad.length || P.length) r.push("", "📌 <b>Domani</b>", ...scad.slice(0, 6).map((x) => `• ${x.k.h ? "ore " + x.k.h + ": " : ""}${tgEsc(x.k.t)} <i>(${tgEsc(x.p.titolo)})</i>`), ...P.slice(0, 4).map((x) => `• ⏰ ${quandoLeggibile(x.t).replace(/^domani /, "")}: ${tgEsc(x.cosa)}`));
+  if (prossime.length) r.push("", "🌃 <b>Stanotte ci ripensano</b>", ...prossime.map((p) => `• ${tgEsc(p.titolo)}${p.figNome ? " — " + tgEsc(p.figNome) : ""}`));
+  if (r.length === 1) r.push("", "Giornata tranquilla: niente di nuovo dai tecnici. Buona serata!");
+  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: r.join("\n").slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
+  await scrivi(env, "tg_sera", { giorno: R.giorno, d: Date.now() });
+  return true;
+}
+
+// ----- tasti sotto i messaggi -----
+async function tgTasto(env, c, q, dati) {
+  const ok = (text) => tgApi(c.token, "answerCallbackQuery", { callback_query_id: q.id, ...(text ? { text } : {}) }).catch(() => {});
+  const cambia = (testo) => q.message && tgApi(c.token, "editMessageReplyMarkup", { chat_id: c.chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: testo, callback_data: "x:0" }]] } }).catch(() => {});
+  const [tipo, a, b] = dati.split(":");
+  if (tipo === "p") { await ok(); return tgPratica(env, c, a); }
+  if (tipo === "f") { await scrivi(env, "tg_fig", { id: a === "-" ? "" : a }); const F = figureTg(await leggi(env, "dati", {})), f = F.find((x) => x.id === a); await ok(f ? "Adesso ti risponde: " + f.nome : "Decide lo studio"); return cambia(f ? "✅ " + f.nome : "✅ Decide lo studio"); }
+  if (tipo === "rc" || tipo === "r") {
+    const id = tipo === "rc" ? a : b, P = await leggi(env, "tg_prom", []), x = P.find((y) => y.id === id);
+    if (!x) { await ok("Già fatto"); return; }
+    if (tipo === "rc" || a === "ok") { await scrivi(env, "tg_prom", P.filter((y) => y !== x)); await tgInAgg(env, "pr" + x.id, { fatto: true }, "promfatto"); await ok(tipo === "rc" ? "Promemoria tolto" : "Bravo! ✅"); return cambia(tipo === "rc" ? "❌ Tolto" : "✅ Fatto"); }
+    x.t = a === "1h" ? Date.now() + 36e5 : x.t + Math.max(1, Math.ceil((Date.now() - x.t) / 864e5)) * 864e5; x.inv = 0;
+    await scrivi(env, "tg_prom", P); await tgInAgg(env, "pr" + x.id, { t: x.t }, "promsposta"); await ok("Te lo ricordo " + quandoLeggibile(x.t)); return cambia("⏰ " + quandoLeggibile(x.t));
+  }
+  if (tipo === "nf") { const F = figureTg(await leggi(env, "dati", {})), f = F.find((x) => x.id === b); await tgInAgg(env, a, { fig: b }, "nuovafig"); await ok("La segue: " + (f ? f.nome : b)); return cambia("✅ La segue: " + (f ? f.nome : b)); }
+  if (tipo === "fa" || tipo === "fp" || tipo === "fn") {
+    const L = await leggi(env, "tg_media", []), M = L.find((x) => x.id === a); if (!M) { await ok("Troppo vecchio: spostalo dall'app"); return; }
+    const A = (await leggi(env, "dati", {})).agenda || [];
+    if (tipo === "fa") { M.sc = A.slice(0, 8).map((x) => x.id); await scrivi(env, "tg_media", L); await ok(); return q.message && tgApi(c.token, "editMessageReplyMarkup", { chat_id: c.chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [...M.sc.map((pid, i) => [{ text: tgTaglia(A[i].titolo, 38), callback_data: "fp:" + M.id + ":" + i }]), [{ text: "➕ È un cliente nuovo", callback_data: "fn:" + M.id }]] } }).catch(() => {}); }
+    if (tipo === "fn") { M.pid = ""; M.nuova = true; await scrivi(env, "tg_media", L); await tgInAgg(env, M.id, { pid: "", nuova: true }, "sposta"); await ok("Apro una pratica nuova"); return cambia("➕ Andrà in una pratica nuova"); }
+    const pid = (M.sc || [])[+b], p = A.find((x) => x.id === pid); if (!pid) { await ok(); return; }
+    M.pid = pid; M.ptit = p ? p.titolo : ""; await scrivi(env, "tg_media", L); await tgInAgg(env, M.id, { pid, ptit: M.ptit, nuova: false }, "sposta");
+    await ok("Messo nella pratica"); return cambia("✅ " + tgTaglia(M.ptit || "Pratica scelta", 40));
+  }
+  return ok();
+}
+// nota aggiunta rispondendo al messaggio della foto o del documento
+async function tgNotaMedia(env, c, M, testo, voce) {
+  const L = await leggi(env, "tg_media", []), x = L.find((y) => y.id === M.id); if (x) { x.nota = ((x.nota ? x.nota + "\n" : "") + testo).slice(0, 1500); await scrivi(env, "tg_media", L); }
+  await tgInAgg(env, M.id, { nota: (x || M).nota || testo }, "nota");
+  return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: `✍️ Nota aggiunta ${M.foto ? "alla foto" : "al documento"}${voce ? `: «${tgTaglia(testo, 200)}»` : "."}` });
+}
+// smista i messaggi di testo e i vocali: comandi, tasti del menu, risposte alle domande del bot, promemoria, nuovo cliente
+async function tgPiu(env, c, m, testo) {
+  const t = testo.trim(), cmd = ((/^\/([a-z]+)/i.exec(t) || [])[1] || TG_TASTI[t] || "").toLowerCase();
+  const rep = m.reply_to_message; const repT = rep ? String(rep.text || rep.caption || "") : "";
+  if (rep && repT.startsWith("➕ Nuovo cliente")) { await tgNuova(env, c, t); return true; }
+  if (rep) { const M = (await leggi(env, "tg_media", [])).find((x) => x.bm && x.bm === rep.message_id); if (M) { await tgNotaMedia(env, c, M, t, !!m.voice); return true; } }
+  if (cmd === "menu" || cmd === "aiuto" || cmd === "help") { await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: TG_AIUTO, parse_mode: "HTML", reply_markup: TG_MENU }); return true; }
+  if (cmd === "oggi" || cmd === "buongiorno") { await buongiornoTg(env, true); return true; }
+  if (cmd === "sera" || cmd === "resoconto") { await seraTg(env, true); return true; }
+  if (["pratiche", "scadenze", "vantaggi", "promemoria", "tecnico"].includes(cmd)) { await tgElenco(env, c, cmd); return true; }
+  if (cmd === "nuovo") {
+    const resto = t.replace(/^\/nuovo\s*/i, "").replace(/^➕ Nuovo cliente/, "").trim();
+    if (resto.length >= 4) { await tgNuova(env, c, resto); return true; }
+    await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: "➕ Nuovo cliente: scrivi o detta in risposta a questo messaggio cosa gli serve (per esempio «sanatoria di una veranda a Marcianise»).", reply_markup: { force_reply: true, input_field_placeholder: "Cosa serve al cliente?" } });
+    return true;
+  }
+  const nv = /^\s*(?:nuovo cliente|nuova pratica|cliente nuovo)\b[\s,:.;-]*([\s\S]{4,})$/i.exec(t); if (nv) { await tgNuova(env, c, nv[1]); return true; }
+  // un promemoria con l'orario va in agenda; senza orario resta un «DA FARE» per l'app come prima
+  if (/^\s*\/?(ricordami|ricorda(mi)?|promemoria|avvisami|rammentami)\b/i.test(t) && await tgPromemoria(env, c, t)) return true;
+  return false;
+}
+// 🔎 serve controllare sul web? norme, bonus, procedure, scadenze, costi: sì. Saluti e due parole: no.
+const TG_WEB = /norm|legg[ei]|decret|d\.?\s?p\.?\s?r|d\.?\s?lgs|circolar|sentenz|bonus|detraz|increment|incentiv|contribut|agevol|credito d|bando|scadenz|proroga|sanator|condono|permess|scia|cila|agibil|catast|vincol|paesagg|sism|genio civile|antincend|ape\b|energ|superbonus|ecobonus|imu|iva|tass|prezz|cost|quanto|tariff|oneri|obblig|requisit|si pu[oò]|posso|serve|bisogna|come (si|faccio|fare)|cosa (serve|devo)|aggiornat|novit|in vigore/i;
 async function chatInSospeso(env, presto) {
   const Q = await leggi(env, "chat", []); if (!Q.length) return;
   const d = await leggi(env, "dati", {}) || {}, fatti = [];
@@ -444,17 +794,18 @@ function jsonDa(t) {
   return null;
 }
 const bloccoWeb = (L) => L.length ? `\n\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA ===\nUsali per verificare e aggiornare quello che sai (prevalgono le fonti ufficiali). Cita la fonte col suo indirizzo e non inventare fonti.\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\n${w.content}`).join("\n\n")}` : "";
-async function cercaWeb(k, q) {
+async function cercaWeb(k, q, ms) {
   q = String(q || "").replace(/\s+/g, " ").trim().slice(0, 200); if (q.length < 4) return [];
+  const fine = ms ? Date.now() + ms : 0, resta = (d) => (fine ? Math.max(500, fine - Date.now()) : d); // con «ms» il tempo vale per tutta la ricerca
   try {
     if (k.tkey) {
-      const r = await fetch("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k.tkey }, body: JSON.stringify({ query: q, search_depth: "advanced", max_results: 6, country: "italy" }), signal: AbortSignal.timeout(30000) });
+      const r = await fetch("https://api.tavily.com/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k.tkey }, body: JSON.stringify({ query: q, search_depth: ms ? "basic" : "advanced", max_results: 6, country: "italy" }), signal: AbortSignal.timeout(resta(30000)) });
       if (r.ok) { const d = await r.json(); const L = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || "").slice(0, 1000) })); if (L.length) return L; }
     }
   } catch (e) {}
   try {
-    if (k.jkey) {
-      const r = await fetch("https://s.jina.ai/?q=" + encodeURIComponent(q) + "&gl=IT&hl=it", { headers: { Authorization: "Bearer " + k.jkey, Accept: "application/json", "X-Retain-Images": "none" }, signal: AbortSignal.timeout(40000) });
+    if (k.jkey && (!fine || fine - Date.now() > 2000)) {
+      const r = await fetch("https://s.jina.ai/?q=" + encodeURIComponent(q) + "&gl=IT&hl=it", { headers: { Authorization: "Bearer " + k.jkey, Accept: "application/json", "X-Retain-Images": "none" }, signal: AbortSignal.timeout(resta(40000)) });
       if (r.ok) { const d = await r.json(); return (d.data || []).slice(0, 6).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || w.description || "").replace(/\s+/g, " ").slice(0, 1000) })); }
     }
   } catch (e) {}
