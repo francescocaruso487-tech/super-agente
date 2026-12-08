@@ -1181,3 +1181,13 @@ body:not([data-tab="studio"]) .ass-nuovi{display:none}
 .ass-luogo-az{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #mp-punto small{display:block;margin:4px 0}
 .mp-info.lungo{max-height:62vh}
+.mp-mesi{display:flex;align-items:flex-end;gap:3px;height:70px;margin:8px 0 14px}
+.mp-mesi span{flex:1;background:#f59e0b;border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.mp-mesi i{position:absolute;bottom:-14px;left:0;right:0;text-align:center;font-size:10px;font-style:normal;opacity:.7}
+.mp-prof{width:100%;height:auto;margin:6px 0;color:inherit}
+.mp-prof text{fill:currentColor;opacity:.75}
+.mp-giro{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.mp-giro label{display:flex;gap:8px;align-items:center}
+.mp-campo{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:.9em}
+.mp-campo input{padding:8px;border-radius:8px;border:1px solid rgba(127,127,127,.4);font-size:16px}
+#mp-cap small,#mp-prof small{display:block;margin:4px 0}

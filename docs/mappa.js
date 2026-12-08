@@ -204,9 +204,9 @@
   // pannello in basso: si chiude con ✕ (o col tasto indietro), si riduce con ▾ e si riduce da solo quando sposti la mappa
   function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
   function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
-  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
+  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; G.pulisci("conf"); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
   async function mostra(info) {
-    ultimo = info;
+    ultimo = info; G.pulisci("conf");
     const { P, cod, comune, la, lo, sub } = info;
     let h = "";
     if (P && P.length) {
@@ -225,6 +225,8 @@
       if (ctx.nuova) h += `<button class="pop-btn" data-mp="nuova">➕ Apri una pratica qui</button>`;
       h += `<button class="pop-btn sec" data-mp="copia">📋 Copia i dati</button>`;
     }
+    if (P && P.length) h += `<button class="pop-btn sec" data-mp="confini">👥 Confinanti e capacità del lotto</button>`;
+    h += `<button class="pop-btn sec" data-mp="sole">☀️ Sole e fotovoltaico</button>`;
     if (ctx.punto) h += `<button class="pop-btn${P && P.length ? " sec" : ""}" data-mp="punto">📌 Salva questo punto nella pratica</button>`;
     h += `<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">🧭 Portami qui</a>`;
     h += `<a class="pop-btn sec" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}" target="_blank" rel="noopener">🚶 Street View</a>`;
@@ -330,7 +332,7 @@
     P.forEach(([la, lo]) => { const pt = new ol.Feature(new ol.geom.Point(G.da(la, lo))); pt.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 6, fill: new ol.style.Fill({ color: "#fff" }), stroke: new ol.style.Stroke({ color: "#0369a1", width: 3 }) }) })); src.addFeature(pt); });
     let lin = 0; for (let i = 1; i < P.length; i++) lin += misure([P[i - 1], P[i]]).per / 2;
     const m = P.length >= 3 ? misure(P) : null;
-    pannello(`<b>📏 Misura</b><small>${P.length} punti · lunghezza ${fmt(lin, 1)} m${m ? ` · superficie ≈ ${fmt(m.area)} m² · perimetro ≈ ${fmt(m.per, 1)} m` : ""}</small><small class="mp-nota">Misura indicativa sulla mappa, non sostituisce il rilievo.</small><div class="mp-az"><button class="pop-btn sec" data-mp="misu-annulla">↩️ Togli l'ultimo</button><button class="pop-btn" data-mp="misura">Fine</button></div>`);
+    pannello(`<b>📏 Misura</b><small>${P.length} punti · lunghezza ${fmt(lin, 1)} m${m ? ` · superficie ≈ ${fmt(m.area)} m² · perimetro ≈ ${fmt(m.per, 1)} m` : ""}</small><small class="mp-nota">Misura indicativa sulla mappa, non sostituisce il rilievo.</small><div id="mp-prof"></div><div class="mp-az">${window.Geo && P.length >= 2 ? `<button class="pop-btn sec" data-mp="profilo">⛰️ Profilo del terreno</button>` : ""}<button class="pop-btn sec" data-mp="misu-annulla">🔁 Togli l'ultimo</button><button class="pop-btn" data-mp="misura">Fine</button></div>`);
   }
   function puntoMisura(la, lo) { mis.pts.push([la, lo]); disegnaMisura(); }
 
@@ -384,7 +386,7 @@
     let el = $("#mappa-sheet"); if (el) el.remove();
     el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
     el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
-      <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["anni", "🕰️ Com'era"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button></div>
+      <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["anni", "🕰️ Com'era"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}</div>
       <div id="mp-anni" class="mp-anni" hidden></div>
       <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
@@ -446,6 +448,56 @@
   // centro di una particella (per le pratiche che hanno foglio e particella ma non il punto)
   async function centroParticella(comune, foglio, particella, sez) { return dovePratica({ comune, foglio, particella, sez }); }
 
+  // ---------- 👥 confinanti e capacità del lotto (idee 12 e 17) ----------
+  function confinantiDi(I) {
+    const ix = idx[I.cod]; if (!ix || !I.P || !I.P.length || !window.Geo) return [];
+    const mie = I.P.map((p) => [...p.pts, p.pts[0]]), tol = 1.2, m = 0.00003;
+    const B = I.P.reduce((a, p) => [Math.min(a[0], p.b[0]), Math.min(a[1], p.b[1]), Math.max(a[2], p.b[2]), Math.max(a[3], p.b[3])], [90, 180, -90, -180]);
+    // confine in comune contato nei due sensi (lati del vicino sul mio contorno e lati miei sul suo), si tiene il più lungo
+    const latoSu = (pts, contorni) => { let l = 0; const v = (pt) => contorni.some((L) => Geo.distanza(pt[0], pt[1], L, false) <= tol); for (let i = 1; i < pts.length; i++) if (v(pts[i - 1]) && v(pts[i])) l += Geo.distanza(pts[i - 1][0], pts[i - 1][1], [pts[i]], false); return l; };
+    const out = new Map();
+    ix.P.forEach((p) => { if (I.P.includes(p) || p.b[0] > B[2] + m || p.b[2] < B[0] - m || p.b[1] > B[3] + m || p.b[3] < B[1] - m) return;
+      const sua = [...p.pts, p.pts[0]], lato = Math.max(latoSu(sua, mie), ...mie.map((L) => latoSu(L, [sua])));
+      if (lato < 0.8) return; const f = fogDi(p.fo), k = `${f.sez}|${f.n}|${p.num}`, o = out.get(k); if (o) { o.lato = Math.max(o.lato, lato); o.P.push(p); } else out.set(k, { foglio: f.n, sez: f.sez, part: p.num, lato, P: [p] }); });
+    return [...out.values()].sort((a, b) => b.lato - a.lato);
+  }
+  function mostraConfini(I) {
+    let C = confinantiDi(I); G.pulisci("conf");
+    if (C.length && map) { const src = G.strato("conf", 19).getSource(); C.forEach((c) => c.P.forEach((p) => { const f = new ol.Feature(G.poligono(p.pts)); f.setStyle(G.stile("#16a34a", 2, "rgba(22,163,74,.12)", [5, 4], c.part)); src.addFeature(f); })); }
+    const ifv = ls.get("mappa_if", ""), strade = C.filter((c) => /^(strada|acqua)/i.test(c.part)); C = C.filter((c) => !strade.includes(c));
+    pannello(`<b>👥 Confinanti di ${esc(I.comune || "")} fg ${esc(I.foglio)} part. ${esc(I.part)}</b>${C.length ? `<small>${C.map((c) => `fg ${esc(c.foglio)} part. <b>${esc(c.part)}</b> (confine ≈ ${fmt(c.lato, 1)} m)`).join(" · ")}</small><small class="mp-nota">Dalla mappa catastale: i proprietari si leggono in visura. Utile per comunicazioni ai confinanti, distanze e servitù. Le particelle sul bordo di un altro foglio potrebbero mancare.</small>` : `<small>Non trovo altre particelle che confinano (forse il lotto è sul bordo del foglio).</small>`}${strade.length ? `<small>Confina anche con: ${strade.map((c) => (/^acqua/i.test(c.part) ? "corso d'acqua" : "strada") + ` (≈ ${fmt(c.lato, 1)} m)`).join(" · ")}</small>` : ""}
+      <b>🏗️ Capacità del lotto</b><small>Superficie grafica ≈ ${fmt(I.area)} m² · perimetro ≈ ${fmt(I.per)} m</small>
+      <label class="mp-campo">Indice di fabbricabilità del PRG/PUC (m³/m²) <input id="mp-if" inputmode="decimal" value="${esc(ifv)}" placeholder="es. 1,5"></label>
+      <div id="mp-cap"></div><div class="mp-az"><button class="pop-btn" data-mp="capacita">🧮 Calcola</button><button class="pop-btn sec" data-mp="indietro-punto">📍 Torna al punto</button></div>`, true);
+    if (ifv) { const el = $("#mp-cap"); if (el) el.innerHTML = `<small>Ho riscritto l'indice usato l'ultima volta (${esc(ifv)}): controlla che sia quello di questa zona e tocca «Calcola».</small>`; }
+  }
+  function capacita(I) {
+    const el = $("#mp-cap"), v = parseFloat(String(($("#mp-if") || {}).value || "").replace(",", ".")); if (!el) return;
+    if (!(v > 0)) { el.innerHTML = `<small>Scrivi l'indice della zona (lo trovi nelle norme del piano o nel CDU).</small>`; return; }
+    ls.put("mappa_if", String(v).replace(".", ","));
+    const A = I.area || 0, P = I.per || 0, d5 = Math.max(0, A - P * 5 + 100);
+    el.innerHTML = `<small>Volume costruibile ≈ <b>${fmt(A * v)} m³</b> (${fmt(A)} m² × ${fmt(v, 2)} m³/m²) · con 3 m di altezza per piano ≈ ${fmt((A * v) / 3)} m² di superficie lorda.</small>
+      <small>📏 Distanze minime: 5 m dai confini (spesso nei piani) e 10 m tra pareti finestrate (DM 1444/1968 art. 9). Area del lotto oltre i 5 m dai confini ≈ <b>${fmt(d5)} m²</b> <i>(stima per lotti quasi rettangolari)</i>.</small>
+      <small class="mp-nota">Conti indicativi sulla superficie grafica: fanno fede superficie catastale o rilevata, norme del piano e CDU.</small>`;
+  }
+  // ⛰️ disegno del profilo del terreno
+  function svgProfilo(r) {
+    const W = 320, H = 110, px = (x) => 8 + (x / (r.tot || 1)) * (W - 16), sp = Math.max(1, r.max - r.min), py = (q) => H - 18 - ((q - r.min) / sp) * (H - 34);
+    const d = r.C.map((c, i) => `${i ? "L" : "M"}${px(c.x).toFixed(1)},${py(c.q).toFixed(1)}`).join(" ");
+    return `<svg class="mp-prof" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profilo del terreno"><path d="${d} L${px(r.tot).toFixed(1)},${H - 18} L8,${H - 18} Z" fill="rgba(14,165,233,.18)"/><path d="${d}" fill="none" stroke="#0ea5e9" stroke-width="2"/><text x="8" y="12" font-size="10">${fmt(r.max)} m</text><text x="8" y="${H - 4}" font-size="10">${fmt(r.min)} m · lunghezza ${fmt(r.tot)} m</text></svg>
+      <small>Dislivello tra inizio e fine ${r.disl >= 0 ? "+" : ""}${fmt(r.disl, 1)} m · pendenza media ${fmt(r.pmed * 100, 1)}% ${r.pmax == null ? " · linea troppo corta per misurare il tratto più ripido (il modello del terreno ha celle da 90 m)" : ` · tratto più ripido ${fmt(r.pmax * 100, 1)}% (su 90 m)`}</small><small class="mp-nota">Fonte: ${esc(r.fonte)}. Indicativo: per progetti serve il rilievo.</small>`;
+  }
+  // 🚗 giro dei sopralluoghi (idea 7): le pratiche più vicine in ordine, aperte in Google Maps con le tappe
+  let giroL = [];
+  async function mostraGiro() {
+    pannello(`<b>🚗 Giro dei sopralluoghi</b><small>⏳ Cerco dove sono le pratiche…</small>`, true);
+    const L = []; for (const x of (ctx.pratiche || []).slice(0, 60)) { const d = await dovePratica(x).catch(() => null); if (d) L.push({ ...x, la: d[0], lo: d[1] }); }
+    const c = map ? ol.proj.toLonLat(map.getView().getCenter()) : [0, 0], o = io ? [io.la, io.lo] : [c[1], c[0]], km = (a, b) => Math.hypot((a[0] - b[0]) * 111.32, (a[1] - b[1]) * 111.32 * Math.cos((a[0] * Math.PI) / 180));
+    const ord = []; let cur = o; const rest = L.slice(); while (rest.length) { rest.sort((a, b) => km(cur, [a.la, a.lo]) - km(cur, [b.la, b.lo])); const n = rest.shift(); ord.push({ ...n, km: km(cur, [n.la, n.lo]) }); cur = [n.la, n.lo]; }
+    giroL = ord;
+    pannello(`<b>🚗 Giro dei sopralluoghi</b>${ord.length ? `<small>Scegli le pratiche: le metto in ordine dalla più vicina${io ? " a te" : " al centro della mappa"} (massimo 10 tappe).</small><div class="mp-giro">${ord.map((x, i) => `<label><input type="checkbox" data-mp-giro="${i}"${i < 3 ? " checked" : ""}> ${esc(x.titolo || "Pratica")} <small>(+${fmt(x.km, 1)} km)</small></label>`).join("")}</div><div class="mp-az"><button class="pop-btn" data-mp="giro-vai">🧭 Apri il giro in Google Maps</button></div>` : `<small>Nessuna pratica ha ancora il punto o foglio e particella.</small>`}`, true);
+  }
+
   // ---------- 📁 pratiche e 📷 foto del sopralluogo sulla mappa ----------
   const spillo = (col, ic, testo) => new ol.style.Style({ image: new ol.style.Circle({ radius: 13, fill: new ol.style.Fill({ color: col }), stroke: new ol.style.Stroke({ color: "#fff", width: 2 }) }),
     text: new ol.style.Text({ text: ic, font: "14px system-ui, sans-serif" }) });
@@ -493,6 +545,20 @@
     if (az === "luogo" && ctx.luogo && ultimo && ultimo.scheda) { ctx.luogo(ultimo.scheda, { la: ultimo.la, lo: ultimo.lo }); b.textContent = "Nella pratica ✓"; return; }
     if (az === "indietro-punto" && ultimo) { mostra(ultimo); return; }
     if (az === "riduci") { riduci(); return; }
+    if (az === "confini" && ultimo) { mostraConfini(ultimo); return; }
+    if (az === "capacita" && ultimo) { capacita(ultimo); return; }
+    if (az === "sole" && window.Geo && ultimo) { const I = ultimo; b.textContent = "⏳ Chiedo a PVGIS…"; b.disabled = true;
+      try { const r = await Geo.sole(I.la, I.lo); if (ultimo !== I) return; const mx = Math.max(...r.mesi, 1);
+        pannello(`<b>☀️ Sole e fotovoltaico${I.comune ? " · " + esc(I.comune) : ""}</b><small>Ogni <b>1 kW</b> di pannelli produce circa <b>${fmt(r.Ey)} kWh all'anno</b> (inclinazione migliore ${fmt(r.incl)}°, orientamento ${fmt(r.azim)}° dal sud; perdite 14%). Esempio: 3 kW ≈ ${fmt(r.Ey * 3)} kWh, 6 kW ≈ ${fmt(r.Ey * 6)} kWh.</small>
+          <div class="mp-mesi">${r.mesi.map((v, i) => `<span title="${"GFMAMGLASOND"[i]}: ${fmt(v)} kWh" style="height:${Math.round((v / mx) * 100)}%"><i>${"GFMAMGLASOND"[i]}</i></span>`).join("")}</div>
+          <small class="mp-nota">Fonte: ${esc(r.fonte)}. Stima su dati satellitari: ombre di edifici e alberi vicini non sono considerate.</small><div class="mp-az"><button class="pop-btn sec" data-mp="indietro-punto">📍 Torna al punto</button></div>`, true);
+      } catch (x) { b.disabled = false; b.textContent = x.ponte ? "Serve il ponte Cloudflare (pannello 🔑)" : "PVGIS non risponde: riprova"; } return; }
+    if (az === "profilo" && window.Geo && mis && mis.pts.length >= 2) { const el = $("#mp-prof"); b.textContent = "⏳ Leggo le quote…"; b.disabled = true;
+      try { const r = await Geo.profilo(mis.pts.slice()); if (el) el.innerHTML = svgProfilo(r); b.textContent = "⛰️ Rifai il profilo"; } catch (x) { b.textContent = x.ponte ? "Serve il ponte Cloudflare (pannello 🔑)" : "Quote non disponibili: riprova"; } b.disabled = false; return; }
+    if (az === "giro") { mostraGiro(); return; }
+    if (az === "giro-vai") { const L = [...document.querySelectorAll("[data-mp-giro]:checked")].map((x) => giroL[+x.dataset.mpGiro]).filter(Boolean); if (!L.length) return msg("Scegli almeno una pratica.");
+      const g6 = (x) => `${(+x.la).toFixed(6)},${(+x.lo).toFixed(6)}`, st = L.slice(0, 10), dest = st.pop(), u = `https://www.google.com/maps/dir/?api=1${io ? `&origin=${g6(io)}` : ""}&destination=${g6(dest)}${st.length ? "&waypoints=" + st.map(g6).join("%7C") : ""}&travelmode=driving`;
+      window.open(u, "_blank", "noopener"); return; }
     if (az === "vai") return cerca($("#mp-q").value);
     if (az === "misura") { if (mis) { G.pulisci("mis"); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
     if (az === "misu-annulla") { if (mis) { mis.pts.pop(); disegnaMisura(); } return; }
@@ -565,6 +631,6 @@
 
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
   MP.indietro = () => chiudiInfo() || chiudi();
-  Object.assign(MP, { centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0) });
+  Object.assign(MP, { centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0) });
   window.Mappa = MP;
 })();

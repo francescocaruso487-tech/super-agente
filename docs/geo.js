@@ -14,6 +14,7 @@
   const FRANE = ISPRA + "PAI_Frane/Aree_pericolosita_frana_PAI/MapServer", ALLUV = ISPRA + "Alluvioni/Aree_pericolosita_idraulica_/MapServer";
   const INGV = "https://carto.cs.ingv.it/arcgis/rest/services/ARCH/ARCH_THIS_IT_RIS/MapServer/1";
   const QUOTA = "https://api.open-meteo.com/v1/elevation";
+  const PVGIS = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc";
   const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
   const SITAP = "https://sitap.cultura.gov.it/";
   const VERSIONE = 1; // se cambiano le regole, le schede salvate si rifanno
@@ -201,5 +202,25 @@
       + (R.some((r) => r.errore === "ponte") ? `<small class="geo-nota">Alcuni portali si interrogano solo passando dal ponte Cloudflare: collegalo dal pannello 🔑.</small>` : "")
       + `<small class="geo-nota">Dati indicativi raccolti il ${new Date(S.d).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}: fanno fede atti, certificati e il CDU del Comune.</small>`;
   }
-  window.Geo = { rapido, html, GRUPPI, scheda, quadro, perIA, segnaposto, utm, distanza, chiama, caricaPortali, caricaZone, ESITO, VERSIONE };
+  // ⛰️ profilo del terreno lungo una linea (idea 16): 30 punti, quota Copernicus da Open-Meteo
+  async function profilo(pts, n = 30) {
+    if (!pts || pts.length < 2) throw new Error("servono almeno due punti");
+    const seg = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = distanza(pts[i - 1][0], pts[i - 1][1], [pts[i]], false); seg.push(d); tot += d; }
+    const C = []; for (let k = 0; k < n; k++) { let x = (tot * k) / (n - 1), i = 0; while (i < seg.length - 1 && x > seg[i]) { x -= seg[i]; i++; } const t = seg[i] ? Math.min(1, x / seg[i]) : 0, a = pts[i], b = pts[i + 1]; C.push({ la: a[0] + (b[0] - a[0]) * t, lo: a[1] + (b[1] - a[1]) * t, x: (tot * k) / (n - 1) }); }
+    const j = await chiama(`${QUOTA}?latitude=${C.map((c) => c.la.toFixed(6)).join(",")}&longitude=${C.map((c) => c.lo.toFixed(6)).join(",")}`), Q = (j && j.elevation) || [];
+    if (Q.length !== C.length) throw new Error("quote non arrivate");
+    C.forEach((c, i) => { c.q = Q[i]; });
+    // il modello del terreno ha celle da 90 m: la pendenza si misura solo tra punti lontani almeno 90 m
+    let pmax = null; if (tot >= 100) { pmax = 0; for (let i = 0; i < C.length; i++) for (let k = i + 1; k < C.length; k++) if (C[k].x - C[i].x >= 90) { pmax = Math.max(pmax, Math.abs(C[k].q - C[i].q) / (C[k].x - C[i].x)); break; } }
+    const qs = C.map((c) => c.q);
+    return { C, tot, min: Math.min(...qs), max: Math.max(...qs), disl: C[C.length - 1].q - C[0].q, pmed: tot ? Math.abs(C[C.length - 1].q - C[0].q) / tot : 0, pmax, fonte: "Open-Meteo – Copernicus DEM GLO-90 (celle da 90 m, ±5 m)" };
+  }
+  // ☀️ sole e fotovoltaico (idea 15): PVGIS della Commissione europea, 1 kWp con inclinazione e orientamento migliori
+  async function sole(la, lo) {
+    const j = await chiama(`${PVGIS}?lat=${la.toFixed(5)}&lon=${lo.toFixed(5)}&peakpower=1&loss=14&optimalangles=1&outputformat=json`, { ms: 30000 });
+    const o = (j && j.outputs) || {}, f = (o.totals || {}).fixed || {}, m = (((j.inputs || {}).mounting_system || {}).fixed) || {};
+    if (f.E_y == null) throw new Error("PVGIS non ha risposto");
+    return { Ey: f.E_y, Hy: f["H(i)_y"], incl: (m.slope || {}).value, azim: (m.azimuth || {}).value, mesi: ((o.monthly || {}).fixed || []).map((x) => x.E_m), fonte: "Commissione europea – PVGIS 5.3" };
+  }
+  window.Geo = { profilo, sole, rapido, html, GRUPPI, scheda, quadro, perIA, segnaposto, utm, distanza, chiama, caricaPortali, caricaZone, ESITO, VERSIONE };
 })();

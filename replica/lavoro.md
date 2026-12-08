@@ -722,3 +722,15 @@ non più mandata, nomi tolti a parole intere, bozza del messaggio salvata a ogni
 Controlli fatti: mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; tutti i test del Worker OK; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
 Revisione separata: corretta la scheda che poteva restare del punto vecchio (chiave del punto, nuova ricerca se il punto cambia durante la prima); accolti i dubbi sul ponte
 (niente reindirizzamenti né porte), messaggio se il Word non si crea, parole chiave della chat più strette. Lasciati: ponte senza password (come le altre rotte), spazio ~5-10 KB per pratica.
+
+## v218 (8/12) — mappa, seconda ondata (idee 7, 12, 15, 16, 17)
+- 👥 «Confinanti e capacità del lotto» al tocco su una particella: confinanti dalla mappa catastale (confine contato nei due sensi, strade e acque in riga a parte),
+  evidenziati in verde; indice del piano (m³/m²) → volume, superficie lorda, area oltre 5 m dai confini, promemoria 10 m tra pareti finestrate (DM 1444/1968).
+- ☀️ «Sole e fotovoltaico»: PVGIS 5.3 (dal ponte /geo), kWh/anno per 1 kW, inclinazione e orientamento migliori, barre dei 12 mesi (`Geo.sole`).
+- ⛰️ «Profilo del terreno» nella misura (da 2 punti): 30 quote Copernicus, dislivello, pendenza media e tratto più ripido solo su 90 m (`Geo.profilo`).
+- 🚗 chip «Giro sopralluoghi» nella mappa dello Studio: pratiche in ordine dalla più vicina, tappe scelte → Google Maps con fino a 10 tappe.
+- Test: `replica/test/e2e/mappa_ondata2.py` (porta 8792).
+Controlli fatti: mappa_ondata2, mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
+Revisione separata (provata sul catasto vero di I676, 57.374 particelle): corretti i confinanti persi (14% prima, conto nei due sensi, 3 ms a lotto) e la pendenza
+massima su linee corte (celle da 90 m). Accolti: strade/acque a parte, indice vecchio non più calcolato da solo, tasto profilo da 2 punti, «⏳» nel giro, verde tolto con ✕.
+Da provare sul telefono: Google Maps nel browser mostra meno tappe dell'app Maps.
