@@ -201,7 +201,10 @@
   }
 
   // ---------- pannello informazioni ----------
-  function pannello(html) { const el = $("#mp-info"); if (el) { el.innerHTML = html; el.hidden = !html; } }
+  // pannello in basso: si chiude con ✕ (o col tasto indietro), si riduce con ▾ e si riduce da solo quando sposti la mappa
+  function pannello(html) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
+  function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
+  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
   async function mostra(info) {
     ultimo = info;
     const { P, cod, comune, la, lo, sub } = info;
@@ -393,7 +396,7 @@
     aggiornaWms(); applicaStrati();
     map.on("moveend", aggiornaWms);
     map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") ? f : null), { hitTolerance: 10 }); if (ft) return segnaposto(ft); tocco(la, lo); });
-    map.on("pointerdrag", () => { if (segui) { segui = false; chipQui(); } });
+    map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
     avviaGps(); disegnaPratiche(); disegnaFoto();
     el.addEventListener("click", clic);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
@@ -466,6 +469,7 @@
   }
   async function clic(e) {
     const t = e.target, st = t.closest("[data-mp-strato]");
+    const rid = t.closest("#mp-info.ridotto"); if (rid && !t.closest("button,a,input")) { riduci(false); e.preventDefault(); return; }
     if (st && st.dataset.mpStrato === "anni") { strati.anni = !strati.anni; st.classList.toggle("on", strati.anni); return barraAnni(); }
     const ay = t.closest("[data-mp-anno]"); if (ay) { AN.scelto = AN.scelto === ay.dataset.mpAnno ? "" : ay.dataset.mpAnno; return mettiAnno(); }
     if (t.closest("[data-mp-conf]")) { AN.conf = !AN.conf; return mettiAnno(); }
@@ -473,6 +477,8 @@
     const pr = t.closest("[data-mp-prat]"); if (pr && ctx.apriPratica) { const id = pr.dataset.mpPrat; chiudi(); ctx.apriPratica(id); return; }
     const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;
     if (az === "chiudi") { chiudi(); return; }
+    if (az === "chiudi-info") { chiudiInfo(); return; }
+    if (az === "riduci") { riduci(); return; }
     if (az === "vai") return cerca($("#mp-q").value);
     if (az === "misura") { if (mis) { G.pulisci("mis"); mis = null; b.classList && b.classList.remove("on"); pannello(""); const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } else { mis = { pts: [] }; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.add("on"); disegnaMisura(); } return; }
     if (az === "misu-annulla") { if (mis) { mis.pts.pop(); disegnaMisura(); } return; }
@@ -543,6 +549,8 @@
     return out;
   }
 
+  // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
+  MP.indietro = () => chiudiInfo() || chiudi();
   Object.assign(MP, { localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => tocco(la, lo), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0) });
   window.Mappa = MP;
 })();

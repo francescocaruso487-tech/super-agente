@@ -678,3 +678,10 @@ Francesco: incollare 120 mila caratteri nell'editor di Cloudflare dal telefono s
   codice identico, errori chiari con permesso sbagliato o codice rifiutato, si accorge se il ponte perde la memoria), aggiunto a «Controllo app».
 - 8/12 sera: Francesco non trovava l'Account ID sul telefono → `CF_ACCOUNT_ID` ora è facoltativo: lo script lo chiede a Cloudflare
   (`/accounts`) se il permesso vede un solo account. Prova aggiunta in `pubblica_ponte_prova.py`.
+
+## v215 (8/12/2026) — mappa: il pannello delle informazioni si chiude
+- Francesco: toccando la mappa il pannello della particella saliva a metà schermo e non si chiudeva più, dentro e fuori dalla pratica.
+- Causa: `#mp-info` non aveva nessun tasto per chiudersi, e `.mp-info{display:flex}` scavalcava `hidden` (restava una striscia anche da «chiuso»).
+- Ora: barra in alto al pannello con ▾ (riduci/riapri) e ✕ (chiudi; in misura spegne anche la misura). Trascinando la mappa il pannello si riduce da solo; toccando il pannello ridotto si riapre. Tasto indietro del telefono: prima chiude il pannello, poi la mappa (`Mappa.indietro`). Altezza massima 38vh.
+- Test: `replica/test/e2e/mappa_pannello.py` (nuovo), `mappa.py` aggiornato (indietro in due passi), `mappa_gps.py`, `chat_mappa.py`.
+- Controlli fatti: guardia_web OK, controlli_base TUTTO OK, ESLint senza errori, mappa_pannello/mappa/mappa_gps/chat_mappa senza errori. Revisione separata: 1 problema grave (pannello «chiuso» ancora visibile come striscia, mancava `.mp-info[hidden]{display:none}`) corretto e aggiunto al test; dubbio sul primo tocco del pannello ridotto che non eseguiva i tasti: corretto (solo i tocchi fuori da tasti e link lo riaprono).

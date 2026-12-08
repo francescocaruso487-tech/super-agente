@@ -65,7 +65,7 @@ with sync_playwright() as p:
     print("bottoni:", ev("[...document.querySelectorAll('.mp-az .pop-btn')].map(x=>x.innerText)"))
     P=ev("JSON.parse(localStorage.getItem('ass_pratiche'))[0]"); print("imm:", {k:P['imm'].get(k) for k in ['comune','foglio','particella','supGrafica']}, "| omi:", (P['imm'].get('omi') or {}).get('zona'), "| fatto:", P['fatti'][-1]['t'][:110])
     svg=ev("Mappa._estrattoSVG()"); print("estratto:", "particella 1010" in svg, "CC BY" in svg, svg.count("<polygon"))
-    ev("history.back()"); pg.wait_for_timeout(500); print("indietro chiude:", ev("!document.querySelector('#mappa-sheet')"))
+    ev("history.back()"); pg.wait_for_timeout(500); print("indietro 1 chiude il pannello:", ev("!!document.querySelector('#mappa-sheet') && document.querySelector('#mp-info').hidden")); ev("history.back()"); pg.wait_for_timeout(500); print("indietro 2 chiude la mappa:", ev("!document.querySelector('#mappa-sheet')"))
     c('[data-ptab=doc]')
     pg.wait_for_timeout(500); print("nel faldone:", ev("document.body.innerText.includes('Estratto di mappa')"))
     # dettatura → dati

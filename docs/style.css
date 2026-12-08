@@ -1154,3 +1154,9 @@ body:not([data-tab="studio"]) .ass-nuovi{display:none}
 .ass-cal-g.pieno{background:rgba(37,99,235,.08)}.ass-cal-g.oggi{border-color:var(--accento,#2563eb);font-weight:700}
 .ass-cal-g.scaduto i{color:#c2410c}.ass-cal-g.scelto{background:var(--accento,#2563eb);color:#fff}.ass-cal-g.scelto i{color:#fff}
 .ass-cal-gio{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+/* v215: pannello delle informazioni della mappa che si chiude e si riduce */
+.mp-info{max-height:38vh}
+.mp-info-bar{position:sticky;top:-10px;display:flex;justify-content:flex-end;gap:6px;margin:-10px -12px 0;padding:6px 8px;background:var(--bg,#fff);z-index:1}
+.mp-info-bar .mini{min-width:40px;min-height:36px;font-size:16px}
+.mp-info.ridotto{max-height:6.8em;overflow:hidden}
+.mp-info[hidden]{display:none}
