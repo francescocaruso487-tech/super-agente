@@ -1,8 +1,8 @@
 # v215 — pubblica da solo il codice del ponte (replica/ponte-cloudflare.js) sul Worker Cloudflare di Francesco.
 # Prima andava copiato e incollato a mano dal telefono (120 mila caratteri: l'editor di Cloudflare si bloccava).
 # Lo lancia il workflow «Aggiorna il ponte» a ogni modifica del file su main. Gratis (API di Cloudflare, piano gratuito).
-# Segreti di GitHub (li mette Francesco una volta sola): CF_API_TOKEN (modello «Edit Cloudflare Workers»), CF_ACCOUNT_ID,
-# facoltativo CF_WORKER (nome del Worker, di solito «ponte»).
+# Segreti di GitHub (li mette Francesco una volta sola): CF_API_TOKEN (modello «Edit Cloudflare Workers»); facoltativi
+# CF_ACCOUNT_ID (se manca lo trova da solo, se il permesso vede un solo account) e CF_WORKER (nome del Worker, di solito «ponte»).
 # Sicurezza: legge prima le impostazioni del Worker e TIENE tutti i collegamenti (KV STUDIO, IA, Browser, segreti) e la data
 # di compatibilità; gli orari (Cron) sono a parte e non si toccano. Dopo l'invio controlla che il ponte risponda come prima.
 import json, os, sys, urllib.request, urllib.error, uuid
@@ -35,10 +35,23 @@ def stato_ponte(url):
     except Exception as e: return {"errore": str(e)[:200]}
 
 
+def trova_conto():
+    """Senza CF_ACCOUNT_ID: chiede a Cloudflare quali account vede il permesso (di solito uno solo)."""
+    s, j = chiama("GET", "/accounts?per_page=50")
+    L = [a.get("id") for a in (j.get("result") or []) if a.get("id")] if s == 200 else []
+    if len(L) == 1: return L[0], ""
+    return "", (f"il permesso vede {len(L)} account: aggiungi il segreto CF_ACCOUNT_ID" if L else f"non trovo l'account ({s}): {errori(j)}")
+
+
 def main():
-    if not TOKEN or not CONTO:
-        print("Aggiornamento automatico del ponte non ancora acceso (mancano i segreti CF_API_TOKEN e CF_ACCOUNT_ID): salto.")
+    global CONTO
+    if not TOKEN:
+        print("Aggiornamento automatico del ponte non ancora acceso (manca il segreto CF_API_TOKEN): salto.")
         return 0
+    if not CONTO:
+        CONTO, perche = trova_conto()
+        if not CONTO: print("ERRORE: " + perche); return 1
+        print("Account trovato da solo.")
     codice = open(FILE, "rb").read()
     base = f"/accounts/{CONTO}/workers/scripts/{NOME}"
     s, j = chiama("GET", base + "/settings")

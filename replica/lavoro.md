@@ -676,3 +676,5 @@ Francesco: incollare 120 mila caratteri nell'editor di Cloudflare dal telefono s
 - Segreti da mettere una volta: `CF_API_TOKEN` (modello «Edit Cloudflare Workers»), `CF_ACCOUNT_ID`, facoltativo `CF_WORKER` (se non si chiama «ponte»).
 - Controlli fatti: `replica/test/pubblica_ponte_prova.py` (Cloudflare finto: salta senza segreti, collegamenti e compatibilità tenuti,
   codice identico, errori chiari con permesso sbagliato o codice rifiutato, si accorge se il ponte perde la memoria), aggiunto a «Controllo app».
+- 8/12 sera: Francesco non trovava l'Account ID sul telefono → `CF_ACCOUNT_ID` ora è facoltativo: lo script lo chiede a Cloudflare
+  (`/accounts`) se il permesso vede un solo account. Prova aggiunta in `pubblica_ponte_prova.py`.

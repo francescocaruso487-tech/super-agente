@@ -23,7 +23,7 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 5. **Due canali ntfy separati**: 📰 Notizie = secret `NTFY_TOPIC` (script del bot); 🏢 Studio = `topic_avvisi` (app e Worker). Formato unico: `scripts/notifica.py` = `schedaNtfy` = Worker.
 6. **Icone**: niente emoji nuove come icone di interfaccia senza aggiungerle alla mappa di `docs/icone.js`.
 7. I tecnici sono **consulenti scaltri**: autonomi, studiano da soli, incrociano ogni novità con ogni cliente e propongono la soluzione più conveniente. Si potenziano, non si riducono per risparmiare richieste.
-8. Ogni modifica al codice del Worker va su Cloudflare: dal 8/12 lo fa da solo il workflow «Aggiorna il ponte» (`scripts/pubblica_ponte.py`, segreti `CF_API_TOKEN`/`CF_ACCOUNT_ID`, tiene collegamenti e data di compatibilità). Dopo il push guarda che quel run sia verde; se i segreti mancano o fallisce, Francesco deve ricopiarlo a mano. Aggiorna sempre la stringa `PONTE_CODICE` in `docs/assistenti.js` (è `JSON.stringify` del file, resta come riserva).
+8. Ogni modifica al codice del Worker va su Cloudflare: dal 8/12 lo fa da solo il workflow «Aggiorna il ponte» (`scripts/pubblica_ponte.py`, segreto `CF_API_TOKEN`, `CF_ACCOUNT_ID` facoltativo, tiene collegamenti e data di compatibilità). Dopo il push guarda che quel run sia verde; se i segreti mancano o fallisce, Francesco deve ricopiarlo a mano. Aggiorna sempre la stringa `PONTE_CODICE` in `docs/assistenti.js` (è `JSON.stringify` del file, resta come riserva).
 
 ## Regole della chat coi tecnici (v206, scelte da Francesco)
 1. Quello che Francesco scrive o detta non si tocca mai (niente `A.bozza = ""` se non per il testo appena inviato da lui; `aggiorna()` non ricrea il campo attivo).
