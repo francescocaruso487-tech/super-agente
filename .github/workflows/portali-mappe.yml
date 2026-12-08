@@ -1,0 +1,32 @@
+name: Portali delle mappe
+# v216: ogni lunedì controlla i portali pubblici che il motore delle mappe interroga (e se il browser del telefono può chiamarli)
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/portali_mappe.py, .github/workflows/portali-mappe.yml]
+permissions:
+  contents: write
+concurrency:
+  group: portali-mappe
+  cancel-in-progress: false
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/portali_mappe.py
+      - name: Salva
+        run: |
+          git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
+          git add docs/data/portali.json
+          git diff --cached --quiet || git commit -m "Portali delle mappe: controllo"
+          git pull --rebase -X theirs origin main
+          git push
