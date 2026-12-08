@@ -536,3 +536,9 @@ Idea di Francesco: non un cervello unico ma tanti piccoli cervelli/robot special
 - Worker cambiato: Francesco deve ricopiare il codice del ponte.
 - Test: e2e/squadra_v207.py (porta 8807), worker/cervelli_h24.mjs; ripassati chat_regole_semplici, proposte_auto, idee_v203, idee_v201,
   ufficio_h24, smistamento, vantaggi e tutti i test del Worker; guardia_web OK.
+
+## v208 (8 dic 2026) — Scheda Vantaggi: riprova da sola e avvisi che si chiudono
+- Francesco vedeva «Lavori automatici non riusciti · Scheda Vantaggi di una pratica · nessuna connessione o IA lenta» (7 dic 08:51, caso isolato: telefono senza rete o IA lenta).
+- `vantaggi(pid, manuale, tentativo)`: nel giro automatico, se l'errore è di rete/tempo (408, Failed to fetch, TEMPO, offline) non si segna subito: `riprovaVantaggi` riprova appena torna la rete (evento `online` + 20 s) o tra 3 minuti, al massimo 2 volte; solo al terzo fallimento va in `ass_problemi`.
+- `risolto(...dove)`: quando la scheda riesce toglie da `ass_problemi` gli avvisi «Scheda Vantaggi di una pratica» e «Vantaggi del giorno».
+- Test: `replica/test/e2e/vantaggi_riprova.py` (porta 8794), `vantaggi.py`, `guardia_web.py`.

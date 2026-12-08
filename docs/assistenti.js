@@ -2806,7 +2806,7 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
   }
   window._schedaNtfy = schedaNtfy;
 
-  async function vantaggi(pid, manuale) {
+  async function vantaggi(pid, manuale, tentativo = 0) {
     const p = pratica(pid); if (!p || p.corso || !haIA() || (A.vtIn = A.vtIn || {})[pid]) return false;
     if (A.attesa && !manuale) return false;
     const vt = p.vant = p.vant || { voci: [], no: [] }, im = p.imm || {}, AN = state.anteprime || {};
@@ -2847,9 +2847,19 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
       const livV = (L) => L.some((v) => v.ctrl !== "dubbio" && scadeEntro(v.scad, 30)) ? "urgente" : "attenzione", sicure = (L) => L.filter((v) => v.ctrl !== "dubbio");
       if (prima.size && nuove.length) { q.vant.nuovi = (vt.nuovi || 0) + nuove.length; q.nuoviAvvisi = (q.nuoviAvvisi || 0) + 1; if (sicure(nuove).length) notificaLivello(livV(nuove), "vantaggio", titoloAnon(q), [...sicure(nuove).slice(0, 4).map((v) => "• " + v.tit + (v.quanto ? " (" + v.quanto + ")" : "") + (v.scad ? " · entro " + v.scad : "")), "👉 Guarda la scheda 💰 Vantaggi della pratica."], { pid: q.id, fonte: "verificato sul web e col doppio controllo" }); }
       else if (!prima.size && voci.length && !manuale) { q.vant.nuovi = voci.length; q.nuoviAvvisi = (q.nuoviAvvisi || 0) + 1; if (sicure(voci).length) notificaLivello(livV(voci), "vantaggio", titoloAnon(q), [...sicure(voci).slice(0, 4).map((v) => "• " + v.tit + (v.quanto ? " (" + v.quanto + ")" : "") + (v.scad ? " · entro " + v.scad : "")), "👉 Guarda la scheda 💰 Vantaggi della pratica."], { pid: q.id, fonte: "verificato sul web e col doppio controllo" }); }
-      salvaLista(); return true;
-    } catch (e) { if (manuale) A.vtErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a cercare adesso: riprova tra poco."; else problema("Scheda Vantaggi di una pratica", e); return false; }
+      salvaLista(); risolto("Scheda Vantaggi di una pratica", "Vantaggi del giorno"); return true;
+    } catch (e) {
+      if (manuale) A.vtErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a cercare adesso: riprova tra poco.";
+      // v208: senza rete o con l'IA lenta non si segna subito il problema: si riprova da soli (appena torna la rete, o tra 3 minuti), al massimo 2 volte
+      else if (tentativo < 2 && e.message !== "ANNULLATO" && (e.stato === 408 || /Failed to fetch|NetworkError|TEMPO|Load failed/i.test(e.message || "") || navigator.onLine === false)) riprovaVantaggi(pid, tentativo + 1);
+      else problema("Scheda Vantaggi di una pratica", e);
+      return false;
+    }
     finally { A.lavoro = vecchio; delete A.vtIn[pid]; aggiorna(); }
+  }
+  function riprovaVantaggi(pid, n) {
+    const via = () => { quandoLibero(() => vantaggi(pid, false, n).catch((e) => problema("Scheda Vantaggi di una pratica", e))); };
+    if (navigator.onLine === false) window.addEventListener("online", () => setTimeout(via, 20000), { once: true }); else setTimeout(via, 3 * 60000);
   }
   // una volta al giorno: prima le pratiche toccate dalle novità del giorno, poi quelle senza scheda, poi le più vecchie (max 3 al giorno per non finire Gemini)
   async function vantaggiGiorno() {
@@ -4037,6 +4047,11 @@ ${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; "
     if (e && e.message === "ANNULLATO") return;
     const msg = !e ? "" : e.stato === 429 ? "limite gratuito delle IA raggiunto" : e.message === "CHIAVE" ? "manca una chiave IA valida" : /Failed to fetch|NetworkError|TEMPO/i.test(e.message || "") ? "nessuna connessione o IA lenta" : String(e.message || e).slice(0, 140);
     put("ass_problemi", [{ d: Date.now(), dove, msg }, ...get("ass_problemi", [])].slice(0, 30));
+  }
+  // v208: quando un lavoro automatico poi riesce, il suo vecchio avviso sparisce da solo
+  function risolto(...dove) {
+    const P = get("ass_problemi", []), R = P.filter((x) => !dove.includes(x.dove));
+    if (R.length !== P.length) put("ass_problemi", R);
   }
   // ---------- 🔍 DOPPIO CONTROLLO (idea «santa-method» di ECC): una seconda IA, diversa e a mente fresca, ricontrolla i fatti ----------
   const sisCtrl = (max) => `Sei il CONTROLLORE QUALITÀ di uno studio tecnico in provincia di Caserta. Un collega (un'altra IA) ha scritto il testo qui sotto. Tu NON l'hai scritto: lo controlli a mente fresca, con occhio critico, prima che arrivi al titolare. Oggi è il ${oggi()}.
