@@ -24,6 +24,7 @@ import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from notifica import scheda  # noqa: E402
+import bufale  # noqa: E402  (v207: cervello anti-bufala)
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -1087,7 +1088,17 @@ def main():
     aree_pub["altro"] = {"nome": "Altro", "colore": "#7b8794"}
     save_json(data / "aree.json", aree_pub)
     save_json(data / "professioni.json", {"gruppi": aree_cfg.get("gruppi_professioni", []), "professioni": {k: {"nome": v["nome"], "emoji": v.get("emoji", ""), "gruppo": v.get("gruppo", "")} for k, v in aree_cfg.get("professioni", {}).items()}})
+    # 🛡️ v207: cervello anti-bufala (stesse regole dell'app) + file leggero delle ultime notizie per lo smistatore del Worker
+    noti = bufale.atti_noti(load_json(data / "norme.json", {}), load_json(data / "atti.json", {}))
+    for i in allnews:
+        mot = bufale.dubbia(i, noti)
+        if mot:
+            i["dubbia"] = mot
+        else:
+            i.pop("dubbia", None)
+    print(f"Anti-bufala: {sum(1 for i in allnews if i.get('dubbia'))} notizie dubbie")
     save_json(news_file, {"aggiornato": iso(ts), "tassonomia": TASSONOMIA, "notizie": allnews})
+    save_json(data / "ultime.json", {"aggiornato": iso(ts), "notizie": bufale.ultime(allnews, ts)})
     ok = sum(1 for s in statuses if s["stato"] in ("ok", "ok_scraping", "ok_indiretto"))
     save_json(status_file, {"aggiornato": iso(ts), "fonti_ok": ok, "fonti_totale": len(statuses), "fonti": statuses})
     print(f"Nuove: {len(new_items)} | totale archivio: {len(allnews)} | fonti attive: {ok}/{len(statuses)}")

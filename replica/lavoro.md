@@ -504,3 +504,35 @@ Regole prese da ChatGPT/Claude/WhatsApp/Open WebUI, scelte tutte e 5 da Francesc
 4. **Scorrimento**: `A.seguo` (sei in fondo?) decide se la chat scende da sola; se stai leggendo più su compare «↓ N nuovi» (`#ass-nuovi`, `pillNuovi`). Quando scrivi tu si torna in fondo.
 5. **Una riga «✍️ X sta scrivendo… ■ Ferma»** (`.ass-scrive`) al posto del riquadro di attesa; il tasto Invia non è più disattivato: il messaggio va in coda.
 Test: `replica/test/e2e/chat_regole_semplici.py` (porta 8806, tutto ok). `bussa.py` e `proposte_auto.py` ora accendono `ass_entrano` (provano il giro facoltativo). `indietro_audio.py` falliva già su v205.
+
+## v207 (8 dic 2026) — la squadra dei cervelli, coordinata dal capo, che lavora H24
+Idea di Francesco: non un cervello unico ma tanti piccoli cervelli/robot specializzati coordinati da uno sopra; scelta «ognuno dove conviene»
+(spunti da TeamSystem Normo.ai, PermitFlow, UpCodes, Graphiti, Markus: vedi memoria del progetto). Priorità: lavorare ad app chiusa.
+- 🛡️ Anti-bufala: scripts/bufale.py (dentro fetch.py) segna n.dubbia (1° aprile da fonte non ufficiale, titolo con bufala/smentita, ≥2 toni
+  sensazionali; in più «atto che non trovo in Gazzetta/Normattiva» solo come motivo aggiuntivo). Stesse regole in assistenti.js (dubbia(),
+  window.notiziaDubbia). Le dubbie restano nella Rassegna col bollino 🔴 «Da verificare» (verifica() in app.js) ma non vanno a oppPer,
+  smistamento, vantaggi, smistatore. fetch.py scrive anche docs/data/ultime.json (edilizia ultimi 3 giorni, leggero, per il Worker).
+- 📬 Smistatore nel Worker (smistatore(), ogni ora): legge data/ultime.json, istruzioni sisSmist() mandate dall'app (le stesse di smistamento()),
+  impronte ANONIME delle pratiche nel sync; i collegamenti → ntfy Studio + Telegram, e la pratica passa davanti nel giro di lavora() con la
+  novità nella domanda (st.novita). L'app ritira d.smist → fatto «📬 Novità … collegata dallo smistatore» (niente messaggi in chat).
+- ⚖️ Norme con la data: cervelloNorme() (telefono) e normeH24() (Worker, ogni 6 ore, legge data/norme.json): ogni cambio di una norma citata
+  avvenuto DOPO l'apertura della pratica entra nei fatti con la data (p.nrmVisti, id «k@data»), notifica se recente, e segna p.ckn.vecchia.
+  Il cervello dello studio ha «valida dal» (v.dal) e l'archivio «valeva dal… al…». istrDate(p) nel prompt.
+- 🧭 Stratega (sisStrat, p.strat): 2-3 strade confrontate (veloce/economica/rende/sicura) con passi, tempi, costi, resa, rischi, bonus abbinati,
+  norme, consiglio e «domani»; ricerca web + doppio controllo; riquadro nel Faldone, istrStrat nel prompt; notifica «🧭 Strategia pronta».
+- 🏛️ Comuni (ass_comuni, sisComuni): scheda per Caserta e i comuni degli immobili (regolamento, piano, SUE, oneri, vincoli), web, ogni 30 giorni;
+  tab «Comuni» nel Cervello; istrComune nel prompt.
+- 📋 Checklist con norme (p.ckn, sisCkn): requisiti con norma e articolo, solo voci con norma; riquadro nel Faldone; si rifà quando una norma cambia.
+- ☁️ Stratega, Comuni e Checklist girano nel Worker (cervelliH24(): un lavoro all'ora dopo lavora(), tetti al giorno 6/2/3, prima i comuni
+  senza scheda, poi le checklist, poi le strategie più vecchie, urgenti ogni 2 giorni). L'app manda nel sync ctx anonimo, norme, prio, creata,
+  serveCkn, stratD, comuni e le istruzioni; ritira d.cervelli / d.cervelliSt (ass_cervelli_h24). Con l'ufficio attivo il telefono non li ripete.
+- 🚦 Fasi: FASE_RUOLI, respFase(p) (p.resp per forzare), compiti per fase; responsabile nella Bacheca; istrFase nel prompt.
+- 🤝 Dopo la pratica: p.dopo (scadenze dopo la chiusura per tipo di lavoro) e un messaggio dopo 30 giorni col tono del profilo cliente
+  (segnaposto, lo manda sempre Francesco: WhatsApp/Copia/Non serve). Riquadro nello Studio.
+- 📝 Documenti: proposte (cambio di fase → p.docFase; documento consegnato con norma cambiata → m.autoAgg) con un tocco «✍️ Prepara»
+  (regola v206: niente messaggi automatici in chat).
+- 🧠 Cervello capo: cervelloCapo() ogni 6 ore ad app aperta, budget giornaliero per cervello (ass_squadra), diario; pannello
+  «🤖 La squadra dei cervelli» in cima al Cervello con pallini e diario (anche quello del Worker).
+- Worker cambiato: Francesco deve ricopiare il codice del ponte.
+- Test: e2e/squadra_v207.py (porta 8807), worker/cervelli_h24.mjs; ripassati chat_regole_semplici, proposte_auto, idee_v203, idee_v201,
+  ufficio_h24, smistamento, vantaggi e tutti i test del Worker; guardia_web OK.

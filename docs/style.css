@@ -356,7 +356,7 @@ body.pop-open{overflow:hidden}
 
 .piede{gap:8px}
 .ver{font-size:12px;font-weight:600;white-space:nowrap;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink);margin-left:auto;margin-right:6px}
-.ver.uff{background:rgba(31,157,107,.16)}.ver.ente{background:rgba(37,99,235,.14)}.ver.multi{background:rgba(245,158,11,.2)}.ver.sing{background:rgba(148,163,184,.22);color:var(--mute)}
+.ver.uff{background:rgba(31,157,107,.16)}.ver.ente{background:rgba(37,99,235,.14)}.ver.multi{background:rgba(245,158,11,.2)}.ver.sing{background:rgba(148,163,184,.22);color:var(--mute)}.ver.dub{background:rgba(220,38,38,.16)}
 .pop-p a{color:var(--ink-accent);font-weight:600;text-decoration:none}
 
 /* ===== Oggi / Almanacco ===== */

@@ -77,6 +77,9 @@ const colore = (a) => state.aree[a]?.colore || "#4a6fa5";
 // ===== Affidabilità di una notizia (da cosa sappiamo, senza inventare nulla) =====
 function verifica(n) {
   const k = (n.altre_fonti || []).length;
+  // 🛡️ v207: il cervello anti-bufala (bot + app) ha dei dubbi: la notizia resta visibile ma i tecnici non la usano
+  const dub = n.dubbia || (window.notiziaDubbia ? window.notiziaDubbia(n) : "");
+  if (dub) return { liv: "dub", ic: "🔴", corto: "Da verificare", spiega: `Il cervello anti-bufala ha dei dubbi: ${dub}. La lasciamo vedere, ma i tecnici dello studio non la usano sulle pratiche finché non c'è una conferma ufficiale.` };
   if (n.tipo === "ufficiale") return { liv: "uff", ic: "🟢", corto: "Fonte ufficiale", spiega: `Pubblicata direttamente da un ente o da un'istituzione${k ? `, e ripresa anche da ${k} ${k === 1 ? "testata" : "testate"}` : ""}. È la fonte primaria: l'affidabilità sul fatto è la più alta.` };
   if (n.tipo === "ente" || n.tipo === "ordine") return { liv: "ente", ic: "🔵", corto: n.tipo === "ordine" ? "Ordine/associazione" : "Ente", spiega: `Pubblicata da un ente, un ordine professionale o un'associazione${k ? `, e ripresa da ${k} ${k === 1 ? "testata" : "testate"}` : ""}. Affidabile sui propri atti; su temi più ampi può avere un punto di vista di categoria.` };
   if (k >= 1) return { liv: "multi", ic: "🟡", corto: `${k + 1} testate`, spiega: `La stessa notizia compare su ${k + 1} testate diverse. Non è una conferma ufficiale, ma è più solida di una voce isolata. Controlla se qualcuna cita la fonte originale.` };
@@ -84,7 +87,7 @@ function verifica(n) {
 }
 const METODO = () => `<h2 class="pop-t">🔍 Come verifichiamo le notizie</h2>
 <p class="pop-p">Ogni notizia ha un indicatore di affidabilità. Si basa solo su ciò che l'app può controllare davvero.</p>
-<div class="pop-box">${pRiga("🟢 Fonte ufficiale", "Gazzetta, Camera, ministeri, enti")}${pRiga("🔵 Ente / Ordine", "Ordini, associazioni, enti")}${pRiga("🟡 Più testate", "Stessa notizia su 2 o più siti")}${pRiga("⚪ Una sola testata", "Nessuna conferma trovata")}</div>
+<div class="pop-box">${pRiga("🟢 Fonte ufficiale", "Gazzetta, Camera, ministeri, enti")}${pRiga("🔵 Ente / Ordine", "Ordini, associazioni, enti")}${pRiga("🟡 Più testate", "Stessa notizia su 2 o più siti")}${pRiga("🔴 Da verificare", "Il cervello anti-bufala ha dei dubbi (1° aprile, smentite, toni sensazionali)")}${pRiga("⚪ Una sola testata", "Nessuna conferma trovata")}</div>
 <div class="pop-sub">Il metodo, in 6 domande (fallo anche tu)</div>
 <p class="pop-p"><b>1. Chi lo dice?</b> Cerca l'autore e la testata: esistono davvero, hanno una redazione, un indirizzo, una storia?</p>
 <p class="pop-p"><b>2. Qual è la fonte originale?</b> Un articolo serio rimanda al documento: legge, circolare, sentenza, comunicato. Se non c'è, chiediti perché.</p>
@@ -947,7 +950,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "206"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "207"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
