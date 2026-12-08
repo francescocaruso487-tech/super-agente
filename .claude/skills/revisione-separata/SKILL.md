@@ -19,6 +19,7 @@ errori gravi di chi lo ha scritto (nelle loro misure: 78,9% contro 42,2% degli e
    > Per ogni problema: file, riga, perché è grave, come si corregge. Dividi in «DA CORREGGERE» e «DUBBI». Niente stile, niente gusti.
 3. Correggi tutto il «DA CORREGGERE» (con la skill `trova-la-causa` se serve). I «DUBBI» valutali tu: se non li correggi, scrivi perché.
 4. **Prima di pubblicare guarda anche CodeQL**: `gh api "repos/francescocaruso487-tech/super-agente/code-scanning/alerts?state=open&per_page=20" --jq '.[] | [.rule.severity, .rule.description, .most_recent_instance.location.path] | @tsv'`.
-   Gli avvisi nuovi su file che hai toccato vanno corretti o spiegati.
+   Gli avvisi nuovi su file che hai toccato vanno corretti o spiegati. Se l'API risponde 403 (la sessione non ha il permesso di leggere gli avvisi),
+   guarda almeno che il run «Sicurezza (CodeQL)» sia verde e chiedi a Francesco di aprire Security → Code scanning solo se serve.
 5. Nel diario (`replica/lavoro.md`), nel blocco della versione, aggiungi una riga **«Controlli fatti:»** con: prove lanciate e risultato,
    cosa ha trovato il revisore e cosa è stato corretto. È la «ricevuta» della versione (come il PR receipt di gstack).
