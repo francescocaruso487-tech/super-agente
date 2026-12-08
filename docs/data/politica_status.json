@@ -10,8 +10,8 @@
   "ok": false,
   "ok_il": "2026-12-06T13:36:16Z",
   "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://dati.camera.it/sparql?query=PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PREFIX+dc%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%3E+PREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E+SELECT+%3Fg+WHERE+%7B+%3Fg+a+ocd%3Agoverno+%3B+ocd%3Arif_leg+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2Flegislatura.rdf%2Frepubblica_19%3E+.+FILTER+NOT+EXISTS+%7B+%3Fg+ocd%3AendDate+%3Fe+%7D+%7D&format=application%2Fsparql-results%2Bjson",
-  "ultimo_tentativo": "2026-12-08T20:28:09Z",
-  "falliti": 56
+  "ultimo_tentativo": "2026-12-08T21:12:21Z",
+  "falliti": 57
  },
  "deputati": {
   "ok": true,
@@ -31,22 +31,22 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "ValueError: endpoint non raggiungibile o schema diverso (HTTPError)",
-  "ultimo_tentativo": "2026-12-08T20:31:13Z",
-  "falliti": 56
+  "ultimo_tentativo": "2026-12-08T21:15:24Z",
+  "falliti": 57
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://dati.camera.it/sparql?query=PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PREFIX+dc%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%3E+PREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E+SELECT+%3Flab+%3Fsd+WHERE+%7B+%3Fi+a+ocd%3Aincarico+%3B+ocd%3Arif_leg+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2Flegislatura.rdf%2Frepubblica_19%3E+%3B+ocd%3Aruolo+%3Fr+%3B+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23label%3E+%3Flab+%3B%0A++++++++ocd%3Arif_gruppoParlamentare+%3Fg+%3B+ocd%3AstartDate+%3Fsd+.%0A++++++++FILTER%28UCASE%28STR%28%3Fr%29%29+%3D+%22PRESIDENTE%22%29+FILTER+NOT+EXISTS+%7B+%3Fi+ocd%3AendDate+%3Fe+%7D+%7D&format=application%2Fsparql-results%2Bjson",
-  "ultimo_tentativo": "2026-12-08T20:29:10Z",
-  "falliti": 56
+  "ultimo_tentativo": "2026-12-08T21:13:22Z",
+  "falliti": 57
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://dati.camera.it/sparql?query=PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PREFIX+dc%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%3E+PREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E+SELECT+%3Fa+%3Flab+%3Fini+%3Fdt+WHERE+%7B+%3Fa+a+ocd%3Aatto+%3B+ocd%3Arif_leg+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2Flegislatura.rdf%2Frepubblica_19%3E+%3B+dc%3Adate+%3Fdt+%3B%0A++++++++%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23label%3E+%3Flab+%3B+ocd%3Ainiziativa+%3Fini+%7D+ORDER+BY+DESC%28%3Fdt%29+LIMIT+40&format=application%2Fsparql-results%2Bjson",
-  "ultimo_tentativo": "2026-12-08T20:32:14Z",
-  "falliti": 56
+  "ultimo_tentativo": "2026-12-08T21:16:26Z",
+  "falliti": 57
  },
  "senato": {
   "ok": true,
