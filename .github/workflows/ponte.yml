@@ -1,0 +1,47 @@
+# v215 — Aggiorna il ponte da solo: a ogni modifica di replica/ponte-cloudflare.js su main il codice va sul Worker Cloudflare
+# di Francesco (niente più copia e incolla dal telefono). Serve una volta sola: segreti CF_API_TOKEN e CF_ACCOUNT_ID.
+# Senza segreti il lavoro salta e resta verde. Se Cloudflare rifiuta il codice, Francesco riceve una notifica.
+name: Aggiorna il ponte
+on:
+  push:
+    branches: [main]
+    paths: ["replica/ponte-cloudflare.js", "scripts/pubblica_ponte.py", ".github/workflows/ponte.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ponte
+  cancel-in-progress: false
+jobs:
+  ponte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Il codice del ponte è quello dell'app
+        run: python3 replica/test/controlli_base.py
+      - name: Pubblica il codice sul Worker Cloudflare
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_WORKER: ${{ secrets.CF_WORKER }}
+        run: python3 scripts/pubblica_ponte.py
+      - name: Avvisa Francesco se non è andato
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          pip install -q requests
+          python3 - <<'PY'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from notifica import scheda, invia
+          url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          invia(os.environ.get("NTFY_TOPIC"), scheda("controllo", "Il ponte su Cloudflare non si è aggiornato da solo",
+                ["Il ponte continua a funzionare con il codice di prima.", "Scrivi a Claude «sistema l'aggiornamento del ponte»."], link=url, prio=4))
+          PY

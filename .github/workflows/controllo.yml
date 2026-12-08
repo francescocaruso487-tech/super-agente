@@ -31,6 +31,8 @@ jobs:
           .github/lint/node_modules/.bin/eslint -c .github/lint/eslint.config.mjs docs replica/ponte-cloudflare.js
       - name: Versione, file dell'app, ponte e bot
         run: python3 replica/test/controlli_base.py
+      - name: L'aggiornamento automatico del ponte funziona (Cloudflare finto)
+        run: python3 replica/test/pubblica_ponte_prova.py
       - name: La guardia dei comandi pericolosi funziona
         run: python3 replica/test/guardia_comandi.py
       - name: La verifica sul web non si perde

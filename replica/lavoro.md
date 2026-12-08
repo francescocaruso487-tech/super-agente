@@ -666,3 +666,13 @@ Scelte di Francesco dalla rosa dell'8/12 (NO allo studio dentro l'app Claude). T
   della copia mostrato). Dubbi accolti: tetto ai file condivisi (40 MB, 150 MB per gli IFC), lista dei condivisi riletta prima di salvarla,
   visore 3D chiuso mentre carica. Lasciati: ritardo di sincronizzazione del KV tra sedi (stesso schema già usato per Telegram); documenti
   del cliente sul KV fino al ritiro (max 30 giorni), scelta di Francesco.
+
+## Aggiornamento automatico del ponte (8/12/2026, senza nuova versione dell'app)
+Francesco: incollare 120 mila caratteri nell'editor di Cloudflare dal telefono si blocca. Ha scelto che il ponte si aggiorni da solo.
+- Workflow «Aggiorna il ponte» (`.github/workflows/ponte.yml`): a ogni modifica di `replica/ponte-cloudflare.js` su main lancia
+  `scripts/pubblica_ponte.py`, che legge le impostazioni del Worker, lo ricarica con l'API di Cloudflare (`keep_bindings` con i tipi di
+  collegamento che ha già: KV STUDIO, AI, BROWSER, segreti; stessa data e flag di compatibilità; i Cron non si toccano) e poi controlla
+  che il ponte risponda ancora con ufficio/IA/Browser. Senza segreti salta (verde); se fallisce, notifica sul canale 📰 come «Controllo app».
+- Segreti da mettere una volta: `CF_API_TOKEN` (modello «Edit Cloudflare Workers»), `CF_ACCOUNT_ID`, facoltativo `CF_WORKER` (se non si chiama «ponte»).
+- Controlli fatti: `replica/test/pubblica_ponte_prova.py` (Cloudflare finto: salta senza segreti, collegamenti e compatibilità tenuti,
+  codice identico, errori chiari con permesso sbagliato o codice rifiutato, si accorge se il ponte perde la memoria), aggiunto a «Controllo app».
