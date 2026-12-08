@@ -3863,7 +3863,7 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
   }
   // 🔍 controllo completo dal telefono: ponte, memoria STUDIO, password, pratiche ricevute, giri automatici ogni ora
   async function controllaUfficio() {
-    const out = $("#ass-esito-h24"), R = [], sc = () => { if (out) out.innerHTML = R.join("<br>"); }, hm = (t) => new Date(t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const R = [], sc = () => { const out = $("#ass-esito-h24"); if (out) out.innerHTML = R.join("<br>"); }, hm = (t) => new Date(t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     if (!ponte()) { R.push("❌ Manca l'indirizzo del ponte (passo 8)."); return sc(); }
     R.push("⏳ Controllo…"); sc(); R.length = 0;
     try { const r = await fetch(ponte() + "/"), d = await r.json(); R.push(d.ponte ? "✅ Ponte raggiungibile" : "❌ All'indirizzo non risponde il ponte: ricontrolla l'indirizzo (passo 8)"); if (!d.ponte) return sc();
@@ -3882,6 +3882,12 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
       else R.push("⏳ Per sapere se l'orario Cron (passo 10) funziona: ricontrolla tra un'ora e mezza. Se i giri sono aumentati senza che tu abbia toccato niente, lavora da solo.");
       if (Date.now() - st.ultimo > 3 * 36e5 && col && Date.now() - col > 3 * 36e5) R.push("❌ Nessun giro nelle ultime 3 ore: controlla il Cron «ogni ora» (passo 10)");
       if (st.errore) R.push("⚠️ Ultimo problema: " + esc(st.errore));
+      // v211: se non ci sono proposte nuove da ore non è un guasto: ogni pratica viene ripensata al massimo ogni 20 ore (10 se urgente)
+      // stesse pratiche che h24Sync manda al Worker; se una non è mai stata ripensata il Worker la prende al prossimo giro → niente «riposo»
+      { const F = st.fatte || {}, AP = PR.filter((p) => p.stato === "aperta" && !p.corso && (msgsDi(p.id).length || (p.fatti || []).length));
+        const pross = AP.map((p) => { const u = Math.max(F[p.id] || 0, (p.sera || {}).d || 0); return u ? u + (p.prio === 1 ? 10 : 20) * 36e5 : 0; });
+        const min = pross.length ? Math.min(...pross) : 0;
+        if (!st.errore && min > Date.now() && Date.now() - st.ultimo < 3 * 36e5 && st.ultimoOk && st.ultimo > st.ultimoOk) R.push(`😴 Tutto regolare, non è un guasto: ha già ripensato ${AP.length === 1 ? "all'unica pratica aperta e la riprende" : "a tutte le " + AP.length + " pratiche aperte e riprende ognuna"} dopo 20 ore (10 se urgente). Il prossimo lavoro verso ${hm(min)}.`); }
     }
     sc(); h24Ritira().catch(() => {});
   }

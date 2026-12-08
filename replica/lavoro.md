@@ -593,3 +593,12 @@ h4ckf0r0day/obscura Apache-2.0 (6, 9, 10), AppFlowy (11, 12, solo l'idea). Scart
   chat_regole_semplici, chat_veloce_sospesi, proposte_auto OK; mappa_gps e chat_mappa senza errori. Revisione separata: 4 problemi gravi corretti (browser delle sentinelle
   con permesso di scrittura → lavoro separato; `/leggi` aperto senza password → sempre password; `stratiPratica` rimetteva `A.lavoro` a una risposta in corso → solo se è ancora suo,
   stesso fix in `titolaPratica`; pagine incollate non mascherate → mascherate) + dubbi: link non letto dichiarato all'IA, cache senza fallimenti, foto più recenti per data.
+
+## v211 (8 dic 2026) — l'ufficio H24 «a riposo» non sembra più un guasto
+Francesco vedeva «ultima proposta riuscita: 7 dic, 22:01» con l'ultimo giro l'8 alle 12:30 e pensava a un guasto. Causa: nessuna. Il Worker ripensa ogni pratica
+al massimo ogni 20 ore (10 se urgente); quando le ha già viste tutte il giro finisce senza lavoro e `ultimoOk` non si aggiorna.
+- `controllaUfficio`: nuova riga «😴 Tutto regolare, non è un guasto… Il prossimo lavoro verso <ora>» (stessa formula del Worker: max(fatte, seraD) + 10/20 ore,
+  sulle stesse pratiche che manda `h24Sync`). Non compare se c'è un errore, se il Worker non gira da 3 ore o se una pratica non è mai stata ripensata. Worker invariato: niente da ricopiare.
+- Test `replica/test/e2e/ufficio_riposo.py` (porta 8816).
+- Controlli fatti: controlli_base OK, ESLint OK, guardia_web OK, e2e ufficio_h24 e ufficio_riposo OK. Revisione separata: 2 problemi corretti (diceva «tutto regolare» anche
+  col Worker fermo da ore; contava solo le pratiche già ripensate).
