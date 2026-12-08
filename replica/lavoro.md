@@ -612,3 +612,28 @@ al massimo ogni 20 ore (10 se urgente); quando le ha già viste tutte il giro fi
 - 🌙 Resoconto della sera alle 19 (`seraTg`, KV `tg_sera`): idee dei tecnici, squadra dei cervelli, novità collegate, domani, stanotte.
 - Copia di sicurezza: `ass_tg_fare`, `ass_tg_sosp` e i file in attesa (`_tg`).
 - Controlli fatti: `replica/test/worker/telegram_v212.mjs` (32 prove) e tutti gli altri test del Worker, `replica/test/e2e/telegram_v212.py` (16), `idee_v202.py`, `vantaggi_riprova.py`, `guardia_web.py`, `controlli_base.py`: tutti OK. Revisore separato: corretti file persi se l'IA è lenta (salvataggio subito), risposta oltre i 30 s (scadenza unica), due ritiri insieme (`A.tgRit` + niente doppioni per `tgm`), liste riscritte a ogni modifica, promemoria doppi (segnati prima di mandarli), titolo generico senza nome. Lasciato: Gemini con Google prima delle gratuite solo quando mancano le chiavi di ricerca (regola già scelta da Francesco: la verifica web non si perde mai).
+
+## v213 (8/12/2026) — i cervelli lavorano come i migliori progetti di agenti
+Idee prese dai progetti di agenti più usati su GitHub/GitLab (Ralph loop di vercel-labs, liste di framework multi-agente 2026,
+«self-improving agents»). Francesco le ha volute tutte e 5. Il grosso è nel Worker (cervelliH24), le stesse regole sul telefono.
+- 🔁 **Rifai finché è giusto**: `controllaLavoro(tipo, j, conWeb)` (uguale in Worker e app) controlla strategia (≥2 strade, passi, norme,
+  consiglio, fonti), checklist (≥3 voci con norma+articolo, link), comuni (regolamento/piano, sportello, link), funzionario (esito, rimedi).
+  Worker: fino a 3 tentativi col feedback del controllo; la strategia rifà UNA volta anche sui dubbi del doppio controllo. Telefono:
+  `rifaiSeServe` = 1 tentativo in più. Problemi rimasti → `ctrl.esito = "dubbio"` (niente notifica «Strategia pronta»).
+- 📋 **Lavagna** (KV `lavagna`, `lavagnaScrivi`): smistatore → stratega, norma cambiata (<60 gg) → checklist, funzionario che boccia → stratega,
+  strada nuova → funzionario. Il capo (cervelliH24) legge la lavagna prima del giro normale; niente doppioni/ping-pong per 3 giorni.
+- 🧱 **Tappe**: `C.tappa` nel KV `cervelli` (ricerca web, risposta, controllo); se il Worker si ferma, il giro dopo riparte dalla tappa (max 2 riprese, 3 ore).
+- 📚 **Lezioni**: `C.lez[lavoro]` = errori trovati dal controllo; `d.lezioni` = lezioni dello studio (ass_lezioni con fiducia ≥0,5, dal sync);
+  👎 su Telegram → KV `lez_no`, il tecnico notturno non ripropone. Sul telefono `ass_lez_tel` + `lezioniCervello(tipo)` nelle istruzioni.
+- 🛡️ **Guardia**: `firmaRis` → stesso risultato = niente risultato doppio e niente notifica (anche per le proposte notturne, `st.firme`);
+  3 errori di fila → `C.pausa[lavoro]` 12 ore.
+- Pannello «La squadra dei cervelli»: nuovi riquadri «📋 Lavagna dei cervelli» e «🛡️ Controlli e lezioni» (`bloccoAgenti`).
+- `/studio/risultati` → `cervelliSt` ha anche lavagna, pausa, lez, tappa, no.
+- Test: `replica/test/worker/squadra_v213.mjs`, `replica/test/e2e/squadra_v213.py` (porta 8813); `cervelli_h24.mjs` aggiornato (la lavagna passa davanti).
+- Francesco deve ricopiare il codice del ponte su Cloudflare.
+- Controlli fatti: tutti gli 8 test del Worker (squadra_v213 21 prove), e2e squadra_v213 (14), squadra_v207, rieseberg_v209, telegram_v212,
+  ufficio_h24, guardia_web, controlli_base, ESLint. Revisione separata: corretti il 👎 di Telegram che si perdeva dopo il ritiro dei risultati
+  (ora KV `tg_prop`), la voce della lavagna segnata «fatta» anche se il lavoro falliva (ora torna in attesa una volta, poi 🔴 «non riuscito»),
+  `ass_lezioni` e `ass_lez_tel` nella copia di sicurezza; dubbi accolti: tappa in chiave piccola a parte (`cervelli_tappa`, meno CPU),
+  impronta «stesso risultato» salvata solo per i risultati puliti/notificati, la prova del funzionario urgente passa prima della lavagna,
+  diario onesto se il secondo tentativo sul telefono fallisce, lezioni sempre passate da `maschera`.

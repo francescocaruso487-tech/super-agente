@@ -4,7 +4,7 @@ import W from "../../ponte-cloudflare.js";
 const KV = new Map(), ntfy = [], ia = [];
 const risposta = (sys, user) => {
   if (sys.includes("segreteria")) return "P1 | N1 | urgente | cambia il modulo della CILA\nP1 | N2 | info | niente";
-  if (sys.includes("STRATEGA")) return JSON.stringify({ da: "A", a: "B", strade: [{ nome: "Veloce", tipo: "veloce", passi: ["x"] }, { nome: "Economica", tipo: "economica", passi: ["y"] }], consiglio: "La economica", fonti: [] });
+  if (sys.includes("STRATEGA")) return JSON.stringify({ da: "A", a: "B", strade: [{ nome: "Veloce", tipo: "veloce", passi: ["x"], norme: ["art. 6 DPR 380/2001"] }, { nome: "Economica", tipo: "economica", passi: ["y"], norme: ["art. 6-bis DPR 380/2001"] }], consiglio: "La economica", fonti: [] });
   if (sys.includes("COMUNI")) return JSON.stringify({ regolamento: { t: "RUEC", u: "https://c.it" } });
   if (sys.includes("CHECKLIST")) return JSON.stringify([{ t: "Verifica", norma: "D.P.R. 380/2001", art: "art. 6" }]);
   if (sys.includes("CONTROLLO")) return "ESITO: CONFERMATO";
@@ -43,14 +43,13 @@ ok(lav && lav.u.includes("Nuovo modulo CILA"), "nello stesso giro il tecnico stu
 const nr = R.cervelli.filter((x) => x.tipo === "norma");
 ok(nr.length === 1 && nr[0].dal === ieri && nr[0].k === "dpr380/2001", "norme H24: solo il cambio dopo l'apertura della pratica");
 ok(ntfy.some((x) => /Norma cambiata/.test(x.title)), "notifica «Norma cambiata»");
-// 🏛️ primo lavoro dei cervelli: il comune senza scheda
-const cm = R.cervelli.filter((x) => x.tipo === "comuni");
-ok(cm.length === 1 && cm[0].nome === "Caserta" && cm[0].j.regolamento.t === "RUEC", "cervelli H24: prima la scheda del Comune che manca");
-// giro dopo: checklist, poi stratega (il Worker fa un lavoro all'ora)
+// v213: la lavagna passa davanti (notizia → stratega, norma cambiata → checklist), poi il comune senza scheda; un lavoro all'ora
 const avanti = () => { const C = JSON.parse(KV.get("cervelli")); C.ultimo = 0; KV.set("cervelli", JSON.stringify(C)); const S = JSON.parse(KV.get("smist")); S.ultimo = Date.now(); KV.set("smist", JSON.stringify(S)); };
-avanti(); await giro(); R = await chiama("/studio/risultati");
+avanti(); await giro(); avanti(); await giro(); R = await chiama("/studio/risultati");
+const cm = R.cervelli.filter((x) => x.tipo === "comuni");
+ok(cm.length === 1 && cm[0].nome === "Caserta" && cm[0].j.regolamento.t === "RUEC", "cervelli H24: anche la scheda del Comune che manca");
 ok(R.cervelli.some((x) => x.tipo === "ckn" && x.pid === "p1" && x.j[0].norma === "D.P.R. 380/2001"), "poi la checklist con le norme");
-avanti(); await giro(); R = await chiama("/studio/risultati");
+R = await chiama("/studio/risultati");
 const sg = R.cervelli.find((x) => x.tipo === "strat");
 ok(sg && sg.j.strade.length === 2, "poi la strategia (il doppio controllo serve una seconda IA: qui ce n'è una sola)");
 ok(ntfy.some((x) => /Strategia pronta/.test(x.title) && !/Rossi/.test(x.message)), "notifica «Strategia pronta»");

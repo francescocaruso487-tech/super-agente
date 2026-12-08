@@ -225,6 +225,9 @@ async function tgGestisci(env, c, up) {
     if (!/^[sn]:/.test(String(q.data || ""))) return tgTasto(env, c, q, String(q.data || ""));
     const [v, rid] = String(q.data || "").split(":"), D = await leggi(env, "tg_dec", []);
     D.push({ id: "dec-" + rid, rid, ok: v === "s", d: Date.now() }); await scrivi(env, "tg_dec", D.slice(-50));
+    // 📚 v213: un «no» del titolare diventa una lezione: il tecnico non ripropone la stessa idea per quella pratica
+    // (la proposta si cerca in «tg_prop», che resta anche dopo che l'app ha ritirato i risultati)
+    if (v === "n") { const x = (await leggi(env, "tg_prop", [])).find((y) => y.rid === rid); if (x && x.t) { const N = await leggi(env, "lez_no", []); N.push({ pid: x.pid, t: x.t, d: Date.now() }); await scrivi(env, "lez_no", N.slice(-30)); } }
     await tgApi(c.token, "answerCallbackQuery", { callback_query_id: q.id, text: v === "s" ? "Segnato: va bene 👍" : "Segnato: no 👎" });
     if (q.message) await tgApi(c.token, "editMessageReplyMarkup", { chat_id: c.chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[{ text: v === "s" ? "👍 Hai detto sì" : "👎 Hai detto no", callback_data: "x:" + rid }]] } }).catch(() => {});
     return;
@@ -615,7 +618,7 @@ async function chatInSospeso(env, presto) {
 // Legge data/ultime.json (file leggero scritto dal bot, già passato dal cervello ANTI-BUFALA: le dubbie si scartano),
 // chiede a un'IA quali notizie toccano davvero quali pratiche (impronte ANONIME mandate dall'app, stesse istruzioni della
 // segreteria dell'app) e per ogni collegamento: notifica sul canale Studio, Telegram, e la pratica passa davanti nel giro dei tecnici.
-async function smistPerApp(env) { const S = await leggi(env, "smist", {}), C = await leggi(env, "cervelli", {}); return { smist: S.hits || [], smistSt: { ultimo: S.ultimo || 0, giri: S.giri || 0, collegate: S.collegate || 0, dubbie: S.dubbie || 0, errore: S.errore || "", mod: S.mod || "" }, cervelli: C.ris || [], cervelliSt: { ultimo: C.ultimo || 0, log: (C.log || []).slice(0, 10), giorno: C.giorno || "", fatti: C.fatti || {} } }; }
+async function smistPerApp(env) { const S = await leggi(env, "smist", {}), C = await leggi(env, "cervelli", {}); return { smist: S.hits || [], smistSt: { ultimo: S.ultimo || 0, giri: S.giri || 0, collegate: S.collegate || 0, dubbie: S.dubbie || 0, errore: S.errore || "", mod: S.mod || "" }, cervelli: C.ris || [], cervelliSt: { ultimo: C.ultimo || 0, log: (C.log || []).slice(0, 10), giorno: C.giorno || "", fatti: C.fatti || {}, lavagna: (await leggi(env, "lavagna", [])).slice(-12), pausa: C.pausa || {}, lez: C.lez || {}, tappa: await leggi(env, "cervelli_tappa", null).then((t) => (t ? { lavoro: t.lavoro, passo: t.passo, d: t.d } : null)), no: (await leggi(env, "lez_no", [])).length } }; }
 async function smistatore(env) {
   const d = await leggi(env, "dati", null); if (!d || !Array.isArray(d.impronte) || !d.impronte.length || !d.sisSmist) return;
   const S = await leggi(env, "smist", {}), lette = new Set(S.lette || []), ora = Date.now();
@@ -636,6 +639,8 @@ async function smistatore(env) {
   const st = await leggi(env, "stato", {}); st.novita = st.novita || {};
   for (const h of hit) if (h.liv !== "info" && !st.novita[h.pid]) st.novita[h.pid] = { t: h.nt, u: h.u, f: h.f, data: h.data, perche: h.perche, d: ora };
   await scrivi(env, "stato", st);
+  // 📋 v213: la novità passa anche allo stratega, che ripensa le strade di quella pratica al prossimo giro dei cervelli
+  await lavagnaScrivi(env, hit.filter((x) => x.liv !== "info").map((h) => ({ da: "smistatore", per: "strat", pid: h.pid, titolo: h.titolo, t: `Notizia nuova (${h.data}, ${h.f}): «${h.nt}». ${h.perche}` }))).catch(() => {});
   const pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   for (const h of hit.filter((x) => x.liv !== "info")) {
     const app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(h.pid);
@@ -659,6 +664,8 @@ async function normeH24(env) {
   for (const x of nuovi) cervLog(C, "norme", `${x.R.breve || x.R.k} cambiata il ${x.e.d} (pratica ${x.p.titolo})`);
   C.ris = [...(C.ris || []), ...nuovi.map((x) => ({ id: "nr-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tipo: "norma", pid: x.p.id, k: x.R.k, breve: x.R.breve || x.R.k, nome: x.R.nome || "", dal: x.e.d, atto: x.e.atto, art: x.e.art || [], d: Date.now() }))].slice(-60);
   await scrivi(env, "cervelli", C);
+  // 📋 v213: norma cambiata da poco → la checklist della pratica va rifatta (passa al cervello delle checklist)
+  await lavagnaScrivi(env, nuovi.filter((y) => Date.now() - Date.parse(y.e.d) < 60 * 864e5).map((x) => ({ da: "norme", per: "ckn", pid: x.p.id, titolo: x.p.titolo, t: `${x.R.breve || x.R.k} è cambiato il ${x.e.d} con ${x.e.atto}: rifai i requisiti con la versione in vigore` }))).catch(() => {});
   const pul = (t) => String(t || "").replace(/\s+/g, " ").trim();
   // solo i cambi recenti fanno suonare il telefono (i vecchi, trovati al primo giro, entrano in silenzio nei fatti della pratica)
   for (const x of nuovi.filter((y) => Date.now() - Date.parse(y.e.d) < 20 * 864e5).slice(0, 3)) {
@@ -675,55 +682,173 @@ function cervLog(C, chi, t, err) { C.log = [{ d: Date.now(), chi, t: String(t).s
 // e la strategia passa anche dal doppio controllo di un'altra IA. L'app ritira i risultati quando si apre.
 // v209: 🧑‍⚖️ FUNZIONARIO: prima che una pratica parta (documento preparato, passaggio a «In corso» o «Inviata», pratica cambiata)
 // fa l'istruttoria come il funzionario più severo dell'ente e cerca ogni motivo per bocciarla, con il rimedio (sisFunz dall'app).
+// v213 (idee dai progetti di agenti più usati: «Ralph loop», lavagna comune, lavori a tappe, agenti che imparano, guardie):
+//  🔁 RIFAI FINCHÉ È GIUSTO: ogni risultato passa dal CONTROLLO dello studio (norme, link, passi, fonti); se manca qualcosa il cervello
+//     rifà il lavoro sapendo cosa correggere, al massimo 3 volte; la strategia rifà anche quando il doppio controllo di un'altra IA ha dubbi.
+//  📋 LAVAGNA: i cervelli si passano il lavoro (notizia nuova → stratega; norma cambiata → checklist; funzionario che boccia → stratega;
+//     strada nuova → funzionario) e il capo legge la lavagna PRIMA del giro normale.
+//  🧱 TAPPE: ricerca web, risposta e controllo si salvano nel KV; se il Worker si ferma a metà, l'ora dopo riparte dalla tappa giusta.
+//  📚 LEZIONI: gli errori trovati dal controllo e le lezioni dello studio mandate dall'app entrano nelle istruzioni del cervello.
+//  🛡️ GUARDIA: stesso risultato di prima = niente notifica; 3 errori di fila = quel cervello si ferma fino al giorno dopo.
 const TETTO = { strat: 6, comuni: 2, ckn: 3, funz: 4 };
+const NOME_LAV = { strat: "stratega", comuni: "comuni", ckn: "checklist", funz: "funzionario" };
+function controllaLavoro(tipo, j, conWeb) {
+  const P = [], url = (u) => /^https?:\/\//.test(String(u || "")), nf = (x) => Array.isArray(x) && x.some((f) => f && url(f.u));
+  if (!j || typeof j !== "object") return ["la risposta non è nel formato richiesto (JSON)"];
+  if (tipo === "strat") {
+    const S = Array.isArray(j.strade) ? j.strade : [];
+    if (S.length < 2) P.push("servono almeno 2 strade davvero diverse da confrontare");
+    S.slice(0, 3).forEach((s, i) => { if (!(s && (s.passi || []).length)) P.push(`la strada ${i + 1} non ha i passi concreti`); if (!(s && (s.norme || []).length)) P.push(`la strada ${i + 1} non cita la norma su cui si basa`); });
+    if (!String(j.consiglio || "").trim()) P.push("manca il consiglio su quale strada conviene e perché");
+    if (conWeb && !nf(j.fonti)) P.push("mancano le fonti ufficiali con il link (usa i risultati della ricerca web)");
+  } else if (tipo === "ckn") {
+    const L = Array.isArray(j) ? j : [];
+    if (L.length < 3) P.push("troppe poche voci: servono almeno 3 requisiti");
+    const sn = L.filter((v) => !v || !v.norma || !v.art).length; if (sn) P.push(`${sn} voci senza norma e articolo esatti`);
+    if (conWeb && L.length && L.filter((v) => v && url(v.link)).length < Math.ceil(L.length / 2)) P.push("meno di metà delle voci ha il link ufficiale alla norma");
+  } else if (tipo === "comuni") {
+    if (!(j.regolamento && j.regolamento.t) && !(j.piano && j.piano.t)) P.push("mancano il regolamento edilizio e il piano urbanistico del Comune");
+    if (!(j.sue && j.sue.t)) P.push("manca come si presenta la pratica allo sportello unico del Comune");
+    if (conWeb && !nf(j.fonti) && ![j.regolamento, j.piano, j.sue, j.oneri].some((x) => x && url(x.u))) P.push("nessun link ufficiale del Comune");
+  } else if (tipo === "funz") {
+    if (!["passa", "integrazioni", "bocciata"].includes(j.esito)) P.push("manca l'esito (passa, integrazioni o bocciata)");
+    if (!Array.isArray(j.rischi)) P.push("manca l'elenco dei rischi");
+    const R = Array.isArray(j.rischi) ? j.rischi : [];
+    const sr = R.filter((x) => x && x.t && !x.rimedio).length; if (sr) P.push(`${sr} rischi senza il rimedio`);
+    const sn = R.filter((x) => x && x.t && x.grav === "alta" && !x.norma).length; if (sn) P.push(`${sn} rischi alti senza la norma`);
+  }
+  return P.slice(0, 6);
+}
+const leggiRis = (t, arr) => { t = String(t || "").replace(/```(?:json)?/gi, ""); try { return JSON.parse(arr ? t.slice(t.indexOf("["), t.lastIndexOf("]") + 1) : t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch (e) { return arr ? null : jsonDa(t); } };
+// impronta del risultato: se è uguale all'ultima volta non c'è niente di nuovo da dire
+const firmaRis = (tipo, j) => { const s = tipo === "strat" ? [j.consiglio, ...(j.strade || []).map((x) => x && x.nome)].join("|") : tipo === "ckn" ? (j || []).map((v) => v && v.t + v.art).join("|") : tipo === "comuni" ? [j.regolamento && j.regolamento.t, j.piano && j.piano.t, j.sue && j.sue.t].join("|") : [j.esito, ...(j.rischi || []).map((x) => x && x.t)].join("|");
+  let h = 0; for (const c of String(s).toLowerCase().replace(/[^a-z0-9àèéìòù]+/g, "")) h = (h * 31 + c.charCodeAt(0)) | 0; return h.toString(36); };
+// 📋 lavagna comune dei cervelli
+async function lavagnaScrivi(env, voci) {
+  if (!voci.length) return; const L = await leggi(env, "lavagna", []), ora = Date.now();
+  for (const v of voci) {
+    if (L.some((x) => x.per === v.per && x.pid === v.pid && (!x.fatto || ora - x.fatto < 3 * 864e5))) continue; // niente doppioni e niente ping-pong
+    L.push({ id: "lv-" + ora.toString(36) + Math.random().toString(36).slice(2, 5), d: ora, da: v.da, per: v.per, pid: v.pid, titolo: String(v.titolo || "").slice(0, 120), t: String(v.t || "").slice(0, 200) });
+  }
+  await scrivi(env, "lavagna", L.filter((x) => ora - x.d < 7 * 864e5).slice(-40));
+}
+// 📚 lezioni: errori già trovati dal controllo per questo cervello + lezioni dello studio mandate dall'app
+const lezioniCervello = (C, d, lav) => { const E = ((C.lez || {})[lav] || []), S = (d.lezioni || []).slice(0, 8);
+  return (E.length ? `\n\n=== ERRORI GIÀ FATTI DA QUESTO CERVELLO (il controllo dello studio li ha trovati: non ripeterli) ===\n${E.map((x) => "- " + x).join("\n")}` : "") + (S.length ? `\n\n=== LEZIONI DELLO STUDIO (imparate dal titolare) ===\n${S.map((x) => "- " + String(x).slice(0, 240)).join("\n")}` : ""); };
+function impara(C, lav, probl) {
+  if (!probl.length) return; C.lez = C.lez || {};
+  const g = (x) => String(x).replace(/\d+/g, "N").replace(/«[^»]*»/g, "").trim(), L = (C.lez[lav] || []).filter((x) => !probl.some((p) => g(p) === g(x)));
+  C.lez[lav] = [...probl.map(g), ...L].filter((x, i, a) => a.indexOf(x) === i).slice(0, 6);
+}
+async function doppioCtrlStrat(k, d, j, evita) {
+  const testo = `Strategia per una pratica. Consiglio: ${j.consiglio}\n${(j.strade || []).map((x, i) => `S${i + 1} ${x.nome}: ${(x.passi || []).join("; ")} — norme: ${(x.norme || []).join(", ")} — bonus: ${(x.bonus || []).join(", ")}`).join("\n")}`;
+  const w2 = await cercaWeb(k, String(j.consiglio || "").slice(0, 150));
+  const c = await chiedi(k, [{ role: "system", content: d.sisCtrl + bloccoWeb(w2) }, { role: "user", content: "TESTO DA CONTROLLARE:\n" + testo.slice(0, 6000) }], evita);
+  const tt = c.testo, dubbio = /ESITO:\W*DA VERIFICARE/i.test(tt), okk = /ESITO:\W*CONFERMATO/i.test(tt);
+  const punti = tt.split("\n").map((x) => x.trim()).filter((x) => /^[-•*]\s+/.test(x)).map((x) => x.replace(/^[-•*]\s+/, "").replace(/\*\*/g, "").slice(0, 300)).slice(0, 4);
+  return { esito: dubbio || (!okk && punti.length) ? "dubbio" : okk ? "ok" : "?", punti, mod: c.mod, web: w2.length > 0, d: Date.now() };
+}
 async function cervelliH24(env) {
   const d = await leggi(env, "dati", null); if (!d || !Array.isArray(d.impronte) || !d.sisStrat) return;
   const C = await leggi(env, "cervelli", {}), ora = Date.now(), giorno = oraRoma(ora).giorno;
   if (C.giorno !== giorno) { C.giorno = giorno; C.fatti = {}; }
   if (ora - (C.ultimo || 0) < 50 * 60000) return; C.fatti = C.fatti || {};
-  const fatto = (k) => (C.fatti[k] || 0) < TETTO[k], fatteC = C.fatteC || {}, fatteP = C.fatteP || {};
+  const pausa = C.pausa = Object.fromEntries(Object.entries(C.pausa || {}).filter(([, t]) => t > ora));
+  const fatto = (k) => (C.fatti[k] || 0) < TETTO[k] && !pausa[k], fatteC = C.fatteC || {}, fatteP = C.fatteP || {};
   const aperte = d.impronte.filter((p) => p.stato === "aperta" && p.ctx).sort((a, b) => (a.prio || 2) - (b.prio || 2));
-  // il capo sceglie: prima i comuni senza scheda, poi le checklist che mancano o sono da rifare, poi le strategie più vecchie
-  const com = fatto("comuni") && (d.comuni || []).find((c) => !c.d && !fatteC[c.k] || (c.d && ora - c.d > 30 * 864e5 && ora - (fatteC[c.k] || 0) > 30 * 864e5));
-  const puoF = (p) => d.sisFunz && p.serveFunz && p.fzDom && ora - (fatteP["fz" + p.id] || 0) > (p.funzPresto ? 36e5 : 864e5);
-  // il funzionario passa davanti quando una pratica sta per partire (documento pronto, passaggio di fase)
-  let fz = !com && fatto("funz") && aperte.find((p) => p.funzPresto && puoF(p));
-  const ckn = !com && !fz && fatto("ckn") && aperte.find((p) => p.serveCkn && ora - (fatteP["ckn" + p.id] || 0) > 3 * 864e5);
-  if (!com && !fz && !ckn && fatto("funz")) fz = aperte.find(puoF);
-  const str = !com && !ckn && !fz && fatto("strat") && aperte.filter((p) => ora - Math.max(p.stratD || 0, fatteP["str" + p.id] || 0) > (p.prio === 1 ? 2 : 4) * 864e5)[0];
-  const lavoro = com ? "comuni" : fz ? "funz" : ckn ? "ckn" : str ? "strat" : ""; if (!lavoro) return;
-  C.ultimo = ora; C.fatti[lavoro] = (C.fatti[lavoro] || 0) + 1;
-  if (com) fatteC[com.k] = ora; if (ckn) fatteP["ckn" + ckn.id] = ora; if (fz) fatteP["fz" + fz.id] = ora; if (str) fatteP["str" + str.id] = ora;
+  const PREF = { strat: "str", ckn: "ckn", funz: "fz" };
+  let job = null; const TP = await leggi(env, "cervelli_tappa", null); delete C.tappa; // la tappa sta in una chiave piccola a parte
+  const lvEsito = async (id, esito) => { if (!id) return; const LV = await leggi(env, "lavagna", []), x = LV.find((y) => y.id === id); if (x) { x.esito = esito; if (esito === "non riuscito" && (x.prove || 0) < 1) { x.prove = 1; delete x.fatto; delete x.esito; } await scrivi(env, "lavagna", LV); } };
+  // 🧱 0) un lavoro rimasto a metà (il Worker si è fermato): riparte dalla tappa salvata, senza contare di nuovo nel tetto
+  if (TP && ora - (TP.d || 0) < 3 * 36e5 && (TP.riprese || 0) < 2) { job = TP; job.riprese = (job.riprese || 0) + 1; cervLog(C, job.lavoro, `Riprendo un lavoro rimasto a metà, dalla tappa «${{ web: "ricerca web", ia: "risposta", ctrl: "controllo" }[job.passo] || job.passo}»`); }
+  else {
+    if (TP) { cervLog(C, TP.lavoro, "Lavoro rimasto a metà troppe volte: lo lascio e passo oltre", true); await env.STUDIO.delete("cervelli_tappa"); await lvEsito(TP.lv, "non riuscito"); }
+    // 📋 1) la lavagna: lavoro passato da un altro cervello (ma una pratica che sta per partire ha la prova del funzionario prima di tutto)
+    const LV = await leggi(env, "lavagna", []), presto = fatto("funz") && d.sisFunz && aperte.some((p) => p.funzPresto && p.serveFunz && p.fzDom && ora - (fatteP["fz" + p.id] || 0) > 36e5);
+    const lv = !presto && LV.filter((x) => !x.fatto).sort((a, b) => a.d - b.d).find((x) => { const p = aperte.find((y) => y.id === x.pid); if (!p || !fatto(x.per) || ora - (fatteP[PREF[x.per] + p.id] || 0) < 6 * 36e5) return false;
+      return x.per === "strat" || (x.per === "ckn" && d.sisCkn) || (x.per === "funz" && d.sisFunz && p.fzDom); });
+    if (lv) { job = { lavoro: lv.per, pid: lv.pid, lv: lv.id, perche: lv.t }; lv.fatto = ora; lv.preso = 1; await scrivi(env, "lavagna", LV); }
+    else {
+      // 2) il capo sceglie: prima i comuni senza scheda, poi le checklist che mancano o sono da rifare, poi le strategie più vecchie
+      const com = fatto("comuni") && (d.comuni || []).find((c) => !c.d && !fatteC[c.k] || (c.d && ora - c.d > 30 * 864e5 && ora - (fatteC[c.k] || 0) > 30 * 864e5));
+      const puoF = (p) => d.sisFunz && p.serveFunz && p.fzDom && ora - (fatteP["fz" + p.id] || 0) > (p.funzPresto ? 36e5 : 864e5);
+      // il funzionario passa davanti quando una pratica sta per partire (documento pronto, passaggio di fase)
+      let fz = !com && fatto("funz") && aperte.find((p) => p.funzPresto && puoF(p));
+      const ckn = !com && !fz && fatto("ckn") && aperte.find((p) => p.serveCkn && ora - (fatteP["ckn" + p.id] || 0) > 3 * 864e5);
+      if (!com && !fz && !ckn && fatto("funz")) fz = aperte.find(puoF);
+      const str = !com && !ckn && !fz && fatto("strat") && aperte.filter((p) => ora - Math.max(p.stratD || 0, fatteP["str" + p.id] || 0) > (p.prio === 1 ? 2 : 4) * 864e5)[0];
+      job = com ? { lavoro: "comuni", k: com.k, nome: com.nome } : fz ? { lavoro: "funz", pid: fz.id } : ckn ? { lavoro: "ckn", pid: ckn.id } : str ? { lavoro: "strat", pid: str.id } : null;
+    }
+    if (!job) return scrivi(env, "cervelli", C);
+    Object.assign(job, { passo: "web", tent: 0, d: ora, inizio: ora });
+    C.fatti[job.lavoro] = (C.fatti[job.lavoro] || 0) + 1;
+    if (job.k) fatteC[job.k] = ora; else fatteP[PREF[job.lavoro] + job.pid] = ora;
+  }
+  C.ultimo = ora;
   C.fatteC = fatteC; C.fatteP = Object.fromEntries(Object.entries(fatteP).filter(([, t]) => ora - t < 40 * 864e5));
-  await scrivi(env, "cervelli", C);
+  await scrivi(env, "cervelli", C); await scrivi(env, "cervelli_tappa", job);
+  const lavoro = job.lavoro, p = job.pid ? d.impronte.find((x) => x.id === job.pid) : null, com = job.k ? (d.comuni || []).find((c) => c.k === job.k) || { k: job.k, nome: job.nome } : null;
+  const fz = lavoro === "funz" ? p : null, ckn = lavoro === "ckn" ? p : null, str = lavoro === "strat" ? p : null;
+  const salvaTappa = async (agg) => { Object.assign(job, agg, { d: Date.now() }); await scrivi(env, "cervelli_tappa", job); };
   const k = d.chiavi || {}, oggiIt = new Date(ora).toLocaleDateString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric" });
   try {
+    if (!com && !p) throw new Error("pratica non più nell'ufficio");
+    if ((lavoro === "funz" && !d.sisFunz) || (lavoro === "ckn" && !d.sisCkn) || (lavoro === "comuni" && !d.sisComuni)) throw new Error("istruzioni mancanti: apri l'app per aggiornarle");
     let q, sis, dom;
     if (com) { q = `Comune di ${com.nome} regolamento edilizio comunale vigente PUC sportello unico edilizia oneri urbanizzazione`; sis = d.sisComuni; dom = `Comune: ${com.nome} (Campania). Oggi è il ${oggiIt}.`; }
     else if (fz) { q = `${fz.titolo} istruttoria documenti richiesti integrazioni ${fz.comune || "Campania"}`; sis = d.sisFunz; dom = fz.fzDom; }
     else if (ckn) { q = `${ckn.titolo} requisiti norme DPR 380/2001 ${ckn.comune || "Campania"}`; sis = d.sisCkn; dom = `PRATICA: ${ckn.ctx}${ckn.comune ? "\nComune: " + ckn.comune + " (Campania)" : ""}${ckn.categoria ? "\nCategoria catastale: " + ckn.categoria : ""}\nOggi è il ${oggiIt}.`; }
     else { q = `${str.titolo} bonus agevolazioni procedura più veloce ${new Date(ora).getFullYear()} ${str.comune || "Campania"}`; sis = d.sisStrat; dom = `PRATICA (segue: ${str.fig}${str.team ? ", squadra: " + str.team : ""}): ${str.ctx}${str.comune ? "\nComune: " + str.comune + " (Campania)" : ""}${str.categoria ? "\nCategoria catastale: " + str.categoria : ""}${str.vant ? "\nVantaggi già trovati per questo cliente: " + str.vant : ""}\nOggi è il ${oggiIt}.`; }
-    const web = await cercaWeb(k, q);
-    const r = await chiedi(k, [{ role: "system", content: sis + bloccoWeb(web) }, { role: "user", content: dom }]);
-    const t = String(r.testo || "").replace(/```(?:json)?/gi, ""), arr = lavoro === "ckn";
-    let j = null; try { j = JSON.parse(arr ? t.slice(t.indexOf("["), t.lastIndexOf("]") + 1) : t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch (e) { j = arr ? null : jsonDa(t); }
-    if (!j) throw new Error("risposta in formato sbagliato (" + r.mod + ")");
-    let ctrl = null;
+    if (job.perche) dom += `\n\nPERCHÉ TI È ARRIVATA ADESSO (dalla lavagna dello studio): ${job.perche}`;
+    sis += lezioniCervello(C, d, lavoro);
+    // 🧱 tappa 1: ricerca web (salvata)
+    if (!Array.isArray(job.web)) { const w = await cercaWeb(k, q); await salvaTappa({ web: w.map((x) => ({ title: x.title, url: x.url, content: String(x.content || "").slice(0, 900) })), passo: "ia" }); }
+    const web = job.web, arr = lavoro === "ckn", visti = [];
+    // 🔁 tappa 2: risposta, controllata; se manca qualcosa la rifà sapendo cosa correggere (al massimo 3 volte)
+    if (job.j === undefined) {
+      const msgs = [{ role: "system", content: sis + bloccoWeb(web) }, { role: "user", content: dom }];
+      let best = null, r = null;
+      for (let t = 1; t <= 3; t++) {
+        r = await chiedi(k, msgs); const jj = leggiRis(r.testo, arr), probl = jj ? controllaLavoro(lavoro, jj, web.length > 0) : ["la risposta non è nel formato richiesto (JSON)"];
+        job.tent = t; probl.forEach((x) => visti.includes(x) || visti.push(x));
+        if (jj && (!best || probl.length < best.probl.length)) best = { j: jj, probl, mod: r.mod, forn: r.forn || null };
+        if (jj && !probl.length) break;
+        if (t < 3) msgs.push({ role: "assistant", content: String(r.testo || "").slice(0, 5000) }, { role: "user", content: `Il CONTROLLO dello studio ha trovato questi problemi nella tua risposta:\n- ${probl.join("\n- ")}\nRifai la risposta COMPLETA correggendoli, usando i risultati della ricerca web. Rispondi solo con il JSON.` });
+      }
+      if (!best) throw new Error(`risposta in formato sbagliato anche dopo 3 tentativi (${r && r.mod})`);
+      await salvaTappa({ j: best.j, probl: best.probl, visti, mod: best.mod, forn: best.forn, passo: "ctrl" });
+    }
+    let j = job.j, probl = job.probl || [], ctrl = null;
+    // tappa 3: doppio controllo di un'altra IA sulla strategia; se ha dubbi, lo stratega ci riprova UNA volta sapendo quali
     if (str && d.sisCtrl && (j.strade || []).length) {
       try {
-        const testo = `Strategia per una pratica. Consiglio: ${j.consiglio}\n${(j.strade || []).map((x, i) => `S${i + 1} ${x.nome}: ${(x.passi || []).join("; ")} — norme: ${(x.norme || []).join(", ")} — bonus: ${(x.bonus || []).join(", ")}`).join("\n")}`;
-        const w2 = await cercaWeb(k, String(j.consiglio || "").slice(0, 150));
-        const c = await chiedi(k, [{ role: "system", content: d.sisCtrl + bloccoWeb(w2) }, { role: "user", content: "TESTO DA CONTROLLARE:\n" + testo.slice(0, 6000) }], r.forn);
-        const tt = c.testo, dubbio = /ESITO:\W*DA VERIFICARE/i.test(tt), okk = /ESITO:\W*CONFERMATO/i.test(tt);
-        const punti = tt.split("\n").map((x) => x.trim()).filter((x) => /^[-•*]\s+/.test(x)).map((x) => x.replace(/^[-•*]\s+/, "").replace(/\*\*/g, "").slice(0, 300)).slice(0, 4);
-        ctrl = { esito: dubbio || (!okk && punti.length) ? "dubbio" : okk ? "ok" : "?", punti, mod: c.mod, web: w2.length > 0, d: Date.now() };
-      } catch (e) { ctrl = null; }
+        ctrl = await doppioCtrlStrat(k, d, j, job.forn);
+        if (ctrl.esito === "dubbio" && ctrl.punti.length && job.tent < 4) {
+          const r2 = await chiedi(k, [{ role: "system", content: sis + bloccoWeb(web) }, { role: "user", content: dom }, { role: "assistant", content: JSON.stringify(j).slice(0, 5000) }, { role: "user", content: `Il DOPPIO CONTROLLO di un'altra IA ha questi dubbi:\n- ${ctrl.punti.join("\n- ")}\nVerificali con la ricerca web e rifai la strategia COMPLETA: togli quello che non è confermato. Rispondi solo con il JSON.` }]);
+          const j2 = leggiRis(r2.testo, false), p2 = j2 ? controllaLavoro("strat", j2, web.length > 0) : null; job.tent++;
+          if (j2 && p2.length <= probl.length) { const c2 = await doppioCtrlStrat(k, d, j2, r2.forn).catch(() => null); if (c2) { j = j2; probl = p2; ctrl = Object.assign(c2, { rifatta: 1 }); job.mod = r2.mod; } }
+        }
+      } catch (e) { ctrl = ctrl && ctrl.esito ? ctrl : null; }
     }
-    const C2 = await leggi(env, "cervelli", {}), id = lavoro + "-" + ora.toString(36);
-    C2.ris = [...(C2.ris || []), { id, tipo: lavoro, pid: (ckn || str || fz || {}).id, k: com ? com.k : undefined, nome: com ? com.nome : undefined, j, ctrl, web: web.map((w) => ({ title: w.title, uri: w.url })), mod: r.mod, d: ora }].slice(-60);
-    cervLog(C2, lavoro, com ? `Scheda del Comune di ${com.nome} preparata` : ckn ? `Checklist con le norme pronta (${ckn.titolo})` : fz ? `Prova del funzionario fatta (${fz.titolo}): ${j.esito === "passa" ? "passa" : j.esito === "bocciata" ? "la boccerebbe" : "chiederebbe integrazioni"}` : `Strategia con ${(j.strade || []).length} strade pronta (${str.titolo})${ctrl && ctrl.esito === "dubbio" ? ": il doppio controllo ha dei dubbi" : ""}`);
+    if (probl.length && !(ctrl && ctrl.esito === "dubbio")) ctrl = { esito: "dubbio", punti: probl.slice(0, 4), mod: "controllo dello studio", web: web.length > 0, d: Date.now() };
+    const C2 = await leggi(env, "cervelli", {}), id = lavoro + "-" + ora.toString(36), chiave = lavoro + ":" + (job.pid || job.k);
+    impara(C2, lavoro, job.visti || []);
+    // 🛡️ guardia: stesso risultato dell'ultima volta = niente di nuovo, non disturbo
+    // (l'impronta si ricorda solo dei risultati puliti: uno «con dubbi» non deve impedire l'avviso quando poi esce confermato)
+    C2.firme = C2.firme || {}; const firma = firmaRis(lavoro, j), uguale = C2.firme[chiave] === firma; if (!(ctrl && ctrl.esito === "dubbio")) C2.firme[chiave] = firma;
+    C2.errFila = Object.assign(C2.errFila || {}, { [lavoro]: 0 }); delete C2.tappa; await env.STUDIO.delete("cervelli_tappa");
+    if (!uguale) C2.ris = [...(C2.ris || []), { id, tipo: lavoro, pid: job.pid, k: com ? com.k : undefined, nome: com ? com.nome : undefined, j, ctrl, web: web.map((w) => ({ title: w.title, uri: w.url })), mod: job.mod, tent: job.tent, d: ora }].slice(-60);
+    const tent = job.tent > 1 ? ` (dopo ${job.tent} tentativi${probl.length ? ", " + probl.length + " cose ancora da verificare" : ""})` : probl.length ? ` (${probl.length} cose da verificare)` : "", da = job.lv ? " · dalla lavagna" : "";
+    cervLog(C2, lavoro, uguale ? `Stesso risultato dell'ultima volta per ${com ? "il Comune di " + com.nome : p.titolo}: niente di nuovo, non ti disturbo` : (com ? `Scheda del Comune di ${com.nome} preparata` : ckn ? `Checklist con le norme pronta (${ckn.titolo})` : fz ? `Prova del funzionario fatta (${fz.titolo}): ${j.esito === "passa" ? "passa" : j.esito === "bocciata" ? "la boccerebbe" : "chiederebbe integrazioni"}` : `Strategia con ${(j.strade || []).length} strade pronta (${str.titolo})${ctrl && ctrl.esito === "dubbio" ? ": il controllo ha dei dubbi" : ctrl && ctrl.rifatta ? ": rifatta dopo i dubbi del doppio controllo" : ""}`) + tent + da);
     await scrivi(env, "cervelli", C2);
+    await lvEsito(job.lv, uguale ? "niente di nuovo" : "fatto");
+    if (uguale) return;
     const alti = fz ? (Array.isArray(j.rischi) ? j.rischi : []).filter((x) => x && x.t && x.grav === "alta") : [];
+    // 📋 passaggi di lavoro sulla lavagna
+    const pass = [];
+    if (fz && (j.esito === "bocciata" || alti.length >= 2)) pass.push({ da: "funzionario", per: "strat", pid: fz.id, titolo: fz.titolo, t: `Il funzionario ${j.esito === "bocciata" ? "la boccerebbe" : "ha trovato " + alti.length + " rischi alti"}: ${alti.slice(0, 2).map((x) => x.t).join("; ")}. Cerca una strada che li eviti.` });
+    if (str && d.sisFunz && str.fzDom && (j.strade || []).length) pass.push({ da: "stratega", per: "funz", pid: str.id, titolo: str.titolo, t: `Strada nuova consigliata: ${String(j.consiglio || "").slice(0, 140)}. Fai la prova del funzionario su questa strada.` });
+    await lavagnaScrivi(env, pass);
     if (fz && alti.length) {
       const pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim(), app = (d.app || APP + "/") + "?vai=pratica:" + encodeURIComponent(fz.id);
       let title = `🧑‍⚖️ Prova del funzionario · ${pul(fz.titolo)}`; if (title.length > 110) title = title.slice(0, 109).trim() + "…";
@@ -738,7 +863,14 @@ async function cervelliH24(env) {
       if (d.ntfy) await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join("\n").slice(0, 3000), tags: ["compass"], priority: 3, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
       await tgManda(env, `🧭 <b>Strategia pronta</b> · ${tgEsc(pul(str.titolo))}\n\n${tgEsc(righe.slice(0, 2).join("\n"))}`).catch(() => {});
     }
-  } catch (e) { const C3 = await leggi(env, "cervelli", {}); cervLog(C3, lavoro, "Non riuscito: " + String(e.message || e).slice(0, 120), true); if (com) delete (C3.fatteC || {})[com.k]; await scrivi(env, "cervelli", C3); }
+  } catch (e) {
+    const C3 = await leggi(env, "cervelli", {}), msg = String(e.message || e).slice(0, 120);
+    delete C3.tappa; await env.STUDIO.delete("cervelli_tappa"); await lvEsito(job.lv, "non riuscito"); C3.errFila = C3.errFila || {}; C3.errFila[lavoro] = (C3.errFila[lavoro] || 0) + 1;
+    cervLog(C3, lavoro, "Non riuscito: " + msg, true); if (com) delete (C3.fatteC || {})[com.k];
+    // 🛡️ guardia: 3 errori di fila = quel cervello si ferma fino a domani (non brucia le richieste gratuite)
+    if (C3.errFila[lavoro] >= 3) { C3.pausa = Object.assign(C3.pausa || {}, { [lavoro]: Date.now() + 12 * 36e5 }); C3.errFila[lavoro] = 0; cervLog(C3, lavoro, `Il cervello ${NOME_LAV[lavoro]} si ferma per 12 ore: 3 errori di fila (ultimo: ${msg})`, true); }
+    await scrivi(env, "cervelli", C3);
+  }
 }
 async function lavora(env) {
   const d = await leggi(env, "dati", null), st = await leggi(env, "stato", {}), ora = Date.now();
@@ -756,8 +888,13 @@ async function lavora(env) {
   try {
     const web = await cercaWeb(d.chiavi || {}, nv ? String(nv.t).slice(0, 150) : p.queryWeb);
     const domanda = nv ? p.domanda + `\n\nNOVITÀ APPENA USCITA (${nv.data}, ${nv.f}): «${nv.t}» ${nv.u}\nLo smistatore dello studio l'ha collegata a questa pratica perché: ${nv.perche}\nStudia PRIMA questa novità: verifica il testo ufficiale e di' se cambia qualcosa per questa pratica e cosa conviene fare adesso.` : p.domanda;
-    const r = await chiedi(d.chiavi || {}, [{ role: "system", content: p.sistema + bloccoWeb(web) }, { role: "user", content: domanda }]);
+    // 📚 v213: le proposte che il titolare ha già rifiutato (👎) per questa pratica non si ripropongono
+    const no = (await leggi(env, "lez_no", [])).filter((x) => x.pid === p.id).slice(-5), noT = no.length ? `\n\nIL TITOLARE HA GIÀ DETTO NO A QUESTE PROPOSTE (non riproporle, cerca altro o rispondi nulla):\n${no.map((x) => "- " + x.t).join("\n")}` : "";
+    const r = await chiedi(d.chiavi || {}, [{ role: "system", content: p.sistema + bloccoWeb(web) }, { role: "user", content: domanda + noT }]);
     const j = jsonDa(r.testo); if (!j) throw new Error("risposta dell'IA in formato sbagliato (" + r.mod + ")");
+    // 🛡️ v213: stessa proposta dell'ultima volta = niente di nuovo, niente notifica
+    st.firme = st.firme || {}; const fP = firmaRis("funz", { esito: String(j.ora || "").slice(0, 200) });
+    if (!j.nulla && st.firme[p.id] === fP) { j.nulla = true; j.uguale = true; }
     let ctrl = null;
     if (!j.nulla && d.sisCtrl) {
       try {
@@ -779,8 +916,10 @@ async function lavora(env) {
       const righe = [pul(j.ora), j.perche ? "💡 " + pul(j.perche) : "", "👉 Apri la pratica e rispondi sì o no.", `— ${p.figNome || "Un tecnico"}${j.casa_chi ? ", dopo averne parlato con " + pul(j.casa_chi) : ""}`].filter(Boolean);
       await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title, message: righe.join("\n").slice(0, 3000), tags: ["crescent_moon"], priority: j.urgente ? 5 : 3, click: app, actions: [{ action: "view", label: "📱 Apri nell'app", url: app, clear: true }] }) }).catch(() => {});
     }
+    if (!j.nulla && !(ctrl && ctrl.esito === "dubbio")) st.firme[p.id] = fP; // si ricorda solo delle proposte davvero mandate
     if (!j.nulla && !(ctrl && ctrl.esito === "dubbio")) {
       const rid = L[L.length - 1].id, pul = (x) => String(x || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+      const TPr = await leggi(env, "tg_prop", []); TPr.push({ rid, pid: p.id, t: String(j.ora || "").slice(0, 240), d: Date.now() }); await scrivi(env, "tg_prop", TPr.slice(-30));
       await tgManda(env, `🌙 <b>Soluzione migliore</b> · ${tgEsc(pul(p.titolo))}\n\n${tgEsc(pul(j.ora))}${j.perche ? "\n\n💡 " + tgEsc(pul(j.perche)) : ""}\n\n— ${tgEsc(p.figNome || "Un tecnico")}`, [[{ text: "👍 Va bene", callback_data: "s:" + rid }, { text: "👎 No", callback_data: "n:" + rid }]]).catch(() => {});
     }
     st.errore = ""; st.ok = (st.ok || 0) + 1; st.ultimoOk = Date.now();
