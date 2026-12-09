@@ -1,0 +1,10 @@
+name: Sonda fonti OSINT (una tantum)
+on:
+  push:
+    branches: [sonda-osint]
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/sonda_osint.sh
