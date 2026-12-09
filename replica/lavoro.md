@@ -805,3 +805,17 @@ aggiunti `misure()` dopo il cambio testo e `tema` nella copia di sicurezza. Code
 - Test: `replica/test/e2e/visore_zoom.py` (porta 8799).
 Controlli fatti: visore_zoom TUTTO OK (2 volte), zoom_bloccato OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori; faldone.py rotto già prima (stesso errore senza le modifiche).
 Revisione separata: corretto il visore che alla chiusura cancellava l'indirizzo delle foto dell'app (miniature rotte); accolti PDF lunghi a pagine pigre, avviso se il file non c'è sul telefono, `.vis-c` libero su iPhone.
+
+## v224 (9/12/2026) — motore delle IA più veloce e più potente
+- Francesco: gli assistenti «vanno in sofferenza»; ha scelto tutte e 7 le idee proposte.
+- ⚡ Gara più rapida (`rispondiRiserve`): la seconda IA entra dopo 4 s (8 s lavori leggeri) invece di 10/20, una terza dopo altri 4 s (`MAXG = 3`).
+- ⚡ Corsia veloce: per le domande brevi di Francesco (< 600 caratteri, niente documenti) parte SUBITO anche un'IA di un altro fornitore (Groq davanti), insieme a OpenRouter. Interruttore `ass_veloce` (predefinito sì).
+- 💬 OpenRouter tenuta per Francesco: se non aspetta lui (`opz.chatD`, `opz.perTe` o `A.attesa`) OpenRouter va in fondo come per i lavori leggeri. Interruttore `ass_or_per_te`. Nel Worker (`chiedi`) i giri senza `presto` mettono OpenRouter per ultima e Cloudflare dopo Groq (i neuroni servono anche a Whisper e alle foto).
+- 💪 NVIDIA: modelli letti online (`online`), davanti DeepSeek V4 Pro, Kimi K3, DeepSeek V4 Flash; nel Worker idem con `modelli()` (ora con memoria di 6 ore, `MODC`).
+- ☁️ Cloudflare: `@cf/openai/gpt-oss-120b` in `CF_MOD` (app e Worker); per il testo va per primo (`CF_TESTO`), per le foto resta prima Gemma 4. `testoCF` legge anche il formato `output`.
+- 🌱 Pollinations (EXTRA, `ass_pokey`, https://gen.pollinations.ai/v1, chiave gratuita «pk_» senza carta): modelli gratuiti letti online (esclusi quelli a pagamento); un 402 salta solo quel modello fino a domani. Anche nel Worker.
+- 🌐 Ricerca web: Exa (`ass_xkey`, type instant + testo) e Firecrawl (`ass_fkey`, v2/search) cercano IN PARALLELO con Tavily, risultati uniti senza doppioni (max 9), Jina resta riserva; `A.webDa` dice da dove vengono. Nel Worker in fila: Tavily → Exa → Firecrawl → Jina.
+- Pollinations, Exa e Firecrawl passano dal ponte se c'è (`PONTE_IA` e `IA` del Worker). Chiavi nuove mandate all'ufficio H24 (`chiavi.pokey/xkey/fkey`).
+- `window.assRispondi` per le prove. Test: `replica/test/e2e/motore_ia.py` (porta 8824), `replica/test/worker/ia_cloudflare.mjs` e `amico_h24.mjs` aggiornati (ora scrive Groq e controlla Cloudflare).
+Controlli fatti: motore_ia TUTTO OK (12 controlli), riserve e web_gratis senza errori JS, 11 prove del Worker TUTTO OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori. idee_repo_ia, altre_ia, ia_gratis_omniroute, pannello_chiavi_semplice falliscono uguali anche senza le modifiche (cercano SambaNova/LLM7/OVH tolte nella v197).
+Revisione separata: corretti Cloudflare primo nei giri H24 (consumava i neuroni di Whisper), icone Exa/Firecrawl mancanti nel pannello consumi, 402 di Pollinations che bloccava tutto il fornitore, elenco modelli del Worker letto a ogni giro, Exa/Firecrawl non sbloccati dalla prova del ponte. Lasciati: la corsia veloce consuma una richiesta OpenRouter anche quando vince Groq (OpenRouter resta comunque la prima per Francesco, come vuole lui).

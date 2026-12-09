@@ -17,7 +17,7 @@ let ko = 0; const ok = (c, t) => { console.log((c ? "  ✓ " : "  ✗ ") + t); i
 let [st, d] = await chiama("/"); ok(d.ai === true, "il ponte dice che ha l'IA di Cloudflare");
 [st, d] = await chiama("/", { e: { STUDIO: env.STUDIO } }); ok(d.ai === false, "senza associazione AI: ai=false");
 [st, d] = await chiama("/cf/v1/chat/completions", { corpo: { model: "x", messages: [{ role: "user", content: "ciao" }] }, e: { STUDIO: env.STUDIO } }); ok(st === 404, "senza associazione AI: 404 chiaro");
-[st, d] = await chiama("/cf/v1/models"); ok(st === 200 && d.data.length === 3, "elenco modelli (ufficio senza password ancora)");
+[st, d] = await chiama("/cf/v1/models"); ok(st === 200 && d.data.length === 4 && d.data.some((m) => m.id === "@cf/openai/gpt-oss-120b"), "elenco modelli con gpt-oss-120b (ufficio senza password ancora)");
 await chiama("/studio/sync", { corpo: { pratiche: [{ id: "p1", titolo: "Bagno", sistema: "Rispondi in JSON", domanda: "ci ripensi?", queryWeb: "" }], chiavi: {}, ntfy: "" }, studio: PW });
 [st, d] = await chiama("/cf/v1/chat/completions", { corpo: { model: "@cf/zai-org/glm-4.7-flash", messages: [{ role: "user", content: "ciao" }] } }); ok(st === 401, "con l'ufficio acceso serve la password");
 [st, d] = await chiama("/cf/v1/chat/completions", { corpo: { model: "@cf/zai-org/glm-4.7-flash", messages: [{ role: "user", content: "ciao" }] }, auth: PW });

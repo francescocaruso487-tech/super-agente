@@ -11,7 +11,7 @@ const env = { AI, STUDIO: { get: async (k) => KV.get(k) ?? null, put: async (k, 
 globalThis.fetch = async (url, o = {}) => { url = String(url);
   if (url.startsWith("https://ntfy.sh")) { ntfy.push(JSON.parse(o.body)); return new Response("{}"); }
   if (url.startsWith("https://api.tavily.com")) { tav.push(JSON.parse(o.body).query); return new Response(JSON.stringify({ results: [{ title: "GSE Conto Termico", url: "https://www.gse.it/ct", content: "Conto Termico 3.0 in vigore" }] })); }
-  if (url.startsWith("https://api.groq.com") && url.endsWith("/chat/completions")) { const b = JSON.parse(o.body); ia.push({ s: b.messages[0].content, u: "", groq: true }); return new Response(JSON.stringify({ choices: [{ message: { content: "ESITO: CONFERMATO" } }] })); }
+  if (url.startsWith("https://api.groq.com") && url.endsWith("/chat/completions")) { const b = JSON.parse(o.body); ia.push({ s: b.messages[0].content, u: "", groq: true }); return new Response(JSON.stringify(await AI.run("groq", { messages: b.messages }))); } // v224: nei giri automatici Groq viene prima di Cloudflare
   return new Response("{}", { status: 404 }); };
 const PW = "a".repeat(48), APP = "https://francescocaruso487-tech.github.io", BASE = "https://ponte.x.workers.dev";
 const ctx = () => ({ att: [], waitUntil(p) { this.att.push(p); } });
@@ -27,7 +27,7 @@ await giro();
 let R = await chiama("/studio/risultati");
 ok(R.amici.length === 1 && R.amici[0].cid === "c2", "primo giro: prima il cliente con pratiche in corso (c2)");
 ok(tav.includes("bonus caldaia Caserta") && ia.some((x) => x.s.includes("AMICO DI FIDUCIA") && x.s.includes("RICERCA WEB")), "ricerca web fatta e passata all'IA");
-ok(R.amici[0].ctrl && R.amici[0].ctrl.esito === "ok" && ia.some((x) => x.groq && x.s.includes("CONTROLLORE")), "doppio controllo con un'altra IA");
+ok(R.amici[0].ctrl && R.amici[0].ctrl.esito === "ok" && ia.some((x) => x.groq && x.s.includes("AMICO DI FIDUCIA")) && ia.some((x) => !x.groq && x.s.includes("CONTROLLORE")), "doppio controllo con un'altra IA (scrive Groq, controlla Cloudflare)");
 const n = ntfy.find((x) => /Amico di fiducia/.test(x.title));
 ok(n && /2 consigli/.test(n.message) && n.click.includes("?vai=cliente:c2") && n.tags[0] === "handshake" && !/\[cliente\]/.test(JSON.stringify(n)), "notifica senza nomi che apre la scheda del cliente");
 await giro(); R = await chiama("/studio/risultati");

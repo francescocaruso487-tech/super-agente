@@ -19,6 +19,7 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 1. **Mai togliere o indebolire la verifica sul web** nei lavori automatici (riunioni, avvisi, vantaggi, notizie, studio). `python3 replica/test/guardia_web.py` deve passare.
 2. **Solo cose gratuite** e senza carta di credito. I piani a pagamento solo se lo dice lui.
 3. **Ordine delle IA**: prima OpenRouter, poi le altre gratuite (Cloudflare, OmniRoute/EXTRA, Groq, Z.ai, Cohere…), **Gemini per ultima**. I documenti allegati possono andare subito a Gemini.
+   Dal v224 (scelta di Francesco) OpenRouter è prima solo quando aspetta lui (chat, tasti toccati): i lavori automatici e il Worker la usano per ultima, così le 50 richieste restano per lui. Corsia veloce e gara a 4 s in `rispondiRiserve`.
 4. **Dati dei clienti**: all'IA vanno i segnaposto (`{{CLIENTE.NOME}}`…), mai nomi, codici fiscali o indirizzi veri; nelle notifiche ntfy mai il nome del cliente (`titoloAnon`).
 5. **Due canali ntfy separati**: 📰 Notizie = secret `NTFY_TOPIC` (script del bot); 🏢 Studio = `topic_avvisi` (app e Worker). Formato unico: `scripts/notifica.py` = `schedaNtfy` = Worker.
 6. **Icone**: niente emoji nuove come icone di interfaccia senza aggiungerle alla mappa di `docs/icone.js`.

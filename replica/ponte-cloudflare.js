@@ -13,8 +13,8 @@
 // Browser normale, niente trucchi: se un sito blocca i robot, il blocco resta e lo diciamo.
 // Lo stesso codice viene copiato dal tasto «📋 Copia il codice del ponte» nell'app.
 const APP = "https://francescocaruso487-tech.github.io";
-const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.z.ai"];
-const CF_MOD = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash", "@cf/nvidia/nemotron-3-120b-a12b"];
+const IA = ["api.kilo.ai", "integrate.api.nvidia.com", "api.z.ai", "gen.pollinations.ai", "api.exa.ai", "api.firecrawl.dev"]; // v224: + Pollinations, Exa, Firecrawl
+const CF_MOD = ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b", "@cf/zai-org/glm-4.7-flash", "@cf/nvidia/nemotron-3-120b-a12b"]; // v224: + gpt-oss-120b (Gemma resta prima: guarda le foto)
 const CF_WHISPER = "@cf/openai/whisper-large-v3-turbo";
 let AIB = null; // associazione Workers AI (env.AI), letta a ogni richiesta e a ogni giro
 const json = (d, h, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...h, "Content-Type": "application/json" } });
@@ -188,7 +188,9 @@ async function iaCloudflare(req, env, via, h) {
   return json({ error: { message: "indirizzo sconosciuto" } }, h, 404);
 }
 // Workers AI risponde nel formato di OpenAI (choices) per i modelli nuovi e con { response } per i vecchi
-const testoCF = (r) => String((((r && r.choices) || [])[0] || {}).message?.content ?? (r && r.response) ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+// v224: gpt-oss può rispondere anche nel formato «output» (Responses): si prende il testo del messaggio finale
+const testoOut = (r) => ((r && Array.isArray(r.output)) ? r.output.filter((o) => o && o.type === "message").flatMap((o) => o.content || []).map((c) => c.text || "").join("") : "") || (r && r.output_text) || "";
+const testoCF = (r) => String((((r && r.choices) || [])[0] || {}).message?.content ?? (r && r.response) ?? testoOut(r) ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 
 // ---------- 🏢 UFFICIO H24 ----------
 const uguali = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -1083,6 +1085,19 @@ async function cercaWeb(k, q, ms) {
       if (r.ok) { const d = await r.json(); const L = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.content || "").slice(0, 1000) })); if (L.length) return L; }
     }
   } catch (e) {}
+  // v224: Exa e Firecrawl (gratis, senza carta) prima di Jina
+  try {
+    if (k.xkey && (!fine || fine - Date.now() > 2000)) {
+      const r = await fetch("https://api.exa.ai/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k.xkey }, body: JSON.stringify({ query: q, type: "instant", numResults: 6, userLocation: "IT", contents: { text: { maxCharacters: 1000 } } }), signal: AbortSignal.timeout(resta(30000)) });
+      if (r.ok) { const d = await r.json(); const L = (d.results || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.text || "").replace(/\s+/g, " ").slice(0, 1000) })).filter((w) => w.url); if (L.length) return L; }
+    }
+  } catch (e) {}
+  try {
+    if (k.fkey && (!fine || fine - Date.now() > 2000)) {
+      const r = await fetch("https://api.firecrawl.dev/v2/search", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + k.fkey }, body: JSON.stringify({ query: q, limit: 6, country: "IT", location: "Italy", sources: ["web"] }), signal: AbortSignal.timeout(resta(30000)) });
+      if (r.ok) { const d = await r.json(); const L = (((d.data || {}).web) || []).map((w) => ({ title: w.title || w.url, url: w.url, content: String(w.description || "").slice(0, 1000) })).filter((w) => w.url); if (L.length) return L; }
+    }
+  } catch (e) {}
   try {
     if (k.jkey && (!fine || fine - Date.now() > 2000)) {
       const r = await fetch("https://s.jina.ai/?q=" + encodeURIComponent(q) + "&gl=IT&hl=it", { headers: { Authorization: "Bearer " + k.jkey, Accept: "application/json", "X-Retain-Images": "none" }, signal: AbortSignal.timeout(resta(40000)) });
@@ -1092,7 +1107,12 @@ async function cercaWeb(k, q, ms) {
   return [];
 }
 // IA gratuite in ordine (Gemini per ultima); «evita» = la stessa IA non controlla se stessa
+const MODC = {}; // v224: elenco dei modelli tenuto 6 ore (niente richieste in più a ogni giro)
 async function modelli(url, key, pref, riserva) {
+  const ck = url + "|" + String(key || "").slice(-6); if (MODC[ck] && Date.now() - MODC[ck].t < 6 * 36e5) return MODC[ck].l;
+  const l = await modelliOnline(url, key, pref, riserva); if (l !== riserva) MODC[ck] = { t: Date.now(), l }; return l;
+}
+async function modelliOnline(url, key, pref, riserva) {
   try {
     const r = await fetch(url + "/models", { headers: key ? { Authorization: "Bearer " + key } : {}, signal: AbortSignal.timeout(15000) }); if (!r.ok) return riserva;
     const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && !/embed|whisper|rerank|guard|vision|vl\b|-vl|tts|audio|image|coder/i.test(m));
@@ -1106,13 +1126,17 @@ async function chiedi(k, msgs, evita, presto) {
     ["requesty", "https://router.requesty.ai/v1", k.rkey, async () => ["google/gemma-4-31b-it"]],
     ["groq", "https://api.groq.com/openai/v1", k.gkey, () => modelli("https://api.groq.com/openai/v1", k.gkey, [/gpt-oss-120b/, /llama-3\.3-70b/, /qwen/, /llama-4/], ["openai/gpt-oss-120b"])],
     ["kilo", "https://api.kilo.ai/api/gateway", k.kkey || "", async () => ["kilo-auto/free"]],
-    ["nvidia", "https://integrate.api.nvidia.com/v1", k.nkey, async () => ["nvidia/nemotron-3.5-super-vl-120b-a12b"]],
+    ["nvidia", "https://integrate.api.nvidia.com/v1", k.nkey, () => modelli("https://integrate.api.nvidia.com/v1", k.nkey, [/deepseek-v4-pro/, /kimi-k3/, /deepseek-v4/, /kimi-k2/, /nemotron-3/], ["deepseek-ai/deepseek-v4-pro", "nvidia/nemotron-3.5-super-vl-120b-a12b"])], // v224: DeepSeek V4 e Kimi K3 gratis
+    ["pollinations", "https://gen.pollinations.ai/v1", k.pokey, () => modelli("https://gen.pollinations.ai/v1", k.pokey, [/kimi/, /glm/, /deepseek/, /mistral/], ["openai"])], // v224
     ["zai", "https://api.z.ai/api/paas/v4", k.zkey, async () => ["glm-4.7-flash"]],
     ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
     ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
   ];
   // ☁️ IA di Cloudflare (associazione AI): gratis dentro l'account, subito dopo OpenRouter
-  if (AIB) F.splice(1, 0, ["cloudflare", "", "cf", async () => CF_MOD.slice(0, 2)]);
+  if (AIB) F.splice(1, 0, ["cloudflare", "", "cf", async () => [CF_MOD[1], CF_MOD[0]]]); // v224: per il testo prima gpt-oss-120b
+  // 💬 v224 (scelta di Francesco): le richieste di OpenRouter restano per lui in chat; i giri automatici dell'ufficio la usano per ultima
+  // (Cloudflare dopo Groq e Requesty: i suoi neuroni gratuiti servono anche a Whisper per i vocali e a Gemma per le foto)
+  if (!presto) { F.push(...F.splice(0, 1)); if (AIB) { const c = F.findIndex((x) => x[0] === "cloudflare"), g = F.findIndex((x) => x[0] === "groq"); if (c >= 0 && g > c) F.splice(g, 0, ...F.splice(c, 1)); } }
   const err = [], t0 = Date.now();
   // con l'app appena chiusa c'è poco tempo: prima le IA più veloci (Groq, Cohere)
   if (presto) { const rk = (x) => { const i = ["groq", "cloudflare", "cohere", "requesty"].indexOf(x[0]); return i < 0 ? 9 : i; }; F.sort((a, b) => rk(a) - rk(b)); }
