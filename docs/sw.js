@@ -1,5 +1,5 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v220";
+const VERSIONE = "v221";
 // librerie pesanti (lettore documenti): non cambiano tra le versioni, si scaricano una volta sola
 const VENDOR = "vendor-ocr-5.1.1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "calcoli.js", "guide.js", "attrezzi.js", "assistenti.js", "mappa.js", "geo.js", "whisper.js", "locale.js", "ui.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "bim.js", "prezzario.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
@@ -8,7 +8,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR && k !== "condivisi" && k !== "prezzario-dati").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR && k !== "condivisi" && k !== "prezzario-dati" && k !== "mappa-offline").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // 📤 v214: «Condividi → Super Agente» (Web Share Target). Android manda qui i file e i testi condivisi da WhatsApp, Gmail, Galleria…
 // Si mettono da parte nella cache «condivisi» (restano sul telefono) e si apre l'app, che li propone per la pratica giusta.
@@ -28,6 +28,13 @@ self.addEventListener("fetch", (e) => {
     } catch (err) { /* se qualcosa va storto si apre comunque l'app */ }
     return Response.redirect(new URL("./?vai=condivisi", location.href).href, 303);
   })());
+});
+// 📥 v221: zona della mappa salvata per il cantiere senza internet (satellite Esri)
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || !req.url.startsWith("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/")) return;
+  // prima la copia salvata (in cantiere il segnale è spesso debole), altrimenti la rete
+  e.respondWith(caches.open("mappa-offline").then((c) => c.match(req.url)).then((m) => m || fetch(req)).catch(() => fetch(req)));
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request;

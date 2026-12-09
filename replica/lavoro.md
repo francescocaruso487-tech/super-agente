@@ -765,3 +765,17 @@ Revisione separata: corretto il cliente «prenotato» prima del lavoro (ora ripr
 Controlli fatti: mappa_ondata3, mappa_ondata2, mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
 Revisione separata: corretti il pannello del rilievo che cancellava l'appunto in scrittura, la domanda dell'app salvata come «richiesta del cliente», l'icona 🕰 mancante;
 accolti i dubbi (tavola per l'IA senza dati catastali, zoom delle foto in base al lato, punto senza particella, chiave del controllo visura). Lasciato: indietro durante il rilievo lo chiude.
+
+## v221 (9/12) — mappa, quarta ondata (idee 3, 4, 13, 14, 18, 25 + grafica)
+- Chip della mappa raccolte: in vista Dove sono, Satellite, Com'era, Misura e «🗂️ Strati e attrezzi», che apre gli altri strati e gli attrezzi (`.mp-altri`, ricordato in `mappa_altri`).
+- 📐 «Tavola di inquadramento nel Faldone» sulla particella: territorio 1,5 km, ortofoto di dettaglio con la sagoma, estratto catastale e dati del luogo (`tavolaInquadramento`).
+- 📥 «Zona senza internet»: salva il satellite della zona visibile (max 600 immagini a volta, tetto 2400 in tutto, si tolgono le più vecchie) nella cache `mappa-offline`;
+  il service worker la usa per prima per il satellite Esri.
+- 🚧 Arrivo in cantiere: aprendo la mappa dallo Studio entro 150 m da una pratica, propone «⏱️ Apri e conta il tempo» o «📁 Apri la pratica» (`arrivoCantiere`, callback `cantiere`).
+- 📸 Foto mandate su Telegram come file: la posizione della foto (`doc.gps`) le mette sulla mappa della pratica.
+- 🏢 Ricontrollo dei luoghi (`giroLuoghi`): una volta al giorno, ad app aperta, rifà la scheda del luogo di 3 pratiche aperte vecchie di 30 giorni; se cambia un vincolo,
+  un rischio o una fascia lo scrive nella pratica e manda l'avviso 🏢 (tipo «avviso», `titoloAnon`).
+- Test: `replica/test/e2e/mappa_ondata4.py` (porta 8792).
+Controlli fatti: mappa_ondata4, mappa_ondata3, mappa_ondata2, mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
+Revisione separata: corretto lo spazio senza limite della mappa salvata (tetto 2400); accolti: copia salvata usata per prima, zoom oltre 20, cantiere a mappa chiusa,
+tentativo segnato nel giro dei luoghi. Lasciati: `ass_giro_luoghi` e `mappa_altri` fuori dalla copia di sicurezza (sono solo stati tecnici).

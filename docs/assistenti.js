@@ -2598,6 +2598,23 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const IC = { no: "✔", si: "⛔", verifica: "🔎" };
     return `<div class="ass-luogo"><b>🔍 Visura e mappa</b>${c.R.map((r) => `<div class="geo-r es-${r.e}"><span class="geo-e">${IC[r.e]}</span><span><small>${esc(r.t)}</small></span></div>`).join("")}</div>`;
   }
+  // 🏢 idee 13 e 25: ogni giorno (app aperta) lo studio ricontrolla i luoghi delle pratiche aperte con la scheda più vecchia di 30 giorni;
+  // se cambia un vincolo, un rischio o una fascia di rispetto, lo scrive nella pratica e manda l'avviso (senza nome del cliente)
+  async function giroLuoghi() {
+    if (!window.Geo || get("ass_giro_luoghi", "") === new Date().toISOString().slice(0, 10)) return;
+    put("ass_giro_luoghi", new Date().toISOString().slice(0, 10));
+    const L = PR.filter((p) => p.stato === "aperta" && p.luogo && luogoGiusto(p) && Date.now() - Math.max(p.luogo.d || 0, p.luogo.prova || 0) > 30 * 864e5).sort((a, b) => Math.max(a.luogo.d || 0, a.luogo.prova || 0) - Math.max(b.luogo.d || 0, b.luogo.prova || 0)).slice(0, 3);
+    for (const p of L) { p.luogo.prova = Date.now(); salvaLista(); // segno il tentativo: se i portali non rispondono, domani tocca alle altre
+      const prima = {}; (p.luogo.righe || []).filter((r) => ["vincoli", "rischi", "fasce"].includes(r.g) && r.esito !== "errore").forEach((r) => { prima[r.k] = r.esito; });
+      const S = await aggiornaLuogo(p, true); const q = pratica(p.id); if (!S || !q || q.luogo !== S) continue;
+      const cambi = (S.righe || []).filter((r) => prima[r.k] && r.esito !== "errore" && prima[r.k] !== r.esito);
+      if (!cambi.length) continue;
+      const t = cambi.map((r) => `${r.k}: da «${Geo.ESITO[prima[r.k]] || prima[r.k]}» a «${Geo.ESITO[r.esito] || r.esito}» (${r.fonte})`).join("; ");
+      (q.fatti = q.fatti || []).push({ t: `📍 Cambiato il luogo: ${t}`.slice(0, 300), fig: "", d: Date.now() }); salvaLista();
+      if (get("ass_avvisi", "si") === "si") notifica("avviso", titoloAnon(q), ["📍 Ricontrollando le mappe del luogo è cambiato qualcosa:", ...cambi.slice(0, 4).map((r) => `• ${r.k}: ora ${Geo.ESITO[r.esito] || r.esito}`), "👉 Apri la pratica: tab Dati, «Il luogo»."], { pid: q.id, fonte: "Motore delle mappe" });
+    }
+  }
+  setTimeout(() => { quandoLibero(() => giroLuoghi().catch((e) => problema("Ricontrollo dei luoghi", e))); }, 200000);
   function quadroDocx(p) {
     const S = p && p.luogo; if (!S || !window.Geo) return;
     const B = [...intestaDocx(p, "Quadro dei vincoli, dei rischi e delle fasce di rispetto")];
@@ -2610,6 +2627,8 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     if (!p) return window.Mappa.apri({ gps: true,
       pratiche: PR.filter((x) => x.imm && ((x.imm.coord && x.imm.coord.length === 2) || (x.imm.comune && x.imm.foglio && x.imm.particella))).map((x) => ({ id: x.id, titolo: x.titolo, comune: x.imm.comune, foglio: x.imm.foglio, particella: x.imm.particella, sez: x.imm.sezione || "", ...(x.imm.coord ? { la: x.imm.coord[0], lo: x.imm.coord[1] } : {}) })),
       apriPratica: (id) => { const pa = pratica(id); if (!pa) return; A.acc = false; A.imparare = false; A.bacheca = false; A.agenda = false; A.tutte = false; A.nuova = false; A.ptab = "dati"; A.aperta = id; A.fig = pa.fig || A.fig; A.errore = ""; aggiorna(); window.scrollTo(0, 0); },
+      cantiere: (id, o) => { const pa = pratica(id); if (!pa) return; A.acc = false; A.imparare = false; A.bacheca = false; A.agenda = false; A.tutte = false; A.nuova = false; A.aperta = id; A.fig = pa.fig || A.fig; A.ptab = o && o.tempo ? "attrezzi" : "dati";
+        if (o && o.tempo && !(pa.tempo || {}).on) { avviaFerma(pa); salvaLista(); } A.errore = ""; aggiorna(); window.scrollTo(0, 0); },
       nuova: (d) => { A.acc = false; A.imparare = false; A.bacheca = false; A.agenda = false; A.tutte = false; A.aperta = null; A.nuova = true; A.nuovoTit = `Immobile ${d.comune} Fg ${d.foglio} Part ${d.particella}`; A.tmpImm = { comune: d.comune, foglio: d.foglio, particella: d.particella, sub: d.sub || "" }; aggiorna(); window.scrollTo(0, 0); } });
     const im = p.imm || {};
     if (!im.comune && !im.foglio && !im.indirizzo && !(A.mapProv = A.mapProv || {})[p.id]) { A.mapProv[p.id] = true; const tx = [p.titolo, ...msgsDi(p.id).filter((m) => m.r === "u").map((m) => m.t)].join(". "), ind = window.Mappa.indirizzoNelTesto && window.Mappa.indirizzoNelTesto(tx); if (ind) { window.Mappa.localizza(tx).then((r) => { if (r && (r.comune || r.la)) { Object.assign(p.imm = p.imm || {}, r.comune ? { comune: r.comune } : {}, r.indirizzo ? { indirizzo: r.indirizzo } : {}, r.foglio ? { foglio: r.foglio, particella: r.particella, sezione: r.sez || "", daVerificare: true } : {}); salvaLista(); } apriMappa(p); }).catch(() => {}); return; } }
@@ -2621,7 +2640,8 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
         q.luogo = Object.assign({}, S, { chiave: pt ? `${(+pt.la).toFixed(5)},${(+pt.lo).toFixed(5)}` : "" }); salvaLista(); aggiorna(); if (!luogoGiusto(q)) aggiornaLuogo(q, true); },
       punto: (d) => { const im2 = p.imm = p.imm || {}; im2.coord = [d.la, d.lo]; im2.coordDa = d.da; if (!im2.comune && d.comune) im2.comune = d.comune; if (!im2.foglio && d.foglio && d.particella) Object.assign(im2, { foglio: d.foglio, particella: d.particella, daVerificare: true });
         p.fatti = p.fatti || []; p.fatti.push({ t: `Posizione ${d.da === "gps" ? "GPS del telefono (sul posto" + (d.acc ? ", precisione ±" + d.acc + " m" : "") + ")" : "scelta sulla mappa"}: ${d.la}, ${d.lo} – https://www.google.com/maps?q=${d.la},${d.lo}`.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); aggiorna(); aggiornaLuogo(p, true); },
-      foto: (() => { try { const D = A.docs[p.id] || []; return sopr(p).foto.filter((f) => f.gps).map((f, i) => { const d = D.find((x) => x.id === f.id); return { la: f.gps.lat, lo: f.gps.lon, n: i + 1, nota: f.nota || "", ts: f.ts, url: d ? urlDoc(d) : "" }; }); } catch (e) { return []; } })(),
+      foto: (() => { try { const D = A.docs[p.id] || [], S = sopr(p).foto, ids = new Set(S.map((f) => f.id)); return [...S.filter((f) => f.gps).map((f, i) => { const d = D.find((x) => x.id === f.id); return { la: f.gps.lat, lo: f.gps.lon, n: i + 1, nota: f.nota || "", ts: f.ts, url: d ? urlDoc(d) : "" }; }),
+        ...D.filter((d) => d.gps && !ids.has(d.id)).map((d) => ({ la: d.gps.lat, lo: d.gps.lon, n: "da Telegram", nota: d.descr || d.nome || "", ts: d.creato, url: urlDoc(d) }))]; } catch (e) { return []; } })(),
       faldone: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); },
       appunti: (p.appunti || []).slice(-60),
       appunto: (a) => { const q = pratica(p.id); if (!q) return; (q.appunti = q.appunti || []).push(a); q.appunti = q.appunti.slice(-100); (q.fatti = q.fatti || []).push({ t: `Appunto sul posto: ${a.t}`.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); },
@@ -4154,6 +4174,8 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
           const blob = await r.blob(); let p = x.pid ? pratica(x.pid) : null;
           if (!p && x.nuova) { const sm = smista(x.descr || x.nome); p = { id: nuovoId(), fig: sm.fig, team: sm.team, cliente: "", titolo: (x.foto ? "Sopralluogo" : "Documento") + " da Telegram – da completare", titNuova: true, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {}, daTg: true }; PR.push(p); }
           const doc = { id: nuovoId(), pid: p ? p.id : "_tg", nome: x.nome, mime: x.mime || blob.type, size: blob.size, blob, creato: Date.now(), escluso: true, cat: x.cat || (x.foto ? "Foto e sopralluogo" : "Altro"), tgm: x.rif, descr: x.descr || "", nota: x.nota || "" };
+          // 📸 v221: foto mandata su Telegram come FILE (tiene la posizione): la posizione va sulla mappa della pratica
+          if (/^image\//.test(doc.mime)) { try { const ex = exifInfo(await blob.slice(0, 262144).arrayBuffer()); if (ex.lat != null) doc.gps = { lat: ex.lat, lon: ex.lon }; } catch (e) { /* foto senza posizione */ } }
           await addDoc(doc);
           const testo = `${x.foto ? "📸 Foto dal sopralluogo" : "📄 Documento"} da Telegram «${x.nome}»: ${x.descr || "da guardare"}${(x.punti || []).length ? " Da notare: " + x.punti.join("; ") + "." : ""}${(x.scad || []).length ? " Scadenze: " + x.scad.join("; ") + "." : ""}${x.nota ? " Nota del titolare: " + x.nota : ""}`;
           if (p) fatto(p, testo.slice(0, 900)); else cambia("ass_tg_sosp", (S) => S.push({ doc: doc.id, nome: x.nome, descr: x.descr || "", testo: testo.slice(0, 900), d: x.d, foto: !!x.foto }));
