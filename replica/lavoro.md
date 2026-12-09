@@ -751,3 +751,17 @@ Francesco ha detto «Procedi» al passo proposto dopo la v216.
 Controlli fatti: amico_fiducia.py TUTTO OK, tutti i test del Worker OK, chat_veloce_sospesi/novita_v214/idee_v203/buongiorno_firma_schede OK, guardia_web OK, controlli_base OK, ESLint 0.
 Revisione separata: corretto il cliente «prenotato» prima del lavoro (ora riprova il giorno dopo se il giro si interrompe), `.catch` su `lavora`,
 `try` per ogni cliente nella sync. Dubbi lasciati: limite di richieste di Cloudflare (mitigato col giro dei 5 minuti), ritardo del KV su `presi` (stesso schema già usato).
+
+## v220 (9/12) — mappa, terza ondata (idee 5, 6, 10, 11, 23)
+- 🕰️ «Prova dell'epoca nel Faldone» (barra di «Com'era», con la pratica aperta): tavola con fino a 9 foto della stessa particella (voli 1988-2012 del Geoportale dal ponte,
+  foto Esri Wayback di più anni), sagoma in arancione, data e fonte sotto ogni foto (`tavolaEpoca`). Poi «🔎 Chiedi ai tecnici da che anno si vede l'opera»:
+  una sola domanda in chat con una copia della tavola SENZA Comune, foglio e particella (`blobIA`, opzione `daApp` = non è una richiesta del cliente).
+- 📝 «Appunto qui» sul punto toccato: resta nella pratica (`p.appunti`, fatto) e compare come spillo sulla mappa.
+- 👣 chip «Rilievo camminando»: il GPS segna il perimetro mentre cammini (punto ogni 2 m, scarta segnali oltre ±25 m), superficie e perimetro, «Salva nella pratica» (`imm.rilievoGps`).
+- 🔍 «Visura e mappa» nel tab Dati (`controlloCatasto`): la particella esiste sulla mappa? il punto salvato cade nella particella della pratica? superficie dei dati vs grafica e vs rilievo GPS.
+- Caserta: riga «Piano del Comune» (PRG vigente, PUC in preparazione, link alle NTA) nella scheda del luogo (`PIANI` in geo.js, da allungare Comune per Comune).
+- Icona 🕰 aggiunta a `docs/icone.js` (mancava anche per «Com'era»).
+- Test: `replica/test/e2e/mappa_ondata3.py` (porta 8792).
+Controlli fatti: mappa_ondata3, mappa_ondata2, mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
+Revisione separata: corretti il pannello del rilievo che cancellava l'appunto in scrittura, la domanda dell'app salvata come «richiesta del cliente», l'icona 🕰 mancante;
+accolti i dubbi (tavola per l'IA senza dati catastali, zoom delle foto in base al lato, punto senza particella, chiave del controllo visura). Lasciato: indietro durante il rilievo lo chiude.

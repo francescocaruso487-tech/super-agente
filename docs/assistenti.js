@@ -1982,7 +1982,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
     if (pt === "chat" && (p.vant || {}).nuovi) h += `<button class="ass-fbar ass-vt-bar" data-ptab="vantaggi">💰 ${p.vant.nuovi === 1 ? "Un vantaggio nuovo" : p.vant.nuovi + " vantaggi nuovi"} per questa pratica: guarda</button>`;
     if (pt === "vantaggi") { h += pannelloVantaggi(p); if (p.vant && p.vant.nuovi) setTimeout(() => { const q = pratica(p.id); if (q && q.vant) { q.vant.nuovi = 0; salvaLista(); } }, 1500); }
     if (pt === "chat" && cc) h += `<div class="ass-scheda">👤 <b>${esc(cc.nome)}</b>${cc.cf ? " · " + esc(cc.cf) : ""}${residenza(cc) ? "<br><small>" + esc(residenza(cc)) + "</small>" : ""}${(p.imm || {}).indirizzo || (p.imm || {}).comune ? `<br><small>🏠 ${esc([(p.imm || {}).indirizzo, (p.imm || {}).comune].filter(Boolean).join(", "))}</small>` : ""}</div>`;
-    if (pt === "dati") { const im = p.imm || {}; h += `<button class="mini ass-si ass-propo" data-ass-mappa>🗺️ ${im.foglio && im.particella ? `Vedi sulla mappa: foglio ${esc(im.foglio)} particella ${esc(im.particella)}` : "Trova l'immobile sulla mappa catastale"}</button>${im.coord && im.coord.length === 2 ? `<small class="ass-nota">📌 Posizione salvata${im.coordDa === "gps" ? " dal GPS sul posto" : ""}: ${esc(im.coord[0])}, ${esc(im.coord[1])} · <a href="https://www.google.com/maps/dir/?api=1&destination=${esc(im.coord[0])},${esc(im.coord[1])}" target="_blank" rel="noopener">🧭 Portami qui</a></small>` : ""}${im.omi ? `<small class="ass-nota">🏷️ Zona OMI ${esc(im.omi.zona)} ${esc(im.omi.nome || "")}${im.omi.q && im.omi.q[0] ? ` · ${esc(im.omi.q[0].tip)} ${esc(im.omi.q[0].stato.toLowerCase())}: ${esc(im.omi.q[0].vmin)}–${esc(im.omi.q[0].vmax)} €/m²` : ""}${im.supGrafica ? ` · superficie grafica ≈ ${esc(im.supGrafica)} m²` : ""}</small>` : ""}${renderLuogo(p)}`; h += collegamenti(p) + renderCompensi(p); }
+    if (pt === "dati") { const im = p.imm || {}; h += `<button class="mini ass-si ass-propo" data-ass-mappa>🗺️ ${im.foglio && im.particella ? `Vedi sulla mappa: foglio ${esc(im.foglio)} particella ${esc(im.particella)}` : "Trova l'immobile sulla mappa catastale"}</button>${im.coord && im.coord.length === 2 ? `<small class="ass-nota">📌 Posizione salvata${im.coordDa === "gps" ? " dal GPS sul posto" : ""}: ${esc(im.coord[0])}, ${esc(im.coord[1])} · <a href="https://www.google.com/maps/dir/?api=1&destination=${esc(im.coord[0])},${esc(im.coord[1])}" target="_blank" rel="noopener">🧭 Portami qui</a></small>` : ""}${im.omi ? `<small class="ass-nota">🏷️ Zona OMI ${esc(im.omi.zona)} ${esc(im.omi.nome || "")}${im.omi.q && im.omi.q[0] ? ` · ${esc(im.omi.q[0].tip)} ${esc(im.omi.q[0].stato.toLowerCase())}: ${esc(im.omi.q[0].vmin)}–${esc(im.omi.q[0].vmax)} €/m²` : ""}${im.supGrafica ? ` · superficie grafica ≈ ${esc(im.supGrafica)} m²` : ""}</small>` : ""}${renderCatasto(p)}${renderLuogo(p)}`; h += collegamenti(p) + renderCompensi(p); }
     if (pt === "dati") h += azioni + `<div class="ass-nuova">${moduloCliente(A.selCli !== undefined ? A.selCli : p.cliente || "")}
       ${((sel) => sel ? formCliente(sel === "nuovo" ? {} : cliente(sel)) + `<small class="ass-nota">Le modifiche valgono per tutte le pratiche di questo cliente (rubrica).</small>` : "")(A.selCli !== undefined ? A.selCli : p.cliente)}
       <div class="ass-griglia"><b>🏠 Immobile / oggetto</b>${campi("i", I_CAMPI, A.tmpImm || p.imm || {})}</div>
@@ -2574,6 +2574,30 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     return `<div class="ass-luogo"><b>📍 Il luogo: vincoli, rischi e fasce di rispetto</b>${vecchia ? `<small class="ass-nota">⚠️ Questa scheda è di un punto diverso da quello attuale della pratica: tocca 🔄 per rifarla. Ai tecnici non la passo.</small>` : ""}${S ? window.Geo.html(S, esc) : `<small class="ass-nota">${inC ? "⏳ Interrogo i portali delle mappe (Regione, ISPRA, INGV, OpenStreetMap)…" : haPunto(p) ? "Non sono riuscito a raccogliere i dati: riprova con 🔄." : "Metti il punto o foglio e particella dalla 🗺️ mappa: poi raccolgo da solo vincoli, rischi e fasce di rispetto."}</small>`}
       <div class="ass-luogo-az">${haPunto(p) ? `<button class="mini" data-ass-luogo-agg${inC ? " disabled" : ""}>${inC ? "⏳ Aggiorno…" : "🔄 Aggiorna"}</button>` : ""}${S ? `<button class="mini" data-ass-luogo-doc>📄 Quadro dei vincoli nel Faldone</button>` : ""}</div></div>`;
   }
+  // 🔍 visura e mappa (idea 11): i dati catastali della pratica e la mappa dicono la stessa cosa?
+  const ctrlCat = {}, chiaveCat = (p) => { const im = p.imm || {}; return chiaveLuogo(p) + "|" + [im.comune, im.foglio, im.particella, im.mq, im.supGrafica, im.coordDa, im.rilievoGps && im.rilievoGps.d].join("|"); };
+  async function controlloCatasto(p) {
+    if (!p) return []; const im = p.imm || {}, k = chiaveCat(p); if (ctrlCat[p.id] && ctrlCat[p.id].k === k) return ctrlCat[p.id].R;
+    ctrlCat[p.id] = { k, R: null }; const R = [], M = window.Mappa;
+    try {
+      if (M && M.centroParticella && im.comune && im.foglio && im.particella) { const c = await M.centroParticella(im.comune, im.foglio, im.particella, im.sezione || "").catch(() => null);
+        R.push(c ? { e: "no", t: `Foglio ${im.foglio} particella ${im.particella} esiste sulla mappa di ${im.comune}.` } : { e: "si", t: `Non trovo foglio ${im.foglio} particella ${im.particella} sulla mappa di ${im.comune}: numero da controllare in visura (particella soppressa, frazionata o di un'altra sezione?).` }); }
+      if (M && M.particellaInPunto && im.coord && im.coord.length === 2) { const x = await M.particellaInPunto(+im.coord[0], +im.coord[1]).catch(() => null);
+        if (x && x.particella && im.particella) R.push(x.particella === String(im.particella).trim() && (!im.foglio || x.foglio === String(+im.foglio)) ? { e: "no", t: `Il punto salvato cade proprio nella particella ${x.particella}.` } : { e: "verifica", t: `Il punto salvato${im.coordDa === "gps" ? " col GPS" : ""} cade nel foglio ${x.foglio} particella ${x.particella}, non in quella della pratica (${im.foglio || "?"}/${im.particella}). Controlla quale è giusta.` });
+        if (x && x.comune && im.comune && x.comune.toLowerCase() !== String(im.comune).toLowerCase()) R.push({ e: "verifica", t: `Il punto è nel Comune di ${x.comune}, la pratica dice ${im.comune}.` }); }
+      const mq = parseFloat(String(im.mq || "").replace(",", ".")), sg = +im.supGrafica || 0;
+      if (mq > 0 && sg > 0) { const d = Math.abs(sg - mq) / mq; R.push(d > 0.1 ? { e: "verifica", t: `Superficie: ${mq} m² nei dati della pratica, ≈ ${sg} m² dalla mappa (${Math.round(d * 100)}% di differenza). Oltre il 10% conviene controllare visura e rilievo.` } : { e: "no", t: `Superficie coerente: ${mq} m² nei dati, ≈ ${sg} m² dalla mappa.` }); }
+      if (im.rilievoGps && sg) { const d = Math.abs(im.rilievoGps.area - sg) / sg; R.push({ e: d > 0.15 ? "verifica" : "no", t: `Rilievo camminando ≈ ${im.rilievoGps.area} m² contro ≈ ${sg} m² della mappa${d > 0.15 ? `: ${Math.round(d * 100)}% di differenza, da controllare (GPS ±${im.rilievoGps.acc} m)` : ""}.` }); }
+    } catch (e) { /* controllo non riuscito: si riprova al prossimo giro */ }
+    ctrlCat[p.id] = { k, R }; if (A.aperta === p.id) aggiorna(); return R;
+  }
+  function renderCatasto(p) {
+    const im = p.imm || {}; if (!window.Mappa || !(im.particella || (im.coord && im.coord.length === 2))) return "";
+    const c = ctrlCat[p.id]; if (!c || c.k !== chiaveCat(p)) { setTimeout(() => controlloCatasto(pratica(p.id)), 80); return `<small class="ass-nota">🔍 Controllo visura e mappa…</small>`; }
+    if (!c.R || !c.R.length) return "";
+    const IC = { no: "✔", si: "⛔", verifica: "🔎" };
+    return `<div class="ass-luogo"><b>🔍 Visura e mappa</b>${c.R.map((r) => `<div class="geo-r es-${r.e}"><span class="geo-e">${IC[r.e]}</span><span><small>${esc(r.t)}</small></span></div>`).join("")}</div>`;
+  }
   function quadroDocx(p) {
     const S = p && p.luogo; if (!S || !window.Geo) return;
     const B = [...intestaDocx(p, "Quadro dei vincoli, dei rischi e delle fasce di rispetto")];
@@ -2598,7 +2622,15 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
       punto: (d) => { const im2 = p.imm = p.imm || {}; im2.coord = [d.la, d.lo]; im2.coordDa = d.da; if (!im2.comune && d.comune) im2.comune = d.comune; if (!im2.foglio && d.foglio && d.particella) Object.assign(im2, { foglio: d.foglio, particella: d.particella, daVerificare: true });
         p.fatti = p.fatti || []; p.fatti.push({ t: `Posizione ${d.da === "gps" ? "GPS del telefono (sul posto" + (d.acc ? ", precisione ±" + d.acc + " m" : "") + ")" : "scelta sulla mappa"}: ${d.la}, ${d.lo} – https://www.google.com/maps?q=${d.la},${d.lo}`.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); aggiorna(); aggiornaLuogo(p, true); },
       foto: (() => { try { const D = A.docs[p.id] || []; return sopr(p).foto.filter((f) => f.gps).map((f, i) => { const d = D.find((x) => x.id === f.id); return { la: f.gps.lat, lo: f.gps.lon, n: i + 1, nota: f.nota || "", ts: f.ts, url: d ? urlDoc(d) : "" }; }); } catch (e) { return []; } })(),
-      faldone: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); } });
+      faldone: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); },
+      appunti: (p.appunti || []).slice(-60),
+      appunto: (a) => { const q = pratica(p.id); if (!q) return; (q.appunti = q.appunti || []).push(a); q.appunti = q.appunti.slice(-100); (q.fatti = q.fatti || []).push({ t: `Appunto sul posto: ${a.t}`.slice(0, 300), fig: "", d: Date.now() }); salvaLista(); },
+      rilievoGps: (r) => { const q = pratica(p.id); if (!q) return; const im2 = q.imm = q.imm || {}; im2.rilievoGps = r; if (!im2.coord) { const c = r.pts.reduce((a, x) => [a[0] + x[0] / r.pts.length, a[1] + x[1] / r.pts.length], [0, 0]); im2.coord = [+c[0].toFixed(6), +c[1].toFixed(6)]; im2.coordDa = "gps"; }
+        (q.fatti = q.fatti || []).push({ t: `Rilievo camminando col GPS: superficie ≈ ${r.area} m², perimetro ≈ ${r.per} m (${r.pts.length} punti, precisione ±${r.acc} m, indicativo)`, fig: "", d: Date.now() }); salvaLista(); aggiorna(); },
+      // 🕰️ prova dell'epoca: la tavola va nel Faldone; i tecnici la guardano solo quando Francesco lo chiede, in una copia senza Comune, foglio e particella
+      epoca: async ({ blob, w, h }, nome) => { await addDoc({ id: nuovoId(), pid: p.id, nome, mime: "image/png", size: blob.size, blob, w, h, creato: Date.now(), escluso: true, priv: true, cat: "Catasto" }); caricaDocs(p.id); },
+      chiediEpoca: async ({ blobIA }, anni) => { const q = pratica(p.id); if (!q) return; A.aperta = q.id; A.ptab = "chat"; aggiorna();
+        invia(`🕰️ Guarda la tavola «Prova dell'epoca» (foto aeree: ${anni.join(", ")}; la particella è contornata in arancione). Dimmi da quale foto si vede l'opera o il fabbricato e cosa cambia da un anno all'altro, e cosa significa per la regolarità: opera prima del 1967, condoni 1985/1994/2003, sanatoria, prova dell'epoca di costruzione. Se una foto non basta a dirlo, scrivilo.`, { pid: q.id, daApp: true, immagine: { mime: "image/png", data: await b64(blobIA) } }); } });
   }
   // 🗂️ UFFICIO AUTONOMO: dopo ogni scambio il capo ufficio decide quali documenti preparare adesso e chi li fa;
   // ogni professionista prepara la sua BOZZA da solo (in coda, uno dopo l'altro) e dice cosa gli manca. L'utente rivede.
@@ -4903,7 +4935,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   async function invia(testo, opz = {}) {
     testo = (testo || "").trim();
     const pid = opz.pid || A.aperta;
-    if (testo && !opz.nascondi && pid) { catastaliDaTesto(pratica(pid), testo); trovaSullaMappa(pratica(pid), testo); }
+    if (testo && !opz.nascondi && !opz.daApp && pid) { catastaliDaTesto(pratica(pid), testo); trovaSullaMappa(pratica(pid), testo); }
     if (!opz.cache && A.bozzaCache && testo === A.bozzaCache.q) { opz = Object.assign({}, opz, { cache: A.bozzaCache.k }); A.bozzaCache = null; }
     if ((!testo && !opz.azione && !opz.modulo && !opz.swDoc) || !pid) return;
     if (A.attesa) { // un lavoro è già in corso: questo va in coda e parte da solo dopo
@@ -4916,7 +4948,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     }
     A.lavoro = pid;
     if (!opz.intervento && !opz.tieniVoce) zitto();
-    if (testo && !opz.nascondi && !opz.azione && !opz.modulo && !opz.swDoc) {
+    if (testo && !opz.nascondi && !opz.azione && !opz.modulo && !opz.swDoc && !opz.daApp) { // daApp: domanda preparata da un tasto dell'app, non è una richiesta del cliente
       annota(pid, testo);
       const pp = pratica(pid); // pratica aperta dal fascicolo: alla prima richiesta va al professionista giusto
       if (pp && pp.coll && pp.coll.attiva && pp.coll.coda.length && !opz.intervento && !opz.dentroColloquio) { A.bozza = ""; const i0 = $("#ass-in"); if (i0) i0.value = ""; rispostaColloquio(pid, testo); return; }

@@ -17,6 +17,10 @@
   const PVGIS = "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc";
   const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
   const SITAP = "https://sitap.cultura.gov.it/";
+  // piani comunali conosciuti (idea 23): si allunga Comune per Comune, partendo da Caserta
+  const PIANI = {
+    "caserta|CE": { v: "PRG vigente (il PUC è in preparazione): zona e indici nelle Norme tecniche di attuazione del PRG; per la zona esatta fa fede il CDU", f: "Comune di Caserta – SIT, NTA del PRG", link: "https://sit.comune.caserta.it/documenti/435/nta.pdf" },
+  };
   const VERSIONE = 1; // se cambiano le regole, le schede salvate si rifanno
   let portali = null, zone = null;
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -164,6 +168,8 @@
       rischio(la, lo), sismica(la, lo, punto.comune, punto.sigla), quota(la, lo), opz.senzaIntorno ? Promise.resolve([]) : intorno(la, lo)];
     for (const L of await Promise.all(lavori)) righe.push(...L);
     righe.push({ g: "vincoli", k: "Vincoli paesaggistici e beni culturali (MiC)", v: "Da controllare sul SITAP e su «Vincoli in rete»: il servizio del Ministero non si può interrogare in automatico", esito: "verifica", fonte: "Ministero della Cultura – SITAP", link: SITAP });
+    const piano = PIANI[norm(punto.comune) + "|" + String(punto.sigla || "").toUpperCase()];
+    if (piano) righe.push({ g: "urbanistica", k: "Piano del Comune", v: piano.v, esito: "verifica", fonte: piano.f, link: piano.link });
     righe.push({ g: "urbanistica", k: "Destinazione urbanistica (zona di PRG/PUC)", v: "Per la zona esatta e i vincoli del piano fa fede il Certificato di destinazione urbanistica (DPR 380/2001 art. 30)", esito: "verifica", fonte: "Comune", link: "" });
     return { v: VERSIONE, d: Date.now(), punto: { la, lo, comune: punto.comune || "", foglio: punto.foglio || "", particella: punto.particella || "" }, righe };
   }
