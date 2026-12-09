@@ -844,3 +844,18 @@ Revisione separata: corretti nome del cliente nuovo che poteva arrivare in chiar
 - Test: `replica/test/e2e/studio_settore.py` (porta 8792), `replica/test/worker/studio_h24.mjs`.
 Controlli fatti: studio_settore 9/9, studio_h24 9/9, tutte le 12 prove del Worker OK, tecnico_giusto, smistamento, cliente_domande, squadra_v207, amico_fiducia, chat_regole_semplici OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori.
 Revisione separata: corretti memoria dello studio che si svuotava in un giorno (tetto per tecnico), rischio di superare le 50 richieste per giro del Worker (giro suo nel Cron dei 5 minuti), errori dello studio H24 invisibili (stato nella stanza + problema se fermo), lista «Da imparare» tagliata a 60 dalla chat (tetto unico). Dubbi accolti: OpenRouter in fondo per lo studio automatico, «GIÀ LO SAI» più corto. Copia di sicurezza: le chiavi nuove sono solo date, non servono.
+
+## v227 (9/12/2026) — Verifiche e controlli (dalle idee OSINT4ALL) + date vere e ombre sulla mappa
+- Francesco ha letto osint4all.com e start.me/p/L1rEYQ/osint4all; analisi con il metodo replica-recon (solo ricognizione). start.me non leggibile dal container (403). Esclusi per privacy: ricerca persone, telefoni, email/fughe di dati, social. Scelte di Francesco: idee 1, 2, 3, 4, 6, 7.
+- 🔎 Altro → «Verifiche e controlli» (`docs/verifiche.js`, pannello `#ver-ov`, `window.VERIFICHE`), 5 schede:
+  1) ✍️ Prima di firmare: due elenchi di controllo (immobile, azienda) con link ufficiali e «Controllo completo» (pratica col tecnico, domanda già scritta e NON inviata, `window.chiediVerifica` in assistenti.js);
+  2) 🏢 Impresa: cifra di controllo della partita IVA, VIES (passa dal ponte: nessun CORS), LEI da GLEIF (diretto), gare vinte in Campania dai dati ANAC; VIES fermo (`userError` ≠ INVALID) = riga grigia «non raggiungibile», mai «non attiva»;
+  3) 🎓 Professionista: albi nazionali (CNI, CNAPPC, geometri, periti, geologi, agronomi, avvocati, commercialisti, notai, consulenti del lavoro) + incarichi pubblici per nome; avviso «solo dati professionali»;
+  4) 🏗️ Appalti: `docs/data/appalti.json` dal nuovo bot `scripts/appalti.py` (API Pubblicità Legale ANAC, ogni mattina alle 5:17 UTC, workflow `appalti.yml`, Campania, solo lavori e servizi tecnici, 90 giorni, codici fiscali solo di società);
+  5) 💶 Fondi pubblici: avvisi ANAC per Comune + link OpenCUP, OpenCoesione, Italia Domani (OpenCoesione non leggibile in automatico: risponde solo dall'Italia).
+- 🗺️ Mappa: «📅 Date vere qui» nel Com'era (Esri Wayback, stesso metodo di wayback-core: solo le foto davvero diverse, con giorno dello scatto e risoluzione; si azzerano cambiando punto o chiudendo la mappa), link Copernicus Sentinel-2; nel punto «🌗 Ombre e sole» (posizione del sole NOAA, alba/tramonto/ore di sole, ombra disegnata dall'altezza scelta, giorni tipici dell'anno).
+- Ponte: `/geo` accetta anche SOLO l'indirizzo REST del VIES (GET, senza memoria, `no-store`). `geo.js` SENZA_CORS + VIES.
+- Chiavi nuove: `ver_tab`, `ver_firma`, `ver_fondi` (nella copia di sicurezza).
+- Test: `replica/test/e2e/verifiche_osint.py` (porta 8827, 33 controlli).
+Controlli fatti: verifiche_osint 33/33, tutte le 12 prove del Worker OK, idee_v202 OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori.
+Revisione separata: corretti VIES fermo letto come «partita IVA non attiva» (ora riga grigia) e risposta VIES tenuta in memoria 24 ore dal ponte (ora mai), chiavi nuove mancanti nella copia di sicurezza. Dubbi accolti: date vere che restavano del punto vecchio (azzerate), doppio tocco su «Verifica» (bloccato mentre lavora), OpenCoesione tolto dal ponte (non usato), workflow appalti che non falliva senza file.

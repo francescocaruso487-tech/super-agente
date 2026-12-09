@@ -204,9 +204,12 @@
   // pannello in basso: si chiude con ✕ (o col tasto indietro), si riduce con ▾ e si riduce da solo quando sposti la mappa
   function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
   function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
-  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; G.pulisci("conf"); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
+  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; G.pulisci("conf"); G.pulisci("ombra"); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
+  // le «date vere» valgono solo per il punto dove sono state cercate: cambiando punto (o chiudendo la mappa) si tolgono
+  function scordaDateVere() { DV.L = null; DV.punto = null; if (AN.anni) AN.anni = AN.anni.filter((x) => !x.vera); if (AN.scelto && AN.scelto.startsWith("dv")) { AN.scelto = ""; if (map) mettiAnno(); } }
   async function mostra(info) {
-    ultimo = info; G.pulisci("conf");
+    if (DV.punto && Math.hypot(DV.punto[0] - info.la, DV.punto[1] - info.lo) > 0.0003) { scordaDateVere(); if (strati && strati.anni) barraAnni(); }
+    ultimo = info; G.pulisci("conf"); G.pulisci("ombra");
     const { P, cod, comune, la, lo, sub } = info;
     let h = "";
     if (P && P.length) {
@@ -226,7 +229,7 @@
       h += `<button class="pop-btn sec" data-mp="copia">📋 Copia i dati</button>`;
     }
     if (P && P.length) h += `<button class="pop-btn sec" data-mp="confini">👥 Confinanti e capacità del lotto</button>`;
-    h += `<button class="pop-btn sec" data-mp="sole">☀️ Sole e fotovoltaico</button>`;
+    h += `<button class="pop-btn sec" data-mp="sole">☀️ Sole e fotovoltaico</button><button class="pop-btn sec" data-mp="ombre">🌗 Ombre e sole nelle ore del giorno</button>`;
     if (ctx.appunto) h += `<button class="pop-btn sec" data-mp="appunto">📝 Appunto qui</button>`;
     if (ctx.punto) h += `<button class="pop-btn${P && P.length ? " sec" : ""}" data-mp="punto">📌 Salva questo punto nella pratica</button>`;
     h += `<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">🧭 Portami qui</a>`;
@@ -358,9 +361,11 @@
     if (!strati.anni) { AN.scelto = ""; AN.conf = false; if (stoL && map) { map.removeLayer(stoL); stoL = null; } return; }
     b.innerHTML = `<small>Carico gli anni disponibili…</small>`;
     const L = await anniDisponibili();
-    b.innerHTML = `<div class="mp-anni-l">${L.map((x) => `<button class="chip${AN.scelto === x.id ? " on" : ""}" data-mp-anno="${x.id}"${x.off ? " disabled" : ""} title="${esc(x.nota)}">${x.anno}${x.tipo === "pcn" ? "*" : ""}</button>`).join("")}</div>
-      <div class="mp-anni-c">${ctx.epoca ? `<button class="chip" data-mp="epoca">🕰️ Prova dell'epoca nel Faldone</button>` : ""}<button class="chip${AN.conf ? " on" : ""}" data-mp-conf>↔️ Confronta con oggi</button>${AN.conf ? `<input type="range" id="mp-tenda" min="0" max="100" value="${AN.pos}" aria-label="Sposta la tendina">` : ""}</div>
-      <small id="mp-anni-n">${AN.scelto ? esc((L.find((x) => x.id === AN.scelto) || {}).nota || "") : "Scegli un anno: la foto di quell'anno copre la mappa."}${L.some((x) => x.off) ? " · *1988-2012 si vedono solo con il ponte Cloudflare acceso." : " · *Geoportale Nazionale."}</small>`;
+    const LV = L.filter((x) => x.vera).sort((x, y) => y.data.localeCompare(x.data)), LA = L.filter((x) => !x.vera), cp = ultimo ? [ultimo.la, ultimo.lo] : (map ? G.centro() : [41.07, 14.33]);
+    b.innerHTML = `<div class="mp-anni-l">${LA.map((x) => `<button class="chip${AN.scelto === x.id ? " on" : ""}" data-mp-anno="${x.id}"${x.off ? " disabled" : ""} title="${esc(x.nota)}">${x.anno}${x.tipo === "pcn" ? "*" : ""}</button>`).join("")}</div>
+      ${LV.length ? `<div class="mp-anni-l" aria-label="Foto vere in questo punto"><small class="mp-dv-et">📅 Scattate qui:</small>${LV.map((x) => `<button class="chip${AN.scelto === x.id ? " on" : ""}" data-mp-anno="${x.id}" title="${esc(x.nota)}">${esc(gma(x.data))}</button>`).join("")}</div>` : ""}
+      <div class="mp-anni-c"><button class="chip" data-mp="date-vere"${DV.corre ? " disabled" : ""}>${DV.corre ? "⏳ Cerco le date…" : "📅 Date vere qui"}</button><a class="chip mp-chip-a" href="${copernicus(cp[0], cp[1])}" target="_blank" rel="noopener" title="Foto Sentinel-2 ogni 5 giorni, dettaglio 10 m">🛰️ Copernicus (ogni 5 giorni)</a>${ctx.epoca ? `<button class="chip" data-mp="epoca">🕰️ Prova dell'epoca nel Faldone</button>` : ""}<button class="chip${AN.conf ? " on" : ""}" data-mp-conf>↔️ Confronta con oggi</button>${AN.conf ? `<input type="range" id="mp-tenda" min="0" max="100" value="${AN.pos}" aria-label="Sposta la tendina">` : ""}</div>
+      <small id="mp-anni-n">${DV.L && DV.L.errore ? "Le date vere non sono arrivate (servizio Esri): riprova tra poco. " : Array.isArray(DV.L) && !DV.L.length ? "In questo punto Esri non ha foto con data. " : ""}${AN.scelto ? esc((L.find((x) => x.id === AN.scelto) || {}).nota || "") : "Scegli un anno: la foto di quell'anno copre la mappa. «📅 Date vere qui» trova le foto davvero diverse nel punto scelto, con il giorno dello scatto."}${L.some((x) => x.off) ? " · *1988-2012 si vedono solo con il ponte Cloudflare acceso." : " · *Geoportale Nazionale."}</small>`;
     const r = $("#mp-tenda"); if (r) r.oninput = () => { AN.pos = +r.value; if (map) map.render(); };
   }
   async function mettiAnno() {
@@ -380,6 +385,115 @@
     barraAnni();
   }
   window._mappaAnni = { anniDisponibili, AN };
+
+  // ---------- 📅 DATE VERE DELLE FOTO (v227, idea dal metodo OSINT «foto satellitari per data»): Esri Wayback pubblica una nuova
+  // versione ogni poche settimane, ma in un punto la foto cambia solo ogni tanto. Qui si chiede, per il punto scelto, in quali
+  // versioni la foto è DAVVERO cambiata (servizio «tilemap») e la data in cui è stata SCATTATA (servizio dei metadati). Stesso
+  // metodo dell'app ufficiale Esri Wayback (libreria @esri/wayback-core, Apache 2.0). Tutto gratuito e senza chiavi.
+  const WB_MAP = "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer";
+  const DV = { punto: null, L: null, corre: false };
+  let wbCfg = null;
+  async function configWb() {
+    if (wbCfg) return wbCfg;
+    const d = await (await fetch(WAYBACK)).json(), L = [];
+    for (const [k, v] of Object.entries(d)) { const m = /(\d{4})-(\d{2})-(\d{2})/.exec(v.itemTitle || ""); if (!m || !v.itemURL) continue; L.push({ rel: +k, uscita: m[0], url: v.itemURL.replace("{level}", "{z}").replace("{row}", "{y}").replace("{col}", "{x}"), meta: v.metadataLayerUrl || "" }); }
+    L.sort((a, b) => a.uscita.localeCompare(b.uscita) || a.rel - b.rel);
+    return (wbCfg = L);
+  }
+  const tileDi = (la, lo, z) => { const n = 2 ** z, s = Math.sin((la * Math.PI) / 180); return [Math.floor(((lo + 180) / 360) * n), Math.floor((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n)]; };
+  async function jsonDa(u, ms = 15000) { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms); try { const r = await fetch(u, { signal: ctl.signal }); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); } finally { clearTimeout(t); } }
+  async function metaWb(it, la, lo, z) {
+    if (!it.meta) return null;
+    const q = new URLSearchParams({ f: "json", where: "1=1", outFields: "SRC_DATE2,NICE_DESC,SRC_DESC,SAMP_RES", geometry: JSON.stringify({ spatialReference: { wkid: 4326 }, x: lo, y: la }), returnGeometry: "false", geometryType: "esriGeometryPoint", spatialRel: "esriSpatialRelIntersects" });
+    const d = await jsonDa(`${it.meta}/${Math.min(13, Math.max(0, 23 - z))}/query?${q}`); const a = ((d.features || [])[0] || {}).attributes; if (!a || !a.SRC_DATE2) return null;
+    return { data: new Date(a.SRC_DATE2).toISOString().slice(0, 10), chi: [a.NICE_DESC, a.SRC_DESC].filter((x) => x && x !== "---").join(" "), ris: a.SAMP_RES ? Math.round(a.SAMP_RES * 100) / 100 : null };
+  }
+  // ritorna le foto diverse nel punto: [{ rel, data (scatto), uscita, chi, ris, url }], dalla più recente
+  async function dateVere(la, lo, z = 17) {
+    const C = await configWb(), byRel = new Map(C.map((x) => [x.rel, x])), [x, y] = tileDi(la, lo, z), trovati = [];
+    let rel = C[C.length - 1].rel, giri = 0;
+    while (rel && giri++ < 40) {
+      const d = await jsonDa(`${WB_MAP}/tilemap/${rel}/${z}/${y}/${x}`); if (!d || !d.data || !d.data[0]) break;
+      const r = d.select && d.select[0] ? +d.select[0] : rel, it = byRel.get(r); if (!it) break;
+      trovati.push(it); const i = C.indexOf(it); rel = i > 0 ? C[i - 1].rel : null;
+    }
+    const out = [], visti = new Set();
+    for (const it of trovati) { let m = null; try { m = await metaWb(it, la, lo, z); } catch (e) {} const k = m ? m.data : "u" + it.uscita; if (visti.has(k)) continue; visti.add(k); out.push({ rel: it.rel, uscita: it.uscita, url: it.url, data: m ? m.data : "", chi: m ? m.chi : "", ris: m ? m.ris : null }); }
+    return out;
+  }
+  const gma = (s) => String(s || "").split("-").reverse().join("/");
+  async function cercaDateVere() {
+    if (DV.corre) return; const c = ultimo ? [ultimo.la, ultimo.lo] : G.centro(); DV.corre = true; DV.punto = c; DV.L = null; barraAnni();
+    try { DV.L = await dateVere(c[0], c[1]); } catch (e) { DV.L = { errore: true }; }
+    DV.corre = false;
+    if (Array.isArray(DV.L)) { const A = AN.anni || (AN.anni = []); for (const f of DV.L) { const id = "dv" + f.rel; if (!A.some((y) => y.id === id)) A.push({ id, anno: (f.data || f.uscita).slice(0, 4), data: f.data || f.uscita, url: f.url, tipo: "wb", vera: true, nota: `foto scattata il ${gma(f.data) || "?"}${f.chi ? " · " + f.chi : ""}${f.ris ? ` · dettaglio ${String(f.ris).replace(".", ",")} m` : ""} (Esri Wayback, uscita del ${gma(f.uscita)})` }); } }
+    barraAnni();
+  }
+  window._dateVere = dateVere;
+  const copernicus = (la, lo) => `https://browser.dataspace.copernicus.eu/?zoom=16&lat=${(+la).toFixed(5)}&lng=${(+lo).toFixed(5)}&datasetId=S2_L2A_CDAS&cloudCoverage=30`;
+
+  // ---------- 🌗 OMBRE E SOLE (v227, idea da SunCalc): posizione del sole calcolata sul telefono (formule NOAA semplificate,
+  // errore ~0,5°), ombra di un edificio alto H sul terreno piano, ore di sole del giorno. Niente internet, niente chiavi.
+  function solePos(dt, la, lo) {
+    const r = Math.PI / 180, n = dt.getTime() / 864e5 + 2440587.5 - 2451545.0;
+    const L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * r;
+    const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r, eps = (23.439 - 0.0000004 * n) * r;
+    const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+    const gmst = (((18.697374558 + 24.06570982441908 * n) % 24) + 24) % 24, H = (gmst * 15 + lo) * r - ra, phi = la * r;
+    const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+    const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(phi) - Math.sin(phi) * Math.cos(H));
+    return { alt: alt / r, az: ((az / r) % 360 + 360) % 360 };
+  }
+  // alba, tramonto e ore di sole (sole sopra l'orizzonte; con un orizzonte libero)
+  function giornoSole(y, m, d, la, lo) {
+    let alba = null, tram = null, max = { alt: -90, ora: null };
+    for (let k = 0; k <= 24 * 12; k++) { const t = new Date(y, m, d, 0, k * 5), p = solePos(t, la, lo); if (p.alt > -0.833 && alba == null) alba = t; if (p.alt > -0.833) tram = t; if (p.alt > max.alt) max = { alt: p.alt, ora: t }; }
+    return { alba, tram, ore: alba && tram ? (tram - alba) / 36e5 : 0, max };
+  }
+  function inviluppo(P) { // inviluppo convesso (catena monotona) di punti [x, y]
+    const p = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p; const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = []; for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (const q of p.slice().reverse()) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+    return lo.slice(0, -1).concat(hi.slice(0, -1));
+  }
+  // ombra (in [lat, lon]) di una sagoma alta h metri con il sole in pos; base = punti [lat, lon] (1 punto = palo)
+  function ombraDi(base, h, pos) {
+    if (pos.alt <= 0.5) return null; const L = Math.min(h / Math.tan((pos.alt * Math.PI) / 180), 400), a = (pos.az * Math.PI) / 180;
+    const la0 = base[0][0], k = Math.cos((la0 * Math.PI) / 180), dx = -L * Math.sin(a), dy = -L * Math.cos(a);
+    const sp = base.map(([la, lo]) => [la + dy / 110540, lo + dx / (111320 * k)]);
+    if (base.length === 1) return { linea: [base[0], sp[0]], L };
+    const loc = (q) => [(q[1] - base[0][1]) * 111320 * k, (q[0] - la0) * 110540], H = inviluppo([...base, ...sp].map(loc));
+    return { poli: H.map(([x, y]) => [la0 + y / 110540, base[0][1] + x / (111320 * k)]), L };
+  }
+  const OMB = { g: "oggi", ora: 10, h: 7, tutto: false };
+  const giornoDi = (g) => { const n = new Date(), y = n.getFullYear(); return g === "dic" ? [y, 11, 21] : g === "mar" ? [y, 2, 21] : g === "giu" ? [y, 5, 21] : [y, n.getMonth(), n.getDate()]; };
+  const hhmm = (t) => (t ? t.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "—");
+  const dirDa = (az) => ["nord", "nord-est", "est", "sud-est", "sud", "sud-ovest", "ovest", "nord-ovest"][Math.round(az / 45) % 8];
+  function disegnaOmbre(I) {
+    G.pulisci("ombra"); const src = G.strato("ombra", 15).getSource(), [y, m, d] = giornoDi(OMB.g);
+    const base = I.P && I.P.length ? I.P[0].pts : [[I.la, I.lo]], ore = OMB.tutto ? Array.from({ length: 23 }, (_, i) => 7 + i * 0.5) : [OMB.ora];
+    let ult = null;
+    for (const o of ore) { const t = new Date(y, m, d, Math.floor(o), Math.round((o % 1) * 60)), p = solePos(t, I.la, I.lo), s = ombraDi(base, OMB.h, p); if (!s) continue; ult = { p, s, t };
+      const f = new ol.Feature(s.poli ? G.poligono(s.poli) : new ol.geom.LineString(s.linea.map(([la, lo]) => G.da(la, lo))));
+      f.setStyle(G.stile("rgba(30,41,59,.75)", s.poli ? 1 : 4, s.poli ? `rgba(30,41,59,${OMB.tutto ? 0.12 : 0.38})` : null)); src.addFeature(f); }
+    return ult;
+  }
+  function mostraOmbre(I) {
+    const [y, m, d] = giornoDi(OMB.g), gs = giornoSole(y, m, d, I.la, I.lo), t = new Date(y, m, d, Math.floor(OMB.ora), Math.round((OMB.ora % 1) * 60)), p = solePos(t, I.la, I.lo);
+    const u = disegnaOmbre(I), L = u && !OMB.tutto ? u.s.L : null, bTot = (g, n) => `<button class="chip${OMB.g === g ? " on" : ""}" data-mp-omg="${g}">${n}</button>`;
+    pannello(`<b>🌗 Ombre e sole${I.comune ? " · " + esc(I.comune) : ""}</b>
+      <div class="ass-vbtn mp-omb-g">${bTot("dic", "21 dic")}${bTot("mar", "21 mar")}${bTot("giu", "21 giu")}${bTot("oggi", "Oggi")}<button class="chip${OMB.tutto ? " on" : ""}" data-mp="omb-tutto">Tutto il giorno</button></div>
+      <label class="mp-campo">Ora: <b id="mp-omb-ora">${hhmm(t)}</b><input type="range" id="mp-omb-r" min="5" max="21" step="0.25" value="${OMB.ora}" aria-label="Ora del giorno"${OMB.tutto ? " disabled" : ""}></label>
+      <label class="mp-campo">Altezza ${I.P && I.P.length ? "dell'edificio sulla particella" : "dell'oggetto nel punto (palo, muro, albero)"} in metri <input id="mp-omb-h" type="number" inputmode="decimal" min="1" max="200" step="0.5" value="${OMB.h}"></label>
+      <small>Alba <b>${hhmm(gs.alba)}</b> · tramonto <b>${hhmm(gs.tram)}</b> · <b>${fmt(gs.ore, 1)} ore</b> di sole con l'orizzonte libero · a mezzogiorno il sole è alto ${fmt(gs.max.alt)}° (alle ${hhmm(gs.max.ora)}).</small>
+      <small>${p.alt > 0 ? `Alle ${hhmm(t)} il sole è a <b>${dirDa(p.az)}</b> (${fmt(p.az)}°), alto ${fmt(p.alt)}°${L != null ? `: l'ombra è lunga circa <b>${fmt(L, 1)} m</b> verso ${dirDa((p.az + 180) % 360)}` : ""}.` : `Alle ${hhmm(t)} il sole è sotto l'orizzonte.`}${OMB.tutto ? " Sulla mappa: le ombre dalle 7 alle 18, ogni mezz'ora; dove sono più scure l'ombra resta più a lungo." : ""}</small>
+      <small class="mp-nota">Calcolo indicativo sul telefono: terreno piano, senza le ombre di edifici, alberi e colline vicini. ${I.P && I.P.length ? "La sagoma usata è la particella: se il fabbricato è più piccolo, l'ombra reale è minore." : ""} Per il fotovoltaico usa anche ☀️ Sole e fotovoltaico.</small>
+      <div class="mp-az"><button class="pop-btn sec" data-mp="indietro-punto">📍 Torna al punto</button></div>`, true);
+    const r = $("#mp-omb-r"); if (r) r.oninput = () => { OMB.ora = +r.value; const tt = new Date(y, m, d, Math.floor(OMB.ora), Math.round((OMB.ora % 1) * 60)), el = $("#mp-omb-ora"); if (el) el.textContent = hhmm(tt); disegnaOmbre(I); };
+    if (r) r.onchange = () => mostraOmbre(I);
+    const h = $("#mp-omb-h"); if (h) h.onchange = () => { const v = +String(h.value).replace(",", "."); if (v > 0 && v <= 200) { OMB.h = v; mostraOmbre(I); } };
+  }
+  window._ombre = { solePos, giornoSole, ombraDi };
 
   // ---------- 🕰️ PROVA DELL'EPOCA (idea 10): una tavola con le foto aeree di più anni sulla stessa particella ----------
   const EP = { ult: null };
@@ -431,7 +545,7 @@
       <div id="mp-anni" class="mp-anni" hidden></div>
       <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
-      <div class="mp-attr">Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar · Foto storiche © Esri Wayback, Geoportale Nazionale (MASE)</div>`;
+      <div class="mp-attr">Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar · Foto storiche © Esri Wayback, Geoportale Nazionale (MASE) · Sentinel-2 © Copernicus</div>`;
     document.body.appendChild(el); MP.aperta = true;
     try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
     G.S = {}; img = null; satL = null; risL = []; io = null; segui = false; stoL = null; AN.scelto = ""; AN.conf = false;
@@ -454,7 +568,7 @@
     else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } if (opz.gps !== false) dovSono(!!g); }
     map.on("moveend", () => { if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
   }
-  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; cam = null; fermaGps(); if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
+  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; scordaDateVere(); cam = null; fermaGps(); if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
   // 📍 posizione del telefono: puntino blu che segue mentre la mappa è aperta. Dallo Studio (e nelle pratiche
   // senza luogo) la mappa parte da qui; se il GPS non risponde resta l'ultimo punto guardato
   function avviaGps() {
@@ -660,6 +774,7 @@
     const t = e.target, st = t.closest("[data-mp-strato]");
     const rid = t.closest("#mp-info.ridotto"); if (rid && !t.closest("button,a,input")) { riduci(false); e.preventDefault(); return; }
     if (st && st.dataset.mpStrato === "anni") { strati.anni = !strati.anni; st.classList.toggle("on", strati.anni); return barraAnni(); }
+    const og = t.closest("[data-mp-omg]"); if (og && ultimo) { OMB.g = og.dataset.mpOmg; mostraOmbre(ultimo); return; }
     const ay = t.closest("[data-mp-anno]"); if (ay) { AN.scelto = AN.scelto === ay.dataset.mpAnno ? "" : ay.dataset.mpAnno; return mettiAnno(); }
     if (t.closest("[data-mp-conf]")) { AN.conf = !AN.conf; return mettiAnno(); }
     if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else if (["sat", "rischio", "prat", "foto"].includes(k)) applicaStrati(); else aggiornaWms(); return; }
@@ -676,6 +791,9 @@
     if (az === "indietro-punto" && ultimo) { mostra(ultimo); return; }
     if (az === "riduci") { riduci(); return; }
     if (az === "confini" && ultimo) { mostraConfini(ultimo); return; }
+    if (az === "ombre" && ultimo) { mostraOmbre(ultimo); return; }
+    if (az === "omb-tutto" && ultimo) { OMB.tutto = !OMB.tutto; mostraOmbre(ultimo); return; }
+    if (az === "date-vere") { cercaDateVere(); return; }
     if (az === "capacita" && ultimo) { capacita(ultimo); return; }
     if (az === "sole" && window.Geo && ultimo) { const I = ultimo; b.textContent = "⏳ Chiedo a PVGIS…"; b.disabled = true;
       try { const r = await Geo.sole(I.la, I.lo); if (ultimo !== I) return; const mx = Math.max(...r.mesi, 1);

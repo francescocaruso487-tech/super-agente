@@ -38,7 +38,7 @@
     return zone;
   }
   // il telefono chiama diretto i portali che lo permettono (CORS); gli altri passano dal ponte /geo, se c'è
-  const SENZA_CORS = /sinacloud\.isprambiente\.it|api\.open-meteo\.com|overpass|re\.jrc\.ec\.europa\.eu|sitap\./;
+  const SENZA_CORS = /sinacloud\.isprambiente\.it|api\.open-meteo\.com|overpass|re\.jrc\.ec\.europa\.eu|sitap\.|ec\.europa\.eu\/taxation_customs\/vies/; // v227: + VIES
   async function chiama(url, opz = {}) {
     const P = await caricaPortali(), host = new URL(url).hostname;
     const noto = (P.portali || []).find((x) => x.url && new URL(x.url).hostname === host);

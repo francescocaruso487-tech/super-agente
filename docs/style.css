@@ -1117,7 +1117,7 @@ button,[role=button],.tap,.chip,.mini,.more,.bottom button,.ui-riga{touch-action
 /* v202 com'era: foto aeree storiche */
 .mp-anni{padding:6px 10px;display:flex;flex-direction:column;gap:6px}
 .mp-anni-l{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}.mp-anni-l .chip{flex:0 0 auto}
-.mp-anni-c{display:flex;gap:8px;align-items:center}.mp-anni-c input{flex:1}
+.mp-anni-c{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mp-anni-c input{flex:1}
 .mp-anni small{opacity:.75}
 /* v202 prova dei dati letti */
 .ass-prova{margin:-2px 0 8px;padding:4px 8px;border-left:2px solid var(--accento,#2563eb);display:flex;flex-direction:column;gap:4px}
@@ -1200,3 +1200,8 @@ body:not([data-tab="studio"]) .ass-nuovi{display:none}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:clip}
 html .ol-viewport,.bim-c{touch-action:none}
+
+/* v227 verifiche e controlli, date vere delle foto, ombre */
+.mp-dv-et{white-space:nowrap;align-self:center;flex:0 0 auto}.mp-chip-a{text-decoration:none;color:inherit}.mp-omb-g{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ver-passo{cursor:pointer}.ver-passo>span{display:flex;align-items:center;gap:6px}.ver-passo .mini{align-self:flex-start}
+#ver-ov input[type=search],#ver-ov .mp-campo input{width:100%;box-sizing:border-box}#ver-apq{padding:8px;border-radius:8px;border:1px solid rgba(127,127,127,.4);font-size:calc(16px*var(--ts,1));background:transparent;color:inherit}

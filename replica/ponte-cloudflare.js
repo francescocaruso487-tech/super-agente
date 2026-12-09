@@ -123,16 +123,20 @@ async function aeree(req, u, h) {
 // ---------- 🧭 MOTORE DELLE MAPPE (v216): alcuni portali pubblici (ISPRA, Open-Meteo, OpenStreetMap, PVGIS, SITAP) non rispondono
 // al browser del telefono (CORS) o solo in http: le loro domande passano di qui. SOLO verso questi portali, GET o POST piccoli,
 // risposte GET in cache 1 giorno. Niente dati dei clienti: passano solo coordinate e domande cartografiche.
+// v227: anche la verifica della partita IVA, che il telefono non può chiamare da solo: VIES (Commissione europea), SOLO il suo
+// indirizzo REST, solo GET e senza memoria (la risposta deve essere di oggi).
 const GEO = /^(sinacloud\.isprambiente\.it|api\.open-meteo\.com|overpass-api\.de|overpass\.private\.coffee|re\.jrc\.ec\.europa\.eu|sitap\.cultura\.gov\.it|sitap\.beniculturali\.it|geomaps\.regione\.campania\.it|carto\.cs\.ingv\.it)$/;
+const GEO_VIA = (t) => GEO.test(t.hostname) || (t.hostname === "ec.europa.eu" && t.pathname.startsWith("/taxation_customs/vies/rest-api/ms/"));
 async function geo(req, u, h) {
   let t; try { t = new URL(u.searchParams.get("u") || ""); } catch (e) { return json({ errore: "indirizzo non valido" }, h, 400); }
-  if (!/^https?:$/.test(t.protocol) || !GEO.test(t.hostname)) return json({ errore: "solo portali delle mappe" }, h, 400);
+  if (!/^https?:$/.test(t.protocol) || !GEO_VIA(t)) return json({ errore: "solo portali delle mappe" }, h, 400);
+  if (!GEO.test(t.hostname) && req.method !== "GET") return json({ errore: "usa GET" }, h, 405);
   if (req.method !== "GET" && req.method !== "POST") return json({ errore: "usa GET o POST" }, h, 405);
   const body = req.method === "POST" ? await req.text() : undefined; if (body && body.length > 4000) return json({ errore: "domanda troppo lunga" }, h, 413);
   try {
     if (t.port) return json({ errore: "porta non ammessa" }, h, 400);
-    const r = await fetch(t.href, { method: req.method, redirect: "manual", headers: { "User-Agent": "SuperAgente-mappe/1.0", ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, body, ...(body ? {} : { cf: { cacheTtl: 86400, cacheEverything: true } }) });
-    const out = new Headers(h); out.set("Content-Type", r.headers.get("content-type") || "application/json"); out.set("Cache-Control", "public, max-age=3600");
+    const r = await fetch(t.href, { method: req.method, redirect: "manual", headers: { "User-Agent": "SuperAgente-mappe/1.0", ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) }, body, ...(body || !GEO.test(t.hostname) ? {} : { cf: { cacheTtl: 86400, cacheEverything: true } }) });
+    const out = new Headers(h); out.set("Content-Type", r.headers.get("content-type") || "application/json"); out.set("Cache-Control", GEO.test(t.hostname) ? "public, max-age=3600" : "no-store");
     return new Response(r.body, { status: r.status, headers: out });
   } catch (e) { return json({ errore: String(e.message || e).slice(0, 160) }, h, 502); }
 }

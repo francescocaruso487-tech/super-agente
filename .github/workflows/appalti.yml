@@ -1,0 +1,32 @@
+name: Appalti ANAC in Campania
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: appalti
+  cancel-in-progress: false
+jobs:
+  appalti:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Leggi la pubblicità legale ANAC
+        continue-on-error: true
+        run: python scripts/appalti.py
+      - name: Salva i dati
+        run: |
+          git config user.name "rassegna-bot"
+          git config user.email "bot@users.noreply.github.com"
+          [ -f docs/data/appalti.json ] || exit 0
+          git add docs/data/appalti.json
+          git diff --cached --quiet || git commit -m "Aggiornamento appalti ANAC"
+          git pull --rebase -X theirs origin main
+          git push
