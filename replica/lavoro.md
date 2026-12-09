@@ -793,3 +793,15 @@ tentativo segnato nel giro dei luoghi. Lasciati: `ass_giro_luoghi` e `mappa_altr
 Controlli fatti: zoom_bloccato, barra_studio, mappa_pannello senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
 Revisione separata: corretto `html,body{overflow-x:clip}` → solo body (sotto fogli/almanacco/schede la pagina tornava a scorrere); tolto il listener `touchmove` non passivo (inutile su Android, rallentava lo scorrimento);
 aggiunti `misure()` dopo il cambio testo e `tema` nella copia di sicurezza. CodeQL: API 403, si guarda il run «Sicurezza (CodeQL)».
+
+## v223 (9/12/2026) — 👁 visore a tutto schermo per foto e PDF con zoom a due dita
+- Francesco: dopo il blocco del pizzico (v222) i documenti devono ingrandirsi come la mappa.
+- Nuovo `docs/visore.js` (in `index.html` e `SHELL`): `Visore.apri(blob|url, nome)`, `Visore.chiudi()`, `Visore.aperto`, `Visore.stato()`.
+  Zoom con due dita (fino a ×8), doppio tocco (×2,5 ↔ intero), tasti − ＋, trascinamento con scorrimento che continua, ⬇️ scarica, ✕ e tasto Indietro (`unPassoIndietro`).
+  PDF con pdf.js (`vendor/pdf`): riquadri della misura giusta, pagine preparate solo vicino allo schermo (IntersectionObserver, una alla volta) e liberate quando ci si allontana;
+  ingrandendo, la pagina guardata si ridisegna nitida (fino a 4096 px, max 3 nitide). Max 200 pagine.
+- Si apre da «👁 Apri» nel Faldone (`data-vis-doc`, foto e PDF) e toccando le foto dell'app (`img[data-zoom]`, sopralluogo `.ass-foto`, notizie `.pop-fig`, sentinelle `.sen-foto`, mappa `img.mp-foto`).
+  `theme.js`: `.vis-c` tra le zone dove il pizzico è libero (iPhone).
+- Test: `replica/test/e2e/visore_zoom.py` (porta 8799).
+Controlli fatti: visore_zoom TUTTO OK (2 volte), zoom_bloccato OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori; faldone.py rotto già prima (stesso errore senza le modifiche).
+Revisione separata: corretto il visore che alla chiusura cancellava l'indirizzo delle foto dell'app (miniature rotte); accolti PDF lunghi a pagine pigre, avviso se il file non c'è sul telefono, `.vis-c` libero su iPhone.

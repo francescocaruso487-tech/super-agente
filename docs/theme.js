@@ -86,7 +86,7 @@
 
   applica(get());
   // v222: blocca lo zoom col pizzico anche su iPhone (Safari ignora user-scalable=no); mappa e 3D restano zoomabili
-  const libero = (e) => e.target && e.target.closest && e.target.closest(".ol-viewport,.bim-c");
+  const libero = (e) => e.target && e.target.closest && e.target.closest(".ol-viewport,.bim-c,.vis-c");
   ["gesturestart", "gesturechange"].forEach((n) => document.addEventListener(n, (e) => { if (!libero(e)) e.preventDefault(); }, { passive: false }));
   mq.addEventListener("change", () => applica(get()));
   document.addEventListener("DOMContentLoaded", () => {
