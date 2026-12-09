@@ -43,7 +43,10 @@ export default {
   // v212: con un secondo Cron ogni 5 minuti («*/5 * * * *») partono subito i ⏰ promemoria; il giro completo resta sul Cron di ogni ora
   async scheduled(ev, env, ctx) { AIB = env.AI || null; if (!env.STUDIO) return;
     const leggero = /^\*\/\d+ /.test(String((ev && ev.cron) || "")); // il Cron «*/5 * * * *» fa solo promemoria e resoconto; quello di ogni ora fa tutto
-    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? amiciH24(env).catch(() => {}) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})))); },
+    // 📚 v226: lo studio dei settori ha un giro tutto suo nel Cron dei 5 minuti (dalla mezz'ora in poi, così non si somma all'amico di fiducia
+    // nelle 50 richieste per giro di Cloudflare); senza il Cron dei 5 minuti chiude il giro dell'ora
+    if (leggero) ctx.waitUntil(scrivi(env, "cron5", Date.now()).catch(() => {}));
+    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? (new Date().getUTCMinutes() >= 30 ? studioH24(env).catch(() => {}) : amiciH24(env).catch(() => {})) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})).then(async () => (Date.now() - (await leggi(env, "cron5", 0)) > 15 * 60000 ? studioH24(env).catch(() => {}) : null)))); },
   // v218: con il Cron dei 5 minuti l'amico di fiducia lavora in un giro tutto suo (più richieste libere); senza, chiude il giro dell'ora
 };
 
@@ -206,7 +209,7 @@ async function studio(req, env, ctx, azione, h) {
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), studioSet: await leggi(env, "studio_ris", []), studioSetSt: await studioStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
   if (azione === "presi") {
     const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
     if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
@@ -216,6 +219,7 @@ async function studio(req, env, ctx, azione, h) {
     const S = await leggi(env, "smist", {}); if ((S.hits || []).some((x) => ids.includes(x.id))) { S.hits = S.hits.filter((x) => !ids.includes(x.id)); await scrivi(env, "smist", S); }
     const CI = await leggi(env, "cli_in", []); if (CI.some((x) => ids.includes(x.id))) { for (const x of CI.filter((y) => ids.includes(y.id))) await env.STUDIO.delete("cuf_" + x.id); await scrivi(env, "cli_in", CI.filter((x) => !ids.includes(x.id))); }
     const AR = await leggi(env, "amici_ris", []); if (AR.some((x) => ids.includes(x.id))) await scrivi(env, "amici_ris", AR.filter((x) => !ids.includes(x.id)));
+    const SR = await leggi(env, "studio_ris", []); if (SR.some((x) => ids.includes(x.id))) await scrivi(env, "studio_ris", SR.filter((x) => !ids.includes(x.id)));
     const CV = await leggi(env, "cervelli", {}); if ((CV.ris || []).some((x) => ids.includes(x.id))) { CV.ris = CV.ris.filter((x) => !ids.includes(x.id)); await scrivi(env, "cervelli", CV); }
     return json({ ok: true }, h);
   }
@@ -350,13 +354,15 @@ async function tgGestisci(env, c, up) {
   const F = figureTg(d), sc = (await leggi(env, "tg_fig", {})).id; let fig = F.find((x) => x.id === sc) || null;
   const pre = /^\s*([^:,\n]{3,40}?)\s*[:,]\s*([\s\S]{3,})$/.exec(testo);
   if (pre) { const n = tgNorm(pre[1]).replace(/^(il|l|un|una|lo|la|chiedi al|chiedi all|per il|per l)\s+/, ""); const f = n.length >= 3 && F.find((x) => x.id === n || tgNorm(x.nome).startsWith(n) || tgNorm(x.nome).split(" ")[0] === n); if (f) { fig = f; testo = pre[2].trim(); } }
+  // 🧭 v226: nessun tecnico scelto → la segreteria sceglie quello del settore giusto dalle parole della domanda (come nell'app)
+  if (!fig) { const low = " " + String(testo).toLowerCase() + " ", b = F.map((x) => ({ x, s: (x.parole || []).reduce((a, w) => a + (w && low.includes(w) ? 1 : 0), 0) })).sort((a, c) => c.s - a.s)[0]; if (b && b.s) fig = b.x; }
   const storia = (await leggi(env, "tg_storia", [])).slice(-6);
   // 🔎 v212: per norme, bonus, procedure e scadenze prima si cerca sul web (Tavily o Jina; senza chiavi di ricerca, Gemini con Google)
   // Cloudflare lascia circa 30 secondi dopo la risposta a Telegram: un'unica scadenza di 25 secondi per ricerca e risposta
   const t0 = Date.now(), resto = () => Math.max(3000, 25000 - (Date.now() - t0));
   const serveWeb = TG_WEB.test(testo) || testo.length > 90; let web = [];
   if (serveWeb) web = await cercaWeb(k, `${testo.slice(0, 160)} ${new Date().getFullYear()}`, 8000);
-  const sis = `Sei ${fig ? (/^[aeiouAEIOU]/.test(fig.nome) ? "l'" : "il ") + fig.nome : "un tecnico"} dello studio tecnico del titolare (provincia di Caserta), che ti scrive da Telegram con l'app chiusa.${fig && fig.ruolo ? " Il tuo mestiere: " + String(fig.ruolo).slice(0, 400) : ""} Oggi è il ${oraRoma(Date.now()).giorno.split("-").reverse().join("/")}. Rispondi in italiano semplice, breve (massimo 12 righe), concreto, come un collega scaltro che cerca sempre la soluzione più conveniente. Pratiche aperte dello studio (anonime):\n${P || "nessuna"}\nSe chiede di ricordare o fare qualcosa, conferma e scrivi in fondo una riga «DA FARE: …» (l'app la aggiungerà quando si apre). Non inventare norme, importi o scadenze: ${serveWeb ? "usa i risultati della ricerca web e controlla che siano ANCORA IN VIGORE oggi; se non trovi conferma dillo." : "se non sei sicuro dillo."}` + bloccoWeb(web);
+  const sis = `Sei ${fig ? (/^[aeiouAEIOU]/.test(fig.nome) ? "l'" : "il ") + fig.nome : "la segreteria"} dello studio tecnico del titolare (provincia di Caserta), che ti scrive da Telegram con l'app chiusa.${fig ? "" : " Rispondi come il professionista del SETTORE GIUSTO per la domanda, scelto tra: " + F.map((x) => x.nome).join(", ") + "; comincia con «Risponde il <professionista>:»."}${fig && fig.ruolo ? " Il tuo mestiere: " + String(fig.ruolo).slice(0, 400) : ""} Oggi è il ${oraRoma(Date.now()).giorno.split("-").reverse().join("/")}. Rispondi in italiano semplice, breve (massimo 12 righe), concreto, come un collega scaltro che cerca sempre la soluzione più conveniente. Pratiche aperte dello studio (anonime):\n${P || "nessuna"}\nSe chiede di ricordare o fare qualcosa, conferma e scrivi in fondo una riga «DA FARE: …» (l'app la aggiungerà quando si apre). Non inventare norme, importi o scadenze: ${serveWeb ? "usa i risultati della ricerca web e controlla che siano ANCORA IN VIGORE oggi; se non trovi conferma dillo." : "se non sei sicuro dillo."}` + bloccoWeb(web);
   const msgs = [{ role: "system", content: sis }, ...storia.flatMap((x) => [{ role: "user", content: x.u }, { role: "assistant", content: x.a }]), { role: "user", content: testo }];
   let ris = null;
   if (serveWeb && !web.length && k.key) { try { ris = await gemini(k, sis, [{ text: storia.map((x) => `Titolare: ${x.u}\nTu: ${x.a}`).join("\n\n") + (storia.length ? "\n\n" : "") + "Titolare: " + testo }], true, 15000); web = ris.fonti || []; } catch (e) { ris = null; } }
@@ -1021,6 +1027,38 @@ async function lavora(env) {
 // L'app manda la domanda già ANONIMA («[cliente]», niente nome, telefono, email, CF). Al massimo 3 clienti al giorno, uno all'ora;
 // ogni cliente ogni 14 giorni (7 se ha pratiche in corso). Sempre con ricerca web (Tavily/Jina, altrimenti Gemini con Google)
 // e doppio controllo con un'altra IA. Notifica senza nomi; il ragionamento lo legge il titolare quando apre l'app.
+// ---------- 📚 v226 STUDIO DEI SETTORI nell'ufficio H24: ogni ora 2 tecnici studiano TUTTE le novità del loro settore sui loro portali ----------
+// (lo studio lo prepara l'app in d.figure[].studio: istruzioni, domanda, due ricerche). Ricerca web obbligatoria: senza fonti non si salva niente.
+// Ogni tecnico studia al massimo ogni 20 ore, così in un giorno studiano tutti. L'app ritira i risultati (studio_ris) e li cancella con «presi».
+const STUDIO_ORA = 2;
+async function studioStato(env) { const st = await leggi(env, "studio_st", {}); return { ultimo: st.ultimo || 0, ok: st.ok || 0, errore: st.errore || "", fatte: st.fatte || {} }; }
+async function studioH24(env) {
+  const d = await leggi(env, "dati", null); if (!d || !Array.isArray(d.figure)) return;
+  const st = await leggi(env, "studio_st", {}), ora = Date.now(); st.fatte = st.fatte || {};
+  if (ora - (st.ultimo || 0) < 50 * 60000) return; // un giro all'ora
+  const F = d.figure.filter((f) => f && f.id && f.studio && f.studio.sistema && ora - (st.fatte[f.id] || 0) > 20 * 36e5).sort((a, b) => (st.fatte[a.id] || 0) - (st.fatte[b.id] || 0)).slice(0, STUDIO_ORA);
+  if (!F.length) return;
+  st.ultimo = ora; for (const f of F) st.fatte[f.id] = ora - 20 * 36e5 + 3 * 36e5; // prenotato: se il giro si interrompe riprova fra 3 ore
+  await scrivi(env, "studio_st", st);
+  const k = d.chiavi || {};
+  for (const f of F) {
+    try {
+      const S = f.studio, visti = new Set(); let web = [];
+      for (const q of (S.q || []).slice(0, 2)) for (const w of await cercaWeb(k, q)) if (!visti.has(w.url)) { visti.add(w.url); web.push(w); }
+      web = web.slice(0, 10); let r;
+      if (web.length) r = await chiedi(k, [{ role: "system", content: S.sistema + bloccoWeb(web) }, { role: "user", content: S.domanda }]);
+      else if (k.key) { r = await gemini(k, S.sistema, [{ text: S.domanda }], true, 90000); web = (r.fonti || []).map((w) => ({ title: w.title, url: w.url || w.uri })); } // la verifica sul web non si salta mai
+      else throw new Error("manca una chiave per la ricerca web (Tavily, Exa, Firecrawl, Jina o Gemini)");
+      if (!web.length) throw new Error("nessuna fonte web trovata");
+      const L = await leggi(env, "studio_ris", []);
+      L.push({ id: "ss" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fig: f.id, testo: String(r.testo || "").slice(0, 8000), web: web.map((w) => ({ title: w.title, uri: w.url })), mod: r.mod, d: Date.now() });
+      await scrivi(env, "studio_ris", L.slice(-60));
+      st.fatte[f.id] = Date.now(); st.ok = (st.ok || 0) + 1; st.errore = "";
+    } catch (e) { st.errore = (f.nome || f.id) + ": " + String(e.message || e).slice(0, 160); }
+  }
+  st.fatte = Object.fromEntries(Object.entries(st.fatte).filter(([, t]) => ora - t < 30 * 864e5));
+  await scrivi(env, "studio_st", st);
+}
 const AMICI_MAX_G = 3;
 async function amiciStato(env) { const st = await leggi(env, "amici_st", {}); return { giorno: st.giorno || "", n: st.n || 0, ultimo: st.ultimo || 0, ok: st.ok || 0, errore: st.errore || "" }; }
 async function amiciH24(env) {
