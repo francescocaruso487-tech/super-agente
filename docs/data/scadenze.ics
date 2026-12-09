@@ -3,367 +3,374 @@ VERSION:2.0
 PRODID:-//Rassegna//Scadenze//IT
 X-WR-CALNAME:Scadenze dalle notizie
 BEGIN:VEVENT
+UID:77bb380cc5bb0246-20261209@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261209
+SUMMARY:⏰ Interpello ambientale 03.12.2026 / Tracciabilità dei rifiuti di batterie
+DESCRIPTION:a decorrere dal 09/12/2026 – Certifico (sicurezza e norme) https://www.certifico.com/ambiente/documenti-ambiente/interpello-ambientale-03-12-2026-tracciabilita-dei-rifiuti-di-batterie
+END:VEVENT
+BEGIN:VEVENT
 UID:e8c662cf40cc5ef4-20261211@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:⏰ Adeguati assetti organizzativi  attività dei sindaci e revisori e rimedi tempestivi
 DESCRIPTION:dal 11/12/2026 – Teknoring https://formazione.ipsoa.it:443/corsoonline/800675/corso-online-adeguati-assetti-organizzativi-attività-dei-sindaci-e-revisori-e-rimedi-tempestivi?utm_source=ipsoa.it&utm_medium=referral&utm_campaign=shoplist formazione
 END:VEVENT
 BEGIN:VEVENT
-UID:ed24a83eec9d843e-20261214@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20261214
-SUMMARY:⏰ Streaming della seduta pubblica del Plenum del Consiglio di Presidenza della Giustizia Amministrativa – 16 dicembre 2026
-DESCRIPTION:entro il 14/12/2026 – Giustizia Amministrativa (TAR e CdS) https://www.giustizia-amministrativa.it/web/guest/-/152174-992
+UID:daac7d5499c3704e-20261212@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261212
+SUMMARY:⏰ Migliori conti correnti di dicembre 2026: nuovi tassi al 4% e bonus
+DESCRIPTION:entro il 12/12/2026 – PMI.it: fisco e lavoro https://www.pmi.it/card/migliori-conti-correnti
 END:VEVENT
 BEGIN:VEVENT
 UID:8c4eb37d0b93896c-20261215@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261215
 SUMMARY:⏰ Vai al sito Agenzia delle entrate-Riscossione
 DESCRIPTION:entro il 15/12/2026 – Agenzia Entrate-Riscossione https://www.agenziaentrateriscossione.gov.it/it/
 END:VEVENT
 BEGIN:VEVENT
 UID:eebe7fad7caf958f-20261215@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261215
-SUMMARY:⏰ Rottamazione-quinquies enti territoriali Consulta le modalità per presentare online la domanda di adesione alla Rottamazione-quinquies enti territoria
+SUMMARY:⏰ Rottamazione-quinquies enti territoriali Presenta online la domanda di adesione alla Rottamazione-quinquies enti territoriali entro il 15 dicembre
 DESCRIPTION:entro il 15/12/2026 – Agenzia Entrate-Riscossione https://www.agenziaentrateriscossione.gov.it/link-esterni/Rottamazione-quinquies-enti-territoriali
 END:VEVENT
 BEGIN:VEVENT
-UID:a86445e0a6ace1df-20261215@rassegna
-DTSTAMP:20261208T170401Z
+UID:a14df8809b9b3032-20261215@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261215
-SUMMARY:⏰ Aggiornamento catastale delle strutture ricettive all’aperto entro il 15 dicembre
-DESCRIPTION:entro il 15/12/2026 – Eutekne.info https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1074397
+SUMMARY:⏰ Rottamazione quinquies  il portale propone debiti esclusi
+DESCRIPTION:scade il 15/12/2026 – La Legge per Tutti https://www.laleggepertutti.it/856379_rottamazione-quinquies-il-portale-propone-debiti-esclusi
 END:VEVENT
 BEGIN:VEVENT
-UID:c5a8a3d8d1703322-20261215@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20261215
-SUMMARY:⏰ On line il servizio "Comunicazione Basi di Calcolo" per l’autoliquidazione INAIL 2026/2027
-DESCRIPTION:dal 15/12/2026 – Eutekne.info https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1134972
+UID:3340b1a44556b8a0-20261216@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261216
+SUMMARY:⏰ Saldo IMU 2026  ancora fermo lo sconto per i residenti all’estero
+DESCRIPTION:scadenza il 16/12/2026 – Informazione Fiscale https://www.informazionefiscale.it/saldo-imu-2026-sconto-aire-residenti-estero
 END:VEVENT
 BEGIN:VEVENT
 UID:f9006a4aa0d3a4d0-20261218@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261218
 SUMMARY:⏰ Agricoltura sei mesi per mettere a norma le macchine miscelatrici
 DESCRIPTION:dal 18/12/2026 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4901-miscelatrici-agricole-nuove-regole-di-sicurezza-cosa-cambia.html
 END:VEVENT
 BEGIN:VEVENT
-UID:ae69f40ee3eddd21-20261221@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20261221
-SUMMARY:⏰ Alluvioni 2023: esonero per imprese cooperative agricole e consorzi
-DESCRIPTION:entro il 21/12/2026 – INPS (prassi e messaggi) https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.alluvioni-2023-esonero-per-imprese-cooperative-agricole-e-consorzi.html
+UID:e7fc6dae4fe3fc4b-20261231@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ Le Novità Normative della Settimana dal 30 novembre 2026 al 6 dicembre 2026
+DESCRIPTION:fino al 31/12/2026 – Consulenti del Lavoro https://www.consulentidellavoro.it/home/storico-articoli/20069-le-novita-normative-della-settimana-dal-30-novembre-2026-al-6-dicembre-2026
 END:VEVENT
 BEGIN:VEVENT
-UID:38e8467cb7182097-20261231@rassegna
-DTSTAMP:20261208T170401Z
+UID:e4d8de930cf438b0-20261231@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261231
-SUMMARY:⏰ Dichiarazione del requisito reddituale nella domanda per il bonus mamme 2026
-DESCRIPTION:entro il 31/12/2026 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1133668
+SUMMARY:⏰ Certificazione TCF in scadenza al 31 dicembre 2026
+DESCRIPTION:scadenza del 31/12/2026 – Teknoring https://www.ipsoa.it/documents/quotidiano/2026/12/09/certificazione-tcf-scadenza-31-dicembre-2026
 END:VEVENT
 BEGIN:VEVENT
-UID:1636e0e9933320ff-20261231@rassegna
-DTSTAMP:20261208T170401Z
+UID:daac7d5499c3704e-20261231@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20261231
-SUMMARY:⏰ Detrazioni  amministratori di condominio alla stretta finale per il censimento delle abitazioni
-DESCRIPTION:entro il 31/12/2026 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/fisco/detrazioni-amministratori-di-condominio-alla-stretta-finale-per-il-censimento-delle-abitazioni-lzkovhma
+SUMMARY:⏰ Migliori conti correnti di dicembre 2026: nuovi tassi al 4% e bonus
+DESCRIPTION:entro il 31/12/2026 – PMI.it: fisco e lavoro https://www.pmi.it/card/migliori-conti-correnti
+END:VEVENT
+BEGIN:VEVENT
+UID:531cca6621d71717-20261231@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ DL Ambiente Bis: semplificazioni per scavi  bonifiche e cantieri edili
+DESCRIPTION:dal 31/12/2026 – PuntoSicuro https://www.puntosicuro.it/ambiente-C-94/dl-ambiente-bis-semplificazioni-per-scavi-bonifiche-cantieri-edili-AR-27017/
+END:VEVENT
+BEGIN:VEVENT
+UID:9d855ac0b397024e-20261231@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ Ritenuta ridotta sulle provvigioni: chi deve inviare la dichiarazione entro il 31 dicembre 2026
+DESCRIPTION:entro il 31/12/2026 – Fiscal Focus https://www.fiscal-focus.it/quotidiano/il-quotidiano/articoli-fisco/ritenuta-ridotta-sulle-provvigioni-chi-deve-inviare-la-dichiarazione-entro-il-31-dicembre-2026,3,190998
+END:VEVENT
+BEGIN:VEVENT
+UID:942e37f1617d32be-20261231@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ Fondo Pmi  operazioni per investimenti in calo del 9 6%. Il Senato chiede tre impegni al Governo
+DESCRIPTION:fino al 31/12/2026 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/fisco/fondo-pmi-operazioni-per-investimenti-in-calo-del-9-6-il-senato-chiede-tre-impegni-al-governo-y3me61fk
 END:VEVENT
 BEGIN:VEVENT
 UID:88bbafe94e444179-20270101@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Prime disposizioni per l'attuazione del decreto del Presidente del Consiglio dei Ministri 10 settembre 2025  in materia di opere e infrastrutture nece
 DESCRIPTION:dal 01/01/2027 – ARERA (energia e reti) https://www.arera.it/atti-e-provvedimenti/dettaglio/26/463-26
 END:VEVENT
 BEGIN:VEVENT
-UID:ce3fef26d61ce60f-20270101@rassegna
-DTSTAMP:20261208T170401Z
+UID:e81a1a97731a6c79-20270101@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Giovanni Floris è il nuovo direttore del Tg La7: l’incarico dal 1° gennaio 2027
-DESCRIPTION:dal 01/01/2027 – Marketing, social e pubblicità https://www.engage.it/media-industry/giovanni-floris-direttore-del-tg-de-la7-dal-1-gennaio-2027.aspx
+SUMMARY:⏰ IMU: mercoledì 16 dicembre la scadenza per il saldo 2026
+DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-717-imu_16_dicembre_la_scadenza_per_il_saldo_2026
 END:VEVENT
 BEGIN:VEVENT
-UID:3edb23bbc7394f3b-20270101@rassegna
-DTSTAMP:20261208T170401Z
+UID:ebd4215a6550bbd8-20270101@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Disabili  sanzioni più pesanti per il collocamento obbligatorio
-DESCRIPTION:dal 01/01/2027 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/lavoro-e-previdenza/disabili-sanzioni-piu-pesanti-per-il-collocamento-obbligatorio-nsgvr6aa
+SUMMARY:⏰ AGENZIA DELLE ENTRATE-RISCOSSIONE Cartella di pagamento Disponibile online la guida alla cartella di pagamento: un valido supporto per comprendere le 
+DESCRIPTION:dal 01/01/2027 – Agenzia Entrate-Riscossione https://www.agenziaentrateriscossione.gov.it/it/la-guida-alla-cartella-di-pagamento/
 END:VEVENT
 BEGIN:VEVENT
-UID:1fe448bc33063a5b-20270101@rassegna
-DTSTAMP:20261208T170401Z
+UID:ddfe24e42b67bbc0-20270101@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Non cambia la fatturazione verso gli esportatori abituali
-DESCRIPTION:a partire dal 01/01/2027 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1133592
+SUMMARY:⏰ Via alla campagna RED 2026  va presentato entro il 1 marzo 2027
+DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-716-via_alla_campagna_red_2026_va_presentato_entro_il_1_marzo_2027
 END:VEVENT
 BEGIN:VEVENT
-UID:ca5e9b124e3e7dea-20270101@rassegna
-DTSTAMP:20261208T170401Z
+UID:f9e87e6712f996a6-20270101@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Recepite le novità dell'IVA nell'era digitale per il 2027
-DESCRIPTION:dal 01/01/2027 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1054280
+SUMMARY:⏰ Chiusa la campagna 730 2026  oltre 2.5 milioni di pratiche elaborate al Caf CISL
+DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-713-chiusa_la_campagna_730_2026_oltre_2_5_milioni_di_pratiche_elaborate_al_caf_cisl
 END:VEVENT
 BEGIN:VEVENT
-UID:c5a6d579bd8dd9a7-20270101@rassegna
-DTSTAMP:20261208T170401Z
+UID:bd1342965e2d3de4-20270101@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Testi unici al debutto  poi il Codice: così si fa impazzire il fisco
-DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/codice-tributario-italia-testi-unici-delirio-fiscale-appello-legislatore
+SUMMARY:⏰ Collocamento mirato disabili: dal 2027 sanzioni più pesanti per chi non invia il prospetto
+DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/collocamento-mirato-disabili-aumento-sanzione-prospetto-informativo-2027
 END:VEVENT
 BEGIN:VEVENT
-UID:2ad615c6b47d95b0-20270101@rassegna
-DTSTAMP:20261208T170401Z
+UID:f23cb7170560c050-20270101@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Riforma fiscale: come arrivare preparati al 2027. Video corso formativo gratuito
-DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/riforma-fiscale-2027-come-arrivare-preparati-ai-testi-unici
+SUMMARY:⏰ Ecobonus 2027  così la Manovra penalizza anche i cantieri già aperti
+DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/ecobonus-2027-novita-manovra-limite-spesa-lavori-mera-prosecuzione
+END:VEVENT
+BEGIN:VEVENT
+UID:ddd5f43510319e6b-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ L.R. n. 6/2007 “Disciplina degli interventi regionali di promozione dello spettacolo” - Anno 2026
+DESCRIPTION:dal 01/01/2027 – Bonus e contributi Campania/Caserta https://www.regione.campania.it/regione-informa/notizie/lr-n-62007-disciplina-interventi-regionali-promozione-spettacolo-anno-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:e7fc6dae4fe3fc4b-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Le Novità Normative della Settimana dal 30 novembre 2026 al 6 dicembre 2026
+DESCRIPTION:dal 01/01/2027 – Consulenti del Lavoro https://www.consulentidellavoro.it/home/storico-articoli/20069-le-novita-normative-della-settimana-dal-30-novembre-2026-al-6-dicembre-2026
+END:VEVENT
+BEGIN:VEVENT
+UID:1287cfa17aed153d-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Nuovo Codice tributario struttura contenuti e tempi di entrata in vigore
+DESCRIPTION:dal 01/01/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4908-nuovo-codice-tributario-struttura-contenuti-e-tempi-di-entrata-in-vigore.html
+END:VEVENT
+BEGIN:VEVENT
+UID:12270bbe6be40d98-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ IVA nell'era digitale: in G.U. il decreto attuativo
+DESCRIPTION:dal 01/01/2027 – Teknoring https://www.ipsoa.it/documents/quotidiano/2026/12/09/iva-digitale-g-u-decreto-attuativo
+END:VEVENT
+BEGIN:VEVENT
+UID:6e5eca5998f28792-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Pensioni 2027  ufficiale l’aumento del 3 2% da gennaio: le simulazioni degli importi
+DESCRIPTION:dal 01/01/2027 – QuiFinanza https://quifinanza.it/pensioni/pensioni-2027-aumento-gennaio-ufficiale-simulazioni/1027250/
+END:VEVENT
+BEGIN:VEVENT
+UID:8fe4e9c67bde4bf6-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Riscatto del fondo pensione all’estero  le convenzioni contro la doppia imposizione
+DESCRIPTION:dal 01/01/2027 – QuiFinanza https://quifinanza.it/fisco-tasse/riscatto-fondo-pensione-espatriati-tassazione-estero/1025016/
+END:VEVENT
+BEGIN:VEVENT
+UID:294fa828f153fa75-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Ancora questioni aperte per la dichiarazione del periodo ante liquidazione
+DESCRIPTION:a partire dal 01/01/2027 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1132996
+END:VEVENT
+BEGIN:VEVENT
+UID:433234a1d3008710-20270101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Iva digitale  dall’1 gennaio 2027 scatta la riforma
+DESCRIPTION:dal 01/01/2027 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/fisco/iva-digitale-dall1-gennaio-2027-scatta-la-riforma-en2vzej9
 END:VEVENT
 BEGIN:VEVENT
 UID:5f5d413bfc10b9b5-20270107@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270107
 SUMMARY:⏰ FERX Definitivo seconda procedura competitiva
 DESCRIPTION:entro il 07/01/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4893-fer-x-definitivo-seconda-procedura-competitiva.html
 END:VEVENT
 BEGIN:VEVENT
-UID:ae69f40ee3eddd21-20270115@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270115
-SUMMARY:⏰ Alluvioni 2023: esonero per imprese cooperative agricole e consorzi
-DESCRIPTION:entro il 15/01/2027 – INPS (prassi e messaggi) https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.alluvioni-2023-esonero-per-imprese-cooperative-agricole-e-consorzi.html
+UID:f562d86b35ecf0c2-20270112@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270112
+SUMMARY:⏰ Per i datori di lavoro si avvicinano le operazioni di conguaglio fiscale
+DESCRIPTION:entro il 12/01/2027 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1132998
 END:VEVENT
 BEGIN:VEVENT
-UID:988120353cda2050-20270115@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270115
-SUMMARY:⏰ Il Gse mediatore sull’elettrico. Mette in contatto domanda e offerta
-DESCRIPTION:scadenza fissata al 15/01/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/diritto-e-impresa/il-gse-mediatore-sullelettrico-mette-in-contatto-domanda-e-offerta-emmpwxuj
+UID:3cda1bf2e024c97f-20270112@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270112
+SUMMARY:⏰ Conguaglio fiscale unico  entro quando consegnare la CU dei precedenti datori di lavoro?
+DESCRIPTION:entro il 12/01/2027 – Commercialista Telematico https://www.commercialistatelematico.com/articoli/2026/12/conguaglio-fiscale-unico-entro-quando-consegnare-la-cu-dei-precedenti-datori-di-lavoro.html
 END:VEVENT
 BEGIN:VEVENT
-UID:38e8467cb7182097-20270131@rassegna
-DTSTAMP:20261208T170401Z
+UID:daac7d5499c3704e-20270128@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270128
+SUMMARY:⏰ Migliori conti correnti di dicembre 2026: nuovi tassi al 4% e bonus
+DESCRIPTION:entro il 28/01/2027 – PMI.it: fisco e lavoro https://www.pmi.it/card/migliori-conti-correnti
+END:VEVENT
+BEGIN:VEVENT
+UID:40140e83dcff9986-20270131@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270131
-SUMMARY:⏰ Dichiarazione del requisito reddituale nella domanda per il bonus mamme 2026
-DESCRIPTION:entro il 31/01/2027 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1133668
-END:VEVENT
-BEGIN:VEVENT
-UID:ecabf76f001d783c-20270201@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270201
-SUMMARY:⏰ Indotto ex ILVA: indicazioni su integrazione al reddito e SIISL
-DESCRIPTION:a partire dal 01/02/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.indotto-ex-ilva-indicazioni-su-integrazione-al-reddito-e-siisl.html
+SUMMARY:⏰ Bonus mamme 2026  domande entro il 31 dicembre e termine a gennaio per i requisiti maturati a dicembre
+DESCRIPTION:entro il 31/01/2027 – Fiscal Focus https://www.fiscal-focus.it/informa/informa-piu/caf/bonus-mamme-2026-domande-entro-il-31-dicembre-e-termine-a-gennaio-per-i-requisiti-maturati-a-dicembre,3,191030
 END:VEVENT
 BEGIN:VEVENT
 UID:670468ac75c35e8a-20270205@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270205
 SUMMARY:⏰ Pagamento pensioni in Brasile: cambio gestore da marzo 2027
 DESCRIPTION:entro il 05/02/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.pagamento-pensioni-in-brasile-cambio-gestore-da-marzo-2027.html
 END:VEVENT
 BEGIN:VEVENT
-UID:075f48b0a0d6143f-20270228@rassegna
-DTSTAMP:20261208T170401Z
+UID:f562d86b35ecf0c2-20270228@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270228
-SUMMARY:⏰ Al via la Rottamazione quinquies enti  sul sito di AdeR tutti i servizi
-DESCRIPTION:entro il 28/02/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-enti-al-via-sul-sito-di-ader-tutti-i-servizi
-END:VEVENT
-BEGIN:VEVENT
-UID:c7b1a2a0f6744180-20270228@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270228
-SUMMARY:⏰ Rottamazione-quinquies entrate locali: l’elenco degli enti che hanno aderito
-DESCRIPTION:entro il 28/02/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-entrate-locali-l-elenco-degli-enti-che-hanno-aderito
+SUMMARY:⏰ Per i datori di lavoro si avvicinano le operazioni di conguaglio fiscale
+DESCRIPTION:entro il 28/02/2027 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1132998
 END:VEVENT
 BEGIN:VEVENT
 UID:670468ac75c35e8a-20270301@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270301
 SUMMARY:⏰ Pagamento pensioni in Brasile: cambio gestore da marzo 2027
 DESCRIPTION:a partire dal 01/03/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.pagamento-pensioni-in-brasile-cambio-gestore-da-marzo-2027.html
 END:VEVENT
 BEGIN:VEVENT
 UID:ddfe24e42b67bbc0-20270301@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270301
 SUMMARY:⏰ Via alla campagna RED 2026  va presentato entro il 1 marzo 2027
 DESCRIPTION:entro il 01/03/2027 – CAF CISL https://www.cafcisl.it/it-schede-716-via_alla_campagna_red_2026_va_presentato_entro_il_1_marzo_2027
 END:VEVENT
 BEGIN:VEVENT
-UID:ecabf76f001d783c-20270303@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270303
-SUMMARY:⏰ Indotto ex ILVA: indicazioni su integrazione al reddito e SIISL
-DESCRIPTION:prorogato al 03/03/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.indotto-ex-ilva-indicazioni-su-integrazione-al-reddito-e-siisl.html
+UID:daac7d5499c3704e-20270301@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270301
+SUMMARY:⏰ Migliori conti correnti di dicembre 2026: nuovi tassi al 4% e bonus
+DESCRIPTION:fino al 01/03/2027 – PMI.it: fisco e lavoro https://www.pmi.it/card/migliori-conti-correnti
 END:VEVENT
 BEGIN:VEVENT
-UID:1636e0e9933320ff-20270316@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270316
-SUMMARY:⏰ Detrazioni  amministratori di condominio alla stretta finale per il censimento delle abitazioni
-DESCRIPTION:entro il 16/03/2027 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/fisco/detrazioni-amministratori-di-condominio-alla-stretta-finale-per-il-censimento-delle-abitazioni-lzkovhma
-END:VEVENT
-BEGIN:VEVENT
-UID:075f48b0a0d6143f-20270331@rassegna
-DTSTAMP:20261208T170401Z
+UID:afd47783ca71662b-20270331@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270331
-SUMMARY:⏰ Al via la Rottamazione quinquies enti  sul sito di AdeR tutti i servizi
-DESCRIPTION:entro il 31/03/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-enti-al-via-sul-sito-di-ader-tutti-i-servizi
-END:VEVENT
-BEGIN:VEVENT
-UID:c7b1a2a0f6744180-20270331@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270331
-SUMMARY:⏰ Rottamazione-quinquies entrate locali: l’elenco degli enti che hanno aderito
-DESCRIPTION:entro il 31/03/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-entrate-locali-l-elenco-degli-enti-che-hanno-aderito
+SUMMARY:⏰ Bollo auto 2027: chi può ottenere l'esenzione
+DESCRIPTION:entro il 31/03/2027 – Studio Cataldi https://www.studiocataldi.it/articoli/1000912-bollo-auto-2027-chi-puo-ottenere-l-esenzione
 END:VEVENT
 BEGIN:VEVENT
 UID:1bc04bc565f700f5-20270401@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270401
 SUMMARY:⏰ Il giurista d'impresa tra innovazione digitale e intelligenza artificiale
 DESCRIPTION:dal 01/04/2027 – Teknoring https://formazione.ipsoa.it:443/corsoonline/737661/master-online-il-giurista-d-impresa-nell-era-digitale?utm_source=ipsoa.it&utm_medium=referral&utm_campaign=shoplist formazione
 END:VEVENT
 BEGIN:VEVENT
 UID:4b506743de1cd3d8-20270406@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270406
 SUMMARY:⏰ Ai per controller: trasformare i dati in decisioni
 DESCRIPTION:dal 06/04/2027 – Teknoring https://formazione.ipsoa.it:443/corsoonline/812710/ai-per-controller-trasformare-i-dati-in-decisioni?utm_source=ipsoa.it&utm_medium=referral&utm_campaign=shoplist formazione
 END:VEVENT
 BEGIN:VEVENT
-UID:da197d26f842bc88-20270430@rassegna
-DTSTAMP:20261208T170401Z
+UID:47cbc074f5b7707d-20270430@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270430
-SUMMARY:⏰ Condono edilizio 2027 contributo straordinario Salva Milano e stop alle case fantasma
-DESCRIPTION:entro il 30/04/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4896-condono-edilizio-2027-contributo-straordinariosalva-milano-e-stop-alle-case-fantasma.html
+SUMMARY:⏰ Condono  ecco quanto si pagherà pratica per pratica
+DESCRIPTION:entro il 30/04/2027 – Bonus: Il Sole 24 Ore (casa e fisco) https://www.ilsole24ore.com/art/condono-ecco-quanto-si-paghera-pratica-pratica-AJ5smkfC
 END:VEVENT
 BEGIN:VEVENT
-UID:f3c1cddd1a4a8ea9-20270430@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20270430
-SUMMARY:⏰ Condono edilizio 2027 contributo straordinario per chiudere le vecchie pratiche
-DESCRIPTION:entro il 30/04/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4896-condono-edilizio-2027-contributo-straordinario-per-chiudere-le-vecchie-pratiche.html
+UID:ef773b0a90832c93-20270522@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270522
+SUMMARY:⏰ Nasce l’Archivio nazionale dei lavoratori esposti a radiazioni ionizzanti
+DESCRIPTION:dal 22/05/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/lavoro-e-previdenza/nasce-larchivio-nazionale-dei-lavoratori-esposti-a-radiazioni-ionizzanti-rxqcbdn6
 END:VEVENT
 BEGIN:VEVENT
 UID:e641b54ad663652a-20270630@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20270630
 SUMMARY:⏰ Ferie non godute entro il 31 dicembre cosa controllare quali sono le sanzioni
 DESCRIPTION:entro il 30/06/2027 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17559-ferie-non-godute-entro-il-31-dicembre-2026-controlli-e-sanzioni.html
 END:VEVENT
 BEGIN:VEVENT
-UID:da197d26f842bc88-20271031@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20271031
-SUMMARY:⏰ Condono edilizio 2027 contributo straordinario Salva Milano e stop alle case fantasma
-DESCRIPTION:fino al 31/10/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4896-condono-edilizio-2027-contributo-straordinariosalva-milano-e-stop-alle-case-fantasma.html
+UID:ee541edf2856546f-20270930@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20270930
+SUMMARY:⏰ Concessioni balneari  stop alle gare ponte sotto i cinque anni e nuove regole per i Comuni
+DESCRIPTION:fino al 30/09/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/enti-locali-e-pa/concessioni-balneari-stop-alle-gare-ponte-sotto-i-cinque-anni-e-nuove-regole-per-i-comuni-vj8d744x
 END:VEVENT
 BEGIN:VEVENT
-UID:d2b2cc842f81cfe9-20271031@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20271031
-SUMMARY:⏰ Condono edilizio 2027: chi può sanare e con quali regole?
-DESCRIPTION:fino al 31/10/2027 – La Legge per Tutti https://www.laleggepertutti.it/855974_condono-edilizio-2027-chi-puo-sanare-e-con-quali-regole
+UID:acec7a41c2278fd8-20271110@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20271110
+SUMMARY:⏰ Regione Lazio: aperto il bando «Giovani Attività Professionali 2026»
+DESCRIPTION:fino al 10/11/2027 – Periti Agrari https://www.peritiagrari.it/area-comunicazione/notizie-dai-territoriali/1436-regione-lazio-aperto-il-bando-«giovani-attività-professionali-2026».html
 END:VEVENT
 BEGIN:VEVENT
-UID:f3c1cddd1a4a8ea9-20271031@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20271031
-SUMMARY:⏰ Condono edilizio 2027 contributo straordinario per chiudere le vecchie pratiche
-DESCRIPTION:fino al 31/10/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4896-condono-edilizio-2027-contributo-straordinario-per-chiudere-le-vecchie-pratiche.html
+UID:267d2e5bbfaa1fe3-20280101@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20280101
+SUMMARY:⏰ Steinweg-Gmt chiede all’Adsp di Trieste rinnovo dell’Adriaterminal  Noghere e nuova banchina di Aquilinia
+DESCRIPTION:a partire dal 01/01/2028 – Shipping Italy e porti https://www.shippingitaly.it/2026/12/08/steinweg-gmt-chiede-alladsp-di-trieste-rinnovo-delladriaterminal-noghere-e-nuova-banchina-di-aquilinia/
 END:VEVENT
 BEGIN:VEVENT
-UID:a8eefa1c866197b9-20280319@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280319
-SUMMARY:⏰ Controlli sui lavoratori e tutela del patrimonio aziendale: regole  limiti e strumenti operativi
-DESCRIPTION:fino al 19/03/2028 – Euroconference News https://www.euroconference.it/centro_studi_lavoro_e_previdenza/controlli_sui_lavoratori_e_tutela_del_patrimonio_aziendale_regole_limiti_e_strumenti_operativi
-END:VEVENT
-BEGIN:VEVENT
-UID:af3dc4e7191b99e4-20280319@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280319
-SUMMARY:⏰ Regolarità contributiva e verifica della congruità della manodopera in edilizia
-DESCRIPTION:fino al 19/03/2028 – Euroconference News https://www.euroconference.it/centro_studi_lavoro_e_previdenza/regolarita_contributiva_e_verifica_della_congruita_della_manodopera_in_edilizia
-END:VEVENT
-BEGIN:VEVENT
-UID:da197d26f842bc88-20280430@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280430
-SUMMARY:⏰ Condono edilizio 2027 contributo straordinario Salva Milano e stop alle case fantasma
-DESCRIPTION:fino al 30/04/2028 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4896-condono-edilizio-2027-contributo-straordinariosalva-milano-e-stop-alle-case-fantasma.html
-END:VEVENT
-BEGIN:VEVENT
-UID:d2b2cc842f81cfe9-20280430@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280430
-SUMMARY:⏰ Condono edilizio 2027: chi può sanare e con quali regole?
-DESCRIPTION:fino al 30/04/2028 – La Legge per Tutti https://www.laleggepertutti.it/855974_condono-edilizio-2027-chi-puo-sanare-e-con-quali-regole
-END:VEVENT
-BEGIN:VEVENT
-UID:f3c1cddd1a4a8ea9-20280430@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280430
-SUMMARY:⏰ Condono edilizio 2027 contributo straordinario per chiudere le vecchie pratiche
-DESCRIPTION:fino al 30/04/2028 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4896-condono-edilizio-2027-contributo-straordinario-per-chiudere-le-vecchie-pratiche.html
-END:VEVENT
-BEGIN:VEVENT
-UID:ca5e9b124e3e7dea-20280630@rassegna
-DTSTAMP:20261208T170401Z
+UID:f64327ba3733a314-20280630@rassegna
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20280630
-SUMMARY:⏰ Recepite le novità dell'IVA nell'era digitale per il 2027
-DESCRIPTION:entro il 30/06/2028 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1054280
+SUMMARY:⏰ Vendite online e non solo: le nuove regole sull’IVA cambiano anche il Testo Unico
+DESCRIPTION:fino al 30/06/2028 – Informazione Fiscale https://www.informazionefiscale.it/vendite-online-iva-novita-direttiva-ue-vida-testo-unico
+END:VEVENT
+BEGIN:VEVENT
+UID:433234a1d3008710-20280630@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20280630
+SUMMARY:⏰ Iva digitale  dall’1 gennaio 2027 scatta la riforma
+DESCRIPTION:fino al 30/06/2028 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/fisco/iva-digitale-dall1-gennaio-2027-scatta-la-riforma-en2vzej9
 END:VEVENT
 BEGIN:VEVENT
 UID:c6ca6977602bf972-20280701@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20280701
 SUMMARY:⏰ E-commerce  nuove regole Ue per lo sportello Ioss
 DESCRIPTION:dal 01/07/2028 – Fisco Oggi (rivista Agenzia Entrate) https://www.fiscooggi.it/portale/-/e-commerce-nuove-regole-ue-per-lo-sportello-ioss
 END:VEVENT
 BEGIN:VEVENT
-UID:c422f0ee81dbda09-20280701@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280701
-SUMMARY:⏰ Sigarette ed e-cig  intesa Ue sulle nuove accise: tassa minima più che raddoppiata dal 2028
-DESCRIPTION:dal 01/07/2028 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/sigarette-ed-e-cig-intesa-ue-sulle-nuove-accise-tassa-minima-piu-che-raddoppiata-dal-2028-bo0gvton
-END:VEVENT
-BEGIN:VEVENT
-UID:ca5e9b124e3e7dea-20280701@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20280701
-SUMMARY:⏰ Recepite le novità dell'IVA nell'era digitale per il 2027
-DESCRIPTION:dal 01/07/2028 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1054280
-END:VEVENT
-BEGIN:VEVENT
-UID:c422f0ee81dbda09-20290101@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20290101
-SUMMARY:⏰ Sigarette ed e-cig  intesa Ue sulle nuove accise: tassa minima più che raddoppiata dal 2028
-DESCRIPTION:entro il 01/01/2029 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/sigarette-ed-e-cig-intesa-ue-sulle-nuove-accise-tassa-minima-piu-che-raddoppiata-dal-2028-bo0gvton
+UID:f64327ba3733a314-20290630@rassegna
+DTSTAMP:20261209T191926Z
+DTSTART;VALUE=DATE:20290630
+SUMMARY:⏰ Vendite online e non solo: le nuove regole sull’IVA cambiano anche il Testo Unico
+DESCRIPTION:dal 30/06/2029 – Informazione Fiscale https://www.informazionefiscale.it/vendite-online-iva-novita-direttiva-ue-vida-testo-unico
 END:VEVENT
 BEGIN:VEVENT
 UID:d9627e05a2c6f668-20290701@rassegna
-DTSTAMP:20261208T170401Z
+DTSTAMP:20261209T191926Z
 DTSTART;VALUE=DATE:20290701
 SUMMARY:⏰ La Bbc svela falle nell’IA e ottiene le istruzioni per costruire una bomba
 DESCRIPTION:entro il 01/07/2029 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/economia-e-politica/la-bbc-svela-falle-nellia-e-ottiene-le-istruzioni-per-costruire-una-bomba-uh7o9om6
-END:VEVENT
-BEGIN:VEVENT
-UID:ca5e9b124e3e7dea-20300701@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20300701
-SUMMARY:⏰ Recepite le novità dell'IVA nell'era digitale per il 2027
-DESCRIPTION:dal 01/07/2030 – Eutekne: fisco e dichiarazioni https://www.eutekne.info/Sezioni/Articolo.aspx?ID=1054280
-END:VEVENT
-BEGIN:VEVENT
-UID:4d1b7326226e3108-20301231@rassegna
-DTSTAMP:20261208T170401Z
-DTSTART;VALUE=DATE:20301231
-SUMMARY:⏰ Dati del Fisco nel pc del commercialista: basta la vecchia delega
-DESCRIPTION:fino al 31/12/2030 – La Legge per Tutti https://www.laleggepertutti.it/855968_dati-del-fisco-nel-pc-del-commercialista-basta-la-vecchia-delega
 END:VEVENT
 END:VCALENDAR
