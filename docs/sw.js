@@ -1,14 +1,19 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v227";
+const VERSIONE = "v228";
 // librerie pesanti (lettore documenti): non cambiano tra le versioni, si scaricano una volta sola
 const VENDOR = "vendor-ocr-5.1.1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "calcoli.js", "guide.js", "attrezzi.js", "assistenti.js", "mappa.js", "geo.js", "whisper.js", "locale.js", "ui.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "verifiche.js", "bim.js", "visore.js", "prezzario.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
+// ⚡ v228: i file dell'app si salvano col loro numero di versione (es. app.js?v=228), lo stesso che chiede index.html:
+// così all'apertura si prendono dal telefono invece di riscaricarli ogni volta (prima: 2 MB a ogni apertura).
+const NUM = VERSIONE.slice(1);
+const conV = (f) => (/\.(js|css)$/.test(f) ? f + "?v=" + NUM : f);
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(SHELL.map((f) => new Request(conV(f), { cache: "reload" })))).then(() => self.skipWaiting()));
 });
+// «dati» = ultima copia delle notizie e degli altri file dei bot: l'app la mostra subito all'apertura e senza rete
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR && k !== "condivisi" && k !== "prezzario-dati" && k !== "mappa-offline").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR && k !== "condivisi" && k !== "prezzario-dati" && k !== "mappa-offline" && k !== "dati").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // 📤 v214: «Condividi → Super Agente» (Web Share Target). Android manda qui i file e i testi condivisi da WhatsApp, Gmail, Galleria…
 // Si mettono da parte nella cache «condivisi» (restano sul telefono) e si apre l'app, che li propone per la pratica giusta.
@@ -43,12 +48,32 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(caches.open(VENDOR).then((c) => c.match(req).then((m) => m || fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
-  const isData = req.url.includes("/data/");
-  e.respondWith(
-    fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(VERSIONE).then((c) => c.put(req, copy));
+  const u = new URL(req.url);
+  // dati dei bot: sempre dalla rete (notizie fresche); l'ultima copia buona resta in «dati» con l'indirizzo SENZA ?t=…
+  // (prima ogni apertura ne salvava una copia nuova da 4-5 MB e il telefono si riempiva)
+  if (u.pathname.includes("/data/")) {
+    const chiave = u.origin + u.pathname;
+    e.respondWith(fetch(req).then((res) => {
+      if (res.ok && res.status === 200) { const copy = res.clone(); e.waitUntil(caches.open("dati").then((c) => c.put(chiave, copy)).catch(() => {})); }
       return res;
-    }).catch(() => caches.match(req).then((m) => m || (isData ? new Response("{}", { headers: { "content-type": "application/json" } }) : caches.match("index.html"))))
-  );
+    }).catch(() => caches.open("dati").then((c) => c.match(chiave)).then((m) => m || new Response("{}", { headers: { "content-type": "application/json" } }))));
+    return;
+  }
+  // file dell'app con il numero di versione: prima dal telefono (non cambiano finché non esce una versione nuova)
+  if (u.searchParams.has("v")) {
+    e.respondWith(caches.open(VERSIONE).then((c) => c.match(req).then((m) => m || fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    return;
+  }
+  // la pagina e il resto: dalla rete per avere sempre la versione nuova, ma se la rete è lentissima (segnale debole)
+  // dopo 4 s si apre la copia sul telefono invece di restare bianchi; la rete intanto aggiorna la copia
+  const rete = fetch(req).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(VERSIONE).then((c) => c.put(req, copy)); }
+    return res;
+  });
+  const copia = () => caches.match(req).then((m) => m || (req.mode === "navigate" ? caches.match("index.html") : null));
+  e.respondWith(new Promise((ok, no) => {
+    let fatto = false;
+    const t = setTimeout(() => copia().then((m) => { if (m && !fatto) { fatto = true; ok(m); } }), 4000);
+    rete.then((r) => { if (!fatto) { fatto = true; clearTimeout(t); ok(r); } }).catch(() => copia().then((m) => { if (fatto) return; fatto = true; clearTimeout(t); m ? ok(m) : no(new Error("offline")); }));
+  }));
 });

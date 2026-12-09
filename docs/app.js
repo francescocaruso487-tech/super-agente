@@ -133,9 +133,9 @@ function sezPrincipale(n) {
   return a || "altro";
 }
 
-function filtra({ area, query, soloNorm, primario, ovunque }) {
+function filtra({ area, query, soloNorm, primario, ovunque, da }) {
   const q = query.trim().toLowerCase();
-  return state.news.filter((n) => {
+  return (da || state.news).filter((n) => {
     if (area !== "stelle" && !ovunque && !inNicchia(n)) return false;
     if (area !== "stelle" && !ovunque && state.nicchia === "edilizia" && !profOk(n)) return false;
     if (area === "stelle") { if (!state.stelle.has(n.id)) return false; }
@@ -323,9 +323,15 @@ function renderNovita() {
   if (!state.news.length) { box.innerHTML = vuoto("Ancora nessuna notizia", "Il primo aggiornamento automatico è in arrivo (ogni ora)."); return; }
   const tutteAree = Object.keys(state.aree).filter((a) => a !== "altro" && a !== "locale" && areaNicchia(a));
   let chiavi = ["stelle"];
+  // v228: le notizie si dividono UNA volta per sezione principale; poi ogni sezione filtra solo le sue (stesso risultato di prima,
+  // ma senza ripassare tutte le 6000 notizie per ogni sezione: era la parte più lenta dell'apertura)
+  const sezioni = new Map();
+  for (const n of state.news) { if (!inNicchia(n) || (state.nicchia === "edilizia" && !profOk(n))) continue; const k = sezPrincipale(n); if (!sezioni.has(k)) sezioni.set(k, []); sezioni.get(k).push(n); }
+  const liste = new Map(), listaDi = (k) => { if (!liste.has(k)) liste.set(k, filtra({ area: k, query: "", soloNorm: state.soloNorm, primario: true, da: k === "stelle" ? null : sezioni.get(k) || [] })); return liste.get(k); };
   if (state.nicchia === "edilizia" && state.vista === "prof" && state.gruppiProf.length) {
     for (const g of state.gruppiProf) {
-      const nn = (p) => filtra({ area: "p:" + p, query: "", soloNorm: state.soloNorm, primario: true }).length;
+      // v228: il conteggio di ogni professione si calcola una volta sola (prima veniva ricalcolato a ogni confronto dell'ordinamento: lento all'apertura)
+      const nn = (p) => listaDi("p:" + p).length;
       chiavi.push("#" + g.nome, ...Object.keys(state.professioni).filter((p) => state.professioni[p].gruppo === g.id).sort((a, b) => nn(b) - nn(a)).map((p) => "p:" + p));
     }
     chiavi.push("#📰 Generali", "p:_altre");
@@ -352,7 +358,7 @@ function renderNovita() {
   };
   for (const k of chiavi) {
     if (k.startsWith("#")) { chiudiGruppo(); titolo = k.slice(1); continue; }
-    const lista = filtra({ area: k, query: "", soloNorm: state.soloNorm, primario: true });
+    const lista = listaDi(k);
     if (!lista.length && k !== "stelle" && (k === "altro" || k.startsWith("p:"))) continue;
     if (k === "stelle" && !state.stelle.size) continue;
     if (k === "locale" && !state.aree.locale) continue;
@@ -950,7 +956,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
 
-const VERSIONE_APP = "227"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "228"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -961,25 +967,67 @@ function dataDalTitolo(t) {
 }
 function conDataDalTitolo(n) { if (!n.pubblicata) { const d = dataDalTitolo(n.titolo); if (d) n.pubblicata = d; } return n; }
 
-async function carica(forza) {
-  const q = `?t=${Date.now()}`;
-  const j = async (f) => {
-    const r = await fetch(`data/${f}.json${q}`, { cache: "no-store" });
-    if (!r.ok) throw new Error(`${f}: ${r.status}`);
-    return r.json();
-  };
+// ⚡ v228: apertura veloce. 1) All'avvio si mostrano SUBITO le notizie dell'ultima volta (copia salvata dal service worker
+// nella cache «dati»), poi si scaricano quelle nuove senza bloccare nulla. 2) Bandi, atti, almanacco e anteprime arrivano DOPO
+// la prima schermata, tutti insieme (prima uno dopo l'altro). 3) Se la rete è lentissima ci si ferma invece di restare su
+// «Caricamento…». 4) Tornando nell'app non si riscaricano le notizie (4-5 MB) se l'ultimo controllo ha meno di 5 minuti (⟳ forza sempre).
+let caricaUltima = 0, caricaCorsa = null;
+async function caricaCopia() {
   try {
-    const [news, aree, status, prof, profilo, confronto, politica, politicaAuto, politicaStato, deputati, senatori, partiti, votazioni, proposte] = await Promise.all([j("news"), j("aree"), j("status").catch(() => null), j("professioni").catch(() => ({})), j("profilo").catch(() => ({})), j("confronto").catch(() => null), j("politica").catch(() => null), j("politica_auto").catch(() => ({})), j("politica_status").catch(() => ({})), j("deputati").catch(() => null), Promise.resolve(null), j("partiti").catch(() => null), j("votazioni").catch(() => null), j("proposte").catch(() => null)]);
+    if (!("caches" in window) || state.news.length) return false;
+    const c = await caches.open("dati");
+    const leggi = async (f) => { const r = await c.match(new URL(`data/${f}.json`, document.baseURI).href); if (!r) throw new Error(f + ": nessuna copia"); return r.json(); };
+    const [copia, areeC] = await Promise.all([leggi("news"), leggi("aree")]);
+    if (state.news.length || !Array.isArray(copia.notizie) || !areeC) return false;
+    const [statusC, profC, profiloC] = await Promise.all([leggi("status").catch(() => null), leggi("professioni").catch(() => ({})), leggi("profilo").catch(() => ({}))]);
+    if (state.news.length) return false;
+    state.profilo = profiloC || {}; state.professioni = profC.professioni || {}; state.gruppiProf = profC.gruppi || [];
+    if (!Array.isArray(state.modelli)) state.modelli = [...(state.profilo.modelli || [])];
+    state.aree = areeC; state.status = statusC; state.news = copia.notizie.map(conDataDalTitolo);
+    for (const [k, f] of [["bandi", "bandi"], ["atti", "atti"], ["alm", "almanacco"], ["anteprime", "anteprime"]]) leggi(f).then((d) => { if (!state[k]) { state[k] = d; if (k === "alm") aggiornaBoxOggi(); } }).catch(() => {});
+    if (/Caricamento/.test($("#aggiornato").textContent)) $("#aggiornato").textContent = (copia.aggiornato ? `Aggiornato ${fa(new Date(copia.aggiornato))}` : "Rassegna") + ` · v${VERSIONE_APP}`;
+    renderTutto();
+    return true;
+  } catch (e) { return false; }
+}
+function carica(forza) {
+  if (forza === "auto" && Date.now() - caricaUltima < 5 * 60e3) return Promise.resolve();
+  if (caricaCorsa) return caricaCorsa;
+  caricaCorsa = caricaRete(forza).finally(() => { caricaCorsa = null; });
+  return caricaCorsa;
+}
+async function caricaRete(forza) {
+  const q = `?t=${Date.now()}`;
+  const j = async (f, tempo) => {
+    const ab = new AbortController(), t = setTimeout(() => ab.abort(), tempo || 30000);
+    try {
+      const r = await fetch(`data/${f}.json${q}`, { cache: "no-store", signal: ab.signal });
+      if (!r.ok) throw new Error(`${f}: ${r.status}`);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  };
+  if (!state.bandiProv) state.bandiProv = "tutte";
+  if (!state.attiFil) state.attiFil = "tutti";
+  if (!forza && !state.news.length) caricaCopia();
+  try {
+    const [news, aree, status, prof, profilo, confronto, politica, politicaAuto, politicaStato, deputati, senatori, partiti, votazioni, proposte] = await Promise.all([j("news", 90000), j("aree"), j("status").catch(() => null), j("professioni").catch(() => ({})), j("profilo").catch(() => ({})), j("confronto").catch(() => null), j("politica").catch(() => null), j("politica_auto").catch(() => ({})), j("politica_status").catch(() => ({})), j("deputati").catch(() => null), Promise.resolve(null), j("partiti").catch(() => null), j("votazioni").catch(() => null), j("proposte").catch(() => null)]);
     state.confronto = confronto; state.politica = politica; state.politicaAuto = politicaAuto || {}; state.politicaStato = politicaStato || {}; state.deputati = deputati; state.senatori = senatori; state.partiti = partiti; state.votazioni = votazioni; state.proposte = proposte;
     state.profilo = profilo || {};
-    state.bandi = await j("bandi").catch(() => null); state.bandiProv = "tutte";
-    state.atti = await j("atti").catch(() => null); state.attiFil = "tutti";
-    state.alm = await j("almanacco").catch(() => null); aggiornaBoxOggi();
-    state.anteprime = await j("anteprime").catch(() => ({}));
     if (!Array.isArray(state.modelli)) state.modelli = [...(state.profilo.modelli || [])];
+    caricaUltima = Date.now();
+    // dopo la prima schermata, tutti insieme (prima erano uno dopo l'altro e l'app restava su «Caricamento…»)
+    const dopo = Promise.all([
+      j("bandi").then((d) => { state.bandi = d; }).catch(() => {}),
+      j("atti").then((d) => { state.atti = d; }).catch(() => {}),
+      j("almanacco").then((d) => { state.alm = d; aggiornaBoxOggi(); }).catch(() => {}),
+      j("anteprime").then((d) => { state.anteprime = d || {}; }).catch(() => {}),
+    ]).then(() => renderTutto());
     state.professioni = prof.professioni || {}; state.gruppiProf = prof.gruppi || [];
     if (!Array.isArray(news.notizie)) throw new Error("dati non validi");
-    state.news = news.notizie.map(conDataDalTitolo); state.aree = aree; state.status = status;
+    // le novità delle sentinelle e le sentenze aggiunte dagli altri pezzi dell'app restano (prima sparivano al ⟳)
+    const nuove = news.notizie.map(conDataDalTitolo), ids = new Set(nuove.map((n) => n.id));
+    const tenute = (state.news || []).filter((n) => (n.sentinella || n.sentenza) && !ids.has(n.id));
+    state.news = nuove.concat(tenute); state.aree = aree; state.status = status;
     // ⚖️ v200: sentenze del TAR Campania e del Consiglio di Stato (bot giornaliero da OpenGA). Le ultime 4 mesi entrano tra le
     // notizie come fonte ufficiale: così i tecnici le citano, le abbinano alle pratiche aperte e avvisano quando ne toccano una.
     j("sentenze").then((sd) => {
@@ -999,7 +1047,12 @@ async function carica(forza) {
     }).catch(() => {});
     $("#aggiornato").textContent = (news.aggiornato ? `Aggiornato ${fa(new Date(news.aggiornato))}` : "Rassegna") + ` · v${VERSIONE_APP}`;
     renderTutto();
+    await dopo;
   } catch (err) {
+    // rete assente o lentissima: se si vedono le notizie salvate lo si dice, mai «Caricamento…» per sempre
+    const diRete = err && (err.name === "AbortError" || err.name === "TypeError" || /: \d{3}$/.test(err.message || ""));
+    if (!diRete) console.warn("Caricamento notizie:", err);
+    if (diRete && state.news.length && /Caricamento|^Aggiornato/.test($("#aggiornato").textContent)) $("#aggiornato").textContent = `Copia salvata (senza rete) · v${VERSIONE_APP}`;
     if (!state.news.length) {
       $("#lista-novita").innerHTML = vuoto("Non riesco a caricare le notizie", "Controlla la connessione e tocca ⟳ in alto.");
       $("#aggiornato").textContent = `Non aggiornato · v${VERSIONE_APP}`;
@@ -1101,7 +1154,7 @@ document.querySelectorAll(".bottom button").forEach((b) => b.addEventListener("c
 document.body.dataset.tab = "novita";
 
 carica(false).then(() => store.set("ultimaVisita", new Date().toISOString()));
-document.addEventListener("visibilitychange", () => { if (!document.hidden) carica(true); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) carica("auto"); });
 if ("serviceWorker" in navigator) {
   // quando esce una versione nuova, l'app si ricarica da sola una volta
   let primo = !navigator.serviceWorker.controller;
