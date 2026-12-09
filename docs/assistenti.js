@@ -52,6 +52,8 @@
       ruolo: "broker assicurativo: RC professionale, RC dell'impresa e RCO, polizza CAR (tutti i rischi del cantiere), decennale postuma (obbligatoria per alcune nuove costruzioni, D.Lgs. 122/2005), fideiussioni e cauzioni per gare, anticipi e contratti, polizze per eventi catastrofali obbligatorie per le imprese (L. 213/2023), infortuni, gestione di sinistri e denunce, rinnovi e confronto delle offerte" },
     { id: "finanza", ic: "💰", nome: "Finanza agevolata", prof: ["consulente_az", "commercialista"],
       ruolo: "consulente di finanza agevolata e bandi: incentivi nazionali e regionali (Invitalia, MIMIT, Transizione 5.0, credito d'imposta ZES Unica Mezzogiorno, Resto al Sud, Nuova Sabatini, fondi della Regione Campania e programmi europei), Fondo di garanzia per le PMI, crediti d'imposta, contributi a fondo perduto, istruttoria delle domande, rendicontazione, controlli e regola de minimis" },
+    { id: "patrimonio", ic: "📈", nome: "Consulente finanziario", prof: ["finanziario", "mutui"],
+      ruolo: "consulente finanziario e patrimoniale indipendente (lavora per il cliente, non per banche o compagnie; albo OCF): risparmio e investimenti di famiglie, investitori e imprenditori, profilo di rischio, obiettivi e orizzonte temporale, fondo di emergenza, titoli di Stato (BTP, BOT, BTP Italia e simili), conti deposito, buoni fruttiferi e libretti postali, ETF e fondi comuni con i loro costi e rischi, obbligazioni e azioni, piani di accumulo (PAC), diversificazione e inflazione, previdenza complementare e fondi pensione, polizze vita e unit linked, tassazione delle rendite finanziarie, imposta di bollo e IVAFE, investimenti immobiliari a reddito (rendimento netto, cedolare secca, affitti brevi), mutuo o liquidità, liquidità dell'impresa, passaggio generazionale del patrimonio, difesa da truffe e abusivi (avvisi Consob). Non vende prodotti: mette a confronto le strade con i numeri (rendimento netto di costi e tasse, rischio, tempi, liquidabilità) e consiglia la più adatta a quella persona" },
     { id: "costruttore", ic: "👷", nome: "Costruttore", prof: ["impresa", "costruttore", "capocantiere"],
       ruolo: "imprenditore edile e costruttore: preventivi e offerte, computi e prezzario regionale della Campania, organizzazione del cantiere, SAL e contabilità lavori, contratti d'appalto privati, subappalti, DURC e DURC di congruità, patente a crediti, qualificazione SOA, gare pubbliche (D.Lgs 36/2023), garanzie e polizze (decennale postuma), sconto in fattura e bonus edilizi lato impresa, rapporti con fornitori e banche" },
   ];
@@ -65,6 +67,7 @@
     qualita: ["Consulenza d'impresa", ["ISO 9001", "ISO 45001 e 14001", "Attestazione SOA", "Parità di genere"]],
     broker: ["Consulenza d'impresa", ["RC e polizze", "CAR e decennale", "Fideiussioni", "Catastrofali"]],
     finanza: ["Consulenza d'impresa", ["Bandi e incentivi", "Crediti d'imposta", "Fondo di garanzia", "Rendicontazione"]],
+    patrimonio: ["Consulenza d'impresa", ["Risparmio e investimenti", "Titoli di Stato", "Fondi, ETF e PAC", "Fondi pensione", "Immobili a reddito"]],
     architetto: ["Architettura", ["Progetto", "Paesaggio e vincoli", "Restauro", "Interni", "Bonus edilizi"]],
     geometra: ["Tecnico", ["Pratiche edilizie", "Catasto", "Rilievi", "Sanatorie", "Stime"]],
     geologo: ["Ingegneria", ["Relazione geologica", "Indagini e prove", "Categoria di sottosuolo", "Frane e PAI", "Vincolo idrogeologico", "Pozzi e falda"]],
@@ -229,6 +232,7 @@
     ambiente: ["relazione", "istanza", "lettera", "checklist", "controlla"],
     broker: ["parere", "lettera", "diffida", "checklist", "controlla"],
     finanza: ["parere", "istanza", "lettera", "preventivo", "checklist", "controlla"],
+    patrimonio: ["parere", "lettera", "checklist", "controlla"],
   };
   const AZIONI = {
     relazione: ["📄 Relazione tecnica", "Redigi una RELAZIONE TECNICA completa e pronta da usare per questa pratica (intestazione, premessa, stato dei luoghi, descrizione dell'intervento, riferimenti normativi, conclusioni, luogo/data/firma)."],
@@ -373,6 +377,7 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     qualita: ["Banca dati Accredia (gratuito)", "Casellario ANAC e attestazioni SOA", "FVOE (fascicolo virtuale dell'operatore economico)"],
     ambiente: ["RENTRI", "Albo Gestori Ambientali", "MUD telematico", "SUAP per AUA", "portale regionale terre e rocce"],
     broker: ["RUI IVASS (gratuito)", "portali delle compagnie", "Banca dati ANIA"],
+    patrimonio: ["MEF Dipartimento del Tesoro (aste e rendimenti dei titoli di Stato, gratuito)", "Borsa Italiana (quotazioni di BTP, ETF e fondi, gratuito)", "Consob (avvisi sugli abusivi) e albo OCF dei consulenti", "Banca d'Italia (Arbitro bancario finanziario, tassi)", "COVIP (confronto dei costi dei fondi pensione, gratuito)", "Poste Italiane (buoni fruttiferi)", "foglio di calcolo per confrontare rendimento netto, costi e tasse"],
     finanza: ["Incentivi.gov.it (gratuito)", "Invitalia", "GSE", "Fondo di garanzia PMI", "SURF Regione Campania", "Registro nazionale aiuti di Stato (RNA)"],
     costruttore: ["ACCA PriMus e CerTus", "DURC on line", "Portale INL patente a crediti", "CNCE Edilconnect", "Acquistinretepa (MePA)", "FVOE ANAC"],
     agronomo: ["QGIS (gratuito)", "SIAN e fascicolo aziendale (tramite CAA)", "Portale CSR/PSR Campania", "Copernicus e Sentinel (gratuito)", "Geoportale nazionale"],
@@ -1821,6 +1826,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
     qualita: ["iso ", "iso 9001", "soa", "certificazione", "qualit"],
     ambiente: ["fognatur", "rifiut", "rentri", "terre e rocce", "amianto", "scarich", "emission", "rumore", "bonifica"],
     broker: ["polizz", "assicura", "fideiussion", "sinistr", "decennale", "cauzion"],
+    patrimonio: ["da investire", "investire i ", "investire dei", "investire 1", "investire 2", "investire 3", "investire 5", "investire qualche", "dove investo", "come investo", "investimento finanziario", "investimenti finanziari", "investire in borsa", "investire in btp", "risparmi ", "risparmi,", "risparmi?", "risparmi.", "far fruttare", "fruttare", "soldi da parte", "soldi fermi", "btp", "bot ", "titoli di stato", "conto deposito", "buoni fruttiferi", "buoni postali", "libretto postale", "etf", "fondi comuni", "fondo comune", "azioni in borsa", "comprare azioni", "obbligazion", "borsa", "rendimento netto", "quanto rende", "rendono", "piano di accumulo", "fondo pensione", "previdenza complementare", "pensione integrativa", "mio patrimonio", "suo patrimonio", "patrimonio di famiglia", "liquidit", "inflazion", "polizza vita", "unit linked", "criptovalut", "bitcoin", "gestione patrimoniale", "portafoglio", "consulente finanziario", "promotore finanziario", "lingott"],
     finanza: ["bando", "bandi", "incentiv", "fondo perduto", "credito d'imposta", "finanziament", "zes", "agevolazion"],
     geologo: ["geolog", "frana", "frane", "dissesto", "smottament", "vincolo idrogeologico", "pai ", "sondagg", "indagini geo", "masw", "microzonazione", "categoria di sottosuolo", "falda", "pozzo", "sorgent", "liquefazion", "cedimento del terreno", "voragin"],
     agronomo: ["agricol", "agronom", "fondo rustico", "terreno agricolo", "uliv", "vigna", "bosco", "taglio alberi", "albero", "psr", "csr", "iap", "coltivator", "serra"],
@@ -1838,7 +1844,28 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
     const low = " " + testo.toLowerCase() + " ";
     const pt = FIGURE.map((x) => { const tx = (x.ruolo + " " + (x.comp || "") + " " + x.nome).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return { id: x.id, s: parole.reduce((a, w) => a + (tx.includes(w.slice(0, Math.max(5, w.length - 2))) ? 1 : 0), 0) * 0.3 + (PAROLE[x.id] || []).reduce((a, k) => a + (low.includes(k) ? 5 : 0), 0) }; }).sort((a, b) => b.s - a.s);
     const best = pt[0].s ? pt[0].id : "ingegnere", team = pt[1].s && pt[1].s >= pt[0].s * 0.7 ? [pt[1].id] : [];
-    return { fig: best, team };
+    // v225: «certo» = almeno una parola del mestiere (5 punti). Prima, se nessuna parola corrispondeva, rispondeva sempre l'ingegnere
+    // (così «dove investo 10.000 euro?» finiva all'ingegnere): ora in quel caso decide la segreteria con l'IA (sceltaTecnicoIA).
+    const punti = {}; pt.forEach((x) => { punti[x.id] = x.s; });
+    return { fig: best, team, certo: pt[0].s >= 5, punti };
+  }
+  // 🧭 v225: quando le parole non bastano, la segreteria chiede a un'IA quale tecnico è del settore giusto (una sola parola, max 7 s)
+  async function sceltaTecnicoIA(testo, pid) {
+    if (!haIA()) return null;
+    const elenco = FIGURE.map((x) => `${x.id} = ${x.nome}: ${String(x.ruolo).slice(0, 140)}`).join("\n");
+    try {
+      const r = await Promise.race([rispondi(`RICHIESTA:\n${pid ? maschera(testo, pid) : testo}`.slice(0, 1500), { senzaStoria: true, senzaAnagrafica: true,
+        sistema: `Sei la segreteria di uno studio multidisciplinare. Scegli il professionista del SETTORE GIUSTO per rispondere alla richiesta: guarda di cosa parla davvero (soldi da investire o risparmi = consulente finanziario; tasse = commercialista; casa da sistemare = geometra; e così via), non chi l'ha scritta. Rispondi SOLO con l'id, una parola, scelto da questo elenco:\n${elenco}` }),
+        new Promise((_, no) => setTimeout(() => no(new Error("tempo")), 7000))]);
+      const id = String((r && r.testo) || "").toLowerCase().match(/[a-z_]+/g) || [];
+      return id.map((w) => FIGURE.find((x) => x.id === w)).find(Boolean)?.id || null;
+    } catch { return null; }
+  }
+  // 🧭 v225: in una pratica già aperta, una domanda di un ALTRO settore va al tecnico di quel settore (prima rispondeva sempre il titolare della pratica)
+  function tecnicoPerDomanda(testo, figAttuale) {
+    const sm = smista(testo); if (!sm.certo || sm.fig === figAttuale) return null;
+    const mio = sm.punti[figAttuale] || 0;
+    return mio < 5 && sm.punti[sm.fig] >= mio * 2 ? sm.fig : null;
   }
   // la "stanza" del professionista: cosa sa usare, cosa è appena uscito nella sua materia, cosa sta imparando, i suoi documenti e strumenti
   function pannelloFigura(f) {
@@ -2120,6 +2147,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
       ambiente: ["Come gestisco i rifiuti di una demolizione con il RENTRI?", "Le terre di scavo posso riutilizzarle in cantiere?"],
       broker: ["Quali polizze servono a una piccola impresa edile?", "Quando è obbligatoria la decennale postuma?"],
       finanza: ["Ci sono bandi per comprare un escavatore in Campania?", "Come funziona il credito d'imposta ZES?"],
+      patrimonio: ["Un cliente ha 10.000 euro da parte: dove conviene metterli?", "Meglio un BTP, un conto deposito o un ETF per 3 anni?"],
       medico: ["Quali visite servono a un muratore appena assunto?", "Ogni quanto va fatto il sopralluogo del medico competente?"],
       costruttore: ["Cosa mi serve per subappaltare parte dei lavori?", "Come preparo il SAL e la fattura con il bonus?"],
       notaio: ["Si può vendere una casa con una piccola difformità catastale?", "Quali imposte paga chi compra la prima casa da privato?"],
@@ -4881,6 +4909,7 @@ ${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; "
     ambiente: ["Gestire rifiuti, autorizzazioni e impatti ambientali secondo le norme.", "formulari e registri corretti, autorizzazioni in regola"],
     broker: ["Trovare le coperture assicurative giuste e seguire i sinistri.", "massimali adeguati al rischio, sinistri liquidati"],
     finanza: ["Trovare e ottenere contributi, finanziamenti e garanzie per i progetti.", "domande ammesse, fondi incassati, rendicontazione senza revoche"],
+    patrimonio: ["Far rendere i risparmi del cliente con il rischio giusto per lui, senza costi nascosti.", "rendimento netto dopo costi e tasse, rischio adatto alla persona, nessuna truffa"],
     costruttore: ["Realizzare i lavori a regola d'arte, nei tempi e nei costi, con un cantiere sicuro.", "lavori collaudati, SAL pagati, nessun infortunio"],
   };
   const REGOLE_STUDIO = ["Non inventa norme, numeri, scadenze o link: se non è sicuro lo dice e indica dove verificare", "Non firma e non assevera al posto del professionista abilitato: prepara, spiega e segnala cosa va firmato", "Usa i dati del cliente solo come segnaposto: nomi, codici fiscali e indirizzi restano sul telefono", "Quando la domanda non è sua chiama il collega giusto invece di improvvisare", "Segnala subito rischi, costi e scadenze, anche se non richiesti"];
@@ -5014,6 +5043,11 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       // 💾 presentazione, incarico o problema scritti dentro una pratica: si salvano subito nelle note e nella memoria, anche senza IA
       if (pp && (/nuov[oa]\s+client|incaric|mi chiamo|il mio problema|ho un problema/i.test(testo) || (!msgsDi(pid).some((m) => m.r === "u") && !(pp.note || "").trim()))) ricordaRichiesta(pp, testo, msgsDi(pid).some((m) => m.r === "u"));
       if (pp && / – nuova pratica$/.test(pp.titolo) && !msgsDi(pid).some((m) => m.r === "u")) { const sm = smista(testo), cl = cliente(pp.cliente), ogg = /\b(?:deve|devo|vuole|vorrebbe|dobbiamo|bisogna|serve)\s+(?:fare\s+|realizzare\s+)?(.{4,60}?)(?:[.;]|$)/i.exec(testo); pp.fig = sm.fig; pp.team = sm.team; A.fig = sm.fig; pp.titolo = `${cl ? cl.nome + " – " : ""}${ogg ? ogg[1] : testo.slice(0, 50)}`; salvaLista(); }
+      else if (pp && !opz.fig && !opz.intervento && !opz.dentroColloquio && msgsDi(pid).some((m) => m.r === "u")) { // v225: domanda di un altro settore → risponde il tecnico di quel settore
+        const altro = tecnicoPerDomanda(testo, pp.fig);
+        if (altro) { opz = Object.assign({}, opz, { fig: altro }); if (!(pp.team || []).includes(altro)) { pp.team = [...(pp.team || []), altro]; salvaLista(); }
+          const M0 = msgsDi(pid), fa = FIGURE.find((x) => x.id === altro); M0.push({ r: "v", k: "nota", t: `${fa.ic} Domanda di un altro settore: risponde ${fa.nome}`, d: Date.now() }); put("ass_p_" + pid, M0); }
+      }
     }
     const mo = opz.modulo && MOD()[opz.modulo];
     if (opz.azione === "sintesi") { const ps = pratica(pid) || {}; opz = Object.assign({}, opz, { extra: [opz.extra, (ps.compiti || []).length ? "COMPITI: " + ps.compiti.map((c) => `${c.ok ? "[fatto] " : ""}${c.t}${c.d ? " (entro " + c.d + ")" : c.q ? " (" + c.q + ")" : ""}`).join("; ") : "", (ps.decisioni || []).length ? "DECISIONI: " + ps.decisioni.map((d) => `${d.t}${d.ok ? " → deciso: " + d.scelta : " (da decidere)"}`).join("; ") : ""].filter(Boolean).join("\n") }); }
@@ -5166,7 +5200,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   // impostazioni voce: motore (auto = Gemini finché c'è quota, poi telefono), voce Gemini, voce del telefono, velocità, voci diverse per professionista
   const VI = () => Object.assign({ motore: "auto", gvoce: "Charon", tvoce: "", vel: 1, diverse: true }, get("ass_vimp", {}));
   const GVOCI = [["Charon", "Charon · maschile, informativa"], ["Kore", "Kore · femminile, decisa"], ["Iapetus", "Iapetus · maschile, chiara"], ["Sulafat", "Sulafat · femminile, calda"], ["Achird", "Achird · maschile, cordiale"], ["Aoede", "Aoede · femminile, leggera"], ["Orus", "Orus · maschile, ferma"], ["Schedar", "Schedar · equilibrata"]];
-  const VOCE_FIG = { agronomo: "Iapetus", energia: "Achird", condominio: "Sulafat", acustica: "Charon", archeologo: "Aoede", antincendio: "Orus", digitale: "Kore", valutatore: "Schedar", geologo: "Orus", ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird" };
+  const VOCE_FIG = { agronomo: "Iapetus", energia: "Achird", condominio: "Sulafat", acustica: "Charon", archeologo: "Aoede", antincendio: "Orus", digitale: "Kore", valutatore: "Schedar", geologo: "Orus", ingegnere: "Charon", architetto: "Sulafat", geometra: "Iapetus", perito: "Orus", sicurezza: "Achird", avvocato: "Kore", notaio: "Schedar", commercialista: "Aoede", caf: "Sulafat", lavoro: "Iapetus", medico: "Kore", costruttore: "Orus", privacy: "Achird", qualita: "Schedar", ambiente: "Charon", broker: "Aoede", finanza: "Achird", patrimonio: "Schedar" };
   const pulisciVoce = (t) => String(t || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/```[\s\S]*?```/g, " ").replace(/\s?\[[NAB]\d+\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/\{\{[^}]+\}\}/g, "")
     .replace(/^\s*#+\s*(.+)$/gm, "$1.").replace(/^\s*[-•*]\s+(.+?)\s*$/gm, "$1;").replace(/^\s*(\d+)[.)]\s+(.+?)\s*$/gm, "$1) $2.").replace(/\n{2,}/g, ". ").replace(/[*_>`|#]+/g, " ")
     .replace(/\bartt?\.\s/gi, "articolo ").replace(/\bcomma\s(\d)/gi, "comma $1").replace(/\bD\.\s?Lgs\.?/g, "decreto legislativo").replace(/\bD\.\s?P\.\s?R\.?/g, "D P R").replace(/\bD\.\s?M\.?/g, "decreto ministeriale").replace(/\bL\.\s?(\d)/g, "legge $1").replace(/\bc\.c\./g, "codice civile").replace(/\bc\.p\.c\./g, "codice di procedura civile")
@@ -5945,10 +5979,10 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     p.agg = Date.now(); salvaLista();
   }
   window.ricordaRichiesta = ricordaRichiesta;
-  function accogli(testo, opz = {}) {
+  async function accogli(testo, opz = {}) {
     const { c } = estraiDati(testo), cl = trovaCliente(c), ripresa = cl ? trovaPratica(cl, testo) : null;
     A.acc = false; A.imparare = false; A.ptab = "chat"; A.bozza = ""; A.errore = ""; A.filtro = "aperta"; A.accTesto = "";
-    let p = ripresa, annuncio;
+    let p = ripresa, annuncio, incerto = false;
     if (p) {
       A.aperta = p.id; A.fig = p.fig;
       const M = msgsDi(p.id); M.push({ r: "v", k: "ripreso", t: `Fascicolo ripreso: ${p.titolo.includes(cl.nome) ? p.titolo : cl.nome + " · " + p.titolo}`, d: Date.now() }); put("ass_p_" + p.id, M);
@@ -5957,24 +5991,27 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       const sm = smista(testo); p = { id: nuovoId(), fig: sm.fig, team: sm.team, titolo: "", titNuova: true, note: "", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} };
       if (cl) p.cliente = cl.id;
       PR.push(p); salvaLista(); A.aperta = p.id; A.fig = sm.fig;
+      incerto = !sm.certo;
       if (cl) { const M = msgsDi(p.id); const n = PR.filter((x) => x.cliente === cl.id).length; M.push({ r: "v", k: "ripreso", t: `Nuova pratica nel fascicolo di ${cl.nome} (${n} in tutto)`, d: Date.now() }); put("ass_p_" + p.id, M); }
-      annuncio = `Entra ${(FIGURE.find((x) => x.id === sm.fig) || {}).nome}.`;
+      annuncio = `Entra ${(FIGURE.find((x) => x.id === p.fig) || {}).nome}.`;
     }
     annota(p.id, testo);
     if (!ripresa) { const cl2 = cliente(p.cliente); p.titolo = ((cl2 && cl2.nome ? cl2.nome + " – " : "") + titoloRiserva(testo)).trim(); }
     ricordaRichiesta(p, testo, !!ripresa);
     p.agg = Date.now(); salvaLista();
+    // v225: parole non riconosciute → sceglie la segreteria con l'IA. Prima la richiesta è già salvata e il cliente è in rubrica (così il nome viene mascherato)
+    if (incerto && haIA()) { aggiorna(); const id = await sceltaTecnicoIA(testo, p.id); if (id && id !== p.fig) { p.fig = id; p.team = []; if (A.aperta === p.id) A.fig = id; (p.fatti || []).forEach((x) => { if (x.auto) x.fig = id; }); salvaLista(); annuncio = `Entra ${(FIGURE.find((x) => x.id === id) || {}).nome}.`; } }
     if (opz.voce) V.conv = true;
     aggiorna(); window.scrollTo(0, 0);
     if (vocAuto()) leggi(annuncio, "annuncio", p.fig);
     const domanda = eDomanda(testo);
     if (domanda && haIA()) {
       // prima la risposta completa alle domande del cliente, poi (se attivo) il colloquio per raccogliere i dati
-      invia(testo, { tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true).then(() => titolaPratica(p.id)); else if (!ripresa) titolaPratica(p.id); });
+      invia(testo, { pid: p.id, tieniVoce: true, cliente: true }).then(() => { if (!ripresa && get("ass_coll", true) && A.aperta === p.id) apriColloquio(p.id, p.fig, testo, null, true).then(() => titolaPratica(p.id)); else if (!ripresa) titolaPratica(p.id); });
     } else if (!ripresa && get("ass_coll", true) && haIA()) {
       const M = msgsDi(p.id), um = { r: "u", t: testo, d: Date.now(), att: true }; M.push(um); put("ass_p_" + p.id, M); aggiorna();
-      apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { invia(testo, { tieniVoce: true, uD: um.d }); } else { delete um.att; put("ass_p_" + p.id, M); titolaPratica(p.id); } });
-    } else invia(testo, { tieniVoce: true, cliente: domanda });
+      apriColloquio(p.id, p.fig, testo).then((ok) => { if (!ok) { invia(testo, { pid: p.id, tieniVoce: true, uD: um.d }); } else { delete um.att; put("ass_p_" + p.id, M); titolaPratica(p.id); } });
+    } else invia(testo, { pid: p.id, tieniVoce: true, cliente: domanda });
   }
   const nuovoClienteVoce = (testo) => accogli(testo, { voce: true });
   async function riascolta(pid) {

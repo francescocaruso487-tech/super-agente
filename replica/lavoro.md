@@ -819,3 +819,16 @@ Revisione separata: corretto il visore che alla chiusura cancellava l'indirizzo 
 - `window.assRispondi` per le prove. Test: `replica/test/e2e/motore_ia.py` (porta 8824), `replica/test/worker/ia_cloudflare.mjs` e `amico_h24.mjs` aggiornati (ora scrive Groq e controlla Cloudflare).
 Controlli fatti: motore_ia TUTTO OK (12 controlli), riserve e web_gratis senza errori JS, 11 prove del Worker TUTTO OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori. idee_repo_ia, altre_ia, ia_gratis_omniroute, pannello_chiavi_semplice falliscono uguali anche senza le modifiche (cercano SambaNova/LLM7/OVH tolte nella v197).
 Revisione separata: corretti Cloudflare primo nei giri H24 (consumava i neuroni di Whisper), icone Exa/Firecrawl mancanti nel pannello consumi, 402 di Pollinations che bloccava tutto il fornitore, elenco modelli del Worker letto a ogni giro, Exa/Firecrawl non sbloccati dalla prova del ponte. Lasciati: la corsia veloce consuma una richiesta OpenRouter anche quando vince Groq (OpenRouter resta comunque la prima per Francesco, come vuole lui).
+
+## v225 (9/12/2026) — Ogni domanda al tecnico del settore giusto
+- Segnalazione di Francesco: «devo investire 10.000 euro» → rispondeva l'Ingegnere. Cause trovate (test rosso su v224):
+  1) nello studio non c'era nessun consulente per risparmi e investimenti («Finanza agevolata» è solo bandi e incentivi per le imprese);
+  2) `smista()` sceglie con le parole chiave e, se nessuna parola corrispondeva, metteva SEMPRE l'ingegnere;
+  3) dentro una pratica già aperta rispondeva sempre il tecnico della pratica, anche su un argomento di un altro settore.
+- 📈 Nuova figura `patrimonio` = Consulente finanziario (indipendente, risparmi, titoli di Stato, ETF/fondi/PAC, fondi pensione, immobili a reddito, tasse sulle rendite, truffe): voci in PERSONE, documenti, software/portali, domande, obiettivi, voce, PAROLE. Telegram la riceve dall'app (Worker invariato).
+- `smista()` restituisce anche `certo` (almeno una parola del mestiere) e `punti`. Se non è certo, in Accoglienza decide la segreteria con l'IA (`sceltaTecnicoIA`, una parola, max 7 s, testo mascherato, senza anagrafica, dopo che la richiesta è già salvata).
+- `tecnicoPerDomanda()` in `invia()`: in una pratica aperta, se la domanda è chiaramente di un altro settore (il tecnico della pratica 0 parole), risponde il tecnico giusto, entra nella squadra e in chat compare «Domanda di un altro settore: risponde …». Non vale per colloquio, interventi, messaggi con tecnico scelto.
+- `accogli()` ora è async e passa `pid` a `invia` (la richiesta non può finire in un'altra pratica durante l'attesa).
+- Test: `replica/test/e2e/tecnico_giusto.py` (porta 8792): rosso su v224, verde su v225.
+Controlli fatti: tecnico_giusto 8/8 OK, smistamento, cliente_domande, squadra_v207, amico_fiducia, chat_regole_semplici TUTTO OK, guardia_web OK, controlli_base TUTTO OK, ESLint 0 errori.
+Revisione separata: corretti nome del cliente nuovo che poteva arrivare in chiaro alla segreteria (ora annota prima), `A.lavoro` toccato fuori dal lavoro (tolto), richiesta che poteva finire nella pratica sbagliata (pid passato), testo non salvato durante l'attesa (salvato prima). Dubbio «cambio di tecnico troppo facile»: parole generiche come «investi» ristrette a frasi sui soldi («da investire», «dove investo»…).
