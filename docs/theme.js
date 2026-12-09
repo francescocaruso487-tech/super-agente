@@ -4,6 +4,7 @@
   const SW = [["Blu", 215, 72], ["Viola", 265, 55], ["Rosa", 335, 62], ["Rosso", 5, 68], ["Arancio", 25, 80], ["Verde", 145, 45], ["Acqua", 185, 60], ["Grafite", 220, 10]];
   const get = () => { try { return Object.assign({ mode: "auto", h: 215, s: 72 }, JSON.parse(localStorage.getItem(K) || "{}")); } catch (e) { return { mode: "auto", h: 215, s: 72 }; } };
   const put = (t) => { try { localStorage.setItem(K, JSON.stringify(t)); } catch (e) {} };
+  const TS = [[1, "Normale"], [1.12, "Grande"], [1.25, "Molto grande"]];
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   const hsl = (h, s, l) => `hsl(${Math.round(h)} ${Math.round(s)}% ${Math.round(l)}%)`;
 
@@ -24,6 +25,7 @@
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = dark ? hsl(h, g, 8) : hsl(h, g, 96.5);
     document.body && document.body.classList.toggle("scuro", dark);
+    r.setProperty("--ts", String(TS.some((x) => x[0] === t.ts) ? t.ts : 1)); // v222: dimensione del testo
   }
 
   // colore dominante da un'immagine (sfondo del telefono)
@@ -59,6 +61,7 @@
     const disegna = () => {
       const c = get();
       sheet.querySelector(".sw-mode").innerHTML = [["auto", "Automatico"], ["light", "Chiaro"], ["dark", "Scuro"]].map(([k, l]) => `<button data-mode="${k}" class="${c.mode === k ? "on" : ""}">${l}</button>`).join("");
+      sheet.querySelector(".sw-ts").innerHTML = TS.map(([v, l]) => `<button data-ts="${v}" class="${(c.ts || 1) === v ? "on" : ""}">${l}</button>`).join("");
       sheet.querySelector(".sw-col").innerHTML = SW.map(([n, h, s]) => `<button data-h="${h}" data-s="${s}" aria-label="${n}" class="${Math.round(c.h) === h ? "on" : ""}" style="background:${hsl(h, s, 52)}"></button>`).join("");
     };
     const apri = () => { disegna(); sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add("open")); };
@@ -66,6 +69,8 @@
     document.getElementById("btn-tema").addEventListener("click", apri);
     sheet.addEventListener("click", async (e) => {
       if (e.target.matches(".sheet-bg,.sheet-x")) return chiudi();
+      const z = e.target.closest("[data-ts]");
+      if (z) { const x = get(); x.ts = +z.dataset.ts; put(x); applica(x); disegna(); if (window.misure) requestAnimationFrame(() => window.misure()); }
       const m = e.target.closest("[data-mode]"), c = e.target.closest("[data-h]");
       if (m) { const x = get(); x.mode = m.dataset.mode; put(x); applica(x); disegna(); }
       if (c) { const x = get(); x.h = +c.dataset.h; x.s = +c.dataset.s; put(x); applica(x); disegna(); }
@@ -80,6 +85,9 @@
   }
 
   applica(get());
+  // v222: blocca lo zoom col pizzico anche su iPhone (Safari ignora user-scalable=no); mappa e 3D restano zoomabili
+  const libero = (e) => e.target && e.target.closest && e.target.closest(".ol-viewport,.bim-c");
+  ["gesturestart", "gesturechange"].forEach((n) => document.addEventListener(n, (e) => { if (!libero(e)) e.preventDefault(); }, { passive: false }));
   mq.addEventListener("change", () => applica(get()));
   document.addEventListener("DOMContentLoaded", () => {
     applica(get()); UI();

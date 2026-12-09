@@ -779,3 +779,17 @@ accolti i dubbi (tavola per l'IA senza dati catastali, zoom delle foto in base a
 Controlli fatti: mappa_ondata4, mappa_ondata3, mappa_ondata2, mappa_luogo, mappa_pannello, mappa_gps, mappa, chat_mappa senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
 Revisione separata: corretto lo spazio senza limite della mappa salvata (tetto 2400); accolti: copia salvata usata per prima, zoom oltre 20, cantiere a mappa chiusa,
 tentativo segnato nel giro dei luoghi. Lasciati: `ass_giro_luoghi` e `mappa_altri` fuori dalla copia di sicurezza (sono solo stati tecnici).
+
+## v222 (9/12/2026) — niente zoom col pizzico fuori da mappa e 3D, testo più grande dal tema
+- Francesco: pizzicando per errore la grafica si rovinava (pagina rimpicciolita a metà schermo, mappa spostata).
+- `index.html`: viewport con `minimum-scale=1, maximum-scale=1, user-scalable=no`. `style.css` (blocco v222): `html{touch-action:pan-x pan-y}`,
+  `body{overflow-x:clip}` (NON su html: romperebbe il blocco dello scorrimento sotto i pannelli), `html .ol-viewport,.bim-c{touch-action:none}`
+  (il pizzico lo gestiscono OpenLayers e three.js). `theme.js`: `gesturestart/gesturechange` bloccati fuori da mappa e 3D (iPhone).
+- Foto e documenti nell'app non si ingrandiscono più col pizzico (se servirà: un visore a tutto schermo con zoom proprio).
+- 🔤 Dimensione del testo nel foglio «Colori e tema»: Normale / Grande / Molto grande = campo `ts` (1, 1.12, 1.25) della chiave `tema`,
+  variabile CSS `--ts`; tutte le `font-size:Npx` di style.css sono diventate `calc(Npx*var(--ts,1))`. Dopo il cambio si ricalcola `misure()`.
+  `tema` ora è anche nella copia di sicurezza (ripristinata solo se manca).
+- Test: `replica/test/e2e/zoom_bloccato.py` (porta 8799): pizzico del browser e due dita fuori mappa → scala 1 (prima: 2 e 1,43); mappa zoom 6→7,8; 3D pixel del modello ×4,8; testo 16→20 px e resta dopo la riapertura.
+Controlli fatti: zoom_bloccato, barra_studio, mappa_pannello senza errori; guardia_web OK; controlli_base TUTTO OK; ESLint 0 errori.
+Revisione separata: corretto `html,body{overflow-x:clip}` → solo body (sotto fogli/almanacco/schede la pagina tornava a scorrere); tolto il listener `touchmove` non passivo (inutile su Android, rallentava lo scorrimento);
+aggiunti `misure()` dopo il cambio testo e `tema` nella copia di sicurezza. CodeQL: API 403, si guarda il run «Sicurezza (CodeQL)».
