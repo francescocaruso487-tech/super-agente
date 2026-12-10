@@ -1,7 +1,7 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2026-12-10T03:11:29Z",
+  "ok_il": "2026-12-10T08:52:31Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-09T17:58:38Z",
   "falliti": 0
@@ -10,49 +10,49 @@
   "ok": false,
   "ok_il": "2026-12-06T13:36:16Z",
   "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://dati.camera.it/sparql?query=PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PREFIX+dc%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%3E+PREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E+SELECT+%3Fg+WHERE+%7B+%3Fg+a+ocd%3Agoverno+%3B+ocd%3Arif_leg+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2Flegislatura.rdf%2Frepubblica_19%3E+.+FILTER+NOT+EXISTS+%7B+%3Fg+ocd%3AendDate+%3Fe+%7D+%7D&format=application%2Fsparql-results%2Bjson",
-  "ultimo_tentativo": "2026-12-10T08:12:35Z",
-  "falliti": 95
+  "ultimo_tentativo": "2026-12-10T08:53:34Z",
+  "falliti": 96
  },
  "deputati": {
   "ok": true,
-  "ok_il": "2026-12-10T03:14:50Z",
+  "ok_il": "2026-12-10T08:54:30Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-09T18:16:12Z",
   "falliti": 0
  },
  "segretari": {
-  "ok": true,
+  "ok": false,
   "ok_il": "2026-12-10T06:21:24Z",
-  "errore": null,
-  "ultimo_tentativo": "2026-11-21T13:35:58Z",
-  "falliti": 0
+  "errore": "ValueError: partiti con un capo trovati: 3 su 11; mancanti: ['PD', 'Lega', 'FI', 'AVS', 'Az', 'IV', 'NM', '+Eu']",
+  "ultimo_tentativo": "2026-12-10T08:55:36Z",
+  "falliti": 1
  },
  "votazioni": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "ValueError: endpoint non raggiungibile o schema diverso (HTTPError)",
-  "ultimo_tentativo": "2026-12-10T08:15:41Z",
-  "falliti": 95
+  "ultimo_tentativo": "2026-12-10T08:57:41Z",
+  "falliti": 96
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://dati.camera.it/sparql?query=PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PREFIX+dc%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%3E+PREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E+SELECT+%3Flab+%3Fsd+WHERE+%7B+%3Fi+a+ocd%3Aincarico+%3B+ocd%3Arif_leg+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2Flegislatura.rdf%2Frepubblica_19%3E+%3B+ocd%3Aruolo+%3Fr+%3B+%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23label%3E+%3Flab+%3B%0A++++++++ocd%3Arif_gruppoParlamentare+%3Fg+%3B+ocd%3AstartDate+%3Fsd+.%0A++++++++FILTER%28UCASE%28STR%28%3Fr%29%29+%3D+%22PRESIDENTE%22%29+FILTER+NOT+EXISTS+%7B+%3Fi+ocd%3AendDate+%3Fe+%7D+%7D&format=application%2Fsparql-results%2Bjson",
-  "ultimo_tentativo": "2026-12-10T08:13:37Z",
-  "falliti": 95
+  "ultimo_tentativo": "2026-12-10T08:55:31Z",
+  "falliti": 96
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://dati.camera.it/sparql?query=PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PREFIX+dc%3A+%3Chttp%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%3E+PREFIX+xsd%3A+%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E+SELECT+%3Fa+%3Flab+%3Fini+%3Fdt+WHERE+%7B+%3Fa+a+ocd%3Aatto+%3B+ocd%3Arif_leg+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2Flegislatura.rdf%2Frepubblica_19%3E+%3B+dc%3Adate+%3Fdt+%3B%0A++++++++%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23label%3E+%3Flab+%3B+ocd%3Ainiziativa+%3Fini+%7D+ORDER+BY+DESC%28%3Fdt%29+LIMIT+40&format=application%2Fsparql-results%2Bjson",
-  "ultimo_tentativo": "2026-12-10T08:16:44Z",
-  "falliti": 95
+  "ultimo_tentativo": "2026-12-10T08:58:44Z",
+  "falliti": 96
  },
  "senato": {
   "ok": true,
   "ultimo_tentativo": "2026-12-02T12:10:19Z",
   "errore": null,
   "falliti": 0,
-  "ok_il": "2026-12-10T06:19:15Z"
+  "ok_il": "2026-12-10T08:52:31Z"
  }
 }
