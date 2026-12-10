@@ -9150,6 +9150,115 @@
       ],
       "gnews_when": "14d",
       "filtra": true
+    },
+    {
+      "id": "auto-comune-napoli",
+      "nome": "Comune di Napoli",
+      "tipo": "ente",
+      "home": "https://comune.napoli.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.napoli.it",
+        "site:comune.napoli.it albero",
+        "site:comune.napoli.it bambini"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-10"
+    },
+    {
+      "id": "auto-news-provincia-bz",
+      "nome": "News | Südtiroler Landesverwaltung",
+      "tipo": "ente",
+      "home": "https://news.provincia.bz.it/",
+      "aree": [
+        "energia",
+        "strutture"
+      ],
+      "gnews": [
+        "site:news.provincia.bz.it",
+        "site:news.provincia.bz.it amministrazione",
+        "site:news.provincia.bz.it provincia"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-10"
+    },
+    {
+      "id": "auto-prefettura-interno",
+      "nome": "Il portale delle Prefetture",
+      "tipo": "ente",
+      "home": "https://prefettura.interno.gov.it/",
+      "aree": [
+        "energia",
+        "strutture"
+      ],
+      "gnews": [
+        "site:prefettura.interno.gov.it",
+        "site:prefettura.interno.gov.it prefetto",
+        "site:prefettura.interno.gov.it demetrio"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-10"
+    },
+    {
+      "id": "auto-comune-rho-mi",
+      "nome": "Comune di Rho",
+      "tipo": "ente",
+      "home": "https://comune.rho.mi.it/",
+      "aree": [
+        "sanita",
+        "sicurezza"
+      ],
+      "gnews": [
+        "site:comune.rho.mi.it",
+        "site:comune.rho.mi.it farmacia",
+        "site:comune.rho.mi.it comunale"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-10"
+    },
+    {
+      "id": "auto-comune-sassari",
+      "nome": "Comune di Sassari",
+      "tipo": "ente",
+      "home": "https://comune.sassari.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.sassari.it",
+        "site:comune.sassari.it palazzo",
+        "site:comune.sassari.it ducale"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-10"
+    },
+    {
+      "id": "auto-regione-sardegna",
+      "nome": "Regione Autonoma della Sardegna",
+      "tipo": "ente",
+      "home": "https://regione.sardegna.it/",
+      "aree": [],
+      "gnews": [
+        "site:regione.sardegna.it",
+        "site:regione.sardegna.it comunicati",
+        "site:regione.sardegna.it stampa"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-10"
     }
   ]
 }
