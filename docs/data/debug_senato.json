@@ -1,90 +1,68 @@
 {
- "quando": "2026-12-11T06:10:29Z",
+ "quando": "2026-12-11T16:01:37Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
-   "righe": [
-    [
-     "Partito Democratico - Italia Democratica e Progressista",
-     35
-    ],
-    [
-     "Lega Salvini Premier - Partito Sardo d'Azione",
-     30
-    ],
-    [
-     "Forza Italia - Berlusconi Presidente - PPE",
-     18
-    ],
-    [
-     "Misto",
-     11
-    ],
-    [
-     "Per le Autonomie (SVP-PATT, Campobase)",
-     7
-    ],
-    [
-     "MoVimento 5 Stelle",
-     25
-    ],
-    [
-     "Fratelli d'Italia",
-     63
-    ],
-    [
-     "Italia Viva - Casa Riformista",
-     8
-    ],
-    [
-     "Civici d'Italia - UDC - Noi Moderati (Noi con l'Italia, Coraggio Italia, Italia al Centro) - MAIE - Centro Popolare - Sud chiama Nord",
-     8
-    ]
-   ]
-  }
- ],
- "sparql_righe": [
+   "errore": "dati aperti del Senato: ValueError: dati aperti del Senato senza gruppi attuali"
+  },
   {
-   "q": 0,
+   "fonte": "sito del Senato",
+   "righe": []
+  },
+  {
+   "fonte": "sito del Senato",
+   "errore": "sito del Senato: ValueError: gruppo non trovato: PD"
+  },
+  {
+   "fonte": "Wikidata",
    "righe": [
     [
-     "Partito Democratico - Italia Democratica e Progressista",
-     35
+     "Movimento 5 Stelle",
+     3
     ],
     [
-     "Lega Salvini Premier - Partito Sardo d'Azione",
-     30
+     "Gruppo misto nella XIX legislatura",
+     5
     ],
     [
-     "Forza Italia - Berlusconi Presidente - PPE",
+     "Forza Italia",
      18
     ],
     [
-     "Misto",
-     11
+     "Civici d'Italia",
+     6
     ],
     [
-     "Per le Autonomie (SVP-PATT, Campobase)",
-     7
-    ],
-    [
-     "MoVimento 5 Stelle",
-     25
+     "Per le Autonomie",
+     5
     ],
     [
      "Fratelli d'Italia",
-     63
-    ],
-    [
-     "Italia Viva - Casa Riformista",
      8
     ],
     [
-     "Civici d'Italia - UDC - Noi Moderati (Noi con l'Italia, Coraggio Italia, Italia al Centro) - MAIE - Centro Popolare - Sud chiama Nord",
-     8
+     "Partito Democratico",
+     6
     ]
    ]
+  },
+  {
+   "fonte": "Wikidata",
+   "errore": "Wikidata: ValueError: gruppo non trovato: Lega"
   }
  ],
- "esito": "dati aperti del Senato"
+ "sparql_errori": [
+  "q0: HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3",
+  "q1: HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3",
+  "q2: HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3",
+  "q3: HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3"
+ ],
+ "scoperta": [
+  "HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PR",
+  "HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PR",
+  "HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PR",
+  "HTTPError: 403 Client Error: Forbidden for url: https://dati.senato.it/sparql?query=PREFIX+osr%3A+%3Chttp%3A%2F%2Fdati.senato.it%2Fosr%2F%3E+PREFIX+ocd%3A+%3Chttp%3A%2F%2Fdati.camera.it%2Focd%2F%3E+PR"
+ ],
+ "pagina_estratto": "JavaScript is disabled In order to continue, we need to verify that you're not a robot. This requires JavaScript. Enable JavaScript and then reload the page.",
+ "esito": null
 }
