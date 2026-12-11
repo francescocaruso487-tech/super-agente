@@ -23,9 +23,9 @@ ATTI = [
     ("dlgs36-2023", "Codice dei contratti pubblici (D.Lgs. 36/2023)", ["Decreti Legislativi", "Codici"], r"^Codice dei contratti pubblici in attuazione dell", 36, 2023),
     ("dlgs81-2008", "Sicurezza sul lavoro (D.Lgs. 81/2008)", ["Decreti Legislativi", "Codici", "Testi Unici"], r"sicurezza nei luoghi di lavoro|salute e della sicurezza", 81, 2008),
 ]
-SCHEMA = 2  # se cambia il modo di leggere gli articoli, il giro dopo riparte da zero senza segnare «modifiche» false
+SCHEMA = 3  # se cambia il modo di leggere gli articoli, il giro dopo riparte da zero senza segnare «modifiche» false
 NUM = r"[0-9]+(?:[- ]?(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies|undecies|duodecies|terdecies))?"
-ART = re.compile(r"(?m)^#{1,4}\s*Art(?:icolo|\.)?\s*(" + NUM + r")\.?\s*(?:[—–-]\s*)?(.*)$", re.I)
+ART = re.compile(r"(?m)^#{1,4}\s*Art(?:icolo|\.)?\s*(" + NUM + r")\.?[ \t]*(?:[—–-][ \t]*)?(.*)$", re.I)
 LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 
 

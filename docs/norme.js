@@ -7,7 +7,7 @@
   const S = { idx: null, atti: {}, tab: "cerca", q: "", ris: [], aperto: "", msg: "", cmpA: "", cmpB: "", cmpHtml: "", carico: false, docs: [] };
 
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const parole = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const parole = (s) => norm(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2).map((w) => w.length > 5 ? w.slice(0, -1) : w); // radice grezza: «sanzione» e «sanzioni» coincidono
 
   // ---------- confronto ----------
   // LCS su sequenze di parole (o di frasi): tolgo prima l'inizio e la fine uguali, poi la tabella; sopra 2500x2500 elementi dico che è troppo grande.
