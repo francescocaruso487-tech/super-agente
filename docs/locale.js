@@ -28,7 +28,7 @@
   const nomeMod = (id) => (CAT.find((x) => x.id === id) || {}).nome || String(id || "").replace(/-q4f.*$/, "");
   const P = {}, C = {}, stato = {};
   const haWebGPU = () => !!(navigator.gpu && window.DecompressionStream);
-  let WL = null;
+  let WL = null, FORZ = "", CARICATO = "";
   function libWebLLM() {
     if (!WL) WL = (async () => {
       const r = await fetch(new URL("vendor/webllm/web-llm.min.js.gz", location.href)); if (!r.ok) throw new Error("libreria web-llm non trovata");
@@ -41,9 +41,9 @@
     if (!haWebGPU()) throw new Error("questo browser non ha WebGPU (serve Chrome aggiornato)");
     const W = await libWebLLM(), ad = await navigator.gpu.requestAdapter().catch(() => null); if (!ad) throw new Error("la scheda grafica del telefono non è disponibile per il browser");
     const poca = (ad.limits && ad.limits.maxBufferSize < 1024 * 1024 * 1024) || ls("loc_grande_mod") === M.grande.piccolo;
-    const id = scelto() || (poca ? M.grande.piccolo : M.grande.id);
+    const id = FORZ || scelto() || (poca ? M.grande.piccolo : M.grande.id);
     const eng = await W.CreateMLCEngine(id, { initProgressCallback: (x) => { const pc = Math.round((x.progress || 0) * 100); stato.grande = pc < 100 ? `Scarico… ${pc}%` : "Avvio…"; onStato && onStato(stato.grande); } });
-    ls("loc_grande_mod", id); return eng;
+    ls("loc_grande_mod", id); CARICATO = id; return eng;
   }
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
   async function prepara(chi, onStato) {
@@ -92,6 +92,7 @@
   async function genera(domanda, sistema) {
     if (attivo("grande") && haWebGPU()) {
       try {
+        try { await instrada(domanda); } catch (x) { /* la staffetta non deve mai impedire la risposta */ }
         const e = await prepara("grande");
         const r = await e.chat.completions.create({ messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } });
         const t = String((((r.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return t;
@@ -102,10 +103,49 @@
     const o = await p(msg, { max_new_tokens: 350, do_sample: false });
     const g = o && o[0] && o[0].generated_text; return String(Array.isArray(g) ? (g[g.length - 1] || {}).content || "" : g || "").trim();
   }
+  // 🔁 v234 STAFFETTA tra i modelli (scelta di Francesco l'11/12): un modello per volta nella memoria (12 GB: due grandi insieme no), ma ognuno al suo
+  // mestiere. Si usano SOLO i modelli già scaricati (mai download di nascosto) e la scelta fatta a mano in «Usa» resta il modello di base.
+  // Veloce = quello che c'è già in memoria (non si cambia per una domanda breve); il 9B solo col telefono in carica.
+  const RUOLI = [
+    { k: "difficile", nome: "Casi difficili", id: "Qwen3.5-9B-q4f16_1-MLC", cosa: "pareri, sanatorie, vincoli, testi lunghi (solo col telefono in carica)" },
+    { k: "scrivere", nome: "Scrivere", id: "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC", cosa: "bozze, lettere, email, relazioni, riassunti" },
+    { k: "calcoli", nome: "Conti e ragionamenti", id: "Phi-4-mini-instruct-q4f16_1-MLC", cosa: "preventivi, stime, superfici, percentuali" },
+    { k: "veloce", nome: "Risposte rapide", id: "gemma-4-E2B-it-q4f16_1-MLC", cosa: "domande brevi: usa quello già pronto, senza cambiare" },
+    { k: "generale", nome: "Tutto il resto", id: "", cosa: "il modello che hai scelto con «Usa» (di base Qwen 3.5 4B)" },
+  ];
+  function ruolo(d) {
+    const t = String(d || "").toLowerCase();
+    if (t.length > 900 || /interpret|parere|conformit|difformit|sanatori|abus|contenzios|ricors|vincol|sismic|accertamento di conformit/.test(t)) return "difficile";
+    if (/\bscriv|bozza|lettera|e-?mail|\bmail\b|relazione|comunicazione|riassum|rispondi al cliente/.test(t)) return "scrivere";
+    if (/calcol|quanto cost|preventiv|\bstima|computo|\bmq\b|€|percentual|superficie|volume|\d\s*[x×*]\s*\d/.test(t)) return "calcoli";
+    if (t.length < 160) return "veloce";
+    return "generale";
+  }
+  const staffAttiva = () => ls("loc_staff") !== "0";
+  let ULT = null, MC = { t: 0, v: {} };
+  async function cambia(id) {
+    if (CARICATO === id && P.grande) return;
+    if (C.grande) { try { await C.grande; } catch (x) { /* se non partiva, si riparte */ } }
+    const e = P.grande; P.grande = null; C.grande = null; stato.grande = ""; CARICATO = "";
+    if (e && e.unload) { try { await e.unload(); } catch (x) { /* già libero */ } }
+    FORZ = id;
+  }
+  async function instrada(domanda) {
+    if (!staffAttiva() || !haWebGPU()) return;
+    const k = ruolo(domanda), R = RUOLI.find((x) => x.k === k), base = ls("loc_grande_mod") || scelto() || M.grande.id;
+    if (Date.now() - MC.t > 60000) { MC = { t: Date.now(), v: await inMemoria() }; }
+    let id = R.id || base;
+    if (k === "difficile" && !(await batteria() || {}).carica) id = base; // il 9B scalda e consuma: solo in carica
+    if (k === "veloce") id = CARICATO && P.grande ? CARICATO : base;
+    if (!MC.v[id]) id = MC.v[base] || CARICATO === base ? base : id; // modello non scaricato: ripiego sul modello di base, mai download di nascosto
+    if (!MC.v[id] && id !== CARICATO) return;
+    ULT = { ruolo: k, id, d: Date.now() };
+    if (id !== CARICATO || !P.grande) await cambia(id);
+  }
   // 🔁 cambia modello: libera la memoria del vecchio, il nuovo si prepara alla prossima domanda (o subito con «Usa»)
   async function scegli(id) {
     if (!CAT.some((x) => x.id === id)) throw new Error("modello sconosciuto");
-    ls("loc_scelto", id); ls("loc_grande_mod", id);
+    ls("loc_scelto", id); ls("loc_grande_mod", id); FORZ = ""; CARICATO = "";
     if (C.grande) { try { await C.grande; } catch (x) {} } // un caricamento in corso finisce prima: poi si libera, mai due modelli insieme nella memoria grafica
     const e = P.grande; P.grande = null; C.grande = null; stato.grande = "";
     if (e && e.unload) { try { await e.unload(); } catch (x) {} }
@@ -118,6 +158,7 @@
   }
   async function elimina(id) {
     const W = await libWebLLM();
+    if (FORZ === id) FORZ = "";
     if (P.grande && (ls("loc_grande_mod") === id)) { try { await P.grande.unload(); } catch (e) {} P.grande = null; C.grande = null; stato.grande = ""; }
     await W.deleteModelAllInfoInCache(id);
     const B = banco(); delete B[id]; ls("loc_banco", JSON.stringify(B));
@@ -150,5 +191,6 @@
   async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
   async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
   window.Locale = { M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
-    cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare };
+    cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
+    staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
 })();

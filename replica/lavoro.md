@@ -913,3 +913,9 @@ Controlli fatti: radar_bot, home_widget TUTTO OK, guardia_web, controlli_base, g
 - ⚖️ `docs/norme.js` (Altro → Norme, `window.Norme`): cerca negli articoli (radice grezza, «art. 22», titolo pesa di più), «Cosa è cambiato» con parole tolte/aggiunte, «Confronta due testi» (incollati o due documenti della Biblioteca, `BIBLIO.testo(id)`; sui testi lunghi confronto per frasi). Nessuna IA.
 - Test: `replica/test/norme_bot.py`, `e2e/norme.py` (8876, dati in `e2e/dati/norme/`).
 Controlli fatti: norme_bot, e2e/norme, biblioteca, guardia_web, controlli_base, ESLint.
+
+## v234 (11/12/2026) — Staffetta tra i modelli sul telefono
+- Francesco ha detto sì alla proposta («la staffetta è bellissima, li scarico tutti o quasi»). `docs/locale.js`: `RUOLI`, `ruolo(domanda)`, `instrada()` dentro `genera()`: un solo modello alla volta in memoria (12 GB), scelto per il mestiere: casi difficili → Qwen 3.5 9B (solo col telefono in carica), scrivere → Ministral 3B, conti → Phi-4 mini, domande brevi → quello già in memoria (non si cambia), il resto → il modello scelto con «Usa». Solo modelli già scaricati (mai download di nascosto); se il modello del ruolo manca si ripiega sul modello di base; la staffetta non può mai impedire la risposta. `Locale.staffetta`.
+- `docs/assistenti.js`: interruttore «Staffetta tra i modelli» con la tabella dei ruoli e l'ultima scelta nel pannello IA sul telefono; chiave `loc_staff` (nel backup). «Usa» azzera la scelta automatica.
+- Test: `e2e/staffetta.py` (8877). Il cambio vero di modello richiede WebGPU: da provare sul telefono.
+Controlli fatti: staffetta, home_widget, norme, biblioteca, guardia_web, controlli_base, ESLint.
