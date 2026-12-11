@@ -147,3 +147,5 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 3. Mai cancellare una voce: se è fatta o scartata resta, con lo stato.
 
 - v248 FATTO: profili di lavoro (💼 Lavoro, 🏗️ Cantiere, 🔋 Risparmio) = tre tasti in cima alla Home che cambiano ordine e riquadri. Limite: cambiano solo la Home, non spengono bot o IA. Da valutare: far cambiare ai profili anche IA/notifiche.
+
+- v249 FATTO: comandi vocali nella barra della Home (idea 17, parte semplice): 🎤 con la dettatura del telefono, comandi riconosciuti SENZA IA (apri catalogo/pianificazione/registri/regole/cassaforte/rapporto/mappe senza internet, «profilo cantiere»…), il resto va al tecnico. Non ancora: FunctionGemma locale per capire frasi libere; Whisper come ripiego se la dettatura del telefono manca.

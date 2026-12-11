@@ -981,3 +981,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v248 — Profili di lavoro nella Home
 - `home.js`: tre tasti in cima alla Home (Lavoro = ordine automatico, Cantiere = scadenze e pratiche prima, niente notizie/IA/salute, Risparmio = solo giornata, scadenze, pratiche). Usano la stessa memoria di «Personalizza» (`home_w`) più `home_prof`; «Ordine automatico» toglie il profilo. Backup: `home_prof` incluso. API `HOME.applicaProfilo`. Prova: `e2e/profili.py` (porta 8891); `home_widget.py` verde.
+
+## v249 — Comandi vocali nella barra della Home
+- `home.js`: tasto 🎤 accanto a ➤ (dettatura `SpeechRecognition` it-IT, un tocco per parlare e uno per fermare). Alla fine il testo va in `esegui()`: nuovi comandi senza IA per i pannelli di Altro e per `profilo lavoro|cantiere|risparmio`; il resto va al tecnico come prima. Se la dettatura non c'è, la barra suggerisce il microfono della tastiera. CSS `.hm-mic`. Prova: `e2e/voce_home.py` (porta 8892, dettatura finta); `home_widget.py` verde. Da provare sul telefono vero.

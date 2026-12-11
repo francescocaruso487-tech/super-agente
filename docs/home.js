@@ -32,13 +32,20 @@
     if (/^(apri )?(la )?biblioteca\b|^cerca nei (miei )?document/.test(l) && window.BIBLIO) { window.BIBLIO.apri(); return "biblioteca"; }
     if (/^(apri )?(le )?notizie$/.test(l)) { window.vaiTab("novita"); return "notizie"; }
     if (/^(apri )?(lo )?studio$|^(apri )?(le )?pratiche$/.test(l)) { window.vaiTab("studio"); return "studio"; }
+    // v249: comandi a voce per i pannelli di Altro e per i profili
+    const PAN = [[/profilo\s+(lavoro|cantiere|risparmio)/, null], [/catalogo|strumenti/, "Catalogo"], [/pianific|bacheca|carico di lavoro/, "Pianifica"], [/registr[oi]/, "RegistriMestiere"], [/regole/, "Regole"], [/cassaforte/, "Cassaforte"], [/rapporto( di zona)?/, "Rapporto"], [/mapp[ae] senza internet|zone offline|mappe offline/, "MappeOffline"]];
+    if ((m = l.match(/^(apri |vai a |mostra )?(il |la |le |i |lo )?(.+)$/)) && /^(apri|vai|mostra|profilo|metti)/.test(l)) {
+      for (const [re, nome] of PAN) { const r = l.match(re); if (!r) continue;
+        if (!nome) { if (window.HOME && window.HOME.applicaProfilo) { window.HOME.applicaProfilo(r[1]); return "profilo"; } continue; }
+        if (window[nome] && window[nome].apri) { window[nome].apri(); return nome; } }
+    }
     if (window.chiediAlVolo) { window.chiediAlVolo(q); return "tecnico"; }
     window.vaiTab("studio"); return "studio";
   }
 
   // ---------- riquadri ----------
   const W = {
-    barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button class="hm-vai" aria-label="Invia">➤</button></form>
+    barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cerca superbonus", "calcoli", "verifica partita IVA"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>`,
     giornata: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
@@ -154,9 +161,22 @@
     e.preventDefault(); const i = $("#hm-q"), q = i ? i.value : ""; if (!q.trim()) return;
     i.value = ""; bozzaBarra = ""; i.blur(); esegui(q);
   });
+  // 🎤 v249: «premi e parla» con la dettatura del telefono; il testo resta nella barra, parte da solo solo se è un comando riconosciuto (nessuna IA consumata)
+  let sr = null;
+  function parla(btn) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, i = $("#hm-q");
+    if (!SR) { if (i) { i.placeholder = "Dettatura non disponibile qui: usa il microfono della tastiera"; i.focus(); } return; }
+    if (sr) { try { sr.stop(); } catch (e) {} return; }
+    sr = new SR(); sr.lang = "it-IT"; sr.interimResults = true; sr.continuous = false; let fin = "";
+    btn.classList.add("on"); btn.textContent = "■";
+    sr.onresult = (ev) => { let t = ""; for (const r of ev.results) { t += r[0].transcript; if (r.isFinal) fin = t; } if (i) { i.value = t; bozzaBarra = t; } };
+    const chiudi = () => { sr = null; btn.classList.remove("on"); btn.textContent = "🎤"; const q = ((i && i.value) || fin || "").trim(); if (q && i) { i.value = ""; bozzaBarra = ""; esegui(q); } };
+    sr.onend = chiudi; sr.onerror = () => { /* onend chiude */ };
+    try { sr.start(); } catch (e) { sr = null; btn.classList.remove("on"); btn.textContent = "🎤"; }
+  }
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-mic], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
@@ -167,6 +187,7 @@
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
     if (d.hmDiario) { if (d.hmDiario === "vuota") { localStorage.removeItem(DIARIO); disegna(); } else { let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } const tx = "Errori registrati dall'app Super Agente:\n" + L.map((x) => `${new Date(x.t).toISOString()} v${x.v} ${x.m} (${x.d})${x.n > 1 ? " x" + x.n : ""}`).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { t.textContent = "Copiato"; }, () => { t.textContent = "Non riesco a copiare"; }); } return; }
     if (d.hmBackup != null) { if (window.esportaStudio) window.esportaStudio(); setTimeout(disegna, 1500); return; }
+    if (d.hmMic != null) { parla(t); return; }
     if (d.hmProf) { applicaProfilo(d.hmProf); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
     if (d.hmFine != null) { pers = false; disegna(); return; }
