@@ -46,6 +46,15 @@ with sync_playwright() as p:
     ev("(c)=>Cassaforte.importaCopia(c)", copia) if False else pg.evaluate("(c)=>Cassaforte.importaCopia(c)", copia)
     ok(ev("Cassaforte.stato()") == "chiusa", "copia importata: cassaforte chiusa")
     ok("non è una copia" in prova("localStorage.clear();Cassaforte.importaCopia('{\"a\":1}')"), "file sbagliato rifiutato")
+    # ciclo completo: riattivare con una parola nuova, disattivare di nuovo, le chiavi restano
+    ev("localStorage.clear()"); ev("localStorage.setItem('ass_okey','\"sk-CICLO\"')")
+    for giro in range(2):
+        ev("Cassaforte.abilita('ParolaNuova%d','ParolaNuova%d')" % (giro, giro)); ev("Cassaforte.blocca()")
+        ok(ev("localStorage.getItem('ass_okey')") is None, f"giro {giro+1}: attivata e chiusa")
+        ev("Cassaforte.disabilita('ParolaNuova%d')" % giro)
+        ok(ev("JSON.parse(localStorage.getItem('ass_okey'))") == "sk-CICLO" and ev("Cassaforte.stato()") == "nessuna", f"giro {giro+1}: disattivata, chiave intatta")
+    pg.evaluate("document.querySelector('[data-cassaforte]').click()"); pg.wait_for_timeout(300)
+    ok("Attiva la cassaforte" in pg.inner_text("#cas-ov"), "il pannello offre di riattivarla")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()
 print("TUTTO OK" if not KO else f"{len(KO)} KO"); sys.exit(1 if KO else 0)

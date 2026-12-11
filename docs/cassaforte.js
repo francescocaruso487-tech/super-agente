@@ -81,7 +81,7 @@
       ${st !== "nessuna" ? `<button class="mini" data-cas-copia>⬇️ Scarica la copia cifrata</button>${S.copiata ? "" : `<small class="ass-nota"> Consigliato: tienila al sicuro (serve la stessa parola d'ordine).</small>`}
         ${st === "chiusa" || !CK ? `<input class="ass-in" type="password" data-cas-p1 placeholder="Parola d'ordine" autocomplete="current-password"><button class="mini ass-si" data-cas-sb>${st === "chiusa" ? "Sblocca" : "Sblocca per poter richiudere"}</button>` : `<button class="mini ass-si" data-cas-bl>🔒 Chiudi adesso</button>`}
         <h3 class="bib-h">Chiusura automatica</h3><select class="ass-in" data-cas-min>${[[0, "Appena esco dall'app"], [5, "Dopo 5 minuti fuori dall'app"], [15, "Dopo 15 minuti fuori dall'app"], [60, "Dopo 1 ora fuori dall'app"]].map(([v, l]) => `<option value="${v}"${m === v ? " selected" : ""}>${l}</option>`).join("")}</select>
-        <h3 class="bib-h">Togliere la cassaforte</h3><input class="ass-in" type="password" data-cas-p3 placeholder="Parola d'ordine" autocomplete="current-password"><button class="mini" data-cas-off>Togli la cassaforte (chiavi di nuovo in chiaro)</button>` : `<h3 class="bib-h">Hai già una copia?</h3><input class="ass-in" type="file" accept=".json,application/json" data-cas-file>`}</div>`;
+        <h3 class="bib-h">Disattivare la cassaforte</h3><p class="ass-nota">Puoi spegnerla e riaccenderla quando vuoi, anche con una parola d'ordine nuova: le chiavi non si perdono.</p><input class="ass-in" type="password" data-cas-p3 placeholder="Parola d'ordine" autocomplete="current-password"><button class="mini" data-cas-off>Disattiva la cassaforte (chiavi di nuovo in chiaro)</button>` : `<h3 class="bib-h">Hai già una copia?</h3><input class="ass-in" type="file" accept=".json,application/json" data-cas-file>`}</div>`;
   }
   function apri() { let o = $("#cas-ov"); if (!o) { o = document.createElement("div"); o.id = "cas-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Cassaforte delle chiavi"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; render(); }
   function chiudi() { const o = $("#cas-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
@@ -105,7 +105,7 @@
     if (b("[data-cas-copia]")) { try { scaricaCopia(); S.copiata = true; S.msg = "Copia scaricata."; } catch (x) { S.msg = x.message; } render(); return; }
     if (b("[data-cas-sb]")) { await prova(async () => { const n = await sblocca(val("[data-cas-p1]")); return `Sbloccata: ${n} chiavi pronte.`; }); return; }
     if (b("[data-cas-bl]")) { await prova(async () => { await blocca(); return "Chiusa: le chiavi non sono più in chiaro."; }); return; }
-    if (b("[data-cas-off]")) { await prova(async () => { await disabilita(val("[data-cas-p3]")); return "Cassaforte tolta."; }); }
+    if (b("[data-cas-off]")) { await prova(async () => { await disabilita(val("[data-cas-p3]")); return "Cassaforte disattivata: le chiavi sono di nuovo in chiaro. Puoi riattivarla quando vuoi."; }); }
   });
   document.addEventListener("change", (e) => {
     if (e.target.matches && e.target.matches("[data-cas-min]")) { localStorage.setItem("ass_cass_min", e.target.value); return; }
