@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", scorciatoie: "✨ Scorciatoie" };
+  const NOMI = { barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let bozzaBarra = ""; // quello che sta scrivendo nella barra: resta anche se la Home si ridisegna (regola: il suo testo non si tocca)
@@ -70,15 +70,27 @@
       if (es && typeof es === "object") { const L = Object.entries(es).filter(([, v]) => v && v.tot).sort((a, b) => b[1].ok - a[1].ok).slice(0, 3); if (L.length) esame = `<p class="hm-riga">📝 Ultimo esame: ${L.map(([k, v]) => `${esc(k === "telefono" ? "telefono" : k)} ${v.ok}/${v.tot}`).join(" · ")}</p>`; }
       return `<p class="hm-riga">📱 IA sul telefono: ${loc}</p><p class="hm-riga">🔒 Modalità riservata: ${ris ? "<b>accesa</b> (le tue domande restano sul telefono)" : "spenta"}</p>${esame}<div class="hm-es"><button class="chip" data-hm-ia="chiavi">Chiavi ed esame delle IA</button><button class="chip" data-hm-ia="telefono">IA sul telefono</button></div>`;
     },
+    // 🩺 v231 i sistemi dietro l'app: archivio protetto, spazio, copia di sicurezza, versione e dati (si riempie da solo, senza rete)
+    sistema: () => { setTimeout(salute, 0); const b = +leggi("ass_ultimo_backup", 0), gg = b ? Math.floor((Date.now() - b) / 864e5) : null;
+      return `<div id="hm-sis"><p class="hm-riga">Controllo…</p></div><p class="hm-riga">💾 Copia di sicurezza: ${b ? (gg === 0 ? "fatta oggi" : `${gg} giorn${gg === 1 ? "o" : "i"} fa`) : "mai fatta"}${gg == null || gg > 7 ? " · <b>conviene farla</b>" : ""}</p>
+        <div class="hm-es"><button class="chip" data-hm-backup>Fai la copia ora</button></div>`; },
     scorciatoie: () => `<div class="hm-griglia">${[["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"], ["biblioteca", "📚", "Biblioteca"], ["scanner", "📷", "Scanner"], ["altro", "🧰", "Altro"], ["home-ia", "🧠", "IA"]].map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div>`,
   };
 
+  async function salute() {
+    const el = $("#hm-sis"); if (!el) return; const R = [];
+    try { const p = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false; R.push(p ? "📌 Archivio protetto: il telefono non cancella i tuoi dati" : "📌 Archivio non ancora protetto: tocca «Proteggi» in IA sul telefono"); } catch (e) {}
+    try { const s = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (s && s.usage != null) R.push(`💾 Spazio usato dall'app: ${(s.usage / 1048576).toFixed(0)} MB${s.quota ? ` su ${(s.quota / 1073741824).toFixed(0)} GB disponibili` : ""}`); } catch (e) {}
+    const ag = ($("#aggiornato") || {}).textContent || "";
+    R.push(`🔄 Versione ${esc(window.VERSIONE_APP || "?")}${ag && !/Caricamento/.test(ag) ? " · " + esc(ag.replace(/\s*·.*$/, "")) : ""}`);
+    if ($("#hm-sis")) $("#hm-sis").innerHTML = R.map((x) => `<p class="hm-riga">${x}</p>`).join("");
+  }
   // ordine automatico: barra sempre prima; poi secondo ora e urgenza
   function ordineAuto(S) {
     const h = new Date().getHours(), urgente = S && S.scadute.length;
     let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
     if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
-    return ["barra", ...o, "ia", "scorciatoie"];
+    return ["barra", ...o, "ia", "scorciatoie", "sistema"];
   }
   function ordine(S) {
     const c = leggi("home_w", null);
@@ -111,7 +123,7 @@
   });
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on]");
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup]");
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
@@ -120,6 +132,7 @@
     if (d.hmTab) { window.vaiTab(d.hmTab); return; }
     if (d.hmSc) { const k = d.hmSc; if (k === "mappa") esegui("mappa"); else if (k === "calcoli") esegui("calcoli"); else if (k === "verifiche") esegui("verifiche"); else if (k === "scanner") { if (window.Scanner) window.Scanner.apri({}); } else if (k === "biblioteca") { if (window.BIBLIO) window.BIBLIO.apri(); } else if (k === "home-ia") { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio("chiavi"); window.scrollTo(0, 0); } else window.vaiTab(k); return; }
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
+    if (d.hmBackup != null) { if (window.esportaStudio) window.esportaStudio(); setTimeout(disegna, 1500); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
     if (d.hmFine != null) { pers = false; disegna(); return; }
     if (d.hmAuto != null) { localStorage.removeItem("home_w"); pers = false; disegna(); return; }

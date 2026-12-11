@@ -1249,3 +1249,6 @@ html .ol-viewport,.bim-c{touch-action:none}
 .scan-mini .mini{position:absolute;top:2px;right:2px;margin:0;padding:2px 7px}
 /* 📚 v230 vicende */
 .pop-vic{border-left:2px solid var(--brand);margin:4px 0 8px 6px;padding-left:8px}.pop-vic .pop-rel.on{opacity:1}.pop-vic .pop-rel.on b{font-weight:600}
+/* 🗺️ v231 territorio in mappa */
+.mp-tab{border-collapse:collapse;margin:6px 0;font-size:calc(13px*var(--ts,1));width:100%}.mp-tab th,.mp-tab td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line)}.mp-tab td:first-child,.mp-tab th:first-child{text-align:left}
+.mp-fonte{display:block;color:var(--mute);margin-top:6px}

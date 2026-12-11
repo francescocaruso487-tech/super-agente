@@ -535,17 +535,77 @@
   }
 
   // ---------- apertura ----------
+  // 🗺️ v231 territorio (bot scripts/territorio.py, solo Campania): ⛽ distributori con i prezzi MIMIT, 🔌 colonnine OSM, 🧭 confini ISTAT
+  const TER = {};
+  async function datiTer(nome) { if (!TER[nome]) TER[nome] = fetch(`data/${nome}.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null); return TER[nome]; }
+  const euroL = (v) => (v == null ? "—" : v.toFixed(3).replace(".", ","));
+  const CARB = { B: "Benzina", G: "Gasolio", L: "GPL", M: "Metano" };
+  // stili fatti una volta sola (con ~2000 distributori creare stili a ogni fotogramma fa scattare la mappa)
+  const ST = {};
+  const stileUna = (k, fn) => ST[k] || (ST[k] = fn());
+  const inCarica = {};
+  async function disegnaTerritorio() {
+    if (!map) return;
+    for (const k of ["confini", "carb", "ricar"]) { if (G.S[k]) G.S[k].setVisible(!!strati[k]); }
+    const passi = [
+      ["confini", "confini_campania", (d) => Array.isArray(d.comuni), "I confini dei Comuni arrivano col primo giro del bot (ogni mattina).", (d) => {
+        const src = G.strato("confini", 3).getSource(), fmt = new ol.format.GeoJSON(), linea = new ol.style.Stroke({ color: "rgba(30,41,59,.75)", width: 1.6, lineDash: [6, 4] }), solo = new ol.style.Style({ stroke: linea });
+        d.comuni.forEach((c) => { const f = new ol.Feature(fmt.readGeometry({ type: "MultiPolygon", coordinates: c.g }, { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" })); f.set("comune", c);
+          const conNome = new ol.style.Style({ stroke: linea, text: new ol.style.Text({ text: c.n, font: "600 12px system-ui, sans-serif", fill: new ol.style.Fill({ color: "#1e293b" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }) }) });
+          f.setStyle((ft, res) => (res < 40 ? conNome : solo)); src.addFeature(f); });
+      }],
+      ["carb", "carburanti", (d) => Array.isArray(d.impianti), "I prezzi dei carburanti arrivano col primo giro del bot (ogni mattina dopo le 8).", (d) => {
+        const L = G.strato("carb", 30); L.setMinZoom(10.5); const src = L.getSource(), med = d.medie_self || {};
+        d.impianti.forEach((x) => { const k = x.pr.B ? "B" : x.pr.G ? "G" : Object.keys(x.pr)[0], self = (x.pr[k] || [])[0], v = self ?? (x.pr[k] || [])[1], m = (med[x.p] || {})[k];
+          const col = self == null || m == null ? "#64748b" : self <= m - 0.02 ? "#16a34a" : self >= m + 0.03 ? "#dc2626" : "#d97706"; // colore solo col prezzo self (la media è dei self)
+          const f = new ol.Feature(new ol.geom.Point(G.da(x.la, x.lo))); f.set("carb", x); let et = null;
+          f.setStyle((ft, res) => { const sp = stileUna("c" + col, () => spillo(col, "⛽")); if (res >= 20) return sp; if (!et) et = etichetta(`${(x.b || "").slice(0, 12)} ${euroL(v)}`); return [sp, et]; }); src.addFeature(f); });
+      }],
+      ["ricar", "colonnine", (d) => Array.isArray(d.colonnine), "Le colonnine arrivano col primo giro del bot (ogni mattina).", (d) => {
+        const L = G.strato("ricar", 31); L.setMinZoom(9.5); const src = L.getSource();
+        d.colonnine.forEach((x) => { const f = new ol.Feature(new ol.geom.Point(G.da(x.la, x.lo))); f.set("ricar", x); const col = x.kw >= 50 ? "#7c3aed" : "#0891b2"; f.setStyle(stileUna("r" + col, () => spillo(col, "🔌"))); src.addFeature(f); });
+      }],
+    ];
+    for (const [k, file, buono, avviso, disegna] of passi) {
+      if (!strati[k] || G.S[k] || inCarica[k]) continue;
+      inCarica[k] = true;
+      try {
+        const d = await datiTer(file);
+        if (!map) return;
+        if (!d || !buono(d)) { delete TER[file]; avvisoTer(avviso); continue; } // senza rete il service worker può dare «{}»: si riprova la prossima volta
+        disegna(d); G.S[k].setVisible(!!strati[k]); // spento mentre arrivava il file: resta spento
+      } catch (e) { avvisoTer("Strato non disponibile ora: " + (e.message || e)); } finally { inCarica[k] = false; }
+    }
+  }
+  function avvisoTer(t) { const a = $("#mp-avviso"); if (a) { a.textContent = t; a.hidden = false; setTimeout(() => { if (a.textContent === t) a.textContent = ""; }, 6000); } }
+  async function schedaTer(ft) {
+    const x = ft.get("carb"), r = ft.get("ricar"), vai = (la, lo) => `<a class="pop-btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">Portami qui</a>`;
+    if (x) {
+      const d = await datiTer("carburanti"), med = ((d && d.medie_self) || {})[x.p] || {};
+      // i 3 più economici entro 5 km per lo stesso carburante (benzina, se no gasolio)
+      const k = x.pr.B ? "B" : "G", vicini = ((d && d.impianti) || []).filter((y) => y.id !== x.id && y.pr[k] && y.pr[k][0] && Math.hypot((y.la - x.la) * 111, (y.lo - x.lo) * 84) < 5).sort((a, b) => a.pr[k][0] - b.pr[k][0]).slice(0, 3);
+      pannello(`<b>⛽ ${esc(x.b || "")} · ${esc(x.n || "")}</b><small>${esc(x.i || "")}, ${esc(x.c || "")} (${esc(x.p)}) · prezzi del ${esc(String(x.d || "").split("-").reverse().join("/"))}</small>
+        <table class="mp-tab"><tr><th></th><th>self</th><th>servito</th><th>media ${esc(x.p)}</th></tr>${Object.keys(CARB).filter((c) => x.pr[c]).map((c) => `<tr><td>${CARB[c]}</td><td>${euroL(x.pr[c][0])}</td><td>${euroL(x.pr[c][1])}</td><td>${euroL(med[c])}</td></tr>`).join("")}</table>
+        ${vicini.length ? `<small>Più economici entro 5 km (${CARB[k]} self): ${vicini.map((y) => `${esc(y.b)} ${esc(y.c)} ${euroL(y.pr[k][0])}`).join(" · ")}</small>` : ""}
+        <div class="mp-az">${vai(x.la, x.lo)}</div><small class="mp-fonte">Fonte: prezzi comunicati dai gestori al Ministero (MIMIT, open data). Il prezzo alla pompa può essere cambiato.</small>`);
+      return;
+    }
+    if (r) {
+      pannello(`<b>🔌 ${esc(r.n || r.op || "Colonnina di ricarica")}</b><small>${[r.op && "Gestore: " + r.op, r.cap && r.cap + " posti", r.prese.length && "Prese: " + r.prese.join(", "), r.kw && "fino a " + r.kw + " kW", r.fee === "no" ? "gratuita" : r.fee === "yes" ? "a pagamento" : "", r.h && "Orari: " + r.h].filter(Boolean).map(esc).join(" · ") || "Dettagli non indicati in OpenStreetMap"}</small>
+        <div class="mp-az">${vai(r.la, r.lo)}</div><small class="mp-fonte">Fonte: © OpenStreetMap. Disponibilità in tempo reale non nota: controlla nell'app del gestore.</small>`);
+    }
+  }
   async function apri(opz = {}) {
-    ctx = opz; strati = Object.assign({ part: true, fabb: true, fogli: false, omi: true, sat: false, rischio: false, prat: true, foto: true }, ls.get("mappa_strati", {})); strati.anni = false;
+    ctx = opz; strati = Object.assign({ part: true, fabb: true, fogli: false, omi: true, sat: false, rischio: false, prat: true, foto: true, confini: false, carb: false, ricar: false }, ls.get("mappa_strati", {})); strati.anni = false;
     let el = $("#mappa-sheet"); if (el) el.remove();
     el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
     el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
       <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["anni", "🕰️ Com'era"]].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button><button class="chip${ls.get("mappa_altri", false) ? " on" : ""}" data-mp="altri">🗂️ Strati e attrezzi</button>
-        <div class="mp-altri"${ls.get("mappa_altri", false) ? "" : " hidden"}>${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="cammina">👣 Rilievo camminando</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}<button class="chip" data-mp="offline">📥 Zona senza internet</button></div></div>
+        <div class="mp-altri"${ls.get("mappa_altri", false) ? "" : " hidden"}>${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["confini", "🧭 Confini dei Comuni"], ["carb", "⛽ Carburanti"], ["ricar", "🔌 Colonnine"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="cammina">👣 Rilievo camminando</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}<button class="chip" data-mp="offline">📥 Zona senza internet</button></div></div>
       <div id="mp-anni" class="mp-anni" hidden></div>
       <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
-      <div class="mp-attr">Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar · Foto storiche © Esri Wayback, Geoportale Nazionale (MASE) · Sentinel-2 © Copernicus</div>`;
+      <div class="mp-attr">Confini © ISTAT/openpolis (CC BY 4.0) · Carburanti © MIMIT (IODL 2.0) · Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar · Foto storiche © Esri Wayback, Geoportale Nazionale (MASE) · Sentinel-2 © Copernicus</div>`;
     document.body.appendChild(el); MP.aperta = true;
     try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
     G.S = {}; img = null; satL = null; risL = []; io = null; segui = false; stoL = null; AN.scelto = ""; AN.conf = false;
@@ -554,9 +614,9 @@
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
     aggiornaWms(); applicaStrati();
     map.on("moveend", aggiornaWms);
-    map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") ? f : null), { hitTolerance: 10 }); if (ft) return segnaposto(ft); tocco(la, lo); });
+    map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
-    avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti();
+    avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti(); disegnaTerritorio();
     el.addEventListener("click", clic);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
@@ -777,7 +837,7 @@
     const og = t.closest("[data-mp-omg]"); if (og && ultimo) { OMB.g = og.dataset.mpOmg; mostraOmbre(ultimo); return; }
     const ay = t.closest("[data-mp-anno]"); if (ay) { AN.scelto = AN.scelto === ay.dataset.mpAnno ? "" : ay.dataset.mpAnno; return mettiAnno(); }
     if (t.closest("[data-mp-conf]")) { AN.conf = !AN.conf; return mettiAnno(); }
-    if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else if (["sat", "rischio", "prat", "foto"].includes(k)) applicaStrati(); else aggiornaWms(); return; }
+    if (st) { const k = st.dataset.mpStrato; strati[k] = !strati[k]; ls.put("mappa_strati", strati); st.classList.toggle("on", strati[k]); if (k === "omi") disegnaOmi(); else if (["confini", "carb", "ricar"].includes(k)) disegnaTerritorio(); else if (["sat", "rischio", "prat", "foto"].includes(k)) applicaStrati(); else aggiornaWms(); return; }
     const pr = t.closest("[data-mp-prat]"); if (pr && ctx.apriPratica) { const id = pr.dataset.mpPrat; chiudi(); ctx.apriPratica(id); return; }
     const b = t.closest("[data-mp]"); if (!b) return; const az = b.dataset.mp;
     if (az === "chiudi") { chiudi(); return; }
@@ -899,5 +959,6 @@
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
   MP.indietro = () => chiudiInfo() || chiudi();
   Object.assign(MP, { particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
+  MP._map = () => map; MP._schedaTer = schedaTer; // per le prove automatiche
   window.Mappa = MP;
 })();

@@ -1,0 +1,36 @@
+name: Territorio per la mappa
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: territorio
+  cancel-in-progress: false
+jobs:
+  territorio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Carburanti, colonnine e confini (Campania)
+        continue-on-error: true
+        run: python scripts/territorio.py
+      - name: Salva i dati
+        run: |
+          git config user.name "rassegna-bot"
+          git config user.email "bot@users.noreply.github.com"
+          for f in carburanti colonnine confini_campania; do [ -f docs/data/$f.json ] && git add docs/data/$f.json; done
+          git diff --cached --quiet && exit 0
+          git commit -m "Territorio per la mappa"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
