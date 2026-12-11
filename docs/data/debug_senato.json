@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-11T19:11:44Z",
+ "quando": "2026-12-11T20:10:44Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
@@ -11,11 +11,44 @@
   },
   {
    "fonte": "sito del Senato",
-   "errore": "sito del Senato: ValueError: gruppo non trovato: FI"
+   "errore": "sito del Senato: ValueError: gruppo non trovato: FdI"
   },
   {
    "fonte": "Wikidata",
-   "errore": "Wikidata: ReadTimeout: HTTPSConnectionPool(host='query.wikidata.org', port=443): Read timed out. (read timeout=90)"
+   "righe": [
+    [
+     "Forza Italia",
+     18
+    ],
+    [
+     "Civici d'Italia",
+     6
+    ],
+    [
+     "Fratelli d'Italia",
+     8
+    ],
+    [
+     "Per le Autonomie",
+     5
+    ],
+    [
+     "Partito Democratico",
+     6
+    ],
+    [
+     "Gruppo misto nella XIX legislatura",
+     5
+    ],
+    [
+     "Movimento 5 Stelle",
+     3
+    ]
+   ]
+  },
+  {
+   "fonte": "Wikidata",
+   "errore": "Wikidata: ValueError: gruppo non trovato: Lega"
   }
  ],
  "sparql_errori": [
