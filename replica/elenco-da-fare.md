@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v243 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v244 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -39,7 +39,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v243 (11/12/2026)
 | 24 | Sopralluogo a voce + relazione | DA FARE | M | |
 | 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
 | 26 | Rapporto completo di una zona | DA FARE (prossimi) | M | In coda concordata |
-| 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
+| 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE v244 | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
 | 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
 | 29 | Registro dell'auto | PARZIALE v242 | B | Il registro «Manutenzioni e garanzie» vale anche per l'auto (tagliandi, scadenze); rifornimenti e consumi: da fare |
 | 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione da fare |
@@ -69,7 +69,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v243 (11/12/2026)
 | Fatti con stato | FATTO v238 | |
 | Biblioteca che si riempie da sola | FATTO v238 | Norme, novità, sentenze; ogni 7 giorni |
 | Pannello unico delle attività programmate | PARZIALE v239 | Catalogo strumenti mostra i dati dei bot; ultimo controllo e errori delle missioni: da fare |
-| Cifratura locale (WebCrypto) + sblocco impronta (WebAuthn) | DA FARE (in coda) | Rischio perdita chiavi: fare con esportazione di sicurezza |
+| Cifratura locale (WebCrypto) + sblocco impronta (WebAuthn) | PARZIALE v244 | Cifratura delle chiavi fatta; cifratura di pratiche/documenti e impronta: IDEA |
 | Profili di lavoro (lavoro, cantiere, risparmio) | DA FARE (in coda) | |
 | Comandi vocali nella barra | DA FARE (in coda) | Vedi n. 17 |
 | Archivio versioni dei documenti | DA FARE | |
@@ -83,7 +83,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v243 (11/12/2026)
 | Voce | Stato | Pri | Note |
 |---|---|---|---|
 | Catalogo strumenti con stato, prove, alternative | FATTO v239 | A | Altro → Catalogo strumenti |
-| Chiavi cifrate | DA FARE | A | In coda |
+| Chiavi cifrate (cassaforte con parola d'ordine, PBKDF2+AES-GCM, copia cifrata scaricabile, prova di decifratura prima di togliere il chiaro) | FATTO v244 | A | Altro → Cassaforte delle chiavi. Restano fuori password H24 e token Telegram; sblocco con impronta (WebAuthn): IDEA, rischio di perdere l'accesso |
 | Bacheca a colonne + cronoprogramma della singola pratica | FATTO (già c'erano, v100+) | A | Bacheca con 5 fasi e Gantt dei compiti per pratica |
 | Pianificazione di tutte le pratiche: carico settimane, linea del tempo, rischi, ore lavorate | FATTO v240 | A | Altro → Pianificazione; ore in `ass_ore` |
 | Rischi, ore lavorate, carico di lavoro | FATTO v240 | M | Dipendenze tra compiti, traguardi sulla linea, ore per cliente/fattura: da fare |

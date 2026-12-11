@@ -31,6 +31,7 @@
     { g: "Sul telefono", id: "pianifica", n: "Pianificazione", f: "Carico delle settimane, linea del tempo, rischi e ore di tutte le pratiche.", mod: "Pianifica", alt: "Bacheca e cronoprogramma di ogni pratica" },
     { g: "Sul telefono", id: "registri", n: "Registri del mestiere", f: "Diario di cantiere, non conformità, manutenzioni, garanzie, preventivi.", mod: "RegistriMestiere", alt: "Verbale di sopralluogo, Faldone" },
     { g: "Sul telefono", id: "regole", n: "Regole automatiche", f: "Avvisi «se succede X» su scadenze, pratiche ferme e novità, quando l'app è aperta.", mod: "Regole", alt: "Ufficio H24, sentinelle, Telegram" },
+    { g: "Sul telefono", id: "cassaforte", n: "Cassaforte delle chiavi", f: "Cifra le chiavi delle IA con una parola d'ordine; chiusa, nel telefono non restano in chiaro.", mod: "Cassaforte", alt: "Chiavi in chiaro come prima" },
     { g: "Sul telefono", id: "calcoli", n: "Calcolatori", f: "Più di cinquanta calcoli fiscali, edili e di cantiere, senza IA.", mod: "CALCOLI", alt: "Chiedere al tecnico (usa gli stessi calcoli)" },
     { g: "Dati dei bot", id: "news", n: "Notizie (rassegna)", f: "Notizie smistate per argomento.", dato: "news", ore: 30, alt: "Sentinelle" },
     { g: "Dati dei bot", id: "sentenze", n: "Sentenze TAR e CdS", f: "Sentenze amministrative aperte.", dato: "sentenze", ore: 72, alt: "Notizie" },
@@ -48,6 +49,7 @@
   function stato(t) {
     if (t.k) {
       const v = raw(t.k);
+      if (!v && window.Cassaforte && window.Cassaforte.stato() === "chiusa" && !t.libera && !t.facolt && /^ass_[a-z0-9]*key$/.test(t.k)) return { s: "spento", t: "Cassaforte chiusa: sblocca per usarla" };
       if (v) return { s: "ok", t: "Pronta: " + (t.k === "ass_ponte" || t.k === "ass_wurl" ? "indirizzo impostato" : "chiave presente") };
       if (t.libera) return { s: "ok", t: "Funziona anche senza chiave" };
       return { s: t.facolt ? "spento" : "manca", t: t.facolt ? "Non attivo (facoltativo)" : "Manca la chiave: non viene usata" };
