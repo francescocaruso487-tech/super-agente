@@ -51,7 +51,7 @@
       nuovi.push({ d: ora, regola: r.nome, tipo: r.tipo, n: trov.length, righe: trov.map((x) => x.t).slice(0, 8) });
     });
     W("ass_regole_vis", vis);
-    if (nuovi.length) { W("ass_regole_st", [...nuovi, ...storico()].slice(0, 100)); if (window.Registro) window.Registro.annota("regola", `${nuovi.length} avvisi dalle regole`); if (!opz.senzaNotifica) notifica(nuovi); }
+    if (nuovi.length) { W("ass_regole_st", [...nuovi, ...storico()].slice(0, 100)); if (window.Registro) window.Registro.annota("regola", `${nuovi.length} avvisi dalle regole`); if (window.Eventi) window.Eventi.emit("regola.avviso", { testo: nuovi.map((x) => x.regola).join(", ").slice(0, 80) }); if (!opz.senzaNotifica) notifica(nuovi); }
     return nuovi;
   }
   // notifica senza nomi di clienti: solo il tipo e il numero

@@ -149,3 +149,22 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 - v248 FATTO: profili di lavoro (💼 Lavoro, 🏗️ Cantiere, 🔋 Risparmio) = tre tasti in cima alla Home che cambiano ordine e riquadri. Limite: cambiano solo la Home, non spengono bot o IA. Da valutare: far cambiare ai profili anche IA/notifiche.
 
 - v249 FATTO: comandi vocali nella barra della Home (idea 17, parte semplice): 🎤 con la dettatura del telefono, comandi riconosciuti SENZA IA (apri catalogo/pianificazione/registri/regole/cassaforte/rapporto/mappe senza internet, «profilo cantiere»…), il resto va al tecnico. Non ancora: FunctionGemma locale per capire frasi libere; Whisper come ripiego se la dettatura del telefono manca.
+
+## Sistema nervoso (piano del 11/12, scelta di Francesco: «passi piccoli, senza rifare niente»)
+Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP/A2A, PGlite, repo nuove WeKnora, PGlite, Yjs, A2A, Dagu, Docling, PaddleOCR, GeoLibre, QField, Promptfoo, Phoenix). Decisione: NON rifare l'archivio; costruire sopra l'app com'è.
+| Passo | Stato | Note |
+|---|---|---|
+| Bacheca degli eventi (`eventi.js`, `Eventi.emit/on`) | FATTO v259 | Collegati: pratica.fatto, regola.avviso, missione.*, approvazione.* |
+| Coda «Azioni da approvare» (`approvazioni.js`) | FATTO v259 | Riquadro in Home quando c'è qualcosa; le missioni importanti propongono di salvare la novità. Da collegare: regole, tecnici, dossier |
+| Missioni nell'ufficio H24 (Worker) | DA FARE | Passo successivo |
+| Backup completo con foto e allegati (zip) | DA FARE | Oggi le foto del sopralluogo e gli allegati non sono nel backup |
+| Cifratura di pratiche e documenti | DA FARE | Oggi solo le chiavi (v244) |
+| Archivio versioni dei documenti | DA FARE | |
+| Registro dei collegamenti tra moduli / Wiki della Biblioteca | DA FARE | Grafo della conoscenza: idea da WeKnora |
+| Gestore dei modelli locali (spazio, RAM, caldo) | DA FARE | |
+| Valutazione delle IA (idea Promptfoo/Phoenix) | IDEA | Prove con IA vere servono chiavi; da valutare in Actions |
+| Radar con graduatoria automatica (licenza, Android, offline, costi) | DA FARE | Estendere `scripts/radar.py` |
+| Moduli nuovi: Automotive completo, cantiere/aziende (POS, PSC, SAL, magazzino), gestione personale e familiare | DA FARE | Sopra il bus e la coda |
+| PGlite al posto di IndexedDB, MCP, A2A, Yjs | RIMANDATO | Non servono finché non ci sono server o più dispositivi; non provabili da qui |
+| WeKnora, FedericoCasarella/super-agent, Dagu | SOLO IDEE | Richiedono server |
+| Docling / PaddleOCR | IDEA | Solo per documenti pubblici nei bot; i documenti dei clienti restano letti sul telefono |

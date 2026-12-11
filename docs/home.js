@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
+  const NOMI = { approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let bozzaBarra = ""; // quello che sta scrivendo nella barra: resta anche se la Home si ridisegna (regola: il suo testo non si tocca)
@@ -33,7 +33,7 @@
     if (/^(apri )?(le )?notizie$/.test(l)) { window.vaiTab("novita"); return "notizie"; }
     if (/^(apri )?(lo )?studio$|^(apri )?(le )?pratiche$/.test(l)) { window.vaiTab("studio"); return "studio"; }
     // v249: comandi a voce per i pannelli di Altro e per i profili
-    const PAN = [[/profilo\s+(lavoro|cantiere|risparmio)/, null], [/catalogo|strumenti/, "Catalogo"], [/pianific|bacheca|carico di lavoro/, "Pianifica"], [/registr[oi]/, "RegistriMestiere"], [/regole/, "Regole"], [/cassaforte/, "Cassaforte"], [/rapporto( di zona)?/, "Rapporto"], [/mapp[ae] senza internet|zone offline|mappe offline/, "MappeOffline"]];
+    const PAN = [[/profilo\s+(lavoro|cantiere|risparmio)/, null], [/catalogo|strumenti/, "Catalogo"], [/pianific|bacheca|carico di lavoro/, "Pianifica"], [/registr[oi]/, "RegistriMestiere"], [/regole/, "Regole"], [/approva|da approvare/, "Approvazioni"], [/cassaforte/, "Cassaforte"], [/rapporto( di zona)?/, "Rapporto"], [/mapp[ae] senza internet|zone offline|mappe offline/, "MappeOffline"]];
     if ((m = l.match(/^(apri |vai a |mostra )?(il |la |le |i |lo )?(.+)$/)) && /^(apri|vai|mostra|profilo|metti)/.test(l)) {
       for (const [re, nome] of PAN) { const r = l.match(re); if (!r) continue;
         if (!nome) { if (window.HOME && window.HOME.applicaProfilo) { window.HOME.applicaProfilo(r[1]); return "profilo"; } continue; }
@@ -47,6 +47,7 @@
   const W = {
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cerca superbonus", "calcoli", "verifica partita IVA"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>`,
+    approvazioni: () => { const n = window.Approvazioni ? window.Approvazioni.conta() : 0; return n ? `<p class="hm-riga">${n} ${n === 1 ? "azione aspetta" : "azioni aspettano"} la tua approvazione.</p><button class="mini on" data-hm-appr>Apri e decidi</button>` : ""; },
     giornata: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
       const oggi = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
@@ -117,13 +118,14 @@
     const h = new Date().getHours(), urgente = S && S.scadute.length;
     let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
     if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
-    return ["barra", ...o, "ia", "scorciatoie", "sistema"];
+    return ["barra", "approvazioni", ...o, "ia", "scorciatoie", "sistema"];
   }
   function ordine(S) {
     const c = leggi("home_w", null);
     const base = c && c.ord ? [...c.ord.filter((k) => TUTTI.includes(k)), ...TUTTI.filter((k) => !c.ord.includes(k))] : ordineAuto(S);
     const off = (c && c.off) || [];
-    return { ord: base, off, mio: !!(c && c.ord) };
+    const b2 = base.filter((k) => k !== "approvazioni"); b2.splice(Math.min(1, b2.length), 0, "approvazioni");
+    return { ord: b2, off, mio: !!(c && c.ord) };
   }
 
   function disegna() {
@@ -136,7 +138,7 @@
     }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
-    box.innerHTML = chipProfili() + O.ord.filter((k) => !O.off.includes(k)).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+    box.innerHTML = chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
       + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
     if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
   }
@@ -176,7 +178,7 @@
   }
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-mic], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-mic], #home-box [data-hm-appr], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
@@ -187,6 +189,7 @@
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
     if (d.hmDiario) { if (d.hmDiario === "vuota") { localStorage.removeItem(DIARIO); disegna(); } else { let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } const tx = "Errori registrati dall'app Super Agente:\n" + L.map((x) => `${new Date(x.t).toISOString()} v${x.v} ${x.m} (${x.d})${x.n > 1 ? " x" + x.n : ""}`).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { t.textContent = "Copiato"; }, () => { t.textContent = "Non riesco a copiare"; }); } return; }
     if (d.hmBackup != null) { if (window.esportaStudio) window.esportaStudio(); setTimeout(disegna, 1500); return; }
+    if (d.hmAppr != null) { if (window.Approvazioni) window.Approvazioni.apri(); return; }
     if (d.hmMic != null) { parla(t); return; }
     if (d.hmProf) { applicaProfilo(d.hmProf); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }

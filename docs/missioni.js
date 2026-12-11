@@ -35,7 +35,8 @@
     catch (e) { r = { esito: "errore", testo: "Controllo non riuscito: " + (e && e.message ? e.message : "errore"), links: [] }; }
     const L2 = lg(), m2 = L2.find((x) => x.id === id); if (m2) { m2.ult = Date.now(); m2.storia = [{ d: Date.now(), ...r }, ...(m2.storia || [])].slice(0, 15); if (r.esito === "importante") m2.nuovo = true; sv(L2); }
     if (window.Registro) window.Registro.annota("missione", `Missione controllata: ${m.t.slice(0, 60)} → ${r.esito}`);
-    if (r.esito === "importante") notifica(m);
+    if (window.Eventi) window.Eventi.emit("missione." + r.esito, { testo: m.t.slice(0, 80) });
+    if (r.esito === "importante") { notifica(m); if (window.Approvazioni) window.Approvazioni.proponi({ da: "Missione", titolo: `Salva la novità: ${m.t.slice(0, 60)}`, dettaglio: `${r.testo}\n${(r.links || []).join("\n")}`.slice(0, 600), tipo: "fatto", dati: { testo: `🎯 Missione «${m.t.slice(0, 60)}»: ${r.testo.slice(0, 160)} (${new Date().toLocaleDateString("it-IT")})` } }); }
     S.corso = ""; S.msg = r.esito === "importante" ? "Trovata una novità importante." : r.esito === "niente" ? "Controllato: niente di nuovo." : r.esito === "errore" ? r.testo : "Controllato: l'esito è da verificare."; render();
   }
   function notifica(m) { try { if (!("Notification" in window) || Notification.permission !== "granted") return; const body = `Missione: novità importante — ${m.t.slice(0, 70)}`; navigator.serviceWorker && navigator.serviceWorker.getRegistration().then((reg) => { if (reg && reg.showNotification) reg.showNotification("Super Agente", { body, tag: "missione-" + m.id }); else new Notification("Super Agente", { body }); }).catch(() => {}); } catch (e) { /* notifiche non disponibili */ } }
