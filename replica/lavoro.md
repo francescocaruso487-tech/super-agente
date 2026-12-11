@@ -1000,3 +1000,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## README riscritto (idea 40)
 - `README.md` descriveva ancora la vecchia rassegna: ora racconta le tre parti (app, bot, ponte), cosa c'è nell'app, l'installazione con i segreti veri, le regole e i file per chi lavora. Nessun cambio di codice, quindi nessuna nuova versione.
 - Test vecchi riesaminati (altre_ia, ia_gratis_omniroute, indietro_audio): non falliscono per un errore dell'app ma perché cercano tasti di schermate cambiate (la Home è la prima schermata, SambaNova e altre IA sono state tolte). Vanno riscritti, non corretti: restano in elenco.
+
+## v254 — Foto nel sopralluogo
+- `sopralluogo.js`: tasto 📷 Foto (fotocamera o galleria, anche più foto): ogni foto diventa una annotazione con il testo scritto in quel momento; ridotta a 1280 px JPEG e salvata in IndexedDB `sa_sopr` (solo sul telefono, NON nel backup). Miniatura nell'elenco, «Con foto (pagina)» scarica una pagina HTML con le immagini dentro; togliere l'annotazione o iniziare un nuovo sopralluogo cancella le foto. Prova: `e2e/sopralluogo.py` (foto finta).
