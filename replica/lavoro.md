@@ -1009,3 +1009,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v256 — Visura → mappa (idea 23)
 - Verificato che foto/PDF della visura → OCR sul telefono → dati (comune, foglio, particella, sub, categoria, rendita) con la riga di prova → fascicolo e pratica esisteva già (`attrezzi.js`, `leggiDocumento`/`salvaOCR`). Aggiunto il passo mancante: dopo «Salva nel fascicolo», se ci sono foglio e particella, compare «✅ Salvato nel fascicolo… 🗺️ Vedi sulla mappa» (`A.ocrMappa`). Prova: `e2e/ocr_vero.py` (OCR vero su `img/visura.jpg`, porta 8792) ora controlla anche la proposta della mappa.
+
+## v257 — Excel vero (.xlsx) dalle tabelle
+- `tabelle.js`: tasto «Scarica Excel (.xlsx)» con la libreria già presente (`vendor/xlsx-0.18.5`, caricata solo quando serve); i numeri all'italiana diventano numeri veri, la prima riga resta intestazione. Il .csv resta. Prova: `e2e/tabelle.py` apre lo zip e controlla i valori.

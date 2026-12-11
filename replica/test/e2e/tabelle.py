@@ -23,5 +23,8 @@ with sync_playwright() as p:
     t=open(d.value.path(),encoding="utf-8-sig").read()
     ok(t.startswith("Voce;Quantità;Prezzo") and "Calcestruzzo;35;1.250,00" in t,"csv con «;» e numeri italiani")
     ok(open(d.value.path(),"rb").read()[:3]==b"\xef\xbb\xbf","il file ha il BOM per Excel")
+    with pg.expect_download() as d3: ev("document.querySelector('[data-tab-xlsx]').click()")
+    import zipfile; z=zipfile.ZipFile(d3.value.path()); sh=z.read("xl/worksheets/sheet1.xml").decode()
+    ok("<v>1250</v>" in sh and "<v>8.5</v>" in sh,"xlsx vero con i numeri come numeri")
     ok(not errs,f"nessun errore {errs}"); b.close()
 print("TUTTO OK" if not KO else "FALLITI: "+"; ".join(KO))

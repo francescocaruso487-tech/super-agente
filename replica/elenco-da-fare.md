@@ -45,7 +45,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione FATTO v250 (scarica .txt o mette tra i fatti della pratica, storico `calc_storia`) |
 | 31 | Domanda complessa a più tecnici | FATTO v253 | M | Altro → Dossier a più tecnici (`dossier.js`): 2-4 tecnici rispondono col web, il capo scrive la sintesi (concordano/divergono/cosa fare/da verificare). Parte solo a richiesta; non parte in modalità riservata. Da provare con IA vere sul telefono |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
-| 33 | Tabelle da relazioni lunghe in Excel | PARZIALE v255 | M | Altro → Testo in tabella per Excel (`tabelle.js`): incolli un elenco/tabella (o scegli un documento della Biblioteca), colonne trovate da sole, totali, file .csv per Excel. Da fare: tabelle dalle foto dello scanner (serve l'OCR delle tabelle) e vero .xlsx |
+| 33 | Tabelle da relazioni lunghe in Excel | PARZIALE v255 | M | Altro → Testo in tabella per Excel (`tabelle.js`): incolli un elenco/tabella (o scegli un documento della Biblioteca), colonne trovate da sole, totali, file .xlsx vero (v257) o .csv. Da fare: tabelle dalle foto dello scanner (serve l'OCR delle tabelle) |
 | 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
 | 35 | Visore 3D multi-formato | DA FARE | B | Oggi solo IFC (v214) |
 | 36 | Confini ISTAT | PARZIALE v231 | B | Campania fatta; resto d'Italia da fare |

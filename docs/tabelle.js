@@ -1,6 +1,6 @@
 /* 📊 Testo in tabella per Excel (v255, idee 4 e 33): incolla un elenco o una tabella copiata da un PDF, da una relazione o da un computo
    (o scegli un documento della Biblioteca): l'app capisce da sola le colonne, ti mostra l'anteprima con i totali delle colonne di numeri
-   e scarica un file .csv che Excel apre già in colonne (separatore «;», numeri con la virgola). Niente IA, niente rete: il testo resta sul telefono. */
+   e scarica un vero file .xlsx (numeri come numeri) o un .csv che Excel apre già in colonne (separatore «;», numeri con la virgola). Niente IA, niente rete: il testo resta sul telefono. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -28,6 +28,13 @@
   const fmt = (n) => n.toLocaleString("it-IT", { maximumFractionDigits: 2 });
   const cella = (x) => { const t = String(x ?? ""); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const csv = (rows) => "﻿" + rows.map((r) => r.map(cella).join(";")).join("\r\n") + "\r\n";
+  // vero file .xlsx (libreria già nell'app, caricata solo quando serve): i numeri diventano numeri, il resto resta testo
+  let XL = null;
+  const caricaXlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : XL || (XL = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "vendor/xlsx-0.18.5/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XL = null; no(new Error("lettore non disponibile")); }; document.head.appendChild(sc); }));
+  async function xlsx(rows) {
+    const X = await caricaXlsx(), dati = rows.map((r, i) => r.map((c) => { const n = i ? num(c) : null; return n != null ? n : c; })), ws = X.utils.aoa_to_sheet(dati), wb = X.utils.book_new();
+    X.utils.book_append_sheet(wb, ws, "Tabella"); return new Blob([X.write(wb, { type: "array", bookType: "xlsx" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
   function render() {
     const o = $("#tab-ov"); if (!o) return; const R = leggi(S.t, S.sep), T = totali(R.rows);
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>📊 Testo in tabella per Excel</b><button class="mini" data-tab-x aria-label="Chiudi">✕</button></div>
@@ -36,7 +43,7 @@
       <textarea class="ass-in" id="tab-t" rows="6" placeholder="Es.&#10;Voce    Quantità    Prezzo&#10;Scavo    120    8,50">${esc(S.t)}</textarea>
       <div class="ass-fig">${Object.entries(NOMI).map(([k, n]) => `<button class="chip${S.sep === k ? " on" : ""}" data-tab-sep="${k}">${n}</button>`).join("")}</div>
       <div id="tab-anteprima">${anteprima(R, T)}</div>
-      <div class="ass-az"><button class="mini" data-tab-csv>📄 Scarica per Excel (.csv)</button><button class="mini" data-tab-copia>📋 Copia per Fogli Google</button></div>${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}</div>`;
+      <div class="ass-az"><button class="mini" data-tab-xlsx>📗 Scarica Excel (.xlsx)</button><button class="mini" data-tab-csv>📄 .csv</button><button class="mini" data-tab-copia>📋 Copia per Fogli Google</button></div>${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}</div>`;
   }
   function anteprima(R, T) {
     if (!R.rows.length) return `<p class="ass-nota">Ancora niente da mostrare.</p>`;
@@ -54,8 +61,9 @@
     if (b("[data-tab-x]")) { chiudi(); return; }
     if ((t = b("[data-tab-sep]"))) { S.sep = t.dataset.tabSep; render(); return; }
     const R = leggi(S.t, S.sep);
+    if (b("[data-tab-xlsx]")) { if (!R.rows.length) { S.msg = "Prima incolla un testo."; render(); return; } try { const bl = await xlsx(R.rows), a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = "tabella-" + new Date().toISOString().slice(0, 10) + ".xlsx"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); S.msg = "File Excel scaricato."; } catch (x) { S.msg = "Non riesco a fare il file Excel: scarica il .csv."; } render(); return; }
     if (b("[data-tab-csv]")) { if (!R.rows.length) { S.msg = "Prima incolla un testo."; render(); return; } const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv(R.rows)], { type: "text/csv;charset=utf-8" })); a.download = "tabella-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); S.msg = "File scaricato: aprilo con Excel o Fogli."; render(); return; }
     if (b("[data-tab-copia]")) { try { await navigator.clipboard.writeText(R.rows.map((r) => r.join("\t")).join("\n")); S.msg = "Copiata: incollala in Fogli Google."; } catch (x) { S.msg = "Il telefono non ha permesso di copiare: usa il file .csv."; } render(); return; }
   });
-  window.Tabelle = { apri, chiudi, leggi, totali, csv, num };
+  window.Tabelle = { apri, chiudi, leggi, totali, csv, num, xlsx };
 })();
