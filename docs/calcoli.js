@@ -491,9 +491,25 @@
   function render(fig) {
     const S = salvati(), lista = CALC.filter((c) => !fig || c.per.includes(fig)), aperto = window._calcAperto || (lista[0] || {}).id;
     return `<div class="ass-st-top"><b>🧮 Calcolatori</b></div><div class="ass-fig">${lista.map((c) => `<button class="chip${c.id === aperto ? " on" : ""}" data-calc-ap="${c.id}">${c.ic} ${esc(c.nome)}</button>`).join("")}</div>` +
-      lista.filter((c) => c.id === aperto).map((c) => { const v = Object.assign(Object.fromEntries(c.campi.map((f) => [f[0], f[2]])), S[c.id] || {}); return `<div class="ass-nuova" data-calcbox="${c.id}"><div class="ass-griglia">${c.campi.map(([k, l, def, opz]) => `<label class="ass-campo"><small>${esc(l)}</small>${Array.isArray(opz) ? `<select data-cf="${k}">${opz.map((o) => `<option${o === v[k] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : `<input data-cf="${k}" ${opz === "date" ? 'type="date"' : opz === "testo" ? 'inputmode="text"' : 'inputmode="decimal"'} value="${esc(v[k] || "")}">`}</label>`).join("")}</div></div><div class="ass-scheda ass-tot" data-calc-out="${c.id}">${c.calc(v)}</div>`; }).join("") +
+      lista.filter((c) => c.id === aperto).map((c) => { const v = Object.assign(Object.fromEntries(c.campi.map((f) => [f[0], f[2]])), S[c.id] || {}); return `<div class="ass-nuova" data-calcbox="${c.id}"><div class="ass-griglia">${c.campi.map(([k, l, def, opz]) => `<label class="ass-campo"><small>${esc(l)}</small>${Array.isArray(opz) ? `<select data-cf="${k}">${opz.map((o) => `<option${o === v[k] ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : `<input data-cf="${k}" ${opz === "date" ? 'type="date"' : opz === "testo" ? 'inputmode="text"' : 'inputmode="decimal"'} value="${esc(v[k] || "")}">`}</label>`).join("")}</div></div><div class="ass-scheda ass-tot" data-calc-out="${c.id}">${c.calc(v)}</div><div class="ass-az" data-calc-az="${c.id}"><button class="mini" data-calc-rel="scarica">📄 Scarica relazione</button>${pratiche().length ? `<select class="ass-in" data-calc-pr>${pratiche().map((p) => `<option value="${esc(p.id)}">${esc(String(p.titolo).slice(0, 40))}</option>`).join("")}</select><button class="mini" data-calc-rel="pratica">📎 Metti nella pratica</button>` : ""}</div><small class="ass-nota" data-calc-msg></small>`; }).join("") +
       `<p class="ass-nota">Calcoli fatti sul telefono, senza IA e senza costi. Sono strumenti di stima: per gli adempimenti verifica sempre i valori ufficiali.</p>`;
   }
+  // 🧾 v250 calcoli tracciabili: ogni calcolo si salva come relazione (valori inseriti, risultato, data, avvertenza) e si può mettere nei fatti di una pratica
+  const pratiche = () => { try { return window.praticheTutte ? window.praticheTutte() : []; } catch (e) { return []; } };
+  function relazione(id) {
+    const c = CALC.find((x) => x.id === id), box = document.querySelector(`[data-calcbox="${id}"]`), out = document.querySelector(`[data-calc-out="${id}"]`); if (!c || !box || !out) return null;
+    const v = {}; box.querySelectorAll("[data-cf]").forEach((i) => (v[i.dataset.cf] = i.value));
+    const dati = c.campi.map(([k, l]) => ({ l, v: v[k] == null || v[k] === "" ? "—" : v[k] })), ris = out.innerText.replace(/\n+/g, " · ").replace(/\s+/g, " ").trim();
+    return { id, nome: c.nome, dati, ris, d: new Date().toLocaleString("it-IT"), avv: "Stima fatta con l'app Super Agente, senza IA: da verificare con i valori e le norme ufficiali prima di usarla per un adempimento." };
+  }
+  const testoRel = (r) => `RELAZIONE DI CALCOLO — ${r.nome}\nData: ${r.d}\n\nDati inseriti:\n${r.dati.map((x) => `- ${x.l}: ${x.v}`).join("\n")}\n\nRisultato:\n${r.ris}\n\n${r.avv}\n`;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-calc-rel]"); if (!b) return;
+    const az = b.closest("[data-calc-az]"), id = az.dataset.calcAz, r = relazione(id), msg = document.querySelector("[data-calc-msg]"); if (!r) return;
+    let H = []; try { H = JSON.parse(localStorage.getItem("calc_storia") || "[]"); } catch (x) {} H.push(r); try { localStorage.setItem("calc_storia", JSON.stringify(H.slice(-50))); } catch (x) {}
+    if (b.dataset.calcRel === "scarica") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testoRel(r)], { type: "text/plain;charset=utf-8" })); a.download = `calcolo-${id}-${new Date().toISOString().slice(0, 10)}.txt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); if (msg) msg.textContent = "Relazione scaricata."; }
+    else { const pid = (az.querySelector("[data-calc-pr]") || {}).value, t = `🧮 ${r.nome}: ${r.ris} (dati: ${r.dati.map((x) => x.l + " " + x.v).join("; ")}) — ${new Date().toLocaleDateString("it-IT")}`; const ok = window.aggiungiFattoPratica && window.aggiungiFattoPratica(pid, t); if (msg) msg.textContent = ok ? "Messo tra i fatti della pratica." : "Non sono riuscito: riprova."; }
+  });
   function ricalcola(box) {
     const c = CALC.find((x) => x.id === box.dataset.calcbox); if (!c) return;
     const v = {}; box.querySelectorAll("[data-cf]").forEach((i) => (v[i.dataset.cf] = i.value));
@@ -507,5 +523,5 @@
   const EXTRA = { trasmittanza: ["energia"], finestra: ["energia"], zonacl: ["energia"], dispersioni: ["energia"], imu: ["valutatore"], imurend: ["valutatore"], compravendita: ["valutatore"], usufrutto: ["valutatore"], plusvalenza: ["valutatore"], tolleranze: ["valutatore"], interessi: ["condominio"],
     fattura: ["geologo", "agronomo", "energia", "acustica", "archeologo", "antincendio", "valutatore", "condominio", "digitale"], iva: ["geologo", "agronomo", "energia", "acustica", "archeologo", "antincendio", "valutatore", "condominio", "digitale"], cavo: ["antincendio", "energia"] };
   CALC.forEach((c) => { if (EXTRA[c.id]) c.per = [...new Set([...c.per, ...EXTRA[c.id]])]; });
-  window.CALCOLI = { render, CALC, scadenze };
+  window.CALCOLI = { render, CALC, scadenze, relazione, testoRel };
 })();

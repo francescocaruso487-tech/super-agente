@@ -984,3 +984,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v249 — Comandi vocali nella barra della Home
 - `home.js`: tasto 🎤 accanto a ➤ (dettatura `SpeechRecognition` it-IT, un tocco per parlare e uno per fermare). Alla fine il testo va in `esegui()`: nuovi comandi senza IA per i pannelli di Altro e per `profilo lavoro|cantiere|risparmio`; il resto va al tecnico come prima. Se la dettatura non c'è, la barra suggerisce il microfono della tastiera. CSS `.hm-mic`. Prova: `e2e/voce_home.py` (porta 8892, dettatura finta); `home_widget.py` verde. Da provare sul telefono vero.
+
+## v250 — Calcoli tracciabili (idea 30)
+- `calcoli.js`: sotto ogni calcolatore «📄 Scarica relazione» (dati inseriti, risultato, data, avvertenza) e «📎 Metti nella pratica» (nuova `window.aggiungiFattoPratica` in assistenti.js). Storico in `calc_storia` (ultimi 50, nel backup). Prova: `e2e/calcoli_relazione.py` (porta 8893); `calcoli2.py` verde. CI di v247-v249 verde su GitHub; `dopo_pubblicazione.py` non raggiunge il sito da qui (host bloccato), lo fa il robot «Salute app».
