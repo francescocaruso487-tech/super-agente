@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v241 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v242 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -41,7 +41,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v241 (11/12/2026)
 | 26 | Rapporto completo di una zona | DA FARE (prossimi) | M | In coda concordata |
 | 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
 | 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
-| 29 | Registro dell'auto | DA FARE | B | Va con i registri (sez. 3) |
+| 29 | Registro dell'auto | PARZIALE v242 | B | Il registro «Manutenzioni e garanzie» vale anche per l'auto (tagliandi, scadenze); rifornimenti e consumi: da fare |
 | 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione da fare |
 | 31 | Domanda complessa a più tecnici | DA FARE | M | Dossier unico del capo |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
@@ -89,7 +89,8 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v241 (11/12/2026)
 | Rischi, ore lavorate, carico di lavoro | FATTO v240 | M | Dipendenze tra compiti, traguardi sulla linea, ore per cliente/fattura: da fare |
 | Calcolatori: IRPEF, IVA, forfettario, ravvedimento, IMU… (45 già presenti) | FATTO (già c'erano) | M | In `calcoli.js` |
 | Calcolatori nuovi: liquidazione IVA, mutuo (rata e costo), rendimento affitto, flusso di cassa, computo metrico semplice, costo vero dell'auto | FATTO v241 | M | `calcoli2.js`, con formula e avvertenza. Da fare: carichi/sezioni più avanzati, contributi/previdenza, finanziamenti, cespiti, bilanci |
-| Registri del mestiere: diario di cantiere, sopralluoghi, non conformità, preventivi/listini, manutenzioni, garanzie, registro auto | DA FARE | M | Con foto e voce |
+| Registri: diario di cantiere, non conformità, manutenzioni e garanzie con scadenze, preventivi con listino | FATTO v242 | M | Altro → Registri del mestiere (`registri.js`, `ass_reg_mest`, `ass_listino`), export CSV |
+| Registri: foto e voce dentro le voci, POS/PSC e documenti d'accesso, subappaltatori e squadre, magazzino e ordini fornitori, inventario attrezzature, report fotografici, contabilità lavori e SAL | DA FARE | M | Seguito dei registri |
 | Regole «se succede X fai Y» con storico | DA FARE | M | Pochi modelli pronti |
 | Analisi clausole di contratto | DA FARE | M | |
 | Diagrammi da testo (Mermaid), organigrammi | DA FARE | B | |
