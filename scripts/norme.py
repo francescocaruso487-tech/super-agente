@@ -3,7 +3,7 @@
 
 Dal corpus pubblico ahmeabd/italia-corpus (tutta la legislazione di Normattiva in Markdown; i testi di legge sono atti pubblici, art. 5 L. 633/1941)
 il bot prende POCHI atti che servono a chi lavora in edilizia (TUE 380/2001, codice dei beni culturali, codice ambiente, codice dei contratti,
-sicurezza sul lavoro, L. 241/1990...), li divide in articoli e scrive docs/data/norme/<id>.json + docs/data/norme/indice.json.
+sicurezza sul lavoro), li divide in articoli e scrive docs/data/norme/<id>.json + docs/data/norme/indice.json.
 Ogni giorno confronta con il giro prima: gli articoli cambiati finiscono in `modifiche` (con il testo di prima), così l'app può dire
 «l'articolo X del TUE è cambiato». Se il corpus non risponde NON si sovrascrive nulla. Nessuna IA: è solo testo e confronto.
 """
@@ -22,10 +22,9 @@ ATTI = [
     ("dlgs152-2006", "Norme in materia ambientale (D.Lgs. 152/2006)", ["Decreti Legislativi", "Codici"], r"^Norme in materia ambientale", 152, 2006),
     ("dlgs36-2023", "Codice dei contratti pubblici (D.Lgs. 36/2023)", ["Decreti Legislativi", "Codici"], r"^Codice dei contratti pubblici in attuazione dell", 36, 2023),
     ("dlgs81-2008", "Sicurezza sul lavoro (D.Lgs. 81/2008)", ["Decreti Legislativi", "Codici", "Testi Unici"], r"sicurezza nei luoghi di lavoro|salute e della sicurezza", 81, 2008),
-    ("l241-1990", "Procedimento amministrativo (L. 241/1990)", ["Leggi", "Codici", "Testi Unici"], r"procedimento amministrativo|diritto di accesso ai documenti", 241, 1990),
 ]
 NUM = r"[0-9]+(?:[- ]?(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies|undecies|duodecies|terdecies))?"
-ART = re.compile(r"(?m)^#{1,4}\s*Art\.?\s*(" + NUM + r")\.?\s*(?:[—–-]\s*)?(.*)$", re.I)
+ART = re.compile(r"(?m)^#{1,4}\s*Art(?:icolo|\.)?\s*(" + NUM + r")\.?\s*(?:[—–-]\s*)?(.*)$", re.I)
 LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 
 
