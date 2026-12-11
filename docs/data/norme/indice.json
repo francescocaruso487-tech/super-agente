@@ -1,6 +1,6 @@
 {
 "schema": 3,
-"aggiornato": "2026-12-11T17:05:45Z",
+"aggiornato": "2026-12-11T19:48:45Z",
 "atti": [
 {
 "id": "dpr380-2001",
@@ -41,6 +41,70 @@
 "vigente": true,
 "articoli": 321,
 "fonte": "Decreti Legislativi/Attuazione dellarticolo 1 della legge 3 agosto 2007 n. 123 in materia di tutela della salute e della sicurezza nei luoghi di lavoro.md"
+},
+{
+"id": "dpr151-2011",
+"nome": "Prevenzione incendi (DPR 151/2011)",
+"data": "2011-08-01",
+"vigente": true,
+"articoli": 13,
+"fonte": "DPR/Regolamento recante semplificazione della disciplina dei procedimenti relativi alla prevenzione degli incendi a norma dellarticolo 49 comma 4-quater del decreto-legge 31 maggio 2010 n. 78_c2c730b8b326.md"
+},
+{
+"id": "dpr59-2013",
+"nome": "Autorizzazione unica ambientale (DPR 59/2013)",
+"data": "2013-03-13",
+"vigente": true,
+"articoli": 12,
+"fonte": "DPR/Regolamento recante la disciplina dellautorizzazione unica ambientale e la semplificazione di adempimenti amministrativi in materia ambientale gravanti sulle piccole e medie imprese e sug_ff3c4b4b672c.md"
+},
+{
+"id": "dpr31-2017",
+"nome": "Autorizzazione paesaggistica semplificata (DPR 31/2017)",
+"data": "2017-02-13",
+"vigente": true,
+"articoli": 20,
+"fonte": "DPR/Regolamento recante individuazione degli interventi esclusi dallautorizzazione paesaggistica o sottoposti a procedura autorizzatoria semplificata. 17G00042.md"
+},
+{
+"id": "dpr160-2010",
+"nome": "SUAP (DPR 160/2010)",
+"data": "2010-09-07",
+"vigente": true,
+"articoli": 12,
+"fonte": "DPR/Regolamento per la semplificazione ed il riordino della disciplina sullo sportello unico per le attivita produttive ai sensi dellarticolo 38 comma 3 del decreto-legge 25 giugno 2008 n. 11_3aff911b4be8.md"
+},
+{
+"id": "dlgs222-2016",
+"nome": "SCIA 2: procedimenti, autorizzazioni e SCIA (D.Lgs. 222/2016)",
+"data": "2016-11-25",
+"vigente": true,
+"articoli": 7,
+"fonte": "Decreti Legislativi/Individuazione di procedimenti oggetto di autorizzazione segnalazione certificata di inizio di attivita SCIA silenzio assenso e comunicazione e di definizione dei regimi amministrativi ap_7916fe594ffd.md"
+},
+{
+"id": "dpr412-1993",
+"nome": "Impianti termici (DPR 412/1993)",
+"data": "1993-08-26",
+"vigente": true,
+"articoli": 12,
+"fonte": "DPR/Regolamento recante norme per la progettazione linstallazione lesercizio e la manutenzione degli impianti termici degli edifici ai fini del contenimento dei consumi di energia in attuazio_9b3be45049cf.md"
+},
+{
+"id": "dpr445-2000",
+"nome": "Documentazione amministrativa (DPR 445/2000)",
+"data": "2000-12-28",
+"vigente": true,
+"articoli": 92,
+"fonte": "DPR/Testo unico delle disposizioni legislative e regolamentari in materia di documentazione amministrativa. Testo A.md"
+},
+{
+"id": "dpr327-2001",
+"nome": "Espropriazione per pubblica utilità (DPR 327/2001)",
+"data": "2001-06-08",
+"vigente": true,
+"articoli": 70,
+"fonte": "DPR/Testo unico delle disposizioni legislative e regolamentari in materia di espropriazione per pubblica utilita. Testo A.md"
 }
 ],
 "modifiche": [],
