@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v239 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v240 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -84,8 +84,9 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v239 (11/12/2026)
 |---|---|---|---|
 | Catalogo strumenti con stato, prove, alternative | FATTO v239 | A | Altro → Catalogo strumenti |
 | Chiavi cifrate | DA FARE | A | In coda |
-| Bacheca a colonne delle pratiche + linea del tempo (Jira) | IN CORSO | A | Prossima versione |
-| Rischi, ore lavorate, carico di lavoro sulle pratiche | DA FARE | M | Con la bacheca |
+| Bacheca a colonne + cronoprogramma della singola pratica | FATTO (già c'erano, v100+) | A | Bacheca con 5 fasi e Gantt dei compiti per pratica |
+| Pianificazione di tutte le pratiche: carico settimane, linea del tempo, rischi, ore lavorate | FATTO v240 | A | Altro → Pianificazione; ore in `ass_ore` |
+| Rischi, ore lavorate, carico di lavoro | FATTO v240 | M | Dipendenze tra compiti, traguardi sulla linea, ore per cliente/fattura: da fare |
 | Calcolatori: IRPEF, IVA, flusso di cassa, mutuo, computo semplice, carichi/sezioni | DA FARE | M | Sempre con avvertenza «simulazione», calcoli tracciabili (n. 30). Finanza: solo informazione, mai consigli su titoli (TUF art. 18) |
 | Registri del mestiere: diario di cantiere, sopralluoghi, non conformità, preventivi/listini, manutenzioni, garanzie, registro auto | DA FARE | M | Con foto e voce |
 | Regole «se succede X fai Y» con storico | DA FARE | M | Pochi modelli pronti |

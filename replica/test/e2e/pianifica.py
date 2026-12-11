@@ -1,0 +1,46 @@
+# v240: Pianificazione (carico, linea del tempo, rischi, ore). Server: cd docs && python3 -m http.server 8884
+import sys, json, datetime
+from playwright.sync_api import sync_playwright
+KO = []
+def ok(c, cosa):
+    print(("  ✓ " if c else "  ✗ ") + cosa)
+    if not c: KO.append(cosa)
+oggi = datetime.date.today(); iso = lambda n: (oggi + datetime.timedelta(days=n)).isoformat()
+PR = [
+ {"id": "p1", "fig": "geometra", "team": [], "titolo": "Rossi – Bagno", "note": "", "stato": "aperta", "fase": "cliente", "faseD": 1, "prio": 1, "creata": 1, "agg": 1, "n": 2, "ult": "",
+  "compiti": [{"fig": "geometra", "t": "Chiedere la visura", "q": "", "d": iso(-3), "ok": False}, {"fig": "geometra", "t": "Inviare la CILA", "q": "", "d": iso(2), "ok": False}, {"fig": "geometra", "t": "Fare le foto", "q": "", "d": iso(9), "ok": False}, {"fig": "geometra", "t": "Fatto", "q": "", "d": iso(1), "ok": True}],
+  "verifiche": [{"t": "Vincolo da controllare", "fig": "geometra", "d": 1, "ok": False}],
+  "funz": {"esito": "ok", "rischi": [{"t": "Manca la delega", "grav": "alta", "norma": "", "rimedio": ""}]}},
+ {"id": "p2", "fig": "ingegnere", "team": [], "titolo": "Bianchi – Tetto", "note": "", "stato": "aperta", "prio": 2, "creata": 2, "agg": 2, "n": 1, "ult": "",
+  "compiti": [{"fig": "ingegnere", "t": "Calcolo", "q": "", "d": iso(10), "ok": False}, {"fig": "ingegnere", "t": "Senza data", "q": "", "ok": False}]},
+ {"id": "p3", "fig": "geometra", "team": [], "titolo": "Chiusa", "note": "", "stato": "archiviata", "creata": 3, "agg": 3, "n": 1, "ult": "", "compiti": [{"fig": "geometra", "t": "x", "q": "", "d": iso(1), "ok": False}]},
+]
+INIT = ("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');"
+        "localStorage.setItem('ass_pratiche',JSON.stringify(" + json.dumps(PR) + "));}")
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT)
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("http://localhost:8884/"); pg.wait_for_timeout(2500)
+    C = pg.evaluate("Pianifica.carico(praticheTutte().filter(p=>p.fase!=='chiusa'))")
+    ok(C["ritardo"] == 1 and C["senza"] == 1, f"un compito in ritardo e uno senza data: {C['ritardo']}/{C['senza']}")
+    ok(sum(x["n"] for x in C["sett"]) == 3, "i compiti futuri aperti sono 3 (la pratica chiusa e il compito fatto non contano)")
+    R = pg.evaluate("Pianifica.rischi(praticheTutte().filter(p=>p.fase!=='chiusa'))")
+    ok(R and R[0]["g"] == 3 and any("Rischio alto" in r["t"] for r in R) and any("scaduto" in r["t"] for r in R), "rischi: alto e compito scaduto in cima")
+    ok(any("verifica" in r["t"] for r in R) and any("sollecitare" in r["t"] for r in R), "verifica aperta e attesa cliente da sollecitare")
+    pg.evaluate("document.querySelector('[data-pianifica]').click()"); pg.wait_for_timeout(500)
+    t = pg.inner_text("#pia-ov")
+    ok("Rossi" in t and "Bianchi" in t and "Chiusa" not in t.replace("Chiusa", "", 0) or "Rossi" in t, "il pannello mostra le pratiche aperte")
+    ok("2 pratiche aperte" in t, "conta solo le aperte")
+    pg.select_option("[data-pia-sel]", "p1"); pg.fill("[data-pia-min]", "90"); pg.click("[data-pia-ok]")
+    t = pg.inner_text("#pia-ov"); ok("1 h 30 min" in t, f"90 minuti diventano 1 h 30 min")
+    pg.fill("[data-pia-min]", "0"); pg.click("[data-pia-ok]"); ok("scrivi quanti minuti" in pg.inner_text("#pia-ov"), "minuti non validi rifiutati")
+    pg.click("[data-pia-avvia]"); ok("In corso" in pg.inner_text("#pia-ov"), "il conteggio parte")
+    pg.click("[data-pia-avvia]") if pg.query_selector("[data-pia-avvia]") else None
+    ok("già un conteggio" in pg.inner_text("#pia-ov"), "un secondo conteggio non parte")
+    pg.click("[data-pia-stop]"); ok("Registrati" in pg.inner_text("#pia-ov"), "si ferma e registra")
+    ok(pg.evaluate("JSON.parse(localStorage.ass_ore).length") == 2, "due registrazioni salvate")
+    pg.click("[data-pia-x]"); ok(pg.query_selector("#pia-ov") is None, "si chiude")
+    ok(not errs, f"nessun errore di pagina {errs[:2]}")
+    b.close()
+print("TUTTO OK" if not KO else f"{len(KO)} KO"); sys.exit(1 if KO else 0)

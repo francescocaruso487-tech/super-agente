@@ -946,3 +946,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## Elenco unico (11/12/2026, dopo la v239)
 - Nuovo `replica/elenco-da-fare.md`: tutte le idee 1-41, le tornate, la quarta lista, le proposte rimandate e le piccolezze da provare, con stato, priorità e fonte. Da aggiornare a ogni versione.
+
+## v240 — Pianificazione (quarta lista di ChatGPT)
+- Nuovo `docs/pianifica.js` (Altro → Pianificazione): carico dei compiti nelle prossime 6 settimane e quelli in ritardo, linea del tempo di tutte le pratiche aperte, rischi da guardare (rischi alti del funzionario, compiti scaduti, attesa cliente da 7+ giorni, verifiche aperte) e ore lavorate (timer o minuti a mano, `ass_ore`, nella copia di sicurezza; annotate nel Registro). La bacheca a colonne e il cronoprogramma della singola pratica c'erano già.
+- `praticheTutte` ora dà anche creata, fase, faseD, scadenze dei compiti, rischi e verifiche aperte. Prova: `replica/test/e2e/pianifica.py` (porta 8884).
