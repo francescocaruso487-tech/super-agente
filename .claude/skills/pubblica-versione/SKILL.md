@@ -21,7 +21,7 @@ description: Pubblica una nuova versione dell'app Super Agente su GitHub Pages s
    Per dire «fatto» segui `prova-prima-di-dire-fatto`; se qualcosa si rompe, `trova-la-causa`.
    Già rotti prima di v200 (non sono colpa tua): `faldone.py`, il controllo «Priority 5» di `idee_ecc.py`.
    I test che salvano schermate cambiano `replica/screens/*.png`: rimettili com'erano (`git checkout replica/screens`) se non servono.
-4. **Diario**: aggiungi in fondo a `replica/lavoro.md` un blocco `## vNNN (data) — titolo` con cosa è cambiato, nomi delle chiavi localStorage nuove e test,
+4. **Diario** (e aggiorna `replica/elenco-da-fare.md`: stato e versione delle voci toccate, voci nuove): aggiungi in fondo a `replica/lavoro.md` un blocco `## vNNN (data) — titolo` con cosa è cambiato, nomi delle chiavi localStorage nuove e test,
    più la riga «Controlli fatti:» della revisione separata.
 5. **Commit su main** con le righe di attribuzione richieste dalla sessione, poi push (`git -c push.negotiate=true push origin HEAD:main`).
 6. **Controllo online**: `python3 replica/test/dopo_pubblicazione.py NNN` (github.io è spesso bloccato dalla rete della sessione: lo script controlla Pages via `gh` e prova la copia locale).

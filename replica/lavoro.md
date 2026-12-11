@@ -943,3 +943,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v239 — Catalogo strumenti (quarta lista di ChatGPT)
 - Nuovo `docs/catalogo.js` (Altro → Catalogo strumenti): una scheda per ogni IA online, ricerca web, ponte, modello sul telefono, pannello e bot, con cosa fa, dove gira, costo (zero), stato adesso e «se si rompe usa…». «Controlla tutto» non consuma richieste: guarda se le chiavi ci sono (mai mostrate) e se i dati dei bot sono freschi (`aggiornato`). Risultato annotato nel Registro. Prova: `replica/test/e2e/catalogo.py` (porta 8883).
 - Analisi della lista nel documento «Proposte ChatGPT» (sezione Quarta tornata). Prossimi: bacheca pratiche, calcolatori, registri, regole «se…allora», chiavi cifrate.
+
+## Elenco unico (11/12/2026, dopo la v239)
+- Nuovo `replica/elenco-da-fare.md`: tutte le idee 1-41, le tornate, la quarta lista, le proposte rimandate e le piccolezze da provare, con stato, priorità e fonte. Da aggiornare a ogni versione.

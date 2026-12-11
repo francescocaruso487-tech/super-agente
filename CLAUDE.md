@@ -42,6 +42,7 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 - v209: `p.obiettivo` (obiettivo del cliente, riga «OBIETTIVO:» dei tecnici), `p.funz` (prova del funzionario: `cervelloFunzionario`, anche nel Worker con `sisFunz`/`fzDom`), secondo parere in chat (`serveParere`, `ass_parere`), traguardi misurati (`ass_traguardi`, `misureTraguardi`).
 - Il «capo dei tecnici» (`capoGiro`, `pagellaTecnici` in assistenti.js) dà `p.prio` 1-3 e allarga `p.team`: l'ufficio H24 segue `prio`.
 - `replica/lavoro.md` diario di ogni versione: aggiungi sempre un blocco.
+- `replica/elenco-da-fare.md` elenco unico di TUTTE le idee, piccolezze e proposte (stato, priorità, fonte): aggiornalo a ogni versione, non perdere nessuna voce (voluto da Francesco l'11/12).
 - Test: `replica/test/e2e/*.py` (playwright, server `cd docs && python3 -m http.server <porta>` sulla porta scritta in cima al test),
   `replica/test/worker/*.mjs` (Worker in node con KV e fetch finti).
 - v212 Telegram (tutto nel Worker, `tgPiu`/`tgTasto`/`tgMedia`): menu a tasti, tecnico a scelta (`tg_fig`, «Ingegnere: …») con ricerca web e fonti, ⏰ promemoria (`quandoDa` capisce le date SENZA IA, `tg_prom`, secondo Cron `*/5 * * * *` = giro leggero), 📸📄 foto/documenti (`tg_media`, l'app li scarica da `/studio/file?m=`), ➕ nuovo cliente (il testo non va all'IA; l'app usa `annota` per la rubrica), 🌙 resoconto alle 19 (`seraTg`). Nell'app: `daTelegram` (un ritiro alla volta, `A.tgRit`), `ass_tg_sosp` (file senza pratica).

@@ -1,0 +1,144 @@
+# Elenco unico e vivo di tutto quello che ci siamo detti (Super Agente)
+
+Voluto da Francesco l'11/12/2026: «non ci perdiamo niente». Qui sta OGNI idea, piccolezza, repo studiato e proposta mandata, con stato, priorità e fonte.
+Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/Q4hURPoxxwTyYMnQb8bNP3) resta l'archivio delle valutazioni; le note private stanno nei file `super-agente-*.md` della memoria del progetto.
+
+**Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
+
+Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v239 (11/12/2026).
+
+---
+## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
+
+| N. | Idea | Stato | Pri | Note |
+|---|---|---|---|---|
+| 1 | Biblioteca PDF con citazione di pagina | FATTO v230, v235, v238 | A | Si riempie anche da sola (norme, novità, sentenze); archivio PUC per Comune |
+| 2 | Modalità privacy / riservata | FATTO v229 | A | `ass_riservato`: domande solo all'IA del telefono |
+| 3 | IA locale più forte + prova velocità | FATTO v229, v234 | A | Catalogo 8 modelli web-llm, staffetta per mestiere. DA PROVARE: cambio vero di modello (serve WebGPU del telefono) |
+| 4 | Scanner: bordi, raddrizza, tabelle in Excel | PARZIALE v230 | M | Scanner c'è; tabelle in Excel da verificare/fare (vedi 33) |
+| 5 | Radar delle novità | FATTO v230, v232 | M | GitHub, GitLab, Hugging Face (Codeberg dà 429 dai server: saltata) |
+| 6 | Notizie smistate per significato | PARZIALE v230 | M | Vicende raggruppate (n. 20); smistamento per significato vero da fare |
+| 7 | Auto: costo totale di possesso | DA VERIFICARE | M | Cercare in `calcoli.js`/`modelli.js` se c'è già il confronto auto; se no, da fare |
+| 8 | Alleggerire `assistenti.js` e catasto su richiesta | DA FARE | M | Lavoro tecnico, più avanti |
+| 9 | Voce italiana offline (Piper/sherpa-onnx) | DA FARE | B | ~60 MB da scaricare; oggi voce del telefono |
+| 10 | Mappe offline PMTiles + piani altri Comuni | PARZIALE | B | PUC per Comune v235 (archivio, non servizio ufficiale). PMTiles DA FARE (in coda) |
+| 11 | Home dinamica «centro di comando» | FATTO v229 | A | Riquadri personalizzabili. Da migliorare: schede che cambiano per ora e urgenze |
+| 12 | Catalogo tecnologie (Research Lab) | PARZIALE v232, v239 | M | Radar + Catalogo strumenti dell'app. Schedatura automatica dei repo del Radar con decisione: da fare |
+| 13 | Gestore risorse (batteria, lavori a tappe) | PARZIALE | M | `getBattery` già in locale.js (modelli pesanti solo in carica). Lavori che riprendono: da fare |
+| 14 | Fatti con data di validità | FATTO v238 | M | Attuale / superato / da verificare |
+| 15 | Lista compiti dei tecnici + conferma prima di azioni rischiose | PARZIALE v236 | M | Livelli di autonomia e registro; lista compiti visibile e «aspetta il titolare» da fare |
+| 16 | Documenti complessi letti meglio | DA FARE | M | Titoli/tabelle/formule con pdf.js e IA con la vista |
+| 17 | Barra universale «chiedi o comanda» (FunctionGemma) | DA FARE | A | Comandi vocali nella barra della Home qui dentro |
+| 18 | IA giusta per il compito | FATTO v229, v234 | A | Locale per i riservati, staffetta, corsia veloce v224 |
+| 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
+| 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
+| 21 | Confronto automatico in tabella | DA FARE | M | Due auto, offerte, norme, zone |
+| 22 | Missioni scelte da te | DA FARE | M | Si appoggia alle regole «se…allora» (sez. 3) |
+| 23 | Foto di visura → mappa → pratica | DA FARE | M | |
+| 24 | Sopralluogo a voce + relazione | DA FARE | M | |
+| 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
+| 26 | Rapporto completo di una zona | DA FARE (prossimi) | M | In coda concordata |
+| 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
+| 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
+| 29 | Registro dell'auto | DA FARE | B | Va con i registri (sez. 3) |
+| 30 | Calcoli tracciabili | DA FARE | M | Dati, formula, unità, norma, avvertenze → relazione |
+| 31 | Domanda complessa a più tecnici | DA FARE | M | Dossier unico del capo |
+| 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
+| 33 | Tabelle da relazioni lunghe in Excel | DA FARE | M | Con lo scanner |
+| 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
+| 35 | Visore 3D multi-formato | DA FARE | B | Oggi solo IFC (v214) |
+| 36 | Confini ISTAT | PARZIALE v231 | B | Campania fatta; resto d'Italia da fare |
+| 37 | Archivio del territorio per zona | DA FARE | B | Con PMTiles (n. 10) |
+| 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
+| 39 | Archivio persistente + avviso spazio | DA VERIFICARE | M | `storage.persist` compare in app.js, home.js, biblioteca.js: controllare che sia davvero richiesto |
+| 40 | README e inventario aggiornati | DA FARE | M | Il README descrive ancora la vecchia rassegna |
+| 41 | Lettura PDF a voce | DA FARE | B | Va con la voce (n. 9) |
+
+## 2. Seconda e terza tornata (3 priorità, 93 punti, specifica master)
+
+| Voce | Stato | Note |
+|---|---|---|
+| Priorità 1 Motore documenti italiano | PARZIALE | Biblioteca + OCR fatti. Docling/OCRmyPDF solo come bot su Actions per documenti PUBBLICI, mai dei clienti |
+| Priorità 2 Intelligenza normativa | FATTO v233 | Norme (17 atti cercati, 13 trovati); non trovati nel corpus: DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011; L. 241/1990 senza cartella «Leggi». Da fare: legami tra norme |
+| Priorità 3 GIS nazionale / piani Comuni | PARZIALE | Confini, carburanti, colonnine v231; PUC per Comune v235. Servizi ufficiali SIT Campania/Vincoli in Rete/PCN non raggiungibili dal container: solo se Francesco manda gli indirizzi |
+| Connettore universale delle piattaforme di codice | FATTO v232 | |
+| Diario degli errori | FATTO v232 | In Home, riquadro Salute |
+| Registro attività + livelli di autonomia | FATTO v236 | Catena SHA-256 |
+| Ricette riutilizzabili | FATTO v237 | |
+| Fatti con stato | FATTO v238 | |
+| Biblioteca che si riempie da sola | FATTO v238 | Norme, novità, sentenze; ogni 7 giorni |
+| Pannello unico delle attività programmate | PARZIALE v239 | Catalogo strumenti mostra i dati dei bot; ultimo controllo e errori delle missioni: da fare |
+| Cifratura locale (WebCrypto) + sblocco impronta (WebAuthn) | DA FARE (in coda) | Rischio perdita chiavi: fare con esportazione di sicurezza |
+| Profili di lavoro (lavoro, cantiere, risparmio) | DA FARE (in coda) | |
+| Comandi vocali nella barra | DA FARE (in coda) | Vedi n. 17 |
+| Archivio versioni dei documenti | DA FARE | |
+| Controllo temperatura/memoria, S Pen, DeX | IDEA | Il browser dà pochi dati |
+| Plugin e script esterni, sincronizzazione tra dispositivi | SCARTATA | Rischio sicurezza / serve un server |
+| MapLibre al posto di OpenLayers | SCARTATA | La mappa attuale funziona |
+| GeoPackage, COG, GeoParquet, STAC, CesiumJS | IDEA | Solo se servono davvero |
+
+## 3. Quarta lista (24 sezioni, 11/12 sera) — analisi nel doc, «Quarta tornata»
+
+| Voce | Stato | Pri | Note |
+|---|---|---|---|
+| Catalogo strumenti con stato, prove, alternative | FATTO v239 | A | Altro → Catalogo strumenti |
+| Chiavi cifrate | DA FARE | A | In coda |
+| Bacheca a colonne delle pratiche + linea del tempo (Jira) | IN CORSO | A | Prossima versione |
+| Rischi, ore lavorate, carico di lavoro sulle pratiche | DA FARE | M | Con la bacheca |
+| Calcolatori: IRPEF, IVA, flusso di cassa, mutuo, computo semplice, carichi/sezioni | DA FARE | M | Sempre con avvertenza «simulazione», calcoli tracciabili (n. 30). Finanza: solo informazione, mai consigli su titoli (TUF art. 18) |
+| Registri del mestiere: diario di cantiere, sopralluoghi, non conformità, preventivi/listini, manutenzioni, garanzie, registro auto | DA FARE | M | Con foto e voce |
+| Regole «se succede X fai Y» con storico | DA FARE | M | Pochi modelli pronti |
+| Analisi clausole di contratto | DA FARE | M | |
+| Diagrammi da testo (Mermaid), organigrammi | DA FARE | B | |
+| Reranker e valutazione risposte (RAGAS) | IDEA | B | |
+| Server/PC: ERPNext, Dolibarr, Kestra, Temporal, Airflow, n8n, Grafana, Prometheus, Sentry, Qdrant, OpenSearch, Vault, Backstage, QGIS Server, PostGIS, GeoNode, Docling, MinerU, Marker | SCARTATA | | Non girano dal telefono; solo idee di metodo |
+| FreeCAD, CalculiX, Code_Aster, OpenFOAM, Elmer, EnergyPlus, Blender, GIMP | SCARTATA | | Servono il PC |
+| OBD/CAN (python-OBD, SavvyCAN) | SCARTATA | | Servono hardware e app native |
+| Termux, Shizuku, Proot, ExecuTorch, NCNN, Aether, DroidAgent | SCARTATA | | Francesco non vuole app native |
+| Medicina (GNU Health, OpenEMR, Orthanc) | SCARTATA | | Dati sanitari con regole di legge, non è il suo lavoro |
+| Supabase | SCARTATA | | Già c'è Cloudflare |
+| IfcOpenShell in versione web, OpenFisca | IDEA | B | Da verificare licenza/utilità |
+| Tutti i nomi della lista | DA VERIFICARE | | «Candidati da studiare»: controllare stato, licenza, compatibilità prima di usarli |
+
+## 4. Altre proposte fatte in passato e non ancora decise o rimandate
+
+| Fonte | Voce | Stato | Note |
+|---|---|---|---|
+| Repo 9/12 (memoria `super-agente-repo-dicembre`) | 14 idee: tavolo d'investimento a 4 voci, ogni cifra con fonte e data, schede di calcolo (mutui, affitto), profilo di rischio + avvertenze, registro consigli sigillato, umore notizie per settore, contatore ai tecnici, istruzioni corte/lunghe per IA, corsia veloce/approfondita, chiarimenti prima della consulenza, «verifica prima di dire fatto», ricette (fatto v237), regole superpowers nel CLAUDE.md (fatto v210), Supabase (sconsigliato) | DA RIPRENDERE | Scelta di Francesco non registrata: riproporre le non fatte. Avvertenza: niente raccomandazioni personalizzate su titoli |
+| OSINT 9/12 | Scelte 1, 2, 3, 4, 6, 7 | FATTO v227 | |
+| OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | IDEA | Riproporre |
+| LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | RIMANDATE | Francesco: da integrare alla fine. Alcune ora coperte da registro (v236) |
+| Motore IA 9/12, terza ondata | Dettatura Groq Whisper, immagini «come verrà» (FLUX Cloudflare), documenti scansionati letti da IA con la vista, OmniRoute su Railway | PROPOSTE | In attesa di scelta |
+| Settori 9/12 | Fonti RSS di settore nel bot (oggi la rassegna è quasi solo edilizia); altri mestieri (HR, marketing) | IDEA | |
+| Cap. dei tecnici | Confronto di pagelle, valutazioni | FATTO v201 | |
+| Ollama Cloud, voci Edge TTS | SCARTATE | | Ollama non ha più piano gratis; Edge/Bing richiede aggirare un blocco (vietato) |
+| obscura stealth, lettori/proxy per 403/428 | SCARTATA | | Mai aggirare i blocchi anti-robot |
+
+## 5. Piccolezze e cose da provare sul telefono vero
+
+| Voce | Stato | Note |
+|---|---|---|
+| Staffetta: cambio vero di modello (WebGPU) | DA PROVARE | v234 |
+| Mappa: tasto «Carica il PUC» (serve l'indice del catasto) | DA PROVARE | v235 |
+| Google Maps nel browser mostra meno tappe dell'app Maps | DA PROVARE | v218 |
+| CORS Esri/Wayback, VIES dal ponte, GLEIF, date vere Esri | DA PROVARE | v227 |
+| «Indietro» durante il rilievo lo perde | DA FARE | v220 |
+| Zona climatica dal bot (file del gist non ancora letto) | DA VERIFICARE | v217 |
+| PIANI in `geo.js`: solo Caserta | PARZIALE | Altri Comuni via Biblioteca (v235) |
+| Grafica: le chip della mappa occupano 3 righe | DA FARE | |
+| SITAP (MiC) non interrogabile | IDEA | Solo link |
+| SIT Comune di Caserta con certificato rotto; Caserta ha ancora il PRG | NOTA | PUC in preparazione |
+| Codeberg 429 dai server GitHub | NOTA | Radar la salta |
+| Test già rotti da prima della v228 | DA FARE | `altre_ia`, `ia_gratis_omniroute`, `indietro_audio`, `idee_repo_ia`; `scelta_centrata`, `barra_studio`, `chiavi_consumi` senza «TUTTO OK» |
+| `dopo_pubblicazione.py` non eseguito per 233-239 | DA FARE | Lanciarlo alla prossima pubblicazione |
+| Prima corsa dei bot Norme/Radar/Territorio: controllare che girino da soli | DA VERIFICARE | |
+| Francesco: chiavi Pollinations, Exa, Firecrawl (motore IA v224) | DA FARE (suo) | Se le vuole |
+| Foto-prova delle sentinelle: niente albi pretori (nomi di privati) | REGOLA | |
+| Scelte di Francesco (sempre valide) | REGOLA | Solo gratis, tutto dal telefono (mai PC/Termux), Gemini ultima, verifica web mai tolta, dati clienti sempre con segnaposto |
+
+---
+### Come tenerlo vivo
+1. A ogni versione: cambia lo stato delle voci toccate (con «vNNN») e aggiungi in fondo alle sezioni le idee nuove che Francesco manda.
+2. Quando Francesco incolla una nuova lista: analisi nel doc, poi una sezione nuova qui con ogni voce (anche quelle scartate, col motivo).
+3. Mai cancellare una voce: se è fatta o scartata resta, con lo stato.
