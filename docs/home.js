@@ -73,9 +73,29 @@
     // 🩺 v231 i sistemi dietro l'app: archivio protetto, spazio, copia di sicurezza, versione e dati (si riempie da solo, senza rete)
     sistema: () => { setTimeout(salute, 0); const b = +leggi("ass_ultimo_backup", 0), gg = b ? Math.floor((Date.now() - b) / 864e5) : null;
       return `<div id="hm-sis"><p class="hm-riga">Controllo…</p></div><p class="hm-riga">💾 Copia di sicurezza: ${b ? (gg === 0 ? "fatta oggi" : `${gg} giorn${gg === 1 ? "o" : "i"} fa`) : "mai fatta"}${gg == null || gg > 7 ? " · <b>conviene farla</b>" : ""}</p>
-        <div class="hm-es"><button class="chip" data-hm-backup>Fai la copia ora</button></div>`; },
+        ${diarioHtml()}<div class="hm-es"><button class="chip" data-hm-backup>Fai la copia ora</button></div>`; },
     scorciatoie: () => `<div class="hm-griglia">${[["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"], ["biblioteca", "📚", "Biblioteca"], ["scanner", "📷", "Scanner"], ["altro", "🧰", "Altro"], ["home-ia", "🧠", "IA"]].map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div>`,
   };
+
+  // 🧾 v232 diario degli errori (fase 1 della roadmap): gli errori del programma restano sul telefono (ultimi 30, senza dati dei clienti: solo il tipo,
+  // il file e la riga) e si possono copiare per Claude. Non parte nulla in rete.
+  const DIARIO = "diario_err";
+  function annotaErrore(msg, dove) {
+    try {
+      const L = JSON.parse(localStorage.getItem(DIARIO) || "[]"), m = String(msg || "").replace(/https?:\/\/\S+/g, (u) => u.split(/[?#]/)[0]).slice(0, 160);
+      const ult = L[L.length - 1];
+      if (ult && ult.m === m) { ult.n = (ult.n || 1) + 1; ult.t = Date.now(); } else L.push({ t: Date.now(), m, d: String(dove || "").split("/").pop().split("?")[0].slice(0, 60), v: window.VERSIONE_APP || "" });
+      localStorage.setItem(DIARIO, JSON.stringify(L.slice(-30)));
+    } catch (e) { /* diario pieno o bloccato: niente */ }
+  }
+  window.addEventListener("error", (e) => { if (e.message && !/ResizeObserver/.test(e.message)) annotaErrore(e.message, (e.filename || "") + ":" + (e.lineno || "")); });
+  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; annotaErrore("Promessa non gestita: " + (r && r.message ? r.message : r), ""); });
+  function diarioHtml() {
+    let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (e) { /* vuoto */ }
+    if (!L.length) return `<p class="hm-riga">🧾 Diario degli errori: nessuno, tutto regolare</p>`;
+    return `<details class="hm-riga"><summary>🧾 Diario degli errori: ${L.length} registrat${L.length === 1 ? "o" : "i"}</summary>${L.slice(-8).reverse().map((x) => `<p class="ass-nota">${new Date(x.t).toLocaleString("it-IT")} · v${esc(x.v)} · ${esc(x.m)}${x.n > 1 ? ` (×${x.n})` : ""} <small>${esc(x.d)}</small></p>`).join("")}<button class="mini" data-hm-diario="copia">Copia per Claude</button> <button class="mini" data-hm-diario="vuota">Svuota</button></details>`;
+  }
+  window.diarioErrori = { annota: annotaErrore };
 
   async function salute() {
     const el = $("#hm-sis"); if (!el) return; const R = [];
@@ -123,7 +143,7 @@
   });
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup]");
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
@@ -132,6 +152,7 @@
     if (d.hmTab) { window.vaiTab(d.hmTab); return; }
     if (d.hmSc) { const k = d.hmSc; if (k === "mappa") esegui("mappa"); else if (k === "calcoli") esegui("calcoli"); else if (k === "verifiche") esegui("verifiche"); else if (k === "scanner") { if (window.Scanner) window.Scanner.apri({}); } else if (k === "biblioteca") { if (window.BIBLIO) window.BIBLIO.apri(); } else if (k === "home-ia") { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio("chiavi"); window.scrollTo(0, 0); } else window.vaiTab(k); return; }
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
+    if (d.hmDiario) { if (d.hmDiario === "vuota") { localStorage.removeItem(DIARIO); disegna(); } else { let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } const tx = "Errori registrati dall'app Super Agente:\n" + L.map((x) => `${new Date(x.t).toISOString()} v${x.v} ${x.m} (${x.d})${x.n > 1 ? " x" + x.n : ""}`).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { t.textContent = "Copiato"; }, () => { t.textContent = "Non riesco a copiare"; }); } return; }
     if (d.hmBackup != null) { if (window.esportaStudio) window.esportaStudio(); setTimeout(disegna, 1500); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
     if (d.hmFine != null) { pers = false; disegna(); return; }

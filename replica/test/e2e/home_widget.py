@@ -86,6 +86,13 @@ with sync_playwright() as p:
     # Notizie ancora raggiungibili
     pg.click(".bottom [data-tab=novita]"); pg.wait_for_timeout(400)
     ok(pg.evaluate("document.querySelectorAll('#lista-novita > *').length") > 1, "le Notizie restano a un tocco")
+    # v232 diario degli errori
+    pg.evaluate("window.diarioErrori.annota('Errore di prova https://x.it/a?nome=Rossi', 'http://h/docs/app.js?v=1:10')"); pg.evaluate("window.diarioErrori.annota('Errore di prova https://x.it/a?nome=Rossi', 'x.js:1')")
+    pg.evaluate("window.aggiornaHome && window.aggiornaHome()"); pg.wait_for_timeout(500)
+    t = pg.inner_text("#home-box")
+    ok("Diario degli errori: 1 registrat" in t, "il diario mostra l'errore (ripetuto = una riga ×2)")
+    ok("Rossi" not in pg.evaluate("localStorage.getItem('diario_err')"), "il diario toglie i dati dopo il punto interrogativo degli indirizzi")
+    pg.evaluate("localStorage.removeItem('diario_err')")
     ok(not errs, f"nessun errore JS {errs[:3]}")
     b.close()
 print("TUTTO OK" if not KO else f"KO: {KO}"); sys.exit(1 if KO else 0)

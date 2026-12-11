@@ -7,6 +7,11 @@ BIM, voce, edilizia...). Scrive docs/data/radar.json: per ogni repo nome, descri
 se è NUOVO rispetto ai giri precedenti e se la licenza è libera (MIT, Apache, BSD...). Niente installazioni automatiche:
 Francesco li vede in Altro → Radar e chiede a Claude di valutare quelli che gli piacciono (skill nuova-idea-app).
 Se GitHub non risponde NON si sovrascrive nulla.
+
+v232 CONNETTORE UNICO: ogni piattaforma è un «fornitore» che restituisce voci nello stesso formato (nome, url, descr, stelle, licenza,
+agg, lingua, fonte). Oggi: GitHub, GitLab, Codeberg (Forgejo/Gitea), Hugging Face (modelli con licenza). Per aggiungerne una basta
+scrivere una funzione e metterla in FORNITORI. Fuori per scelta: AWS CodeCommit e Azure Repos (solo account aziendali), Bitbucket,
+SourceHut e SourceForge (niente ricerca pubblica affidabile con licenza). Ogni fornitore che sbaglia viene saltato senza fermare gli altri.
 """
 import json
 import os
@@ -48,6 +53,95 @@ def cerca(q, token, giorni=30):
     return r.json().get("items", [])
 
 
+def _norm(fonte, nome, url, descr, stelle, lic, agg, lingua="", creato=""):
+    return {"fonte": fonte, "nome": nome, "url": url, "descr": (descr or "")[:220], "stelle": int(stelle or 0), "licenza": lic or "?",
+            "agg": (agg or "")[:10], "lingua": lingua or "", "creato": (creato or "")[:10]}
+
+
+def _get(url, params=None, headers=None):
+    h = {"User-Agent": "SuperAgente-radar/1.0", "Accept": "application/json"}
+    h.update(headers or {})
+    r = requests.get(url, params=params, headers=h, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+def f_github(q, token, giorni=30):
+    return [_norm("GitHub", it.get("full_name", ""), it.get("html_url", ""), it.get("description"), it.get("stargazers_count"),
+                  (it.get("license") or {}).get("spdx_id"), it.get("pushed_at"), it.get("language"), it.get("created_at"))
+            for it in cerca(q, token, giorni) if not it.get("fork")]
+
+
+def f_gitlab(q, token, giorni=30):
+    j = _get("https://gitlab.com/api/v4/projects", {"search": q, "order_by": "last_activity_at", "sort": "desc", "per_page": 8, "license": "true",
+                                                      "archived": "false", "visibility": "public"})
+    dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).strftime("%Y-%m-%d")
+    out = []
+    for it in j:
+        l = it.get("license") or {}
+        lic = {"mit": "MIT", "apache-2.0": "Apache-2.0", "mpl-2.0": "MPL-2.0", "bsd-3-clause": "BSD-3-Clause", "bsd-2-clause": "BSD-2-Clause",
+               "isc": "ISC", "unlicense": "Unlicense"}.get((l.get("key") or "").lower(), l.get("nickname") or "?")
+        if (it.get("last_activity_at") or "")[:10] < dal or it.get("star_count", 0) < 30:
+            continue
+        out.append(_norm("GitLab", it.get("path_with_namespace", ""), it.get("web_url", ""), it.get("description"), it.get("star_count"), lic,
+                         it.get("last_activity_at"), "", it.get("created_at")))
+    return out
+
+
+def f_codeberg(q, token, giorni=30):
+    j = _get("https://codeberg.org/api/v1/repos/search", {"q": q, "sort": "updated", "order": "desc", "limit": 8, "archived": "false", "is_private": "false"})
+    dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).strftime("%Y-%m-%d")
+    out = []
+    for it in j.get("data", []):
+        if it.get("fork") or (it.get("updated_at") or "")[:10] < dal or it.get("stars_count", 0) < 10:
+            continue
+        lic = "?"
+        try:  # la ricerca non dice la licenza: la si chiede al singolo repo (Forgejo la espone)
+            ls = _get(f"https://codeberg.org/api/v1/repos/{it['full_name']}/licenses")
+            if isinstance(ls, list) and ls:
+                lic = str(ls[0])
+        except Exception:
+            pass
+        out.append(_norm("Codeberg", it.get("full_name", ""), it.get("html_url", ""), it.get("description"), it.get("stars_count"), lic,
+                         it.get("updated_at"), it.get("language"), it.get("created_at")))
+        time.sleep(0.5)
+    return out
+
+
+def f_hf(q, token, giorni=30):
+    j = _get("https://huggingface.co/api/models", {"search": q, "sort": "downloads", "direction": -1, "limit": 8})
+    out = []
+    for it in j:
+        lic = "?"
+        for t in it.get("tags", []):
+            if t.startswith("license:"):
+                lic = {"mit": "MIT", "apache-2.0": "Apache-2.0", "bsd-3-clause": "BSD-3-Clause", "mpl-2.0": "MPL-2.0", "cc0-1.0": "CC0-1.0"}.get(t[8:], t[8:])
+        out.append(_norm("Hugging Face", it.get("id", ""), "https://huggingface.co/" + it.get("id", ""), "Modello · " + (it.get("pipeline_tag") or ""),
+                         it.get("likes"), lic, it.get("lastModified"), "", it.get("createdAt")))
+    return out
+
+
+FORNITORI = {"GitHub": f_github, "GitLab": f_gitlab, "Codeberg": f_codeberg, "Hugging Face": f_hf}
+SOLO_AREE = {"Hugging Face": {"IA sul telefono", "Voce"}}  # i modelli hanno senso solo per queste aree
+
+
+def giorni_da(agg):
+    try:
+        return (datetime.now(timezone.utc).date() - datetime.strptime(agg[:10], "%Y-%m-%d").date()).days
+    except Exception:
+        return 999
+
+
+def salute(v):
+    """Punteggio 0-100 di quanto un progetto è vivo e adottabile: licenza libera, attività recente, popolarità."""
+    p = 40 if v["libera"] else 0
+    d = giorni_da(v["agg"])
+    p += 30 if d <= 14 else 20 if d <= 45 else 8 if d <= 120 else 0
+    st = v["stelle"]
+    p += 30 if st >= 1000 else 20 if st >= 200 else 10 if st >= 50 else 4
+    return p
+
+
 def main():
     token = os.environ.get("GITHUB_TOKEN", "")
     vecchio = {}
@@ -60,28 +154,28 @@ def main():
     trovati, errori = {}, 0
     for area, qs in AREE.items():
         for q in qs:
-            try:
-                for it in cerca(q, token):
-                    nome = it.get("full_name", "")
-                    if not nome or nome.lower() in USATI or it.get("fork"):
-                        continue
-                    lic = ((it.get("license") or {}).get("spdx_id")) or "?"
-                    if lic == "?":
-                        continue  # senza licenza non si può usare (e spesso sono pagine civetta per scaricare programmi)
-                    x = trovati.setdefault(nome, {
-                        "nome": nome, "url": it.get("html_url", ""), "descr": (it.get("description") or "")[:220], "stelle": it.get("stargazers_count", 0),
-                        "licenza": lic, "libera": lic in LIBERE, "lingua": it.get("language") or "", "agg": (it.get("pushed_at") or "")[:10],
-                        "creato": (it.get("created_at") or "")[:10], "aree": [], "nuovo": nome not in visti and bool(visti)})
-                    if area not in x["aree"]:
-                        x["aree"].append(area)
-            except Exception as e:  # una ricerca fallita non ferma il giro
-                errori += 1
-                print(f"⚠️ {q}: {e}", file=sys.stderr)
-            time.sleep(2.5)  # limite della ricerca: 30 al minuto
+            for fonte, fn in FORNITORI.items():
+                if fonte in SOLO_AREE and area not in SOLO_AREE[fonte]:
+                    continue
+                try:
+                    for it in fn(q, token):
+                        nome = it["nome"]
+                        chiave = (fonte + ":" + nome) if fonte != "GitHub" else nome
+                        if not nome or nome.lower() in USATI or it["licenza"] == "?":
+                            continue  # senza licenza non si può usare (spesso sono pagine civetta)
+                        x = trovati.setdefault(chiave, dict(it, libera=it["licenza"] in LIBERE, aree=[], nuovo=chiave not in visti and bool(visti)))
+                        if area not in x["aree"]:
+                            x["aree"].append(area)
+                except Exception as e:  # una ricerca o una piattaforma che sbaglia non ferma il giro
+                    errori += 1
+                    print(f"⚠️ {fonte} {q}: {e}", file=sys.stderr)
+                time.sleep(2.5 if fonte == "GitHub" else 1)  # limite della ricerca GitHub: 30 al minuto
     if not trovati:
         print("Radar: GitHub non ha risposto, tengo i dati di prima")
         return 0
-    voci = sorted(trovati.values(), key=lambda x: (not x["nuovo"], -x["stelle"]))
+    for v in trovati.values():
+        v["salute"] = salute(v)
+    voci = sorted(trovati.values(), key=lambda x: (not x["nuovo"], -x["salute"], -x["stelle"]))
     out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "errori": errori, "voci": voci,
            "visti": sorted(visti | set(trovati))[-3000:]}
     FILE.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
