@@ -43,7 +43,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
 | 29 | Registro dell'auto | PARZIALE v242 | B | Il registro «Manutenzioni e garanzie» vale anche per l'auto (tagliandi, scadenze); rifornimenti e consumi: da fare |
 | 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione FATTO v250 (scarica .txt o mette tra i fatti della pratica, storico `calc_storia`) |
-| 31 | Domanda complessa a più tecnici | DA FARE | M | Dossier unico del capo |
+| 31 | Domanda complessa a più tecnici | FATTO v253 | M | Altro → Dossier a più tecnici (`dossier.js`): 2-4 tecnici rispondono col web, il capo scrive la sintesi (concordano/divergono/cosa fare/da verificare). Parte solo a richiesta; non parte in modalità riservata. Da provare con IA vere sul telefono |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
 | 33 | Tabelle da relazioni lunghe in Excel | DA FARE | M | Con lo scanner |
 | 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
