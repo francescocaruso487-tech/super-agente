@@ -33,7 +33,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 18 | IA giusta per il compito | FATTO v229, v234 | A | Locale per i riservati, staffetta, corsia veloce v224 |
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
-| 21 | Confronto automatico in tabella | DA FARE | M | Due auto, offerte, norme, zone |
+| 21 | Confronto automatico in tabella | PARZIALE v252 | M | Altro → Confronto in tabella (`confronto.js`): offerte, auto, immobili, zone, 2-4 opzioni, migliore evidenziato, senza IA. Da fare: confronto norme/PDF dalla Biblioteca e riempimento automatico dai dati veri |
 | 22 | Missioni scelte da te | PARZIALE v243 | M | Regole automatiche fatte; «ogni lunedì controlla X e avvisami solo se importante» con registro di cosa è stato controllato: da fare |
 | 23 | Foto di visura → mappa → pratica | DA FARE | M | |
 | 24 | Sopralluogo a voce + relazione | FATTO v251 | M | Altro → Sopralluogo a voce (`sopralluogo.js`): dettatura, numerazione per stanza, relazione senza IA, fatto nella pratica, «fai sistemare a un tecnico» facoltativo. Da fare: foto e misure dentro le annotazioni |

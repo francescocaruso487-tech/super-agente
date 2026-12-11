@@ -990,3 +990,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v251 — Sopralluogo a voce (idea 24)
 - Nuovo `docs/sopralluogo.js` (Altro → Sopralluogo a voce, `window.Sopralluogo`): scelta pratica, presenti, dettatura continua o testo, annotazioni numerate (la frase «stanza cucina: …» apre un titolo), relazione di sopralluogo senza IA (scarica .txt, mette un fatto nella pratica), tasto facoltativo per farla sistemare a un tecnico (usa `chiediAlVolo`). Bozza per pratica in `ass_sopr` (nel backup). Catalogo: scheda. Prova: `e2e/sopralluogo.py` (porta 8894, dettatura finta). Da provare sul telefono vero.
+
+## v252 — Confronto in tabella (idea 21)
+- Nuovo `docs/confronto.js` (Altro → Confronto in tabella, `window.Confronto`): modelli offerte/auto/immobili/zone, 2-4 opzioni, voci a piacere, per ogni voce «meglio più basso/più alto», cella migliore evidenziata, riepilogo «in vantaggio: X (n voci su m)», scarica .txt, mette un fatto nella prima pratica. Dati in `ass_conf` (nel backup). Catalogo: scheda. Prova: `e2e/confronto.py` (porta 8895).
