@@ -1252,3 +1252,8 @@ html .ol-viewport,.bim-c{touch-action:none}
 /* 🗺️ v231 territorio in mappa */
 .mp-tab{border-collapse:collapse;margin:6px 0;font-size:calc(13px*var(--ts,1));width:100%}.mp-tab th,.mp-tab td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line)}.mp-tab td:first-child,.mp-tab th:first-child{text-align:left}
 .mp-fonte{display:block;color:var(--mute);margin-top:6px}
+/* v233 norme: confronto di testi */
+.nm-ins{background:#cdeccd;color:inherit;text-decoration:none;border-radius:3px;padding:0 2px}
+.nm-del{background:#f6c9c9;color:inherit;border-radius:3px;padding:0 2px}
+.nm-d{line-height:1.55}
+@media (prefers-color-scheme:dark){.nm-ins{background:#1f4d27}.nm-del{background:#5c2323}}

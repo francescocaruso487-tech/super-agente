@@ -101,6 +101,17 @@
     }));
     IDX = null;
   }
+  // testo intero di un documento (per il confronto di due versioni in Norme): i pezzi in ordine, tolta la parte ripetuta tra un pezzo e il successivo
+  async function testo(id) {
+    const P = (await tutti("pezzi")).filter((p) => p.doc === id).sort((a, b) => (+a.id.split(":").pop()) - (+b.id.split(":").pop()));
+    let out = "";
+    for (const p of P) {
+      let k = Math.min(250, out.length, p.t.length);
+      while (k > 20 && out.slice(-k) !== p.t.slice(0, k)) k--;
+      out += (out ? " " : "") + (k > 20 ? p.t.slice(k) : p.t);
+    }
+    return out;
+  }
   async function cambiaRiservato(id, v) {
     const d = (await tutti("doc")).find((x) => x.id === id); if (!d) return;
     if (!v && d.cf) { S.errore = "In questo documento ho trovato dati di una persona (codice fiscale, IBAN, «nato a»…): resta riservato, non va alle IA online."; return; }
@@ -189,5 +200,5 @@
     S.busy = ""; await elenco(); render();
   });
 
-  window.BIBLIO = { apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
+  window.BIBLIO = { testo, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
 })();
