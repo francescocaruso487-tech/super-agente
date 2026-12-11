@@ -73,7 +73,7 @@ def f_github(q, token, giorni=30):
 
 
 def f_gitlab(q, token, giorni=30):
-    j = _get("https://gitlab.com/api/v4/projects", {"search": q, "order_by": "last_activity_at", "sort": "desc", "per_page": 8, "license": "true",
+    j = _get("https://gitlab.com/api/v4/projects", {"search": q, "order_by": "star_count", "sort": "desc", "per_page": 12, "license": "true",
                                                       "archived": "false", "visibility": "public"})
     dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).strftime("%Y-%m-%d")
     out = []
@@ -151,11 +151,11 @@ def main():
         except Exception:
             vecchio = {}
     visti = set(vecchio.get("visti", []))
-    trovati, errori = {}, 0
+    trovati, errori, spenti = {}, 0, set()
     for area, qs in AREE.items():
         for q in qs:
             for fonte, fn in FORNITORI.items():
-                if fonte in SOLO_AREE and area not in SOLO_AREE[fonte]:
+                if fonte in spenti or (fonte in SOLO_AREE and area not in SOLO_AREE[fonte]):
                     continue
                 try:
                     for it in fn(q, token):
@@ -169,6 +169,8 @@ def main():
                 except Exception as e:  # una ricerca o una piattaforma che sbaglia non ferma il giro
                     errori += 1
                     print(f"⚠️ {fonte} {q}: {e}", file=sys.stderr)
+                    if "429" in str(e) and fonte != "GitHub":
+                        spenti.add(fonte)  # la piattaforma ci chiede di rallentare: per questo giro la lascio stare (mai aggirare i blocchi)
                 time.sleep(2.5 if fonte == "GitHub" else 1)  # limite della ricerca GitHub: 30 al minuto
     if not trovati:
         print("Radar: GitHub non ha risposto, tengo i dati di prima")

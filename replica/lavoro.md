@@ -906,3 +906,4 @@ Revisione separata: corretti CSV con virgolette che si mangiavano le righe (`QUO
 - 🧾 `docs/home.js`: diario degli errori (`diario_err`, ultimi 30, indirizzi senza parametri, ripetuti raggruppati) nel riquadro Salute, «Copia per Claude» e «Svuota»; non parte nulla in rete. `window.diarioErrori.annota`.
 - Test: `replica/test/radar_bot.py` (fornitori finti, uno giù, senza licenza, nessuno risponde), `e2e/home_widget.py` (+2 controlli sul diario).
 Controlli fatti: radar_bot, home_widget TUTTO OK, guardia_web, controlli_base, guardia_comandi, ESLint 0 errori. Revisione: riletta da me (nessun aiutante separato, regola della sessione).
+- v232 (dopo il primo giro vero del Radar): Codeberg risponde 429 ai server di GitHub → al primo 429 la piattaforma è saltata per il giro (non si aggira); GitLab ordinata per stelle (prima per attività non trovava nulla). Primo giro: 91 GitHub + 27 Hugging Face.
