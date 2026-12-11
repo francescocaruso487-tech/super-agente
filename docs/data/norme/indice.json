@@ -1,0 +1,39 @@
+{
+"aggiornato": "2026-12-11T17:01:11Z",
+"atti": [
+{
+"id": "dpr380-2001",
+"nome": "Testo unico edilizia (DPR 380/2001)",
+"data": "2001-06-06",
+"vigente": true,
+"articoli": 150,
+"fonte": "DPR/Testo unico delle disposizioni legislative e regolamentari in materia edilizia. Testo A.md"
+},
+{
+"id": "dlgs42-2004",
+"nome": "Codice dei beni culturali e del paesaggio (D.Lgs. 42/2004)",
+"data": "2004-01-22",
+"vigente": true,
+"articoli": 5,
+"fonte": "Decreti Legislativi/Codice dei beni culturali e del paesaggio ai sensi dellarticolo 10 della legge 6 luglio 2002 n. 137.md"
+},
+{
+"id": "dlgs152-2006",
+"nome": "Norme in materia ambientale (D.Lgs. 152/2006)",
+"data": "2006-04-03",
+"vigente": true,
+"articoli": 362,
+"fonte": "Decreti Legislativi/Norme in materia ambientale.md"
+},
+{
+"id": "dlgs81-2008",
+"nome": "Sicurezza sul lavoro (D.Lgs. 81/2008)",
+"data": "2008-04-09",
+"vigente": true,
+"articoli": 320,
+"fonte": "Decreti Legislativi/Attuazione dellarticolo 1 della legge 3 agosto 2007 n. 123 in materia di tutela della salute e della sicurezza nei luoghi di lavoro.md"
+}
+],
+"modifiche": [],
+"fonte": "ahmeabd/italia-corpus (testi di legge: atti pubblici, art. 5 L. 633/1941)"
+}
