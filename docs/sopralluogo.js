@@ -82,5 +82,7 @@
   });
   document.addEventListener("change", async (e) => {
     if (e.target.id === "sop-file" && S.pid && e.target.files.length) { const ta = $("#sop-t"), testo = ta ? ta.value : ""; for (const f of e.target.files) await aggiungiFoto(S.pid, f, testo); S.msg = `${e.target.files.length} foto aggiunte.`; render(); return; } if (e.target.matches && e.target.matches("[data-sop-pr]")) { S.pid = e.target.value; S.msg = ""; render(); } if (e.target.id === "sop-pres" && S.pid) { const bz = bozza(S.pid); bz.presenti = e.target.value; salva(S.pid, bz); } });
-  window.Sopralluogo = { apri, chiudi, aggiungi, relazione, bozza, aggiungiFoto, fotoGet, pagina };
+  // per il backup completo: tutte le foto (id → file) e il rimetterle a posto
+  const fotoIds = () => Object.values(lg()).flatMap((b) => (b.note || []).map((x) => x.f).filter(Boolean));
+  window.Sopralluogo = { apri, chiudi, aggiungi, relazione, bozza, aggiungiFoto, fotoGet, pagina, fotoIds, fotoPut, fotoEsiste: async (id) => !!(await fotoGet(id)) };
 })();

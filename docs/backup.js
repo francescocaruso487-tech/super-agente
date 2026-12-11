@@ -1,0 +1,96 @@
+/* 📦 Backup completo (v261): un solo file .zip con TUTTO quello che sta solo sul telefono: pratiche, messaggi, clienti, allegati (come file veri, non dentro un
+   json enorme), foto dei sopralluoghi, la Biblioteca (schede, testi letti e file originali) e le impostazioni (le chiavi delle IA NON ci sono, di proposito).
+   Il file si ripristina da qui senza toccare quello che c'è già (si aggiunge solo quello che manca). Il .zip non è cifrato: contiene dati dei clienti,
+   conservalo dove sai tu (Drive personale, PC, scheda). Il vecchio backup .json dello Studio resta com'è. Zip scritto «a mano» (senza compressione), nessuna libreria. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const S = { msg: "", corso: false, info: null };
+  // ---------- zip (solo «store») ----------
+  const TAB = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = TAB[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  async function creaZip(files) { // files: [{nome, blob|testo}] → Blob
+    const parti = [], cd = []; let off = 0;
+    for (const f of files) {
+      const dati = f.blob ? new Uint8Array(await f.blob.arrayBuffer()) : enc.encode(f.testo || ""), nome = enc.encode(f.nome), crc = crc32(dati);
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true);
+      h.setUint32(14, crc, true); h.setUint32(18, dati.length, true); h.setUint32(22, dati.length, true); h.setUint16(26, nome.length, true); h.setUint16(28, 0, true);
+      parti.push(h.buffer, nome, dati); cd.push({ nome, crc, n: dati.length, off }); off += 30 + nome.length + dati.length;
+    }
+    let cdLen = 0; const cdParti = [];
+    for (const e of cd) { const h = new DataView(new ArrayBuffer(46)); h.setUint32(0, 0x02014b50, true); h.setUint16(4, 20, true); h.setUint16(6, 20, true); h.setUint16(8, 0x0800, true); h.setUint16(12, 0, true); h.setUint16(14, 0x21, true); h.setUint32(16, e.crc, true); h.setUint32(20, e.n, true); h.setUint32(24, e.n, true); h.setUint16(28, e.nome.length, true); h.setUint32(42, e.off, true); cdParti.push(h.buffer, e.nome); cdLen += 46 + e.nome.length; }
+    const f = new DataView(new ArrayBuffer(22)); f.setUint32(0, 0x06054b50, true); f.setUint16(8, cd.length, true); f.setUint16(10, cd.length, true); f.setUint32(12, cdLen, true); f.setUint32(16, off, true);
+    return new Blob([...parti, ...cdParti, f.buffer], { type: "application/zip" });
+  }
+  async function leggiZip(file) { // → { nomi:[], blob(nome) }
+    const fine = await file.slice(Math.max(0, file.size - 65557)).arrayBuffer(), v = new DataView(fine); let e = -1;
+    for (let i = fine.byteLength - 22; i >= 0; i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error("non è un file zip");
+    const n = v.getUint16(e + 10, true), cdLen = v.getUint32(e + 12, true), cdOff = v.getUint32(e + 16, true), cd = new DataView(await file.slice(cdOff, cdOff + cdLen).arrayBuffer()), E = {}; let p = 0;
+    for (let i = 0; i < n; i++) { if (cd.getUint32(p, true) !== 0x02014b50) throw new Error("zip rovinato"); const met = cd.getUint16(p + 10, true), cs = cd.getUint32(p + 20, true), nl = cd.getUint16(p + 28, true), el = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true), lo = cd.getUint32(p + 42, true);
+      E[dec.decode(new Uint8Array(cd.buffer, p + 46, nl))] = { met, cs, lo }; p += 46 + nl + el + cl; }
+    return { nomi: Object.keys(E), async blob(nome) { const x = E[nome]; if (!x) return null; const l = new DataView(await file.slice(x.lo, x.lo + 30).arrayBuffer()), ini = x.lo + 30 + l.getUint16(26, true) + l.getUint16(28, true), dati = file.slice(ini, ini + x.cs);
+      if (x.met === 0) return dati; if (x.met === 8 && window.DecompressionStream) return new Response(dati.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob(); throw new Error("compressione non supportata"); },
+      async testo(nome) { const b = await this.blob(nome); return b ? await b.text() : null; } };
+  }
+  // ---------- cosa c'è sul telefono ----------
+  async function conta() {
+    const o = { foto: 0, bib: 0, bibMB: 0 };
+    try { o.foto = window.Sopralluogo ? window.Sopralluogo.fotoIds().length : 0; } catch (e) {}
+    try { if (window.BIBLIO && window.BIBLIO.esportaTutto) { const T = await window.BIBLIO.esportaTutto(); o.bib = T.doc.length; o.bibMB = T.file.reduce((a, f) => a + ((f.blob && f.blob.size) || 0), 0) / 1048576; } } catch (e) {}
+    try { const s = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; o.uso = s && s.usage; } catch (e) {}
+    return o;
+  }
+  async function crea(opz) {
+    const A = window.BackupApi; if (!A) throw new Error("lo Studio non è ancora pronto");
+    const { dati, blobs } = await A.costruisci(false), F = [], man = { app: "Rassegna-backup-completo", v: 1, data: new Date().toISOString(), versioneApp: window.VERSIONE_APP || "", pratiche: dati.pratiche.length, clienti: (dati.clienti || []).length, allegati: Object.keys(blobs).length, foto: 0, biblioteca: 0 };
+    F.push({ nome: "copia.json", testo: JSON.stringify(dati) });
+    for (const [n, b] of Object.entries(blobs)) F.push({ nome: n, blob: b });
+    if (opz.foto && window.Sopralluogo) for (const id of window.Sopralluogo.fotoIds()) { const b = await window.Sopralluogo.fotoGet(id).catch(() => null); if (b) { F.push({ nome: "foto-sopralluogo/" + id, blob: b }); man.foto++; } }
+    if (opz.bib && window.BIBLIO && window.BIBLIO.esportaTutto) { const T = await window.BIBLIO.esportaTutto(); F.push({ nome: "biblioteca/doc.json", testo: JSON.stringify(T.doc) }, { nome: "biblioteca/pezzi.json", testo: JSON.stringify(T.pezzi) }); T.file.forEach((f) => f.blob && F.push({ nome: "biblioteca/file/" + f.id, blob: f.blob })); man.biblioteca = T.doc.length; }
+    F.unshift({ nome: "MANIFEST.json", testo: JSON.stringify(man, null, 1) });
+    return { zip: await creaZip(F), man };
+  }
+  async function ripristina(file) {
+    const Z = await leggiZip(file), man = JSON.parse((await Z.testo("MANIFEST.json")) || "null"); if (!man || man.app !== "Rassegna-backup-completo") throw new Error("non è un backup completo di questa app");
+    const d = JSON.parse(await Z.testo("copia.json")), R = { pratiche: 0, foto: 0, bib: 0 };
+    R.pratiche = await window.BackupApi.applica(d, async (x) => (x.file ? await Z.blob(x.file) : null));
+    if (window.Sopralluogo) for (const nome of Z.nomi.filter((x) => x.startsWith("foto-sopralluogo/"))) { const id = nome.slice(17); if (!(await window.Sopralluogo.fotoEsiste(id))) { await window.Sopralluogo.fotoPut(id, await Z.blob(nome)); R.foto++; } }
+    if (window.BIBLIO && window.BIBLIO.importaTutto && Z.nomi.includes("biblioteca/doc.json")) { const f = []; for (const nome of Z.nomi.filter((x) => x.startsWith("biblioteca/file/"))) f.push({ id: nome.slice(16), blob: await Z.blob(nome) }); R.bib = await window.BIBLIO.importaTutto({ doc: JSON.parse(await Z.testo("biblioteca/doc.json")), pezzi: JSON.parse((await Z.testo("biblioteca/pezzi.json")) || "[]"), file: f }); }
+    return R;
+  }
+  // ---------- pannello ----------
+  const giorni = () => { const t = +localStorage.getItem("ass_ultimo_backup") || 0; return t ? Math.floor((Date.now() - t) / 864e5) : null; };
+  function render() {
+    const o = $("#bk-ov"); if (!o) return; const I = S.info || {}, g = giorni(), mb = (x) => (x || 0).toLocaleString("it-IT", { maximumFractionDigits: 0 });
+    o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>📦 Backup completo</b><button class="mini" data-bk-x aria-label="Chiudi">✕</button></div>
+      <p class="ass-nota">Un solo file .zip con pratiche, clienti, allegati, foto dei sopralluoghi, Biblioteca e impostazioni. Le chiavi delle IA non ci sono. Il file non è cifrato: contiene dati dei clienti, conservalo in un posto sicuro.</p>
+      <p class="ass-nota">${g == null ? "Non hai ancora fatto nessuna copia." : g === 0 ? "Ultima copia: oggi." : `Ultima copia: ${g} giorni fa.`}${I.uso ? ` · L'app occupa ${mb(I.uso / 1048576)} MB sul telefono.` : ""}</p>
+      <label class="ass-check"><input type="checkbox" id="bk-foto" checked> Foto dei sopralluoghi (${I.foto || 0})</label>
+      <label class="ass-check"><input type="checkbox" id="bk-bib" checked> Biblioteca (${I.bib || 0} documenti, circa ${mb(I.bibMB)} MB)</label>
+      <div class="ass-az"><button class="mini on" data-bk-crea${S.corso ? " disabled" : ""}>${S.corso ? "⏳ Preparo il file…" : "📦 Crea il backup (.zip)"}</button><label class="mini">♻️ Ripristina da un backup<input type="file" id="bk-file" accept=".zip,application/zip" hidden></label></div>
+      ${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}<small class="ass-nota">Ripristinare aggiunge solo quello che manca: le pratiche e i documenti già presenti non si toccano.</small></div>`;
+  }
+  async function apri() { let o = $("#bk-ov"); if (!o) { o = document.createElement("div"); o.id = "bk-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Backup completo"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; render(); S.info = await conta(); render(); }
+  function chiudi() { const o = $("#bk-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
+  document.addEventListener("click", async (e) => {
+    const b = (s) => e.target.closest && e.target.closest(s);
+    if (b("[data-backup]")) { apri(); return; }
+    if (!b("#bk-ov")) return;
+    if (b("[data-bk-x]")) { chiudi(); return; }
+    if (b("[data-bk-crea]") && !S.corso) {
+      const opz = { foto: !!($("#bk-foto") || {}).checked, bib: !!($("#bk-bib") || {}).checked }; S.corso = true; S.msg = ""; render();
+      try { const { zip, man } = await crea(opz), a = document.createElement("a"); a.href = URL.createObjectURL(zip); a.download = `super-agente-backup-${new Date().toISOString().slice(0, 10)}.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        localStorage.setItem("ass_ultimo_backup", String(Date.now())); if (window.Registro) window.Registro.annota("copia", `Backup completo: ${man.pratiche} pratiche, ${man.allegati} allegati, ${man.foto} foto, ${man.biblioteca} documenti`); if (window.Eventi) window.Eventi.emit("backup.fatto", { testo: `${man.pratiche} pratiche, ${man.allegati} allegati` });
+        S.msg = `Fatto: ${man.pratiche} pratiche, ${man.clienti} clienti, ${man.allegati} allegati, ${man.foto} foto, ${man.biblioteca} documenti della Biblioteca (${(zip.size / 1048576).toLocaleString("it-IT", { maximumFractionDigits: 1 })} MB).`; } catch (x) { S.msg = "Non sono riuscito a fare il backup: " + (x && x.message ? x.message : "errore"); }
+      S.corso = false; render(); return;
+    }
+  });
+  document.addEventListener("change", async (e) => {
+    if (e.target.id !== "bk-file" || !e.target.files[0]) return; const f = e.target.files[0]; S.corso = true; S.msg = "Ripristino…"; render();
+    try { const R = await ripristina(f); S.msg = `Ripristinate ${R.pratiche} pratiche, ${R.foto} foto, ${R.bib} documenti della Biblioteca. Quello che c'era già non è stato toccato.`; if (window.Registro) window.Registro.annota("copia", "Backup completo ripristinato"); } catch (x) { S.msg = "Non riesco a ripristinare: " + (x && x.message ? x.message : "file non valido"); }
+    S.corso = false; render();
+  });
+  window.Backup = { apri, chiudi, crea, ripristina, creaZip, leggiZip, crc32 };
+})();

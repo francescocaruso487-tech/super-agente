@@ -6417,35 +6417,47 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     A.attesa = false; A.inPratica = null; A.lavoro = null; aggiorna(); prossimoInCoda();
   }
   const daBlob = (b) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(b); });
-  async function esporta() {
-    const docs = [];
-    try { for (const p of [...PR, { id: "_tg" }, { id: "_cond" }]) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); } } catch (e) {}
+  // v261: la copia si costruisce in un punto solo. «inline» = gli allegati dentro il file .json (copia semplice di prima);
+  // senza «inline» gli allegati restano file separati (per il backup completo in .zip: nessun file enorme in memoria)
+  async function costruisciBackup(inline) {
+    const docs = [], blobs = {};
+    try { for (const p of [...PR, { id: "_tg" }, { id: "_cond" }]) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; if (inline) docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); else { docs.push({ ...m, file: blob ? "allegati/" + d.id : null }); if (blob) blobs["allegati/" + d.id] = blob; } } } catch (e) {}
     const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi", "home_w", "home_prof", "calc_storia", "ass_sopr", "ass_conf", "ass_dossier", "ass_missioni", "ass_appr", "ass_riservato", "ass_esami", "loc_scelto", "loc_staff", "ass_livello", "ass_ricette", "ass_fatti", "ass_ore", "ass_reg_mest", "ass_listino", "ass_regole", "ass_cassaforte", "ass_cass_stato", "mappa_off_conf", "mappa_off_zone", "loc_banco", "loc_grande_mod"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
     const dati = { app: "Rassegna-assistenti", v: 2, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico(), documenti: docs, impostazioni: imp };
+    return { dati, blobs };
+  }
+  async function esporta() {
+    const { dati } = await costruisciBackup(true);
     put("ass_ultimo_backup", Date.now()); if (window.Registro) Registro.annota("copia", "Copia di sicurezza fatta");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dati)], { type: "application/json" }));
     a.download = `pratiche-assistenti-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  // v261: stesso ripristino per il .json e per il .zip: «blobDi(x)» restituisce l'allegato (da dataUrl o da file dello zip)
+  async function applicaBackup(d, blobDi) {
+    let n = 0;
+    for (const p of d.pratiche) {
+      if (!p.id || !p.fig || PR.some((x) => x.id === p.id)) continue;
+      const { messaggi, ...meta } = p;
+      put("ass_p_" + p.id, messaggi || []); PR.push(meta); n++;
+    }
+    for (const c of d.clienti || []) if (c.id && !cliente(c.id)) CL.push(c);
+    for (const x of d.documenti || []) { try { const b = await blobDi(x); if (!b) continue; const { dataUrl, file, ...m } = x; await addDoc({ ...m, blob: b }); } catch (e) {} }
+    Object.entries(d.impostazioni || {}).forEach(([k, v]) => { if (localStorage.getItem(k) == null) localStorage.setItem(k, v); });
+    salvaClienti(); if (d.tecnico && !Object.keys(tecnico()).length) put("ass_tecnico", d.tecnico);
+    salvaLista(); aggiorna(); return n;
+  }
   async function importa(file) {
     try {
       const d = JSON.parse(await file.text());
       if (!d || !Array.isArray(d.pratiche)) throw new Error();
-      let n = 0;
-      for (const p of d.pratiche) {
-        if (!p.id || !p.fig || PR.some((x) => x.id === p.id)) continue;
-        const { messaggi, ...meta } = p;
-        put("ass_p_" + p.id, messaggi || []); PR.push(meta); n++;
-      }
-      for (const c of d.clienti || []) if (c.id && !cliente(c.id)) CL.push(c);
-      for (const x of d.documenti || []) { try { if (!x.dataUrl) continue; const b = await (await fetch(x.dataUrl)).blob(); const { dataUrl, ...m } = x; await addDoc({ ...m, blob: b }); } catch (e) {} }
-      Object.entries(d.impostazioni || {}).forEach(([k, v]) => { if (localStorage.getItem(k) == null) localStorage.setItem(k, v); });
-      salvaClienti(); if (d.tecnico && !Object.keys(tecnico()).length) put("ass_tecnico", d.tecnico);
-      salvaLista(); alert(`Ripristinate ${n} pratiche.`);
+      const n = await applicaBackup(d, async (x) => (x.dataUrl ? await (await fetch(x.dataUrl)).blob() : null));
+      alert(`Ripristinate ${n} pratiche.`);
     } catch { alert("File non valido: scegli una copia di sicurezza delle pratiche."); }
     aggiorna();
   }
+  window.BackupApi = { costruisci: costruisciBackup, applica: applicaBackup };
 
   const ridisegna = () => { A.sporco = false; const y = window.scrollY; aggiorna(); window.scrollTo(0, y); };
   // ridisegna i totali solo quando si esce dai campi (così il cursore non salta mentre si scrive)

@@ -284,5 +284,12 @@
   });
 
   setTimeout(() => { try { autoSeServe(); } catch (e) { /* mai fermare l'app */ } }, 25000); // a app avviata e tranquilla: se la Biblioteca non è aggiornata da una settimana si riempie da sola
-  window.BIBLIO = { riempiAuto, autoSeServe, testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
+  // per il backup completo: tutto l'archivio (schede, pezzi di testo, file originali) e il rimetterlo a posto senza toccare quello che c'è già
+  async function esportaTutto() { return { doc: await tutti("doc"), pezzi: await tutti("pezzi"), file: await tutti("file") }; }
+  async function importaTutto(o) {
+    const gia = new Set((await tutti("doc")).map((d) => d.id)), nuovi = (o.doc || []).filter((d) => d && d.id && !gia.has(d.id)), ids = new Set(nuovi.map((d) => d.id)), d = await db();
+    await new Promise((ok, ko) => { const t = d.transaction(["doc", "pezzi", "file"], "readwrite"); nuovi.forEach((x) => t.objectStore("doc").put(x)); (o.pezzi || []).filter((p) => ids.has(p.doc)).forEach((p) => t.objectStore("pezzi").put(p)); (o.file || []).filter((f) => ids.has(f.id)).forEach((f) => t.objectStore("file").put(f)); t.oncomplete = ok; t.onerror = () => ko(t.error); });
+    return nuovi.length;
+  }
+  window.BIBLIO = { esportaTutto, importaTutto, riempiAuto, autoSeServe, testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
 })();
