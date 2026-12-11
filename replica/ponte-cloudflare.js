@@ -46,7 +46,7 @@ export default {
     // 📚 v226: lo studio dei settori ha un giro tutto suo nel Cron dei 5 minuti (dalla mezz'ora in poi, così non si somma all'amico di fiducia
     // nelle 50 richieste per giro di Cloudflare); senza il Cron dei 5 minuti chiude il giro dell'ora
     if (leggero) ctx.waitUntil(scrivi(env, "cron5", Date.now()).catch(() => {}));
-    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? (new Date().getUTCMinutes() >= 30 ? studioH24(env).catch(() => {}) : amiciH24(env).catch(() => {})) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})).then(async () => (Date.now() - (await leggi(env, "cron5", 0)) > 15 * 60000 ? studioH24(env).catch(() => {}) : null)))); },
+    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? (new Date().getUTCMinutes() >= 30 ? studioH24(env).catch(() => {}) : amiciH24(env).catch(() => {})) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})).then(() => missioniH24(env).catch(() => {})).then(async () => (Date.now() - (await leggi(env, "cron5", 0)) > 15 * 60000 ? studioH24(env).catch(() => {}) : null)))); },
   // v218: con il Cron dei 5 minuti l'amico di fiducia lavora in un giro tutto suo (più richieste libere); senza, chiude il giro dell'ora
 };
 
@@ -213,7 +213,7 @@ async function studio(req, env, ctx, azione, h) {
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), studioSet: await leggi(env, "studio_ris", []), studioSetSt: await studioStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), missioni: await leggi(env, "miss_ris", []), missioniSt: await leggi(env, "miss_st", {}), studioSet: await leggi(env, "studio_ris", []), studioSetSt: await studioStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
   if (azione === "presi") {
     const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
     if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
@@ -223,6 +223,7 @@ async function studio(req, env, ctx, azione, h) {
     const S = await leggi(env, "smist", {}); if ((S.hits || []).some((x) => ids.includes(x.id))) { S.hits = S.hits.filter((x) => !ids.includes(x.id)); await scrivi(env, "smist", S); }
     const CI = await leggi(env, "cli_in", []); if (CI.some((x) => ids.includes(x.id))) { for (const x of CI.filter((y) => ids.includes(y.id))) await env.STUDIO.delete("cuf_" + x.id); await scrivi(env, "cli_in", CI.filter((x) => !ids.includes(x.id))); }
     const AR = await leggi(env, "amici_ris", []); if (AR.some((x) => ids.includes(x.id))) await scrivi(env, "amici_ris", AR.filter((x) => !ids.includes(x.id)));
+    const MR = await leggi(env, "miss_ris", []); if (MR.some((x) => ids.includes(x.id))) await scrivi(env, "miss_ris", MR.filter((x) => !ids.includes(x.id)));
     const SR = await leggi(env, "studio_ris", []); if (SR.some((x) => ids.includes(x.id))) await scrivi(env, "studio_ris", SR.filter((x) => !ids.includes(x.id)));
     const CV = await leggi(env, "cervelli", {}); if ((CV.ris || []).some((x) => ids.includes(x.id))) { CV.ris = CV.ris.filter((x) => !ids.includes(x.id)); await scrivi(env, "cervelli", CV); }
     return json({ ok: true }, h);
@@ -1062,6 +1063,46 @@ async function studioH24(env) {
   }
   st.fatte = Object.fromEntries(Object.entries(st.fatte).filter(([, t]) => ora - t < 30 * 864e5));
   await scrivi(env, "studio_st", st);
+}
+// 🎯 v260: le MISSIONI di Francesco («ogni lunedì controlla X») lavorano anche ad app chiusa: una all'ora, massimo 3 al giorno, ricerca web sempre,
+// «importante sì» solo con almeno una fonte; notifica senza nomi; il risultato lo ritira l'app (che lo mette nel registro della missione e propone di salvarlo)
+const MISS_MAX_G = 3, SETT = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+const FREQ_M = { g1: { gg: 1 }, g3: { gg: 3 }, s0: { w: 0 }, s1: { w: 1 }, s3: { w: 3 }, s5: { w: 5 }, m1: { gg: 30 } };
+function missioneScaduta(m, ult, ora) {
+  if (!m || !m.attiva) return false; const f = FREQ_M[m.f] || FREQ_M.s1, r = oraRoma(ora);
+  if (ult && oraRoma(ult).giorno === r.giorno) return false;
+  if (f.w != null) return (SETT[new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Rome", weekday: "short" }).format(new Date(ora))] === f.w) && r.ora >= 7;
+  return !ult || ora - ult >= f.gg * 864e5 - 2 * 36e5;
+}
+async function missioniH24(env) {
+  const d = await leggi(env, "dati", null); if (!d || !Array.isArray(d.missioni) || !d.missioni.length || !d.sisMiss) return;
+  const st = await leggi(env, "miss_st", {}), ora = Date.now(), g = oraRoma(ora).giorno;
+  if (st.giorno !== g) { st.giorno = g; st.n = 0; }
+  if ((st.n || 0) >= MISS_MAX_G || ora - (st.ultimo || 0) < 50 * 60000) return;
+  st.fatte = st.fatte || {}; st.err = st.err || {};
+  const m = d.missioni.filter((x) => x && x.id && x.t && ora - (st.err[x.id] || 0) > 6 * 36e5 && missioneScaduta(x, Math.max(+x.ult || 0, st.fatte[x.id] || 0), ora)).sort((a, b) => (Math.max(+a.ult || 0, st.fatte[a.id] || 0)) - (Math.max(+b.ult || 0, st.fatte[b.id] || 0)))[0];
+  if (!m) return;
+  const prima = st.fatte[m.id]; st.fatte[m.id] = ora; st.ultimo = ora; st.n = (st.n || 0) + 1; await scrivi(env, "miss_st", st); // prenotata: se il giro si interrompe non si ripete oggi
+  const k = d.chiavi || {};
+  try {
+    let web = await cercaWeb(k, m.t), r;
+    if (web.length) r = await chiedi(k, [{ role: "system", content: d.sisMiss + bloccoWeb(web) }, { role: "user", content: "ARGOMENTO DA CONTROLLARE: " + String(m.t).slice(0, 200) }]);
+    else if (k.key) { r = await gemini(k, d.sisMiss, [{ text: "ARGOMENTO DA CONTROLLARE: " + String(m.t).slice(0, 200) }], true, 90000); web = (r.fonti || []).map((w) => ({ title: w.title, url: w.url || w.uri })); }
+    else throw new Error("manca una chiave per la ricerca web (Tavily, Exa, Firecrawl, Jina o Gemini)"); // la verifica sul web non si salta mai
+    const t = String(r.testo || ""), si = /IMPORTANTE:\s*\**\s*S[IÌ]/i.test(t), no = /IMPORTANTE:\s*\**\s*NO/i.test(t);
+    let links = (t.match(/https?:\/\/[^\s)>\]]+/g) || []).slice(0, 5); if (!links.length && si) links = web.map((w) => w.url).filter(Boolean).slice(0, 3);
+    const esito = si && links.length ? "importante" : si ? "verificare" : no ? "niente" : "verificare";
+    const sint = ((t.match(/SINTESI:\s*([\s\S]*?)(?:\n\s*FONTI:|$)/i) || [])[1] || t).trim().slice(0, 600);
+    const L = await leggi(env, "miss_ris", []); L.push({ id: "mi" + ora.toString(36) + Math.random().toString(36).slice(2, 6), mid: m.id, esito, testo: sint, links, mod: r.mod, d: ora }); await scrivi(env, "miss_ris", L.slice(-30));
+    if (esito === "importante") {
+      const riga = "🎯 Una tua missione ha trovato una novità importante.";
+      if (d.ntfy) await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: d.ntfy, title: "🎯 Missione · novità importante", message: [riga, "👉 Aprila nell'app: trovi la sintesi e le fonti."].join("\n"), click: d.app || APP + "/", tags: ["dart"] }) }).catch(() => {});
+      await tgManda(env, `🎯 <b>Missione</b> · novità importante\n\n${tgEsc(riga)}\nTrovi la sintesi e le fonti nell'app.`).catch(() => {});
+    }
+    st.ok = (st.ok || 0) + 1; st.errore = "";
+  } catch (e) { st.errore = String(e.message || e).slice(0, 200); if (prima) st.fatte[m.id] = prima; else delete st.fatte[m.id]; st.err[m.id] = ora; st.n = Math.max(0, (st.n || 1) - 1); } // riprova fra 6 ore, senza contarlo
+  st.fatte = Object.fromEntries(Object.entries(st.fatte).filter(([, tt]) => ora - tt < 30 * 864e5)); st.err = Object.fromEntries(Object.entries(st.err).filter(([, tt]) => ora - tt < 864e5));
+  await scrivi(env, "miss_st", st);
 }
 const AMICI_MAX_G = 3;
 async function amiciStato(env) { const st = await leggi(env, "amici_st", {}); return { giorno: st.giorno || "", n: st.n || 0, ultimo: st.ultimo || 0, ok: st.ok || 0, errore: st.errore || "" }; }

@@ -34,7 +34,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
 | 21 | Confronto automatico in tabella | PARZIALE v252 | M | Altro → Confronto in tabella (`confronto.js`): offerte, auto, immobili, zone, 2-4 opzioni, migliore evidenziato, senza IA. Il confronto tra due versioni di un PDF c'era già (n. 32, v233). Da fare: riempimento automatico dai dati veri |
-| 22 | Missioni scelte da te | FATTO v258 (solo ad app aperta) | M | Altro → Missioni (`missioni.js`): «cosa» + «ogni quanto», ricerca web, «importante sì/no» con fonti (un sì senza link non conta), registro di ogni controllo, notifica senza nomi, max 4 al giorno. Da fare: farle girare anche ad app chiusa nel Worker (ufficio H24) |
+| 22 | Missioni scelte da te | FATTO v258, anche ad app chiusa v260 | M | Altro → Missioni (`missioni.js`): «cosa» + «ogni quanto», ricerca web, «importante sì/no» con fonti (un sì senza link non conta), registro di ogni controllo, notifica senza nomi, max 4 al giorno. Da fare: farle girare anche ad app chiusa nel Worker (ufficio H24) |
 | 23 | Foto di visura → mappa → pratica | FATTO v256 | M | La lettura della visura con la fotocamera (OCR sul telefono, con prova «riga da cui viene») e il salvataggio nella pratica c'erano già (v210); v256 aggiunge il passo dopo: «Vedi sulla mappa» subito dopo «Salva nel fascicolo» |
 | 24 | Sopralluogo a voce + relazione | FATTO v251 | M | Altro → Sopralluogo a voce (`sopralluogo.js`): dettatura, numerazione per stanza, relazione senza IA, fatto nella pratica, «fai sistemare a un tecnico» facoltativo. Foto dentro le annotazioni FATTO v254 (ridotte a 1280 px, sul telefono, pagina «con foto»; le foto NON vanno nel backup). Da fare: misure dentro le annotazioni |
 | 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
@@ -156,7 +156,7 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 |---|---|---|
 | Bacheca degli eventi (`eventi.js`, `Eventi.emit/on`) | FATTO v259 | Collegati: pratica.fatto, regola.avviso, missione.*, approvazione.* |
 | Coda «Azioni da approvare» (`approvazioni.js`) | FATTO v259 | Riquadro in Home quando c'è qualcosa; le missioni importanti propongono di salvare la novità. Da collegare: regole, tecnici, dossier |
-| Missioni nell'ufficio H24 (Worker) | DA FARE | Passo successivo |
+| Missioni nell'ufficio H24 (Worker) | FATTO v260 | `missioniH24` nel giro dell'ora: una all'ora, max 3 al giorno, ricerca web, sì solo con fonte, notifica senza testo; l'app ritira (`Missioni.applicaH24`) e propone di salvare. Richiede il ponte aggiornato su Cloudflare (lo fa il workflow) e l'ufficio H24 acceso |
 | Backup completo con foto e allegati (zip) | DA FARE | Oggi le foto del sopralluogo e gli allegati non sono nel backup |
 | Cifratura di pratiche e documenti | DA FARE | Oggi solo le chiavi (v244) |
 | Archivio versioni dei documenti | DA FARE | |

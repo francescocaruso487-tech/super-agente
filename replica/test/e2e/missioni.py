@@ -33,5 +33,12 @@ with sync_playwright() as p:
     ev("localStorage.removeItem('ass_riservato');localStorage.setItem('ass_miss_cap',JSON.stringify({g:(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),n:4}));__c=0;0")
     ev("(()=>{const L=Missioni._lista();L[0].ult=0;L[0].f='g1';L[0].attiva=true;localStorage.setItem('ass_missioni',JSON.stringify(L))})()")
     ev("Missioni.giro()"); pg.wait_for_timeout(300); ok(ev("__c")==0,"dopo 4 controlli al giorno il giro automatico si ferma")
+    # ufficio H24: risultato ritirato dall'app
+    ev("(()=>{const L=Missioni._lista();L[0].ult=0;localStorage.setItem('ass_missioni',JSON.stringify(L));localStorage.removeItem('ass_appr')})()")
+    mid=ev("Missioni._lista()[0].id")
+    r1=ev("(m)=>Missioni.applicaH24({mid:m,esito:'importante',testo:'Bando dall\\'ufficio',links:['https://x.gov.it/b'],mod:'cf',d:1234567890000})",mid)
+    ok(r1 is True and ev("Missioni._lista()[0].storia[0].h24")==True and ev("Approvazioni.conta()")==1,"risultato dell'ufficio H24: registro + proposta da approvare")
+    ok(ev("(m)=>Missioni.applicaH24({mid:m,esito:'importante',testo:'x',links:[],d:1234567890000})",mid) is False,"lo stesso risultato non si applica due volte")
+    ok(ev("(m)=>Missioni.perH24().find(x=>x.id===m).ult>0",mid),"l'ultimo controllo dell'ufficio aggiorna la missione")
     ok(not errs,f"nessun errore {errs}"); b.close()
 print("TUTTO OK" if not KO else "FALLITI: "+"; ".join(KO))

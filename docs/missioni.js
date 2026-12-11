@@ -26,6 +26,16 @@
     const esito = si && links.length ? "importante" : si ? "verificare" : no ? "niente" : "verificare";
     return { esito, testo: String(sint).trim().slice(0, 600), links };
   }
+  // registra un esito (dal telefono o dall'ufficio H24): registro, evento, e se è importante la proposta da approvare
+  function registraEsito(m, r, daH24) {
+    m.ult = Math.max(m.ult || 0, r.d || Date.now()); m.storia = [{ d: r.d || Date.now(), esito: r.esito, testo: r.testo, links: r.links || [], modello: r.modello || "", h24: !!daH24 }, ...(m.storia || [])].slice(0, 15); if (r.esito === "importante") m.nuovo = true;
+    if (window.Registro) window.Registro.annota("missione", `Missione ${daH24 ? "(ufficio H24) " : ""}controllata: ${m.t.slice(0, 60)} → ${r.esito}`);
+    if (window.Eventi) window.Eventi.emit("missione." + r.esito, { testo: m.t.slice(0, 80) });
+    if (r.esito === "importante" && window.Approvazioni) window.Approvazioni.proponi({ da: "Missione", titolo: `Salva la novità: ${m.t.slice(0, 60)}`, dettaglio: `${r.testo}\n${(r.links || []).join("\n")}`.slice(0, 600), tipo: "fatto", dati: { testo: `🎯 Missione «${m.t.slice(0, 60)}»: ${String(r.testo).slice(0, 160)} (${new Date(r.d || Date.now()).toLocaleDateString("it-IT")})` } });
+  }
+  // ☁️ per l'ufficio H24: cosa passare al Worker e come ritirare i suoi risultati
+  const perH24 = () => lg().map((m) => ({ id: m.id, t: m.t, f: m.f, attiva: !!m.attiva, ult: m.ult || 0 }));
+  function applicaH24(x) { const L = lg(), m = L.find((y) => y.id === x.mid); if (!m || (m.storia || []).some((h) => h.d === x.d)) return false; registraEsito(m, { esito: x.esito, testo: x.testo, links: x.links, modello: x.mod, d: x.d }, true); sv(L); return x.esito === "importante"; }
   async function esegui(id, manuale) {
     const A = window.DossierApi; const L = lg(), m = L.find((x) => x.id === id); if (!A || !m || S.corso) return;
     if (A.riservato()) { S.msg = "Modalità riservata accesa: le missioni cercano sul web e non partono."; render(); return; }
@@ -33,10 +43,8 @@
     S.corso = id; S.msg = ""; render(); let r;
     try { const x = await A.rispondi(`ARGOMENTO DA CONTROLLARE: ${m.t}\nOggi è il ${new Date().toLocaleDateString("it-IT")}.`, { senzaStoria: true, sistema: SIS, web: true }); r = leggi(x.testo); r.modello = x.modello || ""; if (!r.links.length && (x.web || []).length) r.links = x.web.map((w) => w.u || w.uri).filter(Boolean).slice(0, 5); if (r.esito === "verificare" && r.links.length && /IMPORTANTE:\s*\**\s*S[IÌ]/i.test(x.testo)) r.esito = "importante"; }
     catch (e) { r = { esito: "errore", testo: "Controllo non riuscito: " + (e && e.message ? e.message : "errore"), links: [] }; }
-    const L2 = lg(), m2 = L2.find((x) => x.id === id); if (m2) { m2.ult = Date.now(); m2.storia = [{ d: Date.now(), ...r }, ...(m2.storia || [])].slice(0, 15); if (r.esito === "importante") m2.nuovo = true; sv(L2); }
-    if (window.Registro) window.Registro.annota("missione", `Missione controllata: ${m.t.slice(0, 60)} → ${r.esito}`);
-    if (window.Eventi) window.Eventi.emit("missione." + r.esito, { testo: m.t.slice(0, 80) });
-    if (r.esito === "importante") { notifica(m); if (window.Approvazioni) window.Approvazioni.proponi({ da: "Missione", titolo: `Salva la novità: ${m.t.slice(0, 60)}`, dettaglio: `${r.testo}\n${(r.links || []).join("\n")}`.slice(0, 600), tipo: "fatto", dati: { testo: `🎯 Missione «${m.t.slice(0, 60)}»: ${r.testo.slice(0, 160)} (${new Date().toLocaleDateString("it-IT")})` } }); }
+    const L2 = lg(), m2 = L2.find((x) => x.id === id); if (m2) { registraEsito(m2, Object.assign({ d: Date.now() }, r), false); sv(L2); }
+    if (r.esito === "importante") notifica(m);
     S.corso = ""; S.msg = r.esito === "importante" ? "Trovata una novità importante." : r.esito === "niente" ? "Controllato: niente di nuovo." : r.esito === "errore" ? r.testo : "Controllato: l'esito è da verificare."; render();
   }
   function notifica(m) { try { if (!("Notification" in window) || Notification.permission !== "granted") return; const body = `Missione: novità importante — ${m.t.slice(0, 70)}`; navigator.serviceWorker && navigator.serviceWorker.getRegistration().then((reg) => { if (reg && reg.showNotification) reg.showNotification("Super Agente", { body, tag: "missione-" + m.id }); else new Notification("Super Agente", { body }); }).catch(() => {}); } catch (e) { /* notifiche non disponibili */ } }
@@ -72,5 +80,5 @@
     if ((t = b("[data-mis-del]"))) { sv(lg().filter((x) => x.id !== t.dataset.misDel)); render(); return; }
   });
   setTimeout(() => { giro().catch(() => {}); setInterval(() => giro().catch(() => {}), 30 * 60e3); }, 90e3);
-  window.Missioni = { apri, chiudi, aggiungi, esegui, scaduta, leggi, giro, FREQ, _lista: lg };
+  window.Missioni = { SIS, perH24, applicaH24, registraEsito, apri, chiudi, aggiungi, esegui, scaduta, leggi, giro, FREQ, _lista: lg };
 })();
