@@ -129,11 +129,24 @@
     }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
-    box.innerHTML = O.ord.filter((k) => !O.off.includes(k)).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+    box.innerHTML = chipProfili() + O.ord.filter((k) => !O.off.includes(k)).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
       + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
     if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
   }
 
+  // 🎚️ v248 profili di lavoro: un tocco cambia ordine e riquadri della Home (stessa memoria di «Personalizza»)
+  const PROF = {
+    lavoro: { n: "💼 Lavoro", ord: null, off: [] },
+    cantiere: { n: "🏗️ Cantiere", ord: ["barra", "scadenze", "urgenti", "giornata", "scorciatoie"], off: ["notizie", "ia", "sistema"] },
+    risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie"] },
+  };
+  const profilo = () => { const k = leggi("home_prof", ""); return PROF[k] ? k : ""; };
+  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k ? " on" : ""}" data-hm-prof="${k}">${esc(v.n)}</button>`).join("")}</div>`;
+  function applicaProfilo(k) {
+    const P = PROF[k]; if (!P) return;
+    if (P.ord) { const ord = [...P.ord, ...TUTTI.filter((x) => !P.ord.includes(x))]; scrivi("home_w", { ord, off: P.off }); } else localStorage.removeItem("home_w");
+    scrivi("home_prof", k); disegna();
+  }
   function salvaOrd(ord, off) { scrivi("home_w", { ord, off }); disegna(); }
 
   document.addEventListener("submit", (e) => {
@@ -143,7 +156,7 @@
   });
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
@@ -154,16 +167,17 @@
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
     if (d.hmDiario) { if (d.hmDiario === "vuota") { localStorage.removeItem(DIARIO); disegna(); } else { let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } const tx = "Errori registrati dall'app Super Agente:\n" + L.map((x) => `${new Date(x.t).toISOString()} v${x.v} ${x.m} (${x.d})${x.n > 1 ? " x" + x.n : ""}`).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { t.textContent = "Copiato"; }, () => { t.textContent = "Non riesco a copiare"; }); } return; }
     if (d.hmBackup != null) { if (window.esportaStudio) window.esportaStudio(); setTimeout(disegna, 1500); return; }
+    if (d.hmProf) { applicaProfilo(d.hmProf); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
     if (d.hmFine != null) { pers = false; disegna(); return; }
-    if (d.hmAuto != null) { localStorage.removeItem("home_w"); pers = false; disegna(); return; }
+    if (d.hmAuto != null) { localStorage.removeItem("home_w"); localStorage.removeItem("home_prof"); pers = false; disegna(); return; }
     if (d.hmSu != null || d.hmGiu != null) { const i = +(d.hmSu != null ? d.hmSu : d.hmGiu), j = d.hmSu != null ? i - 1 : i + 1, o = O.ord.slice(); if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; salvaOrd(o, O.off); return; }
     if (d.hmOn) { const off = O.off.filter((k) => k !== d.hmOn); if (!t.checked) off.push(d.hmOn); salvaOrd(O.ord, off); return; }
   });
 
   // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
   window.aggiornaHome = disegna;
-  window.HOME = { esegui, disegna, ordineAuto };
+  window.HOME = { esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF };
   const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
   setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });

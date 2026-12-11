@@ -145,3 +145,5 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 1. A ogni versione: cambia lo stato delle voci toccate (con «vNNN») e aggiungi in fondo alle sezioni le idee nuove che Francesco manda.
 2. Quando Francesco incolla una nuova lista: analisi nel doc, poi una sezione nuova qui con ogni voce (anche quelle scartate, col motivo).
 3. Mai cancellare una voce: se è fatta o scartata resta, con lo stato.
+
+- v248 FATTO: profili di lavoro (💼 Lavoro, 🏗️ Cantiere, 🔋 Risparmio) = tre tasti in cima alla Home che cambiano ordine e riquadri. Limite: cambiano solo la Home, non spengono bot o IA. Da valutare: far cambiare ai profili anche IA/notifiche.
