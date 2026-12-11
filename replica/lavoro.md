@@ -921,7 +921,7 @@ Controlli fatti: norme_bot, e2e/norme, biblioteca, guardia_web, controlli_base, 
 Controlli fatti: staffetta, home_widget, norme, biblioteca, guardia_web, controlli_base, ESLint.
 
 ## v235 (11/12/2026) — Archivio dei piani (PUC) per Comune
-- Francesco ha scelto «Archivio PUC per Comune» (nessun servizio pubblico con i PUC dei Comuni campani: stanno come PDF sugli albi dei Comuni; SIT Regione, Vincoli in Rete e PCN non raggiungibili dal container). `docs/biblioteca.js`: ogni documento ha `comune` e `tipo` (PUC, PRG, PUA, RUEC, norme tecniche, piano paesaggistico), scelti al caricamento (elenco dei 550 Comuni da `confini_campania.json`) o cambiati dopo («Comune…»); ricerca «solo nei documenti di»; `BIBLIO.perComune`, `etichetta`, `apri({comune})`.
+- Francesco ha scelto «Archivio PUC per Comune» (nessun servizio pubblico con i PUC dei Comuni campani: stanno come PDF sugli albi dei Comuni; SIT Regione, Vincoli in Rete e PCN non raggiungibili dal container). `docs/biblioteca.js`: ogni documento ha `comune` e `piano` (tipo del piano: PUC, PRG, PUA, RUEC, norme tecniche, piano paesaggistico), scelti al caricamento (elenco dei 550 Comuni da `confini_campania.json`) o cambiati dopo («Comune…»); ricerca «solo nei documenti di»; `BIBLIO.perComune`, `etichetta`, `apri({comune})`.
 - `docs/mappa.js`: nella scheda del punto «🏛️ Piani di <Comune> nella Biblioteca» con tasto «Cerca nei piani» o «Carica il PUC» (apre la Biblioteca col Comune già scritto).
 - Test: `e2e/piani_comune.py` (8878). Il tasto nella mappa non ha una prova automatica propria (serve il catasto): da guardare sul telefono.
 Controlli fatti: piani_comune, biblioteca, home_widget, mappa_territorio, norme, guardia_web, controlli_base, ESLint.

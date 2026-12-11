@@ -213,7 +213,7 @@
     let D = []; try { D = await BIBLIO.perComune(comune); } catch (e) { return; }
     const el = $("#mp-piani"); if (!el || ultimo !== info) return;
     el.innerHTML = D.length
-      ? `<small>🏛️ <b>Piani di ${esc(comune)} nella Biblioteca:</b> ${D.map((d) => `${esc(d.tipo || "documento")} «${esc(String(d.nome).slice(0, 40))}»`).join(" · ")} <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Cerca nei piani</button></small>`
+      ? `<small>🏛️ <b>Piani di ${esc(comune)} nella Biblioteca:</b> ${D.map((d) => `${esc(d.piano || "documento")} «${esc(String(d.nome).slice(0, 40))}»`).join(" · ")} <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Cerca nei piani</button></small>`
       : `<small>🏛️ Nessun piano di ${esc(comune)} nella Biblioteca. <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Carica il PUC</button></small>`;
   }
   async function mostra(info) {
