@@ -30,6 +30,7 @@
     { g: "Sul telefono", id: "fatti", n: "Fatti delle pratiche", f: "Dati con stato attuale o superato.", mod: "Fatti", alt: "Note della pratica" },
     { g: "Sul telefono", id: "pianifica", n: "Pianificazione", f: "Carico delle settimane, linea del tempo, rischi e ore di tutte le pratiche.", mod: "Pianifica", alt: "Bacheca e cronoprogramma di ogni pratica" },
     { g: "Sul telefono", id: "registri", n: "Registri del mestiere", f: "Diario di cantiere, non conformità, manutenzioni, garanzie, preventivi.", mod: "RegistriMestiere", alt: "Verbale di sopralluogo, Faldone" },
+    { g: "Sul telefono", id: "regole", n: "Regole automatiche", f: "Avvisi «se succede X» su scadenze, pratiche ferme e novità, quando l'app è aperta.", mod: "Regole", alt: "Ufficio H24, sentinelle, Telegram" },
     { g: "Sul telefono", id: "calcoli", n: "Calcolatori", f: "Più di cinquanta calcoli fiscali, edili e di cantiere, senza IA.", mod: "CALCOLI", alt: "Chiedere al tecnico (usa gli stessi calcoli)" },
     { g: "Dati dei bot", id: "news", n: "Notizie (rassegna)", f: "Notizie smistate per argomento.", dato: "news", ore: 30, alt: "Sentinelle" },
     { g: "Dati dei bot", id: "sentenze", n: "Sentenze TAR e CdS", f: "Sentenze amministrative aperte.", dato: "sentenze", ore: 72, alt: "Notizie" },

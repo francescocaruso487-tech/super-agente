@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v242 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v243 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -34,7 +34,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v242 (11/12/2026)
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
 | 21 | Confronto automatico in tabella | DA FARE | M | Due auto, offerte, norme, zone |
-| 22 | Missioni scelte da te | DA FARE | M | Si appoggia alle regole «se…allora» (sez. 3) |
+| 22 | Missioni scelte da te | PARZIALE v243 | M | Regole automatiche fatte; «ogni lunedì controlla X e avvisami solo se importante» con registro di cosa è stato controllato: da fare |
 | 23 | Foto di visura → mappa → pratica | DA FARE | M | |
 | 24 | Sopralluogo a voce + relazione | DA FARE | M | |
 | 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
@@ -91,7 +91,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v242 (11/12/2026)
 | Calcolatori nuovi: liquidazione IVA, mutuo (rata e costo), rendimento affitto, flusso di cassa, computo metrico semplice, costo vero dell'auto | FATTO v241 | M | `calcoli2.js`, con formula e avvertenza. Da fare: carichi/sezioni più avanzati, contributi/previdenza, finanziamenti, cespiti, bilanci |
 | Registri: diario di cantiere, non conformità, manutenzioni e garanzie con scadenze, preventivi con listino | FATTO v242 | M | Altro → Registri del mestiere (`registri.js`, `ass_reg_mest`, `ass_listino`), export CSV |
 | Registri: foto e voce dentro le voci, POS/PSC e documenti d'accesso, subappaltatori e squadre, magazzino e ordini fornitori, inventario attrezzature, report fotografici, contabilità lavori e SAL | DA FARE | M | Seguito dei registri |
-| Regole «se succede X fai Y» con storico | DA FARE | M | Pochi modelli pronti |
+| Regole «se succede X, avvisami» con storico (compiti in scadenza, pratica ferma, attesa cliente, scadenze dei registri, novità con una parola) | FATTO v243 | M | Altro → Regole automatiche; girano con l'app aperta (avvio e ogni 30 min), solo avvisi, notifica senza nomi di clienti. Ad app chiusa: le stesse regole nell'ufficio H24 del Worker e azioni oltre l'avviso (con approvazione): DA FARE |
 | Analisi clausole di contratto | DA FARE | M | |
 | Diagrammi da testo (Mermaid), organigrammi | DA FARE | B | |
 | Reranker e valutazione risposte (RAGAS) | IDEA | B | |
