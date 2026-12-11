@@ -22,6 +22,18 @@ ATTI = [
     ("dlgs152-2006", "Norme in materia ambientale (D.Lgs. 152/2006)", ["Decreti Legislativi", "Codici"], r"^Norme in materia ambientale", 152, 2006),
     ("dlgs36-2023", "Codice dei contratti pubblici (D.Lgs. 36/2023)", ["Decreti Legislativi", "Codici"], r"^Codice dei contratti pubblici in attuazione dell", 36, 2023),
     ("dlgs81-2008", "Sicurezza sul lavoro (D.Lgs. 81/2008)", ["Decreti Legislativi", "Codici", "Testi Unici"], r"sicurezza nei luoghi di lavoro|salute e della sicurezza", 81, 2008),
+    ("dm1444-1968", "Limiti di densità, altezze e distanze (DM 1444/1968)", ["Regolamenti ministeriali", "Regolamenti governativi", "Decreti Legislativi"], r"densita edilizia|distanza fra i fabbricati|distanza tra i fabbricati", 1444, 1968),
+    ("dm37-2008", "Impianti negli edifici (DM 37/2008)", ["Regolamenti ministeriali", "Regolamenti governativi"], r"installazione degli impianti", 37, 2008),
+    ("dpr151-2011", "Prevenzione incendi (DPR 151/2011)", ["DPR", "Regolamenti governativi"], r"2011 n\. 151\b|prevenzione degli incendi", 151, 2011),
+    ("dpr59-2013", "Autorizzazione unica ambientale (DPR 59/2013)", ["DPR", "Regolamenti governativi"], r"2013 n\. 59\b|autorizzazione unica ambientale", 59, 2013),
+    ("dpr31-2017", "Autorizzazione paesaggistica semplificata (DPR 31/2017)", ["DPR", "Regolamenti governativi", "Regolamenti di delegificazione"], r"2017 n\. 31\b|autorizzazione paesaggistica", 31, 2017),
+    ("dpr160-2010", "SUAP (DPR 160/2010)", ["DPR", "Regolamenti governativi"], r"2010 n\. 160\b|sportello unico per le attivita produttive", 160, 2010),
+    ("dlgs222-2016", "SCIA 2: procedimenti, autorizzazioni e SCIA (D.Lgs. 222/2016)", ["Decreti Legislativi"], r"oggetto di autorizzazione, segnalazione certificata|oggetto di autorizzazione segnalazione certificata", 222, 2016),
+    ("dlgs192-2005", "Rendimento energetico in edilizia (D.Lgs. 192/2005)", ["Decreti Legislativi"], r"rendimento energetico nell'?edilizia|rendimento energetico nelledilizia", 192, 2005),
+    ("dlgs28-2011", "Energie rinnovabili (D.Lgs. 28/2011)", ["Decreti Legislativi"], r"2009-28-CE|2009/28/CE", 28, 2011),
+    ("dpr412-1993", "Impianti termici (DPR 412/1993)", ["DPR", "Regolamenti governativi"], r"1993 n\. 412\b|impianti termici degli edifici", 412, 1993),
+    ("dpr445-2000", "Documentazione amministrativa (DPR 445/2000)", ["DPR", "Testi Unici"], r"2000 n\. 445\b|documentazione amministrativa", 445, 2000),
+    ("dpr327-2001", "Espropriazione per pubblica utilità (DPR 327/2001)", ["DPR", "Testi Unici"], r"2001 n\. 327\b|espropriazione per pubblica utilita", 327, 2001),
 ]
 SCHEMA = 3  # se cambia il modo di leggere gli articoli, il giro dopo riparte da zero senza segnare «modifiche» false
 NUM = r"[0-9]+(?:[- ]?(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies|undecies|duodecies|terdecies))?"
@@ -81,9 +93,13 @@ def trova(cart, rx, num, anno, cs):
     for c in cart:
         if c not in cs:
             continue
+        provati = 0
         for nome in elenco(cs[c]):
             if not re.search(rx, nome, re.I):
                 continue
+            provati += 1
+            if provati > 15:  # nome troppo generico: meglio non trovarlo che scaricare mezza cartella
+                break
             try:
                 txt = get(RAW + urllib.parse.quote(c) + "/" + urllib.parse.quote(nome)).text
             except Exception:

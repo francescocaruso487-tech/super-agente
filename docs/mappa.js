@@ -214,7 +214,7 @@
     const el = $("#mp-piani"); if (!el || ultimo !== info) return;
     el.innerHTML = D.length
       ? `<small>🏛️ <b>Piani di ${esc(comune)} nella Biblioteca:</b> ${D.map((d) => `${esc(d.piano || "documento")} «${esc(String(d.nome).slice(0, 40))}»`).join(" · ")} <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Cerca nei piani</button></small>`
-      : `<small>🏛️ Nessun piano di ${esc(comune)} nella Biblioteca. <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Carica il PUC</button></small>`;
+      : `<small>🏛️ Nessun piano di ${esc(comune)} nella Biblioteca. <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Carica il PUC</button> <a class="mini" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(`PUC "Comune di ${comune}" norme tecniche di attuazione filetype:pdf`)}">Cercalo online</a></small>`;
   }
   async function mostra(info) {
     if (DV.punto && Math.hypot(DV.punto[0] - info.la, DV.punto[1] - info.lo) > 0.0003) { scordaDateVere(); if (strati && strati.anni) barraAnni(); }

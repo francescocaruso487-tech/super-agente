@@ -17,7 +17,7 @@ open(txt, "w").write("Il signor Rossi, codice fiscale RSSMRA80A01B963X, vuole sa
 INIT = ("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_voce','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_okey','\"sk-or-finta\"');}")
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT)
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT); ctx.add_init_script("localStorage.setItem('bib_auto','0')")  # v238: la Biblioteca si riempie da sola; qui si prova solo il caricamento a mano
     corpi = []
     def ia(r):
         corpi.append(r.request.post_data or ""); r.fulfill(status=500)
