@@ -765,17 +765,32 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   }
   // se Gemini non risponde (niente rete, quota finita, niente chiave) e c'è il modello locale, risponde il telefono
   async function rispondi(domanda, opz = {}) {
+    // 🔒 v229 modalità riservata: SOLO le domande che Francesco scrive nella chat di una pratica (chatD), mai i lavori automatici
+    // (che restano online con la verifica sul web, regola 1). Risponde l'IA del telefono e niente esce dal telefono.
+    if (opz.chatD && !opz.sistema && get("ass_riservato", false)) return rispondiRiservato(domanda, opz);
     try { return await rispondiGemini(domanda, opz); } catch (e) {
       const grande = !!(window.Locale && Locale.pronta && Locale.pronta());
       if (e.message === "ANNULLATO" || opz.sistema || !window.Locale || !(Locale.attivo("chat") || grande)) throw e;
-      passo(grande ? "Nessuna IA online risponde: risponde l'IA sul telefono (Qwen 3.5)…" : "Gemini non raggiungibile: risponde il modello sul telefono…");
+      passo(grande ? `Nessuna IA online risponde: risponde l'IA sul telefono (${Locale.nomeMod(Locale.scelto())})…` : "Gemini non raggiungibile: risponde il modello sul telefono…");
       const f = (opz.fig && FIGURE.find((x) => x.id === opz.fig)) || figura(), pr = pratica(A.lavoro || A.aperta);
       // l'IA sul telefono ha poca memoria (4000 parole circa): le diamo solo l'essenziale della pratica
       const ctx = pr ? `\nPratica: ${pr.titolo}.${(pr.fatti || []).length ? " Fatti noti: " + pr.fatti.slice(-10).map((x) => x.t).join("; ").slice(0, 1500) : ""}${pr.note ? " Note: " + maschera(pr.note, pr.id).slice(0, 600) : ""}` : "";
       const t = await Locale.genera(domanda, `Sei ${f.nome} in uno studio tecnico in provincia di Caserta.${ctx}`);
       if (!t) throw e;
-      return { testo: (grande ? "📱 _Risposta dell'IA sul telefono (Qwen 3.5, senza rete e senza ricerca web): buona per bozze e ragionamenti, ricontrolla norme e numeri quando torna la rete._\n\n" : "🧠 _Risposta offline del modello sul telefono: è meno precisa, ricontrollala quando torna Gemini._\n\n") + t, modello: grande ? "IA sul telefono · Qwen 3.5" : "modello locale", trovati: { news: [], atti: [], bandi: [] } };
+      return { testo: (grande ? `📱 _Risposta dell'IA sul telefono (${Locale.nomeMod(Locale.scelto())}, senza rete e senza ricerca web): buona per bozze e ragionamenti, ricontrolla norme e numeri quando torna la rete._\n\n` : "🧠 _Risposta offline del modello sul telefono: è meno precisa, ricontrollala quando torna Gemini._\n\n") + t, modello: grande ? "IA sul telefono · " + Locale.nomeMod(Locale.scelto()) : "modello locale", trovati: { news: [], atti: [], bandi: [] } };
     }
+  }
+  async function rispondiRiservato(domanda, opz) {
+    const vuoto = { news: [], atti: [], bandi: [] };
+    if (!window.Locale || !Locale.webgpu() || !Locale.pronta()) return { testo: "🔒 _Modalità riservata accesa, ma l'IA del telefono non è ancora pronta: niente è stato mandato su internet._\n\nVai in **Impostazioni dello Studio → 📱 IA sul telefono**, tocca **Usa** su un modello (consigliato Qwen 3.5 4B) e aspetta che si scarichi. Oppure spegni la modalità riservata per usare le IA online.", modello: "modalità riservata", trovati: vuoto };
+    if (opz.parti && opz.parti.some((x) => x.file_data || (x.inline_data && opz.immagine && x.inline_data.data === opz.immagine.data))) return { testo: "🔒 _Modalità riservata: l'IA del telefono non sa leggere foto e video e non li mando su internet._ Spegni la modalità riservata per farli leggere, oppure scrivi il testo che ti interessa.", modello: "modalità riservata", trovati: vuoto };
+    const conDoc = !!(opz.parti && opz.parti.length);
+    passo(`🔒 Risponde l'IA del telefono (${Locale.nomeMod(Locale.scelto())}), niente esce dal telefono…`);
+    const f = (opz.fig && FIGURE.find((x) => x.id === opz.fig)) || figura(), pr = pratica(A.lavoro || A.aperta);
+    const ctx = pr ? `\nPratica: ${pr.titolo}.${(pr.fatti || []).length ? " Fatti noti: " + pr.fatti.slice(-12).map((x) => x.t).join("; ").slice(0, 1800) : ""}${pr.note ? " Note: " + String(pr.note).slice(0, 800) : ""}` : "";
+    const storia = msgsDi(A.lavoro || A.aperta).filter((m) => m.r !== "v" && !m.att && typeof m.t === "string").slice(-6).map((m) => (m.r === "u" ? "Titolare: " : "Tu: ") + String(m.t).slice(0, 500)).join("\n");
+    let t = ""; try { t = await Locale.genera((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda, `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`); } catch (er) { return { testo: "🔒 _Modalità riservata: l'IA del telefono non è riuscita a rispondere (" + String((er && er.message) || er).slice(0, 120) + "). Niente è stato mandato su internet._\n\nSe il modello non è ancora scaricato, scaricalo col Wi-Fi da **Impostazioni dello Studio → 📱 IA sul telefono**, oppure spegni la modalità riservata.", modello: "telefono", trovati: vuoto }; }
+    return { testo: `🔒 _Risposta riservata dell'IA del telefono (${Locale.nomeMod(Locale.scelto())}): niente è uscito dal telefono, ma è senza ricerca web${conDoc ? " e senza leggere i documenti allegati alla pratica" : ""}. Ricontrolla norme, numeri e scadenze._\n\n` + (t || "(nessuna risposta)"), modello: "IA sul telefono · " + Locale.nomeMod(Locale.scelto()), trovati: vuoto };
   }
   // 🧩 le IA gratuite spesso non scrivono JSON pulito (```json, virgolette tipografiche, virgole in più): lo si legge lo stesso
   function jsonDa(t) {
@@ -1052,6 +1067,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const veloce = perTe && !opz.lungo && !allegati && !opz.leggero && !opz.nogara && get("ass_veloce", true) !== false && ultimaD.length < 600;
     if (veloce) { const g = resto.findIndex((f) => bid(f[1]) === "groq"); if (g > 0) resto.unshift(...resto.splice(g, 1)); }
     forn.splice(0, forn.length, ...fisse, ...resto, ...inFondo);
+    if (opz.solo) { const sol = forn.filter((f) => bid(f[1]) === opz.solo); forn.splice(0, forn.length, ...sol); } // 📝 v229 esame: una sola IA alla volta
     if (msgsV && soloFoto) { const k = forn.findIndex((f) => f[1] === "cloudflare"); if (k > 0) forn.unshift(...forn.splice(k, 1)); }
     // 🔍 doppio controllo: il controllore deve essere un'IA DIVERSA da quella che ha scritto (stesso fornitore = stessi errori)
     const base0 = (n) => String(n).split(" · ")[0].replace(/ \(chiave \d+\)$/, "").toLowerCase();
@@ -1248,6 +1264,45 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       (vuote.length ? `<br><b>⚪ Senza chiave (${vuote.length}):</b> ${esc(vuote.join(", "))}` : ""));
     const r = $("#ass-provatutte"); if (r) r.scrollIntoView({ block: "start", behavior: "smooth" });
   }
+  // 📝 v229 ESAME DELLE IA (idea ChatGPT: RAGAS/DeepEval, «prima di promuovere un modello, prove su domande note»):
+  // 6 domande con risposta sicura, uguali per tutte; ogni IA prende un voto e il giro che impara (ass_voti) premia quelle che rispondono giusto.
+  const ESAME = [
+    ["Con quale titolo edilizio si fa, in Italia, una manutenzione straordinaria che non tocca le parti strutturali? Rispondi solo con la sigla.", (t) => /\bCILA\b/i.test(t)],
+    ["Il Testo unico dell'edilizia è il DPR numero…? Rispondi solo con numero e anno.", (t) => /380/.test(t) && /2001/.test(t)],
+    ["Una stanza misura 4 metri per 5,5 metri. Quanti metri quadri sono? Rispondi solo con il numero.", (t) => /(^|\D)22([.,]0+)?(\D|$)/.test(t)],
+    ["Quale aliquota IVA agevolata si applica di solito alla manutenzione straordinaria di un'abitazione? Rispondi solo con il numero.", (t) => /(^|\D)10(\D|$)/.test(t)],
+    ["Quanti giorni ha il Comune per controllare una SCIA edilizia e vietarne gli effetti? Rispondi solo con il numero.", (t) => /(^|\D)30(\D|$)/.test(t)],
+    ["Rispondi SOLO con questo JSON, senza nessun altro testo: {\"ok\": true, \"numero\": 7}", (t) => { const j = jsonDa(t); return !!j && j.ok === true && +j.numero === 7; }],
+  ];
+  async function esameIA() {
+    if (A.esameIn) return; A.esameIn = true; // niente due esami insieme (costerebbero il doppio)
+    try { await esameGiro(); } finally { A.esameIn = false; }
+  }
+  async function esameGiro() {
+    const out = (h) => { A.esameRis = h; const r = $("#ass-esame"); if (r) r.innerHTML = h; };
+    const cand = ["openrouter", ...(cfOn() ? ["cloudflare"] : []), ...EXTRA.filter(usaExtra).map((x) => x.id), ...(chiaviDi("gkey").length ? ["groq"] : []), ...(chiaviDi("zkey").length ? ["zai"] : []), ...(chiaviDi("ckey").length ? ["cohere"] : [])].filter((id, i, a) => a.indexOf(id) === i && (id !== "openrouter" || chiaviDi("okey").length));
+    const telefono = !!(window.Locale && Locale.pronta && Locale.pronta()) && !A.attesa; // il motore del telefono fa una cosa alla volta
+    if (!cand.length && !telefono) { out("Prima inserisci almeno una chiave."); return; }
+    const E = get("ass_esami", {}), nomi = { openrouter: "OpenRouter", cloudflare: "Cloudflare", groq: "Groq", zai: "Z.ai", cohere: "Cohere", telefono: "IA sul telefono", ...Object.fromEntries(EXTRA.map((x) => [x.id, x.nome])) };
+    const vuoto = { news: [], atti: [], bandi: [] }, sis = { parts: [{ text: "Sei un tecnico di uno studio italiano. Rispondi in modo brevissimo, esattamente come chiesto." }] };
+    for (const id of [...cand, ...(telefono ? ["telefono"] : [])]) {
+      let ok = 0, ms = 0, fatte = 0, err = "";
+      for (const [q, giusta] of ESAME) {
+        out(`⏳ Esame di ${esc(nomi[id] || id)}: domanda ${fatte + 1} di ${ESAME.length}…`); const t0 = Date.now(); fatte++;
+        try {
+          const t = id === "telefono" ? await Locale.genera(q, sis.parts[0].text) : (await rispondiRiserve({ systemInstruction: sis, contents: [{ role: "user", parts: [{ text: q }] }] }, vuoto, null, { solo: id, nogara: true })).testo;
+          const g = giusta(String(t || "").replace(/^[^\n]*_\n\n/, "")); ms += Date.now() - t0; if (g) ok++; else if (id !== "telefono") voto(id, false, Date.now() - t0);
+        } catch (e) { err = e.stato === 429 ? "richieste finite" : e.message === "Nessuna risposta" ? "non disponibile ora" : String(e.message || e).slice(0, 60); if (fatte === 1 || e.stato === 429) break; }
+      }
+      E[id] = { ok, tot: ESAME.length, ms: fatte ? Math.round(ms / fatte) : 0, err: ok || fatte > 1 ? "" : err, d: Date.now() }; put("ass_esami", E);
+    }
+    out(tabellaEsami());
+  }
+  function tabellaEsami() {
+    const E = get("ass_esami", {}), nomi = { openrouter: "OpenRouter", cloudflare: "Cloudflare", groq: "Groq", zai: "Z.ai", cohere: "Cohere", telefono: "IA sul telefono", ...Object.fromEntries(EXTRA.map((x) => [x.id, x.nome])) };
+    const L = Object.entries(E).sort((a, b) => b[1].ok - a[1].ok || a[1].ms - b[1].ms); if (!L.length) return "";
+    return `<b>📝 Voti dell'ultimo esame</b> <small>(${new Date(Math.max(...L.map((x) => x[1].d))).toLocaleDateString("it-IT")})</small><br>` + L.map(([id, x]) => `• <b>${esc(nomi[id] || id)}</b>: ${x.err ? esc(x.err) : `${x.ok}/${x.tot} giuste, ${(x.ms / 1000).toFixed(1).replace(".", ",")} s a risposta`}`).join("<br>") + `<br><small>Le IA con voti bassi passano in fondo al giro da sole.</small>`;
+  }
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
     const fine = (k) => { const v = get(k, ""); return v ? "…" + v.slice(-4) : ""; };
@@ -1296,8 +1351,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const tutte = [get(K.okey, ""), ...EXTRA.map(usaExtra), get(K.gkey, ""), get(K.zkey, ""), get(K.ckey, ""), get(K.tkey, ""), get(K.xkey, ""), get(K.fkey, ""), get(K.jkey, ""), get(K.key, "")], on = tutte.filter(Boolean).length;
     return `<div class="ass-box"><h3>🔑 Chiavi delle IA</h3>
       <p class="ass-kriep"><b>${on} attive su ${tutte.length}</b> · Dove vedi ❌ tocca «Prendi la chiave gratis», copiala, incollala nel campo e tocca <b>Salva</b>. Sono tutte gratis e senza carta.</p>
-      <div class="ass-vbtn"><button class="pop-btn" data-ass-provatutte>🧪 Prova tutte le IA</button></div>
+      <div class="ass-vbtn"><button class="pop-btn" data-ass-provatutte>🧪 Prova tutte le IA</button><button class="pop-btn" data-ass-esame>📝 Esame delle IA</button></div>
       <p class="ass-nota ass-kesito ass-ptris" id="ass-provatutte">${A.ptRis || ""}</p>
+      <p class="ass-nota ass-kesito" id="ass-esame">${A.esameRis || tabellaEsami()}</p>
       ${A.okChiavi ? `<p class="ass-okbox">${esc(A.okChiavi)}</p>` : ""}${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
       ${gruppi.map(([t, sub, sc]) => `<div class="ass-kgruppo"><h4>${t}</h4><small class="ass-nota">${sub}</small>${sc.join("")}</div>`).join("")}
       <div class="ass-ksalva"><button class="pop-btn" data-ass-salva>Salva</button>${haIA() ? ' <button class="mini" data-ass-chiudimp>Chiudi</button>' : ""}</div>
@@ -1954,6 +2010,25 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
     if (!p) { p = { id: nuovoId(), fig: fi.id, team: [], cliente: "", titolo: "📰 " + n.titolo.slice(0, 70), note: "Aperta da una notizia: " + (n.link || ""), stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {} }; PR.push(p); salvaLista(); }
     A.aperta = p.id; A.fig = p.fig; A.ptab = "chat"; A.modulo = null; A.acc = false; A.imparare = false; A.rubrica = false; A.calcoli = false; A.bozza = q; A.bozzaCache = { q, k: "news:" + (n.link || n.id) };
     if (window.vaiTab) window.vaiTab("studio"); aggiorna(); vaiUltimo();
+  };
+  // 🏠 v229 HOME: riassunto dello studio calcolato sul telefono (senza IA) per i riquadri della Home
+  window.homeStudio = () => {
+    const oggi = ymd(new Date()), tra7 = ymd(new Date(Date.now() + 7 * 864e5)), AP = PR.filter((p) => p.stato === "aperta" && !p.corso), C = [];
+    AP.forEach((p) => (p.compiti || []).forEach((c) => { if (!c.ok && c.d) C.push({ pid: p.id, titolo: p.titolo, t: c.t, d: c.d, h: c.h || "" }); }));
+    const ord = (a, b) => (a.d + a.h).localeCompare(b.d + b.h);
+    const urg = AP.map((p) => ({ id: p.id, titolo: p.titolo, prio: p.prio || 3, fase: faseDi(p), agg: p.agg || 0, cliente: faseDi(p) === "cliente" })).sort((a, b) => a.prio - b.prio || b.agg - a.agg);
+    return { aperte: AP.length, urgenti: urg.slice(0, 5), scadute: C.filter((x) => x.d < oggi).sort(ord), settimana: C.filter((x) => x.d >= oggi && x.d <= tra7).sort(ord), attesa: AP.filter((p) => faseDi(p) === "cliente").length, ferme: AP.filter((p) => p.n && Date.now() - (p.agg || 0) > 14 * 864e5).length, lavora: !!A.attesa };
+  };
+  // 🏠 v229 barra «chiedi o comanda» della Home: la domanda va SUBITO al tecnico giusto (smistamento senza IA), in una pratica «Domande al volo»
+  window.apriIAStudio = (q) => { azzeraSez(); A.aperta = null; if (q === "telefono") { A.avvisi = true; A.impost = false; } else { A.okChiavi = ""; A.impost = true; } aggiorna(); };
+  window.chiediAlVolo = (q) => {
+    q = String(q || "").trim(); if (!q) return;
+    const fi = FIGURE.find((x) => x.id === smista(q).fig) || FIGURE[0], tit = "💬 Domande al volo";
+    let p = PR.find((x) => x.stato === "aperta" && x.titolo === tit);
+    if (!p) { p = { id: nuovoId(), fig: fi.id, team: [], cliente: "", titolo: tit, titMan: true, note: "Aperta dalla Home: domande veloci senza cliente", stato: "aperta", creata: Date.now(), agg: Date.now(), n: 0, ult: "", imm: {}, prio: 3 }; PR.push(p); salvaLista(); }
+    azzeraSez(); A.aperta = p.id; A.fig = fi.id; A.ptab = "chat"; A.modulo = null; A.bacheca = false;
+    if (window.vaiTab) window.vaiTab("studio"); aggiorna(); vaiUltimo();
+    invia(q, { pid: p.id, fig: fi.id });
   };
   // 🔎 v227: dalle Verifiche (verifiche.js) a una pratica con il tecnico giusto e la domanda già scritta (Francesco la manda lui)
   window.chiediVerifica = (titolo, q, fig) => {
@@ -2785,7 +2860,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   const tUff = {};
   function programmaUfficio(pid) { clearTimeout(tUff[pid]); tUff[pid] = setTimeout(() => ufficio(pid).catch(() => {}), 6000); }
   async function ufficio(pid) {
-    const p = pratica(pid); if (!p || p.stato !== "aperta" || !haIA() || get("ass_ufficio", "si") !== "si") return;
+    const p = pratica(pid); if (!p || p.stato !== "aperta" || !haIA() || get("ass_ufficio", "si") !== "si" || get("ass_riservato", false)) return; // 🔒 v229 riservata: niente bozze online
     const oggi = new Date().toISOString().slice(0, 10); p.ufficio = p.ufficio || { fatti: [] }; if ((p.ufficio.giorni || {})[oggi] >= 4) return;
     const team = [p.fig, ...(p.team || [])], M = MOD(), fatti = new Set([...(p.ufficio.fatti || []), ...msgsDi(pid).filter((m) => m.doc).map((m) => m.mid || "")]);
     const elenco = Object.entries(M).filter(([k, m]) => (m.per || []).some((f) => team.includes(f)) && !fatti.has(k)).slice(0, 80);
@@ -2801,7 +2876,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   window._ufficio = ufficio;
   // 📍 via e comune detti in chat → punto sulla mappa → foglio e particella (da confermare), in automatico
   async function trovaSullaMappa(p, testo) {
-    if (!p || !window.Mappa || !Mappa.localizza) return;
+    if (!p || !window.Mappa || !Mappa.localizza || get("ass_riservato", false)) return; // 🔒 v229 riservata: l'indirizzo scritto non va ai servizi online
     const im = (p.imm = p.imm || {}); if (im.foglio && im.particella && !im.daVerificare) return;
     if (!Mappa.indirizzoNelTesto(testo)) return;
     let r; try { r = await Mappa.localizza(testo, im.comune); } catch (e) { return; } if (!r || (!r.la && !r.comune)) return;
@@ -3141,7 +3216,9 @@ Wn è il numero del risultato web che lo conferma. Massimo 12 righe SAPERE e 3 S
   }
   // 🧠 con il modello locale degli abbinamenti, ogni minuto ricalcola quali novità somigliano a quali pratiche
   setInterval(async () => {
-    if (!window.Locale || !Locale.attivo("emb") || A.attesa || window._locBusy) return; window._locBusy = true;
+    if (!window.Locale || !Locale.attivo("emb") || A.attesa || window._locBusy) return;
+    if (Locale.puoLavorare && !(await Locale.puoLavorare())) return; // 🔋 v229: batteria sotto il 20% e non in carica → aspetta
+    window._locBusy = true;
     try {
       const N = (state.news || []).filter((n) => (n.nicchia === "edilizia" || !n.nicchia) && Date.now() - Date.parse(n.pubblicata || n.visto) < 30 * 864e5).slice(0, 150);
       for (const p of PR.filter((x) => x.stato === "aperta" && !x.corso)) { await Locale.abbina(p.id, testoPratica(p).slice(0, 1500), N); }
@@ -3880,8 +3957,27 @@ Rispondi SOLO con un oggetto JSON:
       <div class="ass-comp"><span><b>1. Installa l'app gratuita ntfy</b><small>Senza account. <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Apri il Play Store</a></small></span></div>
       <div class="ass-comp"><span><b>2. Iscriviti al canale 🏢 Studio</b><small>In ntfy tocca + e scrivi: <code>${esc(tp || "…")}</code></small></span><button class="mini ass-si" data-ass-copiatp="${esc(tp)}">Copia</button></div>
       <div class="ass-comp"><span><b>📅 Scadenze nel calendario</b><small>Le scadenze trovate negli articoli compaiono da sole in Google Calendar.</small></span><a class="mini" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(ics)}" target="_blank" rel="noopener">Aggiungi</a></div>
-      ${window.Locale ? `<div class="ass-whisper"><b>🧠 IA sul telefono (gratis, anche offline)</b>${["grande", "emb", "chat"].map((k) => `<div class="ass-comp"><span><b>${esc(Locale.M[k].nome)}</b><small>${esc(A["loc_" + k] || Locale.stato(k) || (k === "emb" ? "Capisce meglio quali novità toccano le tue pratiche." : k === "grande" ? (Locale.webgpu() ? "Novità: un'IA 8 volte più grande che gira sulla scheda grafica del telefono. Risponde senza rete e senza limiti quando le IA online non ci sono. Più lenta di quelle online." : "Questo browser non ha WebGPU: aggiorna Chrome per usarla.") : "Risponde quando Gemini non è raggiungibile; meno preciso."))}</small></span>${k === "grande" && !Locale.webgpu() ? "" : `<button class="mini ass-si" data-ass-locprep="${k}">⬇️ Scarica</button>`}</div>`).join("")}${Locale.pronta && Locale.pronta() ? `<button class="mini" data-ass-locprova>🧪 Prova l'IA sul telefono</button><p class="ass-nota" id="ass-locprova">${esc(A.locProva || "")}</p>` : ""}<small class="ass-nota">Meglio col Wi-Fi: si scarica una volta e resta nel telefono. Le risposte tecniche importanti restano a Gemini con la verifica sul web.</small></div>` : ""}
+      ${window.Locale ? pannelloLocale() : ""}
       <label class="ass-chk"><input type="checkbox" data-ass-avvchat${get("ass_avvisi", "si") === "si" ? " checked" : ""}> 📣 Il tecnico della pratica avvisa da solo in chat quando esce una novità che la riguarda (verificata sul web, max 2 al giorno per pratica)</label></div>`;
+  }
+  // 📱 v229 IA SUL TELEFONO: catalogo dei modelli, prova di velocità, spazio, batteria e modalità riservata (idee della chat ChatGPT dell'11/12)
+  function pannelloLocale() {
+    const L = window.Locale, B = L.banco(), sc = L.scelto(), inM = A.locMem || {}, gb = (mb) => (mb / 1024).toFixed(1).replace(".", ",");
+    if (!A.locMemChiesta && L.webgpu()) { A.locMemChiesta = true; L.inMemoria().then((m) => { A.locMem = m; aggiorna(); }).catch(() => {}); L.spazio().then((x) => { A.locSpazio = x; aggiorna(); }).catch(() => {}); L.batteria().then((b) => { A.locBat = b; }).catch(() => {}); }
+    const sp = A.locSpazio, bat = A.locBat;
+    const riga = (x) => { const b = B[x.id], att = x.id === sc, st = A["locm_" + x.id];
+      return `<div class="ass-comp ass-locmod${att ? " on" : ""}"><span><b>${esc(x.nome)}${att ? " · in uso" : ""}</b><small>${esc(x.nota)} Serve ${gb(x.mb)} GB di memoria grafica.${inM[x.id] ? " ✅ Già nel telefono." : ""}</small>${b ? `<small class="ass-locb">⏱️ Parte in ${String(b.avvio).replace(".", ",")} s · prima parola in ${String(b.primo).replace(".", ",")} s · <b>${String(b.tps).replace(".", ",")} parole/s</b></small>` : ""}${st ? `<small class="ass-locb">${esc(st)}</small>` : ""}</span>
+        <span class="ass-vbtn">${att ? "" : `<button class="mini" data-ass-locusa="${esc(x.id)}">Usa</button>`}<button class="mini" data-ass-locvel="${esc(x.id)}">⏱️ Prova</button>${inM[x.id] ? `<button class="mini" data-ass-locvia="${esc(x.id)}">🗑️</button>` : ""}</span></div>`; };
+    const vel = Object.entries(B).sort((a, b) => b[1].tps - a[1].tps)[0];
+    return `<div class="ass-whisper"><b>📱 IA sul telefono (gratis, anche senza rete)</b>
+      <p class="ass-nota">Gira sulla scheda grafica del telefono: niente limiti di richieste e i dati non escono mai. Ogni modello si scarica una volta (col Wi-Fi) e resta nel telefono. Tocca <b>⏱️ Prova</b> per misurare la velocità vera sul tuo S25 Ultra e scegliere il migliore.</p>
+      ${L.webgpu() ? L.cat.map(riga).join("") : `<p class="ass-nota">Questo browser non ha WebGPU: aggiorna Chrome per usare l'IA sul telefono.</p>`}
+      ${vel ? `<p class="ass-nota">🏆 Il più veloce finora: <b>${esc(L.nomeMod(vel[0]))}</b> (${String(vel[1].tps).replace(".", ",")} parole al secondo).</p>` : ""}
+      ${L.pronta && L.pronta() ? `<button class="mini" data-ass-locprova>🧪 Fai una domanda di prova</button><p class="ass-nota" id="ass-locprova">${esc(A.locProva || "")}</p>` : ""}
+      <label class="ass-chk"><input type="checkbox" data-ass-riservato${get("ass_riservato", false) ? " checked" : ""}> 🔒 <b>Modalità riservata</b>: quando scrivi nella chat di una pratica risponde SOLO l'IA del telefono, la domanda non va su internet: niente regia dei colleghi, secondo parere, bozze dell'ufficio o ricerca dell'indirizzo (senza ricerca web: per norme e scadenze spegnila). Se l'ufficio H24 è acceso, la pratica resta sincronizzata in forma anonima come sempre</label>
+      ${["emb", "chat"].map((k) => `<div class="ass-comp"><span><b>${esc(L.M[k].nome)}</b><small>${esc(A["loc_" + k] || L.stato(k) || (k === "emb" ? "Capisce meglio quali novità toccano le tue pratiche." : "Risposte brevi quando non c'è rete, per telefoni senza scheda grafica."))}</small></span><button class="mini ass-si" data-ass-locprep="${k}">⬇️ Scarica</button></div>`).join("")}
+      <div class="ass-comp"><span><b>💾 Spazio dell'app</b><small>${sp ? `Usati ${(sp.usato / 1e9).toFixed(1).replace(".", ",")} GB su ${(sp.quota / 1e9).toFixed(0)} GB che il browser concede. ${sp.fisso ? "✅ Dati protetti: il browser non li cancella." : "⚠️ Se il telefono si riempie il browser potrebbe cancellare modelli e documenti: tocca Proteggi."}` : "Calcolo…"}${bat ? ` · 🔋 ${bat.livello}%${bat.carica ? " in carica" : ""}${!bat.carica && bat.livello < 20 ? ": i lavori pesanti automatici aspettano la carica" : ""}` : ""}</small></span>${sp && !sp.fisso ? `<button class="mini ass-si" data-ass-loctieni>📌 Proteggi</button>` : ""}</div>
+      <small class="ass-nota">Le risposte tecniche importanti restano alle IA online con la verifica sul web; quella del telefono serve per bozze, ragionamenti, dati riservati e quando manca la rete.</small></div>`;
   }
   // ⚖️ agente norme: ricontrolla i documenti già consegnati
   function agenteNorme() {
@@ -5215,7 +5311,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       r.testo = normTag(r.testo); // righe-comando scritte storte dalle IA gratuite («- **COMPITO**: …») diventano leggibili
       const ec = estraiCoinv(r.testo); r.testo = ec.testo;
       if (hitC) r.testo += `\n\n♻️ _Risposta già pronta dal ${new Date(hitC.d).toLocaleDateString("it-IT")}: non ha consumato domande._`;
-      if (!opz.intervento && get("ass_auto", true) && (ec.c.length || !az)) { if (entrano()) ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra, regia: !az }; }
+      if (!opz.intervento && get("ass_auto", true) && !get("ass_riservato", false) && (ec.c.length || !az)) { if (entrano()) ec.c.forEach((c) => (c.fatto = true)); autoC = { coda: ec.c.slice(), chi, domanda: testo || mostra, regia: !az }; }
       if (opz.quadro || opz.compiti) { const pq = pratica(pid), comp = []; r.testo = r.testo.replace(/^\s*\**COMPITO:?\**\s*([a-z_]+)\s*\|\s*([^|\n]+?)\s*(?:\|\s*(.+))?$/gim, (x, id, t2, q) => { comp.push({ cr: Date.now(), fig: FIGURE.some((f) => f.id === id.toLowerCase()) ? id.toLowerCase() : "", t: t2.trim().slice(0, 160), q: (q || "").trim().slice(0, 60), ok: false }); return ""; }).trim(); if (comp.length && pq) { pq.compiti = [...(pq.compiti || []), ...comp]; r.testo += `\n\n**${comp.length} compiti** aggiunti nella scheda ✅ Compiti.`; } }
       { const pp = pratica(pid); if (pp) { pp.team = [...new Set([...(pp.team || []), chi])]; if (docAz && !opz.scaletta && opz.azione !== "ricerca" && opz.azione !== "sintesi") setTimeout(() => funzionarioPresto(pp), 0); } }
       if (opz.azione === "lezioni") { const pl = pratica(pid), nuove = []; r.testo.replace(/^\s*\**LEZIONE:?\**\s*(.+)$/gim, (x, t2) => { nuove.push({ t: t2.trim().slice(0, 240), fig: chi, team: (pl && pl.team) || [], d: Date.now(), pid }); return x; }); if (nuove.length) { put("ass_lezioni", [...get("ass_lezioni", []).filter((x) => x.pid !== pid), ...nuove].slice(-150)); r.testo += `\n\n📚 **${nuove.length} lezioni** salvate nell'esperienza dello studio: i colleghi le useranno nelle pratiche simili.`; } }
@@ -5239,7 +5335,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
       if (opz.sostituisci != null && eDoc(M[opz.sostituisci]) && eDoc(M[M.length - 1])) { const old = M[opz.sostituisci], nw = M[M.length - 1]; nw.ver = [...(old.ver || []), { t: old.t, d: old.ed || old.d || Date.now(), perche: "prima della rigenerazione" }].slice(-5); nw.st = old.st === "inviato" ? "bozza" : old.st; M[opz.sostituisci] = { r: "v", k: "nota", t: "🔄 Rigenerato: " + titoloDoc(old).replace(/^\S+\s/, "") + " (la versione precedente è in 🕘 Versioni)", d: Date.now() }; }
       if (opz.revisione && opz.revisione.i != null && M[opz.revisione.i] && eDoc(M[opz.revisione.i])) { M[opz.revisione.i].rivisto = Date.now(); if (/da correggere/i.test(r.testo)) M[opz.revisione.i].st = "rivedere"; }
       // 🔍 doppio controllo automatico sugli avvisi delle novità: una seconda IA diversa ricontrolla norme, importi e scadenze
-      { const mm = M[M.length - 1]; const parere = !(opz.novita || opz.doppio) && serveParere(mm, opz, docAz);
+      { const mm = M[M.length - 1]; const parere = !(opz.novita || opz.doppio) && !get("ass_riservato", false) && serveParere(mm, opz, docAz);
         if (((opz.novita || opz.doppio) || parere) && mm && mm.r === "a" && get("ass_doppio", true) && !/non cambia nulla/i.test(mm.t) && !hitC) {
         // 🔍 secondo parere (v209): la risposta si vede SUBITO, il bollino arriva appena l'altra IA ha finito
         if (parere) { put("ass_p_" + pid, M); aggiorna(); }
@@ -6008,6 +6104,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   const pulisciTitolo = (t) => String(t || "").split("\n").map((x) => x.trim()).find(Boolean)?.replace(/\{\{[^}]*\}\}|\[[^\]]*\]/g, "").replace(/^(?:titolo\s*:\s*)/i, "").replace(/^["«“*#\s]+|["»”*.\s]+$/g, "").replace(/(\s*[–-]\s*)+$/, "").replace(/\s*[–-]\s*[–-]\s*/g, " – ").replace(/\s{2,}/g, " ").trim().slice(0, 80) || "";
   async function titolaPratica(pid, forza, tent = 0) {
     const p = pratica(pid); if (!p || p.corso || !haIA() || (!forza && (p.titMan || p.titAuto)) || (A.titIn = A.titIn || {})[pid]) return false;
+    if (get("ass_riservato", false)) return false; // 🔒 v229 modalità riservata: il testo della pratica non va alle IA online nemmeno per il titolo
     if (A.attesa) { if (tent < 20) setTimeout(() => titolaPratica(pid, forza, tent + 1), 4000); return false; } // aspetta che finisca la risposta in corso
     const conv = msgsDi(pid).filter((m) => (m.r === "u" || m.r === "a") && m.t).slice(0, 6).map((m) => (m.r === "u" ? "Richiesta: " : "Studio: ") + String(m.t).replace(/\s+/g, " ").slice(0, 500)).join("\n");
     const imm = p.imm || {}, luogo = [imm.indirizzo, imm.comune].filter(Boolean).join(", "), fig = (FIGURE.find((x) => x.id === p.fig) || {}).nome || "";
@@ -6031,7 +6128,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   const msgsStoria = (pid) => msgsDi(pid).filter((m) => m.r !== "v" && !m.att && !m.nr && typeof m.t === "string" && m.t.trim());
   const finoStrati = (p) => ((p && p.strati) || []).reduce((x, s) => Math.max(x, s.fino || 0), 0);
   async function stratiPratica(pid, tent = 0) {
-    if (!get("ass_strati", true)) return false;
+    if (!get("ass_strati", true) || get("ass_riservato", false)) return false; // 🔒 v229 riservata: la conversazione non va online nemmeno per il riassunto
     const p = pratica(pid); if (!p || !haIA() || (A.stratIn = A.stratIn || {})[pid]) return false;
     if (A.attesa) { if (tent < 20) setTimeout(() => stratiPratica(pid, tent + 1), 5000); return false; } // aspetta che finisca la risposta in corso
     const tutti = msgsStoria(pid), fino = finoStrati(p);
@@ -6305,7 +6402,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   async function esporta() {
     const docs = [];
     try { for (const p of [...PR, { id: "_tg" }, { id: "_cond" }]) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); } } catch (e) {}
-    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
+    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi", "home_w", "ass_riservato", "ass_esami", "loc_scelto", "loc_banco", "loc_grande_mod"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
     const dati = { app: "Rassegna-assistenti", v: 2, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico(), documenti: docs, impostazioni: imp };
     put("ass_ultimo_backup", Date.now());
     const a = document.createElement("a");
@@ -6583,9 +6680,14 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-prev]")) { const p = pratica(A.aperta); if (!p) return; invia("Preparami il preventivo e la lettera d'incarico per questa pratica", { azione: "preventivo", extra: `Prestazioni da quotare: ${docInCorso(p).map((d) => d.nome).join(", ") || "quelle emerse nella conversazione"}. Fatti noti: ${(p.fatti || []).map((x) => x.t).join("; ")}` }); return; }
     if (t.closest("[data-ass-backup]")) { window.esportaStudio(); return; }
     if (t.closest("[data-ass-locprova]")) { A.locProva = "⏳ La prima volta il telefono prepara il modello (fino a un minuto)…"; aggiorna(); const t0 = Date.now(); Locale.genera("In due frasi: cosa serve per rifare un bagno in un appartamento a Caserta?", "Sei un geometra in uno studio tecnico.").then((x) => { A.locProva = `✅ Risponde in ${((Date.now() - t0) / 1000).toFixed(0)} s: «${String(x).slice(0, 300)}»`; aggiorna(); }).catch((e) => { A.locProva = "❌ " + (e.message || e); aggiorna(); }); return; }
+    const lu = t.closest("[data-ass-locusa]"); if (lu) { const id = lu.dataset.assLocusa; Locale.scegli(id).then(() => { localStorage.setItem("loc_grande", "1"); A["locm_" + id] = "⏳ Preparo il modello…"; aggiorna(); return Locale.prepara("grande", (st) => { A["locm_" + id] = st; }); }).then(() => { A["locm_" + id] = "✅ Pronto, anche senza rete"; A.locMemChiesta = false; aggiorna(); }).catch((e) => { A["locm_" + id] = "⚠️ " + (e.message || e); aggiorna(); }); const tt = setInterval(() => { aggiorna(); if (!/Scarico|Avvio|Preparo/.test(A["locm_" + id] || "")) clearInterval(tt); }, 2000); aggiorna(); return; }
+    const lv = t.closest("[data-ass-locvel]"); if (lv) { const id = lv.dataset.assLocvel; A["locm_" + id] = "⏳ Preparo (la prima volta scarica il modello)…"; aggiorna(); localStorage.setItem("loc_grande", "1"); const tt = setInterval(() => aggiorna(), 2000); Locale.provaVelocita(id, (st) => { A["locm_" + id] = st; }).then((r) => { A["locm_" + id] = `✅ Fatto: «${r.testo.slice(0, 160)}…»`; A.locMemChiesta = false; }).catch((e) => { A["locm_" + id] = "⚠️ " + (/memory|OOM|Device|lost/i.test(e.message || "") ? "il telefono non ha abbastanza memoria grafica per questo modello: scegline uno più piccolo" : e.message || e); }).finally(() => { clearInterval(tt); aggiorna(); }); return; }
+    const lx = t.closest("[data-ass-locvia]"); if (lx) { const id = lx.dataset.assLocvia; Locale.elimina(id).then(() => { A["locm_" + id] = "🗑️ Tolto dal telefono"; A.locMemChiesta = false; aggiorna(); }).catch((e) => { A["locm_" + id] = "⚠️ " + (e.message || e); aggiorna(); }); return; }
+    if (t.closest("[data-ass-loctieni]")) { Locale.tieni().then((ok) => { A.locMemChiesta = false; if (!ok) A.errore = "Il browser non ha concesso la protezione: succede se l'app non è installata sulla schermata Home o se la usi poco. Riprova dopo averla installata."; aggiorna(); }); return; }
     const lp = t.closest("[data-ass-locprep]"); if (lp) { const k = lp.dataset.assLocprep; A["loc_" + k] = "⏳ Avvio…"; aggiorna(); Locale.prepara(k, (st) => { A["loc_" + k] = st; }).then(() => aggiorna()).catch(() => aggiorna()); const tt = setInterval(() => { aggiorna(); if (!/Scarico|Avvio/.test(A["loc_" + k] || "")) clearInterval(tt); }, 2000); return; }
     if (t.closest("[data-ass-avvisi]")) { A.avvisi = !A.avvisi; aggiorna(); return; }
     const ctp = t.closest("[data-ass-copiatp]"); if (ctp) { try { navigator.clipboard.writeText(ctp.dataset.assCopiatp); ctp.textContent = "✓ Copiato"; } catch (e) {} return; }
+    if (t.closest("[data-ass-riservato]")) { put("ass_riservato", t.closest("[data-ass-riservato]").checked); return; }
     if (t.closest("[data-ass-avvchat]")) { put("ass_avvisi", t.closest("[data-ass-avvchat]").checked ? "si" : "no"); return; }
     const nvs = t.closest("[data-ass-normevisto]"); if (nvs) { const [pid, i, k] = nvs.dataset.assNormevisto.split("|"), M = msgsDi(pid), m = M[+i]; if (m) { m.normeViste = [...(m.normeViste || []), k]; put("ass_p_" + pid, M); } aggiorna(); return; }
     if (t.closest("[data-ass-caffeok]")) { put("ass_caffe_letto", new Date().toISOString().slice(0, 10)); aggiorna(); return; }
@@ -6789,6 +6891,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-h24prova]")) { e.preventDefault(); const v = (($("#ass-ponte") || {}).value || "").trim(); if (v) put("ass_ponte", v); provaUfficio(); return; }
     if (t.closest("[data-ass-h24ctrl]")) { e.preventDefault(); controllaUfficio(); return; }
     if (t.closest("[data-ass-h24tog]")) { e.preventDefault(); put("ass_h24", get("ass_h24", "si") === "si" ? "no" : "si"); const b = t.closest("[data-ass-h24tog]"), on = get("ass_h24", "si") === "si"; b.classList.toggle("on", on); b.textContent = on ? "Acceso" : "Spento"; return; }
+    if (t.closest("[data-ass-esame]")) { e.preventDefault(); const b = t.closest("[data-ass-esame]"); b.disabled = true; esameIA().catch((x) => { A.esameRis = "⚠️ " + esc(x.message || x); }).finally(() => { b.disabled = false; aggiorna(); }); return; }
     if (t.closest("[data-ass-provatutte]")) { e.preventDefault(); const b = t.closest("[data-ass-provatutte]"); b.disabled = true; provaTutte().finally(() => { b.disabled = false; }); return; }
     if (t.closest("[data-ass-provag]")) { e.preventDefault(); provaGoogle(); return; }
     if (t.closest("[data-ass-orprova]")) { e.preventDefault(); A.esitoOR = !!t.closest(".ass-kcard"); provaOR(); return; }

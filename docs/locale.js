@@ -11,6 +11,21 @@
   };
   // modello grande con web-llm: Qwen 3.5 4B (S25 Ultra) o 2B se il telefono ha poca memoria grafica
   M.grande = { id: "Qwen3.5-4B-q4f16_1-MLC", piccolo: "Qwen3.5-2B-q4f16_1-MLC", nome: "IA vera sul telefono: Qwen 3.5 4B (~3 GB)", webgpu: true };
+  // 📚 v229 catalogo dei modelli (idea ChatGPT «famiglia di specialisti» + benchmark sul S25 Ultra): tutti già previsti da web-llm 0.2.89,
+  // si scaricano da Hugging Face solo quando li scegli e restano nel telefono (c'è spazio: 1 TB). mb = memoria grafica che serve.
+  const CAT = [
+    { id: "Qwen3.5-4B-q4f16_1-MLC", nome: "Qwen 3.5 4B", mb: 3868, nota: "Consigliato: il miglior equilibrio tra qualità e velocità in italiano." },
+    { id: "gemma-4-E2B-it-q4f16_1-MLC", nome: "Gemma 4 E2B (Google)", mb: 3387, nota: "Il modello per telefoni di Google, buono in italiano." },
+    { id: "Phi-4-mini-instruct-q4f16_1-MLC", nome: "Phi-4 mini (Microsoft)", mb: 3438, nota: "Bravo nei ragionamenti e nei calcoli; italiano un po' rigido." },
+    { id: "Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC", nome: "Ministral 3 3B (Mistral)", mb: 2864, nota: "Europeo, scrive bene in italiano." },
+    { id: "Llama-3.2-3B-Instruct-q4f16_1-MLC", nome: "Llama 3.2 3B (Meta)", mb: 2264, nota: "Veloce, ma meno preciso sulle norme italiane." },
+    { id: "SmolLM3-3B-q4f16_1-MLC", nome: "SmolLM3 3B", mb: 2053, nota: "Leggero e veloce." },
+    { id: "Qwen3.5-2B-q4f16_1-MLC", nome: "Qwen 3.5 2B", mb: 2245, nota: "Più veloce, un po' meno preciso: per batteria scarica." },
+    { id: "Qwen3.5-9B-q4f16_1-MLC", nome: "Qwen 3.5 9B (avanzato)", mb: 6433, nota: "Il più bravo, ma chiede 6,4 GB: può essere lento o bloccarsi. Provalo con la prova di velocità." },
+  ];
+  M.cat = CAT;
+  const scelto = () => { const v = ls("loc_scelto"); return CAT.some((x) => x.id === v) ? v : ""; };
+  const nomeMod = (id) => (CAT.find((x) => x.id === id) || {}).nome || String(id || "").replace(/-q4f.*$/, "");
   const P = {}, C = {}, stato = {};
   const haWebGPU = () => !!(navigator.gpu && window.DecompressionStream);
   let WL = null;
@@ -26,7 +41,7 @@
     if (!haWebGPU()) throw new Error("questo browser non ha WebGPU (serve Chrome aggiornato)");
     const W = await libWebLLM(), ad = await navigator.gpu.requestAdapter().catch(() => null); if (!ad) throw new Error("la scheda grafica del telefono non è disponibile per il browser");
     const poca = (ad.limits && ad.limits.maxBufferSize < 1024 * 1024 * 1024) || ls("loc_grande_mod") === M.grande.piccolo;
-    const id = poca ? M.grande.piccolo : M.grande.id;
+    const id = scelto() || (poca ? M.grande.piccolo : M.grande.id);
     const eng = await W.CreateMLCEngine(id, { initProgressCallback: (x) => { const pc = Math.round((x.progress || 0) * 100); stato.grande = pc < 100 ? `Scarico… ${pc}%` : "Avvio…"; onStato && onStato(stato.grande); } });
     ls("loc_grande_mod", id); return eng;
   }
@@ -81,5 +96,53 @@
     const o = await p(msg, { max_new_tokens: 350, do_sample: false });
     const g = o && o[0] && o[0].generated_text; return String(Array.isArray(g) ? (g[g.length - 1] || {}).content || "" : g || "").trim();
   }
-  window.Locale = { M, prepara, attivo, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : "") };
+  // 🔁 cambia modello: libera la memoria del vecchio, il nuovo si prepara alla prossima domanda (o subito con «Usa»)
+  async function scegli(id) {
+    if (!CAT.some((x) => x.id === id)) throw new Error("modello sconosciuto");
+    ls("loc_scelto", id); ls("loc_grande_mod", id);
+    if (C.grande) { try { await C.grande; } catch (x) {} } // un caricamento in corso finisce prima: poi si libera, mai due modelli insieme nella memoria grafica
+    const e = P.grande; P.grande = null; C.grande = null; stato.grande = "";
+    if (e && e.unload) { try { await e.unload(); } catch (x) {} }
+  }
+  // 💾 quali modelli sono già nel telefono (si possono togliere per liberare spazio)
+  async function inMemoria() {
+    const out = {}; if (!haWebGPU()) return out;
+    try { const W = await libWebLLM(); for (const x of CAT) { try { out[x.id] = !!(await W.hasModelInCache(x.id)); } catch (e) { out[x.id] = false; } } } catch (e) {}
+    return out;
+  }
+  async function elimina(id) {
+    const W = await libWebLLM();
+    if (P.grande && (ls("loc_grande_mod") === id)) { try { await P.grande.unload(); } catch (e) {} P.grande = null; C.grande = null; stato.grande = ""; }
+    await W.deleteModelAllInfoInCache(id);
+    const B = banco(); delete B[id]; ls("loc_banco", JSON.stringify(B));
+    if (ls("loc_grande_mod") === id) ls("loc_grande", "0");
+  }
+  // ⏱️ prova di velocità sul telefono vero (idea ChatGPT: «benchmark reale sul tuo S25 Ultra prima di scegliere»):
+  // misura quanto ci mette a partire, a scrivere la prima parola e quante parole al secondo, con la stessa domanda per tutti.
+  const banco = () => { try { return JSON.parse(ls("loc_banco") || "{}") || {}; } catch (e) { return {}; } };
+  const DOM_PROVA = "Spiega in 5 righe a un cliente cosa serve per rifare il bagno in un appartamento a Caserta: titolo edilizio, tempi e costi indicativi.";
+  async function provaVelocita(id, onStato) {
+    if (id && id !== ls("loc_grande_mod")) await scegli(id);
+    const t0 = Date.now(), eng = await prepara("grande", onStato), pronto = Date.now();
+    onStato && onStato("Scrive…");
+    const t1 = Date.now(); let primo = 0, testo = "", usage = null;
+    const it = await eng.chat.completions.create({ messages: [{ role: "system", content: "Sei un geometra di uno studio tecnico italiano. Rispondi in italiano." }, { role: "user", content: DOM_PROVA }], max_tokens: 220, temperature: 0.2, stream: true, stream_options: { include_usage: true }, extra_body: { enable_thinking: false } });
+    for await (const ch of it) { const d = (((ch.choices || [])[0] || {}).delta || {}).content || ""; if (d && !primo) primo = Date.now(); testo += d; if (ch.usage) usage = ch.usage; }
+    const fine = Date.now(), tok = (usage && usage.completion_tokens) || Math.round(testo.split(/\s+/).length * 1.4);
+    const r = { avvio: Math.round((pronto - t0) / 100) / 10, primo: Math.round(((primo || fine) - t1) / 100) / 10, tps: Math.round((tok / Math.max(0.1, (fine - (primo || t1)) / 1000)) * 10) / 10, testo: testo.replace(/<think>[\s\S]*?<\/think>/g, "").trim().slice(0, 400), d: Date.now() };
+    const B = banco(); B[ls("loc_grande_mod") || id] = r; ls("loc_banco", JSON.stringify(B)); return r;
+  }
+  // 📦 spazio del telefono: quanto usa l'app e richiesta di tenere i dati «per sempre» (il browser non li cancella se manca spazio)
+  async function spazio() {
+    const s = navigator.storage || {}, est = s.estimate ? await s.estimate().catch(() => ({})) : {};
+    return { usato: est.usage || 0, quota: est.quota || 0, fisso: s.persisted ? await s.persisted().catch(() => false) : false };
+  }
+  async function tieni() { const s = navigator.storage || {}; return s.persist ? !!(await s.persist().catch(() => false)) : false; }
+  // 🔋 gestore delle risorse (idea ChatGPT «Device Intelligence Manager»): i lavori pesanti fatti da soli (abbinamenti, IA locale
+  // automatica) aspettano se la batteria è sotto il 20% e il telefono non è in carica. Le domande di Francesco partono sempre.
+  let BAT = null;
+  async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
+  async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
+  window.Locale = { M, prepara, attivo, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
+    cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare };
 })();

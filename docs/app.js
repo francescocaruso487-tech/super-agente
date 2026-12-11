@@ -954,9 +954,9 @@ function renderProf() {
   }
   el.innerHTML = h;
 }
-function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); }
+function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "228"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "229"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1136,22 +1136,23 @@ $("#btn-refresh").addEventListener("click", async (e) => {
   const b = e.currentTarget; b.classList.add("spin");
   try { await carica(true); } finally { b.classList.remove("spin"); }
 });
-const TITOLI = { novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro", link: "Link utili", fonti: "Fonti" };
+const TITOLI = { home: "Home", novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro", link: "Link utili", fonti: "Fonti" };
 function vaiTab(nome) {
   const nav = { link: "altro", fonti: "altro" }[nome] || nome;
   document.querySelectorAll(".bottom button").forEach((x) => x.classList.toggle("on", x.dataset.tab === nav));
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === `tab-${nome}`));
   document.body.dataset.tab = nome;
   $("#tit").textContent = TITOLI[nome] || "Rassegna"; $("#tit-mini").textContent = TITOLI[nome] || "Rassegna";
-  $("#sub2").textContent = { studio: "Pratiche, rubrica clienti e assistenti", archivio: "Notizie, bandi e atti di tutte le sezioni", altro: "Strumenti e impostazioni", link: "Portali e servizi utili", fonti: "Da dove arrivano le notizie" }[nome] || "";
+  $("#sub2").textContent = { home: "La tua giornata in un colpo d'occhio", studio: "Pratiche, rubrica clienti e assistenti", archivio: "Notizie, bandi e atti di tutte le sezioni", altro: "Strumenti e impostazioni", link: "Portali e servizi utili", fonti: "Da dove arrivano le notizie" }[nome] || "";
   if (nome === "studio" && window.aggiornaStudio) window.aggiornaStudio();
+  if (nome === "home" && window.aggiornaHome) window.aggiornaHome(); // v229 Home con riquadri
   if (nome !== "studio" && window.pausaVoceStudio) window.pausaVoceStudio();
   if (localStorage.getItem("vibra") === "1" && navigator.vibrate) try { navigator.vibrate(6); } catch {}
   window.scrollTo(0, 0);
 }
 window.vaiTab = vaiTab;
 document.querySelectorAll(".bottom button").forEach((b) => b.addEventListener("click", () => vaiTab(b.dataset.tab)));
-document.body.dataset.tab = "novita";
+document.body.dataset.tab = "home"; // v229: si apre sulla Home con i riquadri
 
 carica(false).then(() => store.set("ultimaVisita", new Date().toISOString()));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) carica("auto"); });
@@ -1176,10 +1177,10 @@ function unPassoIndietro() {
   if (window.chiudiSegna && window.chiudiSegna()) return true;
   if (popAperto) { chiudiPop(true); return true; }
   if (almAperto) { chiudiAlm(true); return true; }
-  const tab = document.body.dataset.tab || "novita";
+  const tab = document.body.dataset.tab || "home";
   if (tab === "studio" && window.indietroStudio && window.indietroStudio()) return true;
   if (tab === "link" || tab === "fonti") { vaiTab("altro"); return true; }
-  if (tab !== "novita") { vaiTab("novita"); return true; }
+  if (tab !== "home") { vaiTab("home"); return true; }
   if (window.scrollY > 600) { window.scrollTo({ top: 0, behavior: "smooth" }); return true; }
   return false;
 }

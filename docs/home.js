@@ -1,0 +1,137 @@
+// 🏠 v229 HOME con riquadri (idea «centro di comando» delle proposte ChatGPT, scelta da Francesco l'11/12).
+// Prima schermata dell'app: barra «chiedi o comanda», giornata, pratiche urgenti, scadenze, notizie del giorno,
+// stato delle IA e scorciatoie. Tutto calcolato sul telefono, SENZA IA (nessuna richiesta consumata ad aprire la Home).
+// Ordine automatico (ora del giorno + urgenza) oppure scelto da lui con «Personalizza» (localStorage home_w).
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const NOMI = { barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", scorciatoie: "✨ Scorciatoie" };
+  const TUTTI = Object.keys(NOMI);
+  let pers = false; // pannello «Personalizza» aperto
+  let bozzaBarra = ""; // quello che sta scrivendo nella barra: resta anche se la Home si ridisegna (regola: il suo testo non si tocca)
+
+  const studio = () => { try { return window.homeStudio ? window.homeStudio() : null; } catch (e) { return null; } };
+  const notizie = () => { try { return (typeof state !== "undefined" && state.news) || []; } catch (e) { return []; } };
+  const dataIt = (d) => { const [a, m, g] = String(d).split("-"); return g ? `${+g}/${+m}` : d; };
+
+  // 🧭 comandi riconosciuti senza IA; il resto va al tecnico giusto (window.chiediAlVolo)
+  function esegui(q) {
+    q = String(q || "").trim(); if (!q) return;
+    const l = q.toLowerCase();
+    let m;
+    if ((m = l.match(/^(cerca|trova|ricerca)\s+(.+)/))) { window.vaiTab("archivio"); const c = $("#cerca"); if (c) { c.value = q.slice(q.length - m[2].length); c.dispatchEvent(new Event("input", { bubbles: true })); } return "cerca"; }
+    if (/^(apri |mostra )?(la )?(mappa|catasto)\b|\bfoglio\s+\d+|\bparticell/.test(l) && window.Mappa) {
+      window.Mappa.apri({}); const testo = q.replace(/^(apri |mostra )?(la )?(mappa|catasto)\s*(di|a|in)?\s*/i, "").trim();
+      if (testo) setTimeout(() => { const i = $("#mp-q"); if (i) { i.value = testo; i.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); } }, 400);
+      return "mappa";
+    }
+    if (/^(apri |fai )?(i |un )?calcol/.test(l) && window.apriCalcoli) { window.apriCalcoli(); window.vaiTab("studio"); return "calcoli"; }
+    if (/^(apri )?(le )?verific|partita iva|\bvies\b|\bappalti\b/.test(l) && window.VERIFICHE) { window.VERIFICHE.apri(); return "verifiche"; }
+    if (/^(apri )?(le )?notizie$/.test(l)) { window.vaiTab("novita"); return "notizie"; }
+    if (/^(apri )?(lo )?studio$|^(apri )?(le )?pratiche$/.test(l)) { window.vaiTab("studio"); return "studio"; }
+    if (window.chiediAlVolo) { window.chiediAlVolo(q); return "tecnico"; }
+    window.vaiTab("studio"); return "studio";
+  }
+
+  // ---------- riquadri ----------
+  const W = {
+    barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button class="hm-vai" aria-label="Invia">➤</button></form>
+      <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cerca superbonus", "calcoli", "verifica partita IVA"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>`,
+    giornata: (S) => {
+      const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
+      const oggi = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      const L = (typeof state !== "undefined" && state.lette) || null, letta = (id) => !!L && (L.has ? L.has(id) : L[id]);
+      const nuove = notizie().filter((n) => !letta(n.id) && Date.now() - Date.parse(n.pubblicata || n.visto) < 864e5).length;
+      const r = S ? [`${S.aperte} pratiche aperte`, S.scadute.length ? `${S.scadute.length} scadenze passate` : "", S.settimana.length ? `${S.settimana.length} cose questa settimana` : "", S.attesa ? `${S.attesa} in attesa del cliente` : ""] : [];
+      return `<p class="hm-saluto">${saluto}, Francesco</p><p class="hm-data">${esc(oggi)}</p><p class="hm-riga">${esc([...r, nuove ? `${nuove} notizie nuove` : ""].filter(Boolean).join(" · ") || "Niente di urgente oggi")}</p>`;
+    },
+    urgenti: (S) => {
+      if (!S || !S.urgenti.length) return `<p class="hm-vuoto">Nessuna pratica aperta. <button class="mini" data-hm-tab="studio">Apri lo Studio</button></p>`;
+      return S.urgenti.map((p) => `<button class="hm-el" data-hm-p="${esc(p.id)}"><span class="hm-prio p${p.prio}">${p.prio === 1 ? "Alta" : p.prio === 2 ? "Media" : "Bassa"}</span><b>${esc(String(p.titolo).slice(0, 70))}</b>${p.cliente ? `<small>aspetta il cliente</small>` : ""}</button>`).join("");
+    },
+    scadenze: (S) => {
+      const L = S ? [...S.scadute.map((x) => ({ ...x, pass: true })), ...S.settimana].slice(0, 6) : [];
+      if (!L.length) return `<p class="hm-vuoto">Nessuna scadenza nei prossimi 7 giorni.</p>`;
+      return L.map((c) => `<button class="hm-el${c.pass ? " hm-pass" : ""}" data-hm-p="${esc(c.pid)}"><span class="hm-d">${esc(dataIt(c.d))}${c.h ? " " + esc(c.h) : ""}</span><b>${esc(String(c.t).slice(0, 70))}</b><small>${esc(String(c.titolo).slice(0, 50))}</small></button>`).join("");
+    },
+    notizie: () => {
+      const N = notizie(), lim = Date.now() - 2 * 864e5;
+      const L = N.filter((n) => Date.parse(n.pubblicata || n.visto) >= lim).sort((a, b) => (b.normativa ? 1 : 0) - (a.normativa ? 1 : 0)).slice(0, 5);
+      if (!L.length) return `<p class="hm-vuoto">${N.length ? "Nessuna notizia nelle ultime 48 ore." : "Le notizie si stanno caricando…"} <button class="mini" data-hm-tab="novita">Tutte le notizie</button></p>`;
+      return L.map((n) => `<button class="hm-el" data-hm-n="${esc(n.id)}">${n.normativa ? `<span class="hm-prio p1">Legge</span>` : ""}<b>${esc(String(n.titolo).slice(0, 100))}</b><small>${esc(n.fonte_nome || "")}</small></button>`).join("") + `<button class="mini hm-tutte" data-hm-tab="novita">Tutte le notizie</button>`;
+    },
+    ia: () => {
+      const Lo = window.Locale, ris = leggi("ass_riservato", false), es = leggi("ass_esami", null);
+      const loc = !Lo ? "non disponibile su questo telefono" : !Lo.webgpu() ? "questo browser non la supporta" : Lo.pronta() ? `pronta (${esc(Lo.nomeMod(Lo.scelto()))})` : Lo.scelto() ? `scelta ${esc(Lo.nomeMod(Lo.scelto()))}, da caricare` : "da scaricare (una volta sola)";
+      let esame = "";
+      if (es && typeof es === "object") { const L = Object.entries(es).filter(([, v]) => v && v.tot).sort((a, b) => b[1].ok - a[1].ok).slice(0, 3); if (L.length) esame = `<p class="hm-riga">📝 Ultimo esame: ${L.map(([k, v]) => `${esc(k === "telefono" ? "telefono" : k)} ${v.ok}/${v.tot}`).join(" · ")}</p>`; }
+      return `<p class="hm-riga">📱 IA sul telefono: ${loc}</p><p class="hm-riga">🔒 Modalità riservata: ${ris ? "<b>accesa</b> (le tue domande restano sul telefono)" : "spenta"}</p>${esame}<div class="hm-es"><button class="chip" data-hm-ia="chiavi">Chiavi ed esame delle IA</button><button class="chip" data-hm-ia="telefono">IA sul telefono</button></div>`;
+    },
+    scorciatoie: () => `<div class="hm-griglia">${[["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"]].map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div>`,
+  };
+
+  // ordine automatico: barra sempre prima; poi secondo ora e urgenza
+  function ordineAuto(S) {
+    const h = new Date().getHours(), urgente = S && S.scadute.length;
+    let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
+    if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
+    return ["barra", ...o, "ia", "scorciatoie"];
+  }
+  function ordine(S) {
+    const c = leggi("home_w", null);
+    const base = c && c.ord ? [...c.ord.filter((k) => TUTTI.includes(k)), ...TUTTI.filter((k) => !c.ord.includes(k))] : ordineAuto(S);
+    const off = (c && c.off) || [];
+    return { ord: base, off, mio: !!(c && c.ord) };
+  }
+
+  function disegna() {
+    const box = $("#home-box"); if (!box) return;
+    const S = studio(), O = ordine(S), attivo = document.activeElement && document.activeElement.id === "hm-q";
+    if (pers) {
+      box.innerHTML = `<div class="hm-w"><h3>Personalizza la Home</h3><p class="hm-riga">Accendi o spegni i riquadri e spostali con le frecce.</p>${O.ord.map((k, i) => `<div class="hm-pr"><label><input type="checkbox" data-hm-on="${k}"${O.off.includes(k) ? "" : " checked"}> ${esc(NOMI[k])}</label><span><button class="mini" data-hm-su="${i}" aria-label="Su"${i ? "" : " disabled"}>↑</button><button class="mini" data-hm-giu="${i}" aria-label="Giù"${i < O.ord.length - 1 ? "" : " disabled"}>↓</button></span></div>`).join("")}
+        <div class="hm-es"><button class="chip" data-hm-auto>Ordine automatico</button><button class="chip on" data-hm-fine>Fatto</button></div></div>`;
+      return;
+    }
+    // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
+    if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
+    box.innerHTML = O.ord.filter((k) => !O.off.includes(k)).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+      + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
+    if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
+  }
+
+  function salvaOrd(ord, off) { scrivi("home_w", { ord, off }); disegna(); }
+
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest && e.target.closest("[data-hm-form]"); if (!f) return;
+    e.preventDefault(); const i = $("#hm-q"), q = i ? i.value : ""; if (!q.trim()) return;
+    i.value = ""; bozzaBarra = ""; i.blur(); esegui(q);
+  });
+  document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-pers], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on]");
+    if (!t) return;
+    const d = t.dataset, S = studio(), O = ordine(S);
+    if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
+    if (d.hmP) { if (window.apriPraticaStudio) { window.vaiTab("studio"); window.apriPraticaStudio(d.hmP); } return; }
+    if (d.hmN) { const n = notizie().find((x) => x.id === d.hmN); if (n && typeof apriNews === "function") apriNews(n); return; }
+    if (d.hmTab) { window.vaiTab(d.hmTab); return; }
+    if (d.hmSc) { const k = d.hmSc; if (k === "mappa") esegui("mappa"); else if (k === "calcoli") esegui("calcoli"); else if (k === "verifiche") esegui("verifiche"); else window.vaiTab(k); return; }
+    if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
+    if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
+    if (d.hmFine != null) { pers = false; disegna(); return; }
+    if (d.hmAuto != null) { localStorage.removeItem("home_w"); pers = false; disegna(); return; }
+    if (d.hmSu != null || d.hmGiu != null) { const i = +(d.hmSu != null ? d.hmSu : d.hmGiu), j = d.hmSu != null ? i - 1 : i + 1, o = O.ord.slice(); if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; salvaOrd(o, O.off); return; }
+    if (d.hmOn) { const off = O.off.filter((k) => k !== d.hmOn); if (!t.checked) off.push(d.hmOn); salvaOrd(O.ord, off); return; }
+  });
+
+  // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
+  window.aggiornaHome = disegna;
+  window.HOME = { esegui, disegna, ordineAuto };
+  const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
+  setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", disegna); else disegna();
+  setTimeout(disegna, 1500); // le notizie e le pratiche arrivano dopo l'avvio
+})();
