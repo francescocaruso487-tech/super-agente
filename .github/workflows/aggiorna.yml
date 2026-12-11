@@ -31,6 +31,9 @@ jobs:
         run: python scripts/fetch.py
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Raggruppa le notizie per vicenda (senza IA)
+        continue-on-error: true
+        run: python scripts/vicende.py
       - name: Aggiorna il quadro politico (fonti ufficiali)
         continue-on-error: true
         run: python scripts/politica.py

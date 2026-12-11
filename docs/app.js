@@ -41,6 +41,7 @@ idb.open().then(async () => {
   }
   if (cambiato && state.news.length) renderTutto();
 });
+const VIC = new Map(); // 📚 v230 vicende (vedi apriNews)
 const state = {
   news: [], aree: {}, status: null, professioni: {}, gruppiProf: [], vista: "prof", prof: "tutte", nicchia: store.get("nicchia", "edilizia"),
   aperte: new Set(), limiti: {}, sotto: {}, areaArchivio: "tutte", soloNorm: false, query: "", mostrati: 40,
@@ -112,7 +113,7 @@ function card(n) {
     <div class="riga">${badge}${n.prezzo ? `<span class="badge prezzo">${esc(n.prezzo)}</span>` : ""}${(n.prof || []).slice(0, 3).map((p) => state.professioni[p] ? `<span class="badge pf" title="${esc(state.professioni[p].nome)}">${state.professioni[p].emoji} ${esc(state.professioni[p].nome)}</span>` : "").join("")}${n.tradotto ? '<span class="badge pf" title="Fonte straniera, titolo tradotto automaticamente">🌐 Tradotto</span>' : ""}${n.normativa ? `<span class="badge norm">${["edilizia"].includes(n.nicchia || "edilizia") ? "Normativa" : "Ufficiale"}</span>` : ""}${nuovo ? '<span class="nuovo" title="Nuova"></span>' : ""}</div>
     ${imgCard(n)}<h3 class="titolo">${esc(n.titolo)}</h3>
     ${n.sintesi ? `<p class="sintesi">${esc(n.sintesi)}</p>` : ""}
-    <div class="piede"><span>${n.tipo === "video" ? "🎬 " : ""}${esc(n.fonte_nome)}${(n.altre_fonti || []).length ? ` +${n.altre_fonti.length}` : ""} · ${fa(dataDi(n))}</span><span class="ver ${verifica(n).liv}">${verifica(n).ic} ${esc(verifica(n).corto)}</span>
+    <div class="piede"><span>${n.tipo === "video" ? "🎬 " : ""}${esc(n.fonte_nome)}${(n.altre_fonti || []).length ? ` +${n.altre_fonti.length}` : ""} · ${fa(dataDi(n))}${(VIC.get(n.id) || []).length > 1 ? ` · 📚 ${VIC.get(n.id).length}` : ""}</span><span class="ver ${verifica(n).liv}">${verifica(n).ic} ${esc(verifica(n).corto)}</span>
       <button class="stella${stella ? " on" : ""}" data-star="${n.id}" aria-label="Salva">${stella ? "★" : "☆"}</button></div>
   </article>`;
 }
@@ -751,6 +752,9 @@ function collegate(n) {
   return out.slice(0, 3).map((x) => x[1]);
 }
 const TIPO_FONTE = { ufficiale: "Fonte ufficiale", ente: "Ente", ordine: "Ordine / associazione", stampa: "Testata giornalistica", video: "🎬 Video (canale YouTube)", software: "🆕 Nuova versione di un software gratuito" };
+// 📚 v230 vicende: notizie della stessa vicenda (bot scripts/vicende.py, senza IA) → cronologia nella scheda e numero sulla card
+fetch("data/vicende.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j || !Array.isArray(j.g)) return; j.g.forEach((g) => g.forEach((id) => VIC.set(id, g))); if (state.news.length) renderNovita(); }).catch(() => {});
+const vicendaDi = (n) => (VIC.get(n.id) || []).map((id) => state.news.find((x) => x.id === id)).filter(Boolean);
 function apriNews(n) {
   const stella = state.stelle.has(n.id), an = (state.anteprime || {})[n.id] || {}, v = verifica(n);
   const badge = (n.luogo ? `<span class="badge luogo">📍 ${esc(n.luogo)}</span>` : "") + n.aree.map((x) => `<span class="badge" style="--c:${colore(x)}">${esc(nome(x))}</span>`).join("");
@@ -759,7 +763,7 @@ function apriNews(n) {
   const chips = [an.parole ? `⏱ ${Math.max(1, Math.round(an.parole / 200))} min di lettura` : "", an.autore ? `✍️ ${an.autore}` : "", an.sezione ? `🗂 ${an.sezione}` : "", ...(an.norme || []).slice(0, 3).map((k) => `⚖️ ${k}`), ...(an.scad || []).slice(0, 2).map((x) => `⏰ ${x.c} ${x.d.split("-").reverse().join("/")}`), ...(an.euro || []).slice(0, 2).map((x) => `💶 ${x}`)].filter(Boolean);
   const d = dataDi(n), quando = d.toLocaleString("it-IT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const prof = (n.prof || []).map((id) => state.professioni[id]).filter(Boolean).slice(0, 4);
-  const rel = collegate(n);
+  const vic = vicendaDi(n), inVic = new Set(vic.map((x) => x.id)), rel = collegate(n).filter((x) => !inVic.has(x.id));
   apriPop(`${an.img ? `<figure class="pop-fig"><img src="${esc(an.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>Immagine dal sito della fonte</figcaption></figure>` : ""}<div class="riga">${badge}${n.normativa ? '<span class="badge norm">Ufficiale</span>' : ""}</div>
     <h2 class="pop-t">${te(n.titolo)}</h2>
     ${breve ? `<div class="pop-sub">In breve</div><p class="pop-p">${esc(breve)}</p>` : '<p class="pop-p mute">Questa fonte non fornisce un riassunto: apri l\'articolo per leggerlo.</p>'}
@@ -767,6 +771,7 @@ function apriNews(n) {
     ${an.tag && an.tag.length ? `<div class="pop-chips tag">${an.tag.map((c) => `<span>#${esc(c)}</span>`).join("")}</div>` : ""}
     ${prof.length ? `<div class="pop-sub">Utile per</div><div class="pop-chips">${prof.map((p) => `<span>${esc((p.emoji || "") + " " + p.nome)}</span>`).join("")}</div>` : ""}
     <div class="pop-box">${pRiga("Fonte", esc(n.fonte_nome))}${pRiga("Tipo", TIPO_FONTE[n.tipo] || "")}${pRiga("Pubblicata", `${fa(d)} · ${esc(quando)}`)}${(n.altre_fonti || []).length ? pRiga("Riportata anche da", esc(n.altre_fonti.join(", "))) : ""}${pRiga("Affidabilità", `<a href="#" data-metodo>${v.ic} ${esc(v.corto)}</a>`)}${n.tradotto ? pRiga("Titolo", "tradotto automaticamente") : ""}</div>
+    ${vic.length > 1 ? `<div class="pop-sub">📚 La vicenda dall'inizio (${vic.length} notizie)</div><div class="pop-vic">${vic.map((x) => x.id === n.id ? `<div class="pop-rel on"><b>${te(x.titolo)}</b><small>questa · ${esc(x.fonte_nome)} · ${fa(dataDi(x))}</small></div>` : `<button class="pop-rel" data-rel="${x.id}">${te(x.titolo)}<small>${esc(x.fonte_nome)} · ${fa(dataDi(x))}</small></button>`).join("")}</div>` : ""}
     ${rel.length ? `<div class="pop-sub">Se ne parla anche</div>${rel.map((x) => `<button class="pop-rel" data-rel="${x.id}">${te(x.titolo)}<small>${esc(x.fonte_nome)} · ${fa(dataDi(x))}</small></button>`).join("")}` : ""}
     ${window.chiediAlloStudio ? `<div class="pop-az"><button class="pop-btn" data-chiedi-studio="${n.id}">💬 Chiedi allo Studio cosa cambia</button>${n.tipo === "video" && window.riassumiVideo && /youtu/.test(n.link || "") ? `<button class="pop-btn sec" data-riassumi-video="${n.id}">📝 Riassumi il video</button>` : ""}</div>` : ""}
     ${window.praticheInteressate ? window.praticheInteressate(n.id) : ""}
@@ -956,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "229"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "230"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1174,6 +1179,9 @@ function unPassoIndietro() {
   if (window.chiudiFirma && window.chiudiFirma()) return true;
   if (window.Mappa && window.Mappa.aperta && (window.Mappa.indietro ? window.Mappa.indietro() : window.Mappa.chiudi())) return true;
   if (window.VERIFICHE && window.VERIFICHE.chiudi()) return true; // v227 verifiche e controlli
+  if (window.BIBLIO && window.BIBLIO.chiudi()) return true; // v230 biblioteca
+  if (window.Scanner && window.Scanner.chiudi()) return true; // v230 scanner
+  if (window.Radar && window.Radar.chiudi()) return true; // v230 radar
   if (window.chiudiSegna && window.chiudiSegna()) return true;
   if (popAperto) { chiudiPop(true); return true; }
   if (almAperto) { chiudiAlm(true); return true; }

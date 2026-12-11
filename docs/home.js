@@ -29,6 +29,7 @@
     }
     if (/^(apri |fai )?(i |un )?calcol/.test(l) && window.apriCalcoli) { window.apriCalcoli(); window.vaiTab("studio"); return "calcoli"; }
     if (/^(apri )?(le )?verific|partita iva|\bvies\b|\bappalti\b/.test(l) && window.VERIFICHE) { window.VERIFICHE.apri(); return "verifiche"; }
+    if (/^(apri )?(la )?biblioteca\b|^cerca nei (miei )?document/.test(l) && window.BIBLIO) { window.BIBLIO.apri(); return "biblioteca"; }
     if (/^(apri )?(le )?notizie$/.test(l)) { window.vaiTab("novita"); return "notizie"; }
     if (/^(apri )?(lo )?studio$|^(apri )?(le )?pratiche$/.test(l)) { window.vaiTab("studio"); return "studio"; }
     if (window.chiediAlVolo) { window.chiediAlVolo(q); return "tecnico"; }
@@ -69,7 +70,7 @@
       if (es && typeof es === "object") { const L = Object.entries(es).filter(([, v]) => v && v.tot).sort((a, b) => b[1].ok - a[1].ok).slice(0, 3); if (L.length) esame = `<p class="hm-riga">📝 Ultimo esame: ${L.map(([k, v]) => `${esc(k === "telefono" ? "telefono" : k)} ${v.ok}/${v.tot}`).join(" · ")}</p>`; }
       return `<p class="hm-riga">📱 IA sul telefono: ${loc}</p><p class="hm-riga">🔒 Modalità riservata: ${ris ? "<b>accesa</b> (le tue domande restano sul telefono)" : "spenta"}</p>${esame}<div class="hm-es"><button class="chip" data-hm-ia="chiavi">Chiavi ed esame delle IA</button><button class="chip" data-hm-ia="telefono">IA sul telefono</button></div>`;
     },
-    scorciatoie: () => `<div class="hm-griglia">${[["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"]].map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div>`,
+    scorciatoie: () => `<div class="hm-griglia">${[["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"], ["biblioteca", "📚", "Biblioteca"], ["scanner", "📷", "Scanner"], ["altro", "🧰", "Altro"], ["home-ia", "🧠", "IA"]].map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div>`,
   };
 
   // ordine automatico: barra sempre prima; poi secondo ora e urgenza
@@ -117,7 +118,7 @@
     if (d.hmP) { if (window.apriPraticaStudio) { window.vaiTab("studio"); window.apriPraticaStudio(d.hmP); } return; }
     if (d.hmN) { const n = notizie().find((x) => x.id === d.hmN); if (n && typeof apriNews === "function") apriNews(n); return; }
     if (d.hmTab) { window.vaiTab(d.hmTab); return; }
-    if (d.hmSc) { const k = d.hmSc; if (k === "mappa") esegui("mappa"); else if (k === "calcoli") esegui("calcoli"); else if (k === "verifiche") esegui("verifiche"); else window.vaiTab(k); return; }
+    if (d.hmSc) { const k = d.hmSc; if (k === "mappa") esegui("mappa"); else if (k === "calcoli") esegui("calcoli"); else if (k === "verifiche") esegui("verifiche"); else if (k === "scanner") { if (window.Scanner) window.Scanner.apri({}); } else if (k === "biblioteca") { if (window.BIBLIO) window.BIBLIO.apri(); } else if (k === "home-ia") { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio("chiavi"); window.scrollTo(0, 0); } else window.vaiTab(k); return; }
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
     if (d.hmFine != null) { pers = false; disegna(); return; }

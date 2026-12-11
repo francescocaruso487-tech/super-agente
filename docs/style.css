@@ -1235,3 +1235,17 @@ html .ol-viewport,.bim-c{touch-action:none}
 .ass-locmod{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px solid rgba(127,127,127,.2)}
 .ass-locmod>span{flex:1 1 55%}.ass-locmod small{display:block;color:var(--mute)}
 .ass-locb{display:flex;gap:4px;flex-wrap:wrap}
+/* 📚 v230 Biblioteca */
+.bib-carica{display:inline-block;margin:6px 0 8px;cursor:pointer}
+.bib-busy{margin:8px 0;color:var(--brand)}.bib-err{margin:8px 0;color:var(--bad)}
+.bib-ris{margin:10px 0}.bib-r{padding:10px 0;border-top:1px solid var(--line)}.bib-r p{margin:4px 0 6px;font-size:calc(14px*var(--ts,1))}
+.bib-r mark{background:rgba(255,200,0,.35);color:inherit;border-radius:3px}
+.bib-h{margin:14px 0 4px;font-size:calc(15px*var(--ts,1));color:var(--mute)}
+#bib-ov .sk-box{padding:14px}
+/* 📷 v230 Scanner */
+.scan-cv{width:100%;touch-action:none;border-radius:10px;display:block;margin:8px 0}
+.scan-ris{width:100%;border-radius:10px;margin:8px 0;box-shadow:var(--shadow);background:#fff}
+.scan-mini{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.scan-mini span{position:relative}.scan-mini img{width:84px;border-radius:6px;box-shadow:var(--shadow);display:block}
+.scan-mini .mini{position:absolute;top:2px;right:2px;margin:0;padding:2px 7px}
+/* 📚 v230 vicende */
+.pop-vic{border-left:2px solid var(--brand);margin:4px 0 8px 6px;padding-left:8px}.pop-vic .pop-rel.on{opacity:1}.pop-vic .pop-rel.on b{font-weight:600}

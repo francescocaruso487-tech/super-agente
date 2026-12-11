@@ -76,6 +76,12 @@
     }
     return out;
   }
+  // 📚 v230 biblioteca: vettori senza memoria (i pezzi dei PDF sono migliaia: si salvano nel telefono, non qui)
+  async function vettoriBiblio(testi, tipo) {
+    const p = await prepara("emb"), out = [];
+    for (let j = 0; j < testi.length; j += 16) { const r = await p(testi.slice(j, j + 16).map((t) => (tipo === "q" ? "query: " : "passage: ") + String(t).slice(0, 1200)), { pooling: "mean", normalize: true }); out.push(...r.tolist()); }
+    return out;
+  }
   const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
   // somiglianza tra il testo di una pratica e una lista di notizie: { idNotizia: 0..1 }
   const SIM = {};
@@ -143,6 +149,6 @@
   let BAT = null;
   async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
   async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
-  window.Locale = { M, prepara, attivo, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
+  window.Locale = { M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
     cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare };
 })();
