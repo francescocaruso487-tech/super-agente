@@ -1012,3 +1012,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v257 — Excel vero (.xlsx) dalle tabelle
 - `tabelle.js`: tasto «Scarica Excel (.xlsx)» con la libreria già presente (`vendor/xlsx-0.18.5`, caricata solo quando serve); i numeri all'italiana diventano numeri veri, la prima riga resta intestazione. Il .csv resta. Prova: `e2e/tabelle.py` apre lo zip e controlla i valori.
+
+## v258 — Missioni (idea 22)
+- Nuovo `docs/missioni.js` (Altro → Missioni, `window.Missioni`): l'utente scrive cosa controllare (frase generale, senza nomi di clienti) e la frequenza (ogni giorno, ogni 3 giorni, un giorno fisso della settimana, ogni mese). Ad app aperta (40 s dopo l'avvio e ogni 30 min) la prima missione in scadenza parte: `DossierApi.rispondi` con ricerca web (regola 1), formato IMPORTANTE sì/no + sintesi + fonti. Un «sì» senza link diventa «da verificare». Registro di tutti i controlli (ultimi 15) e voce nel registro attività. Notifica senza nomi, tetto 4 controlli automatici al giorno, niente con `ass_riservato`. `assistenti.js`: `DossierApi.haIA`. Chiave `ass_missioni` nel backup. Prova: `e2e/missioni.py` (IA finta, porta 8898). Limite: ad app chiusa non gira (servirebbe il Worker).
