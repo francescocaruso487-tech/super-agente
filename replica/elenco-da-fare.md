@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v240 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v241 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -19,7 +19,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v240 (11/12/2026)
 | 4 | Scanner: bordi, raddrizza, tabelle in Excel | PARZIALE v230 | M | Scanner c'è; tabelle in Excel da verificare/fare (vedi 33) |
 | 5 | Radar delle novità | FATTO v230, v232 | M | GitHub, GitLab, Hugging Face (Codeberg dà 429 dai server: saltata) |
 | 6 | Notizie smistate per significato | PARZIALE v230 | M | Vicende raggruppate (n. 20); smistamento per significato vero da fare |
-| 7 | Auto: costo totale di possesso | DA VERIFICARE | M | Cercare in `calcoli.js`/`modelli.js` se c'è già il confronto auto; se no, da fare |
+| 7 | Auto: costo totale di possesso | FATTO v241 | M | Calcolatore «Costo vero di un'auto» (costo al km); confronto tra modelli in tabella: da fare (n. 21) |
 | 8 | Alleggerire `assistenti.js` e catasto su richiesta | DA FARE | M | Lavoro tecnico, più avanti |
 | 9 | Voce italiana offline (Piper/sherpa-onnx) | DA FARE | B | ~60 MB da scaricare; oggi voce del telefono |
 | 10 | Mappe offline PMTiles + piani altri Comuni | PARZIALE | B | PUC per Comune v235 (archivio, non servizio ufficiale). PMTiles DA FARE (in coda) |
@@ -42,7 +42,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v240 (11/12/2026)
 | 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
 | 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
 | 29 | Registro dell'auto | DA FARE | B | Va con i registri (sez. 3) |
-| 30 | Calcoli tracciabili | DA FARE | M | Dati, formula, unità, norma, avvertenze → relazione |
+| 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione da fare |
 | 31 | Domanda complessa a più tecnici | DA FARE | M | Dossier unico del capo |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
 | 33 | Tabelle da relazioni lunghe in Excel | DA FARE | M | Con lo scanner |
@@ -87,7 +87,8 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v240 (11/12/2026)
 | Bacheca a colonne + cronoprogramma della singola pratica | FATTO (già c'erano, v100+) | A | Bacheca con 5 fasi e Gantt dei compiti per pratica |
 | Pianificazione di tutte le pratiche: carico settimane, linea del tempo, rischi, ore lavorate | FATTO v240 | A | Altro → Pianificazione; ore in `ass_ore` |
 | Rischi, ore lavorate, carico di lavoro | FATTO v240 | M | Dipendenze tra compiti, traguardi sulla linea, ore per cliente/fattura: da fare |
-| Calcolatori: IRPEF, IVA, flusso di cassa, mutuo, computo semplice, carichi/sezioni | DA FARE | M | Sempre con avvertenza «simulazione», calcoli tracciabili (n. 30). Finanza: solo informazione, mai consigli su titoli (TUF art. 18) |
+| Calcolatori: IRPEF, IVA, forfettario, ravvedimento, IMU… (45 già presenti) | FATTO (già c'erano) | M | In `calcoli.js` |
+| Calcolatori nuovi: liquidazione IVA, mutuo (rata e costo), rendimento affitto, flusso di cassa, computo metrico semplice, costo vero dell'auto | FATTO v241 | M | `calcoli2.js`, con formula e avvertenza. Da fare: carichi/sezioni più avanzati, contributi/previdenza, finanziamenti, cespiti, bilanci |
 | Registri del mestiere: diario di cantiere, sopralluoghi, non conformità, preventivi/listini, manutenzioni, garanzie, registro auto | DA FARE | M | Con foto e voce |
 | Regole «se succede X fai Y» con storico | DA FARE | M | Pochi modelli pronti |
 | Analisi clausole di contratto | DA FARE | M | |

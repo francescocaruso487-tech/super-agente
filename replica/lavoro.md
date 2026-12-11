@@ -950,3 +950,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v240 — Pianificazione (quarta lista di ChatGPT)
 - Nuovo `docs/pianifica.js` (Altro → Pianificazione): carico dei compiti nelle prossime 6 settimane e quelli in ritardo, linea del tempo di tutte le pratiche aperte, rischi da guardare (rischi alti del funzionario, compiti scaduti, attesa cliente da 7+ giorni, verifiche aperte) e ore lavorate (timer o minuti a mano, `ass_ore`, nella copia di sicurezza; annotate nel Registro). La bacheca a colonne e il cronoprogramma della singola pratica c'erano già.
 - `praticheTutte` ora dà anche creata, fase, faseD, scadenze dei compiti, rischi e verifiche aperte. Prova: `replica/test/e2e/pianifica.py` (porta 8884).
+
+## v241 — Altri calcolatori (quarta lista di ChatGPT)
+- Nuovo `docs/calcoli2.js`: liquidazione IVA (mensile/trimestrale, credito da riportare, sotto 25,82 € non si versa), rata e costo di un mutuo (rata sul reddito, rata se il tasso sale di 1 punto), rendimento di un immobile in affitto, flusso di cassa e mesi di autonomia, computo metrico semplice (spese generali 15% e utile 10% se i prezzi sono «nudi», ribasso, IVA), costo vero di un'auto (al mese e al km). Si aggiungono a `CALCOLI.CALC` (compaiono per i tecnici giusti e l'IA può usarli con «CALCOLO:»). Ogni risultato mostra formula e avvertenza «simulazione». Quelli già esistenti (IRPEF, forfettario, ravvedimento, IMU, scorporo IVA…) non sono stati toccati.
+- Prova: `replica/test/e2e/calcoli2.py` (porta 8885), con i numeri verificati a mano.
