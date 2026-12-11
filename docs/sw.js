@@ -1,8 +1,8 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v238";
+const VERSIONE = "v239";
 // librerie pesanti (lettore documenti): non cambiano tra le versioni, si scaricano una volta sola
 const VENDOR = "vendor-ocr-5.1.1";
-const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "calcoli.js", "guide.js", "attrezzi.js", "assistenti.js", "mappa.js", "geo.js", "whisper.js", "locale.js", "ui.js", "home.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "verifiche.js", "biblioteca.js", "scanner.js", "radar.js", "norme.js", "registro.js", "ricette.js", "fatti.js", "bim.js", "visore.js", "prezzario.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const SHELL = ["./", "index.html", "style.css", "app.js", "link.js", "modelli.js", "calcoli.js", "guide.js", "attrezzi.js", "assistenti.js", "mappa.js", "geo.js", "whisper.js", "locale.js", "ui.js", "home.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "verifiche.js", "biblioteca.js", "scanner.js", "radar.js", "norme.js", "registro.js", "ricette.js", "fatti.js", "catalogo.js", "bim.js", "visore.js", "prezzario.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 // ⚡ v228: i file dell'app si salvano col loro numero di versione (es. app.js?v=228), lo stesso che chiede index.html:
 // così all'apertura si prendono dal telefono invece di riscaricarli ogni volta (prima: 2 MB a ogni apertura).

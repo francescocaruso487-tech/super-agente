@@ -1,0 +1,100 @@
+/* 🧰 Catalogo strumenti (v239, dalla «quarta lista» di ChatGPT: Tool Manager / Tool Registry): una scheda per ogni strumento dell'app
+   (IA online, modelli sul telefono, bot, fonti di dati, pannelli) con: cosa fa, dove gira, se serve una chiave, costo, stato adesso, cosa usare se si rompe.
+   Le prove NON consumano richieste delle IA: controllano solo che la chiave ci sia e che i dati dei bot siano freschi. Le chiavi non si mostrano mai. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const raw = (k) => { try { const v = localStorage.getItem(k); if (v == null) return ""; try { const j = JSON.parse(v); return typeof j === "string" ? j.trim() : (j ? String(j) : ""); } catch (e) { return String(v).trim(); } } catch (e) { return ""; } };
+  const ORE = 3600e3;
+  // chiave = chiave del telefono che serve; dato = file del bot con campo «aggiornato»; mod = pannello/oggetto che deve esistere; ore = massimo di età dei dati
+  const T = [
+    { g: "IA online", id: "gemini", n: "Gemini (Google)", f: "IA per documenti allegati e ricerca web; l'ultima del giro.", k: "ass_key", alt: "OpenRouter, Groq, Cohere" },
+    { g: "IA online", id: "openrouter", n: "OpenRouter", f: "Modelli gratuiti a rotazione, prima IA quando aspetti tu (50 richieste al giorno).", k: "ass_okey", alt: "Groq, Cohere, Gemini" },
+    { g: "IA online", id: "groq", n: "Groq", f: "IA molto veloce, circa 1000 richieste al giorno gratis.", k: "ass_gkey", alt: "OpenRouter, Cohere" },
+    { g: "IA online", id: "cohere", n: "Cohere", f: "IA gratuita di riserva, funziona dal telefono.", k: "ass_ckey", alt: "Groq, OpenRouter" },
+    { g: "IA online", id: "zai", n: "Z.ai (GLM)", f: "IA di riserva; passa dal ponte Cloudflare.", k: "ass_zkey", ponte: true, alt: "Cohere, Groq" },
+    { g: "IA online", id: "kilo", n: "Kilo", f: "IA gratuita (gruppo EXTRA); passa dal ponte.", k: "ass_kkey", ponte: true, libera: true, alt: "Requesty, SEA-LION" },
+    { g: "IA online", id: "requesty", n: "Requesty", f: "Router gratuito (gruppo EXTRA).", k: "ass_rkey", alt: "Kilo, SEA-LION" },
+    { g: "IA online", id: "nvidia", n: "NVIDIA", f: "Modelli gratuiti (gruppo EXTRA); passa dal ponte.", k: "ass_nkey", ponte: true, alt: "Requesty, SEA-LION" },
+    { g: "IA online", id: "sealion", n: "SEA-LION", f: "IA gratuita (gruppo EXTRA).", k: "ass_lkey", alt: "Requesty, Kilo" },
+    { g: "Ricerca web", id: "tavily", n: "Tavily", f: "Ricerca web gratuita per i lavori automatici (fonti [W1]).", k: "ass_tkey", alt: "Jina, poi Gemini con web" },
+    { g: "Ricerca web", id: "jina", n: "Jina", f: "Lettura e ricerca web di riserva.", k: "ass_jkey", alt: "Tavily, poi Gemini con web" },
+    { g: "Ponte e H24", id: "ponte", n: "Ponte Cloudflare", f: "Il Worker che aggira i blocchi del browser e fa l'ufficio H24 e Telegram.", k: "ass_ponte", alt: "Le IA che non hanno bisogno del ponte" },
+    { g: "Ponte e H24", id: "omni", n: "OmniRoute", f: "Router IA su un tuo indirizzo (facoltativo, non serve Termux).", k: "ass_wurl", facolt: true, alt: "Gruppo EXTRA" },
+    { g: "Sul telefono", id: "locale", n: "IA sul telefono (modelli locali)", f: "Modelli scaricati sul telefono con la staffetta; funzionano senza rete e per i dati riservati.", mod: "Locale", alt: "Le IA online" },
+    { g: "Sul telefono", id: "biblioteca", n: "Biblioteca", f: "Archivio dei tuoi PDF con ricerca e citazione di pagina, si riempie da sola.", mod: "BIBLIO", alt: "Norme" },
+    { g: "Sul telefono", id: "scanner", n: "Scanner", f: "Foto di documenti raddrizzate e lette.", mod: "Scanner", alt: "Biblioteca" },
+    { g: "Sul telefono", id: "norme", n: "Norme", f: "Ricerca nei testi di legge e cosa è cambiato.", mod: "Norme", alt: "Normattiva" },
+    { g: "Sul telefono", id: "registro", n: "Registro e autonomia", f: "Diario sigillato delle azioni e livelli di autonomia.", mod: "Registro", alt: "—" },
+    { g: "Sul telefono", id: "ricette", n: "Ricette", f: "Procedure che hanno funzionato, riusabili come modelli.", mod: "Ricette", alt: "Modelli di pratica" },
+    { g: "Sul telefono", id: "fatti", n: "Fatti delle pratiche", f: "Dati con stato attuale o superato.", mod: "Fatti", alt: "Note della pratica" },
+    { g: "Dati dei bot", id: "news", n: "Notizie (rassegna)", f: "Notizie smistate per argomento.", dato: "news", ore: 30, alt: "Sentinelle" },
+    { g: "Dati dei bot", id: "sentenze", n: "Sentenze TAR e CdS", f: "Sentenze amministrative aperte.", dato: "sentenze", ore: 72, alt: "Notizie" },
+    { g: "Dati dei bot", id: "norme_bot", n: "Norme (testi di legge)", f: "Testi aggiornati ogni mattina dal corpus pubblico.", dato: "norme/indice", ore: 72, alt: "Normattiva" },
+    { g: "Dati dei bot", id: "appalti", n: "Appalti ANAC", f: "Avvisi di lavori e servizi tecnici in Campania.", dato: "appalti", ore: 72, alt: "Notizie" },
+    { g: "Dati dei bot", id: "carburanti", n: "Distributori MIMIT", f: "Prezzi dei carburanti per la mappa.", dato: "carburanti", ore: 72, alt: "—" },
+    { g: "Dati dei bot", id: "sentinelle", n: "Sentinelle degli enti", f: "Controllo delle pagine di Comuni e enti ogni 3 ore.", dato: "sentinelle", ore: 30, alt: "Notizie" },
+    { g: "Dati dei bot", id: "radar", n: "Radar tecnologie", f: "Progetti nuovi su GitHub, GitLab, Codeberg e Hugging Face.", dato: "radar", ore: 24 * 10, alt: "—" },
+  ];
+  const S = { prove: {}, msg: "", dati: {} };
+  const haMod = (m) => { try { return !!window[m]; } catch (e) { return false; } };
+  const eta = (ms) => { const h = Math.round(ms / ORE); return h < 1 ? "meno di un'ora fa" : h < 48 ? h + " ore fa" : Math.round(h / 24) + " giorni fa"; };
+
+  // stato di una scheda: {s: ok|manca|vecchio|spento|non letto, t: testo}
+  function stato(t) {
+    if (t.k) {
+      const v = raw(t.k);
+      if (v) return { s: "ok", t: "Pronta: " + (t.k === "ass_ponte" || t.k === "ass_wurl" ? "indirizzo impostato" : "chiave presente") };
+      if (t.libera) return { s: "ok", t: "Funziona anche senza chiave" };
+      return { s: t.facolt ? "spento" : "manca", t: t.facolt ? "Non attivo (facoltativo)" : "Manca la chiave: non viene usata" };
+    }
+    if (t.mod) return haMod(t.mod) ? { s: "ok", t: "Caricato" } : { s: "manca", t: "Non caricato" };
+    if (t.dato) {
+      const d = S.dati[t.id];
+      if (!d) return { s: "non letto", t: "Da controllare" };
+      if (d.err) return { s: "manca", t: "Non si legge: " + d.err };
+      const età = Date.now() - d.ts;
+      return età > t.ore * ORE ? { s: "vecchio", t: "Dati fermi da " + eta(età) } : { s: "ok", t: "Aggiornato " + eta(età) };
+    }
+    return { s: "non letto", t: "" };
+  }
+  async function leggiDato(t) {
+    try {
+      const r = await fetch("data/" + t.dato + ".json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("risposta " + r.status);
+      const j = await r.json(), ts = Date.parse(j.aggiornato || "");
+      if (!ts) throw new Error("senza data");
+      S.dati[t.id] = { ts };
+    } catch (e) { S.dati[t.id] = { err: String(e.message || e).slice(0, 60) }; }
+  }
+  async function provaTutti() {
+    S.msg = "Controllo in corso…"; render();
+    await Promise.all(T.filter((t) => t.dato).map(leggiDato));
+    const R = riepilogo();
+    S.msg = `Controllo fatto: ${R.ok} pronti, ${R.bad} da guardare.`;
+    if (window.Registro) window.Registro.annota("catalogo", `Prova del catalogo: ${R.ok} pronti, ${R.bad} da guardare`);
+    render();
+  }
+  function riepilogo() { let ok = 0, bad = 0, sp = 0; T.forEach((t) => { const s = stato(t).s; if (s === "ok") ok++; else if (s === "spento" || s === "non letto") sp++; else bad++; }); return { ok, bad, sp, tot: T.length }; }
+  const ICONA = { ok: "✅", manca: "❌", vecchio: "⏳", spento: "⚪", "non letto": "⚪" };
+  function render() {
+    const o = $("#cat-ov"); if (!o) return;
+    const R = riepilogo(), gruppi = [...new Set(T.map((t) => t.g))];
+    const scheda = (t) => { const st = stato(t); return `<div class="bib-r"><b>${ICONA[st.s]} ${esc(t.n)}</b><br><span>${esc(t.f)}</span><br><small class="ass-nota">${esc(st.t)} · ${t.dato ? "bot, gira da solo" : t.mod ? "sul telefono" : "online"} · costo: zero${t.k && !t.libera && !t.facolt ? " · serve la chiave" : ""}${t.ponte ? " · passa dal ponte" : ""}<br>Se si rompe: ${esc(t.alt)}</small></div>`; };
+    o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🧰 Catalogo strumenti</b><button class="mini" data-cat-x aria-label="Chiudi">✕</button></div>
+      <p class="ass-nota">Tutto quello che l'app usa, con lo stato di adesso. Il controllo non consuma richieste delle IA: guarda se le chiavi ci sono e se i dati dei bot sono freschi. Le chiavi non si vedono mai.</p>
+      <p><b>${R.ok}</b> pronti su ${R.tot}${R.bad ? ` · <b>${R.bad}</b> da guardare` : ""}${R.sp ? ` · ${R.sp} spenti o da controllare` : ""}</p>
+      <button class="mini ass-si" data-cat-prova>Controlla tutto</button>${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}
+      ${gruppi.map((g) => `<h3 class="bib-h">${esc(g)}</h3>${T.filter((t) => t.g === g).map(scheda).join("")}`).join("")}</div>`;
+  }
+  function apri() { let o = $("#cat-ov"); if (!o) { o = document.createElement("div"); o.id = "cat-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Catalogo strumenti"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; render(); provaTutti(); }
+  function chiudi() { const o = $("#cat-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
+  document.addEventListener("click", (e) => {
+    const b = (s) => e.target.closest && e.target.closest(s);
+    if (b("[data-catalogo]")) { apri(); return; }
+    if (!b("#cat-ov")) return;
+    if (b("[data-cat-x]")) { chiudi(); return; }
+    if (b("[data-cat-prova]")) provaTutti();
+  });
+  window.Catalogo = { apri, chiudi, schede: T, stato, riepilogo, provaTutti };
+})();

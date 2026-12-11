@@ -939,3 +939,7 @@ Controlli fatti: registro, home_widget, biblioteca, piani_comune, guardia_web, c
 - 🕰️ `docs/fatti.js` (Altro → Fatti delle pratiche, `ass_fatti`): dati importanti con stato attuale / superato / da verificare; un valore nuovo per lo stesso dato rende «superato» il vecchio; `Fatti.istruzione(pid)` entra nel prompt dei tecnici (dentro `istrObiettivoPratica`, mascherato) con l'avviso di non usare i superati.
 - Test: `e2e/biblioteca_auto.py` (8881), `e2e/ricette.py` (8880), `e2e/fatti.py` (8882); `e2e/biblioteca.py` ora spegne il riempimento automatico (`bib_auto=0`).
 Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, registro, home_widget, norme, norme_bot, guardia_web, controlli_base, ESLint.
+
+## v239 — Catalogo strumenti (quarta lista di ChatGPT)
+- Nuovo `docs/catalogo.js` (Altro → Catalogo strumenti): una scheda per ogni IA online, ricerca web, ponte, modello sul telefono, pannello e bot, con cosa fa, dove gira, costo (zero), stato adesso e «se si rompe usa…». «Controlla tutto» non consuma richieste: guarda se le chiavi ci sono (mai mostrate) e se i dati dei bot sono freschi (`aggiornato`). Risultato annotato nel Registro. Prova: `replica/test/e2e/catalogo.py` (porta 8883).
+- Analisi della lista nel documento «Proposte ChatGPT» (sezione Quarta tornata). Prossimi: bacheca pratiche, calcolatori, registri, regole «se…allora», chiavi cifrate.
