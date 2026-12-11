@@ -925,3 +925,8 @@ Controlli fatti: staffetta, home_widget, norme, biblioteca, guardia_web, control
 - `docs/mappa.js`: nella scheda del punto «🏛️ Piani di <Comune> nella Biblioteca» con tasto «Cerca nei piani» o «Carica il PUC» (apre la Biblioteca col Comune già scritto).
 - Test: `e2e/piani_comune.py` (8878). Il tasto nella mappa non ha una prova automatica propria (serve il catasto): da guardare sul telefono.
 Controlli fatti: piani_comune, biblioteca, home_widget, mappa_territorio, norme, guardia_web, controlli_base, ESLint.
+
+## v236 (11/12/2026) — Registro delle attività e livelli di autonomia
+- Dalla specifica «Super Agente» incollata da Francesco (confronto nel doc di analisi, sezione «Terza tornata»): `docs/registro.js` (Altro → Registro e autonomia, `window.Registro`). Registro: `reg_att` (ultime 400 righe, legate a catena SHA-256, `reg_base`/`reg_n` per le righe uscite), annotazioni in `contaUso` (domanda a una IA online: fornitore e modello, MAI il testo), copia di sicurezza, modalità riservata, cambi di livello; «Controlla il registro» vede righe cambiate o tolte in mezzo (non è a prova di manomissione: sta nel telefono). Livelli di autonomia 1-4 (`ass_livello`, `ass_livello_prima`): preimpostazioni che accendono/spengono `ass_auto`, `ass_coll`, `ass_entrano`, `ass_ufficio`, `ass_avvisi`, con «Annulla»; invii esterni, cancellazioni e operazioni finanziarie restano sempre con conferma.
+- Test: `e2e/registro.py` (8879).
+Controlli fatti: registro, home_widget, biblioteca, piani_comune, guardia_web, controlli_base, ESLint.

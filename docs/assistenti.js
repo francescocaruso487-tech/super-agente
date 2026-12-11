@@ -2592,6 +2592,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     u.n++; f.n++; u.t = (u.t || 0) + tk; f.t += tk; u.m[modello] = (u.m[modello] || 0) + 1; u.mt[modello] = (u.mt[modello] || 0) + tk;
     if (stato === 429) { u.q++; f.q++; u.qa = Date.now(); u.qf = u.qf || {}; u.qf[fo] = (u.qf[fo] || 0) + 1; }
     put("ass_uso", u);
+    if (window.Registro && stato !== 429) Registro.annota("ia", `Domanda a ${fo} (${modello})${stato && stato !== 200 ? ", esito " + stato : ""}`);
     const mk = oggiK().slice(0, 7), ms = get("ass_uso_mese", {}); if (ms.k !== mk) { ms.k = mk; ms.f = {}; }
     const fm = (ms.f[fo] = ms.f[fo] || { n: 0, t: 0 }); fm.n++; fm.t += tk; put("ass_uso_mese", ms);
     const st = storiaUso(), g = (st[oggiK()] = st[oggiK()] || {}), x = (g[fo] = g[fo] || [0, 0]); x[0]++; x[1] += tk;
@@ -6411,9 +6412,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   async function esporta() {
     const docs = [];
     try { for (const p of [...PR, { id: "_tg" }, { id: "_cond" }]) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); } } catch (e) {}
-    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi", "home_w", "ass_riservato", "ass_esami", "loc_scelto", "loc_staff", "loc_banco", "loc_grande_mod"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
+    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi", "home_w", "ass_riservato", "ass_esami", "loc_scelto", "loc_staff", "ass_livello", "loc_banco", "loc_grande_mod"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
     const dati = { app: "Rassegna-assistenti", v: 2, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico(), documenti: docs, impostazioni: imp };
-    put("ass_ultimo_backup", Date.now());
+    put("ass_ultimo_backup", Date.now()); if (window.Registro) Registro.annota("copia", "Copia di sicurezza fatta");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(dati)], { type: "application/json" }));
     a.download = `pratiche-assistenti-${new Date().toISOString().slice(0, 10)}.json`;
@@ -6697,7 +6698,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const lp = t.closest("[data-ass-locprep]"); if (lp) { const k = lp.dataset.assLocprep; A["loc_" + k] = "⏳ Avvio…"; aggiorna(); Locale.prepara(k, (st) => { A["loc_" + k] = st; }).then(() => aggiorna()).catch(() => aggiorna()); const tt = setInterval(() => { aggiorna(); if (!/Scarico|Avvio/.test(A["loc_" + k] || "")) clearInterval(tt); }, 2000); return; }
     if (t.closest("[data-ass-avvisi]")) { A.avvisi = !A.avvisi; aggiorna(); return; }
     const ctp = t.closest("[data-ass-copiatp]"); if (ctp) { try { navigator.clipboard.writeText(ctp.dataset.assCopiatp); ctp.textContent = "✓ Copiato"; } catch (e) {} return; }
-    if (t.closest("[data-ass-riservato]")) { put("ass_riservato", t.closest("[data-ass-riservato]").checked); return; }
+    if (t.closest("[data-ass-riservato]")) { put("ass_riservato", t.closest("[data-ass-riservato]").checked); if (window.Registro) Registro.annota("riservata", "Modalità riservata " + (t.closest("[data-ass-riservato]").checked ? "accesa" : "spenta")); return; }
     if (t.closest("[data-ass-avvchat]")) { put("ass_avvisi", t.closest("[data-ass-avvchat]").checked ? "si" : "no"); return; }
     const nvs = t.closest("[data-ass-normevisto]"); if (nvs) { const [pid, i, k] = nvs.dataset.assNormevisto.split("|"), M = msgsDi(pid), m = M[+i]; if (m) { m.normeViste = [...(m.normeViste || []), k]; put("ass_p_" + pid, M); } aggiorna(); return; }
     if (t.closest("[data-ass-caffeok]")) { put("ass_caffe_letto", new Date().toISOString().slice(0, 10)); aggiorna(); return; }

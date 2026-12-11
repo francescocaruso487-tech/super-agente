@@ -1,0 +1,38 @@
+# v236: registro delle attività con catena SHA-256 e livelli di autonomia con «Annulla». Server: cd docs && python3 -m http.server 8879
+import sys
+from playwright.sync_api import sync_playwright
+KO = []
+def ok(c, cosa):
+    print(("  ✓ " if c else "  ✗ ") + cosa)
+    if not c: KO.append(cosa)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block")
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("http://localhost:8879/"); pg.wait_for_timeout(1800)
+    pg.evaluate("localStorage.removeItem('reg_att')")
+    pg.evaluate("Promise.all([Registro.annota('ia','Domanda a Groq (modello)'), Registro.annota('copia','Copia di sicurezza fatta'), Registro.annota('riservata','Modalità riservata accesa')])")
+    r = pg.evaluate("Registro.verifica()"); ok(r["ok"] and r["n"] == 3, f"tre annotazioni insieme restano in catena: {r}")
+    pg.evaluate("(() => { const L = JSON.parse(localStorage.getItem('reg_att')); L[1].d = 'MODIFICATA'; localStorage.setItem('reg_att', JSON.stringify(L)); })()")
+    r = pg.evaluate("Registro.verifica()"); ok(not r["ok"] and r["rotta"] == 2, f"una riga cambiata in mezzo si vede: {r}")
+    pg.evaluate("(() => { const L = JSON.parse(localStorage.getItem('reg_att')); L.splice(1, 1); localStorage.setItem('reg_att', JSON.stringify(L)); })()")
+    ok(not pg.evaluate("Registro.verifica()")["ok"], "una riga tolta in mezzo si vede")
+    pg.evaluate("localStorage.removeItem('reg_att'); localStorage.removeItem('reg_base'); localStorage.removeItem('reg_n')")
+    pg.evaluate("(async () => { for (let i = 0; i < 405; i++) await Registro.annota('ia', 'n' + i); })()"); pg.wait_for_timeout(2500)
+    r = pg.evaluate("Registro.verifica()"); ok(r["ok"] and r["n"] == 400, f"oltre 400 voci le vecchie escono e la catena resta valida: {r}")
+    pg.evaluate("['ass_auto','ass_coll','ass_entrano','ass_ufficio','ass_avvisi','ass_livello','ass_livello_prima'].forEach(k => localStorage.removeItem(k))")
+    pg.evaluate("Registro.apri()"); pg.wait_for_selector("#reg-ov [data-reg-liv]")
+    pg.click("[data-reg-liv='1']"); pg.wait_for_timeout(300)
+    v = pg.evaluate("[localStorage.getItem('ass_auto'), localStorage.getItem('ass_ufficio'), Registro.livello()]")
+    ok(v == ["false", '"no"', 1], f"livello 1 spegne avvio e ufficio: {v}")
+    pg.click("[data-reg-liv='4']"); pg.wait_for_timeout(300)
+    v = pg.evaluate("[localStorage.getItem('ass_entrano'), localStorage.getItem('ass_ufficio'), Registro.livello()]")
+    ok(v == ["true", '"si"', 4], f"livello 4 accende i colleghi e l'ufficio: {v}")
+    pg.click("[data-reg-annulla]"); pg.wait_for_timeout(300)
+    v = pg.evaluate("[localStorage.getItem('ass_entrano'), localStorage.getItem('ass_ufficio'), Registro.livello()]")
+    ok(v == [None, '"no"', 1] or v[2] == 1, f"«Annulla» riporta al livello di prima: {v}")
+    ok("Livello" in pg.evaluate("localStorage.getItem('reg_att')"), "i cambi di livello restano nel registro")
+    pg.click("[data-reg-ver]"); pg.wait_for_timeout(300); ok("Catena integra" in pg.inner_text("#reg-ov"), "«Controlla il registro» dice che è integro")
+    ok(not errs, f"nessun errore JS {errs[:3]}")
+    b.close()
+print("TUTTO OK" if not KO else "DA CORREGGERE: " + "; ".join(KO)); sys.exit(1 if KO else 0)

@@ -1259,3 +1259,5 @@ html .ol-viewport,.bim-c{touch-action:none}
 @media (prefers-color-scheme:dark){.nm-ins{background:#1f4d27}.nm-del{background:#5c2323}}
 /* v235 archivio piani per Comune */
 .bib-meta{display:flex;gap:6px;margin:6px 0}.bib-meta input{flex:1;min-width:0}.bib-ed{display:flex;gap:6px;flex-basis:100%;margin-top:6px}.bib-ed input{flex:1;min-width:0}
+/* v236 registro e autonomia */
+.reg-liv{width:100%;text-align:left;border:1px solid var(--bordo,#cbd5e1);background:transparent}.reg-liv.on{border-color:#2563eb;background:rgba(37,99,235,.08)}.reg-r{margin:2px 0}
