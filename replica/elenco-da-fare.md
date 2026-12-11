@@ -52,7 +52,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 37 | Archivio del territorio per zona | DA FARE | B | Con PMTiles (n. 10) |
 | 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
 | 39 | Archivio persistente + avviso spazio | DA VERIFICARE | M | `storage.persist` compare in app.js, home.js, biblioteca.js: controllare che sia davvero richiesto |
-| 40 | README e inventario aggiornati | DA FARE | M | Il README descrive ancora la vecchia rassegna |
+| 40 | README e inventario aggiornati | FATTO (11/12) | M | README riscritto: tre parti, cosa c'è nell'app, installazione, regole. Da aggiornare a ogni strumento nuovo |
 | 41 | Lettura PDF a voce | DA FARE | B | Va con la voce (n. 9) |
 
 ## 2. Seconda e terza tornata (3 priorità, 93 punti, specifica master)

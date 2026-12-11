@@ -996,3 +996,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v253 — Dossier a più tecnici (idea 31)
 - Nuovo `docs/dossier.js` (Altro → Dossier a più tecnici, `window.Dossier`): domanda complessa, scelta (o proposta con `smista`) di 2-4 tecnici, una richiesta per tecnico con ricerca web e il suo mestiere, poi sintesi del capo senza aggiungere norme proprie. Toglie codici fiscali, email e telefoni prima di uscire; non parte con `ass_riservato`. Ultimi 20 in `ass_dossier` (backup). `assistenti.js`: `window.DossierApi` (rispondi, figure, proponi, riservato). Catalogo: scheda. Prova: `e2e/dossier.py` (porta 8896, IA finta): le IA vere vanno provate sul telefono.
+
+## README riscritto (idea 40)
+- `README.md` descriveva ancora la vecchia rassegna: ora racconta le tre parti (app, bot, ponte), cosa c'è nell'app, l'installazione con i segreti veri, le regole e i file per chi lavora. Nessun cambio di codice, quindi nessuna nuova versione.
+- Test vecchi riesaminati (altre_ia, ia_gratis_omniroute, indietro_audio): non falliscono per un errore dell'app ma perché cercano tasti di schermate cambiate (la Home è la prima schermata, SambaNova e altre IA sono state tolte). Vanno riscritti, non corretti: restano in elenco.

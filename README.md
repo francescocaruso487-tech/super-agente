@@ -1,24 +1,36 @@
-# Rassegna
+# Super Agente / Rassegna
 
-App personale (installabile su Android) che segue ogni giorno le novità normative e tecniche
-in **edilizia e ingegneria**: titoli abilitativi, antincendio, catasto, strutture, impianti/energia,
-capannoni, Europa.
+App personale (installabile su Android, anche senza internet per le parti locali) per un tecnico dell'edilizia e delle professioni
+in provincia di Caserta. Nata come rassegna delle novità normative, oggi è uno **studio con tecnici virtuali**, una mappa, strumenti di calcolo
+e bot che lavorano da soli. Tutto gratuito, senza carta di credito, pensato per essere usato dal telefono.
 
-## Come funziona
-- `sources.json` – registro di tutte le fonti (ufficiali, enti, ordini, stampa tecnica).
-- `aree.json` – aree seguite e parole chiave del filtro (gratuito, senza IA).
-- `scripts/fetch.py` – ogni ora legge le fonti, smista le notizie, aggiorna `docs/data/` e manda le notifiche.
-- `docs/` – l'app (PWA) pubblicata con GitHub Pages.
-- Notifiche push con [ntfy](https://ntfy.sh) (gratuito); riepilogo ogni mattina.
+## Le tre parti
+- **L'app** (`docs/`, PWA su GitHub Pages): notizie, Home con riquadri e comandi vocali, Studio con i tecnici e le pratiche, mappa e catasto, Altro con tutti gli strumenti.
+- **I bot** (`scripts/` + `.github/workflows/`, GitHub Actions): leggono fonti e portali e scrivono i dati in `docs/data/` (non si modificano a mano).
+- **Il ponte** (`replica/ponte-cloudflare.js`, Cloudflare Worker gratuito): collega le IA che bloccano il browser, fa lavorare l'ufficio H24 e il bot Telegram anche ad app chiusa.
 
-## Impostazione (una volta sola)
+## Cosa c'è nell'app
+- **Home**: riquadri (giornata, pratiche da seguire, scadenze, notizie, IA, salute), barra «chiedi o comanda» con microfono e profili Lavoro / Cantiere / Risparmio.
+- **Notizie**: filtro per aree, doppio controllo anti-bufala, vicende (notizie raggruppate), norme e sentenze (TAR/CdS), appalti, bandi.
+- **Studio**: tecnici di tanti mestieri (geometra, ingegnere, avvocato, notaio, consulente finanziario…), pratiche con fatti, compiti, cronoprogramma e bacheca, chat, memoria a strati, ufficio H24, amico di fiducia, dossier a più tecnici.
+- **Mappa**: catasto, vincoli, piani, strati (carburanti, colonnine, confini), rilievo col GPS, tavola di inquadramento, zone satellite senza internet.
+- **Altro** (strumenti): Biblioteca PDF, Scanner, Norme, Catalogo strumenti, Pianificazione e ore, Calcolatori (oltre 50), Registri del mestiere e preventivi, Regole automatiche, Cassaforte delle chiavi, Rapporto di zona, Confronto in tabella, Sopralluogo a voce, Mappe senza internet, Verifiche, Radar delle tecnologie, Sentinelle.
+- **IA**: prima quelle gratuite online (OpenRouter e le altre), Gemini per ultima; un modello sul telefono come riserva; modalità riservata (niente esce dal telefono). I dati dei clienti vanno all'IA solo come segnaposto.
+
+## Come si installa (una volta sola)
 1. **Pages**: Settings → Pages → Source: *Deploy from a branch* → `main` / `/docs`.
-2. **Notifiche**: installa l'app *ntfy* da Play Store, iscriviti a un argomento con nome lungo e casuale,
-   poi Settings → Secrets and variables → Actions → New secret: `NTFY_TOPIC` = quel nome.
-3. **Facoltativo (IA)**: secret `ANTHROPIC_API_KEY`: riassume solo le novità normative (max 15 per ora).
-   Senza chiave il costo è zero e si usa la sintesi fornita dalle fonti.
-4. Apri `https://<utente>.github.io/super-agente/` con Chrome sul telefono → menu ⋮ → *Installa app*.
+2. **Notifiche**: app *ntfy* da Play Store, due argomenti con nomi lunghi e casuali: 📰 Notizie = secret `NTFY_TOPIC`; 🏢 Studio = impostato nell'app (`topic_avvisi`).
+3. **Facoltativi** (secret di Actions): `ANTHROPIC_API_KEY` (riassunti normativi), `CF_API_TOKEN` e `CF_ACCOUNT_ID` (aggiornano da soli il ponte su Cloudflare).
+4. Le chiavi delle IA si inseriscono nell'app (Studio → 🔑) e restano sul telefono; si possono proteggere in Altro → Cassaforte delle chiavi.
+5. Apri `https://<utente>.github.io/super-agente/` con Chrome → menu ⋮ → *Installa app*.
+
+## Regole che non si toccano
+Mai togliere la verifica sul web dai lavori automatici · solo cose gratuite · mai nomi o codici fiscali dei clienti all'IA o nelle notifiche · le notifiche hanno due canali separati · i blocchi anti-robot dei siti non si aggirano. L'elenco completo è in `CLAUDE.md`.
+
+## Per chi lavora sull'app
+- `CLAUDE.md` manuale di lavoro · `replica/lavoro.md` diario di ogni versione · `replica/elenco-da-fare.md` elenco unico di tutte le idee con lo stato.
+- Pubblicare: skill `pubblica-versione` (versione in `docs/sw.js`, `docs/app.js` e nei `?v=` di `docs/index.html`).
+- Prove: `replica/test/` (guardie, prove del browser in `e2e/`, prove del ponte in `worker/`); a ogni push girano «Controllo app», «Sicurezza (CodeQL)» e «Salute app».
 
 ## Aggiungere o correggere una fonte
-Modifica `sources.json` (campo `feed` per un RSS noto, `lista` per la pagina elenco). La scheda
-**Fonti** dell'app mostra per ognuna se è attiva, letta in modo approssimativo o non raggiungibile.
+Modifica `sources.json` (campo `feed` per un RSS noto, `lista` per la pagina elenco). La scheda **Fonti** dell'app mostra se ogni fonte è attiva, letta in modo approssimativo o non raggiungibile. Le pagine degli enti senza notizie si aggiungono a `scripts/sentinelle.py`.
