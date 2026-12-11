@@ -987,3 +987,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v250 — Calcoli tracciabili (idea 30)
 - `calcoli.js`: sotto ogni calcolatore «📄 Scarica relazione» (dati inseriti, risultato, data, avvertenza) e «📎 Metti nella pratica» (nuova `window.aggiungiFattoPratica` in assistenti.js). Storico in `calc_storia` (ultimi 50, nel backup). Prova: `e2e/calcoli_relazione.py` (porta 8893); `calcoli2.py` verde. CI di v247-v249 verde su GitHub; `dopo_pubblicazione.py` non raggiunge il sito da qui (host bloccato), lo fa il robot «Salute app».
+
+## v251 — Sopralluogo a voce (idea 24)
+- Nuovo `docs/sopralluogo.js` (Altro → Sopralluogo a voce, `window.Sopralluogo`): scelta pratica, presenti, dettatura continua o testo, annotazioni numerate (la frase «stanza cucina: …» apre un titolo), relazione di sopralluogo senza IA (scarica .txt, mette un fatto nella pratica), tasto facoltativo per farla sistemare a un tecnico (usa `chiediAlVolo`). Bozza per pratica in `ass_sopr` (nel backup). Catalogo: scheda. Prova: `e2e/sopralluogo.py` (porta 8894, dettatura finta). Da provare sul telefono vero.

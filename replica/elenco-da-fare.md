@@ -36,7 +36,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 21 | Confronto automatico in tabella | DA FARE | M | Due auto, offerte, norme, zone |
 | 22 | Missioni scelte da te | PARZIALE v243 | M | Regole automatiche fatte; «ogni lunedì controlla X e avvisami solo se importante» con registro di cosa è stato controllato: da fare |
 | 23 | Foto di visura → mappa → pratica | DA FARE | M | |
-| 24 | Sopralluogo a voce + relazione | DA FARE | M | |
+| 24 | Sopralluogo a voce + relazione | FATTO v251 | M | Altro → Sopralluogo a voce (`sopralluogo.js`): dettatura, numerazione per stanza, relazione senza IA, fatto nella pratica, «fai sistemare a un tecnico» facoltativo. Da fare: foto e misure dentro le annotazioni |
 | 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
 | 26 | Rapporto completo di una zona | FATTO v246 | M | Altro → Rapporto di zona (`rapporto.js`): luogo e vincoli, piani nella Biblioteca, novità, sentenze, appalti, appunti, «cosa non verificato»; copia o pagina da stampare. Da fare: mappe e foto dentro il rapporto, PDF diretto, confronto tra due zone |
 | 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE v244 | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
