@@ -1003,3 +1003,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v254 — Foto nel sopralluogo
 - `sopralluogo.js`: tasto 📷 Foto (fotocamera o galleria, anche più foto): ogni foto diventa una annotazione con il testo scritto in quel momento; ridotta a 1280 px JPEG e salvata in IndexedDB `sa_sopr` (solo sul telefono, NON nel backup). Miniatura nell'elenco, «Con foto (pagina)» scarica una pagina HTML con le immagini dentro; togliere l'annotazione o iniziare un nuovo sopralluogo cancella le foto. Prova: `e2e/sopralluogo.py` (foto finta).
+
+## v255 — Testo in tabella per Excel (idee 4 e 33)
+- Nuovo `docs/tabelle.js` (Altro → Testo in tabella per Excel, `window.Tabelle`): incolla un elenco o una tabella (o scegli un documento della Biblioteca); riconosce da solo tabulazioni, «;», «|» o spazi multipli, mostra l'anteprima con i totali delle colonne di numeri all'italiana, scarica un .csv (separatore «;», BOM, numeri con la virgola) o copia per Fogli Google. Catalogo: scheda. Prova: `e2e/tabelle.py` (porta 8897). Limite: i testi della Biblioteca spesso non hanno le righe separate; da foto (OCR di tabelle) e vero .xlsx restano da fare. Verificato che il confronto di due PDF della Biblioteca esiste già dalla v233.

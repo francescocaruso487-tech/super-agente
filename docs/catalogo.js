@@ -33,6 +33,7 @@
     { g: "Sul telefono", id: "regole", n: "Regole automatiche", f: "Avvisi «se succede X» su scadenze, pratiche ferme e novità, quando l'app è aperta.", mod: "Regole", alt: "Ufficio H24, sentinelle, Telegram" },
     { g: "Sul telefono", id: "cassaforte", n: "Cassaforte delle chiavi", f: "Cifra le chiavi delle IA con una parola d'ordine; chiusa, nel telefono non restano in chiaro.", mod: "Cassaforte", alt: "Chiavi in chiaro come prima" },
     { g: "Sul telefono", id: "rapporto", n: "Rapporto di zona", f: "Luogo, vincoli, piani, novità, sentenze e appalti di una pratica in un solo rapporto, con ciò che non è verificato.", mod: "Rapporto", alt: "Scheda completa della mappa" },
+    { g: "Sul telefono", id: "tabelle", n: "Testo in tabella per Excel", f: "Incolli un elenco o una tabella: colonne trovate da sole, totali e file .csv per Excel.", mod: "Tabelle", alt: "Ricopiare a mano" },
     { g: "Sul telefono", id: "dossier", n: "Dossier a più tecnici", f: "Una domanda a 2-4 mestieri, poi la sintesi del capo (usa richieste all'IA solo quando lo chiedi).", mod: "Dossier", alt: "Chat con un tecnico" },
     { g: "Sul telefono", id: "confronto", n: "Confronto in tabella", f: "Da 2 a 4 opzioni fianco a fianco, con il valore migliore evidenziato.", mod: "Confronto", alt: "Confronto a mano" },
     { g: "Sul telefono", id: "sopralluogo", n: "Sopralluogo a voce", f: "Detti le constatazioni sul posto e prepari la relazione, senza IA.", mod: "Sopralluogo", alt: "Appunti nella pratica" },

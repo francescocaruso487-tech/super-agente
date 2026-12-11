@@ -16,7 +16,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 1 | Biblioteca PDF con citazione di pagina | FATTO v230, v235, v238 | A | Si riempie anche da sola (norme, novità, sentenze); archivio PUC per Comune |
 | 2 | Modalità privacy / riservata | FATTO v229 | A | `ass_riservato`: domande solo all'IA del telefono |
 | 3 | IA locale più forte + prova velocità | FATTO v229, v234 | A | Catalogo 8 modelli web-llm, staffetta per mestiere. DA PROVARE: cambio vero di modello (serve WebGPU del telefono) |
-| 4 | Scanner: bordi, raddrizza, tabelle in Excel | PARZIALE v230 | M | Scanner c'è; tabelle in Excel da verificare/fare (vedi 33) |
+| 4 | Scanner: bordi, raddrizza, tabelle in Excel | PARZIALE v230 | M | Scanner c'è; tabelle in Excel da testo FATTO v255 (vedi 33); da foto: da fare |
 | 5 | Radar delle novità | FATTO v230, v232 | M | GitHub, GitLab, Hugging Face (Codeberg dà 429 dai server: saltata) |
 | 6 | Notizie smistate per significato | PARZIALE v230 | M | Vicende raggruppate (n. 20); smistamento per significato vero da fare |
 | 7 | Auto: costo totale di possesso | FATTO v241 | M | Calcolatore «Costo vero di un'auto» (costo al km); confronto tra modelli in tabella: da fare (n. 21) |
@@ -33,7 +33,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 18 | IA giusta per il compito | FATTO v229, v234 | A | Locale per i riservati, staffetta, corsia veloce v224 |
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
-| 21 | Confronto automatico in tabella | PARZIALE v252 | M | Altro → Confronto in tabella (`confronto.js`): offerte, auto, immobili, zone, 2-4 opzioni, migliore evidenziato, senza IA. Da fare: confronto norme/PDF dalla Biblioteca e riempimento automatico dai dati veri |
+| 21 | Confronto automatico in tabella | PARZIALE v252 | M | Altro → Confronto in tabella (`confronto.js`): offerte, auto, immobili, zone, 2-4 opzioni, migliore evidenziato, senza IA. Il confronto tra due versioni di un PDF c'era già (n. 32, v233). Da fare: riempimento automatico dai dati veri |
 | 22 | Missioni scelte da te | PARZIALE v243 | M | Regole automatiche fatte; «ogni lunedì controlla X e avvisami solo se importante» con registro di cosa è stato controllato: da fare |
 | 23 | Foto di visura → mappa → pratica | DA FARE | M | |
 | 24 | Sopralluogo a voce + relazione | FATTO v251 | M | Altro → Sopralluogo a voce (`sopralluogo.js`): dettatura, numerazione per stanza, relazione senza IA, fatto nella pratica, «fai sistemare a un tecnico» facoltativo. Foto dentro le annotazioni FATTO v254 (ridotte a 1280 px, sul telefono, pagina «con foto»; le foto NON vanno nel backup). Da fare: misure dentro le annotazioni |
@@ -45,7 +45,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026)
 | 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione FATTO v250 (scarica .txt o mette tra i fatti della pratica, storico `calc_storia`) |
 | 31 | Domanda complessa a più tecnici | FATTO v253 | M | Altro → Dossier a più tecnici (`dossier.js`): 2-4 tecnici rispondono col web, il capo scrive la sintesi (concordano/divergono/cosa fare/da verificare). Parte solo a richiesta; non parte in modalità riservata. Da provare con IA vere sul telefono |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
-| 33 | Tabelle da relazioni lunghe in Excel | DA FARE | M | Con lo scanner |
+| 33 | Tabelle da relazioni lunghe in Excel | PARZIALE v255 | M | Altro → Testo in tabella per Excel (`tabelle.js`): incolli un elenco/tabella (o scegli un documento della Biblioteca), colonne trovate da sole, totali, file .csv per Excel. Da fare: tabelle dalle foto dello scanner (serve l'OCR delle tabelle) e vero .xlsx |
 | 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
 | 35 | Visore 3D multi-formato | DA FARE | B | Oggi solo IFC (v214) |
 | 36 | Confini ISTAT | PARZIALE v231 | B | Campania fatta; resto d'Italia da fare |
