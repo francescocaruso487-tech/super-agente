@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v246 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v247 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -22,7 +22,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v246 (11/12/2026)
 | 7 | Auto: costo totale di possesso | FATTO v241 | M | Calcolatore «Costo vero di un'auto» (costo al km); confronto tra modelli in tabella: da fare (n. 21) |
 | 8 | Alleggerire `assistenti.js` e catasto su richiesta | DA FARE | M | Lavoro tecnico, più avanti |
 | 9 | Voce italiana offline (Piper/sherpa-onnx) | DA FARE | B | ~60 MB da scaricare; oggi voce del telefono |
-| 10 | Mappe offline PMTiles + piani altri Comuni | PARZIALE | B | PUC per Comune v235 (archivio, non servizio ufficiale). PMTiles DA FARE (in coda) |
+| 10 | Mappe offline PMTiles + piani altri Comuni | PARZIALE | B | PUC per Comune v235 (archivio, non servizio ufficiale). Mappe senza internet FATTO v247 (zone ricordate, tetto 6k-150k immagini, dettaglio normale/ampio, togli zona; `offline.js`). PMTiles NON adottato: servirebbe costruire a parte le tavole vettoriali della Campania e una libreria nuova, non verificabile da qui. Resta DA FARE: altri Comuni |
 | 11 | Home dinamica «centro di comando» | FATTO v229 | A | Riquadri personalizzabili. Da migliorare: schede che cambiano per ora e urgenze |
 | 12 | Catalogo tecnologie (Research Lab) | PARZIALE v232, v239 | M | Radar + Catalogo strumenti dell'app. Schedatura automatica dei repo del Radar con decisione: da fare |
 | 13 | Gestore risorse (batteria, lavori a tappe) | PARZIALE | M | `getBattery` già in locale.js (modelli pesanti solo in carica). Lavori che riprendono: da fare |

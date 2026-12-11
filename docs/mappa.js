@@ -681,18 +681,31 @@
     pannello(`<b>🚧 Sei al cantiere di «${esc(x.titolo || "pratica")}»</b><small>A circa ${fmt(x.m)} m da te${V.length > 1 ? ` (vicino anche: ${V.slice(1, 3).map((y) => esc(y.titolo || "pratica")).join(", ")})` : ""}.</small><div class="mp-az"><button class="pop-btn" data-mp="cantiere-tempo" data-id="${esc(x.id)}">⏱️ Apri e conta il tempo</button><button class="pop-btn sec" data-mp="cantiere-apri" data-id="${esc(x.id)}">📁 Apri la pratica</button></div>`, true);
   }
   // ---------- 📥 zona senza internet (idea 4): salva il satellite della zona sul telefono ----------
+  // v247: zone salvate ricordate (con tasto per toglierle), tetto di spazio scelto da Francesco, tre livelli di dettaglio
+  const OFFC = () => Object.assign({ cap: 20000, det: "norm" }, ls.get("mappa_off_conf", {}));
+  const zoneOff = () => ls.get("mappa_off_zone", []);
+  const urlsZona = (b, z0, z1) => { const U = []; for (let z = z0; z <= z1; z++) { const [x1, y1] = merc(b[2], b[1], z), [x2, y2] = merc(b[0], b[3], z);
+    for (let tx = Math.floor(x1 / 256); tx <= Math.floor(x2 / 256); tx++) for (let ty = Math.floor(y1 / 256); ty <= Math.floor(y2 / 256); ty++) U.push(SAT.replace("{z}", z).replace("{y}", ty).replace("{x}", tx)); } return U; };
+  const livelli = (z, det) => det === "ampio" ? [Math.max(10, Math.min(17, z - 3)), 17] : [Math.min(19, Math.max(14, z - 1)), 19];
   async function salvaOffline(b) {
     if (!map || !("caches" in window)) return msg("Questo telefono non può salvare la mappa.");
-    const e = map.getView().calculateExtent(map.getSize()), [lo1, la1] = ol.proj.toLonLat([e[0], e[1]]), [lo2, la2] = ol.proj.toLonLat([e[2], e[3]]), U = [];
-    for (let z = Math.min(19, Math.max(14, Math.floor(G.zoom()) - 1)); z <= 19; z++) { const [x1, y1] = merc(la2, lo1, z), [x2, y2] = merc(la1, lo2, z);
-      for (let tx = Math.floor(x1 / 256); tx <= Math.floor(x2 / 256); tx++) for (let ty = Math.floor(y1 / 256); ty <= Math.floor(y2 / 256); ty++) U.push(SAT.replace("{z}", z).replace("{y}", ty).replace("{x}", tx)); }
-    if (U.length > 600) return msg("Zona troppo grande: avvicina la mappa al cantiere e riprova.");
+    const e = map.getView().calculateExtent(map.getSize()), [lo1, la1] = ol.proj.toLonLat([e[0], e[1]]), [lo2, la2] = ol.proj.toLonLat([e[2], e[3]]), conf = OFFC(), [z0, z1] = livelli(Math.floor(G.zoom()), conf.det);
+    const box = [la1, lo1, la2, lo2], U = urlsZona(box, z0, z1);
+    if (U.length > 4000) return msg("Zona troppo grande: avvicina la mappa al cantiere e riprova.");
     const c = await caches.open("mappa-offline"); let ok = 0; b.disabled = true;
-    // tetto di spazio: al massimo circa 2400 immagini (4 zone grandi); si tolgono le più vecchie
-    const K = await c.keys(), troppe = K.length + U.length - 2400; if (troppe > 0) for (const k of K.slice(0, troppe)) await c.delete(k);
+    // tetto di spazio scelto in «Mappe senza internet»: si tolgono le immagini più vecchie
+    const K = await c.keys(), troppe = K.length + U.length - conf.cap; if (troppe > 0) for (const k of K.slice(0, troppe)) await c.delete(k);
     for (let i = 0; i < U.length; i += 6) { await Promise.all(U.slice(i, i + 6).map((u) => fetch(u, { mode: "cors" }).then((r) => { if (r.ok) { ok++; return c.put(u, r); } }).catch(() => {}))); b.textContent = `⏳ ${Math.round(((i + 6) / U.length) * 100)}%`; }
     b.disabled = false; b.textContent = ok ? "📥 Zona salvata ✓" : "📥 Non riuscito";
-    msg(ok ? `Salvate ${ok} immagini del satellite: senza internet le vedi con «🛰️ Satellite». Le particelle dei Comuni già aperti restano sul telefono.` : "Non sono riuscito a salvare la zona: riprova con internet.");
+    if (ok) { const Z = zoneOff(); Z.push({ id: "z" + Date.now().toString(36), box, z0, z1, n: ok, tot: U.length, d: Date.now(), det: conf.det }); ls.put("mappa_off_zone", Z.slice(-40)); }
+    msg(ok ? `Salvate ${ok} immagini del satellite: senza internet le vedi con «🛰️ Satellite». Le zone salvate si vedono e si tolgono da Altro → Mappe senza internet.` : "Non sono riuscito a salvare la zona: riprova con internet.");
+  }
+  // toglie una zona, ma non le immagini che servono anche a un'altra zona salvata
+  async function togliZonaOff(id) {
+    const Z = zoneOff(), z = Z.find((x) => x.id === id); if (!z) return 0;
+    const altre = new Set(Z.filter((x) => x.id !== id).flatMap((x) => urlsZona(x.box, x.z0, x.z1))), c = await caches.open("mappa-offline"); let n = 0;
+    for (const u of urlsZona(z.box, z.z0, z.z1)) if (!altre.has(u) && await c.delete(u)) n++;
+    ls.put("mappa_off_zone", Z.filter((x) => x.id !== id)); return n;
   }
   // ---------- 📐 tavola di inquadramento (idea 3): territorio, dettaglio ed estratto catastale in una pagina ----------
   async function fotoSat(cla, clo, lato, W) {
@@ -970,6 +983,7 @@
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
   MP.indietro = () => chiudiInfo() || chiudi();
   Object.assign(MP, { particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
+  MP.zoneOffline = { elenco: zoneOff, conf: OFFC, setConf: (c) => ls.put("mappa_off_conf", Object.assign(OFFC(), c)), togli: togliZonaOff, urls: urlsZona };
   MP._map = () => map; MP._schedaTer = schedaTer; // per le prove automatiche
   window.Mappa = MP;
 })();
