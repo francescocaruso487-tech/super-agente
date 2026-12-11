@@ -1,10 +1,8 @@
-name: Norme (Normattiva)
+name: Norme strutturate
 on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
-  push:
-    paths: ["scripts/norme.py"]
 permissions:
   contents: write
 concurrency:
@@ -13,7 +11,6 @@ concurrency:
 jobs:
   norme:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,13 +18,20 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Stato delle norme da Normattiva
-        continue-on-error: true
+      - name: Leggi gli atti dal corpus pubblico e confrontali con ieri
         run: python scripts/norme.py
-      - name: Salva
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Salva i dati
         run: |
-          git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
-          git add docs/data/norme.json
-          git diff --cached --quiet || git commit -m "Norme: stato aggiornato da Normattiva"
-          git pull --rebase -X theirs origin main
-          git push
+          git config user.name "rassegna-bot"
+          git config user.email "bot@users.noreply.github.com"
+          [ -d docs/data/norme ] || exit 0
+          git add docs/data/norme
+          git diff --cached --quiet && exit 0
+          git commit -m "Norme strutturate"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && break
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
