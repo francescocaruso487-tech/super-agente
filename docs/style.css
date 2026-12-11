@@ -1257,3 +1257,5 @@ html .ol-viewport,.bim-c{touch-action:none}
 .nm-del{background:#f6c9c9;color:inherit;border-radius:3px;padding:0 2px}
 .nm-d{line-height:1.55}
 @media (prefers-color-scheme:dark){.nm-ins{background:#1f4d27}.nm-del{background:#5c2323}}
+/* v235 archivio piani per Comune */
+.bib-meta{display:flex;gap:6px;margin:6px 0}.bib-meta input{flex:1;min-width:0}.bib-ed{display:flex;gap:6px;flex-basis:100%;margin-top:6px}.bib-ed input{flex:1;min-width:0}

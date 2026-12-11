@@ -207,6 +207,15 @@
   function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; G.pulisci("conf"); G.pulisci("ombra"); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
   // le «date vere» valgono solo per il punto dove sono state cercate: cambiando punto (o chiudendo la mappa) si tolgono
   function scordaDateVere() { DV.L = null; DV.punto = null; if (AN.anni) AN.anni = AN.anni.filter((x) => !x.vera); if (AN.scelto && AN.scelto.startsWith("dv")) { AN.scelto = ""; if (map) mettiAnno(); } }
+  // 🏛️ v235 piani del Comune (PUC, PRG, RUEC…) caricati nella Biblioteca dello studio: si vedono toccando un punto del Comune
+  async function pianiComune(comune, info) {
+    if (!window.BIBLIO || !BIBLIO.perComune || !comune) return;
+    let D = []; try { D = await BIBLIO.perComune(comune); } catch (e) { return; }
+    const el = $("#mp-piani"); if (!el || ultimo !== info) return;
+    el.innerHTML = D.length
+      ? `<small>🏛️ <b>Piani di ${esc(comune)} nella Biblioteca:</b> ${D.map((d) => `${esc(d.tipo || "documento")} «${esc(String(d.nome).slice(0, 40))}»`).join(" · ")} <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Cerca nei piani</button></small>`
+      : `<small>🏛️ Nessun piano di ${esc(comune)} nella Biblioteca. <button class="mini" data-mp="piani" data-comune="${esc(comune)}">Carica il PUC</button></small>`;
+  }
   async function mostra(info) {
     if (DV.punto && Math.hypot(DV.punto[0] - info.la, DV.punto[1] - info.lo) > 0.0003) { scordaDateVere(); if (strati && strati.anni) barraAnni(); }
     ultimo = info; G.pulisci("conf"); G.pulisci("ombra");
@@ -221,7 +230,7 @@
     } else {
       h += `<b>📍 ${esc(comune || "Punto scelto")}</b><small>${info.noIdx ? "Questo comune non è ancora pronto per riconoscere le particelle al tocco: leggi il numero sulla mappa. " + (info.chiesto === "ok" || info.chiesto === "già" ? "Ho chiesto di prepararlo: sarà pronto entro circa un'ora." : "") : "Qui non c'è una particella (strada, acqua o fuori mappa)."}</small>`;
     }
-    h += `<div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div id="mp-ris"><small>⏳ Controllo frane e alluvioni…</small></div><div id="mp-punto"></div><div id="mp-app"></div><div class="mp-az"><button class="pop-btn" data-mp="scheda">🧭 Scheda completa: vincoli, rischi e fasce</button>`;
+    h += `<div id="mp-piani"></div><div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div id="mp-ris"><small>⏳ Controllo frane e alluvioni…</small></div><div id="mp-punto"></div><div id="mp-app"></div><div class="mp-az"><button class="pop-btn" data-mp="scheda">🧭 Scheda completa: vincoli, rischi e fasce</button>`;
     if (P && P.length) {
       if (ctx.usa) h += `<button class="pop-btn" data-mp="usa">📁 Metti nella pratica</button>`;
       if (ctx.faldone) h += `<button class="pop-btn sec" data-mp="estratto">📎 Estratto nel Faldone</button><button class="pop-btn sec" data-mp="tavola">📐 Tavola di inquadramento nel Faldone</button>`;
@@ -236,6 +245,7 @@
     h += `<a class="pop-btn sec" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${la},${lo}" target="_blank" rel="noopener">🚶 Street View</a>`;
     h += `<a class="pop-btn sec" href="https://sitap.cultura.gov.it/" target="_blank" rel="noopener">🏛️ Vincoli paesaggistici (SITAP)</a></div>`;
     pannello(h);
+    pianiComune(comune, info);
     if (window.Geo) comuneEsigla(comune).then((cs) => Geo.rapido({ la, lo, comune: cs[0], sigla: cs[1] })).then((L) => { const el = $("#mp-punto"); if (!el || ultimo !== info) return;
       el.innerHTML = `<small>${L.map((r) => `${esc(r.k.replace(/ \(.*$/, "").replace(/ e gradi giorno$/, ""))}: <b>${esc(r.v.replace(/ \(.*$/, "").replace(/ · quota della casa.*$/, ""))}</b>`).join(" · ")}</small>`; }).catch(() => {});
     rischioInPunto(la, lo).then((r) => { const el = $("#mp-ris"); if (!el || ultimo !== info) return; info.rischio = r;
@@ -848,6 +858,7 @@
         pannello(`<b>🧭 Scheda del punto${I.comune ? " · " + esc(I.comune) : ""}${I.foglio ? ` · fg ${esc(I.foglio)} part. ${esc(I.part)}` : ""}</b>${Geo.html(S, esc)}<div class="mp-az">${ctx.luogo ? `<button class="pop-btn" data-mp="luogo">📁 Metti la scheda nella pratica</button>` : ""}<button class="pop-btn sec" data-mp="indietro-punto">📍 Torna al punto</button></div>`, true);
       } catch (x) { b.textContent = "Non riuscito: riprova"; b.disabled = false; } return; }
     if (az === "luogo" && ctx.luogo && ultimo && ultimo.scheda) { ctx.luogo(ultimo.scheda, { la: ultimo.la, lo: ultimo.lo }); b.textContent = "Nella pratica ✓"; return; }
+    if (az === "piani") { if (window.BIBLIO) BIBLIO.apri({ comune: b.dataset.comune, tipo: "PUC" }); return; }
     if (az === "indietro-punto" && ultimo) { mostra(ultimo); return; }
     if (az === "riduci") { riduci(); return; }
     if (az === "confini" && ultimo) { mostraConfini(ultimo); return; }

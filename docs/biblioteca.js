@@ -12,7 +12,7 @@
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ed ma se che chi cui non piu come del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col coi quale quali questo questa questi queste quello quella sono essere e stato stata ha hanno ad anche gia ogni sia nonche tale tali art comma lettera".split(" "));
   const parole = (t) => norm(t).split(" ").filter((w) => w.length > 1 && !STOP.has(w)).map((w) => (w.length > 5 ? w.slice(0, w.length - 1) : w)); // radice grezza: «edilizio/edilizia»
   const CF_RX = /\b[A-Z]{6}\d{2}[A-EHLMPRST]\d{2}[A-Z]\d{3}[A-Z]\b|\bIT\d{2}[A-Z]\d{10}[0-9A-Z]{12}\b|\bNATO A\s+[A-Z]|\bNATA A\s+[A-Z]|\bRESIDENTE (?:IN|A)\s+[A-Z]|\bPARTITA IVA:?\s*\d{11}\b/; // dati di una persona: CF, IBAN, «nato a», «residente in», P.IVA
-  const S = { q: "", ris: null, busy: "", docs: [], conferma: "", errore: "" };
+  const S = { com: "", tipo: "PUC", fc: "", comuni: null, q: "", ris: null, busy: "", docs: [], conferma: "", errore: "" };
   let IDX = null; // indice in memoria: { pezzi: [...], df: Map, N, avgdl }
 
   // ---------- archivio nel telefono ----------
@@ -77,7 +77,17 @@
   }
   const embOn = () => !!(window.Locale && Locale.attivo && Locale.attivo("emb") && Locale.vettoriBiblio);
 
-  async function aggiungi(file, riservato) {
+  // 🏛️ v235 archivio dei piani per Comune: ogni documento può avere il Comune (uno dei 550 della Campania) e il tipo (PUC, PUA, RUEC...)
+  const TIPI = ["PUC", "PRG", "PUA", "RUEC", "Norme tecniche", "Piano paesaggistico", "Altro"];
+  const nc = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  async function nomiComuni() {
+    if (S.comuni) return S.comuni;
+    try { const r = await fetch("data/confini_campania.json"); const j = r.ok ? await r.json() : null; S.comuni = j && Array.isArray(j.comuni) ? j.comuni.map((c) => c.n).sort((a, b) => a.localeCompare(b, "it")) : []; } catch (e) { S.comuni = []; }
+    return S.comuni;
+  }
+  async function perComune(nome) { const k = nc(nome); if (!k) return []; return (await tutti("doc")).filter((d) => d.comune && nc(d.comune) === k).sort((a, b) => b.d - a.d); }
+  async function etichetta(id, comune, tipo) { const d = (await tutti("doc")).find((x) => x.id === id); if (!d) return; d.comune = String(comune || "").trim().slice(0, 60); if (tipo) d.tipo = tipo; await tx(["doc"], "readwrite", (t) => t.objectStore("doc").put(d)); IDX = null; }
+  async function aggiungi(file, riservato, meta) {
     if (file.size > 150 * 1048576) throw new Error("file troppo grande (oltre 150 MB): dividilo in parti");
     const stato = (m) => { S.busy = `${file.name}: ${m}`; render(); };
     const pagine = await leggi(file, stato), P = pezzi(pagine);
@@ -85,7 +95,7 @@
     const id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cf = CF_RX.test(pagine.join(" ").toUpperCase());
     let V = null;
     if (embOn()) { try { V = []; for (let i = 0; i < P.length; i += 32) { stato(`Capisco il significato… ${Math.min(100, Math.round((i / P.length) * 100))}%`); V.push(...(await Locale.vettoriBiblio(P.slice(i, i + 32).map((x) => x.t), "p"))); } } catch (e) { V = null; } }
-    const doc = { id, nome: file.name.replace(/\.[a-z0-9]+$/i, ""), file: file.name, tipo: file.type || "", dim: file.size, pagine: pagine.length, pezzi: P.length, d: Date.now(), riservato: !!(riservato || cf), cf, sig: !!V };
+    const doc = { id, nome: file.name.replace(/\.[a-z0-9]+$/i, ""), file: file.name, tipo: file.type || "", dim: file.size, pagine: pagine.length, pezzi: P.length, comune: String((meta && meta.comune) || "").trim().slice(0, 60), tipo: (meta && meta.tipo) || "", d: Date.now(), riservato: !!(riservato || cf), cf, sig: !!V };
     await tx(["doc", "pezzi", "file"], "readwrite", (t) => {
       t.objectStore("doc").put(doc); t.objectStore("file").put({ id, blob: file });
       const ps = t.objectStore("pezzi"); P.forEach((x, i) => ps.put({ id: id + ":" + i, doc: id, pag: x.pag, t: x.t, v: V && V[i] ? Float32Array.from(V[i]) : null }));
@@ -133,6 +143,7 @@
     const R = [];
     for (const p of I.pezzi) {
       if (p.d.riservato && !opz.riservati) continue;
+      if (opz.comune && nc(p.d.comune) !== nc(opz.comune)) continue;
       let s = 0; for (const w of Q) { const f = p.tf.get(w); if (!f) continue; const idf = Math.log(1 + (I.N - I.df.get(w) + 0.5) / (I.df.get(w) + 0.5)); s += idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * (p.len / I.avgdl))); }
       let sem = 0; if (qv && p.v) { for (let i = 0; i < qv.length; i++) sem += qv[i] * p.v[i]; }
       const tot = s + (sem > 0.78 ? (sem - 0.78) * 40 : 0); // il significato conta solo quando è davvero vicino
@@ -162,18 +173,22 @@
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>📚 Biblioteca dello studio</b><button class="mini" data-bib-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">Carica norme, manuali, prezzari e regolamenti (PDF anche scansionati, o testo). Restano nel telefono; quando chiedi qualcosa ai tecnici, leggono i pezzi giusti e <b>citano la pagina</b>. I documenti dei clienti mettili nella loro pratica, non qui.</p>
       <label class="pop-btn bib-carica">📎 Carica documenti<input id="bib-file" type="file" accept="application/pdf,.pdf,.txt,.md,.csv,text/plain" multiple hidden></label>
+      <div class="bib-meta"><input id="bib-com" list="bib-comuni" class="ass-in" placeholder="Comune del piano (facoltativo)" value="${esc(S.com)}" autocomplete="off"><select id="bib-tipo" class="ass-in">${TIPI.map((t) => `<option${S.tipo === t ? " selected" : ""}>${t}</option>`).join("")}</select><datalist id="bib-comuni">${(S.comuni || []).map((c) => `<option value="${esc(c)}">`).join("")}</datalist></div>
       <label class="ass-chk"><input type="checkbox" id="bib-ris"> 🔒 Riservati: non vanno mai alle IA online (solo all'IA del telefono)</label>
       ${S.busy ? `<p class="bib-busy">⏳ ${esc(S.busy)}</p>` : ""}${S.errore ? `<p class="bib-err">⚠️ ${esc(S.errore)}</p>` : ""}
+      ${D.some((d) => d.comune) ? `<label class="ass-nota">Cerca solo nei documenti di: <select id="bib-fc" class="ass-in"><option value="">tutti</option>${[...new Set(D.filter((d) => d.comune).map((d) => d.comune))].sort().map((c) => `<option${S.fc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>` : ""}
       <form data-bib-form class="hm-barra"><input id="bib-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca nei documenti (es. distanze tra fabbricati)" value="${esc(S.q)}"><button class="hm-vai" aria-label="Cerca">🔍</button></form>
       ${S.ris ? (S.ris.length ? `<div class="bib-ris">${S.ris.map((r) => `<div class="bib-r"><b>${esc(r.nome)}</b> · p. ${r.pag}${r.rs ? " · 🔒" : ""}<p>${evidenzia(r.t, S.q)}…</p><button class="mini" data-bib-apri="${esc(r.doc)}">Apri il documento</button></div>`).join("")}
         <div class="hm-es"><button class="chip on" data-bib-chiedi>💬 Chiedi a un tecnico con questi documenti</button></div></div>` : `<p class="ass-nota">Nessun pezzo trovato per «${esc(S.q)}».</p>`) : ""}
       <h3 class="bib-h">${D.length ? `${D.length} document${D.length === 1 ? "o" : "i"} · ${dimTxt(tot)}` : "Ancora nessun documento"}</h3>
-      ${D.map((d) => `<div class="ass-comp bib-doc"><span><b>${d.riservato ? "🔒 " : ""}${esc(d.nome)}</b><small>${d.pagine} pagine · ${d.pezzi} pezzi · ${dimTxt(d.dim || 0)} · ${new Date(d.d).toLocaleDateString("it-IT")}${d.sig ? " · capisce il significato" : ""}${d.cf ? " · contiene dati personali" : ""}</small></span>
-        <span class="ass-locb"><button class="mini" data-bib-apri="${esc(d.id)}">Apri</button><button class="mini" data-bib-ris="${esc(d.id)}">${d.riservato ? "Rendi normale" : "Rendi riservato"}</button><button class="mini" data-bib-via="${esc(d.id)}">${S.conferma === d.id ? "Sicuro? Tocca ancora" : "🗑️"}</button></span></div>`).join("")}
+      ${D.map((d) => `<div class="ass-comp bib-doc"><span><b>${d.riservato ? "🔒 " : ""}${esc(d.nome)}</b><small>${d.comune ? `🏛️ ${esc(d.comune)}${d.tipo ? " · " + esc(d.tipo) : ""} · ` : ""}${d.pagine} pagine · ${d.pezzi} pezzi · ${dimTxt(d.dim || 0)} · ${new Date(d.d).toLocaleDateString("it-IT")}${d.sig ? " · capisce il significato" : ""}${d.cf ? " · contiene dati personali" : ""}</small></span>
+        <span class="ass-locb"><button class="mini" data-bib-apri="${esc(d.id)}">Apri</button><button class="mini" data-bib-com="${esc(d.id)}">${d.comune ? "Cambia Comune" : "Comune…"}</button><button class="mini" data-bib-ris="${esc(d.id)}">${d.riservato ? "Rendi normale" : "Rendi riservato"}</button><button class="mini" data-bib-via="${esc(d.id)}">${S.conferma === d.id ? "Sicuro? Tocca ancora" : "🗑️"}</button></span>${S.editCom === d.id ? `<span class="bib-ed"><input id="bib-dcom" list="bib-comuni" class="ass-in" placeholder="Comune" value="${esc(S.com2)}" autocomplete="off"><select id="bib-dtipo" class="ass-in">${TIPI.map((t) => `<option${d.tipo === t ? " selected" : ""}>${t}</option>`).join("")}</select><button class="mini" data-bib-dsalva>Salva</button></span>` : ""}</div>`).join("")}
       ${D.length && !embOn() ? `<p class="ass-nota">Suggerimento: in Studio → Avvisi → IA sul telefono accendi «${esc(window.Locale && Locale.M && Locale.M.emb ? Locale.M.emb.nome : "modello del significato")}»: i documenti caricati dopo si trovano anche con parole diverse.</p>` : ""}</div>`;
     if (att) { const el = document.getElementById(att); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
   }
-  async function apri() {
+  async function apri(opz) {
+    if (opz && opz.comune) { S.com = opz.comune; S.tipo = opz.tipo || "PUC"; }
+    nomiComuni().then(() => render());
     let o = $("#bib-ov"); if (!o) { o = document.createElement("div"); o.id = "bib-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Biblioteca dello studio"); document.body.appendChild(o); }
     document.body.style.overflow = "hidden"; S.errore = ""; render(); try { await elenco(); } catch (e) { S.errore = "Archivio del telefono non disponibile: " + (e.message || e); } render();
   }
@@ -185,20 +200,25 @@
     if (!b("#bib-ov")) return;
     if (b("[data-bib-x]")) { chiudi(); return; }
     const ap = b("[data-bib-apri]"); if (ap) { const f = await tx(["file"], "readonly", (t) => new Promise((ok) => { const r = t.objectStore("file").get(ap.dataset.bibApri); r.onsuccess = () => ok(r.result); })); const d = S.docs.find((x) => x.id === ap.dataset.bibApri); if (f && f.blob && window.Visore) window.Visore.apri(f.blob, (d && d.nome) || "Documento"); return; }
+    const dc = b("[data-bib-com]"); if (dc) { const d = S.docs.find((x) => x.id === dc.dataset.bibCom); S.editCom = dc.dataset.bibCom; S.com2 = (d && d.comune) || ""; render(); const i = $("#bib-dcom"); if (i) i.focus(); return; }
+    const ds = b("[data-bib-dsalva]"); if (ds) { await etichetta(S.editCom, ($("#bib-dcom") || {}).value, ($("#bib-dtipo") || {}).value); S.editCom = ""; await elenco(); render(); return; }
     const rs = b("[data-bib-ris]"); if (rs) { const d = S.docs.find((x) => x.id === rs.dataset.bibRis); S.errore = ""; await cambiaRiservato(rs.dataset.bibRis, !(d && d.riservato)); IDX = null; await elenco(); render(); return; }
     const via = b("[data-bib-via]"); if (via) { const id = via.dataset.bibVia; if (S.conferma !== id) { S.conferma = id; render(); return; } S.conferma = ""; await elimina(id); S.ris = null; await elenco(); render(); return; }
     if (b("[data-bib-chiedi]")) { const q = S.q; chiudi(); if (window.chiediAlVolo) window.chiediAlVolo(q); return; }
   });
   document.addEventListener("submit", async (e) => {
     if (!e.target.closest || !e.target.closest("[data-bib-form]")) return; e.preventDefault();
-    S.q = ($("#bib-q") || {}).value || ""; S.ris = S.q.trim() ? await cerca(S.q, { riservati: true }) : null; render();
+    S.q = ($("#bib-q") || {}).value || ""; S.ris = S.q.trim() ? await cerca(S.q, { riservati: true, comune: S.fc }) : null; render();
   });
   document.addEventListener("change", async (e) => {
+    if (e.target && e.target.id === "bib-com") { S.com = e.target.value; return; }
+    if (e.target && e.target.id === "bib-tipo") { S.tipo = e.target.value; return; }
+    if (e.target && e.target.id === "bib-fc") { S.fc = e.target.value; if (S.q.trim()) S.ris = await cerca(S.q, { riservati: true, comune: S.fc }); render(); return; }
     if (!e.target || e.target.id !== "bib-file") return;
     const F = [...(e.target.files || [])], ris = !!($("#bib-ris") || {}).checked; S.errore = "";
-    for (const f of F) { try { await aggiungi(f, ris); } catch (x) { S.errore = `${f.name}: ${x.message || x}`; } }
+    for (const f of F) { try { await aggiungi(f, ris, { comune: S.com, tipo: S.com ? S.tipo : "" }); } catch (x) { S.errore = `${f.name}: ${x.message || x}`; } }
     S.busy = ""; await elenco(); render();
   });
 
-  window.BIBLIO = { testo, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
+  window.BIBLIO = { testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
 })();
