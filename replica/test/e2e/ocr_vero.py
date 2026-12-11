@@ -19,4 +19,5 @@ with sync_playwright() as p:
     if pg.evaluate("!!document.querySelector('[data-ass-ocrok]')"):
         pg.evaluate("document.querySelector('[data-ass-ocrok]').click()"); pg.wait_for_timeout(800)
         print("imm:",pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('ass_pratiche'))[0].imm)"), "| clienti:", pg.evaluate("localStorage.getItem('ass_clienti')"))
+        print("proposta mappa dopo il salvataggio:", pg.evaluate("!!document.querySelector('.ass-attr [data-ass-mappa]')"))
     print("errori:",errs[:5]); b.close()

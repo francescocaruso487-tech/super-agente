@@ -252,7 +252,9 @@ window.creaAttrezzi = function (S) {
     const fatti = annota(p.id, prepOCR(testo));
     if (!A.ocrDa) await addDoc({ id: nuovoId(), pid: p.id, nome: `Documento letto ${new Date().toLocaleDateString("it-IT")}.${o.pdf ? "pdf" : "jpg"}`, mime: o.pdf ? "application/pdf" : "image/jpeg", size: o.blob.size, blob: o.blob, creato: Date.now(), escluso: true, priv: true, testo });
     (p.fatti = p.fatti || []).push({ t: (o.pdf ? "Letto un PDF" : "Letto un documento con la fotocamera") + (fatti.length ? ": registrati " + fatti.join(", ") : "") + (o.pdf ? " (PDF conservato solo sul telefono)" : " (foto conservata solo sul telefono)"), fig: p.fig, d: Date.now() });
-    salvaLista(); A.ocr = null; A.ocrDa = null; delete A.campi["ass-t-ocrtxt"]; caricaDocs(p.id);
+    salvaLista(); A.ocr = null; A.ocrDa = null; delete A.campi["ass-t-ocrtxt"];
+    A.ocrMappa = (p.imm || {}).foglio && (p.imm || {}).particella ? p.id : null; // v256: dopo la visura si propone la mappa
+    caricaDocs(p.id);
   }
   function micT(id) { return `<button class="mini ass-mict${V.rec && V.recCampo === id ? " on" : ""}" data-ass-dt="${id}" aria-label="Detta">${V.rec && V.recCampo === id ? "⏹" : "🎤"}</button>`; }
   // ---------- 📐 schema dei locali dal rilievo (non in scala tra i vani: ogni vano ha le sue misure) ----------
@@ -380,6 +382,7 @@ window.creaAttrezzi = function (S) {
     h += `<div class="ass-firme">${firma("tecnico", "Il tecnico")}${firma("committente", "Il committente")}</div>`;
     h += `<div class="ass-stato-az"><button class="mini" data-ass-soprai ${A.attesa ? "disabled" : ""}>✨ Scrivi il verbale in bella</button><button class="mini on" data-ass-soprdoc>📝 Verbale Word con foto</button></div></div>`;
     h += `<div class="ass-docs ass-attr"><b>🔎 Leggi un documento</b><small class="ass-nota">Fotografa carta d'identità, codice fiscale o atto, oppure scegli la visura in PDF: il testo viene letto sul telefono e i dati vanno nel fascicolo del cliente. Niente viene inviato all'IA.</small>`;
+    if (!o && A.ocrMappa === (pratica(A.aperta) || {}).id) { const im = pratica(A.aperta).imm || {}; h += `<div class="ass-calcres"><div class="ass-calcres-t">✅ Salvato nel fascicolo</div><small class="ass-nota">Dati catastali: ${esc([im.comune, im.foglio && "foglio " + im.foglio, im.particella && "particella " + im.particella, im.sub && "sub " + im.sub].filter(Boolean).join(", "))}. Controlla che cadano dove devono.</small><div class="ass-stato-az"><button class="mini on" data-ass-mappa>🗺️ Vedi sulla mappa</button></div></div>`; }
     if (!o) h += `<div class="ass-stato-az"><label class="mini ass-imp on">📷 Fotografa<input type="file" accept="image/*" capture="environment" id="ass-t-ocr" hidden></label><label class="mini ass-imp">📄 Scegli foto o PDF<input type="file" accept="image/*,application/pdf,.pdf" id="ass-t-ocrf" hidden></label></div>`;
     else if (o.stato) h += `<p class="ass-nota ass-ocr-wait" id="ass-ocr-stato">⏳ ${esc(o.stato)}</p>`;
     else { const tx = A.campi["ass-t-ocrtxt"] != null ? A.campi["ass-t-ocrtxt"] : o.testo, ed = estraiDati(prepOCR(tx)), L = [...Object.entries(ed.c), ...Object.entries(ed.im)];

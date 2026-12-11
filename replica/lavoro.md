@@ -1006,3 +1006,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v255 — Testo in tabella per Excel (idee 4 e 33)
 - Nuovo `docs/tabelle.js` (Altro → Testo in tabella per Excel, `window.Tabelle`): incolla un elenco o una tabella (o scegli un documento della Biblioteca); riconosce da solo tabulazioni, «;», «|» o spazi multipli, mostra l'anteprima con i totali delle colonne di numeri all'italiana, scarica un .csv (separatore «;», BOM, numeri con la virgola) o copia per Fogli Google. Catalogo: scheda. Prova: `e2e/tabelle.py` (porta 8897). Limite: i testi della Biblioteca spesso non hanno le righe separate; da foto (OCR di tabelle) e vero .xlsx restano da fare. Verificato che il confronto di due PDF della Biblioteca esiste già dalla v233.
+
+## v256 — Visura → mappa (idea 23)
+- Verificato che foto/PDF della visura → OCR sul telefono → dati (comune, foglio, particella, sub, categoria, rendita) con la riga di prova → fascicolo e pratica esisteva già (`attrezzi.js`, `leggiDocumento`/`salvaOCR`). Aggiunto il passo mancante: dopo «Salva nel fascicolo», se ci sono foglio e particella, compare «✅ Salvato nel fascicolo… 🗺️ Vedi sulla mappa» (`A.ocrMappa`). Prova: `e2e/ocr_vero.py` (OCR vero su `img/visura.jpg`, porta 8792) ora controlla anche la proposta della mappa.
