@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v244 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v246 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -38,7 +38,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v244 (11/12/2026)
 | 23 | Foto di visura → mappa → pratica | DA FARE | M | |
 | 24 | Sopralluogo a voce + relazione | DA FARE | M | |
 | 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
-| 26 | Rapporto completo di una zona | DA FARE (prossimi) | M | In coda concordata |
+| 26 | Rapporto completo di una zona | FATTO v246 | M | Altro → Rapporto di zona (`rapporto.js`): luogo e vincoli, piani nella Biblioteca, novità, sentenze, appalti, appunti, «cosa non verificato»; copia o pagina da stampare. Da fare: mappe e foto dentro il rapporto, PDF diretto, confronto tra due zone |
 | 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE v244 | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
 | 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
 | 29 | Registro dell'auto | PARZIALE v242 | B | Il registro «Manutenzioni e garanzie» vale anche per l'auto (tagliandi, scadenze); rifornimenti e consumi: da fare |

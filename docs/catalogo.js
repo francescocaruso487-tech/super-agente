@@ -32,6 +32,7 @@
     { g: "Sul telefono", id: "registri", n: "Registri del mestiere", f: "Diario di cantiere, non conformità, manutenzioni, garanzie, preventivi.", mod: "RegistriMestiere", alt: "Verbale di sopralluogo, Faldone" },
     { g: "Sul telefono", id: "regole", n: "Regole automatiche", f: "Avvisi «se succede X» su scadenze, pratiche ferme e novità, quando l'app è aperta.", mod: "Regole", alt: "Ufficio H24, sentinelle, Telegram" },
     { g: "Sul telefono", id: "cassaforte", n: "Cassaforte delle chiavi", f: "Cifra le chiavi delle IA con una parola d'ordine; chiusa, nel telefono non restano in chiaro.", mod: "Cassaforte", alt: "Chiavi in chiaro come prima" },
+    { g: "Sul telefono", id: "rapporto", n: "Rapporto di zona", f: "Luogo, vincoli, piani, novità, sentenze e appalti di una pratica in un solo rapporto, con ciò che non è verificato.", mod: "Rapporto", alt: "Scheda completa della mappa" },
     { g: "Sul telefono", id: "calcoli", n: "Calcolatori", f: "Più di cinquanta calcoli fiscali, edili e di cantiere, senza IA.", mod: "CALCOLI", alt: "Chiedere al tecnico (usa gli stessi calcoli)" },
     { g: "Dati dei bot", id: "news", n: "Notizie (rassegna)", f: "Notizie smistate per argomento.", dato: "news", ore: 30, alt: "Sentinelle" },
     { g: "Dati dei bot", id: "sentenze", n: "Sentenze TAR e CdS", f: "Sentenze amministrative aperte.", dato: "sentenze", ore: 72, alt: "Notizie" },

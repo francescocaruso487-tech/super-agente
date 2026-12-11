@@ -969,3 +969,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v245 — Cassaforte: si disattiva e si riattiva a piacimento
 - Testi del pannello più chiari («Disattiva la cassaforte», con spiegazione che si può riattivare, anche con una parola nuova, senza perdere le chiavi). Prova nuova in `e2e/cassaforte.py`: due giri completi attiva → chiudi → disattiva con parole diverse, chiave sempre intatta.
+
+## v246 — Rapporto di zona (idea 26)
+- Nuovo `docs/rapporto.js` (Altro → Rapporto di zona, `window.Rapporto`): per una pratica unisce scheda del luogo (vincoli, rischi, fasce, urbanistica, sismica, clima, catasto, valori), piani e documenti del Comune nella Biblioteca (`BIBLIO.perComune`), novità del Comune e norme edilizie degli ultimi 45 giorni, sentenze del TAR/CdS che nominano il Comune, appalti ANAC del Comune, fatti e appunti della pratica, e in fondo «Cosa non si è potuto verificare» (servizi muti, CDU, SITAP, piano mancante, pratica senza punto). Nessuna IA, niente esce dal telefono. Copia come testo o scarica una pagina HTML da stampare/salvare in PDF.
+- `assistenti.js`: `window.praticaZona(id)` e `window.aggiornaLuogoPratica(id)` (usa la raccolta del luogo già esistente). Catalogo: scheda aggiunta. Prova: `replica/test/e2e/rapporto.py` (porta 8889).
