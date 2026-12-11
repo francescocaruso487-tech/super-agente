@@ -23,6 +23,7 @@ ATTI = [
     ("dlgs36-2023", "Codice dei contratti pubblici (D.Lgs. 36/2023)", ["Decreti Legislativi", "Codici"], r"^Codice dei contratti pubblici in attuazione dell", 36, 2023),
     ("dlgs81-2008", "Sicurezza sul lavoro (D.Lgs. 81/2008)", ["Decreti Legislativi", "Codici", "Testi Unici"], r"sicurezza nei luoghi di lavoro|salute e della sicurezza", 81, 2008),
 ]
+SCHEMA = 2  # se cambia il modo di leggere gli articoli, il giro dopo riparte da zero senza segnare «modifiche» false
 NUM = r"[0-9]+(?:[- ]?(?:bis|ter|quater|quinquies|sexies|septies|octies|novies|decies|undecies|duodecies|terdecies))?"
 ART = re.compile(r"(?m)^#{1,4}\s*Art(?:icolo|\.)?\s*(" + NUM + r")\.?\s*(?:[—–-]\s*)?(.*)$", re.I)
 LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
@@ -97,6 +98,8 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     idx_f = DATA / "indice.json"
     vecchio = json.loads(idx_f.read_text(encoding="utf-8")) if idx_f.exists() else {"atti": [], "modifiche": []}
+    if vecchio.get("schema") != SCHEMA:
+        vecchio["modifiche"] = []
     prima = {a["id"]: a for a in vecchio.get("atti", [])}
     try:
         cs = cartelle()
@@ -131,7 +134,8 @@ def main():
         vec = {}
         if vf.exists():
             try:
-                vec = {a["n"]: a for a in json.loads(vf.read_text(encoding="utf-8")).get("articoli", [])}
+                j0 = json.loads(vf.read_text(encoding="utf-8"))
+                vec = {a["n"]: a for a in j0.get("articoli", [])} if j0.get("schema") == SCHEMA else {}
             except Exception:
                 vec = {}
         if vec:  # primo giro: niente «modifiche», sarebbero tutte
@@ -144,14 +148,14 @@ def main():
             for n in vec:
                 if n not in {a["n"] for a in A}:
                     mod.append({"atto": id_, "art": n, "data": ora, "prima": vec[n]["x"][:1500], "dopo": "", "tolto": True})
-        vf.write_text(json.dumps({"id": id_, "nome": nome, "titolo": f.get("titolo", ""), "data": f.get("data", ""), "vigente": f.get("vigente") == "true",
+        vf.write_text(json.dumps({"schema": SCHEMA, "id": id_, "nome": nome, "titolo": f.get("titolo", ""), "data": f.get("data", ""), "vigente": f.get("vigente") == "true",
                                   "urn": f.get("urn", ""), "articoli": A}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         atti.append({"id": id_, "nome": nome, "data": f.get("data", ""), "vigente": f.get("vigente") == "true", "articoli": len(A), "fonte": perc})
         print(f"Norme: {nome}: {len(A)} articoli")
     if not trovati:
         print("Norme: nessun atto letto, tengo i dati di prima")
         return 0
-    out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "atti": atti, "modifiche": mod[-300:],
+    out = {"schema": SCHEMA, "aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "atti": atti, "modifiche": mod[-300:],
            "fonte": "ahmeabd/italia-corpus (testi di legge: atti pubblici, art. 5 L. 633/1941)"}
     idx_f.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     return 0
