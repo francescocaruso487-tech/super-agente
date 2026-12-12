@@ -158,7 +158,7 @@ def zone_comuni():
         rd = None
         def trova(cols, *parti):
             for c in cols:
-                if any(x in (c or "").lower() for x in parti):
+                if (c or "").lower() in parti or any(len(x) > 2 and x in (c or "").lower() for x in parti):
                     return c
             return None
         # v286: si prova ogni CSV, con separatore riconosciuto da solo; le colonne si cercano per parola e si salvano sempre
@@ -172,15 +172,15 @@ def zone_comuni():
             prova_rd = csv.DictReader(io.StringIO(t), delimiter=sep)
             cols = prova_rd.fieldnames or []
             fonti.setdefault("colonne_prove", {})[nomef] = cols
-            if trova(cols, "zona", "zone", "clim") and trova(cols, "comun", "denomin", "nome"):
+            if trova(cols, "z", "zona", "zone", "clim") and trova(cols, "comun", "denomin", "nome"):
                 rd = prova_rd
                 break
         if rd is None:
             raise ValueError("nessun CSV con la zona climatica nel gist")
         cols = rd.fieldnames
-        cC, cP = trova(cols, "comun", "denomin", "nome"), trova(cols, "provin", "prov", "sigla")
-        cZ = trova(cols, "zona", "zone", "clim")
-        cG, cA = trova(cols, "gradi", "gg"), trova(cols, "altitud", "quota", "alt")
+        cC, cP = trova(cols, "comun", "denomin", "nome"), trova(cols, "pr", "provin", "prov", "sigla")
+        cZ = trova(cols, "z", "zona", "zone", "clim")
+        cG, cA = trova(cols, "gr-g", "gradi", "gg"), trova(cols, "alt", "altitud", "quota")
         for r in rd:
             nome = (r.get(cC) or "").strip()
             sig = (r.get(cP) or "").strip() if cP else ""
