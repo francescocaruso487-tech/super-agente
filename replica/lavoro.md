@@ -1091,3 +1091,8 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v275 — Pratiche, Rubrica, Notizie e scheda pratica nello stesso stile (12/12, ritocco grafico ondata 3: «grafica finita»)
 - Nuovo `docs/tinte.js` (in `index.html` e `SHELL`): dà a ogni `.ass-faldone` (pratica o cliente) e a ogni `.grp-head` (gruppo di notizie) una tinta stabile `--h` ricavata dal nome; solo aspetto, nessun dato o tasto toccato. Blocco «v275» in fondo a `style.css`: icone in pastiglie, tasti che si premono, scheda attiva della pratica (`.ass-ptabs`) con la tinta della sua sezione, tema chiaro e scuro.
 - Controlli fatti: `altro_hub.py`, `barra_studio.py`, `comandi_liberi.py`, controlli_base, guardia web, ESLint.
+
+## v276 — Contratti (13/12, dopo il rinnovo grafico)
+- Nuovo `docs/contratti.js` (Altro → Documenti e Biblioteca → Contratti, `window.Contratti`): da un documento della Biblioteca o da un testo incollato, SENZA IA, ricava date (due formati), importi, durate/preavvisi e 15 tipi di clausole (penale, caparra, recesso, risoluzione, rinnovo automatico, foro, garanzie, mora, cessione/subappalto, esclusiva, modifica unilaterale, manleva, riservatezza, pagamenti, collaudo) con la frase originale; avvisi su formule sbilanciate; dice cosa NON ha trovato (recesso, risoluzione, foro). Facoltativo: l'avvocato commenta le clausole (1 richiesta, testo mascherato, non parte in modalità riservata).
+- Le date possono diventare compiti: nuovo tipo `compito` nella coda delle approvazioni (scegli tu la pratica). Prova `e2e/contratti.py` (porta 8912); `altro_hub.py` ora conta 42 voci.
+- Le scansioni erano già lette dalla Biblioteca con Tesseract (max 60 pagine): non rifatto.

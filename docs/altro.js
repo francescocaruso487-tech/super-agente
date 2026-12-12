@@ -9,7 +9,7 @@
     { id: "pratiche", nome: "Pratiche e clienti", h: 215, ic: P("M3.5 7.5A1.5 1.5 0 015 6h4l2 2.2h8A1.5 1.5 0 0120.5 9.7V18A1.5 1.5 0 0119 19.5H5A1.5 1.5 0 013.5 18z"),
       r: ["data-schede", "data-fatti", "data-dossier", "data-sopralluogo", "data-ricette", "data-approvazioni"] },
     { id: "documenti", nome: "Documenti e Biblioteca", h: 265, ic: P("M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 6l3.7-.9 3 13.4L19 19.4z"),
-      r: ["data-biblioteca", "data-wiki", "data-norme", "data-scanner", "data-tabelle", "data-confronto"] },
+      r: ["data-biblioteca", "data-contratti", "data-wiki", "data-norme", "data-scanner", "data-tabelle", "data-confronto"] },
     { id: "cantiere", nome: "Cantiere e lavori", h: 28, ic: P("M3 19.5h18M5 19.5V11l7-5.5 7 5.5v8.5M9.5 19.5v-5h5v5"),
       r: ["data-cantiere", "data-registri", "data-pianifica", "data-bim-file"] },
     { id: "mappa", nome: "Mappa e territorio", h: 160, ic: P("M12 21s6.5-5.6 6.5-11A6.5 6.5 0 005.5 10C5.5 15.4 12 21 12 21zM12 12.2a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4z"),
