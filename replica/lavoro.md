@@ -1156,3 +1156,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v289 — Radar: classi A/B/C/D, scheda tecnica, aggiornamenti dei componenti, Hugging Face più largo (12/12, passata di chiusura)
 - `scripts/radar.py`: ogni voce ha una classe (A integrare, B adattare, C studiare, D scartare) calcolata dalle regole già esistenti, una scheda tecnica (licenza, dove gira, peso, cosa se ne prende) e il bot controlla l'ultima versione uscita dei componenti già dentro l'app (`usati`; mai aggiornamenti automatici). Hugging Face cerca anche dataset e Spaces, non solo modelli.
 - Pannello Radar: filtri per classe, scheda tecnica sotto ogni voce, riquadro «Componenti già nell'app». Prova `radar_voti.py` estesa. Non verificabile dal container: le chiamate a Hugging Face e alle release di GitHub (rete bloccata), si vedono al primo giro di lunedì o lanciando il lavoro a mano.
+
+## v290 — Wiki: sentenze che citano ogni norma (12/12, passata di chiusura)
+- Nel Wiki della Biblioteca, aprendo una norma si vedono anche le sentenze del TAR e del Consiglio di Stato (da `data/sentenze.json`) che la citano nell'oggetto o nell'estratto, con il link. Se il file non si legge il Wiki funziona come prima. Prova `wiki.py` estesa (e riparata: apriva la Biblioteca con un tasto ora nascosto).

@@ -196,7 +196,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 9 | Motore documentale avanzato (PDF lunghi, scansioni, tabelle) | PARZIALE: Biblioteca v230/v262, scanner v230 | A | Prova isolata: OCRmyPDF/PaddleOCR-VL solo come idee (server); sul telefono Tesseract/visione dell'IA |
 | 10 | Analisi dei contratti (clausole, scadenze, rischi) | FATTO v276 (Altro → Contratti; da provare su contratti veri) | M | Usa il motore (9) + tecnico avvocato; solo informazione |
 | 11 | Documenti scansionati letti con la visione dei modelli | DA PROVARE sul telefono | M | Come riga 16 |
-| 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE: Wiki v263 (norme, documenti, Comuni) | M | Manca: sentenze e messaggi; ricerca per significato (BGE-M3 = idea, da provare piccolo) |
+| 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE v263/v290 | M | Fatti: norme, documenti, Comuni, sentenze che citano ogni norma (v290). Restano: messaggi delle pratiche e ricerca per significato (embedding, da provare sul telefono) |
 | 13 | Memoria permanente con fonte e data di validità | FATTO v238 (fatti con stato) + PARZIALE | M | Aggiungere la fonte a ogni fatto |
 | 14 | Ricerca universale | FATTO v272 per pratiche + Biblioteca + notizie (barra Home, «trova ovunque …»); Wiki e norme non ancora dentro | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
 | 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |

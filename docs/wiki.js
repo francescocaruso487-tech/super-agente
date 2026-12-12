@@ -42,6 +42,13 @@
     try { localStorage.setItem("wiki_ref", JSON.stringify(nuova)); } catch (e) { /* senza memoria */ }
     const N = new Map();
     for (const d of docs) for (const x of d.norme) { const n = N.get(x.key) || { key: x.key, nome: x.nome, docs: [], volte: 0 }; n.docs.push({ id: d.id, volte: x.volte }); n.volte += x.volte; N.set(x.key, n); }
+    // v290: sentenze del TAR e del Consiglio di Stato (data/sentenze.json, scritto dal bot) che citano ogni norma
+    try {
+      const SJ = await (await fetch("data/sentenze.json", { cache: "no-store" })).json();
+      (SJ.sentenze || []).slice(0, 600).forEach((x) => {
+        estrai(`${x.oggetto || ""} ${x.estratto || ""}`).forEach((y) => { const n = N.get(y.key); if (!n) return; (n.sent = n.sent || []).push({ t: `${x.sede || ""} n. ${x.num || ""} del ${String(x.data || "").split("-").reverse().join("/")}`, link: x.link || x.url || "" }); });
+      });
+    } catch (e) { /* senza sentenze il Wiki funziona uguale */ }
     const PR = (get("ass_pratiche", []) || []).filter((p) => p && p.id), pratiche = PR.map((p) => ({ id: p.id, titolo: p.titolo || "(senza titolo)", comune: ((p.imm || {}).comune || "").trim(), stato: p.stato }));
     const C = new Map();
     const com = (nome) => { const k = nc(nome); if (!k) return null; if (!C.has(k)) C.set(k, { k, nome: String(nome).trim(), docs: [], pratiche: [] }); return C.get(k); };
@@ -80,7 +87,7 @@
     else if (!G.docs.length) corpo = `<p class="ass-vuoto">La Biblioteca è vuota: carica qualche documento (norme, regolamenti, prezzari) e qui compaiono i collegamenti.</p>`;
     else if (S.vista === "norme") {
       const L = G.norme.filter((n) => !q || nc(n.nome).includes(q) || n.docs.some((x) => nc(nomeDoc(G, x.id)).includes(q)));
-      corpo = (L.length ? L.slice(0, 80).map((n) => riga(`📜 <b>${esc(n.nome)}</b>`, `citata in ${n.docs.length} document${n.docs.length === 1 ? "o" : "i"}`, `data-wk-n="${esc(n.key)}"`) + (S.aperto === n.key ? `<div class="bib-ed">${n.docs.map((x) => `<button class="mini" data-wk-d="${esc(x.id)}">${esc(nomeDoc(G, x.id))} (${x.volte}×)</button>`).join(" ")}</div>` : "")).join("") : `<p class="ass-vuoto">Nessuna norma riconosciuta nei testi${q ? " per questa ricerca" : ""}.</p>`);
+      corpo = (L.length ? L.slice(0, 80).map((n) => riga(`📜 <b>${esc(n.nome)}</b>`, `citata in ${n.docs.length} document${n.docs.length === 1 ? "o" : "i"}`, `data-wk-n="${esc(n.key)}"`) + (S.aperto === n.key ? `<div class="bib-ed">${n.docs.map((x) => `<button class="mini" data-wk-d="${esc(x.id)}">${esc(nomeDoc(G, x.id))} (${x.volte}×)</button>`).join(" ")}${(n.sent || []).length ? `<p class="ass-nota">⚖️ Sentenze che la citano (${n.sent.length}): ${n.sent.slice(0, 6).map((z) => (z.link ? `<a href="${esc(z.link)}" target="_blank" rel="noopener">${esc(z.t)}</a>` : esc(z.t))).join(" · ")}</p>` : ""}</div>` : "")).join("") : `<p class="ass-vuoto">Nessuna norma riconosciuta nei testi${q ? " per questa ricerca" : ""}.</p>`);
       if (G.buchi.length && !q) corpo += `<h3 class="bib-h">⚠️ Citate ma non in Biblioteca</h3>` + G.buchi.slice(0, 12).map((n) => `<p class="ass-nota">${esc(n.nome)}: citata in ${n.docs.length} documenti. Carica il testo per far citare ai tecnici l'articolo giusto.</p>`).join("");
     } else if (S.vista === "docs") {
       const L = G.docs.filter((d) => !q || nc(d.nome).includes(q));
