@@ -1238,3 +1238,6 @@ Se AICore risponde con un errore interno (NullPointerException) la Diagnosi lo s
 
 ## v315 — 12/12/2026 — Pannello Aspetto (stile Good Lock)
 Altro → Impostazioni → Aspetto: testo e densità separati per Home, Notizie, Studio, Cerca e Altro, angoli più o meno tondi, barra in basso senza scritte o compatta, tasto Ripristina il predefinito. Prova aspetto.py.
+
+## v316 — 12/12/2026 — Riquadri della Home a misura tua
+Pressione lunga su un riquadro della Home: Compatto / Normale / Largo, Sposta su/giù, Nascondi; «Ordine automatico» e il ripristino di Aspetto riportano tutto al predefinito. Prova home_riquadri.py.

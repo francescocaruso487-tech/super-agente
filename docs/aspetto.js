@@ -44,7 +44,7 @@
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
-    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); applica(); render(); return; }
+    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-d]")) { a.d[t.dataset.aspD] = +t.dataset.v; salva(a); applica(); render(); }
   });
   document.addEventListener("input", (e) => {

@@ -155,7 +155,7 @@
     }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
-    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
       + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
     if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
   }
@@ -173,6 +173,31 @@
     if (P.ord) { const ord = [...P.ord, ...TUTTI.filter((x) => !P.ord.includes(x))]; scrivi("home_w", { ord, off: P.off }); } else localStorage.removeItem("home_w");
     scrivi("home_prof", k); disegna();
   }
+  // 📐 v316 riquadri a misura tua (idea da Good Lock/Home Up): tenendo premuto un riquadro si sceglie Compatto, Normale o Largo, si nasconde o si sposta.
+  const dimRiq = (k) => { const z = leggi("home_sz", {}); return z[k] === 0 || z[k] === 2 ? z[k] : 1; };
+  function impostaDim(k, v) { const z = leggi("home_sz", {}); if (v === 1) delete z[k]; else z[k] = v; scrivi("home_sz", z); disegna(); }
+  function chiudiMenuRiq() { const m = $("#hm-menu-riq"); if (m) m.remove(); }
+  function menuRiq(k) {
+    chiudiMenuRiq(); const sec = $(`#home-box [data-hm-w="${k}"]`); if (!sec || k === "barra") return;
+    const S = studio(), O = ordine(S), i = O.ord.indexOf(k), z = dimRiq(k), m = document.createElement("div"); m.id = "hm-menu-riq"; m.className = "hm-menu-riq";
+    m.innerHTML = `<b>${esc(NOMI[k] || k)}</b><div class="hm-es">${[[0, "Compatto"], [1, "Normale"], [2, "Largo"]].map(([v, t]) => `<button class="chip${z === v ? " on" : ""}" data-hm-dim="${k}" data-v="${v}">${t}</button>`).join("")}</div><div class="hm-es"><button class="chip" data-hm-muovi="${k}" data-v="-1"${i <= 0 ? " disabled" : ""}>Sposta su</button><button class="chip" data-hm-muovi="${k}" data-v="1"${i >= O.ord.length - 1 ? " disabled" : ""}>Sposta giù</button><button class="chip" data-hm-nascondi="${k}">Nascondi</button><button class="chip" data-hm-chiudi-menu>Chiudi</button></div>`;
+    sec.insertBefore(m, sec.firstChild.nextSibling);
+  }
+  let premuto = null;
+  document.addEventListener("pointerdown", (e) => {
+    const sec = e.target.closest && e.target.closest("#home-box .hm-w[data-hm-w]"); if (!sec || e.target.closest("button,input,textarea,a,select,.hm-menu-riq")) return;
+    const k = sec.dataset.hmW; clearTimeout(premuto); premuto = setTimeout(() => { premuto = null; if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) { /* ok */ } menuRiq(k); }, 550);
+  });
+  ["pointerup", "pointermove", "pointercancel", "scroll"].forEach((t) => document.addEventListener(t, () => { if (premuto) { clearTimeout(premuto); premuto = null; } }, true));
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-dim], #home-box [data-hm-muovi], #home-box [data-hm-nascondi], #home-box [data-hm-chiudi-menu]"); if (!t) return;
+    const d = t.dataset;
+    if (d.hmDim) { impostaDim(d.hmDim, +d.v); return; }
+    if (d.hmChiudiMenu != null) { chiudiMenuRiq(); return; }
+    const S = studio(), O = ordine(S);
+    if (d.hmMuovi) { const i = O.ord.indexOf(d.hmMuovi), j = i + (+d.v), o = O.ord.slice(); if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; salvaOrd(o, O.off); return; }
+    if (d.hmNascondi) { const off = O.off.filter((x) => x !== d.hmNascondi); off.push(d.hmNascondi); salvaOrd(O.ord, off); }
+  });
   function salvaOrd(ord, off) { scrivi("home_w", { ord, off }); disegna(); }
 
   document.addEventListener("submit", (e) => {
@@ -214,7 +239,7 @@
     if (d.hmProf) { applicaProfilo(d.hmProf); return; }
     if (d.hmPers != null) { pers = true; disegna(); window.scrollTo(0, 0); return; }
     if (d.hmFine != null) { pers = false; disegna(); return; }
-    if (d.hmAuto != null) { localStorage.removeItem("home_w"); localStorage.removeItem("home_prof"); pers = false; disegna(); return; }
+    if (d.hmAuto != null) { localStorage.removeItem("home_w"); localStorage.removeItem("home_prof"); localStorage.removeItem("home_sz"); pers = false; disegna(); return; }
     if (d.hmSu != null || d.hmGiu != null) { const i = +(d.hmSu != null ? d.hmSu : d.hmGiu), j = d.hmSu != null ? i - 1 : i + 1, o = O.ord.slice(); if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; salvaOrd(o, O.off); return; }
     if (d.hmOn) { const off = O.off.filter((k) => k !== d.hmOn); if (!t.checked) off.push(d.hmOn); salvaOrd(O.ord, off); return; }
   });
