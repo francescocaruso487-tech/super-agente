@@ -1,0 +1,11 @@
+{
+  "name": "super-agente-guscio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Guscio Android (Capacitor) che apre Super Agente: l'app vera resta quella di docs/, qui ci sono solo i pezzi nativi",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}

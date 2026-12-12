@@ -1,0 +1,14 @@
+{
+  "appId": "it.superagente.studio",
+  "appName": "Super Agente",
+  "webDir": "www",
+  "server": {
+    "url": "https://francescocaruso487-tech.github.io/super-agente/",
+    "cleartext": false,
+    "allowNavigation": ["francescocaruso487-tech.github.io", "*.github.io", "ntfy.sh", "api.telegram.org", "*.workers.dev"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": true
+  }
+}
