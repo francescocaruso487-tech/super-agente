@@ -20,15 +20,15 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 5 | Radar delle novità | FATTO v230, v232 | M | GitHub, GitLab, Hugging Face (Codeberg dà 429 dai server: saltata) |
 | 6 | Notizie smistate per significato | Vedi riga 42 | M | |
 | 7 | Auto: costo totale di possesso | FATTO v241 | M | Calcolatore «Costo vero di un'auto» (costo al km); confronto tra modelli in tabella: da fare (n. 21) |
-| 8 | Alleggerire `assistenti.js` e catasto su richiesta | DA FARE | M | Lavoro tecnico, più avanti |
-| 9 | Voce italiana offline (Piper/sherpa-onnx) | DA FARE | B | ~60 MB da scaricare; oggi voce del telefono |
+| 8 | Alleggerire `assistenti.js` e catasto su richiesta | IN CORSO (un pezzo per versione) | M | I moduli nuovi sono tutti in file propri (orchestra, famiglia, contratti, ricerca…); `assistenti.js` si spezza solo quando si tocca la parte interessata, con le prove in verde |
+| 9 | Voce italiana offline (Piper/sherpa-onnx) | DA PROVARE ISOLATO (non nell'app) | B | ~60 MB da scaricare e una libreria WASM nuova: non verificabile dal container; oggi si usa la voce del telefono. Si fa solo con un via esplicito dopo la prova sul telefono |
 | 10 | Mappe offline PMTiles + piani altri Comuni | PARZIALE | B | PUC per Comune v235 (archivio, non servizio ufficiale). Mappe senza internet FATTO v247 (zone ricordate, tetto 6k-150k immagini, dettaglio normale/ampio, togli zona; `offline.js`). PMTiles NON adottato: servirebbe costruire a parte le tavole vettoriali della Campania e una libreria nuova, non verificabile da qui. Resta DA FARE: altri Comuni |
 | 11 | Home dinamica «centro di comando» | FATTO v229 | A | Riquadri personalizzabili. Da migliorare: schede che cambiano per ora e urgenze |
 | 12 | Catalogo tecnologie (Research Lab) | PARZIALE v232, v239 | M | Radar + Catalogo strumenti dell'app. Schedatura automatica dei repo del Radar con decisione: da fare |
-| 13 | Gestore risorse (batteria, lavori a tappe) | PARZIALE | M | `getBattery` già in locale.js (modelli pesanti solo in carica). Lavori che riprendono: da fare |
+| 13 | Gestore risorse (batteria, lavori a tappe) | FATTO v264/v269 | M | Modelli pesanti solo in carica; gli Incarichi riprendono dai passi non finiti («Riprendi») |
 | 14 | Fatti con data di validità | FATTO v238 | M | Attuale / superato / da verificare |
 | 15 | Lista compiti dei tecnici + conferma prima di azioni rischiose | FATTO v267 (v236 livelli e registro) | M | «Azioni da approvare» ora ha «I tecnici aspettano te» (Sì/Dopo/No alle richieste dei tecnici di tutte le pratiche) e «Compiti ancora aperti nelle pratiche» |
-| 16 | Documenti complessi letti meglio | DA FARE | M | Titoli/tabelle/formule con pdf.js e IA con la vista |
+| 16 | Documenti complessi letti meglio | DA PROVARE sul telefono | M | Contratti (v276), tabelle da foto (v279), documenti con la vista dei modelli (Gemini) ci sono; la qualità su PDF veri va vista da Francesco |
 | 17 | Barra universale «chiedi o comanda» (FunctionGemma) | PARZIALE v249, v267 | A | Frasi libere SENZA IA (`comandi.js`): apri la pratica X, aggiungi un compito (data capita), ricordami di…, scrivi nella pratica, cosa scade, pratiche ferme, chi aspetta il cliente, compiti aperti, cantieri. Da fare: capire frasi più libere con un piccolo modello locale (FunctionGemma) |
 | 18 | IA giusta per il compito | FATTO v229, v234 | A | Locale per i riservati, staffetta, corsia veloce v224 |
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
@@ -46,14 +46,14 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 31 | Domanda complessa a più tecnici | FATTO v253 | M | Altro → Dossier a più tecnici (`dossier.js`): 2-4 tecnici rispondono col web, il capo scrive la sintesi (concordano/divergono/cosa fare/da verificare). Parte solo a richiesta; non parte in modalità riservata. Da provare con IA vere sul telefono |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
 | 33 | Tabelle da relazioni lunghe in Excel | PARZIALE v255 | M | Altro → Testo in tabella per Excel (`tabelle.js`): incolli un elenco/tabella (o scegli un documento della Biblioteca), colonne trovate da sole, totali, file .xlsx vero (v257) o .csv. Da fare: tabelle dalle foto dello scanner (serve l'OCR delle tabelle) |
-| 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
-| 35 | Visore 3D multi-formato | DA FARE | B | Oggi solo IFC (v214) |
+| 34 | Laboratorio dati (DuckDB-WASM) | SCARTATA 12/12 | B | Libreria da vari MB, il lavoro tabellare lo coprono Testo in tabella, Confronto e Registri |
+| 35 | Visore 3D multi-formato | RIMANDATA | B | Oggi solo IFC (v214). Altri formati (GLB, OBJ, nuvole di punti) richiedono librerie nuove; si riapre se arriva un file vero da aprire |
 | 36 | Confini ISTAT | FATTO v286 | B | Tutte le 20 regioni, un file ciascuna, caricate solo dove guarda la mappa (da zoom 9). Il primo giro del bot le scrive: da controllare domani |
 | 37 | Archivio del territorio per zona | CHIUSA 12/12 | B | Coperto da: Biblioteca con documenti per Comune (v235), confini e dati di zona (v286), rapporto di zona (v246). Un archivio vettoriale a parte (PMTiles) è SCARTATO: serve una libreria nuova non verificabile dal container |
 | 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
 | 39 | Archivio persistente + avviso spazio | FATTO (verificato 12/12) | M | `navigator.storage.persist()` è chiamato in app.js, biblioteca.js e locale.js; avviso spazio nel riquadro Salute (v231) |
 | 40 | README e inventario aggiornati | PARZIALE (11/12, indietro al 12/12) | M | README riscritto l'11/12; mancano Missioni, Backup completo, Wiki, Cantiere, IA sul telefono, Finanza, Approvazioni. Da aggiornare a ogni strumento nuovo |
-| 41 | Lettura PDF a voce | DA FARE | B | Va con la voce (n. 9) |
+| 41 | Lettura PDF a voce | Segue la riga 9 | B | Oggi: «Leggi ad alta voce» con la voce del telefono nella chat |
 
 ## 2. Seconda e terza tornata (3 priorità, 93 punti, specifica master)
 
@@ -93,7 +93,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Registri: foto e voce dentro le voci, POS/PSC e documenti d'accesso, subappaltatori e squadre, magazzino e ordini fornitori, inventario attrezzature, report fotografici, contabilità lavori e SAL | DA FARE | M | Seguito dei registri |
 | Regole «se succede X, avvisami» con storico (compiti in scadenza, pratica ferma, attesa cliente, scadenze dei registri, novità con una parola) | FATTO v243 | M | Altro → Regole automatiche; girano con l'app aperta (avvio e ogni 30 min), solo avvisi, notifica senza nomi di clienti. Ad app chiusa: le stesse regole nell'ufficio H24 del Worker e azioni oltre l'avviso (con approvazione): DA FARE |
 | Analisi clausole di contratto | DA FARE | M | |
-| Diagrammi da testo (Mermaid), organigrammi | DA FARE | B | |
+| Diagrammi da testo (Mermaid), organigrammi | SCARTATA 12/12 | B | Vedi riga 23 |
 | Reranker e valutazione risposte (RAGAS) | IDEA | B | |
 | Server/PC: ERPNext, Dolibarr, Kestra, Temporal, Airflow, n8n, Grafana, Prometheus, Sentry, Qdrant, OpenSearch, Vault, Backstage, QGIS Server, PostGIS, GeoNode, Docling, MinerU, Marker | SCARTATA | | Non girano dal telefono; solo idee di metodo |
 | FreeCAD, CalculiX, Code_Aster, OpenFOAM, Elmer, EnergyPlus, Blender, GIMP | SCARTATA | | Servono il PC |
@@ -195,12 +195,12 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 |---|---|---|---|---|
 | 9 | Motore documentale avanzato (PDF lunghi, scansioni, tabelle) | PARZIALE: Biblioteca v230/v262, scanner v230 | A | Prova isolata: OCRmyPDF/PaddleOCR-VL solo come idee (server); sul telefono Tesseract/visione dell'IA |
 | 10 | Analisi dei contratti (clausole, scadenze, rischi) | FATTO v276 (Altro → Contratti; da provare su contratti veri) | M | Usa il motore (9) + tecnico avvocato; solo informazione |
-| 11 | Documenti scansionati letti con la visione dei modelli | PARZIALE (Gemini/modelli con immagini) | M | Dopo 9 |
+| 11 | Documenti scansionati letti con la visione dei modelli | DA PROVARE sul telefono | M | Come riga 16 |
 | 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE: Wiki v263 (norme, documenti, Comuni) | M | Manca: sentenze e messaggi; ricerca per significato (BGE-M3 = idea, da provare piccolo) |
 | 13 | Memoria permanente con fonte e data di validità | FATTO v238 (fatti con stato) + PARZIALE | M | Aggiungere la fonte a ogni fatto |
 | 14 | Ricerca universale | FATTO v272 per pratiche + Biblioteca + notizie (barra Home, «trova ovunque …»); Wiki e norme non ancora dentro | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
 | 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |
-| 16 | Lettura dei PDF a voce (italiano offline) | DA FARE | B | Piper/sherpa-onnx da provare isolato (già idea 9 della tornata ChatGPT) |
+| 16 | Lettura dei PDF a voce (italiano offline) | Segue la riga 9 | B | |
 
 ### Fase 3 — Lavoro concreto (priorità M)
 | N. | Voce | Stato | Note |
@@ -211,7 +211,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 20 | Rapporti fotografici e contabilità | PARZIALE v282 (rapporto del periodo con foto); contabilità = SAL e costi di v266 | Dopo 18 |
 | 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 + v285 (ore stimate, capacità, piano di oggi) | Mancano dipendenze e spostamento date con approvazione |
 | 22 | Prezzari con aggiornamento da fonti pubbliche | DA STUDIARE | Fonti da cercare una per una (come per i PUC) |
-| 23 | Diagrammi Mermaid | IDEA/DA PROVARE | Libreria piccola; prova isolata |
+| 23 | Diagrammi Mermaid | SCARTATA 12/12 | Libreria grossa per un uso raro; i confronti e il piano di oggi coprono i bisogni |
 | 24 | Rapporti di zona migliori | FATTO v246/v286 | Il rapporto include scheda del luogo (zona sismica e climatica, vincoli), piani del Comune, novità, sentenze, appalti. Mappa e foto dentro il rapporto: DA PROVARE sul telefono |
 
 ### Fase 4 — Settori nuovi (priorità M, a mano a mano)
@@ -239,12 +239,12 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | 38 | Ufficio H24 più completo | PARZIALE v197/v219/v226 | |
-| 39 | Regole anche nel Worker con l'app chiusa (e regole finanza fuori da Telegram) | DA FARE | Cambia il codice del Worker (workflow «Aggiorna il ponte») |
+| 39 | Regole anche nel Worker con l'app chiusa (e regole finanza fuori da Telegram) | CHIUSA 12/12 (verificato nel codice) | Il Worker manda già ogni mattina il buongiorno con scadenze entro 3 giorni, pratiche ferme da oltre 10 giorni e urgenti (`buongiornoTg`), anche con l'app chiusa. Le regole personalizzate restano nell'app (usano dati locali). Finanza: la chat finita dal Worker usa le istruzioni costruite dall'app e l'avvertenza fissa la aggiunge l'app quando mostra la risposta (`Finanza.sotto`); su Telegram la aggiunge il Worker (`TG_AVV`) |
 | 40 | Pannello unico delle attività automatiche | PARZIALE: registro v236, salute v231 | |
 | 41 | Bus di eventi più integrato | PARZIALE: `Eventi` v243 | |
 | 42 | Notizie per significato | PARZIALE v230 + DA PROVARE | Vicende raggruppate per somiglianza di titolo; il raggruppamento per significato con il modello da 120 MB (multilingual-e5, già nell'app per gli abbinamenti) è da provare sul telefono vero: non verificabile dal container |
 | 43 | Fonti RSS di settore | CHIUSA 12/12 | Verificato: fisco (Agenzia Entrate, MEF, Fisco Oggi, ItaliaOggi), lavoro (INPS, INAIL, Ispettorato, Ministero del Lavoro, Consulenti del Lavoro), energia (ENEA, GSE) sono già tra le 329 fonti; altri mestieri (HR, marketing) NON aggiunti: servirebbero schede e aree nuove, da riaprire se Francesco li chiede |
-| 44 | Gestione risorse (batteria, spazio; niente temperatura/RAM) | PARZIALE: gestore IA v264 | |
+| 44 | Gestione risorse (batteria, spazio; niente temperatura/RAM) | FATTO v264 | |
 
 ### Fase 7 — Radar / Atlante delle tecnologie
 | N. | Voce | Stato | Note |
@@ -262,7 +262,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 ### Codice e qualità
 | Voce | Stato | Note |
 |---|---|---|
-| Spezzare `assistenti.js` a poco a poco (mai tutto insieme) | DA FARE | Un pezzo per versione, con le prove in verde |
+| Spezzare `assistenti.js` a poco a poco | IN CORSO | Vedi riga 8 |
 | Riscrivere i 7 test vecchi rotti | CHIUSA 12/12 | Vedi riga «Test già rotti»: archiviati o sistemati, nessun controllo indebolito |
 | Un solo comando che lancia tutte le prove | FATTO 12/12 | `python3 replica/test/tutte.py` (avvia da solo i server, 166 prove in circa 35 minuti; `--veloce` e filtri per nome); prove collegate ai workflow: DA FARE |
 | Inventario dei dati nel backup + verifica del ripristino completo | PARZIALE v261 | |
