@@ -1175,3 +1175,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v294 — 12/12/2026 — Diario errori con stato
 - Nessun errore viene più nascosto: ognuno resta finché lo cancelli (uno alla volta o «Svuota») e mostra «da correggere» o «corretto nella vN» (tabella CORREZIONI in home.js, da aggiornare a ogni correzione). Tolto il filtro della v293. Prova: home_widget.py.
+
+## v295 — 12/12/2026 — Secondo cervello: ricerca con parole affini, Wiki Pratiche
+- ricerca.js: gruppi di parole affini del mestiere (condono = sanatoria = accertamento di conformità), sentenze e norme del Wiki dentro «trova ovunque». wiki.js: vista Pratiche (norme citate nei fatti/note/compiti e documenti che ne parlano). Prova: secondo_cervello.py (8918). Embeddings veri non fatti (modello da scaricare, da provare sul telefono).

@@ -196,7 +196,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 9 | Motore documentale avanzato (PDF lunghi, scansioni, tabelle) | FATTO nelle parti fattibili (v230/v262/v276/v279) | OCRmyPDF/PaddleOCR-VL: SCARTATI (server) |
 | 10 | Analisi dei contratti (clausole, scadenze, rischi) | FATTO v276 (Altro → Contratti; da provare su contratti veri) | M | Usa il motore (9) + tecnico avvocato; solo informazione |
 | 11 | Documenti scansionati letti con la visione dei modelli | DA PROVARE sul telefono | M | Come riga 16 |
-| 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE v263/v290 | M | Fatti: norme, documenti, Comuni, sentenze che citano ogni norma (v290). Restano: messaggi delle pratiche e ricerca per significato (embedding, da provare sul telefono) |
+| 12 | Wiki semantica (sentenze, messaggi delle pratiche) | FATTO v295 (parole affini, norme delle pratiche, sentenze e Wiki nella ricerca); embeddings veri DA PROVARE sul telefono | M | Fatti: norme, documenti, Comuni, sentenze che citano ogni norma (v290). Restano: messaggi delle pratiche e ricerca per significato (embedding, da provare sul telefono) |
 | 13 | Memoria permanente con fonte e data di validità | FATTO v238 | Ogni fatto ha stato, fonte e data |
 | 14 | Ricerca universale | FATTO v272 per pratiche + Biblioteca + notizie (barra Home, «trova ovunque …»); Wiki e norme non ancora dentro | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
 | 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |

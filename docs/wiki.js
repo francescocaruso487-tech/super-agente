@@ -49,7 +49,11 @@
         estrai(`${x.oggetto || ""} ${x.estratto || ""}`).forEach((y) => { const n = N.get(y.key); if (!n) return; (n.sent = n.sent || []).push({ t: `${x.sede || ""} n. ${x.num || ""} del ${String(x.data || "").split("-").reverse().join("/")}`, link: x.link || x.url || "" }); });
       });
     } catch (e) { /* senza sentenze il Wiki funziona uguale */ }
-    const PR = (get("ass_pratiche", []) || []).filter((p) => p && p.id), pratiche = PR.map((p) => ({ id: p.id, titolo: p.titolo || "(senza titolo)", comune: ((p.imm || {}).comune || "").trim(), stato: p.stato }));
+    const PR = (get("ass_pratiche", []) || []).filter((p) => p && p.id);
+    // v295: norme citate nei fatti, nelle note e nei compiti di ogni pratica (i messaggi della chat restano fuori: sono già nella memoria a strati)
+    const normePr = {}; PR.forEach((p) => { const tx = [p.titolo, p.note, ...(p.fatti || []).map((f) => (typeof f === "string" ? f : f && f.t) || ""), ...(p.compiti || []).map((c) => (c && c.t) || "")].join("\n"); normePr[p.id] = estrai(tx).map((x) => x.key); });
+    PR.forEach((p) => (normePr[p.id] || []).forEach((k) => { let n = N.get(k); if (!n) { const m = k.match(/^(\w+) (\d+)\/(\d{4})$/), et = { DPR: "D.P.R.", DLGS: "D.Lgs.", LR: "L.R.", DM: "D.M.", L: "L." }[m && m[1]] || ""; n = { key: k, nome: `${et} ${m ? m[2] + "/" + m[3] : k}`, docs: [], volte: 0 }; N.set(k, n); } (n.pr = n.pr || []).push(p.id); }));
+    const pratiche = PR.map((p) => ({ id: p.id, titolo: p.titolo || "(senza titolo)", comune: ((p.imm || {}).comune || "").trim(), stato: p.stato, norme: normePr[p.id] || [] }));
     const C = new Map();
     const com = (nome) => { const k = nc(nome); if (!k) return null; if (!C.has(k)) C.set(k, { k, nome: String(nome).trim(), docs: [], pratiche: [] }); return C.get(k); };
     docs.forEach((d) => { const c = com(d.comune); if (c) c.docs.push(d.id); });
@@ -84,22 +88,28 @@
     const tab = (k, et) => `<button class="chip${S.vista === k ? " on" : ""}" data-wk-v="${k}">${et}</button>`, q = nc(S.q);
     let corpo = "";
     if (!G) corpo = `<p class="ass-nota">⏳ Leggo i documenti della Biblioteca…</p>`;
-    else if (!G.docs.length) corpo = `<p class="ass-vuoto">La Biblioteca è vuota: carica qualche documento (norme, regolamenti, prezzari) e qui compaiono i collegamenti.</p>`;
+    else if (!G.docs.length && S.vista !== "pratiche") corpo = `<p class="ass-vuoto">La Biblioteca è vuota: carica qualche documento (norme, regolamenti, prezzari) e qui compaiono i collegamenti.</p>`;
     else if (S.vista === "norme") {
       const L = G.norme.filter((n) => !q || nc(n.nome).includes(q) || n.docs.some((x) => nc(nomeDoc(G, x.id)).includes(q)));
-      corpo = (L.length ? L.slice(0, 80).map((n) => riga(`📜 <b>${esc(n.nome)}</b>`, `citata in ${n.docs.length} document${n.docs.length === 1 ? "o" : "i"}`, `data-wk-n="${esc(n.key)}"`) + (S.aperto === n.key ? `<div class="bib-ed">${n.docs.map((x) => `<button class="mini" data-wk-d="${esc(x.id)}">${esc(nomeDoc(G, x.id))} (${x.volte}×)</button>`).join(" ")}${(n.sent || []).length ? `<p class="ass-nota">⚖️ Sentenze che la citano (${n.sent.length}): ${n.sent.slice(0, 6).map((z) => (z.link ? `<a href="${esc(z.link)}" target="_blank" rel="noopener">${esc(z.t)}</a>` : esc(z.t))).join(" · ")}</p>` : ""}</div>` : "")).join("") : `<p class="ass-vuoto">Nessuna norma riconosciuta nei testi${q ? " per questa ricerca" : ""}.</p>`);
+      corpo = (L.length ? L.slice(0, 80).map((n) => riga(`📜 <b>${esc(n.nome)}</b>`, `citata in ${n.docs.length} document${n.docs.length === 1 ? "o" : "i"}${n.pr ? ` e in ${n.pr.length} pratic${n.pr.length === 1 ? "a" : "he"}` : ""}`, `data-wk-n="${esc(n.key)}"`) + (S.aperto === n.key ? `<div class="bib-ed">${n.docs.map((x) => `<button class="mini" data-wk-d="${esc(x.id)}">${esc(nomeDoc(G, x.id))} (${x.volte}×)</button>`).join(" ")}${(n.sent || []).length ? `<p class="ass-nota">⚖️ Sentenze che la citano (${n.sent.length}): ${n.sent.slice(0, 6).map((z) => (z.link ? `<a href="${esc(z.link)}" target="_blank" rel="noopener">${esc(z.t)}</a>` : esc(z.t))).join(" · ")}</p>` : ""}</div>` : "")).join("") : `<p class="ass-vuoto">Nessuna norma riconosciuta nei testi${q ? " per questa ricerca" : ""}.</p>`);
       if (G.buchi.length && !q) corpo += `<h3 class="bib-h">⚠️ Citate ma non in Biblioteca</h3>` + G.buchi.slice(0, 12).map((n) => `<p class="ass-nota">${esc(n.nome)}: citata in ${n.docs.length} documenti. Carica il testo per far citare ai tecnici l'articolo giusto.</p>`).join("");
     } else if (S.vista === "docs") {
       const L = G.docs.filter((d) => !q || nc(d.nome).includes(q));
       corpo = L.slice(0, 80).map((d) => riga(`${d.riservato ? "🔒 " : ""}📄 <b>${esc(d.nome)}</b>`, `${d.norme.length} norme citate${d.comune ? " · " + esc(d.comune) : ""}`, `data-wk-d="${esc(d.id)}"`) + (S.aperto === d.id ? dettaglio(G, d) : "")).join("") || `<p class="ass-vuoto">Nessun documento.</p>`;
       if (G.orfani.length && !q) corpo += `<h3 class="bib-h">Senza collegamenti (${G.orfani.length})</h3><p class="ass-nota">${G.orfani.slice(0, 20).map((d) => esc(d.nome)).join(" · ")}. Mancano norme riconoscibili e il Comune: aggiungi il Comune dalla Biblioteca per collegarli.</p>`;
+    } else if (S.vista === "pratiche") {
+      const L = G.pratiche.filter((p) => p.norme.length && (!q || nc(p.titolo).includes(q) || p.norme.some((k) => nc(k).includes(q))));
+      corpo = L.length ? L.slice(0, 60).map((p) => { const nomi = p.norme.map((k) => (G.norme.find((n) => n.key === k) || { nome: k.replace(/^\w+ /, "") }).nome);
+        const doc = new Set(); p.norme.forEach((k) => { const n = G.norme.find((x) => x.key === k); if (n) n.docs.forEach((x) => doc.add(x.id)); });
+        return riga(`🗂️ <b>${esc(p.titolo)}</b>`, `${nomi.length} norme citate: ${esc(nomi.slice(0, 6).join(", "))}`, `data-wk-p="${esc(p.id)}"`) + (doc.size ? `<p class="ass-nota">In Biblioteca ne parlano: ${[...doc].slice(0, 5).map((i) => esc(nomeDoc(G, i))).join(" · ")}</p>` : `<p class="ass-nota">Nessun documento della Biblioteca le cita: carica i testi di queste norme.</p>`); }).join("")
+        : `<p class="ass-vuoto">Nessuna pratica cita norme nei fatti, nelle note o nei compiti.</p>`;
     } else {
       const L = G.comuni.filter((c) => !q || c.k.includes(q));
       corpo = L.map((c) => riga(`📍 <b>${esc(c.nome)}</b>`, `${c.docs.length} documenti · ${c.pratiche.length} pratiche`, `data-wk-c="${esc(c.k)}"`) + (S.aperto === "c:" + c.k ? `<div class="bib-ed">${c.docs.map((i) => `<button class="mini" data-wk-d="${esc(i)}">📄 ${esc(nomeDoc(G, i))}</button>`).join(" ")}${c.pratiche.map((i) => { const p = G.pratiche.find((x) => x.id === i); return `<button class="mini" data-wk-p="${esc(i)}">📁 ${esc(p ? p.titolo : "pratica")}</button>`; }).join(" ")}</div>` : "")).join("") || `<p class="ass-vuoto">Nessun Comune ancora: indicalo nei documenti (Biblioteca → Comune…) e nell'immobile delle pratiche.</p>`;
     }
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🕸️ Wiki della Biblioteca</b><button class="mini" data-wk-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">I collegamenti sono letti dai testi nel telefono (nessuna IA, niente esce): norme citate, Comuni e pratiche. Ti dice anche quali norme mancano.</p>
-      <div class="hm-es">${tab("norme", "📜 Norme")}${tab("docs", "📄 Documenti")}${tab("comuni", "📍 Comuni")}</div>
+      <div class="hm-es">${tab("norme", "📜 Norme")}${tab("docs", "📄 Documenti")}${tab("comuni", "📍 Comuni")}${tab("pratiche", "🗂️ Pratiche")}</div>
       <label class="ass-chk"><input type="checkbox" id="wk-auto"${S.auto ? " checked" : ""}> Includi anche i documenti automatici (norme, novità, sentenze: più lento)</label>
       <form data-wk-form class="hm-barra"><input id="wk-q" type="search" autocomplete="off" placeholder="Cerca una norma, un documento, un Comune" value="${esc(S.q)}"><button class="hm-vai" aria-label="Cerca">🔍</button></form>
       ${G && G.docs.length ? `<p class="ass-nota">${G.docs.length} documenti · ${G.norme.length} norme · ${G.comuni.length} Comuni</p>` : ""}
