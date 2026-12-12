@@ -151,7 +151,18 @@ def zone_comuni():
     except Exception as e:  # noqa: BLE001
         fonti["sismica_errore"] = str(e)[:200]
     try:
-        g = requests.get("https://api.github.com/gists/ba9bddd3e3c849a473d13b869ca91547", headers=UA, timeout=60).json()
+        import os
+        import time
+        H = dict(UA)
+        if os.environ.get("GITHUB_TOKEN"):
+            H["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+        g = {}
+        for _ in range(3):  # il gist a volte risponde «limite raggiunto»: si riprova
+            g = requests.get("https://api.github.com/gists/ba9bddd3e3c849a473d13b869ca91547", headers=H, timeout=60).json()
+            if "files" in g:
+                break
+            fonti["gist_risposta"] = str(g)[:150]
+            time.sleep(8)
         import csv
         import io
         fonti["file_climatica"] = list(g["files"].keys())
