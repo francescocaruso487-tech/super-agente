@@ -1,0 +1,42 @@
+# v264: Altro → IA sul telefono. Locale (web-llm) è simulato: il browser di prova non ha la scheda grafica.
+# Server: cd docs && python3 -m http.server 8903
+from playwright.sync_api import sync_playwright
+KO = []
+def ok(c, cosa):
+    print(("  ✓ " if c else "  ✗ ") + cosa)
+    if not c: KO.append(cosa)
+INIT = "if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_ultimo_backup',Date.now());}"
+FINTO = """(()=>{
+ const L=window.Locale; window.__tolti=[]; window.__scelti=[]; window.__dentro={'Qwen3.5-4B-q4f16_1-MLC':true,'gemma-4-E2B-it-q4f16_1-MLC':true,'Llama-3.2-3B-Instruct-q4f16_1-MLC':true}; let uso='Qwen3.5-4B-q4f16_1-MLC';
+ L.inMemoria=async()=>({...window.__dentro}); L.webgpu=()=>true; L.scelto=()=>uso;
+ L.banco=()=>({'gemma-4-E2B-it-q4f16_1-MLC':{avvio:3.1,primo:1.2,tps:21.5},'Qwen3.5-4B-q4f16_1-MLC':{avvio:5,primo:2,tps:14}});
+ L.elimina=async(id)=>{window.__tolti.push(id); delete window.__dentro[id];};
+ L.scegli=async(id)=>{window.__scelti.push(id); uso=id;}; L.prepara=async(k,cb)=>{cb&&cb('ok');return {}};
+ L.spazio=async()=>({usato:5*1073741824,quota:900*1073741824,fisso:false}); L.batteria=async()=>({livello:80,carica:false}); L.tieni=async()=>true;
+ return 1})()"""
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT)
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("http://localhost:8903/"); pg.wait_for_timeout(1500)
+    pg.evaluate(FINTO)
+    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.click("[data-gestoreia]"); pg.wait_for_selector("#gi-ov .bib-doc", timeout=10000); pg.wait_for_timeout(400)
+    t = pg.inner_text("#gi-ov")
+    ok(pg.evaluate("document.querySelectorAll('#gi-ov .bib-doc').length") == 8, "i modelli del catalogo sono tutti elencati")
+    ok("Nel telefono: 3 modelli" in t, f"conta i modelli scaricati ({t[t.find('Nel telefono'):t.find('Nel telefono')+50]!r})")
+    ok("Gemma 4 E2B" in t and "21,5 parole al secondo" in t and "È il più veloce".lower() or "Il più veloce che hai provato è Gemma" in t, "il consiglio indica il modello più veloce provato")
+    ok("⭐" in t or "In uso" in t, "si vede quale è in uso")
+    ok("5 GB su 900 GB" in t and "Batteria 80%" in t, "spazio e batteria")
+    pg.click("[data-gi-usa='gemma-4-E2B-it-q4f16_1-MLC']"); pg.wait_for_timeout(800)
+    ok(pg.evaluate("window.__scelti") == ["gemma-4-E2B-it-q4f16_1-MLC"], "«Usa» mette in uso il modello scelto")
+    pg.click("[data-gi-via='Llama-3.2-3B-Instruct-q4f16_1-MLC']"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("window.__tolti") == [], "«Togli» chiede conferma al primo tocco")
+    pg.click("[data-gi-via='Llama-3.2-3B-Instruct-q4f16_1-MLC']"); pg.wait_for_timeout(800)
+    ok(pg.evaluate("window.__tolti") == ["Llama-3.2-3B-Instruct-q4f16_1-MLC"], "al secondo tocco toglie il modello")
+    pg.click("[data-gi-libera]"); pg.wait_for_timeout(300); pg.click("[data-gi-libera]"); pg.wait_for_timeout(800)
+    ok(pg.evaluate("window.__tolti").count("Qwen3.5-4B-q4f16_1-MLC") == 1 and "gemma-4-E2B-it-q4f16_1-MLC" not in pg.evaluate("window.__tolti"), "«Libera spazio» toglie gli altri ma non quello in uso")
+    pg.click("[data-gi-tieni]"); pg.wait_for_timeout(500)
+    ok("Dati protetti" in pg.inner_text("#gi-ov"), "tasto per proteggere i dati")
+    ok(not errs, f"nessun errore ({errs})")
+    b.close()
+print("TUTTO OK" if not KO else f"FALLITO: {KO}")
