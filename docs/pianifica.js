@@ -38,6 +38,19 @@
     });
     return R.sort((a, b) => b.g - a.g);
   }
+  // v285: capacità e piano del giorno. Ore a settimana che hai davvero (ass_pia_cap, 30 se non scrivi niente); durata stimata di un compito = media dalle tue ore
+  // registrate (ore totali / compiti chiusi, tra 15 e 240 minuti), altrimenti 60. Il piano di oggi mette prima i compiti scaduti, poi quelli di oggi, poi per priorità della pratica, fino alle ore del giorno.
+  const capSett = () => { const v = +J("ass_pia_cap", 30); return v > 0 && v <= 100 ? v : 30; };
+  function stimaMin(P, L = ore()) { const chiusi = P.reduce((s, p) => s + p.compiti.filter((c) => c.ok).length, 0), tot = L.reduce((s, x) => s + x.min, 0); return chiusi >= 3 && tot > 0 ? Math.max(15, Math.min(240, Math.round(tot / chiusi))) : 60; }
+  function caricoOre(P, cap = capSett(), ora0 = Date.now()) { const C = carico(P, ora0), m = stimaMin(P); return { m, sett: C.sett.map((x) => ({ da: x.da, n: x.n, ore: Math.round(x.n * m / 6) / 10, troppo: x.n * m / 60 > cap })), ritardoOre: Math.round(C.ritardo * m / 6) / 10 }; }
+  function pianoOggi(P, capGiorno = capSett() / 5, ora0 = Date.now()) {
+    const m = stimaMin(P), oggi0 = giorno(new Date(ora0).toISOString().slice(0, 10)), C = [];
+    P.forEach((p) => p.compiti.filter((c) => !c.ok && c.d && giorno(c.d) <= oggi0 + 0.5 * DAY).forEach((c) => C.push({ pid: p.id, p: p.titolo, t: c.t, d: c.d, prio: p.prio || 2, scad: giorno(c.d) < oggi0 - 0.5 * DAY })));
+    C.sort((x, y) => (y.scad - x.scad) || (x.d < y.d ? -1 : x.d > y.d ? 1 : 0) || (x.prio - y.prio));
+    let usati = 0; const fare = [], resto = [];
+    C.forEach((c) => { if (!fare.length || usati + m <= capGiorno * 60) { fare.push({ ...c, min: m, motivo: c.scad ? "scaduto" : "per oggi" }); usati += m; } else resto.push(c); });
+    return { fare, resto: resto.length, minuti: usati, capMin: Math.round(capGiorno * 60), m };
+  }
   function aggiungiOre(pid, min, nota) {
     min = Math.round(+min); if (!pid || !(min > 0) || min > 24 * 60) throw new Error("scrivi quanti minuti (da 1 a 1440) e scegli la pratica");
     const L = ore(); L.push({ pid, d: new Date().toISOString().slice(0, 10), min, nota: String(nota || "").slice(0, 80) }); W("ass_ore", L.slice(-2000));
@@ -64,6 +77,11 @@
       ${C.ritardo ? `<p><b>${C.ritardo}</b> ${C.ritardo === 1 ? "compito è" : "compiti sono"} già in ritardo.</p>` : ""}
       ${C.sett.map((x, i) => `<div class="ass-gr"><span class="ass-gl">${i ? "dal " + fd(x.da) : "questa settimana"}</span><span class="ass-gb"><i style="left:0;width:${(x.n / mx * 100).toFixed(0)}%"></i></span><small>${x.n}${x.n ? " in " + x.pratiche + (x.pratiche === 1 ? " pratica" : " pratiche") : ""}</small></div>`).join("")}
       ${C.senza ? `<small class="ass-nota">${C.senza} compiti non hanno ancora una data e non sono contati.</small>` : ""}
+      ${(() => { const X = caricoOre(P, capSett()), O = pianoOggi(P); return `<h3 class="bib-h">Quanto lavoro è, rispetto alle tue ore</h3>
+      <p class="ass-nota">Ore a settimana che hai: <input class="ass-in" style="width:5em" type="number" min="5" max="100" data-pia-cap value="${capSett()}"> · un compito conta circa ${hm(X.m)} (${X.m === 60 ? "valore standard" : "dalle tue ore registrate"}).</p>
+      ${X.sett.map((x, i) => `<div class="ass-gr" data-pia-ore><span class="ass-gl">${i ? "dal " + fd(x.da) : "questa settimana"}</span><small>~${String(x.ore).replace(".", ",")} h${x.troppo ? " ⚠️ più delle tue ore: sposta o delega qualcosa" : ""}</small></div>`).join("")}
+      ${X.ritardoOre ? `<small class="ass-nota">Il ritardo da smaltire vale circa ${String(X.ritardoOre).replace(".", ",")} h.</small>` : ""}
+      <h3 class="bib-h">Piano di oggi</h3>${O.fare.length ? O.fare.map((c) => `<div class="bib-r" data-pia-oggi><b>${esc(c.p)}</b> <small class="ass-nota">${c.motivo}</small><br>${esc(c.t)}</div>`).join("") + `<small class="ass-nota">${hm(O.minuti)} su ${hm(O.capMin)} di oggi${O.resto ? " · altri " + O.resto + " rimandabili" : ""}.</small>` : `<p class="ass-nota">Niente di scaduto o in scadenza oggi.</p>`}`; })()}
       <h3 class="bib-h">Linea del tempo</h3>${righe.length ? `<div class="ass-gh"><span></span><span><small>${fd(a)}</small><small>oggi</small><small>${fd(b)}</small></span></div>${righe.map(barra).join("")}<small class="ass-nota">Ogni barra va da quando è nata la pratica all'ultima scadenza; i puntini sono i compiti ancora da fare, la linea blu è oggi.</small>` : `<p class="ass-nota">Nessuna pratica ha compiti con una data.</p>`}
       <h3 class="bib-h">Rischi da guardare</h3>${R.length ? R.slice(0, 15).map((r) => `<div class="bib-r"><b>${r.g === 3 ? "🔴" : r.g === 2 ? "🟠" : "🟡"} ${esc(r.p)}</b><br><span>${esc(r.t)}</span></div>`).join("") : `<p class="ass-nota">Nessun rischio in vista.</p>`}
       <h3 class="bib-h">Ore lavorate</h3>
@@ -86,5 +104,6 @@
     if (b("[data-pia-ok]")) { prova(() => { aggiungiOre(S.pid, ($("[data-pia-min]") || {}).value, ""); S.msg = "Ore aggiunte."; }); }
   });
   document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#pia-ov") && e.target.matches("[data-pia-sel]")) { S.pid = e.target.value; S.msg = ""; render(); } });
-  window.Pianifica = { apri, chiudi, carico, rischi, aggiungiOre, avvia, ferma, totaliOre };
+  document.addEventListener("change", (e) => { if (e.target && e.target.matches && e.target.matches("[data-pia-cap]") && e.target.closest("#pia-ov")) { const v = +e.target.value; if (v >= 5 && v <= 100) { W("ass_pia_cap", v); try { e.target.blur(); } catch (x) { /* già fuori */ } setTimeout(render, 60); } } });
+  window.Pianifica = { stimaMin, caricoOre, pianoOggi, apri, chiudi, carico, rischi, aggiungiOre, avvia, ferma, totaliOre };
 })();

@@ -40,6 +40,18 @@ with sync_playwright() as p:
     ok("già un conteggio" in pg.inner_text("#pia-ov"), "un secondo conteggio non parte")
     pg.click("[data-pia-stop]"); ok("Registrati" in pg.inner_text("#pia-ov"), "si ferma e registra")
     ok(pg.evaluate("JSON.parse(localStorage.ass_ore).length") == 2, "due registrazioni salvate")
+    # v285: ore e piano di oggi
+    r = pg.evaluate("""(()=>{const P=praticheTutte(), k=Pianifica; const O=k.pianoOggi(P, 2, Date.now());
+      const mk=(n,ok)=>Array.from({length:n},(_, i)=>({t:'c'+i,ok:ok,d:ok?'':'2999-01-01'}));
+      return {m0:k.stimaMin(P,[]), m1:k.stimaMin([{compiti:mk(4,true)}],[{min:240}]), m2:k.stimaMin([{compiti:mk(4,true)}],[{min:4000}]), O:O,
+        C:k.caricoOre([{id:'x',titolo:'x',compiti:Array.from({length:40},()=>({t:'t',ok:false,d:new Date(Date.now()+864e5*1).toISOString().slice(0,10)}))}],10)}})()""")
+    ok(r["m0"] == 60 and r["m1"] == 60 and r["m2"] == 240, f"durata stimata: 60 se mancano dati, altrimenti dalle tue ore tra 15 e 240 ({r['m0']}, {r['m1']}, {r['m2']})")
+    ok(r["O"]["fare"] and r["O"]["fare"][0]["motivo"] == "scaduto" and r["O"]["fare"][0]["t"] == "Chiedere la visura", f"il piano di oggi parte dal compito scaduto ({[x['t'] for x in r['O']['fare']]})")
+    ok(r["O"]["minuti"] <= 120 + 60 and len(r["O"]["fare"]) >= 1, "il piano resta dentro le ore del giorno (almeno un compito)")
+    ok(any(x["troppo"] for x in r["C"]["sett"]), "una settimana con 40 compiti su 10 ore è segnalata")
+    ok("Piano di oggi" in pg.inner_text("#pia-ov") and "Quanto lavoro" in pg.inner_text("#pia-ov"), "le sezioni nuove sono nel pannello")
+    pg.fill("[data-pia-cap]", "12"); pg.dispatch_event("[data-pia-cap]", "change"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("localStorage.getItem('ass_pia_cap')") == "12" and pg.input_value("[data-pia-cap]") == "12", "le ore a settimana si salvano")
     pg.click("[data-pia-x]"); ok(pg.query_selector("#pia-ov") is None, "si chiude")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()

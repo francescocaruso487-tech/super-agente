@@ -209,7 +209,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | PARZIALE: Cantiere v266, registri v242, v280 (imprese e mezzi, giornale, lista da ordinare) | Mancano foto/voce nel giornale e ordini con stato |
 | 19 | Documenti di accesso al cantiere in automatico | PARZIALE v282 (lista per impresa, richiesta dei mancanti; non li raccoglie da solo) | Dopo 18 |
 | 20 | Rapporti fotografici e contabilità | PARZIALE v282 (rapporto del periodo con foto); contabilità = SAL e costi di v266 | Dopo 18 |
-| 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 | |
+| 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 + v285 (ore stimate, capacità, piano di oggi) | Mancano dipendenze e spostamento date con approvazione |
 | 22 | Prezzari con aggiornamento da fonti pubbliche | DA STUDIARE | Fonti da cercare una per una (come per i PUC) |
 | 23 | Diagrammi Mermaid | IDEA/DA PROVARE | Libreria piccola; prova isolata |
 | 24 | Rapporti di zona migliori | PARZIALE v246 | Dopo 31-36 |
