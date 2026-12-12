@@ -70,6 +70,24 @@
     localStorage.setItem("ass_cassaforte", JSON.stringify(b)); localStorage.setItem("ass_cass_stato", "chiusa");
   }
 
+  // v304: pacchetto cifrato per portare le chiavi in un'altra app (es. PWA → APK) senza che passino in chiaro: stessa cifratura della cassaforte,
+  // con una parola d'ordine scelta al momento. Include anche l'indirizzo del ponte e la password dell'ufficio H24 (servono per lavorare con lo stesso ufficio).
+  const EXTRA = ["ass_ponte", "ass_h24_pw"];
+  async function pacchetto(pass) {
+    if (String(pass || "").length < 8) throw new Error("la parola d'ordine deve avere almeno 8 caratteri");
+    if (stato() === "chiusa") throw new Error("la cassaforte è chiusa: sbloccala prima (Altro → Cassaforte delle chiavi)");
+    const K = raccogli(); EXTRA.forEach((k) => { const v = localStorage.getItem(k); if (v != null && v !== "") K[k] = v; });
+    if (!Object.keys(K).some((k) => !EXTRA.includes(k))) throw new Error("qui non ci sono chiavi IA da mandare");
+    const salt = crypto.getRandomValues(new Uint8Array(16)), ck = await derivaChiave(pass, salt), blocco = await cifra(ck, salt, K);
+    return { blocco, n: Object.keys(K).length };
+  }
+  async function apriPacchetto(blocco, pass) {
+    if (!blocco || blocco.v !== 1 || !blocco.salt || !blocco.iv || !blocco.d) throw new Error("non è un pacchetto di chiavi");
+    let K; try { K = await decifra(await derivaChiave(String(pass || ""), ub64(blocco.salt), blocco.it || IT), blocco); } catch (e) { throw new Error("parola d'ordine sbagliata"); }
+    const ok = Object.entries(K).filter(([k]) => /^ass_[a-z0-9]*key$/.test(k) || k === "ass_piu" || EXTRA.includes(k));
+    ok.forEach(([k, v]) => localStorage.setItem(k, v)); nota(`Chiavi ricevute da un'altra app (${ok.length})`); return ok.length;
+  }
+
   const S = { msg: "", copiata: false };
   function render() {
     const o = $("#cas-ov"); if (!o) return;
@@ -119,5 +137,5 @@
   });
   window.addEventListener("pagehide", () => { if (CK && stato() === "aperta" && minuti() === 0) blocca().catch(() => {}); });
   setTimeout(chiedi, 1200);
-  window.Cassaforte = { apri, chiudi, abilita, blocca, sblocca, disabilita, scaricaCopia, importaCopia, stato, nomiChiavi, sbloccata: () => !!CK };
+  window.Cassaforte = { pacchetto, apriPacchetto, apri, chiudi, abilita, blocca, sblocca, disabilita, scaricaCopia, importaCopia, stato, nomiChiavi, sbloccata: () => !!CK };
 })();

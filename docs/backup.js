@@ -73,6 +73,8 @@
       <div class="ass-az" style="flex-direction:column;align-items:stretch"><b>🔁 Passa il backup a un altro telefono o all'APK, senza scegliere file</b>
         <small class="ass-nota">1) Nell'app dove hai i dati tocca «Manda al ponte»: ottieni un codice, già copiato. 2) Nell'altra app incolla il codice qui sotto e tocca «Prendi dal ponte». Serve il ponte Cloudflare; il file sparisce dopo 1 ora.</small>
         <div class="ass-az"><button class="mini" data-bk-invia${S.corso ? " disabled" : ""}>📤 Manda al ponte</button></div>
+        <small class="ass-nota">🔑 Le chiavi delle IA NON stanno nel backup. Per portarle: scegli una parola d'ordine (almeno 8 caratteri, la ricordi tu) e tocca «Manda le chiavi»: viaggiano cifrate.</small>
+        <input type="password" id="bk-kpw" placeholder="Parola d'ordine per le chiavi" autocomplete="off" value="${esc(S.kpw || "")}"><div class="ass-az"><button class="mini" data-bk-chiavi${S.corso ? " disabled" : ""}>🔑 Manda le chiavi (cifrate)</button></div>
         ${S.codice ? `<code style="word-break:break-all;user-select:all">${esc(S.codice)}</code>` : ""}
         <textarea id="bk-cod" rows="2" placeholder="Incolla qui il codice (SA1|…)" style="width:100%">${esc(S.cod || "")}</textarea>
         <div class="ass-az"><button class="mini on" data-bk-prendi${S.corso ? " disabled" : ""}>📥 Prendi dal ponte</button></div></div>
@@ -111,7 +113,7 @@
   });
   // v302: passaggio via ponte (Worker Cloudflare): pezzi da 18 MB, codice di 20 caratteri esadecimali
   const PEZZO = 18e6, leg = (k) => { try { const v = localStorage.getItem(k); return v == null ? "" : JSON.parse(v); } catch (e) { return ""; } };
-  document.addEventListener("input", (e) => { if (e.target.id === "bk-cod") S.cod = e.target.value; });
+  document.addEventListener("input", (e) => { if (e.target.id === "bk-cod") S.cod = e.target.value; if (e.target.id === "bk-kpw") S.kpw = e.target.value; });
   document.addEventListener("click", async (e) => {
     const c = e.target.closest && e.target.closest("#bk-ov"); if (!c || S.corso) return;
     if (e.target.closest("[data-bk-invia]")) {
@@ -131,13 +133,32 @@
       } catch (x) { S.msg = "Non sono riuscito a mandarlo: " + (x && x.message ? x.message : "errore"); }
       S.corso = false; render(); return;
     }
+    if (e.target.closest("[data-bk-chiavi]")) {
+      const ponte = String(leg("ass_ponte") || "").trim().replace(/\/+$/, ""), pw = leg("ass_h24_pw"), P = ponte ? (/^https?:/i.test(ponte) ? ponte : "https://" + ponte) : "";
+      if (!P || !pw) { S.msg = "Qui non c'è il ponte collegato (Altro → Studio → ufficio H24): serve nell'app dove hai le chiavi."; render(); return; }
+      if (!window.Cassaforte || !window.Cassaforte.pacchetto) { S.msg = "Manca il modulo delle chiavi: ricarica l'app."; render(); return; }
+      S.corso = true; S.msg = "Cifro e mando le chiavi…"; S.codice = ""; render();
+      try {
+        const { blocco, n } = await window.Cassaforte.pacchetto(S.kpw || ""), a = new Uint8Array(10); crypto.getRandomValues(a); const cod = [...a].map((x) => x.toString(16).padStart(2, "0")).join("");
+        const r = await fetch(P + "/studio/bkput", { method: "POST", headers: { "x-studio": pw, "x-codice": cod, "x-n": "0", "x-tot": "1" }, body: new Blob([JSON.stringify(blocco)]) });
+        if (!r.ok) throw new Error("il ponte ha risposto " + r.status + (r.status === 403 ? " (password dell'ufficio non valida)" : ""));
+        S.codice = "SK1|" + P + "|" + cod;
+        try { await navigator.clipboard.writeText(S.codice); S.msg = `Fatto: ${n} voci cifrate. Il codice è copiato: incollalo nell'altra app, scrivi la STESSA parola d'ordine e tocca «Prendi dal ponte».`; } catch (x) { S.msg = `Fatto: ${n} voci cifrate. Copia il codice qui sotto e incollalo nell'altra app con la stessa parola d'ordine.`; }
+      } catch (x) { S.msg = "Non sono riuscito a mandare le chiavi: " + (x && x.message ? x.message : "errore"); }
+      S.corso = false; render(); return;
+    }
     if (e.target.closest("[data-bk-prendi]")) {
-      const m = String(S.cod || ($("#bk-cod") || {}).value || "").trim().match(/^SA1\|(https:\/\/[^|\s]+)\|([0-9a-f]{20})$/);
-      if (!m) { S.msg = "Il codice non è valido: deve cominciare con SA1| e arrivare dall'altra app."; render(); return; }
+      const m = String(S.cod || ($("#bk-cod") || {}).value || "").trim().match(/^(SA1|SK1)\|(https:\/\/[^|\s]+)\|([0-9a-f]{20})$/);
+      if (!m) { S.msg = "Il codice non è valido: deve cominciare con SA1| o SK1| e arrivare dall'altra app."; render(); return; }
       S.corso = true; S.msg = "Cerco il backup…"; render();
       try {
-        const base = m[1].replace(/\/+$/, "") + "/bk/" + m[2], meta = await fetch(base); if (!meta.ok) throw new Error((await meta.json().catch(() => ({}))).errore || "ponte " + meta.status);
+        const base = m[2].replace(/\/+$/, "") + "/bk/" + m[3], meta = await fetch(base); if (!meta.ok) throw new Error((await meta.json().catch(() => ({}))).errore || "ponte " + meta.status);
         const { tot } = await meta.json(), pezzi = [];
+        if (m[1] === "SK1") {
+          const r = await fetch(base + "/0"); if (!r.ok) throw new Error("pacchetto non disponibile");
+          if (!window.Cassaforte || !window.Cassaforte.apriPacchetto) throw new Error("manca il modulo delle chiavi: ricarica l'app");
+          const q = await window.Cassaforte.apriPacchetto(JSON.parse(await r.text()), S.kpw || ""); S.msg = `Chiavi arrivate (${q}). Riapri le impostazioni delle IA per vederle.`; S.corso = false; render(); return;
+        }
         for (let n = 0; n < tot; n++) { S.msg = `Scarico il pezzo ${n + 1} di ${tot}…`; render(); const r = await fetch(base + "/" + n); if (!r.ok) throw new Error("pezzo " + (n + 1) + " non disponibile"); pezzi.push(await r.blob()); }
         S.corso = false; await ripristinaFile(new File(pezzi, "backup.zip", { type: "application/zip" })); return;
       } catch (x) { S.msg = "Non sono riuscito a prenderlo: " + (x && x.message ? x.message : "errore"); }

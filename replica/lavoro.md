@@ -1202,3 +1202,6 @@ Nell'APK la WebView non scaricava i file blob e non apriva il selettore: nuovo n
 
 ## v303 — 12/12/2026 — Ponte: il backup può essere mandato (CORS)
 «Manda al ponte» falliva perché il browser, prima di inviare, chiede al ponte se ammette le intestazioni x-codice, x-n, x-tot e la risposta le escludeva: aggiunte alle ammesse. Il ponte si aggiorna col workflow. Prova backup_ponte.mjs con il controllo preventivo.
+
+## v304 — 12/12/2026 — Chiavi IA nell'APK, cifrate
+Il backup non contiene le chiavi IA (per scelta). Nuovo «Manda le chiavi (cifrate)» nel pannello del backup: pacchetto cifrato (PBKDF2+AES-GCM, parola d'ordine scelta da Francesco) con chiavi, indirizzo del ponte e password dell'ufficio, passa dal ponte con codice SK1|…; nell'altra app si incolla il codice, si scrive la stessa parola e «Prendi dal ponte». Prova chiavi_pacchetto.py.
