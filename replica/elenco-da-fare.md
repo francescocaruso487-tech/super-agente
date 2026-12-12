@@ -34,7 +34,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
 | 21 | Confronto automatico in tabella | PARZIALE v252 | M | Altro → Confronto in tabella (`confronto.js`): offerte, auto, immobili, zone, 2-4 opzioni, migliore evidenziato, senza IA. Il confronto tra due versioni di un PDF c'era già (n. 32, v233). Da fare: riempimento automatico dai dati veri |
-| 22 | Missioni scelte da te | FATTO v258, anche ad app chiusa v260 | M | Altro → Missioni (`missioni.js`): «cosa» + «ogni quanto», ricerca web, «importante sì/no» con fonti (un sì senza link non conta), registro di ogni controllo, notifica senza nomi, max 4 al giorno. Da fare: farle girare anche ad app chiusa nel Worker (ufficio H24) |
+| 22 | Missioni scelte da te | FATTO v258, anche ad app chiusa v260 | M | Altro → Missioni (`missioni.js`): «cosa» + «ogni quanto», ricerca web, «importante sì/no» con fonti (un sì senza link non conta), registro di ogni controllo, notifica senza nomi, max 4 al giorno. Ad app chiusa gira già nel Worker (`missioniH24`, v260): verificato nel codice il 12/12 |
 | 23 | Foto di visura → mappa → pratica | FATTO v256 | M | La lettura della visura con la fotocamera (OCR sul telefono, con prova «riga da cui viene») e il salvataggio nella pratica c'erano già (v210); v256 aggiunge il passo dopo: «Vedi sulla mappa» subito dopo «Salva nel fascicolo» |
 | 24 | Sopralluogo a voce + relazione | FATTO v251 | M | Altro → Sopralluogo a voce (`sopralluogo.js`): dettatura, numerazione per stanza, relazione senza IA, fatto nella pratica, «fai sistemare a un tecnico» facoltativo. Foto dentro le annotazioni FATTO v254 (ridotte a 1280 px, sul telefono, pagina «con foto»; le foto NON vanno nel backup). Da fare: misure dentro le annotazioni |
 | 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
@@ -51,8 +51,8 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 36 | Confini ISTAT | PARZIALE v231 | B | Campania fatta; resto d'Italia da fare |
 | 37 | Archivio del territorio per zona | DA FARE | B | Con PMTiles (n. 10) |
 | 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
-| 39 | Archivio persistente + avviso spazio | DA VERIFICARE | M | `storage.persist` compare in app.js, home.js, biblioteca.js: controllare che sia davvero richiesto |
-| 40 | README e inventario aggiornati | FATTO (11/12) | M | README riscritto: tre parti, cosa c'è nell'app, installazione, regole. Da aggiornare a ogni strumento nuovo |
+| 39 | Archivio persistente + avviso spazio | FATTO (verificato 12/12) | M | `navigator.storage.persist()` è chiamato in app.js, biblioteca.js e locale.js; avviso spazio nel riquadro Salute (v231) |
+| 40 | README e inventario aggiornati | PARZIALE (11/12, indietro al 12/12) | M | README riscritto l'11/12; mancano Missioni, Backup completo, Wiki, Cantiere, IA sul telefono, Finanza, Approvazioni. Da aggiornare a ogni strumento nuovo |
 | 41 | Lettura PDF a voce | DA FARE | B | Va con la voce (n. 9) |
 
 ## 2. Seconda e terza tornata (3 priorità, 93 punti, specifica master)
@@ -108,12 +108,12 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 
 | Fonte | Voce | Stato | Note |
 |---|---|---|---|
-| Repo 9/12 (memoria `super-agente-repo-dicembre`) | 14 idee: tavolo d'investimento a 4 voci, ogni cifra con fonte e data, schede di calcolo (mutui, affitto), profilo di rischio + avvertenze, registro consigli sigillato, umore notizie per settore, contatore ai tecnici, istruzioni corte/lunghe per IA, corsia veloce/approfondita, chiarimenti prima della consulenza, «verifica prima di dire fatto», ricette (fatto v237), regole superpowers nel CLAUDE.md (fatto v210), Supabase (sconsigliato) | DA RIPRENDERE | Scelta di Francesco non registrata: riproporre le non fatte. Avvertenza: niente raccomandazioni personalizzate su titoli |
+| Repo 9/12 (memoria `super-agente-repo-dicembre`) | 14 idee: tavolo d'investimento a 4 voci, ogni cifra con fonte e data, schede di calcolo (mutui, affitto), profilo di rischio + avvertenze, registro consigli sigillato, umore notizie per settore, contatore ai tecnici, istruzioni corte/lunghe per IA, corsia veloce/approfondita, chiarimenti prima della consulenza, «verifica prima di dire fatto», ricette (fatto v237), regole superpowers nel CLAUDE.md (fatto v210), Supabase (sconsigliato) | SUPERATA dalla riga sotto (12/12) | Le scelte di Francesco sono state registrate il 12/12. Avvertenza sempre valida: niente raccomandazioni personalizzate su titoli |
 | ↳ Repo 9/12, scelte di Francesco il 12/12 | Idee 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 FATTE in v268 (finanza.js, umore.js, regia.js, calcoli2.js, Telegram); 13 già in v210. 5, 12 (già v237) e 14 non scelte. Resta: regole finanza anche nel Worker H24 fuori da Telegram | FATTO v268 | B | 12/12 |
 | OSINT 9/12 | Scelte 1, 2, 3, 4, 6, 7 | FATTO v227 | |
 | OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | IDEA | Riproporre |
-| LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | RIMANDATE | Francesco: da integrare alla fine. Alcune ora coperte da registro (v236) |
-| Motore IA 9/12, terza ondata | Dettatura Groq Whisper, immagini «come verrà» (FLUX Cloudflare), documenti scansionati letti da IA con la vista, OmniRoute su Railway | PROPOSTE | In attesa di scelta |
+| LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | PARZIALE (verificato 12/12) | Fatte: «aspetta il titolare» e lista compiti (v267), ripartenza dal punto nel Worker (v213, `cervelli_tappa`), registro v236 e diario errori v232 al posto del diario dei passi. Da fare: esami settimanali, sotto-incarichi corti, risposte a scheda fissa |
+| Motore IA 9/12, terza ondata | Dettatura Groq Whisper, immagini «come verrà» (FLUX Cloudflare), documenti scansionati letti da IA con la vista, OmniRoute su Railway | PROPOSTE | In attesa di scelta. Verificato 12/12: nel codice non c'è nessuna delle quattro |
 | Settori 9/12 | Fonti RSS di settore nel bot (oggi la rassegna è quasi solo edilizia); altri mestieri (HR, marketing) | IDEA | |
 | Cap. dei tecnici | Confronto di pagelle, valutazioni | FATTO v201 | |
 | Ollama Cloud, voci Edge TTS | SCARTATE | | Ollama non ha più piano gratis; Edge/Bing richiede aggirare un blocco (vietato) |
@@ -128,7 +128,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Google Maps nel browser mostra meno tappe dell'app Maps | DA PROVARE | v218 |
 | CORS Esri/Wayback, VIES dal ponte, GLEIF, date vere Esri | DA PROVARE | v227 |
 | «Indietro» durante il rilievo lo perde | DA FARE | v220 |
-| Zona climatica dal bot (file del gist non ancora letto) | DA VERIFICARE | v217 |
+| Zona climatica dal bot (file del gist non ancora letto) | DA VERIFICARE, ancora aperta il 12/12 | `zone_comuni.json` dell'8/12 ha solo la zona sismica (errore «nessun CSV con la zona climatica nel gist»). Script cambiato in v254: serve la corsa di lunedì 15/12 o un avvio a mano di «Portali delle mappe» |
 | PIANI in `geo.js`: solo Caserta | PARZIALE | Altri Comuni via Biblioteca (v235) |
 | Grafica: le chip della mappa occupano 3 righe | DA FARE | |
 | SITAP (MiC) non interrogabile | IDEA | Solo link |
