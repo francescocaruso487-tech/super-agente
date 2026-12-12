@@ -1169,3 +1169,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 - Nuovo: modelli «firmaqual» e «apriva» (modelli.js) con «Come si fa» (guide.js), strumenti «Firma qualificata: il dispositivo è ancora conforme?» e «Apertura partita IVA: modello e passi» (calcoli.js), istruzioni per l'assistente in NOVITA_OPERATIVE (digitale/privacy/commercialista… e perito…), temi già imparati in TEMI_IMPARATI.
 - Per la partita IVA solo fatti generali (AA9/12 persone fisiche, AA7/10 società, 30 giorni, SPID/CIE/CNS); soglie del forfettario NON riportate.
 - Prova: replica/test/e2e/competenze_v292.py (porta 8917).
+
+## v293 — 12/12/2026 — Errore «Instance reference no longer exists»
+- Il motore IA locale (web-llm) liberato durante un lavoro lasciava una promessa non gestita (x4 sulla v234). locale.js dimentica il motore vecchio e lo ricarica al prossimo uso; home.js non registra più questo errore.

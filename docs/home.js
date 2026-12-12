@@ -107,7 +107,7 @@
     } catch (e) { /* diario pieno o bloccato: niente */ }
   }
   window.addEventListener("error", (e) => { if (e.message && !/ResizeObserver/.test(e.message)) annotaErrore(e.message, (e.filename || "") + ":" + (e.lineno || "")); });
-  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; annotaErrore("Promessa non gestita: " + (r && r.message ? r.message : r), ""); });
+  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; if (/external Instance reference/i.test(String((r && r.message) || r))) return; annotaErrore("Promessa non gestita: " + (r && r.message ? r.message : r), ""); });
   function diarioHtml() {
     let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (e) { /* vuoto */ }
     if (!L.length) return `<p class="hm-riga">🧾 Diario degli errori: nessuno, tutto regolare</p>`;
