@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v264 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v265 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -163,7 +163,7 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 | Registro dei collegamenti tra moduli / Wiki della Biblioteca | FATTO v263 | Altro → Wiki della Biblioteca (`wiki.js`): norme citate nei testi (D.P.R., D.Lgs., L., L.R., D.M.), documenti collegati, Comuni+pratiche, norme citate ma mancanti, documenti senza collegamenti, pagina .md con [[link]]. Solo parole chiave, niente IA. Da fare: sentenze citate, collegare anche i messaggi delle pratiche |
 | Gestore dei modelli locali (spazio, RAM, caldo) | FATTO v264 (spazio, velocità, consiglio) | Altro → IA sul telefono (`gestore-ia.js`): elenco degli 8 modelli con scaricato/in uso/velocità provata, Usa, Prova, Togli, «Libera spazio», protezione dati, batteria. Da fare: temperatura/caldo (il browser non la dà) e RAM reale |
 | Valutazione delle IA (idea Promptfoo/Phoenix) | IDEA | Prove con IA vere servono chiavi; da valutare in Actions |
-| Radar con graduatoria automatica (licenza, Android, offline, costi) | DA FARE | Estendere `scripts/radar.py` |
+| Radar con graduatoria automatica (licenza, Android, offline, costi) | FATTO v265 | `radar.py`: `utilita()` 0-100 per questa app (gira nel browser, temi dell'app, Italia, offline; penalità per server/Docker/lingue da computer/modelli troppo grandi/licenza), `voto` = 65% utilità + 35% salute, `perche` in italiano, `consigliati`; in app «utile per te N/100» e filtro «Solo i consigliati». Solo parole chiave, niente IA |
 | Moduli nuovi: Automotive completo, cantiere/aziende (POS, PSC, SAL, magazzino), gestione personale e familiare | DA FARE | Sopra il bus e la coda |
 | PGlite al posto di IndexedDB, MCP, A2A, Yjs | RIMANDATO | Non servono finché non ci sono server o più dispositivi; non provabili da qui |
 | WeKnora, FedericoCasarella/super-agent, Dagu | SOLO IDEE | Richiedono server |

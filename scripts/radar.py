@@ -142,6 +142,64 @@ def salute(v):
     return p
 
 
+# v265: UTILITÀ PER QUESTA APP (non solo «è vivo»): l'app gira nel browser del telefono, offline dove si può, tutto gratis.
+# Un progetto che gira nel browser, parla di PDF, catasto, BIM, voce o edilizia e funziona senza server vale tanto;
+# uno che chiede server, Docker o schede grafiche da datacenter, o un modello troppo grande per il telefono, vale poco.
+BROWSER = ("wasm", "webassembly", "webgpu", "browser", "pwa", "javascript", "typescript", "onnx", "client-side", "in-browser", "local-first", "pyodide")
+TEMI = (("pdf", "PDF"), ("ocr", "lettura di documenti (OCR)"), ("catast", "catasto"), ("cadastr", "catasto"), ("ifc", "BIM/IFC"), ("bim", "BIM"),
+        ("whisper", "voce"), ("speech", "voce"), ("tts", "voce"), ("edilizi", "edilizia"), ("building permit", "pratiche edilizie"), ("construction", "cantiere"),
+        ("geojson", "mappe"), ("pmtiles", "mappe"), ("gis", "mappe"), ("rag", "ricerca nei documenti"), ("embedding", "ricerca per significato"),
+        ("scanner", "scanner"), ("xlsx", "Excel"), ("spreadsheet", "Excel"), ("point cloud", "nuvole di punti"), ("fattur", "fatturazione"),
+        ("normativ", "norme"), ("legal", "documenti legali"), ("transformers.js", "IA nel browser"), ("web-llm", "IA nel browser"), ("wllama", "IA nel browser"))
+ITALIA = ("italia", "italian", "italiano", "pnrr", "agenzia delle entrate", "normattiva")
+LOCALE = ("offline", "on-device", "privacy", "local-first", "senza server", "no server", "serverless")
+PESANTI = ("docker", "kubernetes", "self-host", "cuda", "multi-gpu", "enterprise", "saas", "microservice", "backend", "data center", "cluster", "headless", "scrap", "crawl", "puppeteer", "playwright")
+COMPILATI = {"Go", "Rust", "Java", "C#", "Swift", "Dart", "Kotlin", "C++", "C", "Ruby", "PHP", "Scala", "Shell"}
+GRANDI = __import__("re").compile(r"(?<![\d.])(\d{1,3})\s?b(?![a-z])", __import__("re").I)  # 7b, 30B, 235b nel nome del modello
+
+
+def utilita(v):
+    """Quanto serve a QUESTA app, 0-100, con i motivi in italiano (per mostrarli a Francesco). Solo parole chiave: niente IA, niente rete."""
+    t = (v.get("nome", "") + " " + v.get("descr", "")).lower()
+    lingua = v.get("lingua", "")
+    punti, perche = 30, []
+    nel_browser = any(k in t for k in BROWSER) or lingua in ("JavaScript", "TypeScript")
+    if any(k in t for k in BROWSER[:5] + BROWSER[7:]) or lingua in ("JavaScript", "TypeScript"):
+        punti += 25; perche.append("gira nel browser, come l'app")
+    elif lingua in COMPILATI:
+        punti -= 15; perche.append("serve un programma sul computer: non entra nel telefono")
+    elif lingua == "Python":
+        punti -= 10; perche.append("è in Python: gira su un server, non nel telefono")
+    temi = []
+    for k, nome in TEMI:
+        if k in t and nome not in temi:
+            temi.append(nome)
+    if temi:
+        punti += min(25, 8 * len(temi)); perche.append("riguarda " + ", ".join(temi[:3]))
+    if any(k in t for k in ITALIA):
+        punti += 10; perche.append("pensato per l'Italia")
+    if any(k in t for k in LOCALE):
+        punti += 8; perche.append("funziona sul telefono, senza internet")
+    pes = [k for k in PESANTI if k in t]
+    if pes:
+        punti -= min(25, 10 * len(pes)); perche.append("chiede un server (" + pes[0] + ")")
+    if v.get("fonte") == "Hugging Face":
+        m = GRANDI.search(v.get("nome", ""))
+        if m and int(m.group(1)) >= 7:
+            punti -= 40; perche.append(f"modello da {m.group(1)} miliardi: troppo grande per il telefono")
+        elif any(k in t for k in ("wllama", "webgpu", "transformers", "onnx", "q4", "gguf")) and nel_browser:
+            punti += 10; perche.append("modello pronto per il browser")
+        if any(k in t for k in ("med", "uncensored", "nsfw", "roleplay")):
+            punti -= 15
+    if not v.get("descr") or v.get("descr", "").startswith("Modello ·") and not temi:
+        punti -= 8
+    if v.get("stelle", 0) < 20 and v.get("fonte") != "Hugging Face":
+        punti -= 5
+    if not v.get("libera"):
+        punti -= 20; perche.append("licenza da controllare")
+    return max(0, min(100, punti)), perche[:4]
+
+
 def main():
     token = os.environ.get("GITHUB_TOKEN", "")
     vecchio = {}
@@ -177,8 +235,10 @@ def main():
         return 0
     for v in trovati.values():
         v["salute"] = salute(v)
-    voci = sorted(trovati.values(), key=lambda x: (not x["nuovo"], -x["salute"], -x["stelle"]))
-    out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "errori": errori, "voci": voci,
+        v["utile"], v["perche"] = utilita(v)
+        v["voto"] = round(0.65 * v["utile"] + 0.35 * v["salute"])  # conta di più l'utilità per l'app che la popolarità
+    voci = sorted(trovati.values(), key=lambda x: (-(x["voto"] + (5 if x["nuovo"] else 0)), -x["stelle"]))
+    out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "errori": errori, "voci": voci, "consigliati": [v["nome"] for v in voci if v["voto"] >= 60 and v["libera"]][:8],
            "visti": sorted(visti | set(trovati))[-3000:]}
     FILE.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"Radar: {len(voci)} repo, {sum(1 for v in voci if v['nuovo'])} nuovi, {errori} ricerche fallite")
