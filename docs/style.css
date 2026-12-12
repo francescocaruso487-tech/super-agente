@@ -1264,3 +1264,4 @@ html .ol-viewport,.bim-c{touch-action:none}
 .reg-liv{width:100%;text-align:left;border:1px solid var(--bordo,#cbd5e1);background:transparent}.reg-liv.on{border-color:#2563eb;background:rgba(37,99,235,.08)}.reg-r{margin:2px 0}
 /* v238 fatti */
 .fat-sup{opacity:.62}
+.hm-ris{margin-top:.6rem;display:flex;flex-direction:column;gap:.35rem}

@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v266 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v267 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -27,9 +27,9 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v266 (11/12/2026)
 | 12 | Catalogo tecnologie (Research Lab) | PARZIALE v232, v239 | M | Radar + Catalogo strumenti dell'app. Schedatura automatica dei repo del Radar con decisione: da fare |
 | 13 | Gestore risorse (batteria, lavori a tappe) | PARZIALE | M | `getBattery` già in locale.js (modelli pesanti solo in carica). Lavori che riprendono: da fare |
 | 14 | Fatti con data di validità | FATTO v238 | M | Attuale / superato / da verificare |
-| 15 | Lista compiti dei tecnici + conferma prima di azioni rischiose | PARZIALE v236 | M | Livelli di autonomia e registro; lista compiti visibile e «aspetta il titolare» da fare |
+| 15 | Lista compiti dei tecnici + conferma prima di azioni rischiose | FATTO v267 (v236 livelli e registro) | M | «Azioni da approvare» ora ha «I tecnici aspettano te» (Sì/Dopo/No alle richieste dei tecnici di tutte le pratiche) e «Compiti ancora aperti nelle pratiche» |
 | 16 | Documenti complessi letti meglio | DA FARE | M | Titoli/tabelle/formule con pdf.js e IA con la vista |
-| 17 | Barra universale «chiedi o comanda» (FunctionGemma) | DA FARE | A | Comandi vocali nella barra della Home qui dentro |
+| 17 | Barra universale «chiedi o comanda» (FunctionGemma) | PARZIALE v249, v267 | A | Frasi libere SENZA IA (`comandi.js`): apri la pratica X, aggiungi un compito (data capita), ricordami di…, scrivi nella pratica, cosa scade, pratiche ferme, chi aspetta il cliente, compiti aperti, cantieri. Da fare: capire frasi più libere con un piccolo modello locale (FunctionGemma) |
 | 18 | IA giusta per il compito | FATTO v229, v234 | A | Locale per i riservati, staffetta, corsia veloce v224 |
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |

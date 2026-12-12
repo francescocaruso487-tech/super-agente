@@ -13,11 +13,11 @@
   // tipi di regola: n = soglia (giorni o parola), cerca() restituisce le cose trovate [{k: chiave stabile, t: testo con dettagli}]
   const TIPI = {
     compiti: { nome: "Compiti in scadenza", unita: "giorni", def: 3, descr: (n) => `Un compito di una pratica scade entro ${n} giorni (o è già scaduto)`,
-      cerca: ({ P, ora }, n) => P.flatMap((p) => p.compiti.filter((c) => !c.ok && c.d && giorno(c.d) <= ora + n * DAY).map((c) => ({ k: p.id + "|" + c.t + "|" + c.d, t: `${p.titolo}: ${c.t} (${new Date(giorno(c.d)).toLocaleDateString("it-IT")})` }))) },
+      cerca: ({ P, ora }, n) => P.flatMap((p) => p.compiti.filter((c) => !c.ok && c.d && giorno(c.d) <= ora + n * DAY).map((c) => ({ k: p.id + "|" + c.t + "|" + c.d, pid: p.id, az: `⏰ Compito in scadenza: ${c.t} (entro il ${new Date(giorno(c.d)).toLocaleDateString("it-IT")})`, t: `${p.titolo}: ${c.t} (${new Date(giorno(c.d)).toLocaleDateString("it-IT")})` }))) },
     ferma: { nome: "Pratica ferma", unita: "giorni", def: 14, descr: (n) => `Una pratica aperta non si muove da ${n} giorni`,
-      cerca: ({ P, ora }, n) => P.filter((p) => p.fase !== "chiusa" && p.fase !== "cliente" && (p.faseD || p.agg) && ora - (p.faseD || p.agg) > n * DAY && p.fase !== "inviata").map((p) => ({ k: p.id + "|ferma", t: `${p.titolo}: ferma da ${Math.floor((ora - (p.faseD || p.agg)) / DAY)} giorni` })) },
+      cerca: ({ P, ora }, n) => P.filter((p) => p.fase !== "chiusa" && p.fase !== "cliente" && (p.faseD || p.agg) && ora - (p.faseD || p.agg) > n * DAY && p.fase !== "inviata").map((p) => ({ k: p.id + "|ferma", pid: p.id, az: "⏸️ Pratica ferma da tempo: decidere il prossimo passo o sentire il cliente", t: `${p.titolo}: ferma da ${Math.floor((ora - (p.faseD || p.agg)) / DAY)} giorni` })) },
     cliente: { nome: "Attesa del cliente", unita: "giorni", def: 7, descr: (n) => `Una pratica aspetta il cliente da ${n} giorni: da sollecitare`,
-      cerca: ({ P, ora }, n) => P.filter((p) => p.fase === "cliente" && p.faseD && ora - p.faseD >= n * DAY).map((p) => ({ k: p.id + "|cliente", t: `${p.titolo}: aspetta il cliente da ${Math.floor((ora - p.faseD) / DAY)} giorni` })) },
+      cerca: ({ P, ora }, n) => P.filter((p) => p.fase === "cliente" && p.faseD && ora - p.faseD >= n * DAY).map((p) => ({ k: p.id + "|cliente", pid: p.id, az: "📞 Il cliente non risponde: da sollecitare", t: `${p.titolo}: aspetta il cliente da ${Math.floor((ora - p.faseD) / DAY)} giorni` })) },
     manut: { nome: "Manutenzioni, garanzie e non conformità", unita: "giorni", def: 30, descr: (n) => `Un controllo, una garanzia o un rimedio scade entro ${n} giorni`,
       cerca: ({ R }, n) => R(n).map((x) => ({ k: x.tipo + "|" + x.id + "|" + x.d, t: `${x.t} (${new Date(giorno(x.d)).toLocaleDateString("it-IT")})` })) },
     notizia: { nome: "Novità con una parola", unita: "parola", def: "SCIA", descr: (n) => `Nelle notizie delle ultime 36 ore compare «${n}»`,
@@ -44,13 +44,16 @@
     const P = opz.P || (window.praticheTutte ? window.praticheTutte() : []), RM = window.RegistriMestiere;
     const ctx = { P, ora, R: opz.R || ((g) => (RM ? RM.scadenze(g, ora) : [])), N: opz.N || (regole().some((r) => r.attiva && r.tipo === "notizia") ? await notizie() : []) };
     let vis = J("ass_regole_vis", {}); if (vis._g !== oggi) vis = { _g: oggi };
-    const nuovi = [];
+    const nuovi = [], prop = J("ass_regole_prop", {}), daProporre = [];
     regole().filter((r) => r.attiva && TIPI[r.tipo]).forEach((r) => {
       const trov = TIPI[r.tipo].cerca(ctx, r.n).filter((x) => !vis[r.id + "|" + x.k]);
       if (!trov.length) return; trov.forEach((x) => { vis[r.id + "|" + x.k] = 1; });
+      trov.forEach((x) => { if (x.pid && x.az && !prop[r.id + "|" + x.k]) { prop[r.id + "|" + x.k] = 1; daProporre.push({ r, x }); } });
       nuovi.push({ d: ora, regola: r.nome, tipo: r.tipo, n: trov.length, righe: trov.map((x) => x.t).slice(0, 8) });
     });
     W("ass_regole_vis", vis);
+    // v267: la regola non si limita ad avvisare: PROPONE di scrivere la cosa nella pratica (coda «Azioni da approvare»). Una sola volta per ogni caso, max 5 a giro.
+    if (window.Approvazioni && !opz.senzaProposte && daProporre.length) { const pp = {}; Object.keys(prop).slice(-400).forEach((k) => { pp[k] = 1; }); W("ass_regole_prop", pp); daProporre.slice(0, 5).forEach(({ r, x }) => window.Approvazioni.proponi({ da: "Regola «" + r.nome + "»", titolo: "Scrivi nella pratica: " + x.az.slice(0, 70), dettaglio: x.t, tipo: "fatto", dati: { testo: x.az, pid: x.pid } })); }
     if (nuovi.length) { W("ass_regole_st", [...nuovi, ...storico()].slice(0, 100)); if (window.Registro) window.Registro.annota("regola", `${nuovi.length} avvisi dalle regole`); if (window.Eventi) window.Eventi.emit("regola.avviso", { testo: nuovi.map((x) => x.regola).join(", ").slice(0, 80) }); if (!opz.senzaNotifica) notifica(nuovi); }
     return nuovi;
   }

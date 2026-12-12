@@ -24,7 +24,10 @@ with sync_playwright() as p:
     with pg.expect_download() as d: ev("document.querySelector('[data-dos-scarica]').click()")
     ok("DOSSIER A PIÙ TECNICI" in open(d.value.path(),encoding="utf-8").read(),"scarico")
     ev("document.querySelector('[data-dos-fatto]').click()"); pg.wait_for_timeout(300)
-    ok(len(ev("JSON.parse(localStorage.getItem('ass_pratiche'))[0].fatti"))==1,"messo tra i fatti")
+    ok(len(ev("JSON.parse(localStorage.getItem('ass_pratiche'))[0].fatti"))==0,"non scrive da solo: prima passa dalle approvazioni")
+    ok(ev("JSON.parse(localStorage.getItem('ass_appr')||'{}').p?.length")==1,"proposta «Salva il dossier» nella coda")
+    ev("(async()=>{const p=JSON.parse(localStorage.getItem('ass_appr')).p[0]; await Approvazioni.decidi(p.id,true,JSON.parse(localStorage.getItem('ass_pratiche'))[0].id); return 1})()"); pg.wait_for_timeout(500)
+    ok(len(ev("JSON.parse(localStorage.getItem('ass_pratiche'))[0].fatti"))==1,"dopo l'approvazione è tra i fatti")
     ok(len(ev("JSON.parse(localStorage.getItem('ass_dossier'))"))==1,"dossier salvato")
     # modalità riservata: non parte
     ev("localStorage.setItem('ass_riservato','true')"); ev("__chiamate.length=0; document.querySelector('[data-dos-nuovo]').click()")

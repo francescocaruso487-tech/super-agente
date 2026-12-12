@@ -60,7 +60,10 @@
     if ((t = b("[data-dos-apri]"))) { S.ris = lg()[+t.dataset.dosApri] || null; render(); return; }
     if (b("[data-dos-nuovo]")) { S.ris = null; S.q = ""; S.msg = ""; render(); return; }
     if (b("[data-dos-scarica]") && S.ris) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo(S.ris)], { type: "text/plain;charset=utf-8" })); a.download = "dossier-" + new Date().toISOString().slice(0, 10) + ".txt"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); return; }
-    if (b("[data-dos-fatto]") && S.ris) { const P = window.praticheTutte ? window.praticheTutte() : []; const ok = P[0] && window.aggiungiFattoPratica && window.aggiungiFattoPratica(P[0].id, `🧑‍🤝‍🧑 Dossier a ${S.ris.t.length} tecnici: ${String(S.ris.sintesi || S.ris.q).replace(/\s+/g, " ").slice(0, 220)}`); S.msg = ok ? `Messo tra i fatti della pratica «${String(P[0].titolo).slice(0, 30)}».` : "Prima crea una pratica nello Studio."; render(); return; }
+    if (b("[data-dos-fatto]") && S.ris) { const tx = `🧑‍🤝‍🧑 Dossier a ${S.ris.t.length} tecnici: ${String(S.ris.sintesi || S.ris.q).replace(/\s+/g, " ").slice(0, 220)}`;
+      if (window.Approvazioni) { window.Approvazioni.proponi({ da: "Dossier", titolo: "Salva il dossier nella pratica: " + String(S.ris.q).slice(0, 50), dettaglio: tx, tipo: "fatto", dati: { testo: tx } }); S.msg = "Proposta pronta in «Azioni da approvare»: lì scegli la pratica e approvi."; }
+      else { const P = window.praticheTutte ? window.praticheTutte() : []; const ok = P[0] && window.aggiungiFattoPratica && window.aggiungiFattoPratica(P[0].id, tx); S.msg = ok ? `Messo tra i fatti della pratica «${String(P[0].titolo).slice(0, 30)}».` : "Prima crea una pratica nello Studio."; }
+      render(); return; }
   });
   window.Dossier = { apri, chiudi, maschera, testo, _stato: S };
 })();

@@ -10,6 +10,7 @@
   const NOMI = { approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
+  let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
   let bozzaBarra = ""; // quello che sta scrivendo nella barra: resta anche se la Home si ridisegna (regola: il suo testo non si tocca)
 
   const studio = () => { try { return window.homeStudio ? window.homeStudio() : null; } catch (e) { return null; } };
@@ -19,7 +20,7 @@
   // 🧭 comandi riconosciuti senza IA; il resto va al tecnico giusto (window.chiediAlVolo)
   function esegui(q) {
     q = String(q || "").trim(); if (!q) return;
-    const l = q.toLowerCase();
+    RIS = null; const l = q.toLowerCase();
     let m;
     if ((m = l.match(/^(cerca|trova|ricerca)\s+(.+)/))) { window.vaiTab("archivio"); const c = $("#cerca"); if (c) { c.value = q.slice(q.length - m[2].length); c.dispatchEvent(new Event("input", { bubbles: true })); } return "cerca"; }
     if (/^(apri |mostra )?(la )?(mappa|catasto)\b|\bfoglio\s+\d+|\bparticell/.test(l) && window.Mappa) {
@@ -34,11 +35,14 @@
     if (/^(apri )?(lo )?studio$|^(apri )?(le )?pratiche$/.test(l)) { window.vaiTab("studio"); return "studio"; }
     // v249: comandi a voce per i pannelli di Altro e per i profili
     const PAN = [[/profilo\s+(lavoro|cantiere|risparmio)/, null], [/cantiere|magazzino|\bsal\b/, "Cantiere"], [/catalogo|strumenti/, "Catalogo"], [/pianific|bacheca|carico di lavoro/, "Pianifica"], [/registr[oi]/, "RegistriMestiere"], [/regole/, "Regole"], [/approva|da approvare/, "Approvazioni"], [/cassaforte/, "Cassaforte"], [/rapporto( di zona)?/, "Rapporto"], [/mapp[ae] senza internet|zone offline|mappe offline/, "MappeOffline"]];
-    if ((m = l.match(/^(apri |vai a |mostra )?(il |la |le |i |lo )?(.+)$/)) && /^(apri|vai|mostra|profilo|metti)/.test(l)) {
+    if ((m = l.match(/^(apri |vai a |mostra )?(il |la |le |i |lo )?(.+)$/)) && /^(apri|vai|mostra|profilo|metti)/.test(l) && !/pratica/.test(l)) {
       for (const [re, nome] of PAN) { const r = l.match(re); if (!r) continue;
         if (!nome) { if (window.HOME && window.HOME.applicaProfilo) { window.HOME.applicaProfilo(r[1]); return "profilo"; } continue; }
         if (window[nome] && window[nome].apri) { window[nome].apri(); return nome; } }
     }
+    // v267: frasi libere (aprire una pratica per nome, aggiungere un compito, domande su scadenze e pratiche ferme): senza IA, i nomi non escono dal telefono
+    const ris = window.Comandi && window.Comandi.prova(q);
+    if (ris) { RIS = ris; if (ris.apri && window.apriPraticaStudio) { RIS = null; window.vaiTab("studio"); window.apriPraticaStudio(ris.apri); return "pratica"; } disegna(); return "comando"; }
     if (window.chiediAlVolo) { window.chiediAlVolo(q); return "tecnico"; }
     window.vaiTab("studio"); return "studio";
   }
@@ -46,7 +50,7 @@
   // ---------- riquadri ----------
   const W = {
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
-      <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cerca superbonus", "calcoli", "verifica partita IVA"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>`,
+      <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : `<p class="hm-riga">${esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
     approvazioni: () => { const n = window.Approvazioni ? window.Approvazioni.conta() : 0; return n ? `<p class="hm-riga">${n} ${n === 1 ? "azione aspetta" : "azioni aspettano"} la tua approvazione.</p><button class="mini on" data-hm-appr>Apri e decidi</button>` : ""; },
     giornata: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
@@ -182,6 +186,7 @@
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
+    if (d.hmRisx != null) { RIS = null; disegna(); return; }
     if (d.hmP) { if (window.apriPraticaStudio) { window.vaiTab("studio"); window.apriPraticaStudio(d.hmP); } return; }
     if (d.hmN) { const n = notizie().find((x) => x.id === d.hmN); if (n && typeof apriNews === "function") apriNews(n); return; }
     if (d.hmTab) { window.vaiTab(d.hmTab); return; }
