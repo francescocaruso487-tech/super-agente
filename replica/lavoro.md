@@ -1211,3 +1211,6 @@ Ondata 2 dell'APK: widget «Il tuo studio» (Java nel guscio, legge il riassunto
 
 ## v306 — 12/12/2026 — APK: avviso nuovo APK, firma, Proteggi
 Avviso «C'è un nuovo APK» in Home (controlla le Releases, numero del guscio = versionCode), workflow che firma con chiave fissa cifrata (segreto APK_PASSWORD) e pubblica l'APK firmato nella release «apk», «Proteggi» mostra sempre un esito (attesa massima 4 s, nell'APK i dati sono già nella memoria privata). Prova nativo_apk.py.
+
+## v307 — 12/12/2026 — Tasto Leggi su tutti i documenti, Piper dal Gestore IA
+Il tasto «Leggi» mancava sui documenti automatici della Biblioteca (norme, novità, sentenze): ora c'è su tutti. In Gestore IA (Altro → Strumenti IA) c'è il tasto per scaricare la voce migliore Piper. Prova lettura_invito.py.

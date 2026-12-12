@@ -32,6 +32,7 @@
       <p class="ass-nota">Qui gestisci le IA che girano dentro il telefono: funzionano anche senza internet e senza limiti di richieste. Si scaricano solo quando lo chiedi (consiglio il Wi-Fi: pesano GB).</p>
       <p class="ass-nota">${l.webgpu() ? "✅ Questo telefono può farle girare." : "⚠️ Questo browser non supporta ancora la scheda grafica per le IA: i modelli grandi non partono."}
         ${S.bat ? ` Batteria ${S.bat.livello}%${S.bat.carica ? " (in carica)" : ""}.` : ""}${sp && sp.quota ? ` L'app occupa ${(sp.usato / 1073741824).toLocaleString("it-IT", { maximumFractionDigits: 1 })} GB su ${Math.round(sp.quota / 1073741824)} GB disponibili${sp.fisso ? ", dati protetti" : ""}.` : ""}</p>
+      ${window.VocePiper && window.VocePiper.supportato() ? `<div class="ass-az"><button class="mini${window.VocePiper.installata() ? "" : " on"}" data-gi-piper>${S.pdl ? esc(S.pdl) : window.VocePiper.installata() ? "🔊 Voce migliore (Piper): installata ✓" : "🔊 Scarica la voce migliore per la lettura (~60 MB)"}</button></div>` : ""}
       ${sp && !sp.fisso ? `<div class="ass-az"><button class="mini" data-gi-tieni>🛡️ Proteggi i dati dell'app dalla pulizia automatica</button></div>` : ""}
       <p class="ass-nota"><b>💡 ${esc(consiglio())}</b></p>
       ${l.cat.map(riga).join("")}
@@ -49,6 +50,8 @@
     if (!b("#gi-ov")) return;
     const l = L(); if (b("[data-gi-x]")) { chiudi(); return; }
     if (b("[data-gi-ric]")) { S.msg = ""; await leggi(); render(); return; }
+    if (b("[data-gi-piper]")) { const V = window.VocePiper; if (!V || S.pdl) return; if (V.installata()) { S.msg = "La voce migliore è già installata: la usa «🔊 Leggi» nella Biblioteca."; render(); return; }
+      S.pdl = "Scarico… 0%"; render(); try { await V.scarica((pc) => { S.pdl = `Scarico… ${pc}%`; render(); }); V.imposta(true); S.pdl = ""; S.msg = "Voce migliore pronta: funziona anche senza rete. Usa «🔊 Leggi» nella Biblioteca."; } catch (x) { S.pdl = ""; S.msg = "Non sono riuscito a scaricare la voce (" + String((x && x.message) || x).slice(0, 90) + "). Riprova con la rete."; } render(); return; }
     if (b("[data-gi-tieni]")) { S.msg = "Controllo…"; render(); const ok = await l.tieni(), apk = !!(window.NativoApk && window.NativoApk.nativo); S.msg = ok ? (apk ? "Protetti: nell'app Android i dati stanno nella memoria privata dell'app e Android non li cancella da solo (si perdono solo se disinstalli l'app o cancelli i dati da Impostazioni). Ogni tanto fai la copia di sicurezza." : "Dati protetti: il browser non li cancella da solo.") : "Il telefono non ha concesso la protezione: succede se l'app non è installata sulla schermata Home. Nessun danno: fai ogni tanto la copia di sicurezza (.zip)."; await leggi(); render(); return; }
     const u = b("[data-gi-usa]"); if (u) {
       const id = u.dataset.giUsa, x = l.cat.find((y) => y.id === id);

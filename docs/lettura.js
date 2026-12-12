@@ -35,7 +35,7 @@
     if (!L.F.length && L.stato === "fermo" && !L.msg) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("div"); b.id = "lt-bar"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Lettura a voce"); b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:var(--card,#fff);color:var(--ink,#1b2333);border-top:2px solid var(--accent,#1d4fb8);padding:8px 10px;box-shadow:0 -2px 10px #0003;font-size:.9em"; document.body.appendChild(b); }
     const f = L.F[L.i] || {};
-    b.innerHTML = L.msg ? `<p class="ass-nota">${esc(L.msg)}</p><button class="mini" data-lt="x">Chiudi</button>`
+    b.innerHTML = L.msg ? `<p class="ass-nota">${esc(L.msg)}</p>${L.invito ? `<button class="chip on" data-lt="piper">${esc(L.dl || "Scarica la voce migliore (~60 MB)")}</button> ` : ""}<button class="mini" data-lt="x">Chiudi</button>`
       : `<div><b>🔊 ${esc(L.nome)}</b> · pag. ${f.pag || "?"} · frase ${L.i + 1}/${L.F.length}${L.ris ? " · 🔒 solo sul telefono" : ""}</div>${L.nota ? `<div class="ass-nota">${esc(L.nota)}</div>` : ""}<div class="ass-nota" style="max-height:3.2em;overflow:hidden">${esc(String(f.t || "").slice(0, 160))}</div>
       <div class="hm-es"><button class="mini" data-lt="pp" aria-label="Pagina precedente">Pag. ◀</button><button class="mini" data-lt="ind">Indietro</button><button class="chip on" data-lt="pausa">${L.stato === "gioca" ? "⏸ Pausa" : "▶ Leggi"}</button><button class="mini" data-lt="av">Avanti ⏭</button><button class="mini" data-lt="ps" aria-label="Pagina successiva">Pag. ▶</button>
       <button class="mini" data-lt="vel">Velocità ${L.vel}×</button><button class="mini" data-lt="piper">${piperEt()}</button><button class="mini" data-lt="x" aria-label="Chiudi">Chiudi</button></div>`;
@@ -73,6 +73,9 @@
   }
   async function avvia(id, nome, ris) {
     const S = tts(); L.msg = "";
+    L.ultimo = [id, nome, ris]; L.invito = false;
+    // v307: senza voce italiana sul telefono (succede nell'APK) si propone subito Piper, una volta sola, con il tasto per scaricarla
+    if (!voce(false) && window.VocePiper && window.VocePiper.supportato() && !window.VocePiper.installata()) { L.F = []; L.invito = true; L.msg = "Questo telefono non ha una voce italiana. Scarica la voce migliore (~60 MB, una volta sola): poi legge anche senza internet."; barra(); return; }
     if (!S && !usaPiper()) { L.F = []; L.msg = window.VocePiper && window.VocePiper.supportato() && !window.VocePiper.installata() ? "Questo telefono non ha una voce italiana: tocca «Scarica la voce migliore (~60 MB)» qui sotto, una volta sola, e poi legge anche senza internet." : "Questo telefono non ha la lettura a voce nel browser."; barra(); return; }
     if (window.BIBLIO && window.BIBLIO.leggibile) {
       const P = await window.BIBLIO.leggibile(id); L.F = frasi(P);
@@ -95,7 +98,7 @@
     else if (a === "ps") vaiPag(1); else if (a === "pp") vaiPag(-1);
     else if (a === "piper") {
       const V = window.VocePiper; if (!V || L.dl) return;
-      if (!V.installata()) { L.dl = "Scarico… 0%"; barra(); V.scarica((pc) => { L.dl = `Scarico… ${pc}%`; barra(); }).then(() => { L.dl = ""; L.pKo = false; L.nota = "Voce migliore pronta: funziona anche senza rete."; V.imposta(true); if (L.stato === "gioca") parla(); else barra(); }).catch((e) => { L.dl = ""; L.nota = "Non sono riuscito a scaricare la voce (" + String(e.message || e).slice(0, 90) + "): resta quella del telefono."; barra(); }); }
+      if (!V.installata()) { L.dl = "Scarico… 0%"; barra(); V.scarica((pc) => { L.dl = `Scarico… ${pc}%`; barra(); }).then(() => { L.dl = ""; L.pKo = false; L.nota = "Voce migliore pronta: funziona anche senza rete."; V.imposta(true); if (L.invito && L.ultimo) { L.invito = false; L.msg = ""; avvia(...L.ultimo); } else if (L.stato === "gioca") parla(); else barra(); }).catch((e) => { L.dl = ""; L.nota = "Non sono riuscito a scaricare la voce (" + String(e.message || e).slice(0, 90) + "): resta quella del telefono."; barra(); }); }
       else { const on = !(V.attiva() && !L.pKo); L.pKo = false; V.imposta(on); L.nota = ""; if (L.stato === "gioca") parla(); else barra(); }
     }
     else if (a === "vel") { const O = [0.8, 1, 1.2, 1.5]; L.vel = O[(O.indexOf(L.vel) + 1) % O.length]; if (L.stato === "gioca") parla(); else barra(); }
