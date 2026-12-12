@@ -1143,3 +1143,8 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 - Zona climatica: il bot di `portali_mappe.py` ora legge davvero `zone.csv` del gist (colonne pr, z, gr-g, alt, comune): 8057 Comuni con zona, gradi giorno e quota (Caserta: zona C, 1013 gradi giorno, 68 m). Già mostrata nella scheda energia di `geo.js`.
 - Prova `mappa_territorio.py` estesa: carica solo la regione visibile.
 - Archiviate 4 prove obsolete in `replica/test/e2e/archivio_obsoleti/`.
+
+## v287 — Passo successivo dopo l'approvazione (12/12, passata di chiusura)
+- `Approvazioni.proponi({... dopo: {...}})`: la proposta può portare con sé il passo dopo, che nasce SOLO se la prima viene approvata (nella stessa pratica scelta). Rifiutata o non riuscita: non nasce niente.
+- Incarichi: «Salva nella pratica» aggiunge da solo il compito «Da fare per primo: …» preso dalla sintesi (riga «COSA FARE PER PRIMO»), con l'avvertenza che nessuna persona l'ha ancora verificato.
+- Prova nuova `passo_dopo.py` (porta 8916). Comando unico per tutte le prove: `replica/test/tutte.py`.

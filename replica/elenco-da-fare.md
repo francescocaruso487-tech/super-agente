@@ -188,7 +188,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 5 | Barra universale (comandi liberi, voce) | PARZIALE v267/v272 (frasi libere, «incarico: …», «trova ovunque …»); FunctionGemma = DA PROVARE isolato sul telefono | A | Manca: scelta dello strumento con modello piccolo (FunctionGemma, prova isolata prima) e conferma azioni a rischio |
 | 6 | Risposte strutturate e verificabili: mai dire «fatto» se non eseguito | PARZIALE v268 (autodiagnosi, «verifica prima di dire fatto») | A | L'orchestratore (1) calcola lo stato dai passi veri, non dal testo dell'IA |
 | 7 | Ripresa intelligente dei lavori a metà (lato app) | FATTO v269 per gli Incarichi («Riprendi» rifà solo i passi non finiti); lavori a tappe v230+ | M | «Riprendi» rifà solo i passi non finiti |
-| 8 | Passo successivo automatico dopo l'approvazione | PARZIALE: coda approvazioni v267 | M | Collegare gli Incarichi alla coda: approvato → passo dopo |
+| 8 | Passo successivo automatico dopo l'approvazione | FATTO v287 | M | Approvazioni con `dopo`: nasce solo se approvata; Incarichi propone «Da fare per primo». Prova passo_dopo.py |
 
 ### Fase 2 — Secondo cervello e documenti (priorità A/M)
 | N. | Voce | Stato | Pri | Note |
@@ -302,7 +302,7 @@ Fonte: chat originale del progetto (v151-158), memoria del progetto, thread, dia
 | Studio e apprendimento automatici, niente date vecchie (21 giorni) | FATTO v158 | A | |
 | Bacheca «Chi sta facendo cosa» | FATTO v169 (pallini di stato) | M | |
 | Lavoro notturno ad app chiusa | FATTO v192 (ufficio H24) | A | |
-| **Passaggio automatico al documento successivo dopo l'approvazione di una bozza** | DA FARE (nulla nel codice) | M | Dal piano «agenti al lavoro» del 3/12 |
+| **Passaggio automatico al documento successivo dopo l'approvazione di una bozza** | FATTO v287 (vedi riga 8) | M | |
 | IA: riserva OpenRouter, consumi, Gemini ultima, IA senza chiave, ponte, esami, motore veloce | FATTO v159-v228 | A | Vedi `super-agente-ia.md` e `super-agente-motore-ia.md` (memoria) |
 | Studio: griglia 3×3, titoli da progetto, vocali a tocco, cervello e pallini, titolare, notifiche su due canali | FATTO v160-v196 | A | |
 | Chat che non perde niente, squadra dei cervelli, Stratega, amico di fiducia, settori | FATTO v190-v226 | A | |

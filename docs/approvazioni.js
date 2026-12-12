@@ -15,6 +15,7 @@
   function pulisci(o) { const lim = Date.now() - 30 * 864e5; o.p = o.p.filter((x) => x.d > lim); return o; }
   function proponi(x) {
     const o = pulisci(lg()), p = { id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), da: String(x.da || "app").slice(0, 40), titolo: String(x.titolo || "Azione").slice(0, 120), dettaglio: String(x.dettaglio || "").slice(0, 600), tipo: x.tipo || "fatto", dati: x.dati || {}, d: Date.now() };
+    if (x.dopo && typeof x.dopo === "object") p.dopo = { da: String(x.dopo.da || p.da).slice(0, 40), titolo: String(x.dopo.titolo || "").slice(0, 120), dettaglio: String(x.dopo.dettaglio || "").slice(0, 600), tipo: x.dopo.tipo || "compito", dati: x.dopo.dati || {} }; // v287: passo successivo, nasce solo se questa viene APPROVATA
     if (o.p.some((q) => q.tipo === p.tipo && q.titolo === p.titolo && JSON.stringify(q.dati) === JSON.stringify(p.dati))) return null; // niente doppioni
     o.p.push(p); sv(o); if (window.Eventi) window.Eventi.emit("approvazione.richiesta", { testo: `${p.da}: ${p.titolo}` }); if (window.aggiornaHome) try { window.aggiornaHome(); } catch (e) {} aggiorna(); return p;
   }
@@ -24,6 +25,8 @@
     const o = lg(), i = o.p.findIndex((x) => x.id === id); if (i < 0) return; const p = o.p.splice(i, 1)[0]; let esito = ok ? "approvata" : "rifiutata", nota = "";
     if (ok) { try { if (!EX[p.tipo]) throw new Error("azione sconosciuta"); nota = (await EX[p.tipo](p, scelta)) || ""; } catch (e) { esito = "non riuscita"; nota = e && e.message ? e.message : "errore"; } }
     o.s.unshift({ titolo: p.titolo, da: p.da, esito, nota, d: Date.now() }); sv(o);
+    // v287: approvata → si propone il passo dopo (nella stessa pratica scelta); rifiutata o non riuscita → niente
+    if (esito === "approvata" && p.dopo && p.dopo.titolo) { const dp = Object.assign({}, p.dopo, { dati: Object.assign({}, p.dopo.dati, scelta || (p.dati && p.dati.pid) ? { pid: scelta || p.dati.pid } : {}) }); proponi(dp); nota = (nota ? nota + " " : "") + "Ho preparato il passo dopo: lo trovi nelle proposte."; }
     if (window.Registro) window.Registro.annota("approvazione", `${esito}: ${p.titolo.slice(0, 80)}`);
     if (window.Eventi) window.Eventi.emit("approvazione." + (esito === "approvata" ? "ok" : esito === "rifiutata" ? "no" : "errore"), { testo: p.titolo });
     S.msg = ok ? (esito === "approvata" ? "Fatto. " + nota : "Non è riuscita: " + nota) : "Rifiutata."; if (window.aggiornaHome) try { window.aggiornaHome(); } catch (e) {} aggiorna();

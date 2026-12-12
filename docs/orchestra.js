@@ -207,7 +207,8 @@
     if (b("[data-inc-del]")) { if (S.corso) return; sv(lg().filter((x) => x.id !== cur.id)); S.sel = null; render(); return; }
     if (b("[data-inc-pratica]")) {
       if (!window.Approvazioni) return;
-      window.Approvazioni.proponi({ da: "Incarichi", titolo: "Salva l'incarico nella pratica", dettaglio: String(cur.sintesi).slice(0, 300), tipo: "fatto", dati: { testo: `Incarico «${cur.q.slice(0, 80)}» (${cur.esito || "da completare"}): ${String(cur.sintesi).slice(0, 700)}` } });
+      const primo = String(cur.sintesi || "").match(/COSA FARE PER PRIMO\W{0,6}([^\n]{12,260})/i), dopo = primo && /^completo/i.test(cur.esito || "") || primo && /da verificare/i.test(cur.esito || "") ? { da: "Incarichi", titolo: "Da fare per primo: " + primo[1].replace(/^[\s:*\-–]+/, "").slice(0, 90), dettaglio: "Dall'incarico «" + cur.q.slice(0, 60) + "». Non è stato verificato da una persona: controlla prima.", tipo: "compito", dati: { testo: primo[1].replace(/^[\s:*\-–]+/, "").slice(0, 160) } } : null;
+      window.Approvazioni.proponi({ da: "Incarichi", titolo: "Salva l'incarico nella pratica", dettaglio: String(cur.sintesi).slice(0, 300), tipo: "fatto", dati: { testo: `Incarico «${cur.q.slice(0, 80)}» (${cur.esito || "da completare"}): ${String(cur.sintesi).slice(0, 700)}` }, dopo });
       S.msg = "Proposta messa nella coda delle approvazioni: scegli tu la pratica."; render(); return;
     }
   });
