@@ -15,7 +15,7 @@
     { id: "mappa", nome: "Mappa e territorio", h: 160, ic: P("M12 21s6.5-5.6 6.5-11A6.5 6.5 0 005.5 10C5.5 15.4 12 21 12 21zM12 12.2a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4z"),
       r: ["data-rapporto", "data-mappe-off", "data-rete", "data-verifiche", "data-sentinelle"] },
     { id: "finanza", nome: "Finanza e calcoli", h: 140, ic: P("M5 4.5h14v15H5zM8 8h8M8.5 12h1M12 12h1M15.5 12h.5M8.5 15.5h1M12 15.5h1M15.5 15.5h.5"),
-      r: ["data-ui=calcoli", "data-finprof", "data-ui=gare"] },
+      r: ["data-ui=calcoli", "data-famiglia", "data-finprof", "data-ui=gare"] },
     { id: "automazioni", nome: "Automazioni", h: 330, ic: P("M13 3L5 13.5h6L10 21l8-10.5h-6z"),
       r: ["data-regole", "data-missioni", "data-incarichi", "data-registro"] },
     { id: "ia", nome: "Strumenti IA", h: 190, ic: P("M12 4l1.8 4.7L18.5 10.5l-4.7 1.8L12 17l-1.8-4.7L5.5 10.5l4.7-1.8zM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"),

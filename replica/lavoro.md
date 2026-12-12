@@ -1129,3 +1129,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 - Collegamenti: sotto ogni pratica di «Pratiche da seguire» e «Scadenze» due tasti, «Faldone» (`apriPraticaStudio(pid, "doc")`, nuovo secondo parametro) e «Mappa» (`apriMappaPratica`, solo se la pratica ha un punto: `praticaHaPunto`).
 - Pannelli `.sk-ov`: righe `.bib-r` come card, titoli di sezione, caselle e selettore file nello stile dell'app, livelli del registro come card.
 - Prova della Home `e2e/home_widget.py` riscritta sul nuovo ordine (polso subito dopo la barra, scadenze dopo il polso; il lancio usa `PW_CHROMIUM` se c'è) — era l'unica rossa. `e2e/polso.py` estesa (grafico, bot, tasti Faldone e Mappa).
+
+## v284 — Persona e famiglia (13/12)
+- Nuovo `docs/famiglia.js` (Altro → Finanza e calcoli → Persona e famiglia, `window.Famiglia`, dati `ass_famiglia`, nel backup): persone di casa; scadenze (carta d'identità, patente, passaporto, bollo, assicurazione, revisione, ISEE, 730, contratti) con preavviso e avviso sulla bacheca (`famiglia.scadenza`, una volta al giorno); spese di casa con totale annuo/mensile e per categoria; manutenzioni con «ogni N mesi» e «Fatta oggi»; viaggi con controllo dei documenti (passaporto: deve valere 6 mesi dopo il rientro). Niente IA, niente online. Insieme di partenza scelto da me (Francesco può cambiarlo). Prova `e2e/famiglia.py` (porta 8915); `altro_hub.py` ora conta 43 voci.
+- Non fatto: documenti scansionati allegati alle scadenze, spese da foto di bollette, promemoria in Telegram.

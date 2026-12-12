@@ -218,7 +218,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | 25 | Automotive (registro auto, costo totale) | RIMANDATO da Francesco (12/12) | |
-| 26 | Persona e famiglia | DA FARE | Profilo v268 c'è; mancano i registri |
+| 26 | Persona e famiglia | PARZIALE v284 (scadenze, spese di casa, manutenzioni, viaggi) | Mancano allegati e bollette da foto |
 | 27 | Azienda e personale | PARZIALE: tecnico `azienda` v226 | Mancano i registri |
 | 28 | Catalogo dei mestieri | DA FARE | Idea già in «altri mestieri» |
 | 29 | Assistenti di settore | PARZIALE v225/v226 | |

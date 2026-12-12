@@ -1417,3 +1417,6 @@ html .ol-viewport,.bim-c{touch-action:none}
 .sk-ov input[type=file]::file-selector-button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:8px 14px;margin-right:10px;background:var(--chip);color:var(--ink);cursor:pointer}
 .sk-ov .reg-liv{border:0;border-radius:16px;box-shadow:var(--shadow);background:var(--card);padding:12px 14px;margin:0 0 8px}.sk-ov .reg-liv.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .sk-ov summary{cursor:pointer;font-weight:600}
+
+/* v284 Persona e famiglia: colori delle scadenze */
+.fm-scaduta{color:#b3261e;font-weight:600}.fm-vicina{color:#9a6700;font-weight:600}
