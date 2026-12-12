@@ -1,4 +1,4 @@
-# v280: Cantiere — imprese e mezzi con scadenze, giornale, lista da ordinare. Server: cd docs && python3 -m http.server 8914
+# v280/v282: Cantiere — imprese e mezzi con scadenze, giornale, lista da ordinare. Server: cd docs && python3 -m http.server 8914
 import json
 from playwright.sync_api import sync_playwright
 KO = []
@@ -7,9 +7,12 @@ def ok(c, cosa):
     if not c: KO.append(cosa)
 PR = [{"id":"p1","fig":"geometra","team":[],"titolo":"Villetta Rossi","note":"","stato":"aperta","prio":1,"creata":1,"agg":1,"n":1,"ult":"","compiti":[],"fatti":[]}]
 INIT = "if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_ultimo_backup',Date.now());localStorage.setItem('ass_pratiche',JSON.stringify(" + json.dumps(PR) + "));}"
+import os, tempfile
+from PIL import Image
+FOTO = tempfile.mkdtemp() + "/f.jpg"; Image.new("RGB", (1600, 1200), (120, 90, 60)).save(FOTO)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT)
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block", accept_downloads=True); ctx.add_init_script(INIT)
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8914/"); pg.wait_for_timeout(1500); ev = pg.evaluate
     r = ev("""(()=>{const k=Cantiere.calcola; const c={nome:'Via Roma',mag:[{nome:'Cemento',um:'sacchi',gi:3,min:10},{nome:'Sabbia',um:'q',gi:50,min:10}],imp:[{nome:'Edil Rossi',scad:'2020-01-01'},{nome:'Gru',scad:'2999-01-01'},{nome:'Senza',scad:''}]};
@@ -31,6 +34,20 @@ with sync_playwright() as p:
     ok(ev("JSON.parse(localStorage.getItem('ass_appr')||'{}').p?.length") == 1 and len(ev("JSON.parse(localStorage.getItem('ass_pratiche'))[0].fatti")) == 0, "il rapporto passa dalle approvazioni, non scrive da solo")
     pg.click("[data-cn-t=mag]"); pg.fill("[data-cn-f=mn]", "Cemento"); pg.fill("[data-cn-f=mu]", "sacchi"); pg.fill("[data-cn-f=mg]", "3"); pg.fill("[data-cn-f=mm]", "10"); pg.click("[data-cn-mat]"); pg.wait_for_timeout(200)
     ok("Copia la lista da ordinare" in pg.inner_text("#cn-ov"), "tasto della lista da ordinare")
+    # v282: documenti d'accesso e rapporto di periodo
+    a = ev("(()=>{const k=Cantiere.calcola; const x={nome:'Edil Rossi',acc:{0:true,1:true}}; const c={nome:'Via Roma'}; return {a:k.accesso(x),r:k.testoRichiesta(c,x),p:k.accesso({acc:Object.fromEntries(k.DOC_ACCESSO.map((_,i)=>[i,true]))}).pronta,r2:k.testoRichiesta(c,{nome:'Z',acc:Object.fromEntries(k.DOC_ACCESSO.map((_,i)=>[i,true]))})}})()")
+    ok(a["a"]["ok"] == 2 and a["a"]["tot"] == 8 and not a["a"]["pronta"], f"conta i documenti d'accesso ({a['a']['ok']}/{a['a']['tot']})")
+    ok("Edil Rossi" in a["r"] and "POS dell'impresa" in a["r"] and "Visura camerale" not in a["r"], "la richiesta elenca solo i documenti mancanti")
+    ok(a["p"] is True and a["r2"] == "", "impresa completa: pronta e nessuna richiesta")
+    pg.click("[data-cn-t=imp]"); pg.click("[data-cn-accs]"); pg.click("[data-cn-acc$=':0']"); pg.wait_for_timeout(200)
+    ok("1/8" in pg.inner_text("#cn-ov"), "spuntare un documento aggiorna il conteggio")
+    ok(ev("JSON.parse(localStorage.getItem('ass_cantieri'))[0].imp[0].acc['0']") is True, "spunta salvata")
+    pg.click("[data-cn-t=gio]"); pg.set_input_files("[data-cn-rfoto]", FOTO); pg.wait_for_timeout(600)
+    ok("1 foto" in pg.inner_text("#cn-ov"), "foto aggiunta al rapporto")
+    with pg.expect_download() as dl: pg.click("[data-cn-rapporto]")
+    h = open(dl.value.path(), encoding="utf-8").read()
+    ok("Rapporto di cantiere: Via Roma" in h and "Getto del solaio" in h and "Edil Rossi srl" in h and "data:image/jpeg" in h, "rapporto con giornale, imprese e foto")
+    ok(len(h) < 400000, f"foto ridotte (file di {len(h)//1024} kB)")
     pg.click("[data-cn-t=imp]"); pg.click("[data-cn-via^='imp:']"); pg.wait_for_timeout(150); ok("Sicuro?" in pg.inner_text("#cn-ov"), "la cancellazione chiede conferma")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()
