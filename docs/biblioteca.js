@@ -154,8 +154,13 @@
     const id = "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cf = CF_RX.test(pagine.join(" ").toUpperCase());
     let V = null;
     if (embOn()) { try { V = []; for (let i = 0; i < P.length; i += 32) { stato(`Capisco il significato… ${Math.min(100, Math.round((i / P.length) * 100))}%`); V.push(...(await Locale.vettoriBiblio(P.slice(i, i + 32).map((x) => x.t), "p"))); } } catch (e) { V = null; } }
-    const doc = { id, nome: file.name.replace(/\.[a-z0-9]+$/i, ""), file: file.name, tipo: file.type || "", dim: file.size, pagine: pagine.length, pezzi: P.length, comune: String((meta && meta.comune) || "").trim().slice(0, 60), piano: (meta && meta.tipo) || "", d: Date.now(), riservato: !!(riservato || cf), cf, sig: !!V };
+    const nome = file.name.replace(/\.[a-z0-9]+$/i, "");
+    // v262: stesso nome di un documento già in uso = nuova versione; la vecchia resta nell'archivio ma non entra più nelle ricerche
+    const prev = (await tutti("doc")).find((x) => !x.auto && !x.rimpiazzato && nc(x.nome) === nc(nome));
+    const doc = { id, nome, file: file.name, tipo: file.type || "", dim: file.size, pagine: pagine.length, pezzi: P.length, comune: String((meta && meta.comune) || (prev && prev.comune) || "").trim().slice(0, 60), piano: (meta && meta.tipo) || (prev && prev.piano) || "", d: Date.now(), riservato: !!(riservato || cf || (prev && prev.riservato)), cf, sig: !!V };
+    if (prev) { doc.serie = prev.serie || prev.id; doc.ver = (prev.ver || 1) + 1; }
     await tx(["doc", "pezzi", "file"], "readwrite", (t) => {
+      if (prev) t.objectStore("doc").put({ ...prev, serie: doc.serie, ver: prev.ver || 1, rimpiazzato: id });
       t.objectStore("doc").put(doc); t.objectStore("file").put({ id, blob: file });
       const ps = t.objectStore("pezzi"); P.forEach((x, i) => ps.put({ id: id + ":" + i, doc: id, pag: x.pag, t: x.t, v: V && V[i] ? Float32Array.from(V[i]) : null }));
     });
@@ -163,8 +168,10 @@
     return doc;
   }
   async function elimina(id) {
+    const prima = (await tutti("doc")).filter((x) => x.rimpiazzato === id);
     await tx(["doc", "pezzi", "file"], "readwrite", (t) => new Promise((ok) => {
       t.objectStore("doc").delete(id); t.objectStore("file").delete(id);
+      prima.forEach((x) => t.objectStore("doc").put({ ...x, rimpiazzato: "" })); // se tolgo l'ultima versione, torna in uso la precedente
       const r = t.objectStore("pezzi").index("doc").openKeyCursor(IDBKeyRange.only(id));
       r.onsuccess = () => { const c = r.result; if (c) { t.objectStore("pezzi").delete(c.primaryKey); c.continue(); } else ok(); };
     }));
@@ -181,6 +188,20 @@
     }
     return out;
   }
+  // v262: archivio delle versioni. Rimetto in uso una versione vecchia (le altre della stessa serie vanno nell'archivio)
+  async function rimettiInUso(id) {
+    const T = await tutti("doc"), d = T.find((x) => x.id === id); if (!d || !d.serie) return false;
+    await tx(["doc"], "readwrite", (t) => { T.filter((x) => x.serie === d.serie).forEach((x) => t.objectStore("doc").put({ ...x, rimpiazzato: x.id === id ? "" : id })); });
+    IDX = null; return true;
+  }
+  async function cosaCambia(id) { // confronto con la versione subito prima
+    const T = await tutti("doc"), d = T.find((x) => x.id === id); if (!d || !d.serie) return null;
+    const pr = T.filter((x) => x.serie === d.serie && (x.ver || 1) < (d.ver || 1)).sort((a, b) => (b.ver || 1) - (a.ver || 1))[0]; if (!pr) return null;
+    const [a, b] = [await testo(pr.id), await testo(id)];
+    const N = window.Norme; if (!N || !N._confrontaFrasi) return { da: pr.ver || 1, a: d.ver, html: "", agg: 0, tol: 0, nonConfronto: true };
+    const r = N._confrontaFrasi(a, b); if (!r) return { da: pr.ver || 1, a: d.ver, html: "", agg: 0, tol: 0, troppo: true };
+    return { da: pr.ver || 1, a: d.ver, ...r };
+  }
   async function cambiaRiservato(id, v) {
     const d = (await tutti("doc")).find((x) => x.id === id); if (!d) return;
     if (!v && d.cf) { S.errore = "In questo documento ho trovato dati di una persona (codice fiscale, IBAN, «nato a»…): resta riservato, non va alle IA online."; return; }
@@ -190,7 +211,7 @@
   // ---------- ricerca (parole con BM25 + significato) ----------
   async function indice() {
     if (IDX) return IDX;
-    const [D, P] = await Promise.all([tutti("doc"), tutti("pezzi")]), DM = new Map(D.map((d) => [d.id, d])), df = new Map();
+    const [D0, P] = await Promise.all([tutti("doc"), tutti("pezzi")]), D = D0.filter((x) => !x.rimpiazzato), DM = new Map(D.map((d) => [d.id, d])), df = new Map();
     const L = P.filter((p) => DM.has(p.doc)).map((p) => { const w = parole(p.t), tf = new Map(); w.forEach((x) => tf.set(x, (tf.get(x) || 0) + 1)); tf.forEach((_, x) => df.set(x, (df.get(x) || 0) + 1)); return { ...p, len: w.length, tf, d: DM.get(p.doc) }; });
     IDX = { pezzi: L, df, N: L.length || 1, avgdl: L.reduce((s, p) => s + p.len, 0) / (L.length || 1) };
     return IDX;
@@ -242,8 +263,8 @@
       ${S.ris ? (S.ris.length ? `<div class="bib-ris">${S.ris.map((r) => `<div class="bib-r"><b>${esc(r.nome)}</b> · ${esc(r.rif || "p. " + r.pag)}${r.rs ? " · 🔒" : ""}<p>${evidenzia(r.t, S.q)}…</p><button class="mini" data-bib-apri="${esc(r.doc)}">Apri il documento</button></div>`).join("")}
         <div class="hm-es"><button class="chip on" data-bib-chiedi>💬 Chiedi a un tecnico con questi documenti</button></div></div>` : `<p class="ass-nota">Nessun pezzo trovato per «${esc(S.q)}».</p>`) : ""}
       <h3 class="bib-h">${D.length ? `${D.length} document${D.length === 1 ? "o" : "i"} · ${dimTxt(tot)}` : "Ancora nessun documento"}</h3>
-      ${D.map((d) => `<div class="ass-comp bib-doc"><span><b>${d.riservato ? "🔒 " : ""}${esc(d.nome)}</b><small>${d.auto ? "🤖 automatico · " + esc(d.fonte || "") + " · " : ""}${d.comune ? `🏛️ ${esc(d.comune)}${d.piano ? " · " + esc(d.piano) : ""} · ` : ""}${d.auto ? d.pezzi + " voci" : d.pagine + " pagine · " + d.pezzi + " pezzi"} · ${dimTxt(d.dim || 0)} · ${new Date(d.d).toLocaleDateString("it-IT")}${d.sig ? " · capisce il significato" : ""}${d.cf ? " · contiene dati personali" : ""}</small></span>
-        <span class="ass-locb">${d.auto ? "" : `<button class="mini" data-bib-apri="${esc(d.id)}">Apri</button><button class="mini" data-bib-com="${esc(d.id)}">${d.comune ? "Cambia Comune" : "Comune…"}</button><button class="mini" data-bib-ris="${esc(d.id)}">${d.riservato ? "Rendi normale" : "Rendi riservato"}</button>`}<button class="mini" data-bib-via="${esc(d.id)}">${S.conferma === d.id ? "Sicuro? Tocca ancora" : "🗑️"}</button></span>${S.editCom === d.id ? `<span class="bib-ed"><input id="bib-dcom" list="bib-comuni" class="ass-in" placeholder="Comune" value="${esc(S.com2)}" autocomplete="off"><select id="bib-dtipo" class="ass-in">${TIPI.map((t) => `<option${d.piano === t ? " selected" : ""}>${t}</option>`).join("")}</select><button class="mini" data-bib-dsalva>Salva</button></span>` : ""}</div>`).join("")}
+      ${D.map((d) => `<div class="ass-comp bib-doc"><span><b>${d.riservato ? "🔒 " : ""}${esc(d.nome)}</b><small>${d.auto ? "🤖 automatico · " + esc(d.fonte || "") + " · " : ""}${d.comune ? `🏛️ ${esc(d.comune)}${d.piano ? " · " + esc(d.piano) : ""} · ` : ""}${d.auto ? d.pezzi + " voci" : d.pagine + " pagine · " + d.pezzi + " pezzi"} · ${dimTxt(d.dim || 0)} · ${new Date(d.d).toLocaleDateString("it-IT")}${d.ver > 1 || d.rimpiazzato ? ` · versione ${d.ver || 1}${d.rimpiazzato ? " (archivio, non usata)" : ""}` : ""}${d.sig ? " · capisce il significato" : ""}${d.cf ? " · contiene dati personali" : ""}</small></span>
+        <span class="ass-locb">${d.auto ? "" : `<button class="mini" data-bib-apri="${esc(d.id)}">Apri</button><button class="mini" data-bib-com="${esc(d.id)}">${d.comune ? "Cambia Comune" : "Comune…"}</button><button class="mini" data-bib-ris="${esc(d.id)}">${d.riservato ? "Rendi normale" : "Rendi riservato"}</button>${d.rimpiazzato ? `<button class="mini" data-bib-riusa="${esc(d.id)}">Rimetti in uso</button>` : ""}${d.ver > 1 && !d.rimpiazzato ? `<button class="mini" data-bib-diff="${esc(d.id)}">Cosa è cambiato</button>` : ""}`}<button class="mini" data-bib-via="${esc(d.id)}">${S.conferma === d.id ? "Sicuro? Tocca ancora" : "🗑️"}</button></span>${S.diff && S.diff.id === d.id ? `<span class="bib-ed" data-bib-diffbox>${S.diff.r ? (S.diff.r.nonConfronto || S.diff.r.troppo ? `Non riesco a confrontare le versioni ${S.diff.r.da} e ${S.diff.r.a} (testo troppo lungo).` : `<b>Dalla versione ${S.diff.r.da} alla ${S.diff.r.a}</b>: ${S.diff.r.agg} frasi nuove, ${S.diff.r.tol} tolte.${S.diff.r.html || ""}`) : "Nessuna versione precedente da confrontare."}</span>` : ""}${S.editCom === d.id ? `<span class="bib-ed"><input id="bib-dcom" list="bib-comuni" class="ass-in" placeholder="Comune" value="${esc(S.com2)}" autocomplete="off"><select id="bib-dtipo" class="ass-in">${TIPI.map((t) => `<option${d.piano === t ? " selected" : ""}>${t}</option>`).join("")}</select><button class="mini" data-bib-dsalva>Salva</button></span>` : ""}</div>`).join("")}
       ${D.length && !embOn() ? `<p class="ass-nota">Suggerimento: in Studio → Avvisi → IA sul telefono accendi «${esc(window.Locale && Locale.M && Locale.M.emb ? Locale.M.emb.nome : "modello del significato")}»: i documenti caricati dopo si trovano anche con parole diverse.</p>` : ""}</div>`;
     if (att) { const el = document.getElementById(att); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
   }
@@ -263,6 +284,8 @@
     const ap = b("[data-bib-apri]"); if (ap) { const f = await tx(["file"], "readonly", (t) => new Promise((ok) => { const r = t.objectStore("file").get(ap.dataset.bibApri); r.onsuccess = () => ok(r.result); })); const d = S.docs.find((x) => x.id === ap.dataset.bibApri); if (f && f.blob && window.Visore) window.Visore.apri(f.blob, (d && d.nome) || "Documento"); return; }
     const dc = b("[data-bib-com]"); if (dc) { const d = S.docs.find((x) => x.id === dc.dataset.bibCom); S.editCom = dc.dataset.bibCom; S.com2 = (d && d.comune) || ""; render(); const i = $("#bib-dcom"); if (i) i.focus(); return; }
     const ds = b("[data-bib-dsalva]"); if (ds) { await etichetta(S.editCom, ($("#bib-dcom") || {}).value, ($("#bib-dtipo") || {}).value); S.editCom = ""; await elenco(); render(); return; }
+    const df = b("[data-bib-diff]"); if (df) { const id = df.dataset.bibDiff; S.diff = S.diff && S.diff.id === id ? null : { id, r: await cosaCambia(id) }; render(); return; }
+    const ru = b("[data-bib-riusa]"); if (ru) { await rimettiInUso(ru.dataset.bibRiusa); S.ris = null; S.diff = null; await elenco(); render(); return; }
     const rs = b("[data-bib-ris]"); if (rs) { const d = S.docs.find((x) => x.id === rs.dataset.bibRis); S.errore = ""; await cambiaRiservato(rs.dataset.bibRis, !(d && d.riservato)); IDX = null; await elenco(); render(); return; }
     const via = b("[data-bib-via]"); if (via) { const id = via.dataset.bibVia; if (S.conferma !== id) { S.conferma = id; render(); return; } S.conferma = ""; await elimina(id); S.ris = null; await elenco(); render(); return; }
     if (b("[data-bib-aggiorna]")) { S.errore = ""; try { const r = await riempiAuto(); S.errore = ""; S.msgAuto = `Fatto: ${r.doc} raccolte, ${r.n} pezzi.`; } catch (x) { S.errore = x.message || String(x); } await elenco(); render(); return; }
@@ -291,5 +314,5 @@
     await new Promise((ok, ko) => { const t = d.transaction(["doc", "pezzi", "file"], "readwrite"); nuovi.forEach((x) => t.objectStore("doc").put(x)); (o.pezzi || []).filter((p) => ids.has(p.doc)).forEach((p) => t.objectStore("pezzi").put(p)); (o.file || []).filter((f) => ids.has(f.id)).forEach((f) => t.objectStore("file").put(f)); t.oncomplete = ok; t.onerror = () => ko(t.error); });
     return nuovi.length;
   }
-  window.BIBLIO = { esportaTutto, importaTutto, riempiAuto, autoSeServe, testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
+  window.BIBLIO = { rimettiInUso, cosaCambia, esportaTutto, importaTutto, riempiAuto, autoSeServe, testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
 })();

@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v261 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v262 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -72,7 +72,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v261 (11/12/2026)
 | Cifratura locale (WebCrypto) + sblocco impronta (WebAuthn) | PARZIALE v244 | Cifratura delle chiavi fatta; cifratura di pratiche/documenti e impronta: IDEA |
 | Profili di lavoro (lavoro, cantiere, risparmio) | FATTO v248 | |
 | Comandi vocali nella barra | FATTO v249 | Vedi n. 17 |
-| Archivio versioni dei documenti | DA FARE | |
+| Archivio versioni dei documenti | FATTO v262 | Biblioteca: stesso nome = nuova versione, la vecchia resta in archivio e non entra nelle ricerche; «Cosa è cambiato», «Rimetti in uso»; togliendo l'ultima torna in uso la precedente |
 | Controllo temperatura/memoria, S Pen, DeX | IDEA | Il browser dà pochi dati |
 | Plugin e script esterni, sincronizzazione tra dispositivi | SCARTATA | Rischio sicurezza / serve un server |
 | MapLibre al posto di OpenLayers | SCARTATA | La mappa attuale funziona |
@@ -159,7 +159,7 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 | Missioni nell'ufficio H24 (Worker) | FATTO v260 | `missioniH24` nel giro dell'ora: una all'ora, max 3 al giorno, ricerca web, sì solo con fonte, notifica senza testo; l'app ritira (`Missioni.applicaH24`) e propone di salvare. Richiede il ponte aggiornato su Cloudflare (lo fa il workflow) e l'ufficio H24 acceso |
 | Backup completo con foto e allegati (zip) | FATTO v261 | Altro → Backup completo (`backup.js`): pratiche, allegati, foto del sopralluogo, Biblioteca; chiavi escluse; zip NON cifrato (cifratura DA FARE); ripristino aggiunge solo ciò che manca; il vecchio .json resta |
 | Cifratura di pratiche e documenti | DA FARE | Oggi solo le chiavi (v244) |
-| Archivio versioni dei documenti | DA FARE | |
+| Archivio versioni dei documenti | FATTO v262 | Biblioteca: stesso nome = nuova versione, la vecchia resta in archivio e non entra nelle ricerche; «Cosa è cambiato», «Rimetti in uso»; togliendo l'ultima torna in uso la precedente |
 | Registro dei collegamenti tra moduli / Wiki della Biblioteca | DA FARE | Grafo della conoscenza: idea da WeKnora |
 | Gestore dei modelli locali (spazio, RAM, caldo) | DA FARE | |
 | Valutazione delle IA (idea Promptfoo/Phoenix) | IDEA | Prove con IA vere servono chiavi; da valutare in Actions |
