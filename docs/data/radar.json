@@ -1,7 +1,39 @@
 {
-"aggiornato": "2026-12-12T08:27:32Z",
+"aggiornato": "2026-12-12T17:05:17Z",
 "errori": 1,
 "voci": [
+{
+"fonte": "GitHub",
+"nome": "Johnson-Durui/Companion-Space",
+"url": "https://github.com/Johnson-Durui/Companion-Space",
+"descr": "伴学空间 · 用自己的教材和课件上一对一 AI 课。19 位原创导师可选，支持逐页讲解、交互白板和间隔复习。Local-first AI tutoring for your PDFs and slides. Try an interactive lesson in your browser without an API key.",
+"stelle": 1000,
+"licenza": "Apache-2.0",
+"agg": "2026-12-12",
+"lingua": "Python",
+"creato": "2026-08-18",
+"libera": true,
+"aree": [
+"PDF, documenti e ricerca"
+],
+"nuovo": true,
+"salute": 100,
+"utile": 71,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda PDF",
+"funziona sul telefono, senza internet"
+],
+"voto": 81,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
+},
 {
 "fonte": "GitHub",
 "nome": "kingrishabdugar/fizzdoc",
@@ -23,7 +55,15 @@
 "gira nel browser, come l'app",
 "riguarda PDF, lettura di documenti (OCR), voce"
 ],
-"voto": 78
+"voto": 78,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-08",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -46,7 +86,15 @@
 "gira nel browser, come l'app",
 "riguarda PDF"
 ],
-"voto": 76
+"voto": 76,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -69,7 +117,15 @@
 "gira nel browser, come l'app",
 "riguarda IA nel browser"
 ],
-"voto": 76
+"voto": 76,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-06",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -93,7 +149,15 @@
 "riguarda ricerca nei documenti",
 "funziona sul telefono, senza internet"
 ],
-"voto": 74
+"voto": 74,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -117,7 +181,15 @@
 "riguarda ricerca nei documenti",
 "funziona sul telefono, senza internet"
 ],
-"voto": 74
+"voto": 74,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-06",
+"peso": "leggero",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -141,7 +213,15 @@
 "riguarda IA nel browser",
 "funziona sul telefono, senza internet"
 ],
-"voto": 74
+"voto": 74,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-05",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -164,7 +244,15 @@
 "gira nel browser, come l'app",
 "riguarda mappe"
 ],
-"voto": 72
+"voto": 72,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -187,7 +275,15 @@
 "gira nel browser, come l'app",
 "riguarda PDF"
 ],
-"voto": 72
+"voto": 72,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -210,7 +306,15 @@
 "gira nel browser, come l'app",
 "riguarda PDF"
 ],
-"voto": 72
+"voto": 72,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -219,7 +323,7 @@
 "descr": "A browser extension for easy on-device translation with a local LLM (PLaMo). Private, free, no server needed.",
 "stelle": 337,
 "licenza": "MIT",
-"agg": "2026-12-11",
+"agg": "2026-12-12",
 "lingua": "TypeScript",
 "creato": "2026-11-05",
 "libera": true,
@@ -233,41 +337,24 @@
 "gira nel browser, come l'app",
 "funziona sul telefono, senza internet"
 ],
-"voto": 72
-},
-{
-"fonte": "GitHub",
-"nome": "kjarni-ai/kjarni",
-"url": "https://github.com/kjarni-ai/kjarni",
-"descr": "Local embeddings, semantic search, classification, reranking, chat, speech to text and image search for Python, C#, Go, Rust, C++, the browser and the command line, plus an MCP server for AI agents. Same output as PyTorc",
-"stelle": 47,
-"licenza": "Apache-2.0",
+"voto": 72,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
 "agg": "2026-12-12",
-"lingua": "Rust",
-"creato": "2025-08-25",
-"libera": true,
-"aree": [
-"IA sul telefono",
-"PDF, documenti e ricerca",
-"Voce"
-],
-"nuovo": false,
-"salute": 74,
-"utile": 71,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda voce, ricerca per significato"
-],
-"voto": 72
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "mnfst/awesome-free-llm-apis",
 "url": "https://github.com/mnfst/awesome-free-llm-apis",
 "descr": "List of Permanent Free LLM API  (API Keys)",
-"stelle": 15119,
+"stelle": 15141,
 "licenza": "CC0-1.0",
-"agg": "2026-12-11",
+"agg": "2026-12-12",
 "lingua": "JavaScript",
 "creato": "2026-03-21",
 "libera": true,
@@ -280,14 +367,22 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 71
+"voto": 71,
+"classe": "A",
+"tec": {
+"licenza": "CC0-1.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "nejib1/Free-LLM",
 "url": "https://github.com/nejib1/Free-LLM",
 "descr": "82 free LLM API providers & 470+ free models — free AI API keys with rate limits & no-card options, verified daily. Gemini, Groq, NVIDIA NIM, OpenRouter, DeepSeek, Qwen… + Free-LLM Router: one OpenAI/Anthropic endpoint w",
-"stelle": 1309,
+"stelle": 1314,
 "licenza": "MIT",
 "agg": "2026-12-12",
 "lingua": "JavaScript",
@@ -302,7 +397,15 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 71
+"voto": 71,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "leggero",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -324,7 +427,15 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 71
+"voto": 71,
+"classe": "A",
+"tec": {
+"licenza": "BSD-2-Clause",
+"dove": "nel browser del telefono",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -333,7 +444,7 @@
 "descr": "A library for drawing on maps that supports Mapbox, MapLibre, Google Maps, OpenLayers and Leaflet out the box ",
 "stelle": 1149,
 "licenza": "MIT",
-"agg": "2026-12-08",
+"agg": "2026-12-12",
 "lingua": "TypeScript",
 "creato": "2022-07-15",
 "libera": true,
@@ -346,14 +457,22 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 71
+"voto": 71,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "highants/PLaMo_Translate_EX",
 "url": "https://github.com/highants/PLaMo_Translate_EX",
 "descr": "「PLaMo 3 Translate」をブラウザ内蔵WebGPU（Wllama）またはLM Studio連携で実行できるローカル動作型翻訳Chrome拡張機能です。NDLOCR-Lite v2.0によるOCR機能も搭載しました。",
-"stelle": 62,
+"stelle": 61,
 "licenza": "MIT",
 "agg": "2026-11-24",
 "lingua": "JavaScript",
@@ -369,14 +488,22 @@
 "gira nel browser, come l'app",
 "riguarda lettura di documenti (OCR), IA nel browser"
 ],
-"voto": 71
+"voto": 71,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-11-24",
+"peso": "leggero",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "ThisIs-Developer/Markdown-Viewer",
 "url": "https://github.com/ThisIs-Developer/Markdown-Viewer",
 "descr": "A Markdown Editor That Lives in Your Browser, Desktop, and a Single URL. Fast GitHub-style Markdown editing with live preview, diagrams, LaTeX, syntax highlighting, PDF export, and multi-tab support across web, desktop, ",
-"stelle": 593,
+"stelle": 594,
 "licenza": "Apache-2.0",
 "agg": "2026-11-21",
 "lingua": "JavaScript",
@@ -392,7 +519,15 @@
 "gira nel browser, come l'app",
 "riguarda PDF"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-11-21",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -415,7 +550,15 @@
 "gira nel browser, come l'app",
 "riguarda PDF"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-11-25",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -438,7 +581,15 @@
 "gira nel browser, come l'app",
 "riguarda voce"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-02",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -461,7 +612,15 @@
 "gira nel browser, come l'app",
 "riguarda nuvole di punti"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -484,7 +643,15 @@
 "gira nel browser, come l'app",
 "riguarda voce"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-11-30",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -507,7 +674,15 @@
 "gira nel browser, come l'app",
 "funziona sul telefono, senza internet"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -530,14 +705,22 @@
 "gira nel browser, come l'app",
 "riguarda voce"
 ],
-"voto": 69
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "apify/crawlee",
 "url": "https://github.com/apify/crawlee",
 "descr": "Crawlee—A web scraping and browser automation library for Node.js to build reliable crawlers. In JavaScript and TypeScript. Extract data for AI, LLMs, RAG, or GPTs. Download HTML, PDF, JPG, PNG, and other files from webs",
-"stelle": 26746,
+"stelle": 26750,
 "licenza": "Apache-2.0",
 "agg": "2026-12-12",
 "lingua": "TypeScript",
@@ -555,14 +738,22 @@
 "riguarda PDF, ricerca nei documenti",
 "chiede un server (scrap)"
 ],
-"voto": 68
+"voto": 68,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Portkey-AI/gateway",
 "url": "https://github.com/Portkey-AI/gateway",
 "descr": "A blazing fast AI Gateway with integrated guardrails. Route to 1,600+ LLMs, 50+ AI Guardrails with 1 fast & friendly API.",
-"stelle": 13506,
+"stelle": 13509,
 "licenza": "MIT",
 "agg": "2026-11-20",
 "lingua": "TypeScript",
@@ -577,7 +768,15 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 67
+"voto": 67,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-11-20",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -599,7 +798,15 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 67
+"voto": 67,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -621,7 +828,15 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 67
+"voto": 67,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "leggero",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -644,7 +859,15 @@
 "gira nel browser, come l'app",
 "riguarda catasto"
 ],
-"voto": 67
+"voto": 67,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-06",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -668,7 +891,15 @@
 "riguarda ricerca nei documenti",
 "chiede un server (self-host)"
 ],
-"voto": 66
+"voto": 66,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -691,7 +922,15 @@
 "gira nel browser, come l'app",
 "riguarda voce"
 ],
-"voto": 65
+"voto": 65,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-11-17",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
@@ -714,14 +953,22 @@
 "gira nel browser, come l'app",
 "riguarda nuvole di punti"
 ],
-"voto": 65
+"voto": 65,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-11-17",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "jnMetaCode/agency-orchestrator",
 "url": "https://github.com/jnMetaCode/agency-orchestrator",
 "descr": "🚀 One sentence → your one-person company of AI experts → complete deliverable in minutes. 276 CN + 184 EN + 5 more languages (ko/ru/pt-BR/id/ar) · zero-code YAML · auto-verified acceptance · Web Studio / Desktop / Docker",
-"stelle": 2550,
+"stelle": 2551,
 "licenza": "Apache-2.0",
 "agg": "2026-12-03",
 "lingua": "TypeScript",
@@ -737,7 +984,15 @@
 "gira nel browser, come l'app",
 "chiede un server (docker)"
 ],
-"voto": 64
+"voto": 64,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-03",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -746,7 +1001,7 @@
 "descr": "The headless Chrome/Chromium driver on top of Puppeteer. Take screenshots, generate PDFs, extract text and HTML with a production-ready API.",
 "stelle": 1847,
 "licenza": "MIT",
-"agg": "2026-12-11",
+"agg": "2026-12-12",
 "lingua": "JavaScript",
 "creato": "2017-09-06",
 "libera": true,
@@ -761,7 +1016,15 @@
 "riguarda PDF",
 "chiede un server (headless)"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -785,7 +1048,15 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -809,7 +1080,15 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -833,7 +1112,15 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "leggero",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -857,7 +1144,15 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "leggero",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -881,7 +1176,15 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -905,7 +1208,15 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -929,14 +1240,22 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 63
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "leggero",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "PT-Perkasa-Pilar-Utama/ppu-paddle-ocr",
 "url": "https://github.com/PT-Perkasa-Pilar-Utama/ppu-paddle-ocr",
 "descr": "Lightweight, probably the fastest PaddleOCR SDK in TypeScript. Multilingual Support. Runs anywhere JavaScript runs: Node.js, Bun, Deno, mobile react-native, web browsers, web worker, and browser extensions. Docker & CLI ",
-"stelle": 158,
+"stelle": 159,
 "licenza": "MIT",
 "agg": "2026-12-08",
 "lingua": "TypeScript",
@@ -953,14 +1272,22 @@
 "riguarda lettura di documenti (OCR)",
 "chiede un server (docker)"
 ],
-"voto": 62
+"voto": 62,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-08",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Wendystar0628/AI-All-Round-Bench",
 "url": "https://github.com/Wendystar0628/AI-All-Round-Bench",
 "descr": "AI全能测评 | AI All-Round Bench: timed challenge benchmarks for AI coding agents, organized into topics. Live: AI Decathlon — 13 tasks across 10 categories (Lean proofs, competition math, CUDA/CPU optimization, game AI, 3D/w",
-"stelle": 368,
+"stelle": 401,
 "licenza": "MIT",
 "agg": "2026-12-12",
 "lingua": "JavaScript",
@@ -976,7 +1303,15 @@
 "gira nel browser, come l'app",
 "chiede un server (cuda)"
 ],
-"voto": 61
+"voto": 61,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -998,7 +1333,15 @@
 "perche": [
 "gira nel browser, come l'app"
 ],
-"voto": 60
+"voto": 60,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-11-27",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -1021,7 +1364,15 @@
 "gira nel browser, come l'app",
 "chiede un server (scrap)"
 ],
-"voto": 58
+"voto": 58,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1043,14 +1394,22 @@
 "perche": [
 "riguarda ricerca nei documenti"
 ],
-"voto": 56
+"voto": 56,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "da verificare",
+"agg": "2026-11-28",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "open-free-llm-api/awesome-freellm-apis",
 "url": "https://github.com/open-free-llm-api/awesome-freellm-apis",
 "descr": "134+ free LLM APIs & AI API keys from 40+ providers. Google Gemini, NVIDIA NIM, Groq, OpenRouter & more. One-click setup for Claude Code, Cursor and Codex.",
-"stelle": 6679,
+"stelle": 6692,
 "licenza": "MIT",
 "agg": "2026-12-11",
 "lingua": "",
@@ -1063,14 +1422,22 @@
 "salute": 100,
 "utile": 30,
 "perche": [],
-"voto": 54
+"voto": 54,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "da verificare",
+"agg": "2026-12-11",
+"peso": "leggero",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "protomaps/PMTiles",
 "url": "https://github.com/protomaps/PMTiles",
 "descr": "Pyramids of map tiles in a single file on static storage",
-"stelle": 3315,
+"stelle": 3318,
 "licenza": "NOASSERTION",
 "agg": "2026-12-11",
 "lingua": "TypeScript",
@@ -1087,14 +1454,22 @@
 "riguarda mappe, ricerca nei documenti",
 "licenza da controllare"
 ],
-"voto": 54
+"voto": 54,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "bytedance/deer-flow",
 "url": "https://github.com/bytedance/deer-flow",
 "descr": "An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take ",
-"stelle": 86380,
+"stelle": 86391,
 "licenza": "MIT",
 "agg": "2026-12-12",
 "lingua": "Python",
@@ -1110,7 +1485,15 @@
 "è in Python: gira su un server, non nel telefono",
 "riguarda ricerca nei documenti"
 ],
-"voto": 53
+"voto": 53,
+"classe": "D",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1134,7 +1517,15 @@
 "riguarda BIM/IFC, BIM, mappe",
 "licenza da controllare"
 ],
-"voto": 53
+"voto": 53,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "nel browser del telefono",
+"agg": "2026-11-16",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1156,7 +1547,15 @@
 "perche": [
 "riguarda cantiere"
 ],
-"voto": 53
+"voto": 53,
+"classe": "B",
+"tec": {
+"licenza": "BSD-3-Clause",
+"dove": "da verificare",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -1180,16 +1579,24 @@
 "riguarda voce",
 "modello pronto per il browser"
 ],
-"voto": 53
+"voto": 53,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "artembobkin/ImmersiveMap",
 "url": "https://github.com/artembobkin/ImmersiveMap",
 "descr": "Native Swift 6 + Metal map rendering engine for SwiftUI. Globe and flat vector-tile maps from PMTiles, online or offline, with labels, SwiftUI annotations and pins, on iOS and macOS.",
-"stelle": 255,
+"stelle": 264,
 "licenza": "MIT",
-"agg": "2026-12-11",
+"agg": "2026-12-12",
 "lingua": "Swift",
 "creato": "2026-05-25",
 "libera": true,
@@ -1204,14 +1611,22 @@
 "riguarda mappe",
 "funziona sul telefono, senza internet"
 ],
-"voto": 52
+"voto": 52,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "maplibre/martin",
 "url": "https://github.com/maplibre/martin",
 "descr": "Blazing fast and lightweight PostGIS, MBtiles and PMtiles tile server, tile generation, and mbtiles tooling.",
-"stelle": 4125,
+"stelle": 4127,
 "licenza": "Apache-2.0",
 "agg": "2026-12-09",
 "lingua": "Rust",
@@ -1227,7 +1642,15 @@
 "serve un programma sul computer: non entra nel telefono",
 "riguarda mappe"
 ],
-"voto": 50
+"voto": 50,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-09",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -1252,7 +1675,15 @@
 "riguarda BIM/IFC, BIM, cantiere",
 "chiede un server (self-host)"
 ],
-"voto": 50
+"voto": 50,
+"classe": "D",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1276,7 +1707,15 @@
 "riguarda mappe",
 "licenza da controllare"
 ],
-"voto": 49
+"voto": 49,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1300,14 +1739,22 @@
 "riguarda lettura di documenti (OCR)",
 "licenza da controllare"
 ],
-"voto": 49
+"voto": 49,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-09",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "usemoss/moss",
 "url": "https://github.com/usemoss/moss",
 "descr": "Low-latency LLM inference with built-in retrieval for voice, web, and long-running agents. Python, TypeScript, and an OpenAI-compatible API.",
-"stelle": 4642,
+"stelle": 5254,
 "licenza": "BSD-2-Clause",
 "agg": "2026-12-11",
 "lingua": "Python",
@@ -1322,7 +1769,15 @@
 "perche": [
 "è in Python: gira su un server, non nel telefono"
 ],
-"voto": 48
+"voto": 48,
+"classe": "D",
+"tec": {
+"licenza": "BSD-2-Clause",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1344,7 +1799,15 @@
 "perche": [
 "è in Python: gira su un server, non nel telefono"
 ],
-"voto": 48
+"voto": 48,
+"classe": "D",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1369,14 +1832,22 @@
 "funziona sul telefono, senza internet",
 "licenza da controllare"
 ],
-"voto": 47
+"voto": 47,
+"classe": "D",
+"tec": {
+"licenza": "GPL-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-11-27",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Arthur-Ficial/apfel",
 "url": "https://github.com/Arthur-Ficial/apfel",
 "descr": "The free AI already on your Mac. CLI tool, OpenAI-compatible server, and interactive chat — all on-device via Apple Intelligence. No API keys, no cloud, no downloads.",
-"stelle": 6658,
+"stelle": 6659,
 "licenza": "MIT",
 "agg": "2026-11-24",
 "lingua": "Swift",
@@ -1392,7 +1863,15 @@
 "serve un programma sul computer: non entra nel telefono",
 "funziona sul telefono, senza internet"
 ],
-"voto": 46
+"voto": 46,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-11-24",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -1415,7 +1894,47 @@
 "serve un programma sul computer: non entra nel telefono",
 "riguarda mappe"
 ],
-"voto": 46
+"voto": 46,
+"classe": "B",
+"tec": {
+"licenza": "BSD-3-Clause",
+"dove": "serve un computer o un server",
+"agg": "2026-12-01",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "GitHub",
+"nome": "kjarni-ai/kjarni",
+"url": "https://github.com/kjarni-ai/kjarni",
+"descr": "Native Rust inference engine for running AI models locally: embeddings, reranking, classification, translation, speech to text, text to speech and LLM chat, on the CPU or any GPU, from Python, C#, Go, C++, Rust and the b",
+"stelle": 47,
+"licenza": "Apache-2.0",
+"agg": "2026-12-12",
+"lingua": "Rust",
+"creato": "2025-08-25",
+"libera": true,
+"aree": [
+"IA sul telefono",
+"Voce"
+],
+"nuovo": false,
+"salute": 74,
+"utile": 31,
+"perche": [
+"serve un programma sul computer: non entra nel telefono",
+"riguarda voce, ricerca per significato"
+],
+"voto": 46,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -1438,14 +1957,22 @@
 "perche": [
 "serve un programma sul computer: non entra nel telefono"
 ],
-"voto": 45
+"voto": 45,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "maximhq/bifrost",
 "url": "https://github.com/maximhq/bifrost",
 "descr": "Open-source, high-performance AI gateway that works as your LLM gateway, MCP gateway and agent gateway. One OpenAI-compatible API for 10,000+ models, with failover, load balancing, semantic caching, virtual keys, budgets",
-"stelle": 10368,
+"stelle": 10380,
 "licenza": "Apache-2.0",
 "agg": "2026-12-12",
 "lingua": "Go",
@@ -1460,7 +1987,15 @@
 "perche": [
 "serve un programma sul computer: non entra nel telefono"
 ],
-"voto": 45
+"voto": 45,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -1482,7 +2017,15 @@
 "perche": [
 "serve un programma sul computer: non entra nel telefono"
 ],
-"voto": 45
+"voto": 45,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-10",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
 },
 {
 "fonte": "GitHub",
@@ -1491,7 +2034,7 @@
 "descr": "Create, read, and modify PDFs in JavaScript. One C++ PDFWriter core shipped twice: a native Node.js/Electron addon with prebuilt binaries (@muhammara/native) and a browser-safe, byte-first WebAssembly package (@muhammara",
 "stelle": 308,
 "licenza": "NOASSERTION",
-"agg": "2026-12-11",
+"agg": "2026-12-12",
 "lingua": "C",
 "creato": "2020-05-04",
 "libera": false,
@@ -1506,38 +2049,22 @@
 "riguarda PDF",
 "licenza da controllare"
 ],
-"voto": 45
-},
-{
-"fonte": "GitHub",
-"nome": "Abolfazlrwm/sokhan",
-"url": "https://github.com/Abolfazlrwm/sokhan",
-"descr": "Persian speech-to-text in your browser or on your own server. Transcribe voice messages, export subtitles, and integrate with Telegram or MCP.",
-"stelle": 42,
+"voto": 45,
+"classe": "D",
+"tec": {
 "licenza": "NOASSERTION",
-"agg": "2026-12-10",
-"lingua": "Python",
-"creato": "2026-11-13",
-"libera": false,
-"aree": [
-"Voce"
-],
-"nuovo": true,
-"salute": 34,
-"utile": 43,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda voce",
-"licenza da controllare"
-],
-"voto": 40
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Ebony-Vinyl/dsh-our-free-model",
 "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
 "descr": "在 dsh 里装上这个插件即可，无需登录、注册或填 API Key，就能使用包括 DeepSeek V4.1 Flash、Kimi K3 在内的前沿模型——完全免费，不限量。 All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash",
-"stelle": 97419,
+"stelle": 97608,
 "licenza": "NOASSERTION",
 "agg": "2026-12-12",
 "lingua": "JavaScript",
@@ -1553,7 +2080,15 @@
 "gira nel browser, come l'app",
 "licenza da controllare"
 ],
-"voto": 44
+"voto": 44,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1576,7 +2111,15 @@
 "gira nel browser, come l'app",
 "licenza da controllare"
 ],
-"voto": 44
+"voto": 44,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1598,7 +2141,15 @@
 "perche": [
 "è in Python: gira su un server, non nel telefono"
 ],
-"voto": 44
+"voto": 44,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-03",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1620,7 +2171,15 @@
 "perche": [
 "è in Python: gira su un server, non nel telefono"
 ],
-"voto": 44
+"voto": 44,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "leggero",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1643,14 +2202,22 @@
 "serve un programma sul computer: non entra nel telefono",
 "funziona sul telefono, senza internet"
 ],
-"voto": 43
+"voto": 43,
+"classe": "C",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "leggero",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "open-subs/opensubs",
 "url": "https://github.com/open-subs/opensubs",
 "descr": "Subtitle any video without uploading it. Whisper, translation, styling and burn-in — all local, in the browser, on the desktop, or from the command line.",
-"stelle": 194,
+"stelle": 195,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-01",
 "lingua": "TypeScript",
@@ -1667,7 +2234,15 @@
 "riguarda voce",
 "licenza da controllare"
 ],
-"voto": 42
+"voto": 42,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-01",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1691,7 +2266,15 @@
 "funziona sul telefono, senza internet",
 "licenza da controllare"
 ],
-"voto": 42
+"voto": 42,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1713,7 +2296,15 @@
 "perche": [
 "è in Python: gira su un server, non nel telefono"
 ],
-"voto": 41
+"voto": 41,
+"classe": "D",
+"tec": {
+"licenza": "CC0-1.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-10",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1736,7 +2327,47 @@
 "gira nel browser, come l'app",
 "licenza da controllare"
 ],
-"voto": 40
+"voto": 40,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-11-18",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
+},
+{
+"fonte": "GitHub",
+"nome": "Abolfazlrwm/sokhan",
+"url": "https://github.com/Abolfazlrwm/sokhan",
+"descr": "Persian speech-to-text in your browser or on your own server. Transcribe voice messages, export subtitles, and integrate with Telegram or MCP.",
+"stelle": 42,
+"licenza": "NOASSERTION",
+"agg": "2026-12-10",
+"lingua": "Python",
+"creato": "2026-11-13",
+"libera": false,
+"aree": [
+"Voce"
+],
+"nuovo": false,
+"salute": 34,
+"utile": 43,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda voce",
+"licenza da controllare"
+],
+"voto": 40,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-10",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1745,7 +2376,7 @@
 "descr": "Open-source cost estimating software for the construction industry",
 "stelle": 40,
 "licenza": "LGPL-3.0",
-"agg": "2026-12-07",
+"agg": "2026-12-12",
 "lingua": "TypeScript",
 "creato": "2026-05-02",
 "libera": false,
@@ -1760,7 +2391,15 @@
 "riguarda cantiere",
 "licenza da controllare"
 ],
-"voto": 40
+"voto": 40,
+"classe": "D",
+"tec": {
+"licenza": "LGPL-3.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -1782,7 +2421,15 @@
 "perche": [
 "riguarda IA nel browser"
 ],
-"voto": 40
+"voto": 40,
+"classe": "C",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -1804,7 +2451,15 @@
 "perche": [
 "riguarda PDF"
 ],
-"voto": 40
+"voto": 40,
+"classe": "C",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -1826,7 +2481,15 @@
 "perche": [
 "riguarda IA nel browser"
 ],
-"voto": 40
+"voto": 40,
+"classe": "C",
+"tec": {
+"licenza": "MIT",
+"dove": "da verificare",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "GitHub",
@@ -1849,7 +2512,15 @@
 "serve un programma sul computer: non entra nel telefono",
 "riguarda mappe"
 ],
-"voto": 39
+"voto": 39,
+"classe": "C",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-11-20",
+"peso": "",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "GitHub",
@@ -1871,14 +2542,22 @@
 "perche": [
 "serve un programma sul computer: non entra nel telefono"
 ],
-"voto": 38
+"voto": 38,
+"classe": "C",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-07",
+"peso": "leggero",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "langfuse/langfuse",
 "url": "https://github.com/langfuse/langfuse",
 "descr": "🪢 Open source AI engineering platform: AI Gateway, agent observability, evals, and prompt/skill management, built on OpenTelemetry. One open platform for every AI call and every agent. Self-host or use Langfuse Cloud.",
-"stelle": 38519,
+"stelle": 38521,
 "licenza": "NOASSERTION",
 "agg": "2026-12-12",
 "lingua": "TypeScript",
@@ -1895,14 +2574,22 @@
 "chiede un server (self-host)",
 "licenza da controllare"
 ],
-"voto": 37
+"voto": 37,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Viglino/ol-ext",
 "url": "https://github.com/Viglino/ol-ext",
 "descr": "Cool extensions for Openlayers (ol) - animated clusters, CSS popup, Font Awesome symbol renderer, charts for statistical map (pie/bar), layer switcher, wikipedia layer, animations, canvas filters.",
-"stelle": 1362,
+"stelle": 1361,
 "licenza": "NOASSERTION",
 "agg": "2026-12-04",
 "lingua": "JavaScript",
@@ -1919,7 +2606,15 @@
 "chiede un server (cluster)",
 "licenza da controllare"
 ],
-"voto": 37
+"voto": 37,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "nel browser del telefono",
+"agg": "2026-12-04",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1941,14 +2636,22 @@
 "perche": [
 "serve un programma sul computer: non entra nel telefono"
 ],
-"voto": 36
+"voto": 36,
+"classe": "C",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "unclecode/crawl4ai",
 "url": "https://github.com/unclecode/crawl4ai",
 "descr": "Official Crawl4AI Cloud: a hosted web scraping, extraction, and search API for AI agents. Free API key, 1,000 credits a month, no card. Fully open source: this repo is the Apache-2.0 crawler that powers it, and you can s",
-"stelle": 88892,
+"stelle": 88908,
 "licenza": "Apache-2.0",
 "agg": "2026-11-30",
 "lingua": "Python",
@@ -1964,7 +2667,15 @@
 "è in Python: gira su un server, non nel telefono",
 "chiede un server (scrap)"
 ],
-"voto": 35
+"voto": 35,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "serve un computer o un server",
+"agg": "2026-11-30",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -1987,7 +2698,15 @@
 "riguarda BIM/IFC, BIM",
 "licenza da controllare"
 ],
-"voto": 34
+"voto": 34,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "da verificare",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2010,14 +2729,22 @@
 "riguarda catasto, mappe",
 "licenza da controllare"
 ],
-"voto": 31
+"voto": 31,
+"classe": "D",
+"tec": {
+"licenza": "GPL-2.0",
+"dove": "da verificare",
+"agg": "2026-12-01",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Kentucky-ai/opentakeoff",
 "url": "https://github.com/Kentucky-ai/opentakeoff",
 "descr": "Free, open-source construction takeoff, estimating and bidding that runs on your computer. Add AI models from the Kentucky AI marketplace that read your drawings, or hand the same engine to your own AI agent over MCP.",
-"stelle": 1127,
+"stelle": 1130,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-11",
 "lingua": "Python",
@@ -2034,7 +2761,15 @@
 "riguarda cantiere",
 "licenza da controllare"
 ],
-"voto": 26
+"voto": 26,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2058,7 +2793,15 @@
 "riguarda PDF, lettura di documenti (OCR)",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "serve un computer o un server",
+"agg": "2026-12-03",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2083,7 +2826,15 @@
 "funziona sul telefono, senza internet",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2107,7 +2858,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "cc-by-sa-4.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2131,7 +2890,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "cc-by-sa-4.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2155,7 +2922,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "cc-by-sa-4.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2179,7 +2954,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "gpl-3.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2203,7 +2986,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "cc-by-4.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2227,7 +3018,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "gpl-3.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2251,7 +3050,15 @@
 "modello pronto per il browser",
 "licenza da controllare"
 ],
-"voto": 25
+"voto": 25,
+"classe": "D",
+"tec": {
+"licenza": "gpl-3.0",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2274,7 +3081,15 @@
 "riguarda catasto",
 "licenza da controllare"
 ],
-"voto": 24
+"voto": 24,
+"classe": "D",
+"tec": {
+"licenza": "GPL-2.0",
+"dove": "da verificare",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2298,7 +3113,15 @@
 "riguarda mappe",
 "licenza da controllare"
 ],
-"voto": 23
+"voto": 23,
+"classe": "D",
+"tec": {
+"licenza": "GPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2322,14 +3145,22 @@
 "riguarda catasto",
 "licenza da controllare"
 ],
-"voto": 23
+"voto": 23,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "BerriAI/litellm",
 "url": "https://github.com/BerriAI/litellm",
 "descr": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI,",
-"stelle": 64983,
+"stelle": 64995,
 "licenza": "NOASSERTION",
 "agg": "2026-12-12",
 "lingua": "Python",
@@ -2345,16 +3176,24 @@
 "è in Python: gira su un server, non nel telefono",
 "licenza da controllare"
 ],
-"voto": 21
+"voto": 21,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "leggero",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "QuantumNous/new-api",
 "url": "https://github.com/QuantumNous/new-api",
 "descr": "Open-source AI gateway. Self-hosted LLM gateway with OpenAI-, Claude- and Gemini-compatible APIs, model routing, access control, usage tracking and cost accounting.",
-"stelle": 53375,
+"stelle": 53393,
 "licenza": "AGPL-3.0",
-"agg": "2026-12-10",
+"agg": "2026-12-12",
 "lingua": "Go",
 "creato": "2023-11-10",
 "libera": false,
@@ -2369,7 +3208,15 @@
 "chiede un server (self-host)",
 "licenza da controllare"
 ],
-"voto": 21
+"voto": 21,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "leggero",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2392,14 +3239,22 @@
 "serve un programma sul computer: non entra nel telefono",
 "licenza da controllare"
 ],
-"voto": 21
+"voto": 21,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "Armur-Ai/Pentest-Swarm-AI",
 "url": "https://github.com/Armur-Ai/Pentest-Swarm-AI",
 "descr": "Open-source autonomous AI pentester (the open-source XBOW alternative). A swarm of recon, exploit and report agents tests web apps and REST/GraphQL APIs, checks findings with non-LLM verification oracles, and runs on Cla",
-"stelle": 3517,
+"stelle": 3523,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-12",
 "lingua": "Go",
@@ -2415,7 +3270,15 @@
 "serve un programma sul computer: non entra nel telefono",
 "licenza da controllare"
 ],
-"voto": 21
+"voto": 21,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2435,7 +3298,76 @@
 "salute": 44,
 "utile": 7,
 "perche": [],
-"voto": 20
+"voto": 20,
+"classe": "D",
+"tec": {
+"licenza": "MIT",
+"dove": "da verificare",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
+},
+{
+"fonte": "Hugging Face",
+"nome": "weblab-LLM-M/medicalpj-Qwen3-235B-A22B-Instruct-exp8-Instruction-dft",
+"url": "https://huggingface.co/weblab-LLM-M/medicalpj-Qwen3-235B-A22B-Instruct-exp8-Instruction-dft",
+"descr": "Modello · text-generation",
+"stelle": 0,
+"licenza": "Apache-2.0",
+"agg": "",
+"lingua": "",
+"creato": "2026-02-23",
+"libera": true,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": true,
+"salute": 44,
+"utile": 0,
+"perche": [
+"modello da 235 miliardi: troppo grande per il telefono"
+],
+"voto": 15,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
+},
+{
+"fonte": "Hugging Face",
+"nome": "NoriResearch/llm-web-scrapers-sample",
+"url": "https://huggingface.co/datasets/NoriResearch/llm-web-scrapers-sample",
+"descr": "Dataset · ",
+"stelle": 0,
+"licenza": "other",
+"agg": "2026-12-07",
+"lingua": "",
+"creato": "2026-12-07",
+"libera": false,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": true,
+"salute": 34,
+"utile": 0,
+"perche": [
+"chiede un server (scrap)",
+"licenza da controllare"
+],
+"voto": 12,
+"classe": "D",
+"tec": {
+"licenza": "other",
+"dove": "serve un computer o un server",
+"agg": "2026-12-07",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2459,7 +3391,15 @@
 "riguarda fatturazione",
 "licenza da controllare"
 ],
-"voto": 16
+"voto": 16,
+"classe": "D",
+"tec": {
+"licenza": "GPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-11",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2481,29 +3421,15 @@
 "perche": [
 "modello da 120 miliardi: troppo grande per il telefono"
 ],
-"voto": 15
-},
-{
-"fonte": "Hugging Face",
-"nome": "weblab-LLM-M/Weblab-MedLLM-Qwen3-235B-Thinking",
-"url": "https://huggingface.co/weblab-LLM-M/Weblab-MedLLM-Qwen3-235B-Thinking",
-"descr": "Modello · text-generation",
-"stelle": 2,
+"voto": 15,
+"classe": "D",
+"tec": {
 "licenza": "Apache-2.0",
+"dove": "da verificare",
 "agg": "",
-"lingua": "",
-"creato": "2026-04-02",
-"libera": true,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 44,
-"utile": 0,
-"perche": [
-"modello da 235 miliardi: troppo grande per il telefono"
-],
-"voto": 15
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2525,7 +3451,15 @@
 "perche": [
 "modello da 30 miliardi: troppo grande per il telefono"
 ],
-"voto": 15
+"voto": 15,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2547,29 +3481,15 @@
 "perche": [
 "modello da 30 miliardi: troppo grande per il telefono"
 ],
-"voto": 15
-},
-{
-"fonte": "Hugging Face",
-"nome": "weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
-"url": "https://huggingface.co/weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
-"descr": "Modello · text-generation",
-"stelle": 0,
+"voto": 15,
+"classe": "D",
+"tec": {
 "licenza": "Apache-2.0",
+"dove": "da verificare",
 "agg": "",
-"lingua": "",
-"creato": "2026-03-03",
-"libera": true,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 44,
-"utile": 0,
-"perche": [
-"modello da 80 miliardi: troppo grande per il telefono"
-],
-"voto": 15
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2591,7 +3511,45 @@
 "perche": [
 "modello da 80 miliardi: troppo grande per il telefono"
 ],
-"voto": 15
+"voto": 15,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
+},
+{
+"fonte": "Hugging Face",
+"nome": "weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
+"url": "https://huggingface.co/weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
+"descr": "Modello · text-generation",
+"stelle": 0,
+"licenza": "Apache-2.0",
+"agg": "",
+"lingua": "",
+"creato": "2026-03-03",
+"libera": true,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": false,
+"salute": 44,
+"utile": 0,
+"perche": [
+"modello da 80 miliardi: troppo grande per il telefono"
+],
+"voto": 15,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2614,14 +3572,22 @@
 "riguarda IA nel browser",
 "modello da 27 miliardi: troppo grande per il telefono"
 ],
-"voto": 15
+"voto": 15,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
 "nome": "RockChinQ/free-one-api",
 "url": "https://github.com/RockChinQ/free-one-api",
 "descr": "LLM 逆向工程接口管理 | 通过标准 OpenAI API 访问 ChatGPT / gpt4free / Bard / Claude / HuggingChat / 通义千问 等 AI 的破解版 || ChatGPT reverse engineering API management | Access all reverse engineered LLM libs by standard OpenAI API format  ||",
-"stelle": 967,
+"stelle": 966,
 "licenza": "AGPL-3.0",
 "agg": "2026-11-21",
 "lingua": "Rust",
@@ -2637,7 +3603,15 @@
 "serve un programma sul computer: non entra nel telefono",
 "licenza da controllare"
 ],
-"voto": 14
+"voto": 14,
+"classe": "D",
+"tec": {
+"licenza": "AGPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-11-21",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2660,7 +3634,15 @@
 "serve un programma sul computer: non entra nel telefono",
 "licenza da controllare"
 ],
-"voto": 14
+"voto": 14,
+"classe": "D",
+"tec": {
+"licenza": "NOASSERTION",
+"dove": "serve un computer o un server",
+"agg": "2026-12-12",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "GitHub",
@@ -2683,7 +3665,15 @@
 "è in Python: gira su un server, non nel telefono",
 "licenza da controllare"
 ],
-"voto": 14
+"voto": 14,
+"classe": "D",
+"tec": {
+"licenza": "GPL-3.0",
+"dove": "serve un computer o un server",
+"agg": "2026-12-05",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 },
 {
 "fonte": "Hugging Face",
@@ -2706,18 +3696,82 @@
 "riguarda IA nel browser",
 "licenza da controllare"
 ],
-"voto": 13
+"voto": 13,
+"classe": "D",
+"tec": {
+"licenza": "gemma",
+"dove": "da verificare",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
 }
 ],
 "consigliati": [
+"Johnson-Durui/Companion-Space",
 "kingrishabdugar/fizzdoc",
 "foliojs/pdfkit",
 "ngxson/wllama",
 "Shishir435/ollama-client",
 "marswangyang/personal-ai-memory",
 "ainoya/chrome-extension-web-transcriptor-ai",
-"SuperMap/iClient-JavaScript",
-"yWorks/svg2pdf.js"
+"SuperMap/iClient-JavaScript"
+],
+"usati": [
+{
+"nome": "hopding/pdf-lib",
+"versione": "v1.17.1",
+"data": "2021-11-06",
+"url": "https://github.com/Hopding/pdf-lib/releases/tag/v1.17.1"
+},
+{
+"nome": "huggingface/transformers.js",
+"versione": "4.3.2",
+"data": "2026-10-28",
+"url": "https://github.com/huggingface/transformers.js/releases/tag/4.3.2"
+},
+{
+"nome": "mlc-ai/web-llm",
+"versione": "v0.2.89",
+"data": "2026-11-17",
+"url": "https://github.com/mlc-ai/web-llm/releases/tag/v0.2.89"
+},
+{
+"nome": "mozilla/pdf.js",
+"versione": "v6.5.438",
+"data": "2026-11-01",
+"url": "https://github.com/mozilla/pdf.js/releases/tag/v6.5.438"
+},
+{
+"nome": "naptha/tesseract.js",
+"versione": "v7.0.0",
+"data": "2025-12-15",
+"url": "https://github.com/naptha/tesseract.js/releases/tag/v7.0.0"
+},
+{
+"nome": "openlayers/openlayers",
+"versione": "v10.11.0",
+"data": "2026-10-04",
+"url": "https://github.com/openlayers/openlayers/releases/tag/v10.11.0"
+},
+{
+"nome": "thatopen/engine_components",
+"versione": "v3.6.2",
+"data": "2026-12-08",
+"url": "https://github.com/ThatOpen/engine_components/releases/tag/v3.6.2"
+},
+{
+"nome": "thatopen/engine_web-ifc",
+"versione": "0.81",
+"data": "2026-11-23",
+"url": "https://github.com/ThatOpen/engine_web-ifc/releases/tag/0.81"
+},
+{
+"nome": "xenova/transformers.js",
+"versione": "4.3.2",
+"data": "2026-10-28",
+"url": "https://github.com/huggingface/transformers.js/releases/tag/4.3.2"
+}
 ],
 "visti": [
 "3liz/QgisCadastrePlugin",
@@ -2730,6 +3784,7 @@
 "ExtractPDF4J/ExtractPDF4J",
 "Hugging Face:888rok/Qwen3.8-27B-OBLITERATED-Q3_K_M-wllama-split",
 "Hugging Face:CCATresearch/Gemma-2-2B_wllama_gguf",
+"Hugging Face:NoriResearch/llm-web-scrapers-sample",
 "Hugging Face:danyalmalik/Whisper-Base-ONNX-WebGPU",
 "Hugging Face:danyalmalik/Whisper-Large-v3-ONNX-WebGPU",
 "Hugging Face:danyalmalik/Whisper-Medium-ONNX-WebGPU",
@@ -2755,7 +3810,9 @@
 "Hugging Face:weblab-LLM-M/Weblab-MedLLM-GLM-4.7",
 "Hugging Face:weblab-LLM-M/Weblab-MedLLM-Qwen3-235B-Thinking",
 "Hugging Face:weblab-LLM-M/Weblab-MedLLM-gpt-oss-120b",
+"Hugging Face:weblab-LLM-M/medicalpj-Qwen3-235B-A22B-Instruct-exp8-Instruction-dft",
 "JamesLMilner/terra-draw",
+"Johnson-Durui/Companion-Space",
 "Kentucky-ai/opentakeoff",
 "LocalMode-AI/LocalMode",
 "Nehanth/pooled",
