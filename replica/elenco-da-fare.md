@@ -48,7 +48,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 33 | Tabelle da relazioni lunghe in Excel | PARZIALE v255 | M | Altro → Testo in tabella per Excel (`tabelle.js`): incolli un elenco/tabella (o scegli un documento della Biblioteca), colonne trovate da sole, totali, file .xlsx vero (v257) o .csv. Da fare: tabelle dalle foto dello scanner (serve l'OCR delle tabelle) |
 | 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
 | 35 | Visore 3D multi-formato | DA FARE | B | Oggi solo IFC (v214) |
-| 36 | Confini ISTAT | PARZIALE v231 | B | Campania fatta; resto d'Italia da fare |
+| 36 | Confini ISTAT | FATTO v286 | B | Tutte le 20 regioni, un file ciascuna, caricate solo dove guarda la mappa (da zoom 9). Il primo giro del bot le scrive: da controllare domani |
 | 37 | Archivio del territorio per zona | DA FARE | B | Con PMTiles (n. 10) |
 | 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
 | 39 | Archivio persistente + avviso spazio | FATTO (verificato 12/12) | M | `navigator.storage.persist()` è chiamato in app.js, biblioteca.js e locale.js; avviso spazio nel riquadro Salute (v231) |
@@ -128,7 +128,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Google Maps nel browser mostra meno tappe dell'app Maps | DA PROVARE | v218 |
 | CORS Esri/Wayback, VIES dal ponte, GLEIF, date vere Esri | DA PROVARE | v227 |
 | «Indietro» durante il rilievo lo perde | DA FARE | v220 |
-| Zona climatica dal bot (file del gist non ancora letto) | DA VERIFICARE, ancora aperta il 12/12 | `zone_comuni.json` dell'8/12 ha solo la zona sismica (errore «nessun CSV con la zona climatica nel gist»). Script cambiato in v254: serve la corsa di lunedì 15/12 o un avvio a mano di «Portali delle mappe» |
+| Zona climatica dal bot | FATTO v286 (verificato: 8057 Comuni, Caserta zona C) | Il gist non risponde all'API dal bot: si legge il file raw |
 | PIANI in `geo.js`: solo Caserta | PARZIALE | Altri Comuni via Biblioteca (v235) |
 | Grafica: le chip della mappa occupano 3 righe | DA FARE | |
 | SITAP (MiC) non interrogabile | IDEA | Solo link |
@@ -227,10 +227,10 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 ### Fase 5 — Mappe e territorio (priorità M)
 | N. | Voce | Stato | Note |
 |---|---|---|---|
-| 31 | Confini ISTAT nazionali | PARZIALE v231 (Campania, 550 confini) | Estendere con prova di peso |
+| 31 | Confini ISTAT nazionali | FATTO v286 (bot + strato; primo giro domani mattina) | Peso 0,6 MB a regione, file separati |
 | 32 | Archivio urbanistico nazionale (PUC/PRG) | PARZIALE v235 (per Comune, a mano) | Fonti ufficiali bloccate dal container |
 | 33 | Fonti territoriali ufficiali | DA STUDIARE | Servono indirizzi da Francesco |
-| 34 | Zona climatica e controllo sismico | DA STUDIARE | |
+| 34 | Zona climatica e controllo sismico | FATTO v286 | Zona climatica, gradi giorno e quota per 8057 Comuni; sismica già presente; mostrate nella scheda energia |
 | 35 | Corpus normativo completo (DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011, L. 241/1990) con link e validità | PARZIALE v233/v238 | Non trovate nel corpus: cercare altra fonte |
 | 36 | Rapporto territoriale intelligente | PARZIALE v246 | |
 | 37 | Formati geografici (PMTiles, GeoPackage, COG, GeoParquet, STAC, MapLibre, CesiumJS) senza sostituire OpenLayers | IDEA / DA PROVARE isolato | PMTiles già valutato e non adottato (v247) |

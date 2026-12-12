@@ -554,16 +554,30 @@
   const ST = {};
   const stileUna = (k, fn) => ST[k] || (ST[k] = fn());
   const inCarica = {};
-  async function disegnaTerritorio() {
-    if (!map) return;
-    for (const k of ["confini", "carb", "ricar"]) { if (G.S[k]) G.S[k].setVisible(!!strati[k]); }
-    const passi = [
-      ["confini", "confini_campania", (d) => Array.isArray(d.comuni), "I confini dei Comuni arrivano col primo giro del bot (ogni mattina).", (d) => {
+  // 🧭 v286 confini d'Italia: ogni regione ha il suo file (bot territorio.py); l'app carica solo quelle che si vedono nella mappa
+  const confiniFatti = {};
+  function disegnaConfini(d) {
         const src = G.strato("confini", 3).getSource(), fmt = new ol.format.GeoJSON(), linea = new ol.style.Stroke({ color: "rgba(30,41,59,.75)", width: 1.6, lineDash: [6, 4] }), solo = new ol.style.Style({ stroke: linea });
         d.comuni.forEach((c) => { const f = new ol.Feature(fmt.readGeometry({ type: "MultiPolygon", coordinates: c.g }, { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" })); f.set("comune", c);
           const conNome = new ol.style.Style({ stroke: linea, text: new ol.style.Text({ text: c.n, font: "600 12px system-ui, sans-serif", fill: new ol.style.Fill({ color: "#1e293b" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }) }) });
           f.setStyle((ft, res) => (res < 40 ? conNome : solo)); src.addFeature(f); });
-      }],
+  }
+  async function regioniVista() {
+    if (!map || !strati.confini || !G.S.confini || G.zoom() < 9) return; // da lontano non si caricano regioni intere
+    const ind = await datiTer("confini_indice"); if (!ind || !ind.regioni) return;
+    const e = ol.proj.transformExtent(map.getView().calculateExtent(map.getSize()), "EPSG:3857", "EPSG:4326");
+    for (const [nm, r] of Object.entries(ind.regioni)) {
+      if (r.f === "confini_campania" || confiniFatti[r.f]) continue;
+      const b = r.b; if (e[0] > b[2] || e[2] < b[0] || e[1] > b[3] || e[3] < b[1]) continue;
+      confiniFatti[r.f] = true;
+      try { const d = await datiTer(r.f); if (d && Array.isArray(d.comuni)) disegnaConfini(d); else { confiniFatti[r.f] = false; delete TER[r.f]; } } catch (er) { confiniFatti[r.f] = false; }
+    }
+  }
+  async function disegnaTerritorio() {
+    if (!map) return;
+    for (const k of ["confini", "carb", "ricar"]) { if (G.S[k]) G.S[k].setVisible(!!strati[k]); }
+    const passi = [
+      ["confini", "confini_campania", (d) => Array.isArray(d.comuni), "I confini dei Comuni arrivano col primo giro del bot (ogni mattina).", (d) => { disegnaConfini(d); setTimeout(regioniVista, 300); }],
       ["carb", "carburanti", (d) => Array.isArray(d.impianti), "I prezzi dei carburanti arrivano col primo giro del bot (ogni mattina dopo le 8).", (d) => {
         const L = G.strato("carb", 30); L.setMinZoom(10.5); const src = L.getSource(), med = d.medie_self || {};
         d.impianti.forEach((x) => { const k = x.pr.B ? "B" : x.pr.G ? "G" : Object.keys(x.pr)[0], self = (x.pr[k] || [])[0], v = self ?? (x.pr[k] || [])[1], m = (med[x.p] || {})[k];
@@ -636,7 +650,7 @@
     else if (im.indirizzo) { const q = `${im.indirizzo}${im.comune ? ", " + im.comune : ""}`; $("#mp-q").value = q; cerca(q); }
     else if (im.comune) cerca(im.comune);
     else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } if (opz.gps !== false) dovSono(!!g); }
-    map.on("moveend", () => { if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
+    map.on("moveend", () => { if (strati.confini) regioniVista(); if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
   }
   function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; scordaDateVere(); cam = null; fermaGps(); if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
   // 📍 posizione del telefono: puntino blu che segue mentre la mappa è aperta. Dallo Studio (e nelle pratiche

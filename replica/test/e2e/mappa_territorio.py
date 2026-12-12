@@ -20,7 +20,11 @@ def rt(r):
     if "/data/carburanti.json" in u: return r.fulfill(json=CARB)
     if "/data/colonnine.json" in u: return r.fulfill(json=COL)
     if "/data/confini_campania.json" in u: return r.fulfill(path=os.path.join(QUI, "dati", "confini_prova.json"), content_type="application/json")
+    if "/data/confini_indice.json" in u: return r.fulfill(json={"regioni": {"Prova": {"f": "confini_r99", "b": [14.0, 40.9, 14.6, 41.3], "n": 1}, "Lontana": {"f": "confini_r98", "b": [7.0, 44.0, 8.0, 45.0], "n": 1}}})
+    if "/data/confini_r99.json" in u: CARICATI.append("r99"); return r.fulfill(json={"comuni": [{"n": "Comune di prova", "p": "XX", "cat": "X000", "istat": "999999", "g": [[[[14.30, 41.05], [14.36, 41.05], [14.36, 41.10], [14.30, 41.10], [14.30, 41.05]]]]}]})
+    if "/data/confini_r98.json" in u: CARICATI.append("r98"); return r.fulfill(json={"comuni": []})
     return r.continue_()
+CARICATI = []
 INIT = "if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_ultimo_backup',Date.now()-10*864e5);localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');}"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
@@ -38,6 +42,7 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{const m=Mappa._map();m.getView().setCenter(ol.proj.fromLonLat([14.3322,41.0731]));m.getView().setZoom(15);})()"); pg.wait_for_timeout(800)
     n = pg.evaluate("Mappa._map().getLayers().getArray().filter(l=>l.getSource&&l.getSource().getFeatures).map(l=>l.getSource().getFeatures().length)")
     ok(sum(n) >= 3 + 3 + 1, f"disegnati confini, distributori e colonnine ({n})")
+    ok("r99" in CARICATI and "r98" not in CARICATI, f"altre regioni: carica solo quella che si vede ({CARICATI})")
     ok(json.loads(pg.evaluate("localStorage.getItem('mappa_strati')")).get("carb") is True, "gli strati accesi restano")
     px = pg.evaluate("(()=>{const m=Mappa._map();const c=m.getPixelFromCoordinate(ol.proj.fromLonLat([14.3322,41.0731]));const r=m.getTargetElement().getBoundingClientRect();return [r.left+c[0],r.top+c[1]]})()")
     pg.mouse.click(px[0], px[1]); pg.wait_for_timeout(900)

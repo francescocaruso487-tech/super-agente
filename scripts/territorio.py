@@ -176,8 +176,10 @@ def semplifica(anello, passo=0.0005):
     return [[round(x, 4), round(y, 4)] for x, y in out]
 
 
-def confini():
-    f = DATA / "confini_campania.json"
+def confini(reg=15, nome="confini_campania.json", minimo=500):
+    """Confini dei Comuni di una regione (codice ISTAT 1-20). v286: tutte le regioni, un file ciascuna, caricate dall'app solo quando servono."""
+    f = DATA / nome
+    vecchio = None
     if f.exists():
         try:
             vecchio = json.loads(f.read_text(encoding="utf-8"))
@@ -185,7 +187,7 @@ def confini():
                 return None  # basta una volta al mese
         except Exception:
             pass
-    r = requests.get(CONFINI, headers=UA, timeout=120)
+    r = requests.get(CONFINI.replace("_R_15_", f"_R_{reg}_"), headers=UA, timeout=180)
     r.raise_for_status()
     F = []
     for ft in r.json().get("features", []):
@@ -193,9 +195,36 @@ def confini():
         polys = [g["coordinates"]] if g.get("type") == "Polygon" else g.get("coordinates", []) if g.get("type") == "MultiPolygon" else []
         geo = [[semplifica(an) for an in poly] for poly in polys]
         F.append({"n": pr.get("name", ""), "p": pr.get("prov_acr", ""), "cat": pr.get("com_catasto_code", ""), "istat": pr.get("com_istat_code", ""), "g": geo})
-    if len(F) < 500:
+    if len(F) < minimo:
         raise RuntimeError(f"solo {len(F)} comuni")
-    return {"aggiornato": ORA(), "fonte": "ISTAT tramite openpolis/geojson-italy (CC BY 4.0)", "comuni": F}
+    if vecchio and vecchio.get("comuni") == F:  # contenuto uguale: non si riscrive (la storia del repo non cresce)
+        return None
+    return {"aggiornato": ORA(), "fonte": "ISTAT tramite openpolis/geojson-italy (CC BY 4.0)", "reg": reg, "comuni": F}
+
+
+def confini_italia():
+    """Le altre 19 regioni + indice con il rettangolo di ognuna (l'app carica solo la regione dove guarda la mappa)."""
+    REG = {1: "Piemonte", 2: "Valle d'Aosta", 3: "Lombardia", 4: "Trentino-Alto Adige", 5: "Veneto", 6: "Friuli-Venezia Giulia", 7: "Liguria", 8: "Emilia-Romagna", 9: "Toscana", 10: "Umbria", 11: "Marche", 12: "Lazio", 13: "Abruzzo", 14: "Molise", 15: "Campania", 16: "Puglia", 17: "Basilicata", 18: "Calabria", 19: "Sicilia", 20: "Sardegna"}
+    idx = {}
+    for reg, nm in REG.items():
+        nome = "confini_campania.json" if reg == 15 else f"confini_r{reg:02d}.json"
+        try:
+            if reg != 15:
+                d = confini(reg, nome, 20)
+                if d:
+                    scrivi(nome, d)
+                    print(f"{nome}: {len(d['comuni'])} comuni")
+            f = DATA / nome
+            if not f.exists():
+                continue
+            d = json.loads(f.read_text(encoding="utf-8"))
+            xs = [pt[0] for c in d["comuni"] for poly in c["g"] for an in poly for pt in an]
+            ys = [pt[1] for c in d["comuni"] for poly in c["g"] for an in poly for pt in an]
+            idx[nm] = {"f": nome[:-5], "b": [min(xs), min(ys), max(xs), max(ys)], "n": len(d["comuni"])}
+        except Exception as e:
+            print(f"⚠️ confini {nm}: {e}", file=sys.stderr)
+    if idx:
+        scrivi("confini_indice.json", {"aggiornato": ORA(), "regioni": idx})
 
 
 def main():
@@ -215,6 +244,7 @@ def main():
             print(f"{nome}: {n} voci")
         except Exception as e:
             print(f"⚠️ {nome}: {e} (tengo quello di prima)", file=sys.stderr)
+    confini_italia()
     return 0
 
 

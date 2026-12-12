@@ -25,7 +25,7 @@ jobs:
         run: |
           git config user.name "rassegna-bot"
           git config user.email "bot@users.noreply.github.com"
-          for f in carburanti colonnine confini_campania; do [ -f docs/data/$f.json ] && git add docs/data/$f.json; done
+          for f in carburanti colonnine confini_campania confini_indice confini_r01 confini_r02 confini_r03 confini_r04 confini_r05 confini_r06 confini_r07 confini_r08 confini_r09 confini_r10 confini_r11 confini_r12 confini_r13 confini_r14 confini_r16 confini_r17 confini_r18 confini_r19 confini_r20; do [ -f docs/data/$f.json ] && git add docs/data/$f.json; done
           git diff --cached --quiet && exit 0
           git commit -m "Territorio per la mappa"
           for i in 1 2 3; do

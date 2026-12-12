@@ -1137,3 +1137,9 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v285 — Pianificazione: ore e piano di oggi (13/12)
 - In Altro → Pianificazione due blocchi nuovi: «Quanto lavoro è, rispetto alle tue ore» (ore a settimana che hai, `ass_pia_cap`, 30 di base; durata stimata di un compito = ore registrate / compiti chiusi tra 15 e 240 min, altrimenti 60; avviso ⚠️ sulle settimane che superano le tue ore) e «Piano di oggi» (prima gli scaduti, poi quelli di oggi, poi per priorità della pratica, fino alle ore del giorno; il resto è «rimandabile»). `praticheTutte` ora espone anche `prio`. Prova `e2e/pianifica.py` estesa.
 - Non fatto: dipendenze tra compiti, spostamento automatico delle date (sarebbe una proposta da approvare).
+
+## v286 — Mappa: confini di tutta Italia e zona climatica (12/12, passata di chiusura)
+- Il bot del territorio (`scripts/territorio.py`) ora scrive i confini dei Comuni di tutte le 20 regioni (un file per regione, circa 0,6 MB l'uno, non riscritti se il contenuto è uguale) e un indice con il rettangolo di ognuna. La mappa (strato 🧭) carica solo la regione che si vede e solo da zoom 9 in su.
+- Zona climatica: il bot di `portali_mappe.py` ora legge davvero `zone.csv` del gist (colonne pr, z, gr-g, alt, comune): 8057 Comuni con zona, gradi giorno e quota (Caserta: zona C, 1013 gradi giorno, 68 m). Già mostrata nella scheda energia di `geo.js`.
+- Prova `mappa_territorio.py` estesa: carica solo la regione visibile.
+- Archiviate 4 prove obsolete in `replica/test/e2e/archivio_obsoleti/`.
