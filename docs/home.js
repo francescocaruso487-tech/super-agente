@@ -34,7 +34,7 @@
     if (/^(apri )?(le )?notizie$/.test(l)) { window.vaiTab("novita"); return "notizie"; }
     if (/^(apri )?(lo )?studio$|^(apri )?(le )?pratiche$/.test(l)) { window.vaiTab("studio"); return "studio"; }
     // v249: comandi a voce per i pannelli di Altro e per i profili
-    const PAN = [[/profilo\s+(lavoro|cantiere|risparmio)/, null], [/cantiere|magazzino|\bsal\b/, "Cantiere"], [/catalogo|strumenti/, "Catalogo"], [/pianific|bacheca|carico di lavoro/, "Pianifica"], [/registr[oi]/, "RegistriMestiere"], [/regole/, "Regole"], [/approva|da approvare/, "Approvazioni"], [/cassaforte/, "Cassaforte"], [/rapporto( di zona)?/, "Rapporto"], [/mapp[ae] senza internet|zone offline|mappe offline/, "MappeOffline"]];
+    const PAN = [[/profilo\s+(lavoro|cantiere|risparmio)/, null], [/profilo (del cliente|finanziario|investimenti)|profilo investimenti/, "Finanza"], [/umore( delle notizie)?|clima delle notizie/, "Umore"], [/cantiere|magazzino|\bsal\b/, "Cantiere"], [/catalogo|strumenti/, "Catalogo"], [/pianific|bacheca|carico di lavoro/, "Pianifica"], [/registr[oi]/, "RegistriMestiere"], [/regole/, "Regole"], [/approva|da approvare/, "Approvazioni"], [/cassaforte/, "Cassaforte"], [/rapporto( di zona)?/, "Rapporto"], [/mapp[ae] senza internet|zone offline|mappe offline/, "MappeOffline"]];
     if ((m = l.match(/^(apri |vai a |mostra )?(il |la |le |i |lo )?(.+)$/)) && /^(apri|vai|mostra|profilo|metti)/.test(l) && !/pratica/.test(l)) {
       for (const [re, nome] of PAN) { const r = l.match(re); if (!r) continue;
         if (!nome) { if (window.HOME && window.HOME.applicaProfilo) { window.HOME.applicaProfilo(r[1]); return "profilo"; } continue; }

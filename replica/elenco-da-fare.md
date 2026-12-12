@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v267 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 (12/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -109,6 +109,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v267 (11/12/2026)
 | Fonte | Voce | Stato | Note |
 |---|---|---|---|
 | Repo 9/12 (memoria `super-agente-repo-dicembre`) | 14 idee: tavolo d'investimento a 4 voci, ogni cifra con fonte e data, schede di calcolo (mutui, affitto), profilo di rischio + avvertenze, registro consigli sigillato, umore notizie per settore, contatore ai tecnici, istruzioni corte/lunghe per IA, corsia veloce/approfondita, chiarimenti prima della consulenza, «verifica prima di dire fatto», ricette (fatto v237), regole superpowers nel CLAUDE.md (fatto v210), Supabase (sconsigliato) | DA RIPRENDERE | Scelta di Francesco non registrata: riproporre le non fatte. Avvertenza: niente raccomandazioni personalizzate su titoli |
+| ↳ Repo 9/12, scelte di Francesco il 12/12 | Idee 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 FATTE in v268 (finanza.js, umore.js, regia.js, calcoli2.js, Telegram); 13 già in v210. 5, 12 (già v237) e 14 non scelte. Resta: regole finanza anche nel Worker H24 fuori da Telegram | FATTO v268 | B | 12/12 |
 | OSINT 9/12 | Scelte 1, 2, 3, 4, 6, 7 | FATTO v227 | |
 | OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | IDEA | Riproporre |
 | LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | RIMANDATE | Francesco: da integrare alla fine. Alcune ora coperte da registro (v236) |

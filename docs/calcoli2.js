@@ -34,6 +34,35 @@
           (red > 0 ? tot("Rata sul reddito", `${pc((R / red) * 100, 1)} ${R / red > 0.35 ? "(alta: le banche guardano di solito il 30-35%)" : "(nella norma)"}`) : "") +
           riga("Se il tasso salisse di 1 punto: rata", eu(rata(C, t + 1, a))) + nota("rata = capitale × i / (1 − (1+i)^−N) con i = tasso annuo / 12 e N = anni × 12 (ammortamento alla francese). Tasso fisso: il costo vero si legge nel TAEG dell'offerta");
       } },
+    // v268 (idea 3 scelta da Francesco): confronto tra due mutui con il TAEG stimato, e scenari di un investimento (male, medio, bene) al netto di costi e tasse
+    { id: "mutuo2", ic: "⚖️", nome: "Confronta due mutui (con TAEG)", per: FIN,
+      campi: [["cap", "Importo del mutuo (€)", "150000"], ["anni", "Durata (anni)", "25"], ["tA", "Offerta A: tasso annuo (%)", "3,1"], ["spA", "Offerta A: spese iniziali (€)", "3000"], ["tB", "Offerta B: tasso annuo (%)", "2,9"], ["spB", "Offerta B: spese iniziali (€)", "5500"]],
+      calc: (v) => {
+        const C = n(v.cap), a = n(v.anni), tA = n(v.tA), sA = n(v.spA), tB = n(v.tB), sB = n(v.spB), N = Math.round(a * 12);
+        if (C <= 0 || a <= 0 || a > 40 || tA < 0 || tB < 0 || sA < 0 || sB < 0 || sA >= C || sB >= C) return err("Scrivi importo, durata (da 1 a 40 anni), tassi e spese positivi (le spese devono essere molto meno del mutuo).");
+        // TAEG: il tasso mensile r per cui il valore delle rate è uguale a quanto arriva in mano (importo − spese iniziali); si cerca a bisezione
+        const taeg = (R, sp) => { const net = C - sp, f = (r) => (r === 0 ? R * N : (R * (1 - Math.pow(1 + r, -N))) / r); if (f(0) < net) return NaN; let lo = 0, hi = 0.05; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) > net) lo = m; else hi = m; } return (Math.pow(1 + (lo + hi) / 2, 12) - 1) * 100; };
+        const RA = rata(C, tA, a), RB = rata(C, tB, a), totA = RA * N + sA, totB = RB * N + sB, gA = taeg(RA, sA), gB = taeg(RB, sB);
+        const migl = Math.abs(totA - totB) < 1 ? "Le due offerte costano uguale" : totA < totB ? `Conviene la A: spendi ${eu(totB - totA)} in meno in tutto` : `Conviene la B: spendi ${eu(totA - totB)} in meno in tutto`;
+        return `<b>Offerta A</b>` + riga("Rata mensile", eu(RA), 1) + riga("Interessi + spese in tutto", eu(totA - C)) + riga("TAEG stimato", isFinite(gA) ? pc(gA) : "—") +
+          `<b>Offerta B</b>` + riga("Rata mensile", eu(RB), 1) + riga("Interessi + spese in tutto", eu(totB - C)) + riga("TAEG stimato", isFinite(gB) ? pc(gB) : "—") +
+          tot(migl, Math.abs(RA - RB) < 0.5 ? "rata quasi uguale" : `rata ${RA < RB ? "A" : "B"} più bassa di ${eu(Math.abs(RA - RB))} al mese`) +
+          nota("rata = capitale × i / (1 − (1+i)^−N); TAEG = tasso annuo equivalente che rende uguali il netto ricevuto (importo − spese iniziali) e il valore delle rate. Il TAEG vero della banca include anche assicurazioni obbligatorie e costi di gestione: guarda il documento ESIS di ogni offerta");
+      } },
+    { id: "scenari", ic: "📊", nome: "Scenari di un investimento (male, medio, bene)", per: ["patrimonio", "commercialista", "azienda", "immobiliare"],
+      campi: [["imp", "Somma investita (€)", "10000"], ["anni", "Per quanti anni (da 1 a 50)", "5"], ["male", "Scenario male: rendimento lordo annuo (%)", "-2"], ["medio", "Scenario medio (%)", "3"], ["bene", "Scenario bene (%)", "6"], ["costi", "Costi annui: commissioni e gestione (%)", "0,3"], ["tassa", "Tassa sui guadagni (%)", "26", ["26", "12,5", "20"]], ["bollo", "Imposta di bollo 0,2% l'anno (conto titoli)", "Sì", ["Sì", "No"]], ["infl", "Inflazione annua stimata (%)", "2"]],
+      calc: (v) => {
+        const I = n(v.imp), a = Math.round(n(v.anni)), c = n(v.costi), tx = n(v.tassa), bo = v.bollo === "No" ? 0 : 0.2, infl = n(v.infl);
+        if (I <= 0 || a < 1 || a > 50 || c < 0 || tx < 0 || tx > 60) return err("Scrivi la somma, gli anni (da 1 a 50), costi e tassa positivi.");
+        const sc = [["Male", n(v.male)], ["Medio", n(v.medio)], ["Bene", n(v.bene)]];
+        if (sc.some(([, g]) => g < -50 || g > 50)) return err("I rendimenti devono stare tra -50% e +50% l'anno.");
+        const righe = sc.map(([nome, g]) => {
+          const f = 1 + (g - c - bo) / 100, Vn = f > 0 ? I * Math.pow(f, a) : 0, guad = Vn - I, tasse = guad > 0 ? (guad * tx) / 100 : 0, netto = Vn - tasse, reale = netto / Math.pow(1 + infl / 100, a), ann = netto > 0 ? (Math.pow(netto / I, 1 / a) - 1) * 100 : -100;
+          return `<b>${nome} (${pc(g, 1)} lordo l'anno)</b>` + riga("Valore alla fine, dopo costi e tasse", eu(netto), 1) + riga("Guadagno o perdita", eu(netto - I)) + riga("Rendimento netto annuo", pc(ann)) + riga(`Potere d'acquisto di oggi (inflazione ${pc(infl, 1)})`, eu(reale));
+        });
+        return righe.join("") + tot("Il peggio che hai ipotizzato", `${eu(I * Math.pow(Math.max(0, 1 + (sc[0][1] - c - bo) / 100), a))} lordi di tasse dopo ${a} ${a === 1 ? "anno" : "anni"}`) +
+          nota("valore finale = somma × (1 + rendimento − costi − bollo)^anni; tassa = aliquota × guadagno (solo se positivo); potere d'acquisto = netto / (1 + inflazione)^anni. I tre rendimenti li scegli tu: sono ipotesi, non previsioni. Per titoli di Stato la tassa è il 12,5%, per il resto di solito il 26%");
+      } },
     { id: "affitto", ic: "🏘️", nome: "Quanto rende un immobile in affitto", per: ["patrimonio", "immobiliare", "commercialista", "valutatore", "mutui"],
       campi: [["prezzo", "Prezzo di acquisto (€)", "120000"], ["spacq", "Spese di acquisto: imposte, notaio, agenzia (€)", "10000"], ["canone", "Canone mensile (€)", "600"], ["sfitto", "Mesi senza affitto in un anno", "1"], ["spese", "Spese annue: IMU, condominio, manutenzione (€)", "1500"], ["tassa", "Imposta sul canone (%)", "21", ["21", "10", "23", "33"]]],
       calc: (v) => {

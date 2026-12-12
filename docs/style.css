@@ -1265,3 +1265,14 @@ html .ol-viewport,.bim-c{touch-action:none}
 /* v238 fatti */
 .fat-sup{opacity:.62}
 .hm-ris{margin-top:.6rem;display:flex;flex-direction:column;gap:.35rem}
+
+/* v268 · Finanza (avvertenza e cifre senza fonte), profilo del cliente, umore delle notizie */
+.fin-sotto{margin:6px 0 2px;display:flex;flex-direction:column;gap:6px}
+.fin-avv{display:block;font-size:.78rem;line-height:1.35;color:var(--mute,#5b667a);border-left:3px solid var(--line,#d5dbe6);padding-left:8px}
+.fin-cifre{font-size:.82rem;border:1px solid var(--line,#d5dbe6);border-radius:10px;padding:6px 10px;background:var(--card,transparent)}
+.fin-cifre summary{cursor:pointer;font-weight:600}
+.fin-cifre p{margin:4px 0}
+.fin-r{display:flex;flex-direction:column;gap:2px;margin:8px 0;font-size:.9rem}
+.um-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line,#dde3ee);margin:6px 0}
+.um-bar .um-p{background:#2e8b57}.um-bar .um-n{background:#c0392b}
+.um-tit{display:block;font-size:.8rem;margin:2px 0;line-height:1.3}
