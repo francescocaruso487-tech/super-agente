@@ -1427,3 +1427,12 @@ html .ol-viewport,.bim-c{touch-action:none}
   .home-box{max-width:1100px;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}
   .home-box>*:not(.hm-w),.home-box>.hm-w[data-hm-w="barra"],.home-box>.hm-w[data-hm-w="polso"]{grid-column:1/-1}
 }
+
+/* v315 «Aspetto»: densità per area (--d) e barra in basso */
+.card{padding:calc(16px*var(--d,1)) calc(18px*var(--d,1)) calc(12px*var(--d,1));margin-bottom:calc(10px*var(--d,1))}
+.hm-w{padding:calc(14px*var(--d,1)) calc(16px*var(--d,1))}
+.home-box{gap:calc(12px*var(--d,1))}
+.ass-comp{padding:calc(10px*var(--d,1)) 0}
+body.asp-nolab .bottom button{font-size:0}
+body.asp-barc .bottom button{padding:5px 0 4px}
+body.asp-nolab.asp-barc .bottom button{padding:8px 0 7px}

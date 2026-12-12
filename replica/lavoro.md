@@ -1235,3 +1235,6 @@ Il plugin racconta l'errore con la catena delle cause e il codice di AICore (pri
 
 ## v314 — 12/12/2026 — Diagnosi: Gemini Nano non esposto
 Se AICore risponde con un errore interno (NullPointerException) la Diagnosi lo spiega come «non esposto alle app di terzi su questo telefono», senza allarmi; il ripiego resta.
+
+## v315 — 12/12/2026 — Pannello Aspetto (stile Good Lock)
+Altro → Impostazioni → Aspetto: testo e densità separati per Home, Notizie, Studio, Cerca e Altro, angoli più o meno tondi, barra in basso senza scritte o compatta, tasto Ripristina il predefinito. Prova aspetto.py.

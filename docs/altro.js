@@ -23,7 +23,7 @@
     { id: "notizie", nome: "Notizie e fonti", h: 45, ic: P("M4 5.5h13v13H6.5A2.5 2.5 0 014 16zM17 8.5h3v8a2 2 0 01-2 2M7.5 9h6M7.5 12.5h6"),
       r: ["data-goto=link", "data-goto=fonti", "data-umore", "data-ui=oggi"] },
     { id: "impostazioni", nome: "Impostazioni e sicurezza", h: 235, ic: P("M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM19 12a7 7 0 00-.1-1.2l1.9-1.5-1.8-3.1-2.3.8a7 7 0 00-2-1.2L14.3 3h-3.6l-.4 2.8a7 7 0 00-2 1.2l-2.3-.8-1.8 3.1 1.9 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-1.9 1.5 1.8 3.1 2.3-.8c.6.5 1.3.9 2 1.2l.4 2.8h3.6l.4-2.8c.7-.3 1.4-.7 2-1.2l2.3.8 1.8-3.1-1.9-1.5c.1-.4.1-.8.1-1.2z"),
-      r: ["data-ui=tema", "#vibra", "#gare-home", "data-ui=backup", "data-backup", "data-cassaforte"] },
+      r: ["data-ui=tema", "data-aspetto", "#vibra", "#gare-home", "data-ui=backup", "data-backup", "data-cassaforte"] },
   ];
 
   const trova = (sel) => {
