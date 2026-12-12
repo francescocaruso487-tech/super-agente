@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "277"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "278"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1051,6 +1051,7 @@ async function caricaRete(forza) {
         pubblicata: x.data + "T12:00:00Z", visto: x.nuova ? x.nuova + "T07:00:00Z" : x.data + "T12:00:00Z", nicchia: "edilizia", luogo: /Campania/.test(x.sede) ? "Campania" : "", sotto: [], metodo: "opendata" }));
     }).catch(() => {});
     $("#aggiornato").textContent = (news.aggiornato ? `Aggiornato ${fa(new Date(news.aggiornato))}` : "Rassegna") + ` · v${VERSIONE_APP}`;
+    state.aggiornato = news.aggiornato || null; // v278: lo legge il polso della Home
     renderTutto();
     await dopo;
   } catch (err) {

@@ -1369,3 +1369,33 @@ html .ol-viewport,.bim-c{touch-action:none}
 .ass-ptabs button:nth-child(7){--h:235}
 .ass-ptabs button.on{background:hsl(var(--h) 70% 93%);color:hsl(var(--h) 60% 32%);box-shadow:none}
 .sc .ass-ptabs button.on{background:hsl(var(--h) 32% 22%);color:hsl(var(--h) 75% 80%)}
+
+
+/* v278 — il polso dello studio (Home): tessere con numero grande, mini grafico e tinta; cliccabili */
+.po-griglia{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.po-t{--t-bg:hsl(var(--h) 70% 94%);--t-fg:hsl(var(--h) 60% 30%);display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:18px;background:var(--t-bg);color:var(--t-fg);font:inherit;padding:11px 12px;min-height:104px;cursor:pointer;touch-action:manipulation;transition:transform .18s var(--out,ease)}
+.sc .po-t{--t-bg:hsl(var(--h) 30% 20%);--t-fg:hsl(var(--h) 70% 82%)}
+.po-t:active{transform:scale(.97)}
+.po-t small{font-size:calc(12px*var(--ts,1));font-weight:600;opacity:.85}
+.po-t b{font-size:calc(30px*var(--ts,1));font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.po-t em{font-style:normal;font-size:calc(12px*var(--ts,1));margin-top:auto;opacity:.9}
+.po-t .r,.po-t em.r{color:var(--bad);font-weight:600}.sc .po-t .r,.sc .po-t em.r{color:#ff9a9a}
+.po-bars{display:flex;align-items:flex-end;gap:4px;height:46px;width:100%;margin-top:2px}
+.po-b{flex:1;border-radius:4px;background:var(--t-fg);opacity:.22}.po-b.c{opacity:.8}.po-b.r{background:var(--bad);opacity:1}
+.po-gg{display:flex;gap:4px;width:100%;font-size:10px;opacity:.7}.po-gg span{flex:1;text-align:center}
+.po-seg{display:flex;gap:3px;width:100%;height:8px;margin:6px 0 2px}.po-seg i{border-radius:4px;min-width:0}.po-seg .o{background:var(--t-fg);opacity:.75}.po-seg .a{background:var(--t-fg);opacity:.35}.po-seg .f{background:var(--bad)}
+@media (prefers-reduced-motion:reduce){.po-t{transition:none}}
+.hm-w[data-hm-w="polso"]{--h:215}
+
+/* v278 — dentro i pannelli (.sk-ov): stesso stile dell'app. Titolo con icona in pastiglia, campi e liste come le altre schermate */
+.sk-top{position:sticky;top:0;z-index:3;margin:-14px -16px 10px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sk-top b{display:flex;align-items:center;gap:10px}
+.sk-top b>.ic:first-child{box-sizing:content-box;width:20px;height:20px;padding:7px;border-radius:12px;background:var(--accent-soft);color:var(--accent)}
+:where(.sk-ov) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){font:inherit;font-size:calc(15px*var(--ts,1));color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px;max-width:100%;outline:none;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+:where(.sk-ov) :where(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+:where(.sk-ov) :where(table){border-collapse:separate;border-spacing:0;width:100%;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+:where(.sk-ov) :where(th){text-align:left;font-weight:600;color:var(--mute);font-size:calc(12.5px*var(--ts,1));padding:8px 10px;background:var(--chip)}
+:where(.sk-ov) :where(td){padding:9px 10px;border-top:1px solid var(--line)}
+.sk-ov .ass-nota{color:var(--mute)}
+:where(.sk-ov) :where(input[type=text],input:not([type]),input[type=search],input[type=number]){min-width:96px}
+.sk-ov .bib-ed{flex-wrap:wrap}.sk-ov .bib-ed>input{flex:1 1 100%}
