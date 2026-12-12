@@ -1226,3 +1226,6 @@ Plugin nativo GeminiNano (ML Kit GenAI Prompt API / AICore) nel guscio: stato, s
 
 ## v311 — 12/12/2026 — Nuovo APK sempre visibile, S Pen e DeX
 Controllo del nuovo APK all'apertura e al ritorno nell'app (ogni 20 minuti al massimo, prima 6 ore nascondeva l'APK nuovo), tasto «Controlla se c'è un nuovo APK» in Gestore IA con versione nativa e link, riga nella Diagnosi; S Pen/DeX: palmo ignorato con la penna vicina, tratto con pressione nella firma, scorciatoie (/ Ctrl+K Alt+1-5 Esc), Home a due colonne su schermo largo. Prove nativo_apk.py, penna_dex.py.
+
+## v312 — 12/12/2026 — Correzione versione di penna.js
+penna.js aveva il numero di versione vecchio nell'indice: allineato.
