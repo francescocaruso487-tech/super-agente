@@ -34,6 +34,7 @@ export default {
     if (host === "geo") return geo(req, u, h);
     if (host === "leggi") return leggiPagina(req, env, ctx, h);
     if (host === "tg") return telegram(req, env, ctx, resto[0] || "");
+    if (host === "bk") return bkLeggi(env, resto, h);
     if (!IA.includes(host)) return json({ ponte: "Super Agente", ok: !host, ufficio: !!(env && env.STUDIO), chat: true, ai: !!AIB, browser: !!(env && env.BROWSER) }, h, host ? 403 : 200);
     const fh = new Headers(); for (const k of ["authorization", "content-type", "accept"]) { const v = req.headers.get(k); if (v) fh.set(k, v); }
     const r = await fetch("https://" + host + "/" + resto.join("/") + u.search, { method: req.method, headers: fh, body: req.method === "GET" ? undefined : await req.arrayBuffer() });
@@ -199,6 +200,15 @@ async function iaCloudflare(req, env, via, h) {
 const testoOut = (r) => ((r && Array.isArray(r.output)) ? r.output.filter((o) => o && o.type === "message").flatMap((o) => o.content || []).map((c) => c.text || "").join("") : "") || (r && r.output_text) || "";
 const testoCF = (r) => String((((r && r.choices) || [])[0] || {}).message?.content ?? (r && r.response) ?? testoOut(r) ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
 
+// 📦 v302: ritiro del backup con il codice (nessuna password: il codice di 20 caratteri è il segreto e il file sparisce dopo 1 ora)
+async function bkLeggi(env, r, h) {
+  const c = r[0] || "", n = r[1];
+  if (!env.STUDIO || !/^[0-9a-f]{20}$/.test(c)) return json({ errore: "codice non valido" }, h, 400);
+  if (n === undefined) { const m = await leggi(env, "bk_" + c, null); return m ? json({ ok: true, tot: m.tot }, h) : json({ errore: "nessun backup con questo codice (scade dopo un'ora)" }, h, 404); }
+  const v = await env.STUDIO.get("bk_" + c + "_" + (+n), { type: "arrayBuffer" });
+  return v ? new Response(v, { headers: { ...h, "Content-Type": "application/octet-stream", "Cache-Control": "no-store" } }) : json({ errore: "pezzo mancante" }, h, 404);
+}
+
 // ---------- 🏢 UFFICIO H24 ----------
 const uguali = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const leggi = async (env, k, d) => { try { return JSON.parse((await env.STUDIO.get(k)) || "null") ?? d; } catch (e) { return d; } };
@@ -212,6 +222,15 @@ async function studio(req, env, ctx, azione, h) {
   let pwK = await env.STUDIO.get("pw");
   if (!pwK && /^[0-9a-f]{48}$/.test(pw) && azione === "sync") { await env.STUDIO.put("pw", pw); pwK = pw; }
   if (!pwK || !uguali(pw, pwK)) { await new Promise((ok) => setTimeout(ok, 1500)); return json({ ok: false, errore: "password" }, h, 403); }
+  // 📦 v302: passaggio del backup da un'app all'altra (PWA → APK) senza selettore di file: pezzi da 20 MB, 1 ora di vita, il codice casuale è il segreto
+  if (azione === "bkput" && req.method === "POST") {
+    const c = String(req.headers.get("x-codice") || ""), n = +req.headers.get("x-n"), tot = +req.headers.get("x-tot");
+    if (!/^[0-9a-f]{20}$/.test(c) || !(n >= 0 && n < 6) || !(tot >= 1 && tot <= 6)) return json({ ok: false, errore: "dati" }, h, 400);
+    const b = await req.arrayBuffer(); if (!b.byteLength || b.byteLength > 21e6) return json({ ok: false, errore: "pezzo troppo grande" }, h, 413);
+    await env.STUDIO.put("bk_" + c + "_" + n, b, { expirationTtl: 3600 });
+    if (n === tot - 1) await env.STUDIO.put("bk_" + c, JSON.stringify({ tot }), { expirationTtl: 3600 });
+    return json({ ok: true }, h);
+  }
   if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
   if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), missioni: await leggi(env, "miss_ris", []), missioniSt: await leggi(env, "miss_st", {}), studioSet: await leggi(env, "studio_ris", []), studioSetSt: await studioStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
   if (azione === "presi") {

@@ -69,7 +69,13 @@
       <p class="ass-nota">${g == null ? "Non hai ancora fatto nessuna copia." : g === 0 ? "Ultima copia: oggi." : `Ultima copia: ${g} giorni fa.`}${I.uso ? ` · L'app occupa ${mb(I.uso / 1048576)} MB sul telefono.` : ""}</p>
       <label class="ass-check"><input type="checkbox" id="bk-foto" checked> Foto dei sopralluoghi (${I.foto || 0})</label>
       <label class="ass-check"><input type="checkbox" id="bk-bib" checked> Biblioteca (${I.bib || 0} documenti, circa ${mb(I.bibMB)} MB)</label>
-      <div class="ass-az"><button class="mini on" data-bk-crea${S.corso ? " disabled" : ""}>${S.corso ? "⏳ Preparo il file…" : "📦 Crea il backup (.zip)"}</button><label class="mini" style="position:relative;overflow:hidden">♻️ Ripristina da un backup<input type="file" id="bk-file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>${window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FilePicker ? '<button class="mini" data-bk-nativo>📂 Scegli il file (modo 2, per l\'APK)</button>' : ""}</div>
+      <div class="ass-az"><button class="mini on" data-bk-crea${S.corso ? " disabled" : ""}>${S.corso ? "⏳ Preparo il file…" : "📦 Crea il backup (.zip)"}</button><label class="mini" style="position:relative;overflow:hidden">♻️ Ripristina da un backup<input type="file" id="bk-file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>${window.NativoApk && window.NativoApk.disponibile("FilePicker") ? '<button class="mini" data-bk-nativo>📂 Scegli il file (modo 2, per l\'APK)</button>' : ""}</div>
+      <div class="ass-az" style="flex-direction:column;align-items:stretch"><b>🔁 Passa il backup a un altro telefono o all'APK, senza scegliere file</b>
+        <small class="ass-nota">1) Nell'app dove hai i dati tocca «Manda al ponte»: ottieni un codice, già copiato. 2) Nell'altra app incolla il codice qui sotto e tocca «Prendi dal ponte». Serve il ponte Cloudflare; il file sparisce dopo 1 ora.</small>
+        <div class="ass-az"><button class="mini" data-bk-invia${S.corso ? " disabled" : ""}>📤 Manda al ponte</button></div>
+        ${S.codice ? `<code style="word-break:break-all;user-select:all">${esc(S.codice)}</code>` : ""}
+        <textarea id="bk-cod" rows="2" placeholder="Incolla qui il codice (SA1|…)" style="width:100%">${esc(S.cod || "")}</textarea>
+        <div class="ass-az"><button class="mini on" data-bk-prendi${S.corso ? " disabled" : ""}>📥 Prendi dal ponte</button></div></div>
       ${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}<small class="ass-nota">Ripristinare aggiunge solo quello che manca: le pratiche e i documenti già presenti non si toccano.</small></div>`;
   }
   async function apri() { let o = $("#bk-ov"); if (!o) { o = document.createElement("div"); o.id = "bk-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Backup completo"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; render(); S.info = await conta(); render(); }
@@ -96,12 +102,47 @@
   document.addEventListener("click", async (e) => {
     if (!e.target.closest || !e.target.closest("[data-bk-nativo]")) return;
     try {
-      const FP = window.Capacitor.Plugins.FilePicker, r = await FP.pickFiles({ limit: 1, readData: true }), x = r && r.files && r.files[0];
+      const FP = window.NativoApk.plugin("FilePicker"), r = await FP.pickFiles({ limit: 1, readData: true }), x = r && r.files && r.files[0];
       if (!x) return;
       let blob = x.blob; if (!blob && x.data) { const bin = atob(x.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u], { type: "application/zip" }); }
       if (!blob) throw new Error("il telefono non ha passato il file");
       await ripristinaFile(new File([blob], x.name || "backup.zip", { type: "application/zip" }));
     } catch (x) { if (!/cancel/i.test(String(x && x.message))) { S.msg = "Modo 2 non riuscito: " + (x && x.message ? x.message : "errore"); render(); } }
+  });
+  // v302: passaggio via ponte (Worker Cloudflare): pezzi da 18 MB, codice di 20 caratteri esadecimali
+  const PEZZO = 18e6, leg = (k) => { try { const v = localStorage.getItem(k); return v == null ? "" : JSON.parse(v); } catch (e) { return ""; } };
+  document.addEventListener("input", (e) => { if (e.target.id === "bk-cod") S.cod = e.target.value; });
+  document.addEventListener("click", async (e) => {
+    const c = e.target.closest && e.target.closest("#bk-ov"); if (!c || S.corso) return;
+    if (e.target.closest("[data-bk-invia]")) {
+      const ponte = String(leg("ass_ponte") || "").trim().replace(/\/+$/, ""), pw = leg("ass_h24_pw");
+      if (!ponte || !pw) { S.msg = "Qui non c'è il ponte collegato (Altro → Studio → ufficio H24): serve nell'app dove hai i dati."; render(); return; }
+      S.corso = true; S.msg = "Preparo e mando il backup…"; S.codice = ""; render();
+      try {
+        const { zip } = await crea({ foto: true, bib: true }), tot = Math.ceil(zip.size / PEZZO), a = new Uint8Array(10); crypto.getRandomValues(a); const cod = [...a].map((x) => x.toString(16).padStart(2, "0")).join("");
+        if (tot > 6) throw new Error("il backup è troppo grande per il ponte (oltre 100 MB): togli le foto e riprova dal pannello");
+        for (let n = 0; n < tot; n++) {
+          S.msg = `Mando il pezzo ${n + 1} di ${tot}…`; render();
+          const r = await fetch((/^https?:/i.test(ponte) ? ponte : "https://" + ponte) + "/studio/bkput", { method: "POST", headers: { "x-studio": pw, "x-codice": cod, "x-n": String(n), "x-tot": String(tot) }, body: zip.slice(n * PEZZO, (n + 1) * PEZZO) });
+          if (!r.ok) throw new Error("il ponte ha risposto " + r.status + (r.status === 403 ? " (password dell'ufficio non valida)" : ""));
+        }
+        S.codice = "SA1|" + (/^https?:/i.test(ponte) ? ponte : "https://" + ponte) + "|" + cod;
+        try { await navigator.clipboard.writeText(S.codice); S.msg = "Fatto. Il codice è stato copiato: incollalo nell'altra app entro 1 ora."; } catch (x) { S.msg = "Fatto. Copia il codice qui sotto (tienilo premuto) e incollalo nell'altra app entro 1 ora."; }
+      } catch (x) { S.msg = "Non sono riuscito a mandarlo: " + (x && x.message ? x.message : "errore"); }
+      S.corso = false; render(); return;
+    }
+    if (e.target.closest("[data-bk-prendi]")) {
+      const m = String(S.cod || ($("#bk-cod") || {}).value || "").trim().match(/^SA1\|(https:\/\/[^|\s]+)\|([0-9a-f]{20})$/);
+      if (!m) { S.msg = "Il codice non è valido: deve cominciare con SA1| e arrivare dall'altra app."; render(); return; }
+      S.corso = true; S.msg = "Cerco il backup…"; render();
+      try {
+        const base = m[1].replace(/\/+$/, "") + "/bk/" + m[2], meta = await fetch(base); if (!meta.ok) throw new Error((await meta.json().catch(() => ({}))).errore || "ponte " + meta.status);
+        const { tot } = await meta.json(), pezzi = [];
+        for (let n = 0; n < tot; n++) { S.msg = `Scarico il pezzo ${n + 1} di ${tot}…`; render(); const r = await fetch(base + "/" + n); if (!r.ok) throw new Error("pezzo " + (n + 1) + " non disponibile"); pezzi.push(await r.blob()); }
+        S.corso = false; await ripristinaFile(new File(pezzi, "backup.zip", { type: "application/zip" })); return;
+      } catch (x) { S.msg = "Non sono riuscito a prenderlo: " + (x && x.message ? x.message : "errore"); }
+      S.corso = false; render();
+    }
   });
   document.addEventListener("change", async (e) => {
     if (e.target.id !== "bk-file" || !e.target.files[0]) return; const f = e.target.files[0]; S.corso = true; S.msg = "Ripristino…"; render();

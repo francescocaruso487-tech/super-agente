@@ -1196,3 +1196,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v301 — 12/12/2026 — Ripristino del backup nell'APK (modo 2)
 Il selettore file della WebView non si apriva nell'APK: tolto il filtro .zip, il campo ora copre il tasto, e nell'APK compare «Scegli il file (modo 2)» con il selettore nativo di Android (plugin FilePicker nel guscio). Prova backup.py ok.
+
+## v302 — 12/12/2026 — APK: salvare i file, passaggio backup dal ponte
+Nell'APK la WebView non scaricava i file blob e non apriva il selettore: nuovo nativo.js (ogni «scarica» passa dal foglio Condividi di Android con Filesystem+Share; plugin letti con registerPlugin), selettore nativo FilePicker (modo 2) e passaggio del backup PWA→APK senza selettori tramite il ponte (rotte bkput e /bk, pezzi da 18 MB, codice SA1|…, 1 ora). Prove: nativo_apk.py, worker/backup_ponte.mjs.
