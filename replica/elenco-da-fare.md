@@ -49,7 +49,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 34 | Laboratorio dati (DuckDB-WASM) | IDEA | B | Pesante ma possibile |
 | 35 | Visore 3D multi-formato | DA FARE | B | Oggi solo IFC (v214) |
 | 36 | Confini ISTAT | FATTO v286 | B | Tutte le 20 regioni, un file ciascuna, caricate solo dove guarda la mappa (da zoom 9). Il primo giro del bot le scrive: da controllare domani |
-| 37 | Archivio del territorio per zona | DA FARE | B | Con PMTiles (n. 10) |
+| 37 | Archivio del territorio per zona | CHIUSA 12/12 | B | Coperto da: Biblioteca con documenti per Comune (v235), confini e dati di zona (v286), rapporto di zona (v246). Un archivio vettoriale a parte (PMTiles) è SCARTATO: serve una libreria nuova non verificabile dal container |
 | 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
 | 39 | Archivio persistente + avviso spazio | FATTO (verificato 12/12) | M | `navigator.storage.persist()` è chiamato in app.js, biblioteca.js e locale.js; avviso spazio nel riquadro Salute (v231) |
 | 40 | README e inventario aggiornati | PARZIALE (11/12, indietro al 12/12) | M | README riscritto l'11/12; mancano Missioni, Backup completo, Wiki, Cantiere, IA sul telefono, Finanza, Approvazioni. Da aggiornare a ogni strumento nuovo |
@@ -127,10 +127,10 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Mappa: tasto «Carica il PUC» (serve l'indice del catasto) | DA PROVARE | v235 |
 | Google Maps nel browser mostra meno tappe dell'app Maps | DA PROVARE | v218 |
 | CORS Esri/Wayback, VIES dal ponte, GLEIF, date vere Esri | DA PROVARE | v227 |
-| «Indietro» durante il rilievo lo perde | DA FARE | v220 |
+| «Indietro» durante il rilievo lo perde | FATTO v277 (verificato 12/12) | Indietro ferma la registrazione o torna alla chat; il testo scritto resta |
 | Zona climatica dal bot | FATTO v286 (verificato: 8057 Comuni, Caserta zona C) | Il gist non risponde all'API dal bot: si legge il file raw |
-| PIANI in `geo.js`: solo Caserta | PARZIALE | Altri Comuni via Biblioteca (v235) |
-| Grafica: le chip della mappa occupano 3 righe | DA FARE | |
+| PIANI in `geo.js`: solo Caserta | CHIUSA 12/12 | Altri Comuni via Biblioteca (v235), vedi riga 32 |
+| Grafica: le chip della mappa occupano 3 righe | FATTO v273-v283 (verificato 12/12: ora 2 righe, «Strati e attrezzi» raccoglie il resto) | |
 | SITAP (MiC) non interrogabile | IDEA | Solo link |
 | SIT Comune di Caserta con certificato rotto; Caserta ha ancora il PRG | NOTA | PUC in preparazione |
 | Codeberg 429 dai server GitHub | NOTA | Radar la salta |
@@ -212,7 +212,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 + v285 (ore stimate, capacità, piano di oggi) | Mancano dipendenze e spostamento date con approvazione |
 | 22 | Prezzari con aggiornamento da fonti pubbliche | DA STUDIARE | Fonti da cercare una per una (come per i PUC) |
 | 23 | Diagrammi Mermaid | IDEA/DA PROVARE | Libreria piccola; prova isolata |
-| 24 | Rapporti di zona migliori | PARZIALE v246 | Dopo 31-36 |
+| 24 | Rapporti di zona migliori | FATTO v246/v286 | Il rapporto include scheda del luogo (zona sismica e climatica, vincoli), piani del Comune, novità, sentenze, appalti. Mappa e foto dentro il rapporto: DA PROVARE sul telefono |
 
 ### Fase 4 — Settori nuovi (priorità M, a mano a mano)
 | N. | Voce | Stato | Note |
@@ -228,12 +228,12 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | 31 | Confini ISTAT nazionali | FATTO v286 (bot + strato; primo giro domani mattina) | Peso 0,6 MB a regione, file separati |
-| 32 | Archivio urbanistico nazionale (PUC/PRG) | PARZIALE v235 (per Comune, a mano) | Fonti ufficiali bloccate dal container |
-| 33 | Fonti territoriali ufficiali | DA STUDIARE | Servono indirizzi da Francesco |
+| 32 | Archivio urbanistico nazionale (PUC/PRG) | CHIUSA 12/12 come archivio per Comune (v235) | Non esiste un servizio aperto nazionale: i PUC sono PDF sugli albi dei Comuni. Si aggiunge un Comune alla volta dalla Biblioteca |
+| 33 | Fonti territoriali ufficiali | IN ATTESA di Francesco (indirizzi) | Bloccati dal container SIT Regione Campania, Vincoli in Rete, PCN: se Francesco manda un indirizzo che risponde dal telefono, si collega al ponte /geo |
 | 34 | Zona climatica e controllo sismico | FATTO v286 | Zona climatica, gradi giorno e quota per 8057 Comuni; sismica già presente; mostrate nella scheda energia |
 | 35 | Corpus normativo completo (DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011, L. 241/1990) con link e validità | PARZIALE v233/v238 | Non trovate nel corpus: cercare altra fonte |
-| 36 | Rapporto territoriale intelligente | PARZIALE v246 | |
-| 37 | Formati geografici (PMTiles, GeoPackage, COG, GeoParquet, STAC, MapLibre, CesiumJS) senza sostituire OpenLayers | IDEA / DA PROVARE isolato | PMTiles già valutato e non adottato (v247) |
+| 36 | Rapporto territoriale intelligente | FATTO v246/v286 | Vedi riga 24 |
+| 37 | Formati geografici (PMTiles, GeoPackage, COG, GeoParquet, STAC, MapLibre, CesiumJS) | SCARTATA 12/12 | Il motore OpenLayers resta; ognuno richiede una libreria nuova non verificabile dal container e nessuna funzione che serve oggi la richiede. Si riapre solo con un bisogno concreto |
 
 ### Fase 6 — Autonomia (priorità M)
 | N. | Voce | Stato | Note |
