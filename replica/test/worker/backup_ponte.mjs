@@ -18,4 +18,7 @@ const p1 = new Uint8Array(await (await W.fetch(new Request(BASE + "/bk/" + C + "
 ok(p1.length === 2 && p1[0] === 4, "il pezzo 2 torna uguale");
 ok((await W.fetch(new Request(BASE + "/bk/zzz", { headers: { Origin: APP } }), env, ctx)).status === 400, "un codice sbagliato è rifiutato");
 ok((await put(7, 2, PW, new Uint8Array([1]))).status === 400, "numero di pezzo fuori limite rifiutato");
+const pf = await W.fetch(new Request(BASE + "/studio/bkput", { method: "OPTIONS", headers: { Origin: APP, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "x-studio,x-codice,x-n,x-tot" } }), env, ctx);
+const perm = (pf.headers.get("Access-Control-Allow-Headers") || "").split(",");
+ok(["x-studio", "x-codice", "x-n", "x-tot"].every((x) => perm.includes(x)), "il controllo preventivo del browser (CORS) ammette le intestazioni del backup");
 process.exit(ko ? 1 : 0);

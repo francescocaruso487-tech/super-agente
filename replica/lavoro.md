@@ -1199,3 +1199,6 @@ Il selettore file della WebView non si apriva nell'APK: tolto il filtro .zip, il
 
 ## v302 — 12/12/2026 — APK: salvare i file, passaggio backup dal ponte
 Nell'APK la WebView non scaricava i file blob e non apriva il selettore: nuovo nativo.js (ogni «scarica» passa dal foglio Condividi di Android con Filesystem+Share; plugin letti con registerPlugin), selettore nativo FilePicker (modo 2) e passaggio del backup PWA→APK senza selettori tramite il ponte (rotte bkput e /bk, pezzi da 18 MB, codice SA1|…, 1 ora). Prove: nativo_apk.py, worker/backup_ponte.mjs.
+
+## v303 — 12/12/2026 — Ponte: il backup può essere mandato (CORS)
+«Manda al ponte» falliva perché il browser, prima di inviare, chiede al ponte se ammette le intestazioni x-codice, x-n, x-tot e la risposta le escludeva: aggiunte alle ammesse. Il ponte si aggiorna col workflow. Prova backup_ponte.mjs con il controllo preventivo.

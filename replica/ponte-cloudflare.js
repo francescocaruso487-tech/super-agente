@@ -23,7 +23,7 @@ export default {
     // 👥 v214: la pagina del cliente si apre da qualsiasi telefono (non dall'app), quindi viene prima del controllo sull'origine
     if (new URL(req.url).pathname.startsWith("/cliente/")) return paginaCliente(req, env, ctx, new URL(req.url));
     const o = req.headers.get("Origin") || "";
-    const h = { "Access-Control-Allow-Origin": o || APP, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "authorization,content-type,x-studio", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
+    const h = { "Access-Control-Allow-Origin": o || APP, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "authorization,content-type,x-studio,x-codice,x-n,x-tot", "Access-Control-Max-Age": "86400", "Vary": "Origin" };
     if (o && o !== APP) return new Response("Solo per l'app Super Agente", { status: 403, headers: h });
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
     AIB = (env && env.AI) || null;
