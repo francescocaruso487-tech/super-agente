@@ -1162,3 +1162,10 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v291 — Incarichi: ruoli cercatore e redattore (12/12, passata di chiusura)
 - Ogni passo di un tecnico ha un ruolo: il «cercatore» trova sul web i fatti con le fonti (senza scrivere la bozza); il «redattore» scrive la bozza usando SOLO ciò che hanno trovato gli altri passi, senza web e senza fatti nuovi. Il ruolo lo propone l'IA nel piano, altrimenti si ricava dalle dipendenze. Si vede nella scheda del passo. Il controllore (IA diversa) resta su ogni passo. Prova `orchestra.py` estesa.
+
+## v292 — 12/12/2026 — Firma qualificata (Cosmo v9, JSIGN3) e apertura partita IVA online
+- Tre richieste «NUOVA COMPETENZA» dell'app. Le fonti (trasparenza.agid.gov.it, studiocommercialista.ai) NON sono leggibili dal container: date e dettagli vengono solo dalla richiesta e sono segnati «da verificare».
+- Cosmo v9 (conforme fino al 31/12/2025) e JSIGN3 (fino al 29/06/2026) risultano già scaduti rispetto a oggi: lo strumento lo calcola sulla data del giorno.
+- Nuovo: modelli «firmaqual» e «apriva» (modelli.js) con «Come si fa» (guide.js), strumenti «Firma qualificata: il dispositivo è ancora conforme?» e «Apertura partita IVA: modello e passi» (calcoli.js), istruzioni per l'assistente in NOVITA_OPERATIVE (digitale/privacy/commercialista… e perito…), temi già imparati in TEMI_IMPARATI.
+- Per la partita IVA solo fatti generali (AA9/12 persone fisiche, AA7/10 società, 30 giorni, SPID/CIE/CNS); soglie del forfettario NON riportate.
+- Prova: replica/test/e2e/competenze_v292.py (porta 8917).
