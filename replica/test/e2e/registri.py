@@ -37,6 +37,13 @@ with sync_playwright() as p:
     pg.click("[data-rm-spv]"); ok("Preventivo salvato" in pg.inner_text("#rm-ov") and "Bozza" in pg.inner_text("#rm-ov"), "preventivo salvato come bozza")
     pg.click("[data-rm-pst]"); ok("Inviato" in pg.inner_text("#rm-ov"), "stato avanza a inviato")
     csv = pg.evaluate("RegistriMestiere.csv('diario')"); ok("Getto del massetto" in csv and "Rossi" in csv and csv.count("\n") == 1, "export CSV con intestazione e riga")
+    # v288: personale e scadenze dell'azienda
+    pg.click("[data-rm-tab=pers]"); pg.click("#rm-ov summary"); pg.fill("[data-rm-f=nome]", "Luigi Bianchi"); pg.fill("[data-rm-f=ruolo]", "operaio"); pg.fill("[data-rm-f=scad]", iso(12)); pg.click("[data-rm-ok]")
+    t = pg.inner_text("#rm-ov"); ok("Luigi Bianchi" in t and "Visita medica" in t, "personale: voce con corso e scadenza")
+    pg.click("[data-rm-tab=az]"); pg.click("#rm-ov summary")
+    pg.fill("[data-rm-f=ente]", "Cassa edile"); pg.fill("[data-rm-f=scad]", iso(8)); pg.click("[data-rm-ok]")
+    S2 = pg.evaluate("RegistriMestiere.scadenze(30).map(x=>x.tipo)"); ok("pers" in S2 and "az" in S2, f"le scadenze di personale e azienda compaiono ({S2})")
+    ok("Cassa edile" in pg.evaluate("RegistriMestiere.csv('az')"), "export CSV dell'azienda")
     pg.click("[data-rm-x]"); ok(pg.query_selector("#rm-ov") is None, "si chiude")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()

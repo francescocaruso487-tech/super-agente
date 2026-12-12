@@ -1148,3 +1148,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 - `Approvazioni.proponi({... dopo: {...}})`: la proposta può portare con sé il passo dopo, che nasce SOLO se la prima viene approvata (nella stessa pratica scelta). Rifiutata o non riuscita: non nasce niente.
 - Incarichi: «Salva nella pratica» aggiunge da solo il compito «Da fare per primo: …» preso dalla sintesi (riga «COSA FARE PER PRIMO»), con l'avvertenza che nessuna persona l'ha ancora verificato.
 - Prova nuova `passo_dopo.py` (porta 8916). Comando unico per tutte le prove: `replica/test/tutte.py`.
+
+## v288 — Registri di azienda e personale (12/12, passata di chiusura)
+- In «Registri del mestiere» due registri nuovi: 👷 Personale e formazione (visite mediche, corsi di sicurezza, preposto, antincendio… con scadenza) e 🏢 Scadenze dell'azienda (DURC, assicurazioni, SOA, revisioni, rinnovi). Le scadenze vicine compaiono in cima insieme a quelle di manutenzioni e garanzie; export CSV; tutto resta sul telefono, nessuna IA.
+- Prova `registri.py` estesa.

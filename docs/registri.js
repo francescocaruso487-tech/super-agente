@@ -14,6 +14,9 @@
     diario: { ic: "📓", nome: "Diario di cantiere", campi: [["data", "Data", "date"], ["meteo", "Tempo", ["Sereno", "Nuvoloso", "Pioggia", "Vento forte", "Gelo"]], ["presenti", "Squadre e persone presenti"], ["lavori", "Lavorazioni eseguite", "area"], ["note", "Problemi, ordini, visite", "area"]], titolo: (e) => `${dIt(e.data)} · ${e.meteo || ""}`, riga: (e) => e.lavori || "" },
     nc: { ic: "⚠️", nome: "Non conformità", campi: [["data", "Data", "date"], ["cosa", "Cosa non va", "area"], ["grav", "Gravità", ["Bassa", "Media", "Alta"]], ["resp", "Chi deve rimediare"], ["scad", "Rimedio entro", "date"], ["stato", "Stato", ["Aperta", "Risolta"]]], titolo: (e) => `${e.stato === "Risolta" ? "✅" : e.grav === "Alta" ? "🔴" : e.grav === "Media" ? "🟠" : "🟡"} ${e.cosa || ""}`.slice(0, 90), riga: (e) => `${e.resp ? "Chi: " + e.resp + " · " : ""}${e.scad ? "entro " + dIt(e.scad) : ""}${e.stato === "Risolta" ? " · risolta" : ""}` },
     manut: { ic: "🛠️", nome: "Manutenzioni e garanzie", campi: [["bene", "Impianto o bene (es. caldaia via Roma 5)"], ["data", "Intervento eseguito il", "date"], ["cosa", "Cosa è stato fatto", "area"], ["prossima", "Prossimo controllo entro", "date"], ["garanzia", "Garanzia fino al", "date"], ["costo", "Costo (€)"]], titolo: (e) => e.bene || "", riga: (e) => `${dIt(e.data)}${e.cosa ? " · " + e.cosa : ""}${e.costo ? " · " + eu(n(e.costo)) : ""}` },
+    // v288: azienda e personale (registro delle scadenze di chi lavora con te e della tua attività). Solo sul telefono, nessuna IA.
+    pers: { ic: "👷", nome: "Personale e formazione", campi: [["nome", "Persona (nome e cognome)"], ["ruolo", "Ruolo (es. operaio, preposto, tecnico)"], ["cosa", "Corso, visita o idoneità", ["Visita medica", "Formazione sicurezza", "Aggiornamento sicurezza", "Preposto", "Primo soccorso", "Antincendio", "Patentino mezzi", "Altro"]], ["fatto", "Fatto il", "date"], ["scad", "Scade il", "date"], ["note", "Note", "area"]], titolo: (e) => `${e.nome || ""}${e.ruolo ? " · " + e.ruolo : ""}`.slice(0, 90), riga: (e) => `${e.cosa || ""}${e.fatto ? " · fatto " + dIt(e.fatto) : ""}${e.scad ? " · scade " + dIt(e.scad) : ""}` },
+    az: { ic: "🏢", nome: "Scadenze dell'azienda", campi: [["cosa", "Cosa scade", ["DURC", "Assicurazione", "Attestazione SOA", "Certificazione", "Iscrizione albo o camera di commercio", "Revisione mezzo", "Verifica attrezzatura", "Rinnovo contratto", "Imposta o contributo", "Altro"]], ["ente", "Ente o fornitore"], ["scad", "Scade il", "date"], ["importo", "Importo (€)"], ["note", "Note", "area"]], titolo: (e) => `${e.cosa || ""}${e.ente ? " · " + e.ente : ""}`.slice(0, 90), riga: (e) => `${e.scad ? "scade " + dIt(e.scad) : "senza scadenza"}${e.importo ? " · " + eu(n(e.importo)) : ""}` },
   };
   const S = { tipo: "diario", pid: "", msg: "", scheda: "reg" };
   const tutti = () => J("ass_reg_mest", {}), lista = (t) => tutti()[t] || [];
@@ -27,6 +30,8 @@
     if (tipo === "diario" && !e.lavori && !e.note) throw new Error("scrivi almeno le lavorazioni o una nota");
     if (tipo === "nc" && !e.cosa) throw new Error("scrivi cosa non va");
     if (tipo === "manut" && !e.bene) throw new Error("scrivi l'impianto o il bene");
+    if (tipo === "pers" && !e.nome) throw new Error("scrivi il nome della persona");
+    if (tipo === "az" && !e.scad) throw new Error("scrivi quando scade");
     const O = tutti(); O[tipo] = [e, ...(O[tipo] || [])].slice(0, 1500);
     if (!W("ass_reg_mest", O)) throw new Error("memoria del telefono piena");
     if (window.Registro) window.Registro.annota("registro-mestiere", `${R.nome}: nuova voce`);
@@ -38,6 +43,8 @@
   function scadenze(gg = 30, ora0 = Date.now()) {
     const lim = ora0 + gg * 864e5, R = [], T = tutti(), t = (iso) => new Date(iso + "T12:00").getTime();
     (T.manut || []).forEach((e) => { if (e.prossima && t(e.prossima) <= lim) R.push({ d: e.prossima, t: `Controllo: ${e.bene}`, tipo: "manut", id: e.id }); if (e.garanzia && t(e.garanzia) <= lim && t(e.garanzia) >= ora0 - 864e5) R.push({ d: e.garanzia, t: `Garanzia in scadenza: ${e.bene}`, tipo: "manut", id: e.id }); });
+    (T.pers || []).filter((e) => e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `${e.cosa || "Scadenza"}: ${e.nome || ""}`.slice(0, 80), tipo: "pers", id: e.id }));
+    (T.az || []).filter((e) => e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `Azienda: ${e.cosa || ""}${e.ente ? " (" + e.ente + ")" : ""}`.slice(0, 80), tipo: "az", id: e.id }));
     (T.nc || []).filter((e) => e.stato !== "Risolta" && e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `Non conformità da risolvere: ${e.cosa.slice(0, 60)}`, tipo: "nc", id: e.id }));
     return R.sort((a, b) => a.d.localeCompare(b.d));
   }
@@ -88,7 +95,7 @@
         ${L.slice(0, 40).map((e) => `<div class="bib-r"><b>${esc(R.titolo(e))}</b>${e.pid ? ` <small class="ass-nota">· ${esc(nomePr(e.pid))}</small>` : ""}<br><span>${esc(R.riga(e))}</span>${tab === "diario" && e.note ? `<br><small class="ass-nota">${esc(e.note)}</small>` : ""}<br>${tab === "nc" && e.stato !== "Risolta" ? `<button class="mini" data-rm-ris="${e.id}">Segna risolta</button> ` : ""}<button class="mini" data-rm-del="${e.id}">Elimina</button></div>`).join("") || `<p class="ass-nota">Ancora nessuna voce.</p>`}`;
     }
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🗒️ Registri del mestiere</b><button class="mini" data-rm-x aria-label="Chiudi">✕</button></div>
-      <p class="ass-nota">Diario, non conformità, manutenzioni e preventivi. Restano solo sul telefono.</p>
+      <p class="ass-nota">Diario, non conformità, manutenzioni, personale, scadenze dell'azienda e preventivi. Restano solo sul telefono.</p>
       ${sc.length ? `<div class="bib-r"><b>⏰ Scadenze vicine</b>${sc.slice(0, 6).map((x) => `<br><span>${dIt(x.d)} · ${esc(x.t)}</span>`).join("")}</div>` : ""}
       ${sel}<div class="ass-fig">${chip}</div>${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}${corpo}</div>`;
   }

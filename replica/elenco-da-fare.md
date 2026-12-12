@@ -219,7 +219,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 |---|---|---|---|
 | 25 | Automotive (registro auto, costo totale) | RIMANDATO da Francesco (12/12) | |
 | 26 | Persona e famiglia | PARZIALE v284 (scadenze, spese di casa, manutenzioni, viaggi) | Mancano allegati e bollette da foto |
-| 27 | Azienda e personale | PARZIALE: tecnico `azienda` v226 | Mancano i registri |
+| 27 | Azienda e personale | FATTO v288 | Registri «Personale e formazione» e «Scadenze dell'azienda» in Altro → Registri del mestiere (con scadenze e CSV); tecnico `azienda` v226 |
 | 28 | Catalogo dei mestieri | DA FARE | Idea già in «altri mestieri» |
 | 29 | Assistenti di settore | PARZIALE v225/v226 | |
 | 30 | Confronto universale (tabella) | PARZIALE: confronto v246 | |
