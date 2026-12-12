@@ -32,6 +32,22 @@ public class GeminiNanoPlugin extends Plugin {
         return "non_supportato";
     }
 
+    /** Racconta l'errore con tutta la catena di cause (il messaggio da solo può essere vuoto) e, se c'è, il codice di errore di AICore. */
+    private static String spiega(Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (Throwable t = e; t != null && n < 4; t = t.getCause(), n++) {
+            if (n > 0) sb.append(" <- ");
+            sb.append(t.getClass().getSimpleName());
+            if (t.getMessage() != null) sb.append(": ").append(t.getMessage());
+            try {
+                Object c = t.getClass().getMethod("getErrorCode").invoke(t);
+                sb.append(" [codice ").append(c).append("]");
+            } catch (Throwable x) { /* non è un errore di AICore */ }
+        }
+        return sb.toString();
+    }
+
     @PluginMethod
     public void stato(final PluginCall call) {
         new Thread(() -> {
@@ -41,7 +57,7 @@ public class GeminiNanoPlugin extends Plugin {
                 r.put("stato", nome(s));
             } catch (Throwable e) {
                 r.put("stato", "errore");
-                r.put("msg", String.valueOf(e.getMessage()));
+                r.put("msg", spiega(e));
             }
             call.resolve(r);
         }).start();
@@ -61,11 +77,11 @@ public class GeminiNanoPlugin extends Plugin {
                     JSObject r = new JSObject(); r.put("ok", true); call.resolve(r);
                 }
                 @Override public void onDownloadFailed(@NonNull GenAiException e) {
-                    call.reject("scarico non riuscito: " + e.getMessage());
+                    call.reject("scarico non riuscito: " + spiega(e));
                 }
             });
         } catch (Throwable e) {
-            call.reject("scarico non riuscito: " + e.getMessage());
+            call.reject("scarico non riuscito: " + spiega(e));
         }
     }
 
@@ -80,7 +96,7 @@ public class GeminiNanoPlugin extends Plugin {
                 r.put("testo", resp.getCandidates().get(0).getText());
                 call.resolve(r);
             } catch (Throwable e) {
-                call.reject("Gemini Nano non ha risposto: " + e.getMessage());
+                call.reject("Gemini Nano non ha risposto: " + spiega(e));
             }
         }).start();
     }

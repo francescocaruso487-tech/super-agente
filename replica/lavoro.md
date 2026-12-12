@@ -1229,3 +1229,6 @@ Controllo del nuovo APK all'apertura e al ritorno nell'app (ogni 20 minuti al ma
 
 ## v312 — 12/12/2026 — Correzione versione di penna.js
 penna.js aveva il numero di versione vecchio nell'indice: allineato.
+
+## v313 — 12/12/2026 — Gemini Nano: errore leggibile
+Il plugin racconta l'errore con la catena delle cause e il codice di AICore (prima «null»); la Diagnosi spiega che di solito manca o è spento Google AICore. Nuovo guscio.
