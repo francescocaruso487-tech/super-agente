@@ -1241,3 +1241,6 @@ Altro → Impostazioni → Aspetto: testo e densità separati per Home, Notizie,
 
 ## v316 — 12/12/2026 — Riquadri della Home a misura tua
 Pressione lunga su un riquadro della Home: Compatto / Normale / Largo, Sposta su/giù, Nascondi; «Ordine automatico» e il ripristino di Aspetto riportano tutto al predefinito. Prova home_riquadri.py.
+
+## v317 — 12/12/2026 — Aspetto: colori per area e profili
+Nel pannello Aspetto: un colore diverso per ogni area (Home, Notizie, Studio, Cerca, Altro) oltre al tema, profili di aspetto (Lavoro, Cantiere, Sera) e «Il mio» da salvare. Prova aspetto.py.

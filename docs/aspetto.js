@@ -5,7 +5,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, r: 1, lab: true, bar: "normale" });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale" });
+  const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
+  const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
   const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
   const salva = (a) => { try { localStorage.setItem("aspetto", JSON.stringify(a)); } catch (e) { /* pieno */ } };
   let stile = null, ultimaBase = null;
@@ -19,6 +21,13 @@
       const f = +a.ts[k] || 1, d = +a.d[k] || 1; if (f === 1 && d === 1) continue;
       css.push(`body[data-tab="${k}"]{${f !== 1 ? `--ts:${(b * f).toFixed(3)};` : ""}${d !== 1 ? `--d:${d};` : ""}}`);
     }
+    let tema = {}; try { tema = JSON.parse(localStorage.getItem("tema") || "{}"); } catch (e) { /* tema di base */ }
+    const sat = Math.min(tema.s || 72, 85), n = Math.min(tema.s || 72, 40), H = (h, x, l) => `hsl(${h} ${Math.round(x)}% ${l}%)`;
+    for (const [k] of AREE) {
+      const h = a.col && a.col[k]; if (h == null) continue;
+      css.push(`body[data-tab="${k}"]{--accent:${H(h, sat, 42)};--brand:${H(h, sat, 42)};--ink-accent:${H(h, sat, 38)};--accent-soft:${H(h, n * 0.9, 88)}}`);
+      css.push(`html.sc body[data-tab="${k}"]{--accent:${H(h, sat, 74)};--brand:${H(h, sat, 74)};--ink-accent:${H(h, sat, 74)};--accent-soft:${H(h, n * 0.7, 24)};--on-accent:${H(h, 45, 12)}}`);
+    }
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
     document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
@@ -28,8 +37,10 @@
     const o = $("#asp-ov"); if (!o) return; const a = leggi();
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>Aspetto</b><button class="mini" data-asp-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">Regola come vuoi vedere l'app. Il cambiamento si vede subito. Nessuna funzione viene tolta.</p>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Profili</b><div class="hm-es">${Object.entries(PRESET).map(([k, v]) => `<button class="chip" data-asp-prof="${k}">${v.n}</button>`).join("")}${localStorage.getItem("aspetto_mio") ? '<button class="chip" data-asp-prof="mio">Il mio</button>' : ""}<button class="chip" data-asp-salvamio>Salva questo come «Il mio»</button></div></div>
       ${AREE.map(([k, n]) => `<div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>${n}</b>
         <label class="ass-nota">Testo <input type="range" min="0.85" max="1.4" step="0.05" value="${+a.ts[k] || 1}" data-asp-ts="${k}" style="width:100%"> <small>${Math.round((+a.ts[k] || 1) * 100)}%</small></label>
+        <div class="hm-es" aria-label="Colore">${SW.map(([t, h]) => `<button class="chip${a.col && a.col[k] === h ? " on" : ""}" data-asp-col="${k}" data-h="${h}" style="border-left:6px solid hsl(${h} 70% 45%)">${t}</button>`).join("")}<button class="chip${a.col && a.col[k] != null ? "" : " on"}" data-asp-col="${k}" data-h="">Come il tema</button></div>
         <div class="hm-es">${DENS.map(([v, t]) => `<button class="chip${(+a.d[k] || 1) === v ? " on" : ""}" data-asp-d="${k}" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("")}
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Angoli dei riquadri</b>
         <label class="ass-nota"><input type="range" min="0.2" max="1.4" step="0.1" value="${a.r}" data-asp-r style="width:100%"> <small>${a.r < 0.5 ? "quasi dritti" : a.r > 1.1 ? "molto tondi" : "normali"}</small></label></div>
@@ -40,11 +51,14 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
     if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-salvamio]")) { localStorage.setItem("aspetto_mio", JSON.stringify(a)); render(); return; }
+    if (t.matches("[data-asp-prof]")) { const k = t.dataset.aspProf; let v; try { v = k === "mio" ? JSON.parse(localStorage.getItem("aspetto_mio")) : PRESET[k].a; } catch (x) { v = null; } if (v) { salva(Object.assign(VUOTO(), v)); applica(); render(); } return; }
     if (t.matches("[data-asp-d]")) { a.d[t.dataset.aspD] = +t.dataset.v; salva(a); applica(); render(); }
   });
   document.addEventListener("input", (e) => {
