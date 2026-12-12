@@ -1066,3 +1066,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 - Salvataggio dopo ogni passo; «Riprendi» rifà solo i passi non finiti; un incarico lasciato «in corso» diventa «fermo». Modalità riservata: non parte. Non scrive nelle pratiche: «Salva nella pratica» passa dalla coda delle approvazioni. Evento `incarico.finito` e riga nel registro attività.
 - Barra Home: «incarico: …» apre il pannello con il testo (Comandi). Scheda nel Catalogo.
 - Prova `e2e/orchestra.py` (porta 8909). Piano generale del 12/12 fuso in `elenco-da-fare.md` sezione 6; la sicurezza approfondita (cifratura ecc.) è rimandata a fine percorso.
+
+## v270 — Incarichi con controllore (12/12)
+- Dopo ogni passo di un tecnico, una seconda IA DIVERSA (`evita` = modello che ha scritto) ricontrolla norme, importi e scadenze con il doppio controllo dello Studio (`DossierApi.controlla`). Dubbi → passo «da verificare» con i punti; controllore muto → «non controllato». Esito finale «Completo, ma N passi da verificare». Casella per incarico per spegnerlo (+1 richiesta per tecnico). La sintesi del capo riceve i dubbi. Prova: `e2e/orchestra.py`.

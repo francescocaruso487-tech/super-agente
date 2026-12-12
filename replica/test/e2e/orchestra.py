@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8909/"); pg.wait_for_timeout(2000); ev=pg.evaluate
     # piano: l'IA propone anche un tecnico che non esiste, un passo senza testo, 6 tecnici
-    ev("""window.__c=[];window.__fallisci=null;DossierApi.haIA=()=>true;DossierApi.rispondi=async(q,o)=>{
+    ev("""window.__c=[];window.__fallisci=null;DossierApi.haIA=()=>true;window.__ctrl=[];DossierApi.controlla=async(t,o)=>{__ctrl.push({evita:o.evita});return window.__dubbio?{esito:'dubbio',punti:['importo da verificare'],mod:'altra'}:{esito:'ok',punti:[],mod:'altra'}};DossierApi.rispondi=async(q,o)=>{
       const s=o.sistema||'';__c.push({q,s:s.slice(0,30),fig:o.fig||''});
       if(s.includes('Dividi')) return {testo:'Ecco: [{"tipo":"biblioteca","cosa":"Cerca le norme sul cambio di destinazione"},{"tipo":"tecnico:geometra","cosa":"Verifica lo stato legittimo"},{"tipo":"tecnico:inesistente","cosa":"Questo non deve esistere"},{"tipo":"tecnico:ingegnere","cosa":"Valuta la parte strutturale","dip":[2]},{"tipo":"tecnico:geometra","cosa":"x"}]',modello:'finto'};
       if(s.includes('capo di uno studio')) return {testo:'COSA FARE PER PRIMO: verificare lo stato legittimo. COSA VERIFICARE: la destinazione. DOVE NON CONCORDANO: nessun punto.',modello:'finto'};
@@ -29,18 +29,20 @@ with sync_playwright() as p:
     ok("tecnico:ingegnere" in tip and pas[2]["dip"]==["s1","s2"],f"dipendenze: l'ingegnere legge Biblioteca e geometra ({pas[2]['dip']})")
     ok(L[0]["stato"]=="pianificato" and ev("__c.filter(x=>x.fig).length")==0,"nessun tecnico chiamato prima dell'avvio")
     ok(all("RSSMRA" not in x["q"] and "mario@x.it" not in x["q"] for x in ev("__c")),"codice fiscale ed email tolti prima di uscire")
-    ok("3 richieste" in ev("document.querySelector('[data-inc-vai]').innerText"),"il tasto dice quante richieste costa")
+    ok("5 richieste" in ev("document.querySelector('[data-inc-vai]').innerText"),"il tasto dice quante richieste costa (con controllore)")
     # esecuzione con l'ingegnere che fallisce una volta
-    ev("window.__fallisci='ingegnere'")
+    ev("window.__fallisci='ingegnere';window.__dubbio=true")
     ev("document.querySelector('[data-inc-vai]').click()"); pg.wait_for_timeout(2500)
     L=ev("Orchestra._lista()")[0]; st={x["id"]:x["stato"] for x in L["passi"]}
     ok(st["s1"]=="fatto" and st["s2"]=="fatto" and st["s3"]=="errore",f"un passo fallito resta «errore» ({st})")
     ok(L["stato"]=="incompleto" and L["esito"].startswith("Incompleto: 1 passo"),f"stato calcolato dai passi, non dall'IA ({L['stato']}, {L.get('esito')})")
     ok(len(L["passi"][1]["fonti"])>=1 and "normattiva" in L["passi"][1]["fonti"][0],"fonti raccolte dal testo")
+    ok(len(ev("__ctrl"))==1 and ev("__ctrl")[0]["evita"]=="finto","controllore chiamato per il tecnico riuscito, con «evita» = modello che ha scritto")
+    ok(L["passi"][1]["ctrl"]["esito"]=="dubbio" and "da verificare" in L["passi"][1]["dubbi"],"dubbio del controllore segnato sul passo")
     prima=len([x for x in ev("__c") if x["fig"]=="geometra"])
     ev("document.querySelector('[data-inc-riprendi]').click()"); pg.wait_for_timeout(2500)
     L=ev("Orchestra._lista()")[0]
-    ok(L["stato"]=="finito" and L["esito"]=="Completo","dopo «Riprendi» è Completo")
+    ok(L["stato"]=="finito" and L["esito"].startswith("Completo, ma 2"),f"con un dubbio del controllore non è «Completo» pulito ({L['esito']})")
     ok(len([x for x in ev("__c") if x["fig"]=="geometra"])==prima,"«Riprendi» non ha rifatto i passi già fatti")
     ok("COSA FARE PER PRIMO" in ev("document.querySelector('#inc-ov').innerText"),"sintesi del capo mostrata")
     # passo con risposta troppo corta = errore

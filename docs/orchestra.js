@@ -6,6 +6,7 @@
    - dopo ogni passo l'incarico è salvato; «Riprendi» rifà SOLO i passi non finiti; un incarico rimasto «in corso» all'apertura diventa «fermo»;
    - la domanda è scritta senza nomi: l'app toglie comunque codici fiscali, email e telefoni; con la modalità riservata accesa non parte;
    - non scrive nelle pratiche da sola: propone «Salva nella pratica» nella coda delle approvazioni.
+   Controllore (v270): dopo ogni passo di un tecnico una seconda IA, DIVERSA da quella che ha scritto (`evita`), ricontrolla norme, importi e scadenze (doppio controllo dello Studio). Se trova problemi il passo resta «fatto» ma segnato «da verificare» con i punti; se il controllore non risponde è «non controllato». Costa +1 richiesta per tecnico; si può spegnere per incarico.
    Dati in ass_incarichi (ultimi 15). Esterni: Orchestra.apri(testo), Orchestra._pianifica. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -14,7 +15,7 @@
   const K = "ass_incarichi";
   const lg = () => { try { const L = JSON.parse(localStorage.getItem(K) || "[]"); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
   const sv = (L) => { try { localStorage.setItem(K, JSON.stringify(L.slice(-15))); } catch (e) {} };
-  const S = { sel: null, q: "", msg: "", corso: false, fermaTu: false };
+  const S = { ctrl: true, sel: null, q: "", msg: "", corso: false, fermaTu: false };
   const maschera = (t) => String(t).replace(/\b[A-Z]{6}\d{2}[A-EHLMPRST]\d{2}[A-Z]\d{3}[A-Z]\b/gi, "{{CF}}").replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "{{EMAIL}}").replace(/(?<!\d)(\+?39)?\s?3\d{2}[\s.-]?\d{6,7}(?!\d)/g, "{{TEL}}");
   const MIN_RIS = 80;
   const nuovoId = () => "inc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -58,7 +59,7 @@
     }
     return { passi: pianoFisso(q, a), da: "fisso" };
   }
-  const nRichieste = (passi) => passi.filter((p) => p.tipo.startsWith("tecnico:")).length + 1;
+  const nRichieste = (passi, ctrl) => { const t = passi.filter((p) => p.tipo.startsWith("tecnico:")).length; return t * (ctrl === false ? 1 : 2) + 1; };
 
   // ---------- esecuzione ----------
   const fontiDa = (t) => { const F = []; (String(t).match(/https?:\/\/[^\s)\]>"']+/g) || []).forEach((u) => { if (!F.includes(u)) F.push(u); }); (String(t).match(/\(Biblioteca:[^)]+\)/g) || []).forEach((u) => { if (!F.includes(u)) F.push(u); }); return F.slice(0, 6); };
@@ -91,6 +92,14 @@
         p.ris = t; p.fonti = fontiDa(t); p.modello = (r && r.modello) || "";
         p.dubbi = p.fonti.length ? "" : "senza fonte: da verificare";
         p.stato = "fatto";
+        if (inc.ctrl !== false && a.controlla) {
+          try {
+            const c = await a.controlla(t, { evita: p.modello, max: 3 });
+            p.ctrl = { esito: c.esito, punti: c.punti || [], mod: c.mod || "" };
+            if (c.esito === "dubbio") p.dubbi = ((p.dubbi ? p.dubbi + " · " : "") + "il controllore ha dubbi: " + (c.punti || []).join("; ")).slice(0, 500);
+            else if (c.esito !== "ok") p.ctrl.esito = "non controllato";
+          } catch (e) { p.ctrl = { esito: "non controllato", punti: [], mod: "" }; }
+        }
       }
     } catch (e) { p.stato = "errore"; p.ris = ""; p.dubbi = String(e && e.message ? e.message : "errore"); }
     salvaUno(inc); render();
@@ -101,8 +110,8 @@
     const fisso = () => buoni.map((p) => `• ${p.chi}: ${String(p.ris).split("\n")[0].slice(0, 220)}`).join("\n") || "Nessun tecnico ha risposto.";
     if (buoni.length < 1) return fisso();
     try {
-      const sis = "Sei il capo di uno studio multidisciplinare in provincia di Caserta. Hai i risultati dei passi di un incarico. Scrivi in massimo 200 parole: COSA FARE PER PRIMO, COSA VERIFICARE, DOVE I TECNICI NON CONCORDANO. Usa solo ciò che c'è nei risultati; se un passo è fallito dillo.";
-      const r = await a.rispondi(testo(inc.passi.map((p) => `PASSO «${p.chi}» (${p.stato}): ${String(p.ris || p.dubbi || "").slice(0, 1200)}`).join("\n\n")), { senzaStoria: true, sistema: sis, web: false });
+      const sis = "Sei il capo di uno studio multidisciplinare in provincia di Caserta. Hai i risultati dei passi di un incarico. Scrivi in massimo 200 parole: COSA FARE PER PRIMO, COSA VERIFICARE, DOVE I TECNICI NON CONCORDANO. Usa solo ciò che c'è nei risultati; se un passo è fallito o il controllore ha dubbi dillo chiaramente.";
+      const r = await a.rispondi(testo(inc.passi.map((p) => `PASSO «${p.chi}» (${p.stato}${p.ctrl && p.ctrl.esito === "dubbio" ? ", IL CONTROLLORE HA DUBBI: " + p.ctrl.punti.join("; ") : ""}): ${String(p.ris || p.dubbi || "").slice(0, 1200)}`).join("\n\n")), { senzaStoria: true, sistema: sis, web: false });
       const t = String((r && r.testo) || "").trim(); return t.length >= 40 ? t : fisso();
     } catch (e) { return fisso(); }
   }
@@ -124,7 +133,8 @@
         inc.sintesi = await sintesi(inc);
         inc.stato = statoFinale(inc); inc.eseguito = Date.now();
         const nonOk = inc.passi.filter((p) => p.stato !== "fatto").length;
-        inc.esito = inc.stato === "finito" ? "Completo" : "Incompleto: " + nonOk + (nonOk === 1 ? " passo non riuscito" : " passi non riusciti");
+        const dub = inc.passi.filter((p) => p.ctrl && p.ctrl.esito === "dubbio").length;
+        inc.esito = inc.stato === "finito" ? (dub ? "Completo, ma " + dub + (dub === 1 ? " passo da verificare" : " passi da verificare") : "Completo") : "Incompleto: " + nonOk + (nonOk === 1 ? " passo non riuscito" : " passi non riusciti");
         if (window.Eventi) window.Eventi.emit("incarico.finito", { testo: `Incarico «${inc.q.slice(0, 50)}»: ${inc.esito}` });
         if (window.Registro && window.Registro.annota) window.Registro.annota("incarico", `${inc.esito}: ${inc.q.slice(0, 60)}`);
       }
@@ -140,9 +150,9 @@
     const ok = inc.passi.filter((p) => p.stato === "fatto").length;
     return `<div class="ass-scheda" data-inc-id="${esc(inc.id)}"><b>📌 ${esc(inc.q.slice(0, 120))}</b><br><small class="ass-nota">${esc(ETI_INC[inc.stato] || inc.stato)}${inc.esito ? " · " + esc(inc.esito) : ""} · ${ok} di ${inc.passi.length} passi</small>
       ${inc.passi.map((p) => `<div class="bib-r" data-inc-passo="${esc(p.id)}"><b>${esc(p.chi)}</b> <small class="ass-nota">${ETI[p.stato] || p.stato}</small><br><small>${esc(p.cosa)}</small>${p.dip && p.dip.length ? `<br><small class="ass-nota">legge: ${esc(p.dip.join(", "))}</small>` : ""}
-        ${p.stato === "fatto" && p.ris ? `<details><summary>Risultato</summary><p style="white-space:pre-wrap">${esc(p.ris)}</p>${p.fonti && p.fonti.length ? `<small class="ass-nota">Fonti: ${esc(p.fonti.join(" · "))}</small>` : ""}${p.dubbi ? `<br><small class="ass-nota">⚠️ ${esc(p.dubbi)}</small>` : ""}</details>` : ""}${p.stato === "errore" || p.stato === "saltato" ? `<br><small class="ass-nota">⚠️ ${esc(p.dubbi || "")}</small>` : ""}</div>`).join("")}
+        ${p.stato === "fatto" && p.ris ? `<details><summary>Risultato</summary><p style="white-space:pre-wrap">${esc(p.ris)}</p>${p.fonti && p.fonti.length ? `<small class="ass-nota">Fonti: ${esc(p.fonti.join(" · "))}</small>` : ""}${p.dubbi ? `<br><small class="ass-nota">⚠️ ${esc(p.dubbi)}</small>` : ""}</details><small class="ass-nota" data-inc-ctrl>${p.ctrl ? (p.ctrl.esito === "ok" ? "✅ ricontrollato da " + esc(p.ctrl.mod || "un'altra IA") : p.ctrl.esito === "dubbio" ? "⚠️ il controllore ha dubbi: da verificare" : "🔍 non controllato") : ""}</small>` : ""}${p.stato === "errore" || p.stato === "saltato" ? `<br><small class="ass-nota">⚠️ ${esc(p.dubbi || "")}</small>` : ""}</div>`).join("")}
       ${inc.sintesi ? `<p><b>Sintesi del capo</b></p><p style="white-space:pre-wrap" data-inc-sint>${esc(inc.sintesi)}</p>` : ""}
-      <div class="ass-az">${inc.stato === "pianificato" ? `<button class="mini" data-inc-vai${S.corso ? " disabled" : ""}>▶ Avvia (${nRichieste(inc.passi)} richieste all'IA)</button>` : ""}${(inc.stato === "fermo" || inc.stato === "incompleto") && !S.corso ? `<button class="mini" data-inc-riprendi>↻ Riprendi i passi non finiti</button>` : ""}${S.corso && S.sel === inc.id ? `<button class="mini" data-inc-ferma>■ Ferma</button>` : ""}${inc.sintesi && inc.stato !== "pianificato" && !S.corso ? `<button class="mini" data-inc-pratica>📎 Salva nella pratica…</button>` : ""}<button class="mini" data-inc-del>🗑</button></div></div>`;
+      <div class="ass-az">${inc.stato === "pianificato" ? `<button class="mini" data-inc-vai${S.corso ? " disabled" : ""}>▶ Avvia (${nRichieste(inc.passi, inc.ctrl)} richieste all'IA)</button>` : ""}${(inc.stato === "fermo" || inc.stato === "incompleto") && !S.corso ? `<button class="mini" data-inc-riprendi>↻ Riprendi i passi non finiti</button>` : ""}${S.corso && S.sel === inc.id ? `<button class="mini" data-inc-ferma>■ Ferma</button>` : ""}${inc.sintesi && inc.stato !== "pianificato" && !S.corso ? `<button class="mini" data-inc-pratica>📎 Salva nella pratica…</button>` : ""}<button class="mini" data-inc-del>🗑</button></div></div>`;
   }
   function render() {
     const o = $("#inc-ov"); if (!o) return;
@@ -151,6 +161,7 @@
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>📌 Incarichi</b><button class="mini" data-inc-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">Scrivi un lavoro complesso: l'app prepara un piano a passi e te lo mostra. Parte solo quando premi «Avvia». Scrivi senza nomi o indirizzi dei clienti.</p>
       <textarea class="ass-in" id="inc-q" rows="3" placeholder="Es. Un cliente vuole ristrutturare un capannone e cambiare la destinazione d'uso: cosa serve, in che ordine?">${esc(S.q)}</textarea>
+      <label class="ass-nota"><input type="checkbox" id="inc-ctrl"${S.ctrl === false ? "" : " checked"}> Fai ricontrollare ogni risposta da un'altra IA (+1 richiesta per tecnico)</label>
       <div class="ass-az"><button class="mini" data-inc-piano${S.corso ? " disabled" : ""}>Prepara il piano</button></div>
       ${S.msg ? `<p class="ass-nota" data-inc-msg>${esc(S.msg)}</p>` : ""}${cur ? scheda(cur) : ""}
       ${!cur && L.length ? `<h3 class="bib-h">I tuoi incarichi</h3>${L.map((x) => `<div class="bib-r"><b>${esc(x.q.slice(0, 80))}</b><br><small class="ass-nota">${esc(ETI_INC[x.stato] || x.stato)}${x.esito ? " · " + esc(x.esito) : ""}</small> <button class="mini" data-inc-apri="${esc(x.id)}">Apri</button></div>`).join("")}` : ""}
@@ -171,13 +182,15 @@
     S.msg = "Preparo il piano…"; render();
     const r = await pianifica(q);
     if (!r.passi.length) { S.msg = "Non sono riuscito a preparare un piano."; render(); return; }
-    const inc = { id: nuovoId(), q, creato: Date.now(), stato: "pianificato", passi: r.passi, sintesi: "", da: r.da };
+    const cc = $("#inc-ctrl"); if (cc) S.ctrl = cc.checked;
+    const inc = { ctrl: S.ctrl, id: nuovoId(), q, creato: Date.now(), stato: "pianificato", passi: r.passi, sintesi: "", da: r.da };
     salvaUno(inc); S.sel = inc.id; S.msg = r.da === "fisso" ? "Piano semplice (l'IA non ha risposto): Biblioteca e due tecnici." : ""; render();
   }
   // un incarico rimasto «in corso» (app chiusa a metà) diventa «fermo»: i passi finiti restano
   function sistemaAlCaricamento() { const L = lg(); let m = false; L.forEach((x) => { if (x.stato === "in corso") { x.stato = "fermo"; x.passi.forEach((p) => { if (p.stato === "corso") p.stato = "attesa"; }); m = true; } }); if (m) sv(L); }
 
   document.addEventListener("input", (e) => { if (e.target.id === "inc-q") S.q = e.target.value; });
+  document.addEventListener("change", (e) => { if (e.target.id === "inc-ctrl") S.ctrl = e.target.checked; });
   document.addEventListener("click", (e) => {
     const b = (s) => e.target.closest && e.target.closest(s); let t;
     if (b("[data-incarichi]")) { apri(); return; }

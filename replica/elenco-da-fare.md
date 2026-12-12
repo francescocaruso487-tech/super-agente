@@ -182,7 +182,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. piano | Voce | Stato | Pri | Dipende da / note |
 |---|---|---|---|---|
 | 1 | Orchestratore: un incarico complesso diventa un piano a passi, eseguiti dai tecnici giusti, con ripresa | FATTO v269 (`orchestra.js`, Altro → Incarichi; da provare sul telefono con IA vera) | A | Usa `smista`, `tecnicoPerDomanda`, `DossierApi`, Biblioteca, Approvazioni, Eventi. Esiste già: smistamento, capoGiro, regia v268 |
-| 2 | Sotto-agenti specialisti (idee da LangGraph, senza server) | PROSSIMO (v270) | A | Nell'orchestratore: passi con ruoli (cercatore, controllore, redattore); il controllore è sempre un'IA diversa (`evita`) |
+| 2 | Sotto-agenti specialisti (idee da LangGraph, senza server) | PARZIALE v270: passi per tecnico + controllore con IA diversa; mancano ruoli cercatore/redattore | A | Nell'orchestratore: passi con ruoli (cercatore, controllore, redattore); il controllore è sempre un'IA diversa (`evita`) |
 | 3 | Selettore intelligente dei modelli (qualità, costo, italiano, ragionamento, vista, contesto, offline) | PARZIALE: gestore IA v264, staffetta v234, motore v224 | A | Manca il punteggio per mestiere e la scelta automatica per tipo di compito |
 | 4 | Esami settimanali automatici delle IA | PARZIALE: «esame delle IA» v229 (a mano) | A | Da fare: prove a calendario, storico e punteggi che alimentano il selettore (3). Promptfoo = solo idea di metodo (candidato A da provare isolato) |
 | 5 | Barra universale (comandi liberi, voce) | PARZIALE v267 (frasi libere senza IA) | A | Manca: scelta dello strumento con modello piccolo (FunctionGemma, prova isolata prima) e conferma azioni a rischio |
