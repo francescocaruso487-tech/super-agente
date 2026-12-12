@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-12T19:44:04Z",
+ "quando": "2026-12-12T20:10:04Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
@@ -11,7 +11,7 @@
   },
   {
    "fonte": "sito del Senato",
-   "errore": "sito del Senato: ValueError: gruppo non trovato: M5S"
+   "errore": "sito del Senato: ValueError: gruppo non trovato: PD"
   },
   {
    "fonte": "Wikidata",
