@@ -1181,3 +1181,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v296 — 12/12/2026 — Regole finanza nell'ufficio H24 ad app chiusa
 - Worker: finRegole/finCifre/finChiudi (regole fisse nel prompt, avvertenza scritta dal Worker, controllo cifre senza fonte o senza data) per studio dei settori, cervelli H24 e Telegram. PONTE_CODICE riallineato. Prova: studio_h24.mjs. Va controllato il workflow «Aggiorna il ponte».
+
+## v297 — 12/12/2026 — Lettura a voce dei documenti della Biblioteca
+- docs/lettura.js: tasto «🔊 Leggi» sui documenti; voce italiana del telefono (offline se installata), frasi brevi, pausa, frase e pagina avanti/indietro, velocità. I riservati solo con voce che gira sul telefono, altrimenti non legge e lo spiega. Prova: lettura_voce.py (8919) con voce finta. Voce Piper/sherpa non adottata (riga 9 resta da provare isolata).

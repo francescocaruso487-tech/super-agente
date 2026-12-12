@@ -188,6 +188,12 @@
     }
     return out;
   }
+  // v297: il testo in pezzi con il numero di pagina, senza le sovrapposizioni, per la lettura a voce
+  async function leggibile(id) {
+    const P = (await tutti("pezzi")).filter((p) => p.doc === id).sort((a, b) => (+a.id.split(":").pop()) - (+b.id.split(":").pop())), out = []; let prec = "";
+    for (const p of P) { let k = Math.min(250, prec.length, p.t.length); while (k > 20 && prec.slice(-k) !== p.t.slice(0, k)) k--; const t = k > 20 ? p.t.slice(k) : p.t; prec = p.t; if (t.trim()) out.push({ pag: p.pag || 1, t }); }
+    return out;
+  }
   // v262: archivio delle versioni. Rimetto in uso una versione vecchia (le altre della stessa serie vanno nell'archivio)
   async function rimettiInUso(id) {
     const T = await tutti("doc"), d = T.find((x) => x.id === id); if (!d || !d.serie) return false;
@@ -264,7 +270,7 @@
         <div class="hm-es"><button class="chip on" data-bib-chiedi>💬 Chiedi a un tecnico con questi documenti</button></div></div>` : `<p class="ass-nota">Nessun pezzo trovato per «${esc(S.q)}».</p>`) : ""}
       <h3 class="bib-h">${D.length ? `${D.length} document${D.length === 1 ? "o" : "i"} · ${dimTxt(tot)}` : "Ancora nessun documento"}</h3>
       ${D.map((d) => `<div class="ass-comp bib-doc"><span><b>${d.riservato ? "🔒 " : ""}${esc(d.nome)}</b><small>${d.auto ? "🤖 automatico · " + esc(d.fonte || "") + " · " : ""}${d.comune ? `🏛️ ${esc(d.comune)}${d.piano ? " · " + esc(d.piano) : ""} · ` : ""}${d.auto ? d.pezzi + " voci" : d.pagine + " pagine · " + d.pezzi + " pezzi"} · ${dimTxt(d.dim || 0)} · ${new Date(d.d).toLocaleDateString("it-IT")}${d.ver > 1 || d.rimpiazzato ? ` · versione ${d.ver || 1}${d.rimpiazzato ? " (archivio, non usata)" : ""}` : ""}${d.sig ? " · capisce il significato" : ""}${d.cf ? " · contiene dati personali" : ""}</small></span>
-        <span class="ass-locb">${d.auto ? "" : `<button class="mini" data-bib-apri="${esc(d.id)}">Apri</button><button class="mini" data-bib-com="${esc(d.id)}">${d.comune ? "Cambia Comune" : "Comune…"}</button><button class="mini" data-bib-ris="${esc(d.id)}">${d.riservato ? "Rendi normale" : "Rendi riservato"}</button>${d.rimpiazzato ? `<button class="mini" data-bib-riusa="${esc(d.id)}">Rimetti in uso</button>` : ""}${d.ver > 1 && !d.rimpiazzato ? `<button class="mini" data-bib-diff="${esc(d.id)}">Cosa è cambiato</button>` : ""}`}<button class="mini" data-bib-via="${esc(d.id)}">${S.conferma === d.id ? "Sicuro? Tocca ancora" : "🗑️"}</button></span>${S.diff && S.diff.id === d.id ? `<span class="bib-ed" data-bib-diffbox>${S.diff.r ? (S.diff.r.nonConfronto || S.diff.r.troppo ? `Non riesco a confrontare le versioni ${S.diff.r.da} e ${S.diff.r.a} (testo troppo lungo).` : `<b>Dalla versione ${S.diff.r.da} alla ${S.diff.r.a}</b>: ${S.diff.r.agg} frasi nuove, ${S.diff.r.tol} tolte.${S.diff.r.html || ""}`) : "Nessuna versione precedente da confrontare."}</span>` : ""}${S.editCom === d.id ? `<span class="bib-ed"><input id="bib-dcom" list="bib-comuni" class="ass-in" placeholder="Comune" value="${esc(S.com2)}" autocomplete="off"><select id="bib-dtipo" class="ass-in">${TIPI.map((t) => `<option${d.piano === t ? " selected" : ""}>${t}</option>`).join("")}</select><button class="mini" data-bib-dsalva>Salva</button></span>` : ""}</div>`).join("")}
+        <span class="ass-locb">${d.auto ? "" : `<button class="mini" data-bib-apri="${esc(d.id)}">Apri</button><button class="mini" data-bib-voce="${esc(d.id)}" aria-label="Leggi a voce">🔊 Leggi</button><button class="mini" data-bib-com="${esc(d.id)}">${d.comune ? "Cambia Comune" : "Comune…"}</button><button class="mini" data-bib-ris="${esc(d.id)}">${d.riservato ? "Rendi normale" : "Rendi riservato"}</button>${d.rimpiazzato ? `<button class="mini" data-bib-riusa="${esc(d.id)}">Rimetti in uso</button>` : ""}${d.ver > 1 && !d.rimpiazzato ? `<button class="mini" data-bib-diff="${esc(d.id)}">Cosa è cambiato</button>` : ""}`}<button class="mini" data-bib-via="${esc(d.id)}">${S.conferma === d.id ? "Sicuro? Tocca ancora" : "🗑️"}</button></span>${S.diff && S.diff.id === d.id ? `<span class="bib-ed" data-bib-diffbox>${S.diff.r ? (S.diff.r.nonConfronto || S.diff.r.troppo ? `Non riesco a confrontare le versioni ${S.diff.r.da} e ${S.diff.r.a} (testo troppo lungo).` : `<b>Dalla versione ${S.diff.r.da} alla ${S.diff.r.a}</b>: ${S.diff.r.agg} frasi nuove, ${S.diff.r.tol} tolte.${S.diff.r.html || ""}`) : "Nessuna versione precedente da confrontare."}</span>` : ""}${S.editCom === d.id ? `<span class="bib-ed"><input id="bib-dcom" list="bib-comuni" class="ass-in" placeholder="Comune" value="${esc(S.com2)}" autocomplete="off"><select id="bib-dtipo" class="ass-in">${TIPI.map((t) => `<option${d.piano === t ? " selected" : ""}>${t}</option>`).join("")}</select><button class="mini" data-bib-dsalva>Salva</button></span>` : ""}</div>`).join("")}
       ${D.length && !embOn() ? `<p class="ass-nota">Suggerimento: in Studio → Avvisi → IA sul telefono accendi «${esc(window.Locale && Locale.M && Locale.M.emb ? Locale.M.emb.nome : "modello del significato")}»: i documenti caricati dopo si trovano anche con parole diverse.</p>` : ""}</div>`;
     if (att) { const el = document.getElementById(att); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
   }
@@ -281,6 +287,7 @@
     if (b("[data-biblioteca]")) { apri(); return; }
     if (!b("#bib-ov")) return;
     if (b("[data-bib-x]")) { chiudi(); return; }
+    const vv = b("[data-bib-voce]"); if (vv) { const d = S.docs.find((x) => x.id === vv.dataset.bibVoce); if (d && window.Lettura) window.Lettura.avvia(d.id, d.nome, !!d.riservato); return; }
     const ap = b("[data-bib-apri]"); if (ap) { const f = await tx(["file"], "readonly", (t) => new Promise((ok) => { const r = t.objectStore("file").get(ap.dataset.bibApri); r.onsuccess = () => ok(r.result); })); const d = S.docs.find((x) => x.id === ap.dataset.bibApri); if (f && f.blob && window.Visore) window.Visore.apri(f.blob, (d && d.nome) || "Documento"); return; }
     const dc = b("[data-bib-com]"); if (dc) { const d = S.docs.find((x) => x.id === dc.dataset.bibCom); S.editCom = dc.dataset.bibCom; S.com2 = (d && d.comune) || ""; render(); const i = $("#bib-dcom"); if (i) i.focus(); return; }
     const ds = b("[data-bib-dsalva]"); if (ds) { await etichetta(S.editCom, ($("#bib-dcom") || {}).value, ($("#bib-dtipo") || {}).value); S.editCom = ""; await elenco(); render(); return; }
@@ -314,5 +321,5 @@
     await new Promise((ok, ko) => { const t = d.transaction(["doc", "pezzi", "file"], "readwrite"); nuovi.forEach((x) => t.objectStore("doc").put(x)); (o.pezzi || []).filter((p) => ids.has(p.doc)).forEach((p) => t.objectStore("pezzi").put(p)); (o.file || []).filter((f) => ids.has(f.id)).forEach((f) => t.objectStore("file").put(f)); t.oncomplete = ok; t.onerror = () => ko(t.error); });
     return nuovi.length;
   }
-  window.BIBLIO = { rimettiInUso, cosaCambia, esportaTutto, importaTutto, riempiAuto, autoSeServe, testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
+  window.BIBLIO = { leggibile, rimettiInUso, cosaCambia, esportaTutto, importaTutto, riempiAuto, autoSeServe, testo, perComune, etichetta, nomiComuni, apri, chiudi, cerca, contesto, aggiungi, elimina, elenco, _pezzi: pezzi, _parole: parole };
 })();

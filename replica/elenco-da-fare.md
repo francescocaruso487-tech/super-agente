@@ -200,7 +200,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 13 | Memoria permanente con fonte e data di validità | FATTO v238 | Ogni fatto ha stato, fonte e data |
 | 14 | Ricerca universale | FATTO v272 per pratiche + Biblioteca + notizie (barra Home, «trova ovunque …»); Wiki e norme non ancora dentro | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
 | 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |
-| 16 | Lettura dei PDF a voce (italiano offline) | Segue la riga 9 | B | |
+| 16 | Lettura dei PDF a voce (italiano offline) | FATTO v297 con la voce italiana del telefono (docs/lettura.js, tasto «🔊 Leggi» in Biblioteca): pausa, frase/pagina avanti e indietro, velocità; i documenti riservati si leggono solo con voce sul telefono. Voce Piper/sherpa: resta riga 9 | B | Da provare sul telefono vero |
 
 ### Fase 3 — Lavoro concreto (priorità M)
 | N. | Voce | Stato | Note |
