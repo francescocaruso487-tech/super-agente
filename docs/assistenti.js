@@ -2061,7 +2061,7 @@ ${omniURL() ? `      <details class="ass-vimp"><summary>🔀 OmniRoute: tante IA
   // dalle notizie allo Studio: la domanda arriva al professionista giusto, pronta da inviare
   // 🕸️ per la mappa dei collegamenti (rete.js): apre una pratica nello Studio
   window.FIGURE_STUDIO = FIGURE.map((f) => ({ id: f.id, ic: f.ic, nome: f.nome }));
-  window.apriPraticaStudio = (pid) => { const p = pratica(pid); if (!p) return; azzeraSez(); A.aperta = p.id; A.fig = p.fig; put(K.fig, A.fig); A.ptab = "chat"; A.scorri = true; if (window.vaiTab) window.vaiTab("studio"); aggiorna(); window.scrollTo(0, 0); };
+  window.apriPraticaStudio = (pid, tab) => { const p = pratica(pid); if (!p) return; azzeraSez(); A.aperta = p.id; A.fig = p.fig; put(K.fig, A.fig); A.ptab = tab || "chat"; A.scorri = true; if (window.vaiTab) window.vaiTab("studio"); aggiorna(); window.scrollTo(0, 0); };
   window.chiediAlloStudio = (id) => {
     const n = ((typeof state !== "undefined" && state.news) || []).find((x) => x.id === id); if (!n) return;
     const fi = FIGURE.find((x) => (n.prof || []).some((q) => x.prof.includes(q))) || FIGURE.find((x) => smista(n.titolo).fig === x.id) || FIGURE[0];
@@ -2901,6 +2901,8 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     B.push({ p: `Dati raccolti automaticamente il ${new Date(S.d).toLocaleDateString("it-IT")} dai portali pubblici indicati in ogni riga. Sono indicativi: fanno fede il certificato di destinazione urbanistica (CDU), gli atti del Comune e degli enti competenti. Le voci «da verificare» vanno controllate prima di firmare.`, i: true, size: 9 });
     Promise.resolve(consegnaDocx(p.id, "Quadro dei vincoli " + (p.titolo || ""), B)).catch(() => { A.errore = "Non sono riuscito a creare il quadro dei vincoli: riprova."; aggiorna(); });
   }
+  window.apriMappaPratica = (pid) => { const p = pratica(pid); if (p) apriMappa(p); }; // v283: dalla Home, «Mappa» accanto alla pratica
+  window.praticaHaPunto = (pid) => { const p = pratica(pid); return !!p && haPunto(p); };
   function apriMappa(p) {
     if (!window.Mappa) return;
     if (!p) return window.Mappa.apri({ gps: true,

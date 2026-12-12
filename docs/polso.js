@@ -23,6 +23,10 @@
   function html(S) {
     const c = carico(S), uso = leggi("ass_uso", {}), oggiK = new Date().toISOString().slice(0, 10);
     const nRic = uso && (uso.g === oggiK || uso.g === ymd(new Date())) ? uso.n || 0 : 0;
+    const st = leggi("ass_uso_storia", {}), sett = [];
+    for (let i = 6; i >= 0; i--) { const k = ymd(new Date(Date.now() - i * 864e5)), g = (st && st[k]) || {}; sett.push(Object.values(g).reduce((s, v) => s + ((v && v[0]) || 0), 0)); }
+    if (sett[6] < nRic) sett[6] = nRic;
+    const mx = Math.max(1, ...sett), spark = `<span class="po-bars po-s">${sett.map((n) => `<i class="po-b${n ? " c" : ""}" style="height:${n ? 8 + Math.round((n / mx) * 22) : 3}px" title="${n}"></i>`).join("")}</span>`, tot7 = sett.reduce((a, b) => a + b, 0);
     const mis = leggi("ass_missioni", []), misOn = Array.isArray(mis) ? mis.filter((m) => !m.off && !m.stop && m.attiva !== false).length : 0;
     const inc = leggi("ass_incarichi", []), incOn = Array.isArray(inc) ? inc.filter((x) => x.stato === "in corso" || x.stato === "fermo" || x.stato === "da approvare").length : 0;
     let N = []; try { N = (typeof state !== "undefined" && state.news) || []; } catch (e) {}
@@ -36,7 +40,7 @@
       <button class="po-t" data-po="carico" style="--h:350"><small>Carico 7 giorni</small><b>${c.tot}</b><span class="po-bars">${c.barre}</span><span class="po-gg">${c.giorni}</span>${c.scadute ? `<em class="r">${c.scadute} in ritardo</em>` : `<em>${c.tot ? "scadenze in arrivo" : "nessuna scadenza"}</em>`}</button>
       <button class="po-t" data-po="pratiche" style="--h:265"><small>Pratiche aperte</small><b>${ap}</b>${seg}<em>${fe ? `<span class="r">${fe} ferm${fe === 1 ? "a" : "e"}</span>` : ""}${fe && at ? " · " : ""}${at ? `${at} aspett${at === 1 ? "a" : "ano"} il cliente` : ""}${!fe && !at ? (ap ? "tutte in regola" : "nessuna") : ""}</em></button>
       <button class="po-t" data-po="auto" style="--h:330"><small>Automazioni</small><b>${misOn + incOn}</b><em>${misOn} ${misOn === 1 ? "missione" : "missioni"} · ${incOn} ${incOn === 1 ? "incarico" : "incarichi"} attivi</em></button>
-      <button class="po-t" data-po="ia" style="--h:190"><small>Richieste IA oggi</small><b>${nRic}</b><em>solo quando chiedi tu</em></button>
+      <button class="po-t" data-po="ia" style="--h:190"><small>Richieste IA oggi</small><b>${nRic}</b>${spark}<em>${tot7} negli ultimi 7 giorni</em></button>
       <button class="po-t" data-po="notizie" style="--h:200"><small>Dati e fonti</small><b>${ore == null ? "…" : ore < 1 ? "ora" : ore + " h"}</b><em>${vecchio ? `<span class="r">non si aggiornano da ore</span>` : "dall'ultimo aggiornamento"} · ${N.length} notizie, ${legge} di legge (48 h)</em></button>
       <button class="po-t" data-po="cantiere" style="--h:28"><small>Cantieri · meteo Caserta</small><b>${nCant}</b><em id="po-meteo">${meteoTesto()}</em></button>
     </div>`;
@@ -51,6 +55,8 @@
     const m = leggi("polso_meteo", null);
     if (m && Date.now() - m.t < 36e5) return;
     if (!window.Geo || !window.Geo.chiama) return;
+    if (Date.now() - (+localStorage.getItem("polso_meteo_err") || 0) < 15 * 6e4) return; // se non arriva, riprova dopo 15 minuti (non a ogni ridisegno)
+    localStorage.setItem("polso_meteo_err", String(Date.now()));
     try {
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12&timezone=auto`;
       const r = await window.Geo.chiama(url);
@@ -62,7 +68,43 @@
     } catch (e) { /* senza meteo la tessera resta com'è */ }
   }
 
+  // ---------- stato dei bot (fonti e sentinelle): legge i file già pubblicati dai bot, nessuna IA ----------
+  let BOT = null, botT = 0;
+  const fa = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 6e4); return !(m >= 0) ? "—" : m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : `${Math.round(m / 1440)} g fa`; };
+  async function carica() {
+    if (BOT && Date.now() - botT < 10 * 6e4) return BOT;
+    try {
+      const [a, b] = await Promise.all([fetch("data/status.json").then((r) => (r.ok ? r.json() : null)).catch(() => null), fetch("data/sentinelle.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+      BOT = { s: a, n: b }; botT = Date.now();
+    } catch (e) { BOT = { s: null, n: null }; }
+    return BOT;
+  }
+  function botHtml(D) {
+    const s = D && D.s, n = D && D.n; if (!s && !n) return `<p class="hm-vuoto">Stato dei bot non disponibile adesso.</p>`;
+    let h = "";
+    if (s) {
+      const F = s.fonti || [], bad = F.filter((f) => f.errore || (f.falliti_di_fila || 0) >= 2 || !/^ok/.test(f.stato || "")), ok = Math.max(0, (s.fonti_totale || F.length) - bad.length), tot = s.fonti_totale || F.length || 1;
+      h += `<div class="po-seg po-big"><i class="o" style="flex:${ok}"></i><i class="f" style="flex:${bad.length}"></i></div><p class="hm-riga"><b>${ok}/${tot}</b> fonti in regola · ultimo giro ${fa(s.aggiornato)}</p>`;
+      h += bad.slice(0, 3).map((f) => `<p class="hm-riga po-bad"><span class="r">${esc(f.nome || f.id)}</span> · ${esc(String(f.errore || f.stato || "non risponde").slice(0, 60))}${f.falliti_di_fila ? ` (${f.falliti_di_fila} giri)` : ""}</p>`).join("") + (bad.length > 3 ? `<p class="hm-riga">… e altre ${bad.length - 3}</p>` : "");
+    }
+    if (n) {
+      const P = Object.values(n.pagine || {}), cambi = (n.cambi || []).length, ko = P.filter((x) => x.ok === false).length, rec = P.filter((x) => x.ultimo_cambio && Date.now() - Date.parse(x.ultimo_cambio) < 864e5).length;
+      h += `<p class="hm-riga">Sentinelle: <b>${P.length - ko}/${P.length}</b> pagine degli enti leggibili${ko ? ` (<span class="r">${ko} no</span>)` : ""} · ${rec} cambiate nelle ultime 24 ore${cambi ? ` · ${cambi} novità segnalate` : ""} · giro ${fa(n.aggiornato)}</p>`;
+    }
+    return h + `<div class="hm-es"><button class="chip" data-co="fonti">Fonti</button><button class="chip" data-co="sentinelle">Sentinelle</button></div>`;
+  }
+  function bot() { carica().then((D) => { const e = document.getElementById("po-bot"); if (e) e.innerHTML = botHtml(D); }); return `<div id="po-bot">${BOT ? botHtml(BOT) : '<p class="hm-riga">Controllo…</p>'}</div>`; }
+
   document.addEventListener("click", (e) => {
+    const c = e.target.closest && e.target.closest("#home-box [data-co]");
+    if (c) {
+      const k = c.dataset.co, pid = c.dataset.pid;
+      if (k === "doc" && window.apriPraticaStudio) window.apriPraticaStudio(pid, "doc");
+      else if (k === "map" && window.apriMappaPratica) window.apriMappaPratica(pid);
+      else if (k === "fonti") window.vaiTab("fonti");
+      else if (k === "sentinelle" && window.SENTINELLE && window.SENTINELLE.apri) window.SENTINELLE.apri();
+      return;
+    }
     const t = e.target.closest && e.target.closest("#home-box [data-po]"); if (!t) return;
     const k = t.dataset.po;
     if (k === "carico") { window.vaiTab("studio"); setTimeout(() => { const b = document.querySelector("[data-ass-age]"); if (b) b.click(); }, 150); }
@@ -72,5 +114,5 @@
     else if (k === "notizie") window.vaiTab("fonti");
     else if (k === "cantiere") { if (window.Cantiere && window.Cantiere.apri) window.Cantiere.apri(); }
   });
-  window.Polso = { html, meteo, _carico: carico };
+  window.Polso = { html, bot, meteo, _carico: carico };
 })();

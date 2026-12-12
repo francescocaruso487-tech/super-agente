@@ -283,3 +283,6 @@ Cifratura di pratiche e documenti · backup .zip cifrato · controllo di integri
 | G4 | Tasto Indietro: un livello per volta da ogni pannello, area e foglio | FATTO v277 (`chiudiPannelloAperto`, prova `e2e/indietro.py`) | Pannelli nuovi: usare classe `sk-ov` + tasto aria-label «Chiudi…» |
 | G5 | Home «ecosistema»: polso dello studio con dati veri, mini grafici e collegamenti diretti ai moduli | FATTO v278 (`polso.js`, prova `e2e/polso.py`) | Meteo gratuito Open-Meteo; da provare sul telefono. Idee dopo: andamento richieste IA su 7 giorni, stato dei bot per fonte, collegamenti da un dato alla mappa o al documento |
 | G6 | Pannelli interni (.sk-ov) con lo stile dell'app (titolo, campi, tabelle) | FATTO v278 (regole generiche in fondo a style.css) | Pannelli con contenuti molto particolari da rifinire uno per uno |
+| G7 | Polso: richieste IA su 7 giorni, stato dei bot fonte per fonte, collegamenti Faldone/Mappa sotto le pratiche | FATTO v283 (`polso.js`, `e2e/polso.py`) | Il meteo non è provabile dal container: da vedere sul telefono |
+| G8 | Pannelli interni: card, titoli, caselle, file | FATTO v283 (blocco in fondo a style.css) | Restano dettagli per singolo pannello (es. etichetta «Riempi da sola» in Biblioteca stretta) |
+| G9 | Prova vecchia della Home riscritta sul nuovo layout | FATTO v283 (`e2e/home_widget.py`) | |

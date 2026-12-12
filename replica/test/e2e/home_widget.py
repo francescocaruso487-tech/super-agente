@@ -12,7 +12,7 @@ def ok(c, cosa):
     print(("  ✓ " if c else "  ✗ ") + cosa)
     if not c: KO.append(cosa)
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    b = p.chromium.launch(executable_path=__import__("os").environ.get("PW_CHROMIUM") or "/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT)
     fuori = []
     def blocca(r):
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.querySelector('#tab-home').offsetHeight > 200"), "la Home è visibile")
     w = pg.evaluate("[...document.querySelectorAll('#home-box [data-hm-w]')].map(x=>x.dataset.hmW)")
     ok(w[0] == "barra" and {"giornata", "urgenti", "scadenze", "notizie", "ia", "scorciatoie"} <= set(w), f"tutti i riquadri, la barra in cima ({w})")
-    ok(w.index("scadenze") == 1, "c'è una scadenza passata: le scadenze salgono subito sotto la barra")
+    ok(w.index("scadenze") == w.index("polso") + 1 and w.index("polso") <= 2, "c'è una scadenza passata: le scadenze salgono subito sotto la barra e il polso (v278)")
     t = pg.inner_text("#home-box")
     ok("Rossi – Bagno" in t and "Alta" in t, "pratica urgente con la priorità")
     ok("Consegna CILA" in t and "Sopralluogo" in t, "scadenza passata e quella della settimana")

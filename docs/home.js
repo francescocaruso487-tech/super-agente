@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { polso: "📊 Il polso dello studio", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
+  const NOMI = { polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
@@ -49,8 +49,11 @@
     window.vaiTab("studio"); return "studio";
   }
 
+  // v283: collegamenti diretti sotto una pratica: documenti (Faldone) e mappa, se la pratica ha un punto
+  const coll = (pid) => `<span class="hm-coll"><button class="mini" data-co="doc" data-pid="${esc(pid)}">Faldone</button>${window.praticaHaPunto && window.praticaHaPunto(pid) ? `<button class="mini" data-co="map" data-pid="${esc(pid)}">Mappa</button>` : ""}</span>`;
   // ---------- riquadri ----------
   const W = {
+    bot: () => (window.Polso ? window.Polso.bot() : ""),
     polso: (S) => { setTimeout(() => { if (window.Polso) window.Polso.meteo(); }, 0); return window.Polso ? window.Polso.html(S) : ""; },
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "trova ovunque sismica", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : r.nid ? `<button class="hm-el" data-hm-n="${esc(r.nid)}"><b>${esc(r.t)}</b></button>` : r.bib ? `<button class="hm-el" data-hm-sc="biblioteca"><b>${esc(r.t)}</b></button>` : `<p class="hm-riga">${r.sez ? "<b>" + esc(r.t) + "</b>" : esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
@@ -65,12 +68,12 @@
     },
     urgenti: (S) => {
       if (!S || !S.urgenti.length) return `<p class="hm-vuoto">Nessuna pratica aperta. <button class="mini" data-hm-tab="studio">Apri lo Studio</button></p>`;
-      return S.urgenti.map((p) => `<button class="hm-el" data-hm-p="${esc(p.id)}"><span class="hm-prio p${p.prio}">${p.prio === 1 ? "Alta" : p.prio === 2 ? "Media" : "Bassa"}</span><b>${esc(String(p.titolo).slice(0, 70))}</b>${p.cliente ? `<small>aspetta il cliente</small>` : ""}</button>`).join("");
+      return S.urgenti.map((p) => `<button class="hm-el" data-hm-p="${esc(p.id)}"><span class="hm-prio p${p.prio}">${p.prio === 1 ? "Alta" : p.prio === 2 ? "Media" : "Bassa"}</span><b>${esc(String(p.titolo).slice(0, 70))}</b>${p.cliente ? `<small>aspetta il cliente</small>` : ""}</button>${coll(p.id)}`).join("");
     },
     scadenze: (S) => {
       const L = S ? [...S.scadute.map((x) => ({ ...x, pass: true })), ...S.settimana].slice(0, 6) : [];
       if (!L.length) return `<p class="hm-vuoto">Nessuna scadenza nei prossimi 7 giorni.</p>`;
-      return L.map((c) => `<button class="hm-el${c.pass ? " hm-pass" : ""}" data-hm-p="${esc(c.pid)}"><span class="hm-d">${esc(dataIt(c.d))}${c.h ? " " + esc(c.h) : ""}</span><b>${esc(String(c.t).slice(0, 70))}</b><small>${esc(String(c.titolo).slice(0, 50))}</small></button>`).join("");
+      return L.map((c) => `<button class="hm-el${c.pass ? " hm-pass" : ""}" data-hm-p="${esc(c.pid)}"><span class="hm-d">${esc(dataIt(c.d))}${c.h ? " " + esc(c.h) : ""}</span><b>${esc(String(c.t).slice(0, 70))}</b><small>${esc(String(c.titolo).slice(0, 50))}</small></button>${coll(c.pid)}`).join("");
     },
     notizie: () => {
       const N = notizie(), lim = Date.now() - 2 * 864e5;
@@ -125,7 +128,7 @@
     const h = new Date().getHours(), urgente = S && S.scadute.length;
     let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
     if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
-    return ["barra", "approvazioni", "polso", ...o, "ia", "scorciatoie", "sistema"];
+    return ["barra", "approvazioni", "polso", ...o, "bot", "ia", "scorciatoie", "sistema"];
   }
   function ordine(S) {
     const c = leggi("home_w", null);
