@@ -1184,3 +1184,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v297 — 12/12/2026 — Lettura a voce dei documenti della Biblioteca
 - docs/lettura.js: tasto «🔊 Leggi» sui documenti; voce italiana del telefono (offline se installata), frasi brevi, pausa, frase e pagina avanti/indietro, velocità. I riservati solo con voce che gira sul telefono, altrimenti non legge e lo spiega. Prova: lettura_voce.py (8919) con voce finta. Voce Piper/sherpa non adottata (riga 9 resta da provare isolata).
+
+## v298 — 12/12/2026 — Modelli senza filtri offline integrati (wllama)
+- docs/vendor/wllama (wllama 4.0.0, MIT: llama.cpp in WebAssembly con WebGPU) + 3 modelli GGUF senza filtri nel catalogo dell'IA sul telefono (locale.js: preparaGguf, stessa presa di web-llm). Scarico solo con «Usa» (Q4_K_M scelto dal motore), cancellabili dal gestore IA, mai scelti dalla staffetta, avviso fisso scritto dall'app su ogni risposta (norme, importi e scadenze da verificare). Prova: senza_filtri.py (8920); gestore_ia.py aggiornato a 11 modelli. NON provato: download vero da Hugging Face (host bloccato dal container).

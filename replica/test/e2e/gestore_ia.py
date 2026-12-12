@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.evaluate(FINTO)
     pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-gestoreia]').click()"); pg.wait_for_selector("#gi-ov .bib-doc", timeout=10000); pg.wait_for_timeout(400)
     t = pg.inner_text("#gi-ov")
-    ok(pg.evaluate("document.querySelectorAll('#gi-ov .bib-doc').length") == 8, "i modelli del catalogo sono tutti elencati")
+    ok(pg.evaluate("document.querySelectorAll('#gi-ov .bib-doc').length") == 11, "i modelli del catalogo (8 + 3 senza filtri) sono tutti elencati")
     ok("Nel telefono: 3 modelli" in t, f"conta i modelli scaricati ({t[t.find('Nel telefono'):t.find('Nel telefono')+50]!r})")
     ok("Gemma 4 E2B" in t and "21,5 parole al secondo" in t and "È il più veloce".lower() or "Il più veloce che hai provato è Gemma" in t, "il consiglio indica il modello più veloce provato")
     ok("⭐" in t or "In uso" in t, "si vede quale è in uso")

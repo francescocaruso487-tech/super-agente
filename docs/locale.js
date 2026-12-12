@@ -22,8 +22,16 @@
     { id: "SmolLM3-3B-q4f16_1-MLC", nome: "SmolLM3 3B", mb: 2053, nota: "Leggero e veloce." },
     { id: "Qwen3.5-2B-q4f16_1-MLC", nome: "Qwen 3.5 2B", mb: 2245, nota: "Più veloce, un po' meno preciso: per batteria scarica." },
     { id: "Qwen3.5-9B-q4f16_1-MLC", nome: "Qwen 3.5 9B (avanzato)", mb: 6433, nota: "Il più bravo, ma chiede 6,4 GB: può essere lento o bloccarsi. Provalo con la prova di velocità." },
+    // 🔓 v298 modelli SENZA FILTRI (formato GGUF, motore wllama = llama.cpp nel browser): scelta di Francesco il 12/12. Scarico SOLO su richiesta da Hugging Face,
+    // poi restano sul telefono e girano senza rete; niente esce dal telefono. Il file giusto (Q4_K_M) lo sceglie il motore. Più lenti dei modelli sopra.
+    { id: "gguf:mradermacher/SmolLM2-1.7B-Instruct-abliterated-GGUF", nome: "🔓 SmolLM2 1.7B senza filtri", mb: 1100, sf: true, repo: "mradermacher/SmolLM2-1.7B-Instruct-abliterated-GGUF", nota: "Senza filtri, leggero (circa 1,1 GB). Italiano discreto, errori più frequenti: serve sempre il controllo." },
+    { id: "gguf:bartowski/gemma-2-2b-it-abliterated-GGUF", nome: "🔓 Gemma 2 2B senza filtri", mb: 1700, sf: true, repo: "bartowski/gemma-2-2b-it-abliterated-GGUF", nota: "Senza filtri, il più bravo in italiano dei tre (circa 1,7 GB)." },
+    { id: "gguf:mradermacher/Qwen2.5-1.5B-Instruct-abliterated-GGUF", nome: "🔓 Qwen 2.5 1.5B senza filtri", mb: 1100, sf: true, repo: "mradermacher/Qwen2.5-1.5B-Instruct-abliterated-GGUF", nota: "Senza filtri, piccolo e veloce (circa 1,1 GB)." },
   ];
   M.cat = CAT;
+  const eSF = (id) => /^gguf:/.test(String(id || ""));
+  const GOK = "loc_gguf_ok";
+  const gok = () => { try { return JSON.parse(ls(GOK) || "[]") || []; } catch (e) { return []; } };
   const scelto = () => { const v = ls("loc_scelto"); return CAT.some((x) => x.id === v) ? v : ""; };
   const nomeMod = (id) => (CAT.find((x) => x.id === id) || {}).nome || String(id || "").replace(/-q4f.*$/, "");
   const P = {}, C = {}, stato = {};
@@ -37,7 +45,24 @@
     })().catch((e) => { WL = null; throw e; });
     return WL;
   }
+  // motore dei modelli GGUF: wllama (llama.cpp in WebAssembly, con WebGPU dove c'è). Stessa «presa» di web-llm: chat.completions.create e unload.
+  let WLL = null;
+  function libWllama() { if (!WLL) WLL = import(new URL("vendor/wllama/index.min.js", location.href).href).catch((e) => { WLL = null; throw e; }); return WLL; }
+  async function preparaGguf(id, onStato) {
+    const x = CAT.find((y) => y.id === id); if (!x || !x.repo) throw new Error("modello sconosciuto");
+    const { Wllama } = await libWllama(), wl = new Wllama({ default: new URL("vendor/wllama/wllama.wasm", location.href).href });
+    await wl.loadModelFromHF({ repo: x.repo, quant: "Q4_K_M" }, { n_ctx: 4096, progressCallback: ({ loaded, total }) => { stato.grande = total && loaded < total ? `Scarico… ${Math.round((loaded / total) * 100)}%` : "Avvio…"; onStato && onStato(stato.grande); } });
+    const ok = gok(); if (!ok.includes(id)) { ok.push(id); ls(GOK, JSON.stringify(ok)); }
+    const eng = { _gguf: true, unload: () => wl.exit(), chat: { completions: { create: async (o) => {
+      const par = { messages: o.messages, max_tokens: o.max_tokens || 700, temperature: o.temperature == null ? 0.4 : o.temperature, top_k: 40, top_p: 0.9 };
+      if (!o.stream) return wl.createChatCompletion(par);
+      const it = await wl.createChatCompletion({ ...par, stream: true });
+      return (async function* () { for await (const c of it) yield c; })();
+    } } } };
+    ls("loc_grande_mod", id); CARICATO = id; return eng;
+  }
   async function preparaGrande(onStato) {
+    { const ids = FORZ || scelto(); if (eSF(ids)) { const e = await preparaGguf(ids, onStato); return e; } }
     if (!haWebGPU()) throw new Error("questo browser non ha WebGPU (serve Chrome aggiornato)");
     const W = await libWebLLM(), ad = await navigator.gpu.requestAdapter().catch(() => null); if (!ad) throw new Error("la scheda grafica del telefono non è disponibile per il browser");
     const poca = (ad.limits && ad.limits.maxBufferSize < 1024 * 1024 * 1024) || ls("loc_grande_mod") === M.grande.piccolo;
@@ -94,13 +119,15 @@
   const RE_ISTANZA = /external Instance reference|Instance reference no longer/i;
   function dimenticaMotore() { P.grande = null; C.grande = null; stato.grande = ""; CARICATO = ""; }
   window.addEventListener("unhandledrejection", (e) => { const m = String((e.reason && e.reason.message) || e.reason || ""); if (RE_ISTANZA.test(m)) { dimenticaMotore(); e.preventDefault(); } });
+  // v298: risposta di un modello senza filtri = bozza non verificata: l'avvertenza la scrive l'APP, non il modello
+  const AVV_SF = "\n\n⚠️ _Modello senza filtri sul telefono: non ha verificato niente. Norme, importi e scadenze vanno controllati (verifica online o dal tecnico) prima di usarli._";
   async function genera(domanda, sistema) {
     if (attivo("grande") && haWebGPU()) {
       try {
         try { await instrada(domanda); } catch (x) { /* la staffetta non deve mai impedire la risposta */ }
         const e = await prepara("grande");
         const r = await e.chat.completions.create({ messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } });
-        const t = String((((r.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return t;
+        const t = String((((r.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return eSF(CARICATO) ? t + AVV_SF : t;
       } catch (e) { if (RE_ISTANZA.test(String((e && e.message) || e))) dimenticaMotore(); if (!attivo("chat")) throw e; }
     }
     const p = await prepara("chat");
@@ -136,7 +163,7 @@
     FORZ = id;
   }
   async function instrada(domanda) {
-    if (!staffAttiva() || !haWebGPU()) return;
+    if (!staffAttiva() || !haWebGPU() || eSF(ls("loc_scelto"))) return; // il modello senza filtri scelto a mano non viene cambiato dalla staffetta
     const k = ruolo(domanda), R = RUOLI.find((x) => x.k === k), base = ls("loc_grande_mod") || scelto() || M.grande.id;
     if (Date.now() - MC.t > 60000) { MC = { t: Date.now(), v: await inMemoria() }; }
     let id = R.id || base;
@@ -158,14 +185,16 @@
   // 💾 quali modelli sono già nel telefono (si possono togliere per liberare spazio)
   async function inMemoria() {
     const out = {}; if (!haWebGPU()) return out;
-    try { const W = await libWebLLM(); for (const x of CAT) { try { out[x.id] = !!(await W.hasModelInCache(x.id)); } catch (e) { out[x.id] = false; } } } catch (e) {}
+    for (const x of CAT) if (x.sf) out[x.id] = gok().includes(x.id);
+    try { const W = await libWebLLM(); for (const x of CAT.filter((y) => !y.sf)) { try { out[x.id] = !!(await W.hasModelInCache(x.id)); } catch (e) { out[x.id] = false; } } } catch (e) {}
     return out;
   }
   async function elimina(id) {
-    const W = await libWebLLM();
+    const W = eSF(id) ? null : await libWebLLM();
     if (FORZ === id) FORZ = "";
     if (P.grande && (ls("loc_grande_mod") === id)) { try { await P.grande.unload(); } catch (e) {} P.grande = null; C.grande = null; stato.grande = ""; }
-    await W.deleteModelAllInfoInCache(id);
+    if (eSF(id)) { try { const { Wllama } = await libWllama(), wl = new Wllama({ default: new URL("vendor/wllama/wllama.wasm", location.href).href }), repo = (CAT.find((x) => x.id === id) || {}).repo || "", pezzo = repo.replace("/", "_").toLowerCase(); for (const k of await wl.cacheManager.list()) if (String(k.key).toLowerCase().includes(pezzo) || String(k.key).toLowerCase().includes(repo.split("/")[1].toLowerCase())) await wl.cacheManager.delete(k.key); } catch (e) { /* niente in cache */ } ls(GOK, JSON.stringify(gok().filter((x) => x !== id))); }
+    else await W.deleteModelAllInfoInCache(id);
     const B = banco(); delete B[id]; ls("loc_banco", JSON.stringify(B));
     if (ls("loc_grande_mod") === id) ls("loc_grande", "0");
   }
@@ -195,7 +224,7 @@
   let BAT = null;
   async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
   async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
-  window.Locale = { M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
+  window.Locale = { _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
     cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
     staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
 })();
