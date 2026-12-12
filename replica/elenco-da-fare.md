@@ -286,3 +286,55 @@ Cifratura di pratiche e documenti · backup .zip cifrato · controllo di integri
 | G7 | Polso: richieste IA su 7 giorni, stato dei bot fonte per fonte, collegamenti Faldone/Mappa sotto le pratiche | FATTO v283 (`polso.js`, `e2e/polso.py`) | Il meteo non è provabile dal container: da vedere sul telefono |
 | G8 | Pannelli interni: card, titoli, caselle, file | FATTO v283 (blocco in fondo a style.css) | Restano dettagli per singolo pannello (es. etichetta «Riempi da sola» in Biblioteca stretta) |
 | G9 | Prova vecchia della Home riscritta sul nuovo layout | FATTO v283 (`e2e/home_widget.py`) | |
+
+
+---
+
+## 8. Storico dal 3 al 10 dicembre (voci che mancavano da questo elenco, aggiunte nel check del 12/12)
+Fonte: chat originale del progetto (v151-158), memoria del progetto, thread, diario `lavoro.md`. Verificate a campione nel codice.
+| Voce | Stato | Valore | Note |
+|---|---|---|---|
+| QGIS per l'Architetto (modello, strumento, istruzioni) | FATTO v151, v153 | M | |
+| Competenze segnalate in chat non tornano in «Da imparare» | FATTO v153, v157 | M | |
+| Novità smistate dai tecnici da soli, senza pulsanti «commenta ora» | FATTO v154 | A | Regola di Francesco: non deve fare lui da filtro |
+| Indirizzo detto in chat → foglio e particella sulla mappa | FATTO v155, poi v217+ | A | |
+| Ufficio che prepara le bozze da solo (ad app aperta) | FATTO v156 | A | |
+| Studio e apprendimento automatici, niente date vecchie (21 giorni) | FATTO v158 | A | |
+| Bacheca «Chi sta facendo cosa» | FATTO v169 (pallini di stato) | M | |
+| Lavoro notturno ad app chiusa | FATTO v192 (ufficio H24) | A | |
+| **Passaggio automatico al documento successivo dopo l'approvazione di una bozza** | DA FARE (nulla nel codice) | M | Dal piano «agenti al lavoro» del 3/12 |
+| IA: riserva OpenRouter, consumi, Gemini ultima, IA senza chiave, ponte, esami, motore veloce | FATTO v159-v228 | A | Vedi `super-agente-ia.md` e `super-agente-motore-ia.md` (memoria) |
+| Studio: griglia 3×3, titoli da progetto, vocali a tocco, cervello e pallini, titolare, notifiche su due canali | FATTO v160-v196 | A | |
+| Chat che non perde niente, squadra dei cervelli, Stratega, amico di fiducia, settori | FATTO v190-v226 | A | |
+| Mappa: GPS, vincoli, 25 idee in 4 ondate, foto aeree, zone senza internet | FATTO v178, v202, v217-v221, v247 | A | |
+| Repo e idee applicate: ECC, SignuDoc, chief-of-staff, 6 repo IA, Cloudflare AI, web-llm, 12 idee degli 8 repo, Rieseberg, OSINT | FATTO v180-v227 | M | |
+| Telegram completo, pagina per il cliente, «Condividi → app» (nel manifest), visore IFC | FATTO v212, v214 | A | |
+| Giardiniere settimanale del cervello | FATTO v169 | M | |
+| Almanacco, quadro politico, appalti ANAC, sentenze, sentinelle, anti-bufala | FATTO (bot attivi, ultimi giri verdi il 12/12) | M | |
+| Firma col dito, schede illustrate, buongiorno dello studio, clienti da risentire | FATTO v181 | M | |
+| Grafica: icone a linee, regole impeccable, dimensione del testo, visore documenti | FATTO v179, v199, v222-v223 | M | |
+| Prezzario Campania aggiornato in automatico | RIMANDATO da Francesco | M | Oggi il file si carica a mano nel computo. Strada pulita: robot che legge solo la pagina pubblica. Il servizio interno della Regione NON va richiamato |
+| Grafica non scelta: «tieni premuto per eliminare», anello dei consumi, titoli notizie in minuscolo, meno raggi e misure di testo | IDEA | B | |
+| Una nuova chat che parte con la riunione | IDEA | B | Idea di Francesco, 4/12 |
+| Studio dentro l'app Claude come connettore MCP | SCARTATA | | Francesco: «lasciamo così» |
+| Presenza online (profilo Google, recensioni, sito) | SCARTATA, regola | | Non riproporre marketing |
+| Motori: 3-5 modelli di auto da seguire con avvisi su ribassi | DA VERIFICARE | M | Le offerte auto ci sono; i modelli precisi li deve indicare Francesco |
+| Fonti RSS di settore nel bot | IDEA | M | Già in sezione 4 |
+
+## 9. Esito del check totale del 12/12/2026
+Documento completo: «Check totale dell'app Super Agente» (Claude Doc nel progetto). Riassunto:
+- Voci segnate FATTO ma assenti dal codice: **nessuna**. Corretti stati vecchi: missioni (n. 22), archivio persistente (n. 39), README (n. 40), riga repo del 9/12, riga LangChain.
+- Prove: `controlli_base.py` e `guardia_web.py` OK; ultimi giri su GitHub verdi (Controllo app, CodeQL, Salute app, ponte, notizie, sentenze, sentinelle, norme, radar, territorio). Le 166 prove del browser NON sono state rilanciate (manca Playwright per Python in questa sessione); le 7 prove vecchie restano da riscrivere.
+- Piano: ondata 1 cifratura (backup, pratiche, documenti) + 7 prove vecchie + regole finanza nel Worker H24 + README + zona climatica; ondata 2 documenti letti meglio, clausole, tabelle da foto, bozza successiva, esami settimanali, dettatura Groq e vista; ondata 3 moduli (registro auto, persona/famiglia, azienda, registri, ore per cliente); ondata 4 rifiniture.
+- Prove solo sul telefono di Francesco: backup .zip, IA locale (velocità), Cantiere/Wiki/Missioni con dati veri, frasi libere nella barra, ufficio H24 con chiave di ricerca e Cron, sopralluogo a voce con foto, Scanner, mappa (PUC, Maps, Esri/Wayback), VIES e GLEIF, dossier con IA vere.
+
+
+## 10. Repo «cross-platform-llm-client» (PrivateLM, orailnoor) — valutato il 12/12/2026
+Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cpp (Vulkan/Metal), cloud (OpenAI, Anthropic, Gemini, Kimi), immagini, chat salvate in locale. La versione Web è solo cloud: il motore locale è nativo, quindi **non si installa né si copia** nella nostra app (siamo una PWA).
+- **Cosa prendiamo come idea (nessun codice):**
+  1. Catalogo con categorie «consigliato / senza filtri / vista» e RAM necessaria scritta accanto a ogni modello (già abbiamo la prova di velocità; aggiungere la riga «RAM libera richiesta»).
+  2. Scelta automatica del contesto e dei limiti in base alla RAM del telefono.
+  3. Modelli senza filtri elencati dal repo: Gemma-2-2B abliterated (1,6 GB), SmolLM2-1.7B Uncensored (1,1 GB), Dolphin-3.0 Qwen2.5-1.5B, Gemma 4 E2B Uncensored (3 GB, Q2: qualità ridotta). Sono GGUF.
+- **Verdetto onesto sul telefono (S25 Ultra, 12 GB):** nel browser i nostri modelli sono in formato MLC (WebGPU); i GGUF non partono lì. Per i GGUF esiste solo una strada web (wllama, llama.cpp in WASM, solo processore): per modelli da 1-2 GB stimo pochi token al secondo, utilizzabile per bozze brevi, non per testi lunghi. Cifre da misurare sul telefono vero, non verificabili dal container. Un modello senza filtri compilato in MLC non l'ho trovato verificato: **DA PROVARE ISOLATO** (una sola prova con wllama + SmolLM2 Uncensored, scarico su richiesta, nessun dato esce).
+- **Licenze dei modelli:** SmolLM2 Apache-2.0; Qwen2.5 Apache-2.0 (il 3B ha licenza propria); Gemma = termini d'uso Google (da rispettare, vietano usi illeciti); versioni «uncensored/abliterated» ereditano la licenza di base e sono rifacimenti di terzi.
+- **Regola ferma:** senza filtri non vuol dire più affidabili. Norme, importi e scadenze restano sempre con verifica/controllore diverso e fonti (guardia_web), anche con questi modelli; pratiche riservate solo in locale (`ass_riservato`). Stato: IDEA presa nel piano (fase IA locale), prova isolata wllama = DA PROVARE.
