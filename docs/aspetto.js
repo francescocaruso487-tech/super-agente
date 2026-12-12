@@ -5,7 +5,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale" });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
   const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
@@ -28,6 +28,8 @@
       css.push(`body[data-tab="${k}"]{--accent:${H(h, sat, 42)};--brand:${H(h, sat, 42)};--ink-accent:${H(h, sat, 38)};--accent-soft:${H(h, n * 0.9, 88)}}`);
       css.push(`html.sc body[data-tab="${k}"]{--accent:${H(h, sat, 74)};--brand:${H(h, sat, 74)};--ink-accent:${H(h, sat, 74)};--accent-soft:${H(h, n * 0.7, 24)};--on-accent:${H(h, 45, 12)}}`);
     }
+    if (a.sez && a.sez !== 3) css.push(`.ass-sez{grid-template-columns:repeat(${a.sez},1fr)!important}`);
+    if (a.sezt && a.sezt !== 1) css.push(`.ass-sez-b small{font-size:calc(13px*var(--ts,1)*${a.sezt})!important}.ass-sez-b span .ie{width:${Math.round(22 * a.sezt)}px!important;height:${Math.round(22 * a.sezt)}px!important}.ass-sez-b{min-height:${Math.round(64 * a.sezt)}px!important}`);
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
     document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
@@ -42,6 +44,9 @@
         <label class="ass-nota">Testo <input type="range" min="0.85" max="1.4" step="0.05" value="${+a.ts[k] || 1}" data-asp-ts="${k}" style="width:100%"> <small>${Math.round((+a.ts[k] || 1) * 100)}%</small></label>
         <div class="hm-es" aria-label="Colore">${SW.map(([t, h]) => `<button class="chip${a.col && a.col[k] === h ? " on" : ""}" data-asp-col="${k}" data-h="${h}" style="border-left:6px solid hsl(${h} 70% 45%)">${t}</button>`).join("")}<button class="chip${a.col && a.col[k] != null ? "" : " on"}" data-asp-col="${k}" data-h="">Come il tema</button></div>
         <div class="hm-es">${DENS.map(([v, t]) => `<button class="chip${(+a.d[k] || 1) === v ? " on" : ""}" data-asp-d="${k}" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("")}
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Griglia dei tasti dello Studio</b>
+        <div class="hm-es">${[2, 3, 4, 5].map((n) => `<button class="chip${(a.sez || 3) === n ? " on" : ""}" data-asp-sez="${n}">${n} per riga</button>`).join("")}</div>
+        <div class="hm-es">${[[0.85, "Piccoli"], [1, "Normali"], [1.2, "Grandi"]].map(([v, t]) => `<button class="chip${(a.sezt || 1) === v ? " on" : ""}" data-asp-sezt="${v}">${t}</button>`).join("")}</div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Angoli dei riquadri</b>
         <label class="ass-nota"><input type="range" min="0.2" max="1.4" step="0.1" value="${a.r}" data-asp-r style="width:100%"> <small>${a.r < 0.5 ? "quasi dritti" : a.r > 1.1 ? "molto tondi" : "normali"}</small></label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Barra in basso</b>
@@ -51,12 +56,14 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
     if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-sez]")) { a.sez = +t.dataset.aspSez; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-sezt]")) { a.sezt = +t.dataset.aspSezt; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-salvamio]")) { localStorage.setItem("aspetto_mio", JSON.stringify(a)); render(); return; }
     if (t.matches("[data-asp-prof]")) { const k = t.dataset.aspProf; let v; try { v = k === "mio" ? JSON.parse(localStorage.getItem("aspetto_mio")) : PRESET[k].a; } catch (x) { v = null; } if (v) { salva(Object.assign(VUOTO(), v)); applica(); render(); } return; }
     if (t.matches("[data-asp-d]")) { a.d[t.dataset.aspD] = +t.dataset.v; salva(a); applica(); render(); }
