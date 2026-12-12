@@ -19,6 +19,25 @@
   window.NativoApk = { nativo, plugin, salva, disponibile: (n) => !!plugin(n) };
   if (!nativo) return;
 
+  // 📤 v309: «Condividi → Super Agente» anche nell'APK (WhatsApp, Gmail, Galleria, File…): i file arrivano dal plugin come copie nella cache,
+  // si mettono nella stessa cache «condivisi» della PWA e si apre la schermata che li propone per la pratica giusta
+  async function suCondiviso(ev) {
+    const Fs = plugin("Filesystem"); if (!ev || !Fs) return;
+    const testo = [ev.title].concat(ev.texts || []).filter((x) => typeof x === "string" && x.trim()).join("\n").slice(0, 4000);
+    const c = await caches.open("condivisi"), t = Date.now(); let i = 0;
+    for (const f of ev.files || []) {
+      try {
+        const path = /^[a-z]+:/i.test(f.uri) ? f.uri : "file://" + f.uri, r = await Fs.readFile({ path }), bin = atob(r.data), u = new Uint8Array(bin.length);
+        for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+        await c.put(new Request("./condivisi/" + t + "-" + i++), new Response(new Blob([u], { type: f.mimeType || "application/octet-stream" }), { headers: { "content-type": f.mimeType || "application/octet-stream", "x-nome": encodeURIComponent(f.name || "file"), "x-testo": encodeURIComponent(testo.slice(0, 1500)) } }));
+        try { await Fs.deleteFile({ path }); } catch (e) { /* la cache si pulisce da sola */ }
+      } catch (e) { /* un file illeggibile non ferma gli altri */ }
+    }
+    if (!i && testo) await c.put(new Request("./condivisi/" + t + "-t"), new Response(testo, { headers: { "content-type": "text/plain;charset=utf-8", "x-nome": encodeURIComponent("Testo condiviso"), "x-testo": "" } }));
+    if (i || testo) location.href = new URL("./?vai=condivisi", location.href).href;
+  }
+  window.NativoApk._condiviso = suCondiviso;
+  try { const ST = plugin("CapacitorShareTarget"); if (ST && ST.addListener) ST.addListener("shareReceived", (ev) => { suCondiviso(ev).catch(() => {}); }); } catch (e) { /* senza condivisione nativa */ }
   // 🔄 v306: avviso «c'è un nuovo APK»: il guscio ha un numero (versionCode = numero della costruzione); la pagina Releases dice qual è l'ultimo.
   // Le versioni dell'app web arrivano da sole (il guscio carica il sito): l'APK nuovo serve solo quando cambiano le parti native.
   const REPO = "francescocaruso487-tech/super-agente";

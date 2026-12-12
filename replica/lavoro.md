@@ -1217,3 +1217,6 @@ Il tasto «Leggi» mancava sui documenti automatici della Biblioteca (norme, nov
 
 ## v308 — 12/12/2026 — Voce Piper proposta da subito, zoom consentito
 Nell'APK senza voce italiana la lettura propone subito «Scarica la voce migliore» (Piper) con il tasto e riparte da sola a scarico finito; il pizzico per ingrandire ora è consentito (tolto il blocco dello zoom dal viewport). Prova lettura_invito.py.
+
+## v309 — 12/12/2026 — APK: Condividi verso Super Agente
+Nell'APK i file e i testi condivisi da altre app (WhatsApp, Gmail, Galleria, File…) arrivano in Super Agente: plugin nativo share-target + filtri nel manifest; i file vanno nella cache «condivisi» e si apre la schermata che li propone per la pratica giusta, come nella PWA. Prova nativo_apk.py.

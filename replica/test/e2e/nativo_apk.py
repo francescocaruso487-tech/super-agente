@@ -2,17 +2,17 @@
 # uso: server su 8924: cd docs && python3 -m http.server 8924
 from playwright.sync_api import sync_playwright
 U="http://localhost:8924/index.html"
-INIT="""window.__sh=[];window.__fs=[];
-window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>['Filesystem','Share','FilePicker','Preferences','LocalNotifications','App','Browser'].includes(n),
+INIT="""(()=>{const o=Cache.prototype.put;Cache.prototype.put=async function(r,x){if(String(r.url||r).includes("/condivisi/")){const t=await x.clone().text();sessionStorage.setItem("put_cond",JSON.stringify([decodeURIComponent(x.headers.get("x-nome")),t]))}return o.call(this,r,x)}})();window.__sh=[];window.__fs=[];
+window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>['Filesystem','Share','FilePicker','Preferences','LocalNotifications','App','Browser','CapacitorShareTarget'].includes(n),
  registerPlugin:n=>({writeFile:async o=>{__fs.push(['w',o.path,o.data.length]);return {uri:'file:///cache/'+o.path}},appendFile:async o=>{__fs.push(['a',o.path,o.data.length])},
- share:async o=>{__sh.push(o)},pickFiles:async()=>({files:[]}),set:async o=>{__pr=o},getInfo:async()=>({build:'3'}),open:async o=>{__ap=o.url},checkPermissions:async()=>({display:'granted'}),requestPermissions:async()=>({display:'granted'}),getPending:async()=>({notifications:[]}),cancel:async()=>{},schedule:async o=>{__ln=o.notifications}})};window.__pr=null;window.__ap=null;window.__ln=null;"""
+ share:async o=>{__sh.push(o)},pickFiles:async()=>({files:[]}),set:async o=>{__pr=o},addListener:(e,f)=>{__st[e]=f},readFile:async o=>({data:btoa('PDFDATA')}),deleteFile:async()=>{},getInfo:async()=>({build:'3'}),open:async o=>{__ap=o.url},checkPermissions:async()=>({display:'granted'}),requestPermissions:async()=>({display:'granted'}),getPending:async()=>({notifications:[]}),cancel:async()=>{},schedule:async o=>{__ln=o.notifications}})};window.__st={};window.__pr=null;window.__ap=null;window.__ln=null;"""
 ko=0
 def ok(c,t):
     global ko; print(("  ✓ " if c else "  ✗ ")+t); ko+= (not c)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=b.new_context(service_workers="block"); ctx.add_init_script(INIT); pg=ctx.new_page(); errs=[]
-    pg.on("pageerror",lambda e:errs.append(str(e))); pg.goto(U); pg.wait_for_timeout(1500)
+    pg.on("pageerror",lambda e:errs.append(str(e))); navs=[]; pg.on("framenavigated",lambda f:navs.append(f.url)); pg.goto(U); pg.wait_for_timeout(1500)
     ok(pg.evaluate("NativoApk.nativo===true && NativoApk.disponibile('FilePicker')"),"nell'APK i pezzi nativi sono visti")
     pg.evaluate("""(async()=>{const big=new Blob([new Uint8Array(7*1024*1024)],{type:'application/zip'});const a=document.createElement('a');a.href=URL.createObjectURL(big);a.download='prova.zip';document.body.appendChild(a);a.click();a.remove()})()""")
     pg.wait_for_timeout(1500)
@@ -33,6 +33,12 @@ with sync_playwright() as p:
     ok(pg.evaluate("!!document.querySelector('[data-hm-apk]')"),"in Home compare il riquadro con il tasto per scaricare")
     pg.evaluate("document.querySelector('[data-hm-apk]').click()"); pg.wait_for_timeout(300)
     ok(pg.evaluate("__ap")=="https://x.test/super-agente.apk","il tasto apre il download dell'APK")
+    ok(pg.evaluate("typeof __st.shareReceived")=="function","l'APK ascolta le condivisioni da altre app")
+    pg.evaluate("__st.shareReceived({title:'Rilievo',texts:['ciao'],files:[{uri:'/data/cache/shared_files/a.pdf',name:'a.pdf',mimeType:'application/pdf'}]})"); pg.wait_for_timeout(1500)
+    pg.wait_for_load_state()
+    ok("vai=condivisi" in " ".join(navs),"dopo la condivisione si apre la schermata dei file condivisi")
+    ch=pg.evaluate("JSON.parse(sessionStorage.getItem('put_cond')||'null')")
+    ok(ch==["a.pdf","PDFDATA"],"il file condiviso va nella cache «condivisi» come nella PWA")
     ok(not errs,"nessun errore di pagina "+str(errs[:2]))
     b.close()
 raise SystemExit(1 if ko else 0)
