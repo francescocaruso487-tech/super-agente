@@ -278,5 +278,5 @@ Cifratura di pratiche e documenti · backup .zip cifrato · controllo di integri
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | G1 | Altro a indice: ricerca strumenti, «Usati di recente», 9 aree a riquadri tinti (Pratiche e clienti, Documenti e Biblioteca, Cantiere e lavori, Mappa e territorio, Finanza e calcoli, Automazioni, Strumenti IA, Notizie e fonti, Impostazioni e sicurezza) | FATTO v273 (`altro.js`, prova `e2e/altro_hub.py`) | Le 41 voci sono le stesse di prima, solo spostate; una voce nuova non assegnata finisce in Impostazioni |
-| G2 | Linguaggio visivo comune (tinte per area, card, stati, animazioni leggere, tema chiaro/scuro) | IN CORSO v274 | Solo variabili e CSS, 0 KB di librerie |
-| G3 | Home/Studio/Notizie con lo stesso linguaggio dell'indice | DA FARE | Dopo G2 |
+| G2 | Linguaggio visivo comune (tinte per area, icone in pastiglie, card che si premono, tema chiaro/scuro) | FATTO v274 per Home (riquadri) e Studio (griglia sezioni); Altro già in v273 | Solo variabili e CSS, 0 KB di librerie; blocco «v274» in fondo a style.css |
+| G3 | Notizie, Pratiche, Rubrica, scheda pratica con lo stesso linguaggio | DA FARE | Prossima ondata grafica, se Francesco la vuole |
