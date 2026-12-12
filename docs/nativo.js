@@ -43,6 +43,10 @@
     const Pn = plugin("GeminiNano"); if (!Pn) return;
     try { const r = await Pn.stato(); localStorage.setItem("apk_nano_stato", r.stato + (r.msg ? ": " + r.msg : "")); if (r.stato !== "non_supportato" && r.stato !== "errore" && window.Locale && window.Locale.cat && !window.Locale.cat.some((x) => x.id === "nano:aicore")) window.Locale.cat.unshift({ id: "nano:aicore", nome: "✨ Gemini Nano (Android)", mb: 0, nano: true, nota: "Il modello di Google dentro Android: parte subito, consuma poco e non esce niente dal telefono. Risposte brevi (contesto piccolo)." }); } catch (e) { localStorage.setItem("apk_nano_stato", "errore: " + (String((e && e.message) || e).slice(0, 120) || "il plugin non ha risposto")); }
   }, 1500);
+  // 🔗 v318: collegamenti dall'esterno (scorciatoie sull'icona, tasto nel pannello rapido): superagente://vai/<dove> → ?vai=<dove>
+  const vaiA = (u) => { const m = String(u || "").match(/^superagente:\/\/vai\/([a-z0-9:_-]+)/i); if (m) location.href = new URL("./?vai=" + m[1], location.href).href; };
+  try { const A = plugin("App"); if (A) { A.addListener("appUrlOpen", (e) => vaiA(e && e.url)); if (A.getLaunchUrl) A.getLaunchUrl().then((r) => { if (r && r.url) vaiA(r.url); }).catch(() => {}); } } catch (e) { /* senza collegamenti esterni */ }
+  window.NativoApk._vai = vaiA;
   // 🔄 v306: avviso «c'è un nuovo APK»: il guscio ha un numero (versionCode = numero della costruzione); la pagina Releases dice qual è l'ultimo.
   // Le versioni dell'app web arrivano da sole (il guscio carica il sito): l'APK nuovo serve solo quando cambiano le parti native.
   const REPO = "francescocaruso487-tech/super-agente";

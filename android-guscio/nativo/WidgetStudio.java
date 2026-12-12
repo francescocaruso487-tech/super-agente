@@ -12,6 +12,9 @@ import org.json.JSONObject;
 
 /** Widget «Il tuo studio»: legge il riassunto che l'app scrive in CapacitorStorage (chiave widget_testo). Niente nomi di clienti. */
 public class WidgetStudio extends AppWidgetProvider {
+    /** Quante righe di riassunto mostra: i widget piccolo e largo cambiano solo questo numero. */
+    protected int maxRighe() { return 5; }
+
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         String titolo = "Super Agente", corpo = "Apri l'app per caricare le scadenze.";
@@ -23,7 +26,7 @@ public class WidgetStudio extends AppWidgetProvider {
                 titolo = o.optString("titolo", titolo);
                 JSONArray r = o.optJSONArray("righe");
                 StringBuilder sb = new StringBuilder();
-                if (r != null) for (int i = 0; i < r.length() && i < 5; i++) { if (i > 0) sb.append("\n"); sb.append(r.getString(i)); }
+                if (r != null) for (int i = 0; i < r.length() && i < maxRighe(); i++) { if (i > 0) sb.append("\n"); sb.append(r.getString(i)); }
                 if (sb.length() > 0) corpo = sb.toString();
             }
         } catch (Exception e) { /* il widget resta con il testo di base */ }

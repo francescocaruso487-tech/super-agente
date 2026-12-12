@@ -1244,3 +1244,6 @@ Pressione lunga su un riquadro della Home: Compatto / Normale / Largo, Sposta su
 
 ## v317 — 12/12/2026 — Aspetto: colori per area e profili
 Nel pannello Aspetto: un colore diverso per ogni area (Home, Notizie, Studio, Cerca, Altro) oltre al tema, profili di aspetto (Lavoro, Cantiere, Sera) e «Il mio» da salvare. Prova aspetto.py.
+
+## v318 — 12/12/2026 — APK: scorciatoie, pannello rapido, widget di tre misure
+Guscio: scorciatoie sull'icona (Chiedi a un tecnico, Nuovo cliente, Scanner), tasto «Chiedi a un tecnico» per il pannello rapido di Android, widget Il tuo studio in tre misure (piccolo, normale, largo), collegamenti superagente://vai/… letti dall'app (chiedi, scanner, accoglienza, aspetto, diagnosi). Prova nativo_apk.py.

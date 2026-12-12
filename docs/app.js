@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "317"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "318"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1237,4 +1237,7 @@ window.indietroApp = () => { if (uscitaAperta) { chiudiUscita(); return "chiusa-
   if (v === "notizie") return; // la rassegna è già la prima schermata
   setTimeout(() => { vaiTab("studio"); if (v.startsWith("pratica:")) { const b = document.createElement("button"); b.dataset.assApri = v.slice(8); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; }
     if (v.startsWith("cliente:")) { const b = document.createElement("button"); b.dataset.assDmapri = v.slice(8); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; }
+    if (v === "chiedi") { vaiTab("home"); setTimeout(() => { const q = document.getElementById("hm-q"); if (q) q.focus(); }, 150); return; }
+    if (v === "scanner") { vaiTab("home"); if (window.Scanner) window.Scanner.apri({}); return; }
+    if (v === "aspetto" || v === "diagnosi") { vaiTab("altro"); const r = document.querySelector("[data-" + v + "]"); if (r) r.click(); return; }
     const sel = { accoglienza: "[data-ass-acc]", calcoli: "[data-ass-calc]" }[v], b = sel && document.querySelector(sel); if (b) b.click(); }, 300); } catch (e) {} })();

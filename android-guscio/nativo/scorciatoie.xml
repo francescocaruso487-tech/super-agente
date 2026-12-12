@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="chiedi" android:enabled="true" android:shortcutShortLabel="@string/sc_chiedi">
+        <intent android:action="android.intent.action.VIEW" android:data="superagente://vai/chiedi" android:targetPackage="it.superagente.studio" android:targetClass="it.superagente.studio.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="cliente" android:enabled="true" android:shortcutShortLabel="@string/sc_cliente">
+        <intent android:action="android.intent.action.VIEW" android:data="superagente://vai/accoglienza" android:targetPackage="it.superagente.studio" android:targetClass="it.superagente.studio.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="scanner" android:enabled="true" android:shortcutShortLabel="@string/sc_scanner">
+        <intent android:action="android.intent.action.VIEW" android:data="superagente://vai/scanner" android:targetPackage="it.superagente.studio" android:targetClass="it.superagente.studio.MainActivity" />
+    </shortcut>
+</shortcuts>
