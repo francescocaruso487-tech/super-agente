@@ -70,6 +70,11 @@ with sync_playwright() as p:
     # frase libera nella Home
     r=pg.evaluate("Comandi.prova('incarico: ristrutturare un capannone e cambiare la destinazione')")
     ok(r and "Incarichi" in r["titolo"] and "capannone" in pg.evaluate("document.querySelector('#inc-q').value"),"«incarico: …» apre il pannello con il testo")
+    # v291: ruoli cercatore e redattore
+    R=pg.evaluate("""(()=>{const F=window.DossierApi.figure();const a=F[0].id,b=(F[1]||F[0]).id;
+      const P=Orchestra._pulisci([{tipo:'biblioteca',cosa:'cerca nei documenti dello studio'},{tipo:'tecnico:'+a,cosa:'trova le norme che servono alla pratica'},{tipo:'tecnico:'+b,cosa:'scrivi la bozza della relazione',dip:[2],ruolo:'redattore'}],F);
+      return P.map(p=>[p.tipo.slice(0,8),p.ruolo||null])})()""")
+    ok(R[0][1] is None and R[1][1]=="cercatore" and R[2][1]=="redattore",f"ruoli: la Biblioteca nessuno, il primo tecnico cercatore, chi legge gli altri redattore ({R})")
     ok(not errs,f"nessun errore di pagina {errs[:2]}")
     b.close()
 print("TUTTO OK" if not KO else "KO: "+str(KO)); raise SystemExit(1 if KO else 0)

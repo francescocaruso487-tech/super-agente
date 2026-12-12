@@ -33,12 +33,14 @@
       const m = /^tecnico:?\s*(.*)$/.exec(tipo), fid = (m && m[1]) || String(x.tecnico || x.chi || "").toLowerCase();
       if (!m && tipo !== "tecnico") return;
       if (!ok.has(fid) || nT >= 3) return; // tecnico inesistente o troppi: il passo salta
-      nT++; P.push({ tipo: "tecnico:" + fid, chi: figure.find((f) => f.id === fid).nome, cosa, dip: [], stato: "attesa", _d: Array.isArray(x.dip) ? x.dip : [] }); per[ix + 1] = P[P.length - 1];
+      nT++; P.push({ tipo: "tecnico:" + fid, chi: figure.find((f) => f.id === fid).nome, cosa, dip: [], stato: "attesa", _d: Array.isArray(x.dip) ? x.dip : [], _r: /^redattore/i.test(String(x.ruolo || "")) ? "redattore" : /^cercatore/i.test(String(x.ruolo || "")) ? "cercatore" : "" }); per[ix + 1] = P[P.length - 1];
     });
     P.forEach((p, i) => { p.id = "s" + (i + 1); });
     // dipendenze: ogni tecnico legge la Biblioteca se c'è; l'ultimo tecnico legge anche i tecnici prima di lui (solo se l'IA lo ha chiesto, altrimenti no)
     const bib = P.find((p) => p.tipo === "biblioteca");
     P.forEach((p, i) => { if (p.tipo !== "biblioteca" && bib) p.dip.push(bib.id); (p._d || []).forEach((n) => { const d = per[+n]; if (d && d !== p && P.indexOf(d) < i && !p.dip.includes(d.id)) p.dip.push(d.id); }); delete p._d; });
+    // v291 ruoli: «cercatore» trova i fatti con le fonti sul web; «redattore» scrive la bozza usando SOLO ciò che hanno trovato gli altri passi
+    P.forEach((p) => { if (p.tipo === "biblioteca") return; const legge = p.dip.some((d) => (P.find((x) => x.id === d) || {}).tipo !== "biblioteca"); p.ruolo = p._r === "redattore" && legge ? "redattore" : p._r === "cercatore" ? "cercatore" : legge ? "redattore" : "cercatore"; delete p._r; });
     return P;
   }
   function pianoFisso(q, a) {
@@ -51,7 +53,7 @@
     const F = a.figure();
     if (a.haIA && a.haIA()) {
       try {
-        const sis = "Sei il capo di uno studio multidisciplinare in provincia di Caserta. Dividi l'INCARICO in al massimo 5 passi. Rispondi SOLO con un array JSON, senza altro testo. Ogni passo: {\"tipo\":\"biblioteca\" oppure \"tecnico:<id>\",\"cosa\":\"cosa deve fare, in una frase\",\"dip\":[numeri dei passi (1,2,…) che deve leggere prima]}. Usa al massimo un passo \"biblioteca\" (ricerca nei documenti caricati) e al massimo 3 passi di tecnico. Id ammessi: " + F.map((f) => f.id + " (" + f.nome + ")").join(", ") + ".";
+        const sis = "Sei il capo di uno studio multidisciplinare in provincia di Caserta. Dividi l'INCARICO in al massimo 5 passi. Rispondi SOLO con un array JSON, senza altro testo. Ogni passo: {\"tipo\":\"biblioteca\" oppure \"tecnico:<id>\",\"ruolo\":\"cercatore\" (trova i fatti con le fonti) oppure \"redattore\" (scrive la bozza dai fatti trovati),\"cosa\":\"cosa deve fare, in una frase\",\"dip\":[numeri dei passi (1,2,…) che deve leggere prima]}. Usa al massimo un passo \"biblioteca\" (ricerca nei documenti caricati) e al massimo 3 passi di tecnico. Id ammessi: " + F.map((f) => f.id + " (" + f.nome + ")").join(", ") + ".";
         const r = await a.rispondi("INCARICO: " + q, { senzaStoria: true, sistema: sis, web: false });
         const m = /\[[\s\S]*\]/.exec(String(r.testo || "")), arr = m ? JSON.parse(m[0]) : null, P = pulisciPiano(arr, F);
         if (P.some((p) => p.tipo.startsWith("tecnico:"))) return { passi: P, da: "ia" };
@@ -84,9 +86,9 @@
         const fid = p.tipo.split(":")[1], f = a.figure().find((x) => x.id === fid);
         if (!f) throw new Error("Tecnico non trovato");
         const prima = (p.dip || []).map((d) => inc.passi.find((x) => x.id === d)).filter((x) => x && x.stato === "fatto" && x.ris).map((x) => `RISULTATO DEL PASSO «${x.chi}»:\n${String(x.ris).slice(0, 1500)}`).join("\n\n");
-        const sis = `Sei ${f.nome} in uno studio multidisciplinare in provincia di Caserta. Il tuo mestiere: ${String(f.ruolo || "").slice(0, 600)}\nFai SOLO il passo che ti è affidato, dal punto di vista del tuo mestiere, in massimo 250 parole. Cita la fonte (norma con articolo, o link) di ogni affermazione importante. Se non sei sicuro scrivi «DA VERIFICARE» e perché. Non inventare numeri.`;
+        const sis = `Sei ${f.nome} in uno studio multidisciplinare in provincia di Caserta. Il tuo mestiere: ${String(f.ruolo || "").slice(0, 600)}\nFai SOLO il passo che ti è affidato, dal punto di vista del tuo mestiere, in massimo 250 parole. Cita la fonte (norma con articolo, o link) di ogni affermazione importante. Se non sei sicuro scrivi «DA VERIFICARE» e perché. Non inventare numeri.${p.ruolo === "redattore" ? "\nRUOLO REDATTORE: scrivi la bozza (relazione, lettera o parere) usando SOLO i fatti dei passi precedenti; non aggiungere fatti nuovi e mantieni le loro fonti. Se manca un'informazione scrivilo." : "\nRUOLO CERCATORE: cerca sul web e nelle fonti ufficiali i fatti che servono e riportali con la fonte, senza opinioni e senza scrivere la bozza finale."}`;
         const dom = `INCARICO: ${inc.q}\n\nIL TUO PASSO: ${p.cosa}${prima ? "\n\n" + prima : ""}`;
-        const r = await a.rispondi(dom, { senzaStoria: true, sistema: sis, web: true, fig: fid });
+        const r = await a.rispondi(dom, { senzaStoria: true, sistema: sis, web: p.ruolo !== "redattore", fig: fid });
         const t = String((r && r.testo) || "").trim();
         if (t.length < MIN_RIS) throw new Error("risposta troppo corta o vuota");
         p.ris = t; p.fonti = fontiDa(t); p.modello = (r && r.modello) || "";
@@ -149,7 +151,7 @@
   function scheda(inc) {
     const ok = inc.passi.filter((p) => p.stato === "fatto").length;
     return `<div class="ass-scheda" data-inc-id="${esc(inc.id)}"><b>📌 ${esc(inc.q.slice(0, 120))}</b><br><small class="ass-nota">${esc(ETI_INC[inc.stato] || inc.stato)}${inc.esito ? " · " + esc(inc.esito) : ""} · ${ok} di ${inc.passi.length} passi</small>
-      ${inc.passi.map((p) => `<div class="bib-r" data-inc-passo="${esc(p.id)}"><b>${esc(p.chi)}</b> <small class="ass-nota">${ETI[p.stato] || p.stato}</small><br><small>${esc(p.cosa)}</small>${p.dip && p.dip.length ? `<br><small class="ass-nota">legge: ${esc(p.dip.join(", "))}</small>` : ""}
+      ${inc.passi.map((p) => `<div class="bib-r" data-inc-passo="${esc(p.id)}"><b>${esc(p.chi)}</b>${p.ruolo ? ` <small class="ass-nota">· ${p.ruolo === "redattore" ? "redattore" : "cercatore"}</small>` : ""} <small class="ass-nota">${ETI[p.stato] || p.stato}</small><br><small>${esc(p.cosa)}</small>${p.dip && p.dip.length ? `<br><small class="ass-nota">legge: ${esc(p.dip.join(", "))}</small>` : ""}
         ${p.stato === "fatto" && p.ris ? `<details><summary>Risultato</summary><p style="white-space:pre-wrap">${esc(p.ris)}</p>${p.fonti && p.fonti.length ? `<small class="ass-nota">Fonti: ${esc(p.fonti.join(" · "))}</small>` : ""}${p.dubbi ? `<br><small class="ass-nota">⚠️ ${esc(p.dubbi)}</small>` : ""}</details><small class="ass-nota" data-inc-ctrl>${p.ctrl ? (p.ctrl.esito === "ok" ? "✅ ricontrollato da " + esc(p.ctrl.mod || "un'altra IA") : p.ctrl.esito === "dubbio" ? "⚠️ il controllore ha dubbi: da verificare" : "🔍 non controllato") : ""}</small>` : ""}${p.stato === "errore" || p.stato === "saltato" ? `<br><small class="ass-nota">⚠️ ${esc(p.dubbi || "")}</small>` : ""}</div>`).join("")}
       ${inc.sintesi ? `<p><b>Sintesi del capo</b></p><p style="white-space:pre-wrap" data-inc-sint>${esc(inc.sintesi)}</p>` : ""}
       <div class="ass-az">${inc.stato === "pianificato" ? `<button class="mini" data-inc-vai${S.corso ? " disabled" : ""}>▶ Avvia (${nRichieste(inc.passi, inc.ctrl)} richieste all'IA)</button>` : ""}${(inc.stato === "fermo" || inc.stato === "incompleto") && !S.corso ? `<button class="mini" data-inc-riprendi>↻ Riprendi i passi non finiti</button>` : ""}${S.corso && S.sel === inc.id ? `<button class="mini" data-inc-ferma>■ Ferma</button>` : ""}${inc.sintesi && inc.stato !== "pianificato" && !S.corso ? `<button class="mini" data-inc-pratica>📎 Salva nella pratica…</button>` : ""}<button class="mini" data-inc-del>🗑</button></div></div>`;

@@ -1159,3 +1159,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v290 — Wiki: sentenze che citano ogni norma (12/12, passata di chiusura)
 - Nel Wiki della Biblioteca, aprendo una norma si vedono anche le sentenze del TAR e del Consiglio di Stato (da `data/sentenze.json`) che la citano nell'oggetto o nell'estratto, con il link. Se il file non si legge il Wiki funziona come prima. Prova `wiki.py` estesa (e riparata: apriva la Biblioteca con un tasto ora nascosto).
+
+## v291 — Incarichi: ruoli cercatore e redattore (12/12, passata di chiusura)
+- Ogni passo di un tecnico ha un ruolo: il «cercatore» trova sul web i fatti con le fonti (senza scrivere la bozza); il «redattore» scrive la bozza usando SOLO ciò che hanno trovato gli altri passi, senza web e senza fatti nuovi. Il ruolo lo propone l'IA nel piano, altrimenti si ricava dalle dipendenze. Si vede nella scheda del passo. Il controllore (IA diversa) resta su ogni passo. Prova `orchestra.py` estesa.
