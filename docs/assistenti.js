@@ -200,8 +200,23 @@
   function punteggio(id) {
     const L = (get("ass_voti", {})[id] || []).filter((x) => Date.now() - x[2] < 7 * 864e5), ok = L.filter((x) => x[0]);
     const ms = ok.length ? ok.reduce((s, x) => s + x[1], 0) / ok.length : 20000;
-    return (ok.length + 1) / (L.length + 2) - Math.min(ms, 60000) / 600000; // affidabilità prima di tutto, poi velocità
+    const es = esameRecente(id); // v271: l'ultimo esame settimanale pesa poco ma conta (±0,15)
+    return (ok.length + 1) / (L.length + 2) - Math.min(ms, 60000) / 600000 + (es == null ? 0 : (es - 0.5) * 0.3); // affidabilità prima di tutto, poi velocità
   }
+  function esameRecente(id) { const x = (get("ass_esami", {}) || {})[id]; return x && x.tot && !x.err && Date.now() - x.d < 14 * 864e5 ? x.ok / x.tot : null; }
+  // 📅 v271: storico degli esami (ultime 12 volte) e esame automatico una volta a settimana
+  const storiaEsami = () => { const S = get("ass_esami_storia", []); return Array.isArray(S) ? S : []; };
+  function registraEsame(E) {
+    const r = {}; Object.entries(E || {}).forEach(([id, x]) => { if (x && x.tot) r[id] = { ok: x.ok, tot: x.tot, ms: x.ms, err: x.err || "" }; });
+    if (!Object.keys(r).length) return;
+    put("ass_esami_storia", [...storiaEsami(), { d: Date.now(), r }].slice(-12));
+  }
+  function esameDovuto() {
+    if (!get("ass_esame_auto", true) || get("ass_riservato", false) || !haIA()) return false;
+    return Date.now() - (get("ass_esame_ultimo", 0) || 0) > 7 * 864e5;
+  }
+  function esameSeScaduto() { if (!esameDovuto() || A.attesa || A.esameIn) return false; put("ass_esame_ultimo", Date.now()); esameIA().catch(() => {}); return true; }
+  function andamento(id) { const S = storiaEsami(), u = S[S.length - 1], p = S[S.length - 2]; if (!u || !p || !u.r[id] || !p.r[id] || u.r[id].err || p.r[id].err) return ""; const d = u.r[id].ok - p.r[id].ok; return d > 0 ? " ▲" : d < 0 ? " ▼" : " ="; }
   const usaExtra = (x) => !!((x.k && get(K[x.k], "")) || (x.libera && libere()));
   const riserve = () => !!(EXTRA.some(usaExtra) || omniURL() || get(K.okey, "") || get(K.gkey, "") || get(K.ckey, "") || get(K.zkey, ""));
   const haCercaWeb = () => !!(get(K.tkey, "") || get(K.jkey, "") || get(K.xkey, "") || get(K.fkey, ""));
@@ -1317,12 +1332,13 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       }
       E[id] = { ok, tot: ESAME.length, ms: fatte ? Math.round(ms / fatte) : 0, err: ok || fatte > 1 ? "" : err, d: Date.now() }; put("ass_esami", E);
     }
+    registraEsame(E); put("ass_esame_ultimo", Date.now());
     out(tabellaEsami());
   }
   function tabellaEsami() {
     const E = get("ass_esami", {}), nomi = { openrouter: "OpenRouter", cloudflare: "Cloudflare", groq: "Groq", zai: "Z.ai", cohere: "Cohere", telefono: "IA sul telefono", ...Object.fromEntries(EXTRA.map((x) => [x.id, x.nome])) };
     const L = Object.entries(E).sort((a, b) => b[1].ok - a[1].ok || a[1].ms - b[1].ms); if (!L.length) return "";
-    return `<b>📝 Voti dell'ultimo esame</b> <small>(${new Date(Math.max(...L.map((x) => x[1].d))).toLocaleDateString("it-IT")})</small><br>` + L.map(([id, x]) => `• <b>${esc(nomi[id] || id)}</b>: ${x.err ? esc(x.err) : `${x.ok}/${x.tot} giuste, ${(x.ms / 1000).toFixed(1).replace(".", ",")} s a risposta`}`).join("<br>") + `<br><small>Le IA con voti bassi passano in fondo al giro da sole.</small>`;
+    return `<b>📝 Voti dell'ultimo esame</b> <small>(${new Date(Math.max(...L.map((x) => x[1].d))).toLocaleDateString("it-IT")})</small><br>` + L.map(([id, x]) => `• <b>${esc(nomi[id] || id)}</b>: ${x.err ? esc(x.err) : `${x.ok}/${x.tot} giuste${andamento(id)}, ${(x.ms / 1000).toFixed(1).replace(".", ",")} s a risposta`}`).join("<br>") + `<br><small>Le IA con voti bassi passano in fondo al giro da sole. ▲▼ = rispetto all'esame prima (${storiaEsami().length} esami salvati).</small>`;
   }
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
@@ -1372,7 +1388,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const tutte = [get(K.okey, ""), ...EXTRA.map(usaExtra), get(K.gkey, ""), get(K.zkey, ""), get(K.ckey, ""), get(K.tkey, ""), get(K.xkey, ""), get(K.fkey, ""), get(K.jkey, ""), get(K.key, "")], on = tutte.filter(Boolean).length;
     return `<div class="ass-box"><h3>🔑 Chiavi delle IA</h3>
       <p class="ass-kriep"><b>${on} attive su ${tutte.length}</b> · Dove vedi ❌ tocca «Prendi la chiave gratis», copiala, incollala nel campo e tocca <b>Salva</b>. Sono tutte gratis e senza carta.</p>
-      <div class="ass-vbtn"><button class="pop-btn" data-ass-provatutte>🧪 Prova tutte le IA</button><button class="pop-btn" data-ass-esame>📝 Esame delle IA</button></div>
+      <div class="ass-vbtn"><button class="pop-btn" data-ass-provatutte>🧪 Prova tutte le IA</button><button class="pop-btn" data-ass-esame>📝 Esame delle IA</button><button class="pop-btn" data-ass-esame-auto>${get("ass_esame_auto", true) ? "Esame ogni settimana: sì" : "Esame ogni settimana: no"}</button></div>
       <p class="ass-nota ass-kesito ass-ptris" id="ass-provatutte">${A.ptRis || ""}</p>
       <p class="ass-nota ass-kesito" id="ass-esame">${A.esameRis || tabellaEsami()}</p>
       ${A.okChiavi ? `<p class="ass-okbox">${esc(A.okChiavi)}</p>` : ""}${A.errore ? `<p class="ass-err">${esc(A.errore)}</p>` : ""}
@@ -3084,6 +3100,8 @@ Wn è il numero del risultato web che lo conferma. Massimo 12 righe SAPERE e 3 S
     } catch (e) { problema("Il capo dei tecnici", e); } finally { A.capoIn = false; aggiorna(); }
   }
   setTimeout(() => capoGiro(false).catch(() => {}), 25000);
+  setTimeout(() => { try { esameSeScaduto(); } catch (e) {} }, 90000); // v271: esame delle IA una volta a settimana, quando l'app è libera
+  window.EsamiIA = { dovuto: esameDovuto, avvia: esameSeScaduto, registra: registraEsame, storia: storiaEsami, punteggio, andamento };
   window.capoGiro = capoGiro; window.pagellaTecnici = pagellaTecnici;
   // ---------- 📨 SOLLECITI PRONTI (v203): quando aspettiamo il cliente da 5 giorni il tecnico scrive il messaggio (con i segnaposto,
   // niente dati veri all'IA); l'app ci mette nome e dati e tu premi solo WhatsApp o email. Uno nuovo al massimo ogni 7 giorni.
@@ -6446,7 +6464,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   async function costruisciBackup(inline) {
     const docs = [], blobs = {};
     try { for (const p of [...PR, { id: "_tg" }, { id: "_cond" }]) for (const d of (await docsDi(p.id)) || []) { const { blob, ...m } = d; if (inline) docs.push({ ...m, dataUrl: blob ? await daBlob(blob) : null }); else { docs.push({ ...m, file: blob ? "allegati/" + d.id : null }); if (blob) blobs["allegati/" + d.id] = blob; } } } catch (e) {}
-    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi", "home_w", "home_prof", "calc_storia", "ass_sopr", "ass_conf", "ass_dossier", "ass_missioni", "ass_appr", "ass_cantieri", "ass_incarichi", "ass_fin_prof", "ass_adatta", "ass_riservato", "ass_esami", "loc_scelto", "loc_staff", "ass_livello", "ass_ricette", "ass_fatti", "ass_ore", "ass_reg_mest", "ass_listino", "ass_regole", "ass_cassaforte", "ass_cass_stato", "mappa_off_conf", "mappa_off_zone", "loc_banco", "loc_grande_mod"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
+    const imp = {}; ["ass_imparare", "ass_imp_ign", "ass_vimp", "ass_voce", "ass_auto", "ass_entrano", "ass_coll", "ass_cervello", "ass_cervello_arch", "ass_giardiniere", "ass_doppio", "ass_parere", "ass_traguardi", "ass_strati", "ass_tg_fare", "ass_tg_sosp", "ass_lezioni", "ass_lez_tel", "ass_cond", "tema", "ver_firma", "ver_tab", "ver_fondi", "home_w", "home_prof", "calc_storia", "ass_sopr", "ass_conf", "ass_dossier", "ass_missioni", "ass_appr", "ass_cantieri", "ass_incarichi", "ass_esami_storia", "ass_esame_auto", "ass_fin_prof", "ass_adatta", "ass_riservato", "ass_esami", "loc_scelto", "loc_staff", "ass_livello", "ass_ricette", "ass_fatti", "ass_ore", "ass_reg_mest", "ass_listino", "ass_regole", "ass_cassaforte", "ass_cass_stato", "mappa_off_conf", "mappa_off_zone", "loc_banco", "loc_grande_mod"].forEach((k) => { const v = localStorage.getItem(k); if (v != null) imp[k] = v; });
     const dati = { app: "Rassegna-assistenti", v: 2, data: new Date().toISOString(), pratiche: PR.map((p) => ({ ...p, messaggi: msgsDi(p.id) })), clienti: CL, tecnico: tecnico(), documenti: docs, impostazioni: imp };
     return { dati, blobs };
   }
@@ -6946,7 +6964,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-h24prova]")) { e.preventDefault(); const v = (($("#ass-ponte") || {}).value || "").trim(); if (v) put("ass_ponte", v); provaUfficio(); return; }
     if (t.closest("[data-ass-h24ctrl]")) { e.preventDefault(); controllaUfficio(); return; }
     if (t.closest("[data-ass-h24tog]")) { e.preventDefault(); put("ass_h24", get("ass_h24", "si") === "si" ? "no" : "si"); const b = t.closest("[data-ass-h24tog]"), on = get("ass_h24", "si") === "si"; b.classList.toggle("on", on); b.textContent = on ? "Acceso" : "Spento"; return; }
-    if (t.closest("[data-ass-esame]")) { e.preventDefault(); const b = t.closest("[data-ass-esame]"); b.disabled = true; esameIA().catch((x) => { A.esameRis = "⚠️ " + esc(x.message || x); }).finally(() => { b.disabled = false; aggiorna(); }); return; }
+    if (t.closest("[data-ass-esame-auto]")) { e.preventDefault(); put("ass_esame_auto", !get("ass_esame_auto", true)); aggiorna(); return; }
+    if (t.closest("[data-ass-esame]") && !t.closest("[data-ass-esame-auto]")) { e.preventDefault(); const b = t.closest("[data-ass-esame]"); b.disabled = true; esameIA().catch((x) => { A.esameRis = "⚠️ " + esc(x.message || x); }).finally(() => { b.disabled = false; aggiorna(); }); return; }
     if (t.closest("[data-ass-provatutte]")) { e.preventDefault(); const b = t.closest("[data-ass-provatutte]"); b.disabled = true; provaTutte().finally(() => { b.disabled = false; }); return; }
     if (t.closest("[data-ass-provag]")) { e.preventDefault(); provaGoogle(); return; }
     if (t.closest("[data-ass-orprova]")) { e.preventDefault(); A.esitoOR = !!t.closest(".ass-kcard"); provaOR(); return; }

@@ -1069,3 +1069,8 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v270 — Incarichi con controllore (12/12)
 - Dopo ogni passo di un tecnico, una seconda IA DIVERSA (`evita` = modello che ha scritto) ricontrolla norme, importi e scadenze con il doppio controllo dello Studio (`DossierApi.controlla`). Dubbi → passo «da verificare» con i punti; controllore muto → «non controllato». Esito finale «Completo, ma N passi da verificare». Casella per incarico per spegnerlo (+1 richiesta per tecnico). La sintesi del capo riceve i dubbi. Prova: `e2e/orchestra.py`.
+
+## v271 — Esami settimanali delle IA (12/12)
+- Lo storico degli esami (`ass_esami_storia`, ultime 12 volte) con ▲▼ rispetto all'esame prima nella tabella dei voti. Esame automatico una volta a settimana, 90 s dopo l'apertura, solo se l'app è libera, non è accesa la modalità riservata e l'interruttore «Esame ogni settimana» (`ass_esame_auto`, nelle chiavi) è sì. `window.EsamiIA`.
+- `punteggio(id)` del giro ora somma l'ultimo esame (entro 14 giorni), peso massimo ±0,15: le IA che sbagliano le domande note scendono nel giro. Prova `e2e/esami_settimana.py` (porta 8910).
+- Non fatto: esame per mestiere (domande di fisco, sicurezza ecc.) e scelta del modello per tipo di compito: resta nel punto 3 del piano.
