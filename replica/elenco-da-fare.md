@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 (12/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano generale del 12/12 (sezione 6).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -159,7 +159,7 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 | Coda «Azioni da approvare» (`approvazioni.js`) | FATTO v259 | Riquadro in Home quando c'è qualcosa; le missioni importanti propongono di salvare la novità. Da collegare: regole, tecnici, dossier |
 | Missioni nell'ufficio H24 (Worker) | FATTO v260 | `missioniH24` nel giro dell'ora: una all'ora, max 3 al giorno, ricerca web, sì solo con fonte, notifica senza testo; l'app ritira (`Missioni.applicaH24`) e propone di salvare. Richiede il ponte aggiornato su Cloudflare (lo fa il workflow) e l'ufficio H24 acceso |
 | Backup completo con foto e allegati (zip) | FATTO v261 | Altro → Backup completo (`backup.js`): pratiche, allegati, foto del sopralluogo, Biblioteca; chiavi escluse; zip NON cifrato (cifratura DA FARE); ripristino aggiunge solo ciò che manca; il vecchio .json resta |
-| Cifratura di pratiche e documenti | DA FARE | Oggi solo le chiavi (v244) |
+| Cifratura di pratiche e documenti | RIMANDATA a fine percorso (fase 8, sicurezza approfondita, 12/12) | Oggi solo le chiavi (v244) |
 | Archivio versioni dei documenti | FATTO v262 | Biblioteca: stesso nome = nuova versione, la vecchia resta in archivio e non entra nelle ricerche; «Cosa è cambiato», «Rimetti in uso»; togliendo l'ultima torna in uso la precedente |
 | Registro dei collegamenti tra moduli / Wiki della Biblioteca | FATTO v263 | Altro → Wiki della Biblioteca (`wiki.js`): norme citate nei testi (D.P.R., D.Lgs., L., L.R., D.M.), documenti collegati, Comuni+pratiche, norme citate ma mancanti, documenti senza collegamenti, pagina .md con [[link]]. Solo parole chiave, niente IA. Da fare: sentenze citate, collegare anche i messaggi delle pratiche |
 | Gestore dei modelli locali (spazio, RAM, caldo) | FATTO v264 (spazio, velocità, consiglio) | Altro → IA sul telefono (`gestore-ia.js`): elenco degli 8 modelli con scaricato/in uso/velocità provata, Usa, Prova, Togli, «Libera spazio», protezione dati, batteria. Da fare: temperatura/caldo (il browser non la dà) e RAM reale |
@@ -169,3 +169,107 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 | PGlite al posto di IndexedDB, MCP, A2A, Yjs | RIMANDATO | Non servono finché non ci sono server o più dispositivi; non provabili da qui |
 | WeKnora, FedericoCasarella/super-agent, Dagu | SOLO IDEE | Richiedono server |
 | Docling / PaddleOCR | IDEA | Solo per documenti pubblici nei bot; i documenti dei clienti restano letti sul telefono |
+
+
+---
+
+## 6. Piano generale di evoluzione (12/12, scelto da Francesco: «prendiamo quante più cose possibili»)
+
+Regole del piano: non si rifà da zero (si lavora sulla v268); solo gratis e open source; solo S25 Ultra (niente PC, Termux, server, app Android native); il motore mappa OpenLayers resta; **la sicurezza approfondita va a FINE percorso** (fase 8: cifratura di pratiche e documenti, zip cifrato, controllo di integrità e ripristino, gestione chiavi, difesa dai testi trappola, permessi degli agenti, audit delle librerie; la cifratura che avevamo messo avanti scende lì. Restano com'è la cassaforte delle chiavi v244).
+Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (prova isolata, non nell'app) → **IN CORSO** → **FATTO** (codice dentro, prove passate, comportamento verificato) / **SCARTATO**. Una cosa trovata su GitHub o Hugging Face NON conta come integrata. Per i candidati «A» prima una prova isolata, poi l'integrazione.
+
+### Fase 1 — Cervello centrale (priorità A, ordine di lavoro 1-5)
+| N. piano | Voce | Stato | Pri | Dipende da / note |
+|---|---|---|---|---|
+| 1 | Orchestratore: un incarico complesso diventa un piano a passi, eseguiti dai tecnici giusti, con ripresa | FATTO v269 (`orchestra.js`, Altro → Incarichi; da provare sul telefono con IA vera) | A | Usa `smista`, `tecnicoPerDomanda`, `DossierApi`, Biblioteca, Approvazioni, Eventi. Esiste già: smistamento, capoGiro, regia v268 |
+| 2 | Sotto-agenti specialisti (idee da LangGraph, senza server) | PROSSIMO (v270) | A | Nell'orchestratore: passi con ruoli (cercatore, controllore, redattore); il controllore è sempre un'IA diversa (`evita`) |
+| 3 | Selettore intelligente dei modelli (qualità, costo, italiano, ragionamento, vista, contesto, offline) | PARZIALE: gestore IA v264, staffetta v234, motore v224 | A | Manca il punteggio per mestiere e la scelta automatica per tipo di compito |
+| 4 | Esami settimanali automatici delle IA | PARZIALE: «esame delle IA» v229 (a mano) | A | Da fare: prove a calendario, storico e punteggi che alimentano il selettore (3). Promptfoo = solo idea di metodo (candidato A da provare isolato) |
+| 5 | Barra universale (comandi liberi, voce) | PARZIALE v267 (frasi libere senza IA) | A | Manca: scelta dello strumento con modello piccolo (FunctionGemma, prova isolata prima) e conferma azioni a rischio |
+| 6 | Risposte strutturate e verificabili: mai dire «fatto» se non eseguito | PARZIALE v268 (autodiagnosi, «verifica prima di dire fatto») | A | L'orchestratore (1) calcola lo stato dai passi veri, non dal testo dell'IA |
+| 7 | Ripresa intelligente dei lavori a metà (lato app) | FATTO v269 per gli Incarichi («Riprendi» rifà solo i passi non finiti); lavori a tappe v230+ | M | «Riprendi» rifà solo i passi non finiti |
+| 8 | Passo successivo automatico dopo l'approvazione | PARZIALE: coda approvazioni v267 | M | Collegare gli Incarichi alla coda: approvato → passo dopo |
+
+### Fase 2 — Secondo cervello e documenti (priorità A/M)
+| N. | Voce | Stato | Pri | Note |
+|---|---|---|---|---|
+| 9 | Motore documentale avanzato (PDF lunghi, scansioni, tabelle) | PARZIALE: Biblioteca v230/v262, scanner v230 | A | Prova isolata: OCRmyPDF/PaddleOCR-VL solo come idee (server); sul telefono Tesseract/visione dell'IA |
+| 10 | Analisi dei contratti (clausole, scadenze, rischi) | DA FARE | M | Usa il motore (9) + tecnico avvocato; solo informazione |
+| 11 | Documenti scansionati letti con la visione dei modelli | PARZIALE (Gemini/modelli con immagini) | M | Dopo 9 |
+| 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE: Wiki v263 (norme, documenti, Comuni) | M | Manca: sentenze e messaggi; ricerca per significato (BGE-M3 = idea, da provare piccolo) |
+| 13 | Memoria permanente con fonte e data di validità | FATTO v238 (fatti con stato) + PARZIALE | M | Aggiungere la fonte a ogni fatto |
+| 14 | Ricerca universale | PARZIALE: cercaStoria, Biblioteca, Wiki | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
+| 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |
+| 16 | Lettura dei PDF a voce (italiano offline) | DA FARE | B | Piper/sherpa-onnx da provare isolato (già idea 9 della tornata ChatGPT) |
+
+### Fase 3 — Lavoro concreto (priorità M)
+| N. | Voce | Stato | Note |
+|---|---|---|---|
+| 17 | Tabelle da foto a Excel | PARZIALE: tabelle.js v230+ | Migliorare con visione IA |
+| 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | PARZIALE: Cantiere v266, registri v242 | Mancano squadre, subappalti, attrezzature, ordini, rapporto giornaliero |
+| 19 | Documenti di accesso al cantiere in automatico | DA FARE | Dopo 18 |
+| 20 | Rapporti fotografici e contabilità | DA FARE | Dopo 18 |
+| 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 | |
+| 22 | Prezzari con aggiornamento da fonti pubbliche | DA STUDIARE | Fonti da cercare una per una (come per i PUC) |
+| 23 | Diagrammi Mermaid | IDEA/DA PROVARE | Libreria piccola; prova isolata |
+| 24 | Rapporti di zona migliori | PARZIALE v246 | Dopo 31-36 |
+
+### Fase 4 — Settori nuovi (priorità M, a mano a mano)
+| N. | Voce | Stato | Note |
+|---|---|---|---|
+| 25 | Automotive (registro auto, costo totale) | RIMANDATO da Francesco (12/12) | |
+| 26 | Persona e famiglia | DA FARE | Profilo v268 c'è; mancano i registri |
+| 27 | Azienda e personale | PARZIALE: tecnico `azienda` v226 | Mancano i registri |
+| 28 | Catalogo dei mestieri | DA FARE | Idea già in «altri mestieri» |
+| 29 | Assistenti di settore | PARZIALE v225/v226 | |
+| 30 | Confronto universale (tabella) | PARZIALE: confronto v246 | |
+
+### Fase 5 — Mappe e territorio (priorità M)
+| N. | Voce | Stato | Note |
+|---|---|---|---|
+| 31 | Confini ISTAT nazionali | PARZIALE v231 (Campania, 550 confini) | Estendere con prova di peso |
+| 32 | Archivio urbanistico nazionale (PUC/PRG) | PARZIALE v235 (per Comune, a mano) | Fonti ufficiali bloccate dal container |
+| 33 | Fonti territoriali ufficiali | DA STUDIARE | Servono indirizzi da Francesco |
+| 34 | Zona climatica e controllo sismico | DA STUDIARE | |
+| 35 | Corpus normativo completo (DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011, L. 241/1990) con link e validità | PARZIALE v233/v238 | Non trovate nel corpus: cercare altra fonte |
+| 36 | Rapporto territoriale intelligente | PARZIALE v246 | |
+| 37 | Formati geografici (PMTiles, GeoPackage, COG, GeoParquet, STAC, MapLibre, CesiumJS) senza sostituire OpenLayers | IDEA / DA PROVARE isolato | PMTiles già valutato e non adottato (v247) |
+
+### Fase 6 — Autonomia (priorità M)
+| N. | Voce | Stato | Note |
+|---|---|---|---|
+| 38 | Ufficio H24 più completo | PARZIALE v197/v219/v226 | |
+| 39 | Regole anche nel Worker con l'app chiusa (e regole finanza fuori da Telegram) | DA FARE | Cambia il codice del Worker (workflow «Aggiorna il ponte») |
+| 40 | Pannello unico delle attività automatiche | PARZIALE: registro v236, salute v231 | |
+| 41 | Bus di eventi più integrato | PARZIALE: `Eventi` v243 | |
+| 42 | Notizie per significato | PARZIALE: vicende v230 | |
+| 43 | Fonti RSS di settore | DA FARE | Idea già in super-agente-settori |
+| 44 | Gestione risorse (batteria, spazio; niente temperatura/RAM) | PARZIALE: gestore IA v264 | |
+
+### Fase 7 — Radar / Atlante delle tecnologie
+| N. | Voce | Stato | Note |
+|---|---|---|---|
+| 45 | Analisi più profonda dei repo | PARZIALE v265 | |
+| 46 | Hugging Face più largo (dataset, Spaces, raccolte) | DA FARE | |
+| 47 | Sistemare i connettori dei repo (nell'ultimo giro mancavano risultati di alcune piattaforme) | DA VERIFICARE | Codeberg dà 429 dai server GitHub |
+| 48 | Graduatoria A/B/C/D (A integrare, B adattare, C studiare, D scartare) | PARZIALE: voto v265 | Mappare voto → lettera |
+| 49 | Scheda tecnica per candidato | DA FARE | |
+| 50 | Radar che propone gli aggiornamenti | DA FARE | |
+
+**Candidati A (prima prova isolata, poi integrazione):** selfstore, Promptfoo, Paperview, Quickscan, Aether, Sovereign Vault. **Candidati B (adattare/studiare):** BrowserLM, Gemma 4 Agentic Web, EasyConvert, SoraFiles (AGPL: solo idee), Browser Whisper, Local Scribe, Kitsy, Langfuse, Arize Phoenix, Superpowers, BMAD, FreeHand, BGE-M3, PaddleOCR-VL, OCRmyPDF, STAC-GIS/GeoLibre, rag-mcp-go, IfcOpenShell Web, DuckDB. **Non si installano (server/PC):** Qdrant, Ollama, QGIS Server, PostGIS, Docling, n8n, ERPNext, Dolibarr, Temporal.
+**Piattaforme per il Radar:** GitHub, GitLab, Codeberg, Hugging Face (già), da aggiungere Bitbucket, Gitea, Forgejo, SourceForge, SourceHut (CodeCommit/Azure Repos solo se pubblici).
+
+### Codice e qualità
+| Voce | Stato | Note |
+|---|---|---|
+| Spezzare `assistenti.js` a poco a poco (mai tutto insieme) | DA FARE | Un pezzo per versione, con le prove in verde |
+| Riscrivere i 7 test vecchi rotti (altre_ia, ia_gratis_omniroute, indietro_audio, idee_repo_ia, scelta_centrata, barra_studio, chiavi_consumi) | DA FARE | Mai indebolirli: riscrivere sul comportamento attuale |
+| Un solo comando che lancia tutte le prove; prove collegate ai workflow | DA FARE | |
+| Inventario dei dati nel backup + verifica del ripristino completo | PARZIALE v261 | |
+| Lista delle 20 prove da fare sul telefono vero | DA FARE (a Francesco, a ondate) | Cambio modello, Whisper offline, PDF lunghi, tabelle, scanner, sopralluogo, Cantiere, Wiki, Missioni, H24, barra, mappe offline, VIES/GLEIF/Esri/Wayback… |
+
+### Fase 8 — Sicurezza approfondita (a FINE percorso, scelta del piano del 12/12)
+Cifratura di pratiche e documenti · backup .zip cifrato · controllo di integrità e prova di ripristino · gestione chiavi e credenziali (sblocco con impronta) · difesa dai testi trappola nei PDF/pagine · permessi degli agenti (cosa possono fare da soli) · audit delle librerie · prove di sicurezza. Stato: DA FARE (ultima).
+
+### Ordine di lavoro proposto (24 passi del piano)
+1 cervello centrale (orchestratore) → 2 sotto-agenti → 3 modelli/selettore → 4 esami IA → 5 barra universale → 6 motore documentale → 7 secondo cervello/Wiki → 8 contratti e dossier → 9 tabelle dallo scanner → 10 cantiere/registri → 11 documenti e rapporti automatici → 12 pianificazione → 13 automotive → 14 persona/famiglia → 15 azienda/personale → 16 competenze e assistenti di settore → 17 mappe/GIS nazionali → 18 normativa/sentenze → 19 H24 e regole → 20 Atlante tecnologie/Radar → 21 voce/lettura PDF → 22 3D e diagrammi → 23 ottimizzazione → 24 sicurezza.

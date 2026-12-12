@@ -29,6 +29,8 @@
   function prova(q) {
     const l = norm(q); if (!l) return null;
     let m;
+    // --- incarico complesso: apre il pannello Incarichi con il testo già scritto (il piano parte solo se premi tu) ---
+    if ((m = /^incarico\s*[:\-]\s*(.{10,})$/i.exec(String(q).trim())) && window.Orchestra) { window.Orchestra.apri(m[1]); return { titolo: "📌 Ho aperto Incarichi con il tuo lavoro: premi «Prepara il piano».", righe: [] }; }
     // --- scrivere: compito e nota (ordine esplicito) ---
     if ((m = /^(aggiungi|metti|crea|nuovo|inserisci)\s+(un\s+|il\s+)?(compito|promemoria)\s+(alla|nella|sulla|per la|per|in)\s+(pratica\s+)?(.+?)\s*[:;]\s*(.+)$/i.exec(String(q).trim()))) {
       const nome = m[6].replace(/^(di|del|dello|della)\s+/i, ""), testo = m[7].trim();
