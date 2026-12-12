@@ -1214,3 +1214,6 @@ Avviso «C'è un nuovo APK» in Home (controlla le Releases, numero del guscio =
 
 ## v307 — 12/12/2026 — Tasto Leggi su tutti i documenti, Piper dal Gestore IA
 Il tasto «Leggi» mancava sui documenti automatici della Biblioteca (norme, novità, sentenze): ora c'è su tutti. In Gestore IA (Altro → Strumenti IA) c'è il tasto per scaricare la voce migliore Piper. Prova lettura_invito.py.
+
+## v308 — 12/12/2026 — Voce Piper proposta da subito, zoom consentito
+Nell'APK senza voce italiana la lettura propone subito «Scarica la voce migliore» (Piper) con il tasto e riparte da sola a scarico finito; il pizzico per ingrandire ora è consentito (tolto il blocco dello zoom dal viewport). Prova lettura_invito.py.
