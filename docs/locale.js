@@ -30,6 +30,26 @@
   ];
   M.cat = CAT;
   const eSF = (id) => /^gguf:/.test(String(id || ""));
+  // ✨ v310: Gemini Nano di Android (AICore, plugin nativo del guscio): niente da scaricare da noi, lo gestisce Android; tutto resta sul telefono
+  const eNano = (id) => id === "nano:aicore";
+  async function preparaNano(onStato) {
+    const Pn = window.NativoApk && window.NativoApk.plugin("GeminiNano"); if (!Pn) throw new Error("Gemini Nano c'è solo nell'app Android (APK)");
+    let st = (await Pn.stato()).stato;
+    if (st === "da_scaricare" || st === "in_scarico") {
+      const h = await Pn.addListener("scarico", (e) => { stato.grande = e.totale && e.scaricati == null ? "Scarico… 0%" : "Scarico… " + Math.round((e.scaricati || 0) / 1048576) + " MB"; onStato && onStato(stato.grande); });
+      try { await Pn.scarica(); } finally { try { h.remove(); } catch (x) { /* ok */ } }
+      st = (await Pn.stato()).stato;
+    }
+    if (st !== "disponibile") throw new Error("Gemini Nano non è disponibile su questo telefono (" + st + ")");
+    ls("loc_nano_ok", "1");
+    const testo = (m) => (m || []).map((x) => (x.role === "system" ? "Istruzioni: " : x.role === "assistant" ? "Risposta precedente: " : "") + String(x.content || "")).join("\n\n").slice(-9000);
+    const eng = { _nano: true, unload: () => {}, chat: { completions: { create: async (o) => {
+      const r = await Pn.genera({ prompt: testo(o.messages) }), t = String(r.testo || "");
+      if (!o.stream) return { choices: [{ message: { role: "assistant", content: t } }] };
+      return (async function* () { yield { choices: [{ delta: { content: t } }] }; })();
+    } } } };
+    ls("loc_grande_mod", "nano:aicore"); CARICATO = "nano:aicore"; return eng;
+  }
   const GOK = "loc_gguf_ok";
   const gok = () => { try { return JSON.parse(ls(GOK) || "[]") || []; } catch (e) { return []; } };
   const scelto = () => { const v = ls("loc_scelto"); return CAT.some((x) => x.id === v) ? v : ""; };
@@ -63,6 +83,7 @@
   }
   async function preparaGrande(onStato) {
     { const ids = FORZ || scelto(); if (eSF(ids)) { const e = await preparaGguf(ids, onStato); return e; } }
+    { const ids = FORZ || scelto(); if (eNano(ids)) return preparaNano(onStato); }
     if (!haWebGPU()) throw new Error("questo browser non ha WebGPU (serve Chrome aggiornato)");
     const W = await libWebLLM(), ad = await navigator.gpu.requestAdapter().catch(() => null); if (!ad) throw new Error("la scheda grafica del telefono non è disponibile per il browser");
     const poca = (ad.limits && ad.limits.maxBufferSize < 1024 * 1024 * 1024) || ls("loc_grande_mod") === M.grande.piccolo;
@@ -122,7 +143,7 @@
   // v298: risposta di un modello senza filtri = bozza non verificata: l'avvertenza la scrive l'APP, non il modello
   const AVV_SF = "\n\n⚠️ _Modello senza filtri sul telefono: non ha verificato niente. Norme, importi e scadenze vanno controllati (verifica online o dal tecnico) prima di usarli._";
   async function genera(domanda, sistema) {
-    if (attivo("grande") && haWebGPU()) {
+    if (attivo("grande") && (haWebGPU() || eNano(scelto()))) {
       try {
         try { await instrada(domanda); } catch (x) { /* la staffetta non deve mai impedire la risposta */ }
         const e = await prepara("grande");
@@ -163,7 +184,7 @@
     FORZ = id;
   }
   async function instrada(domanda) {
-    if (!staffAttiva() || !haWebGPU() || eSF(ls("loc_scelto"))) return; // il modello senza filtri scelto a mano non viene cambiato dalla staffetta
+    if (!staffAttiva() || !haWebGPU() || eSF(ls("loc_scelto")) || eNano(ls("loc_scelto"))) return; // il modello senza filtri scelto a mano non viene cambiato dalla staffetta
     const k = ruolo(domanda), R = RUOLI.find((x) => x.k === k), base = ls("loc_grande_mod") || scelto() || M.grande.id;
     if (Date.now() - MC.t > 60000) { MC = { t: Date.now(), v: await inMemoria() }; }
     let id = R.id || base;
@@ -184,12 +205,13 @@
   }
   // 💾 quali modelli sono già nel telefono (si possono togliere per liberare spazio)
   async function inMemoria() {
-    const out = {}; if (!haWebGPU()) return out;
+    const out = {}; for (const x of CAT) if (x.nano) out[x.id] = ls("loc_nano_ok") === "1"; if (!haWebGPU()) return out;
     for (const x of CAT) if (x.sf) out[x.id] = gok().includes(x.id);
-    try { const W = await libWebLLM(); for (const x of CAT.filter((y) => !y.sf)) { try { out[x.id] = !!(await W.hasModelInCache(x.id)); } catch (e) { out[x.id] = false; } } } catch (e) {}
+    try { const W = await libWebLLM(); for (const x of CAT.filter((y) => !y.sf && !y.nano)) { try { out[x.id] = !!(await W.hasModelInCache(x.id)); } catch (e) { out[x.id] = false; } } } catch (e) {}
     return out;
   }
   async function elimina(id) {
+    if (eNano(id)) { ls("loc_nano_ok", "0"); if (ls("loc_grande_mod") === id) ls("loc_grande", "0"); return; } // Gemini Nano lo gestisce Android: qui si toglie solo la scelta
     const W = eSF(id) ? null : await libWebLLM();
     if (FORZ === id) FORZ = "";
     if (P.grande && (ls("loc_grande_mod") === id)) { try { await P.grande.unload(); } catch (e) {} P.grande = null; C.grande = null; stato.grande = ""; }
@@ -225,7 +247,7 @@
   let BAT = null;
   async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
   async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
-  window.Locale = { _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && haWebGPU(), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
+  window.Locale = { _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
     cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
     staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
 })();

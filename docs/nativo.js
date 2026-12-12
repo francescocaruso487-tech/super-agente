@@ -38,6 +38,11 @@
   }
   window.NativoApk._condiviso = suCondiviso;
   try { const ST = plugin("CapacitorShareTarget"); if (ST && ST.addListener) ST.addListener("shareReceived", (ev) => { suCondiviso(ev).catch(() => {}); }); } catch (e) { /* senza condivisione nativa */ }
+  // ✨ v310: Gemini Nano nel catalogo dei modelli sul telefono, solo se Android lo supporta (controllo vero con il plugin)
+  setTimeout(async () => {
+    const Pn = plugin("GeminiNano"); if (!Pn) return;
+    try { const r = await Pn.stato(); localStorage.setItem("apk_nano_stato", r.stato + (r.msg ? ": " + r.msg : "")); if (r.stato !== "non_supportato" && r.stato !== "errore" && window.Locale && window.Locale.cat && !window.Locale.cat.some((x) => x.id === "nano:aicore")) window.Locale.cat.unshift({ id: "nano:aicore", nome: "✨ Gemini Nano (Android)", mb: 0, nano: true, nota: "Il modello di Google dentro Android: parte subito, consuma poco e non esce niente dal telefono. Risposte brevi (contesto piccolo)." }); } catch (e) { localStorage.setItem("apk_nano_stato", "errore: " + String((e && e.message) || e).slice(0, 80)); }
+  }, 1500);
   // 🔄 v306: avviso «c'è un nuovo APK»: il guscio ha un numero (versionCode = numero della costruzione); la pagina Releases dice qual è l'ultimo.
   // Le versioni dell'app web arrivano da sole (il guscio carica il sito): l'APK nuovo serve solo quando cambiano le parti native.
   const REPO = "francescocaruso487-tech/super-agente";

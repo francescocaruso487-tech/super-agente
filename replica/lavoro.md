@@ -1220,3 +1220,6 @@ Nell'APK senza voce italiana la lettura propone subito «Scarica la voce miglior
 
 ## v309 — 12/12/2026 — APK: Condividi verso Super Agente
 Nell'APK i file e i testi condivisi da altre app (WhatsApp, Gmail, Galleria, File…) arrivano in Super Agente: plugin nativo share-target + filtri nel manifest; i file vanno nella cache «condivisi» e si apre la schermata che li propone per la pratica giusta, come nella PWA. Prova nativo_apk.py.
+
+## v310 — 12/12/2026 — Gemini Nano (Android) come modello sul telefono
+Plugin nativo GeminiNano (ML Kit GenAI Prompt API / AICore) nel guscio: stato, scarica, genera; compare nel catalogo dei modelli solo se Android lo supporta, risposte brevi (contesto piccolo), Diagnosi lo riporta, nessun cambio di staffetta. Prova nativo_apk.py.
