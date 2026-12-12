@@ -12,6 +12,15 @@
     ["agibilita", "abitabilita", "scia agibilita"], ["permesso di costruire", "titolo edilizio", "titolo abilitativo", "cila", "scia", "cilas"], ["bonus", "detrazione", "agevolazione", "superbonus", "ecobonus", "incentivo", "contributo"], ["catasto", "catastale", "docfa", "visura", "planimetria", "rendita"],
     ["sicurezza", "cantiere", "psc", "pos", "dvr", "csp", "cse"], ["condominio", "assemblea", "millesimi", "amministratore"], ["imu", "tasi", "tributo", "tassa", "tari"], ["successione", "eredita", "erede", "testamento"], ["compravendita", "rogito", "preliminare", "caparra", "atto di vendita"],
     ["appalto", "gara", "bando", "codice dei contratti", "affidamento", "anac"], ["energia", "energetico", "ape", "cappotto", "isolamento", "fotovoltaico", "pompa di calore"], ["contratto", "clausola", "recesso", "penale", "scadenza", "disdetta"], ["firma digitale", "firma qualificata", "spid", "pec", "cie"]];
+  // v320 ricerca per significato (senza modello): altri gruppi di parole che vogliono dire cose vicine, così «cambio d'uso» trova anche «mutamento di destinazione»
+  GRUPPI.push(["variante", "varianti", "variante in corso d'opera", "modifica progetto"], ["frazionamento", "fusione", "cambio d'uso", "mutamento di destinazione", "destinazione d'uso"],
+    ["catasto", "docfa", "pregeo", "visura", "planimetria catastale", "variazione catastale", "rendita"], ["demolizione", "ricostruzione", "ristrutturazione", "ampliamento", "sopraelevazione", "piano casa"],
+    ["distanze", "distacco", "confine", "dm 1444", "altezza massima", "volume", "cubatura", "indice di edificabilita"], ["fognatura", "scarichi", "allaccio", "acque reflue", "depurazione"],
+    ["mutuo", "finanziamento", "tasso", "taeg", "rata", "surroga"], ["locazione", "affitto", "cedolare secca", "canone", "sfratto", "registrazione contratto"],
+    ["amianto", "eternit", "bonifica", "rifiuti", "terre e rocce da scavo"], ["antincendio", "scia antincendio", "cpi", "vigili del fuoco", "prevenzione incendi"],
+    ["barriere architettoniche", "disabili", "accessibilita", "ascensore", "l 13/1989"], ["acustica", "rumore", "requisiti acustici", "clima acustico"],
+    ["idoneita statica", "collaudo", "relazione di calcolo", "ntc", "deposito sismico"], ["pec", "firma digitale", "spid", "suap", "sue", "portale"],
+    ["partita iva", "regime forfettario", "fattura", "iva", "f24", "fiscale"], ["pertinenza", "box", "garage", "tettoia", "pergolato", "veranda", "edilizia libera"]);
   const affini = (w) => { const r = rad(w), G = GRUPPI.find((g) => g.some((x) => norm(x).includes(r) || r.includes(rad(norm(x))))); return G ? G.map(norm).filter((x) => x && !x.includes(r)) : []; };
   const ha = (T, w) => T.includes(rad(w)) || affini(w).some((a) => T.includes(a));
   const stima = (testo, Q) => { const T = norm(testo); let n = 0; for (const w of Q) if (ha(T, w)) n++; return n; };

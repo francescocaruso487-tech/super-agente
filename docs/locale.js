@@ -238,7 +238,7 @@
   // 📦 spazio del telefono: quanto usa l'app e richiesta di tenere i dati «per sempre» (il browser non li cancella se manca spazio)
   async function spazio() {
     const s = navigator.storage || {}, est = s.estimate ? await s.estimate().catch(() => ({})) : {};
-    return { usato: est.usage || 0, quota: est.quota || 0, fisso: (s.persisted ? await s.persisted().catch(() => false) : false) || !!(window.NativoApk && window.NativoApk.nativo) };
+    return { usato: est.usage || 0, quota: est.quota || 0, det: est.usageDetails || null, fisso: (s.persisted ? await s.persisted().catch(() => false) : false) || !!(window.NativoApk && window.NativoApk.nativo) };
   }
   // v306: nella WebView dell'APK persist() può non rispondere mai: dopo 4 secondi si decide da soli (nell'APK i dati stanno già nella memoria privata dell'app)
   async function tieni() { const s = navigator.storage || {}, apk = !!(window.NativoApk && window.NativoApk.nativo); let ok = false; if (s.persist) ok = await Promise.race([s.persist().then((v) => !!v, () => false), new Promise((r) => setTimeout(() => r(false), 4000))]); return ok || apk; }

@@ -1250,3 +1250,6 @@ Guscio: scorciatoie sull'icona (Chiedi a un tecnico, Nuovo cliente, Scanner), ta
 
 ## v319 — 12/12/2026 — Aspetto: griglia dello Studio
 In Aspetto: tasti dello Studio per riga (2-5) e dimensione (piccoli, normali, grandi); il ripristino riporta tutto. Prova aspetto.py.
+
+## v320 — 12/12/2026 — Gestore risorse IA e ricerca per significato
+Gestore IA: «Dove va lo spazio» (documenti, mappe e voci, modelli) e tasto per togliere la voce Piper; ricerca ovunque: 16 nuovi gruppi di parole affini (cambio d'uso = mutamento di destinazione, antincendio = CPI, ecc.). Prove gestore_ia, ricerca.
