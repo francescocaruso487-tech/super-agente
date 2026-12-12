@@ -154,8 +154,6 @@ def zone_comuni():
         import os
         import time
         H = dict(UA)
-        if os.environ.get("GITHUB_TOKEN"):
-            H["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
         g = {}
         for _ in range(3):  # il gist a volte risponde «limite raggiunto»: si riprova
             g = requests.get("https://api.github.com/gists/ba9bddd3e3c849a473d13b869ca91547", headers=H, timeout=60).json()
@@ -163,6 +161,9 @@ def zone_comuni():
                 break
             fonti["gist_risposta"] = str(g)[:150]
             time.sleep(8)
+        if "files" not in g:  # senza l'API: i due file si leggono direttamente dall'indirizzo «raw» del gist
+            g = {"files": {n: {"raw_url": "https://gist.github.com/ba9bddd3e3c849a473d13b869ca91547/raw/" + n}
+                           for n in ("zone.csv", "dati-zone-climatiche-decreto_412_1993.csv")}}
         import csv
         import io
         fonti["file_climatica"] = list(g["files"].keys())
