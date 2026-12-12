@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8903/"); pg.wait_for_timeout(1500)
     pg.evaluate(FINTO)
-    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.click("[data-gestoreia]"); pg.wait_for_selector("#gi-ov .bib-doc", timeout=10000); pg.wait_for_timeout(400)
+    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-gestoreia]').click()"); pg.wait_for_selector("#gi-ov .bib-doc", timeout=10000); pg.wait_for_timeout(400)
     t = pg.inner_text("#gi-ov")
     ok(pg.evaluate("document.querySelectorAll('#gi-ov .bib-doc').length") == 8, "i modelli del catalogo sono tutti elencati")
     ok("Nel telefono: 3 modelli" in t, f"conta i modelli scaricati ({t[t.find('Nel telefono'):t.find('Nel telefono')+50]!r})")

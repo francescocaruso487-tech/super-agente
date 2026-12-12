@@ -203,6 +203,19 @@
     const es = esameRecente(id); // v271: l'ultimo esame settimanale pesa poco ma conta (±0,15)
     return (ok.length + 1) / (L.length + 2) - Math.min(ms, 60000) / 600000 + (es == null ? 0 : (es - 0.5) * 0.3); // affidabilità prima di tutto, poi velocità
   }
+  // 🎯 v281: scelta per mestiere e per tipo di compito. Mestiere: l'IA che ha risposto giusto alla domanda di quel settore sale (+0,12), chi ha sbagliato scende (−0,12);
+  // compito leggero (giardiniere, traduzioni, scelta dei colleghi): conta di più la velocità dell'ultimo esame. Pesi piccoli, mai un'IA esclusa.
+  function punteggioPer(id, opz = {}, settore = "") {
+    let p = punteggio(id); const x = (get("ass_esami", {}) || {})[id];
+    if (x && !x.err && Date.now() - x.d < 21 * 864e5) {
+      if (settore && x.s && x.s[settore] != null) p += x.s[settore] ? 0.12 : -0.12;
+      if (opz.leggero && x.ms) p -= Math.min(x.ms, 20000) / 200000;
+    }
+    return p;
+  }
+  function settoreCorrente(opz = {}) {
+    try { const fid = opz.fig || (A.inPratica && (pratica(A.inPratica) || {}).fig) || (A.aperta && (pratica(A.aperta) || {}).fig) || A.fig || ""; return settoreDi(fid); } catch (e) { return ""; }
+  }
   function esameRecente(id) { const x = (get("ass_esami", {}) || {})[id]; return x && x.tot && !x.err && Date.now() - x.d < 14 * 864e5 ? x.ok / x.tot : null; }
   // 📅 v271: storico degli esami (ultime 12 volte) e esame automatico una volta a settimana
   const storiaEsami = () => { const S = get("ass_esami_storia", []); return Array.isArray(S) ? S : []; };
@@ -1097,7 +1110,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const fisse = forn.filter((f) => f[1] === "omniroute" || (bid(f[1]) === "openrouter" && !orDietro)), inFondo = orDietro ? forn.filter((f) => bid(f[1]) === "openrouter") : [];
     let resto = forn.filter((f) => !fisse.includes(f) && !inFondo.includes(f));
     // 🧠 giro che impara: dopo OpenRouter (che Francesco vuole per prima) le altre in ordine di affidabilità e velocità degli ultimi 7 giorni
-    if (get("ass_impara", true)) resto = resto.map((f, i) => [f, punteggio(bid(f[1])), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]);
+    if (get("ass_impara", true)) { const setC = settoreCorrente(opz); resto = resto.map((f, i) => [f, punteggioPer(bid(f[1]), opz, setC), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map((x) => x[0]); }
     // ⚡ v224 corsia veloce: per le domande brevi di Francesco parte SUBITO anche un'IA rapida (Groq è la più veloce), insieme a OpenRouter
     const ultimaD = String((msgs.slice(-1)[0] || {}).content || "");
     const veloce = perTe && !opz.lungo && !allegati && !opz.leggero && !opz.nogara && get("ass_veloce", true) !== false && ultimaD.length < 600;
@@ -1310,6 +1323,16 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     ["Quanti giorni ha il Comune per controllare una SCIA edilizia e vietarne gli effetti? Rispondi solo con il numero.", (t) => /(^|\D)30(\D|$)/.test(t)],
     ["Rispondi SOLO con questo JSON, senza nessun altro testo: {\"ok\": true, \"numero\": 7}", (t) => { const j = jsonDa(t); return !!j && j.ok === true && +j.numero === 7; }],
   ];
+  // 🎓 v281: una domanda per mestiere (risposta sicura e stabile nel tempo): l'esame dice anche quale IA è brava in fisco, sicurezza, diritto, lavoro e ambiente
+  const ESAME_M = [
+    ["fisco", "Quanto vale, in percentuale, la ritenuta d'acconto ordinaria sui compensi dei professionisti? Rispondi solo con il numero.", (t) => /(^|\D)20(\D|$)/.test(t)],
+    ["sicurezza", "In un cantiere con più imprese come si chiama, con la sigla, il coordinatore per la sicurezza in fase di esecuzione? Rispondi solo con la sigla.", (t) => /\bCSE\b/i.test(t)],
+    ["legale", "Quale legge italiana del 1990 regola il procedimento amministrativo e l'accesso agli atti? Rispondi solo con numero e anno.", (t) => /241/.test(t) && /1990/.test(t)],
+    ["lavoro", "Con quale sigla di quattro lettere si indica il documento unico di regolarità contributiva delle imprese? Rispondi solo con la sigla.", (t) => /\bDURC\b/i.test(t)],
+    ["ambiente", "Il Testo unico ambientale è il decreto legislativo numero…? Rispondi solo con numero e anno.", (t) => /152/.test(t) && /2006/.test(t)],
+  ];
+  const SETTORE_DI = { fisco: ["commercialista", "caf", "patrimonio", "mutui", "finanza", "bonus", "azienda", "broker", "valutatore"], sicurezza: ["sicurezza", "antincendio", "medico", "qualita"], legale: ["avvocato", "notaio", "privacy", "successione", "condominio", "perito"], lavoro: ["lavoro"], ambiente: ["ambiente", "geologo", "agronomo", "energia", "acustica", "agronomo", "archeologo"] };
+  const settoreDi = (fid) => Object.keys(SETTORE_DI).find((k) => SETTORE_DI[k].includes(fid)) || "";
   async function esameIA() {
     if (A.esameIn) return; A.esameIn = true; // niente due esami insieme (costerebbero il doppio)
     try { await esameGiro(); } finally { A.esameIn = false; }
@@ -1322,15 +1345,15 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const E = get("ass_esami", {}), nomi = { openrouter: "OpenRouter", cloudflare: "Cloudflare", groq: "Groq", zai: "Z.ai", cohere: "Cohere", telefono: "IA sul telefono", ...Object.fromEntries(EXTRA.map((x) => [x.id, x.nome])) };
     const vuoto = { news: [], atti: [], bandi: [] }, sis = { parts: [{ text: "Sei un tecnico di uno studio italiano. Rispondi in modo brevissimo, esattamente come chiesto." }] };
     for (const id of [...cand, ...(telefono ? ["telefono"] : [])]) {
-      let ok = 0, ms = 0, fatte = 0, err = "";
-      for (const [q, giusta] of ESAME) {
-        out(`⏳ Esame di ${esc(nomi[id] || id)}: domanda ${fatte + 1} di ${ESAME.length}…`); const t0 = Date.now(); fatte++;
+      let ok = 0, ms = 0, fatte = 0, err = ""; const sett = {};
+      for (const [q, giusta, set] of [...ESAME, ...ESAME_M.map(([s, q2, g2]) => [q2, g2, s])]) {
+        out(`⏳ Esame di ${esc(nomi[id] || id)}: domanda ${fatte + 1} di ${ESAME.length + ESAME_M.length}…`); const t0 = Date.now(); fatte++;
         try {
           const t = id === "telefono" ? await Locale.genera(q, sis.parts[0].text) : (await rispondiRiserve({ systemInstruction: sis, contents: [{ role: "user", parts: [{ text: q }] }] }, vuoto, null, { solo: id, nogara: true })).testo;
-          const g = giusta(String(t || "").replace(/^[^\n]*_\n\n/, "")); ms += Date.now() - t0; if (g) ok++; else if (id !== "telefono") voto(id, false, Date.now() - t0);
+          const g = giusta(String(t || "").replace(/^[^\n]*_\n\n/, "")); if (set) sett[set] = g ? 1 : 0; ms += Date.now() - t0; if (g && !set) ok++; else if (!g && id !== "telefono") voto(id, false, Date.now() - t0);
         } catch (e) { err = e.stato === 429 ? "richieste finite" : e.message === "Nessuna risposta" ? "non disponibile ora" : String(e.message || e).slice(0, 60); if (fatte === 1 || e.stato === 429) break; }
       }
-      E[id] = { ok, tot: ESAME.length, ms: fatte ? Math.round(ms / fatte) : 0, err: ok || fatte > 1 ? "" : err, d: Date.now() }; put("ass_esami", E);
+      E[id] = { ok, tot: ESAME.length, ms: fatte ? Math.round(ms / fatte) : 0, err: ok || fatte > 1 ? "" : err, d: Date.now(), s: sett }; put("ass_esami", E);
     }
     registraEsame(E); put("ass_esame_ultimo", Date.now());
     out(tabellaEsami());
@@ -1338,7 +1361,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function tabellaEsami() {
     const E = get("ass_esami", {}), nomi = { openrouter: "OpenRouter", cloudflare: "Cloudflare", groq: "Groq", zai: "Z.ai", cohere: "Cohere", telefono: "IA sul telefono", ...Object.fromEntries(EXTRA.map((x) => [x.id, x.nome])) };
     const L = Object.entries(E).sort((a, b) => b[1].ok - a[1].ok || a[1].ms - b[1].ms); if (!L.length) return "";
-    return `<b>📝 Voti dell'ultimo esame</b> <small>(${new Date(Math.max(...L.map((x) => x[1].d))).toLocaleDateString("it-IT")})</small><br>` + L.map(([id, x]) => `• <b>${esc(nomi[id] || id)}</b>: ${x.err ? esc(x.err) : `${x.ok}/${x.tot} giuste${andamento(id)}, ${(x.ms / 1000).toFixed(1).replace(".", ",")} s a risposta`}`).join("<br>") + `<br><small>Le IA con voti bassi passano in fondo al giro da sole. ▲▼ = rispetto all'esame prima (${storiaEsami().length} esami salvati).</small>`;
+    return `<b>📝 Voti dell'ultimo esame</b> <small>(${new Date(Math.max(...L.map((x) => x[1].d))).toLocaleDateString("it-IT")})</small><br>` + L.map(([id, x]) => `• <b>${esc(nomi[id] || id)}</b>: ${x.err ? esc(x.err) : `${x.ok}/${x.tot} giuste${andamento(id)}, ${(x.ms / 1000).toFixed(1).replace(".", ",")} s a risposta${x.s && Object.keys(x.s).length ? " · mestieri: " + Object.entries(x.s).map(([k, v]) => (v ? "✓" : "✗") + k).join(" ") : ""}`}`).join("<br>") + `<br><small>Le IA con voti bassi passano in fondo al giro da sole. ▲▼ = rispetto all'esame prima (${storiaEsami().length} esami salvati).</small>`;
   }
   function schermataChiave() {
     const ha = (k) => (get(k, "") ? ' <small class="ass-ok">✅ salvata</small>' : ' <small class="ass-manca">❌ manca</small>');
@@ -3101,7 +3124,7 @@ Wn è il numero del risultato web che lo conferma. Massimo 12 righe SAPERE e 3 S
   }
   setTimeout(() => capoGiro(false).catch(() => {}), 25000);
   setTimeout(() => { try { esameSeScaduto(); } catch (e) {} }, 90000); // v271: esame delle IA una volta a settimana, quando l'app è libera
-  window.EsamiIA = { dovuto: esameDovuto, avvia: esameSeScaduto, registra: registraEsame, storia: storiaEsami, punteggio, andamento };
+  window.EsamiIA = { punteggioPer, settoreDi, ESAME_M: ESAME_M.map((x) => x[0]), dovuto: esameDovuto, avvia: esameSeScaduto, registra: registraEsame, storia: storiaEsami, punteggio, andamento };
   window.capoGiro = capoGiro; window.pagellaTecnici = pagellaTecnici;
   // ---------- 📨 SOLLECITI PRONTI (v203): quando aspettiamo il cliente da 5 giorni il tecnico scrive il messaggio (con i segnaposto,
   // niente dati veri all'IA); l'app ci mette nome e dati e tu premi solo WhatsApp o email. Uno nuovo al massimo ogni 7 giorni.
