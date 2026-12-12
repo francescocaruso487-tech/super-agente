@@ -69,7 +69,7 @@
       <p class="ass-nota">${g == null ? "Non hai ancora fatto nessuna copia." : g === 0 ? "Ultima copia: oggi." : `Ultima copia: ${g} giorni fa.`}${I.uso ? ` · L'app occupa ${mb(I.uso / 1048576)} MB sul telefono.` : ""}</p>
       <label class="ass-check"><input type="checkbox" id="bk-foto" checked> Foto dei sopralluoghi (${I.foto || 0})</label>
       <label class="ass-check"><input type="checkbox" id="bk-bib" checked> Biblioteca (${I.bib || 0} documenti, circa ${mb(I.bibMB)} MB)</label>
-      <div class="ass-az"><button class="mini on" data-bk-crea${S.corso ? " disabled" : ""}>${S.corso ? "⏳ Preparo il file…" : "📦 Crea il backup (.zip)"}</button><label class="mini">♻️ Ripristina da un backup<input type="file" id="bk-file" accept=".zip,application/zip" hidden></label></div>
+      <div class="ass-az"><button class="mini on" data-bk-crea${S.corso ? " disabled" : ""}>${S.corso ? "⏳ Preparo il file…" : "📦 Crea il backup (.zip)"}</button><label class="mini" style="position:relative;overflow:hidden">♻️ Ripristina da un backup<input type="file" id="bk-file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>${window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FilePicker ? '<button class="mini" data-bk-nativo>📂 Scegli il file (modo 2, per l\'APK)</button>' : ""}</div>
       ${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}<small class="ass-nota">Ripristinare aggiunge solo quello che manca: le pratiche e i documenti già presenti non si toccano.</small></div>`;
   }
   async function apri() { let o = $("#bk-ov"); if (!o) { o = document.createElement("div"); o.id = "bk-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Backup completo"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; render(); S.info = await conta(); render(); }
@@ -86,6 +86,22 @@
         S.msg = `Fatto: ${man.pratiche} pratiche, ${man.clienti} clienti, ${man.allegati} allegati, ${man.foto} foto, ${man.biblioteca} documenti della Biblioteca (${(zip.size / 1048576).toLocaleString("it-IT", { maximumFractionDigits: 1 })} MB).`; } catch (x) { S.msg = "Non sono riuscito a fare il backup: " + (x && x.message ? x.message : "errore"); }
       S.corso = false; render(); return;
     }
+  });
+  // v301: nell'APK il selettore del browser può non aprirsi: il «modo 2» usa il selettore nativo di Android (plugin FilePicker) e passa il file all'app
+  async function ripristinaFile(f) {
+    S.corso = true; S.msg = "Ripristino…"; render();
+    try { const R = await ripristina(f); S.msg = `Ripristinate ${R.pratiche} pratiche, ${R.foto} foto, ${R.bib} documenti della Biblioteca. Quello che c'era già non è stato toccato.`; if (window.Registro) window.Registro.annota("copia", "Backup completo ripristinato"); } catch (x) { S.msg = "Non riesco a ripristinare: " + (x && x.message ? x.message : "file non valido"); }
+    S.corso = false; render();
+  }
+  document.addEventListener("click", async (e) => {
+    if (!e.target.closest || !e.target.closest("[data-bk-nativo]")) return;
+    try {
+      const FP = window.Capacitor.Plugins.FilePicker, r = await FP.pickFiles({ limit: 1, readData: true }), x = r && r.files && r.files[0];
+      if (!x) return;
+      let blob = x.blob; if (!blob && x.data) { const bin = atob(x.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u], { type: "application/zip" }); }
+      if (!blob) throw new Error("il telefono non ha passato il file");
+      await ripristinaFile(new File([blob], x.name || "backup.zip", { type: "application/zip" }));
+    } catch (x) { if (!/cancel/i.test(String(x && x.message))) { S.msg = "Modo 2 non riuscito: " + (x && x.message ? x.message : "errore"); render(); } }
   });
   document.addEventListener("change", async (e) => {
     if (e.target.id !== "bk-file" || !e.target.files[0]) return; const f = e.target.files[0]; S.corso = true; S.msg = "Ripristino…"; render();

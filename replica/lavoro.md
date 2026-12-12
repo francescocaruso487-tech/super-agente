@@ -1193,3 +1193,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v300 — 12/12/2026 — Diagnosi delle funzioni (preparazione APK)
 - docs/diagnosi.js: schermata Altro → Diagnosi delle funzioni: ambiente (browser, PWA, WebView, guscio APK), IA locale, wllama, voce e Piper, dettatura, microfono, fotocamera, archivio, notifiche, GPS, condivisione, offline; per ogni mancanza il ripiego. Rapporto copiabile. Prova diagnosi.py (8923); altro_hub 44 voci.
+
+## v301 — 12/12/2026 — Ripristino del backup nell'APK (modo 2)
+Il selettore file della WebView non si apriva nell'APK: tolto il filtro .zip, il campo ora copre il tasto, e nell'APK compare «Scegli il file (modo 2)» con il selettore nativo di Android (plugin FilePicker nel guscio). Prova backup.py ok.
