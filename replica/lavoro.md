@@ -1178,3 +1178,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v295 — 12/12/2026 — Secondo cervello: ricerca con parole affini, Wiki Pratiche
 - ricerca.js: gruppi di parole affini del mestiere (condono = sanatoria = accertamento di conformità), sentenze e norme del Wiki dentro «trova ovunque». wiki.js: vista Pratiche (norme citate nei fatti/note/compiti e documenti che ne parlano). Prova: secondo_cervello.py (8918). Embeddings veri non fatti (modello da scaricare, da provare sul telefono).
+
+## v296 — 12/12/2026 — Regole finanza nell'ufficio H24 ad app chiusa
+- Worker: finRegole/finCifre/finChiudi (regole fisse nel prompt, avvertenza scritta dal Worker, controllo cifre senza fonte o senza data) per studio dei settori, cervelli H24 e Telegram. PONTE_CODICE riallineato. Prova: studio_h24.mjs. Va controllato il workflow «Aggiorna il ponte».

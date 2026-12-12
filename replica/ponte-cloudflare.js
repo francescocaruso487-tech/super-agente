@@ -374,7 +374,7 @@ async function tgGestisci(env, c, up) {
   if (!ris) { try { ris = await chiedi(k, msgs, null, resto()); } catch (e) { ris = { testo: "Adesso nessuna IA risponde: te lo segno e ci pensiamo quando apri l'app.", mod: "" }; } }
   const fonti = web.filter((w) => w && w.url).slice(0, 3);
   const testa = fig ? `${fig.ic ? fig.ic + " " : ""}${fig.nome}:\n` : "";
-  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: (testa + String(ris.testo || "")).slice(0, 2900) + (fig && TG_AVV[fig.id] ? "\n\nℹ️ " + TG_AVV[fig.id] : "") + (fonti.length ? "\n\n🔎 Controllato sul web:\n" + fonti.map((w) => "• " + tgTaglia(w.title, 70) + "\n  " + w.url).join("\n") : "") + (m.voice ? `\n\n🎙️ Ho capito: «${testo.slice(0, 200)}»` : ""), disable_web_page_preview: true });
+  await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: (testa + String(ris.testo || "")).slice(0, 2900) + (fig && TG_AVV[fig.id] ? "\n\nℹ️ " + TG_AVV[fig.id] + (finCifre(ris.testo).length ? `\n📎 ${finCifre(ris.testo).length} cifre senza fonte o senza data: da verificare` : "") : "") + (fonti.length ? "\n\n🔎 Controllato sul web:\n" + fonti.map((w) => "• " + tgTaglia(w.title, 70) + "\n  " + w.url).join("\n") : "") + (m.voice ? `\n\n🎙️ Ho capito: «${testo.slice(0, 200)}»` : ""), disable_web_page_preview: true });
   await scrivi(env, "tg_storia", [...storia, { u: testo.slice(0, 800), a: String(ris.testo || "").slice(0, 800) }].slice(-6));
   await tgIn(env, { id: "tg-" + Date.now().toString(36), u: testo.slice(0, 1000), a: String(ris.testo || "").slice(0, 2000), voce: !!m.voice, mod: ris.mod || "", fig: fig ? fig.id : "", web: fonti.map((w) => ({ t: w.title, u: w.url })), d: Date.now() });
 }
@@ -390,6 +390,22 @@ const TG_CMD = [["menu", "Mostra i tasti"], ["pratiche", "Pratiche in corso"], [
 const TG_FIN = /^(patrimonio|mutui|immobiliare|azienda)$/;
 const TG_REGOLE_FIN = " REGOLE FINANZA (fisse): tu INFORMI e CONFRONTI; la raccomandazione personalizzata su singoli strumenti finanziari (azioni, obbligazioni, BTP, fondi, ETF, polizze finanziarie) è riservata agli iscritti all'albo OCF o a intermediari autorizzati, quindi per questi strumenti spiega categorie, costi, rischi e numeri veri, di' quale TIPO risponde meglio e non scrivere «compra proprio X» (per l'acquisto: consulente abilitato o banca); per conti deposito, mutui, immobili, fisco, bonus e liquidità d'impresa puoi dare consigli specifici. Ogni cifra con FONTE e DATA nella stessa riga; se non hai la fonte scrivi «da verificare». Mai promettere guadagni, mostra anche lo scenario sfavorevole. Se la richiesta è un consiglio su misura e non conosci orizzonte, rischio sopportabile e scorta di emergenza, fai 2-3 domande brevi invece di consigliare a occhio.";
 const TG_AVV = { patrimonio: "Informazione generale, non consulenza personalizzata su strumenti finanziari (riservata agli iscritti all'albo OCF). I rendimenti passati non garantiscono quelli futuri e si può perdere parte del capitale.", mutui: "Stime per ragionare: rata e TAEG veri sono quelli dell'offerta scritta della banca (ESIS). Confronta almeno tre offerte.", immobiliare: "Valori indicativi, non una perizia: servono verifica urbanistica e catastale.", azienda: "Quadro generale: conferma con il commercialista dell'azienda." };
+// 🏦 v296 le stesse regole finanza anche per l'ufficio H24 ad app chiusa (cervelli, studio dei settori): regole nel prompt, avvertenza scritta dal Worker
+// e controllo delle cifre senza fonte o senza data (stessa logica di docs/finanza.js: l'IA scrive, il Worker controlla)
+const FIN_CIFRA = /(\d+(?:[.,]\d+)?\s?%|€\s?\d|\d[\d.,]*\s?(?:€|euro\b)|\b[A-Z]{2}[A-Z0-9]{9}\d\b)/, FIN_DERIVATA = /[=×]|\besemp|\bipotes|\bscenario|\bsimulaz|\bse (?:il|lo|la|i|gli|le) |\bad esempio/i;
+const FIN_FONTE = /https?:\/\/|\[[NABW]\d+\]|\bfonte\b|\bfonti\b|\bsecondo\b|\b(?:MEF|Tesoro|Banca d['’]Italia|BCE|Borsa Italiana|Consob|COVIP|ISTAT|Agenzia|OMI|Eurostat|INPS|ABI|Normattiva|Gazzetta|KID|ESIS|sito)\b|da verificare/i;
+const FIN_DATA = /\b(?:20\d\d|\d{1,2}[/.]\d{1,2}[/.](?:\d{2}|20\d\d)|(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre))\b|da verificare|\boggi\b|\battual/i;
+const finRegole = (fig) => (TG_FIN.test(String(fig || "")) ? TG_REGOLE_FIN : "");
+function finCifre(testo) {
+  const R = String(testo || "").split("\n").map((x) => x.trim()).filter(Boolean), out = [];
+  R.forEach((r, i) => { if (!FIN_CIFRA.test(r) || FIN_DERIVATA.test(r) || /^[-|:\s]*$/.test(r) || r.length < 12) return; const ctx = r + " " + (/^\W*(fonte|fonti|secondo|source|\()/i.test(R[i + 1] || "") ? R[i + 1] : ""); if (!FIN_FONTE.test(ctx) || !FIN_DATA.test(ctx)) out.push(r.replace(/[*_`#|]/g, "").slice(0, 140)); });
+  return out;
+}
+function finChiudi(fig, testo) {
+  if (!TG_FIN.test(String(fig || ""))) return testo;
+  const C = finCifre(testo);
+  return String(testo || "") + "\n\nℹ️ " + TG_AVV[fig] + (C.length ? `\n📎 ${C.length} ${C.length === 1 ? "cifra" : "cifre"} senza fonte o senza data: da verificare (${C.slice(0, 3).join(" | ")})` : "");
+}
 const TG_FIG = [["geometra", "Geometra"], ["ingegnere", "Ingegnere"], ["architetto", "Architetto"], ["commercialista", "Commercialista"], ["energia", "Esperto energia (EGE)"], ["avvocato", "Avvocato"]];
 const CAT_DOC = ["Identità e deleghe", "Catasto", "Titoli edilizi e urbanistica", "Contratti e atti", "Progetto, disegni e calcoli", "Foto e sopralluogo", "Certificazioni e impianti", "Corrispondenza ed enti", "Da software", "Altro"];
 const TG_AIUTO = `<b>Ecco cosa so fare</b>
@@ -996,8 +1012,9 @@ async function lavora(env) {
     const domanda = nv ? p.domanda + `\n\nNOVITÀ APPENA USCITA (${nv.data}, ${nv.f}): «${nv.t}» ${nv.u}\nLo smistatore dello studio l'ha collegata a questa pratica perché: ${nv.perche}\nStudia PRIMA questa novità: verifica il testo ufficiale e di' se cambia qualcosa per questa pratica e cosa conviene fare adesso.` : p.domanda;
     // 📚 v213: le proposte che il titolare ha già rifiutato (👎) per questa pratica non si ripropongono
     const no = (await leggi(env, "lez_no", [])).filter((x) => x.pid === p.id).slice(-5), noT = no.length ? `\n\nIL TITOLARE HA GIÀ DETTO NO A QUESTE PROPOSTE (non riproporle, cerca altro o rispondi nulla):\n${no.map((x) => "- " + x.t).join("\n")}` : "";
-    const r = await chiedi(d.chiavi || {}, [{ role: "system", content: p.sistema + bloccoWeb(web) }, { role: "user", content: domanda + noT }]);
+    const r = await chiedi(d.chiavi || {}, [{ role: "system", content: p.sistema + finRegole(p.fig) + bloccoWeb(web) }, { role: "user", content: domanda + noT }]);
     const j = jsonDa(r.testo); if (!j) throw new Error("risposta dell'IA in formato sbagliato (" + r.mod + ")");
+    if (TG_FIN.test(String(p.fig || "")) && !j.nulla) { const C = finCifre(`${j.ora || ""}\n${j.perche || ""}`); j.ora = String(j.ora || "") + " ℹ️ " + TG_AVV[p.fig]; if (C.length) j.perche = String(j.perche || "") + ` (📎 ${C.length} cifre senza fonte o senza data: da verificare)`; }
     // 🛡️ v213: stessa proposta dell'ultima volta = niente di nuovo, niente notifica
     st.firme = st.firme || {}; const fP = firmaRis("funz", { esito: String(j.ora || "").slice(0, 200) });
     if (!j.nulla && st.firme[p.id] === fP) { j.nulla = true; j.uguale = true; }
@@ -1055,12 +1072,12 @@ async function studioH24(env) {
       const S = f.studio, visti = new Set(); let web = [];
       for (const q of (S.q || []).slice(0, 2)) for (const w of await cercaWeb(k, q)) if (!visti.has(w.url)) { visti.add(w.url); web.push(w); }
       web = web.slice(0, 10); let r;
-      if (web.length) r = await chiedi(k, [{ role: "system", content: S.sistema + bloccoWeb(web) }, { role: "user", content: S.domanda }]);
-      else if (k.key) { r = await gemini(k, S.sistema, [{ text: S.domanda }], true, 90000); web = (r.fonti || []).map((w) => ({ title: w.title, url: w.url || w.uri })); } // la verifica sul web non si salta mai
+      if (web.length) r = await chiedi(k, [{ role: "system", content: S.sistema + finRegole(f.id) + bloccoWeb(web) }, { role: "user", content: S.domanda }]);
+      else if (k.key) { r = await gemini(k, S.sistema + finRegole(f.id), [{ text: S.domanda }], true, 90000); web = (r.fonti || []).map((w) => ({ title: w.title, url: w.url || w.uri })); } // la verifica sul web non si salta mai
       else throw new Error("manca una chiave per la ricerca web (Tavily, Exa, Firecrawl, Jina o Gemini)");
       if (!web.length) throw new Error("nessuna fonte web trovata");
       const L = await leggi(env, "studio_ris", []);
-      L.push({ id: "ss" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fig: f.id, testo: String(r.testo || "").slice(0, 8000), web: web.map((w) => ({ title: w.title, uri: w.url })), mod: r.mod, d: Date.now() });
+      L.push({ id: "ss" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fig: f.id, testo: finChiudi(f.id, String(r.testo || "").slice(0, 7500)), web: web.map((w) => ({ title: w.title, uri: w.url })), mod: r.mod, d: Date.now() });
       await scrivi(env, "studio_ris", L.slice(-60));
       st.fatte[f.id] = Date.now(); st.ok = (st.ok || 0) + 1; st.errore = "";
     } catch (e) { st.errore = (f.nome || f.id) + ": " + String(e.message || e).slice(0, 160); }
