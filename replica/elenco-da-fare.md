@@ -52,7 +52,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 37 | Archivio del territorio per zona | CHIUSA 12/12 | B | Coperto da: Biblioteca con documenti per Comune (v235), confini e dati di zona (v286), rapporto di zona (v246). Un archivio vettoriale a parte (PMTiles) è SCARTATO: serve una libreria nuova non verificabile dal container |
 | 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
 | 39 | Archivio persistente + avviso spazio | FATTO (verificato 12/12) | M | `navigator.storage.persist()` è chiamato in app.js, biblioteca.js e locale.js; avviso spazio nel riquadro Salute (v231) |
-| 40 | README e inventario aggiornati | PARZIALE (11/12, indietro al 12/12) | M | README riscritto l'11/12; mancano Missioni, Backup completo, Wiki, Cantiere, IA sul telefono, Finanza, Approvazioni. Da aggiornare a ogni strumento nuovo |
+| 40 | README e inventario aggiornati | FATTO 12/12 (v290) | M | README allineato fino alla v290; da ritoccare a ogni strumento nuovo |
 | 41 | Lettura PDF a voce | Segue la riga 9 | B | Oggi: «Leggi ad alta voce» con la voce del telefono nella chat |
 
 ## 2. Seconda e terza tornata (3 priorità, 93 punti, specifica master)
