@@ -156,27 +156,47 @@ def zone_comuni():
         import io
         fonti["file_climatica"] = list(g["files"].keys())
         rd = None
-        for nomef, f in g["files"].items():  # il gist ha più file: si usa quello con la colonna della zona climatica
+        def trova(cols, *parti):
+            for c in cols:
+                if any(x in (c or "").lower() for x in parti):
+                    return c
+            return None
+        # v286: si prova ogni CSV, con separatore riconosciuto da solo; le colonne si cercano per parola e si salvano sempre
+        for nomef, f in sorted(g["files"].items(), key=lambda kv: ("412" not in kv[0], kv[0])):
             if not nomef.lower().endswith(".csv"):
                 continue
             t = f.get("content") if not f.get("truncated") else None
-            t = t or requests.get(f["raw_url"], headers=UA, timeout=60).text
-            prova_rd = csv.DictReader(io.StringIO(t))
-            if any("zona" in (x or "").lower() for x in (prova_rd.fieldnames or [])):
+            t = (t or requests.get(f["raw_url"], headers=UA, timeout=60).text).lstrip("\ufeff")
+            riga = t.splitlines()[0] if t else ""
+            sep = max(";,\t|", key=riga.count)
+            prova_rd = csv.DictReader(io.StringIO(t), delimiter=sep)
+            cols = prova_rd.fieldnames or []
+            fonti.setdefault("colonne_prove", {})[nomef] = cols
+            if trova(cols, "zona", "zone", "clim") and trova(cols, "comun", "denomin", "nome"):
                 rd = prova_rd
                 break
         if rd is None:
             raise ValueError("nessun CSV con la zona climatica nel gist")
+        cols = rd.fieldnames
+        cC, cP = trova(cols, "comun", "denomin", "nome"), trova(cols, "provin", "prov", "sigla")
+        cZ = trova(cols, "zona", "zone", "clim")
+        cG, cA = trova(cols, "gradi", "gg"), trova(cols, "altitud", "quota", "alt")
         for r in rd:
-            k = {x.lower(): (v or "").strip() for x, v in r.items() if x}
-            nome = k.get("comune") or k.get("nome") or ""
-            sig = k.get("provincia") or k.get("prov") or k.get("sigla") or ""
-            zc = k.get("zona_climatica") or k.get("zona") or ""
-            gg = k.get("gradi_giorno") or k.get("gg") or ""
-            alt = k.get("altitudine") or k.get("alt") or ""
+            nome = (r.get(cC) or "").strip()
+            sig = (r.get(cP) or "").strip() if cP else ""
+            zc = (r.get(cZ) or "").strip()
+            gg = (r.get(cG) or "").strip() if cG else ""
+            alt = (r.get(cA) or "").strip() if cA else ""
             if nome and zc:
-                d = Z.setdefault(chiave(nome, sig), {})
-                d["c"], d["gg"], d["alt"] = zc.upper(), gg, alt
+                k = chiave(nome, sig)
+                if len(sig) != 2:  # provincia scritta per esteso o assente: si abbina per nome solo se è unico
+                    nn = chiave(nome, "").split("|")[0]
+                    cand = [x for x in Z if x.split("|")[0] == nn]
+                    k = cand[0] if len(cand) == 1 else None
+                if k is None:
+                    continue
+                d = Z.setdefault(k, {})
+                d["c"], d["gg"], d["alt"] = zc.upper()[:1], gg, alt
         fonti["climatica"] = "DPR 412/1993 allegato A (raccolta onData): zona climatica, gradi giorno, quota della casa comunale"
         fonti["colonne_climatica"] = rd.fieldnames
     except Exception as e:  # noqa: BLE001
