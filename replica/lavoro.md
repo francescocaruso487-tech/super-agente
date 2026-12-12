@@ -1172,3 +1172,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v293 — 12/12/2026 — Errore «Instance reference no longer exists»
 - Il motore IA locale (web-llm) liberato durante un lavoro lasciava una promessa non gestita (x4 sulla v234). locale.js dimentica il motore vecchio e lo ricarica al prossimo uso; home.js non registra più questo errore.
+
+## v294 — 12/12/2026 — Diario errori con stato
+- Nessun errore viene più nascosto: ognuno resta finché lo cancelli (uno alla volta o «Svuota») e mostra «da correggere» o «corretto nella vN» (tabella CORREZIONI in home.js, da aggiornare a ogni correzione). Tolto il filtro della v293. Prova: home_widget.py.

@@ -103,15 +103,19 @@
       const L = JSON.parse(localStorage.getItem(DIARIO) || "[]"), m = String(msg || "").replace(/https?:\/\/\S+/g, (u) => u.split(/[?#]/)[0]).slice(0, 160);
       const ult = L[L.length - 1];
       if (ult && ult.m === m) { ult.n = (ult.n || 1) + 1; ult.t = Date.now(); } else L.push({ t: Date.now(), m, d: String(dove || "").split("/").pop().split("?")[0].slice(0, 60), v: window.VERSIONE_APP || "" });
-      localStorage.setItem(DIARIO, JSON.stringify(L.slice(-30)));
+      localStorage.setItem(DIARIO, JSON.stringify(L.slice(-60)));
     } catch (e) { /* diario pieno o bloccato: niente */ }
   }
   window.addEventListener("error", (e) => { if (e.message && !/ResizeObserver/.test(e.message)) annotaErrore(e.message, (e.filename || "") + ":" + (e.lineno || "")); });
-  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; if (/external Instance reference/i.test(String((r && r.message) || r))) return; annotaErrore("Promessa non gestita: " + (r && r.message ? r.message : r), ""); });
+  window.addEventListener("unhandledrejection", (e) => { const r = e.reason; annotaErrore("Promessa non gestita: " + (r && r.message ? r.message : r), ""); });
+  // v294 (scelta di Francesco): nessun errore sparisce o si nasconde; ognuno resta finché lo cancelli tu e mostra il suo stato.
+  // Quando una versione corregge un errore si aggiunge qui: «corretto nella vN» vale per gli errori comparsi PRIMA di quella versione.
+  const CORREZIONI = [{ re: /external Instance reference/i, v: 293 }];
+  function statoErrore(x) { const c = CORREZIONI.find((k) => k.re.test(x.m)); return c && (+x.v || 0) < c.v ? { ok: true, t: `✅ corretto nella v${c.v}` } : { ok: false, t: "🔧 da correggere" }; }
   function diarioHtml() {
     let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (e) { /* vuoto */ }
     if (!L.length) return `<p class="hm-riga">🧾 Diario degli errori: nessuno, tutto regolare</p>`;
-    return `<details class="hm-riga"><summary>🧾 Diario degli errori: ${L.length} registrat${L.length === 1 ? "o" : "i"}</summary>${L.slice(-8).reverse().map((x) => `<p class="ass-nota">${new Date(x.t).toLocaleString("it-IT")} · v${esc(x.v)} · ${esc(x.m)}${x.n > 1 ? ` (×${x.n})` : ""} <small>${esc(x.d)}</small></p>`).join("")}<button class="mini" data-hm-diario="copia">Copia per Claude</button> <button class="mini" data-hm-diario="vuota">Svuota</button></details>`;
+    return `<details class="hm-riga"><summary>🧾 Diario degli errori: ${L.length} registrat${L.length === 1 ? "o" : "i"}</summary>${L.slice().reverse().map((x) => { const st = statoErrore(x); return `<p class="ass-nota">${new Date(x.t).toLocaleString("it-IT")} · v${esc(x.v)} · ${esc(x.m)}${x.n > 1 ? ` (×${x.n})` : ""} <small>${esc(x.d)}</small><br><b>${st.t}</b> <button class="mini" data-hm-diario="del:${x.t}">Cancella</button></p>`; }).join("")}<button class="mini" data-hm-diario="copia">Copia per Claude</button> <button class="mini" data-hm-diario="vuota">Svuota</button></details>`;
   }
   window.diarioErrori = { annota: annotaErrore };
 
@@ -198,7 +202,7 @@
     if (d.hmTab) { window.vaiTab(d.hmTab); return; }
     if (d.hmSc) { const k = d.hmSc; if (k === "mappa") esegui("mappa"); else if (k === "calcoli") esegui("calcoli"); else if (k === "verifiche") esegui("verifiche"); else if (k === "scanner") { if (window.Scanner) window.Scanner.apri({}); } else if (k === "biblioteca") { if (window.BIBLIO) window.BIBLIO.apri(); } else if (k === "home-ia") { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio("chiavi"); window.scrollTo(0, 0); } else window.vaiTab(k); return; }
     if (d.hmIa != null) { window.vaiTab("studio"); if (window.apriIAStudio) window.apriIAStudio(d.hmIa); window.scrollTo(0, 0); if (d.hmIa === "telefono") setTimeout(() => { const x = document.querySelector("[data-ass-locusa], [data-ass-locprova]"); if (x) x.scrollIntoView({ block: "center" }); }, 350); return; }
-    if (d.hmDiario) { if (d.hmDiario === "vuota") { localStorage.removeItem(DIARIO); disegna(); } else { let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } const tx = "Errori registrati dall'app Super Agente:\n" + L.map((x) => `${new Date(x.t).toISOString()} v${x.v} ${x.m} (${x.d})${x.n > 1 ? " x" + x.n : ""}`).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { t.textContent = "Copiato"; }, () => { t.textContent = "Non riesco a copiare"; }); } return; }
+    if (d.hmDiario) { if (/^del:/.test(d.hmDiario)) { const id = +d.hmDiario.slice(4); let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } localStorage.setItem(DIARIO, JSON.stringify(L.filter((x) => x.t !== id))); disegna(); } else if (d.hmDiario === "vuota") { localStorage.removeItem(DIARIO); disegna(); } else { let L = []; try { L = JSON.parse(localStorage.getItem(DIARIO) || "[]"); } catch (x) { /* vuoto */ } const tx = "Errori registrati dall'app Super Agente:\n" + L.map((x) => `${new Date(x.t).toISOString()} v${x.v} ${x.m} (${x.d})${x.n > 1 ? " x" + x.n : ""} [${statoErrore(x).t.replace(/^\S+ /, "")}]`).join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(() => { t.textContent = "Copiato"; }, () => { t.textContent = "Non riesco a copiare"; }); } return; }
     if (d.hmBackup != null) { if (window.esportaStudio) window.esportaStudio(); setTimeout(disegna, 1500); return; }
     if (d.hmAppr != null) { if (window.Approvazioni) window.Approvazioni.apri(); return; }
     if (d.hmMic != null) { parla(t); return; }

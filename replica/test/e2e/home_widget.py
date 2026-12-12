@@ -93,6 +93,11 @@ with sync_playwright() as p:
     ok("Diario degli errori: 1 registrat" in t, "il diario mostra l'errore (ripetuto = una riga ×2)")
     ok("Rossi" not in pg.evaluate("localStorage.getItem('diario_err')"), "il diario toglie i dati dopo il punto interrogativo degli indirizzi")
     pg.evaluate("localStorage.removeItem('diario_err')")
+    # v294: stato di ogni errore, niente si nasconde, si cancella solo a mano
+    pg.evaluate("localStorage.setItem('diario_err', JSON.stringify([{t:1,m:'Promessa non gestita: A valid external Instance reference no longer exists',d:'',v:'234'},{t:2,m:'Errore nuovo',d:'x.js',v:'293'},{t:3,m:'Promessa non gestita: A valid external Instance reference no longer exists',d:'',v:'293'}]))")
+    pg.evaluate("window.HOME.disegna()"); t2 = pg.evaluate("document.querySelector('#home-box').textContent")
+    ok("corretto nella v293" in t2 and t2.count("da correggere") == 2 and "3 registrat" in t2, "stato: corretto nella v293 solo per la versione vecchia, gli altri da correggere")
+    pg.evaluate("document.querySelector('[data-hm-diario^=\"del:\"]').click()"); ok(pg.evaluate("JSON.parse(localStorage.getItem('diario_err')).length") == 2, "si cancella un errore alla volta")
     ok(not errs, f"nessun errore JS {errs[:3]}")
     b.close()
 print("TUTTO OK" if not KO else f"KO: {KO}"); sys.exit(1 if KO else 0)
