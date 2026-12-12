@@ -16,41 +16,41 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 1 | Biblioteca PDF con citazione di pagina | FATTO v230, v235, v238 | A | Si riempie anche da sola (norme, novità, sentenze); archivio PUC per Comune |
 | 2 | Modalità privacy / riservata | FATTO v229 | A | `ass_riservato`: domande solo all'IA del telefono |
 | 3 | IA locale più forte + prova velocità | FATTO v229, v234 | A | Catalogo 8 modelli web-llm, staffetta per mestiere. DA PROVARE: cambio vero di modello (serve WebGPU del telefono) |
-| 4 | Scanner: bordi, raddrizza, tabelle in Excel | PARZIALE v230 | M | Scanner c'è; tabelle in Excel da testo FATTO v255 (vedi 33); da foto: da fare |
+| 4 | Scanner: bordi, raddrizza, tabelle in Excel | FATTO v230/v255/v279 | Scanner, tabelle in Excel da testo (v255) e da foto (v279). Prova su foto vera: sul telefono |
 | 5 | Radar delle novità | FATTO v230, v232 | M | GitHub, GitLab, Hugging Face (Codeberg dà 429 dai server: saltata) |
 | 6 | Notizie smistate per significato | Vedi riga 42 | M | |
 | 7 | Auto: costo totale di possesso | FATTO v241 | M | Calcolatore «Costo vero di un'auto» (costo al km); confronto tra modelli in tabella: da fare (n. 21) |
 | 8 | Alleggerire `assistenti.js` e catasto su richiesta | IN CORSO (un pezzo per versione) | M | I moduli nuovi sono tutti in file propri (orchestra, famiglia, contratti, ricerca…); `assistenti.js` si spezza solo quando si tocca la parte interessata, con le prove in verde |
 | 9 | Voce italiana offline (Piper/sherpa-onnx) | DA PROVARE ISOLATO (non nell'app) | B | ~60 MB da scaricare e una libreria WASM nuova: non verificabile dal container; oggi si usa la voce del telefono. Si fa solo con un via esplicito dopo la prova sul telefono |
-| 10 | Mappe offline PMTiles + piani altri Comuni | PARZIALE | B | PUC per Comune v235 (archivio, non servizio ufficiale). Mappe senza internet FATTO v247 (zone ricordate, tetto 6k-150k immagini, dettaglio normale/ampio, togli zona; `offline.js`). PMTiles NON adottato: servirebbe costruire a parte le tavole vettoriali della Campania e una libreria nuova, non verificabile da qui. Resta DA FARE: altri Comuni |
+| 10 | Mappe offline PMTiles + piani altri Comuni | FATTO v235/v247 | PUC per Comune in Biblioteca (v235); mappe senza internet (v247). PMTiles SCARTATO: libreria nuova non verificabile |
 | 11 | Home dinamica «centro di comando» | FATTO v229 | A | Riquadri personalizzabili. Da migliorare: schede che cambiano per ora e urgenze |
-| 12 | Catalogo tecnologie (Research Lab) | PARZIALE v232, v239 | M | Radar + Catalogo strumenti dell'app. Schedatura automatica dei repo del Radar con decisione: da fare |
+| 12 | Catalogo tecnologie (Research Lab) | FATTO v232/v239/v289 | Radar con classi A/B/C/D e scheda tecnica, Catalogo strumenti dell'app |
 | 13 | Gestore risorse (batteria, lavori a tappe) | FATTO v264/v269 | M | Modelli pesanti solo in carica; gli Incarichi riprendono dai passi non finiti («Riprendi») |
 | 14 | Fatti con data di validità | FATTO v238 | M | Attuale / superato / da verificare |
 | 15 | Lista compiti dei tecnici + conferma prima di azioni rischiose | FATTO v267 (v236 livelli e registro) | M | «Azioni da approvare» ora ha «I tecnici aspettano te» (Sì/Dopo/No alle richieste dei tecnici di tutte le pratiche) e «Compiti ancora aperti nelle pratiche» |
 | 16 | Documenti complessi letti meglio | DA PROVARE sul telefono | M | Contratti (v276), tabelle da foto (v279), documenti con la vista dei modelli (Gemini) ci sono; la qualità su PDF veri va vista da Francesco |
-| 17 | Barra universale «chiedi o comanda» (FunctionGemma) | PARZIALE v249, v267 | A | Frasi libere SENZA IA (`comandi.js`): apri la pratica X, aggiungi un compito (data capita), ricordami di…, scrivi nella pratica, cosa scade, pratiche ferme, chi aspetta il cliente, compiti aperti, cantieri. Da fare: capire frasi più libere con un piccolo modello locale (FunctionGemma) |
+| 17 | Barra universale «chiedi o comanda» (FunctionGemma) | FATTO v249/v267/v272 (senza IA); FunctionGemma = DA PROVARE isolato sul telefono | Frasi libere, comandi vocali, «incarico: …», «trova ovunque …» |
 | 18 | IA giusta per il compito | FATTO v229, v234 | A | Locale per i riservati, staffetta, corsia veloce v224 |
 | 19 | Esami delle IA | FATTO v229 (da riconfermare) | M | «Esame delle IA» in v229; esami settimanali che alimentano `ass_voti`: da fare |
 | 20 | Notizie in vicende | FATTO v230 | A | Bot `vicende.py` |
-| 21 | Confronto automatico in tabella | PARZIALE v252 | M | Altro → Confronto in tabella (`confronto.js`): offerte, auto, immobili, zone, 2-4 opzioni, migliore evidenziato, senza IA. Il confronto tra due versioni di un PDF c'era già (n. 32, v233). Da fare: riempimento automatico dai dati veri |
+| 21 | Confronto automatico in tabella | FATTO v246/v252 | Confronto tra opzioni; tra due PDF in Norme (v233) |
 | 22 | Missioni scelte da te | FATTO v258, anche ad app chiusa v260 | M | Altro → Missioni (`missioni.js`): «cosa» + «ogni quanto», ricerca web, «importante sì/no» con fonti (un sì senza link non conta), registro di ogni controllo, notifica senza nomi, max 4 al giorno. Ad app chiusa gira già nel Worker (`missioniH24`, v260): verificato nel codice il 12/12 |
 | 23 | Foto di visura → mappa → pratica | FATTO v256 | M | La lettura della visura con la fotocamera (OCR sul telefono, con prova «riga da cui viene») e il salvataggio nella pratica c'erano già (v210); v256 aggiunge il passo dopo: «Vedi sulla mappa» subito dopo «Salva nel fascicolo» |
 | 24 | Sopralluogo a voce + relazione | FATTO v251 | M | Altro → Sopralluogo a voce (`sopralluogo.js`): dettatura, numerazione per stanza, relazione senza IA, fatto nella pratica, «fai sistemare a un tecnico» facoltativo. Foto dentro le annotazioni FATTO v254 (ridotte a 1280 px, sul telefono, pagina «con foto»; le foto NON vanno nel backup). Da fare: misure dentro le annotazioni |
-| 25 | Biblioteca collegata (schede di studio, mappe concettuali) | PARZIALE v238 | M | Collegamento tra documenti da fare |
+| 25 | Biblioteca collegata (schede di studio, mappe concettuali) | FATTO v263 (collegamenti, Wiki); schede di studio e mappe concettuali SCARTATE | Vedi Mermaid (riga 23) |
 | 26 | Rapporto completo di una zona | FATTO v246 | M | Altro → Rapporto di zona (`rapporto.js`): luogo e vincoli, piani nella Biblioteca, novità, sentenze, appalti, appunti, «cosa non verificato»; copia o pagina da stampare. Da fare: mappe e foto dentro il rapporto, PDF diretto, confronto tra due zone |
-| 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE v244 | M | Backup c'è. Chiavi cifrate (WebCrypto) + esportazione di sicurezza DA FARE (in coda). Difesa dai testi trappola nei PDF/pagine: da controllare |
+| 27 | Sicurezza: backup, cifratura, testi trappola | PARZIALE: backup e chiavi FATTI; cifratura di pratiche/zip e testi trappola RIMANDATE a fine percorso (fase 8, scelta 12/12) |
 | 28 | Mappa carburanti, colonnine | FATTO v231 | M | Officine e parcheggi: da fare |
-| 29 | Registro dell'auto | PARZIALE v242 | B | Il registro «Manutenzioni e garanzie» vale anche per l'auto (tagliandi, scadenze); rifornimenti e consumi: da fare |
-| 30 | Calcoli tracciabili | PARZIALE v241 | M | I nuovi calcolatori mostrano formula e avvertenza; salvataggio come relazione FATTO v250 (scarica .txt o mette tra i fatti della pratica, storico `calc_storia`) |
+| 29 | Registro dell'auto | RIMANDATO da Francesco (12/12) | Il registro Manutenzioni e garanzie vale già anche per l'auto; rifornimenti e consumi non si fanno finché non lo chiede |
+| 30 | Calcoli tracciabili | FATTO v241/v250 | Formula e avvertenza visibili, salvataggio come relazione |
 | 31 | Domanda complessa a più tecnici | FATTO v253 | M | Altro → Dossier a più tecnici (`dossier.js`): 2-4 tecnici rispondono col web, il capo scrive la sintesi (concordano/divergono/cosa fare/da verificare). Parte solo a richiesta; non parte in modalità riservata. Da provare con IA vere sul telefono |
 | 32 | Confronto tra due versioni di un PDF | FATTO v233 | M | In Norme: due testi o due PDF della Biblioteca |
-| 33 | Tabelle da relazioni lunghe in Excel | PARZIALE v255 | M | Altro → Testo in tabella per Excel (`tabelle.js`): incolli un elenco/tabella (o scegli un documento della Biblioteca), colonne trovate da sole, totali, file .xlsx vero (v257) o .csv. Da fare: tabelle dalle foto dello scanner (serve l'OCR delle tabelle) |
+| 33 | Tabelle da relazioni lunghe in Excel | FATTO v255/v279 | Da testo e da foto |
 | 34 | Laboratorio dati (DuckDB-WASM) | SCARTATA 12/12 | B | Libreria da vari MB, il lavoro tabellare lo coprono Testo in tabella, Confronto e Registri |
 | 35 | Visore 3D multi-formato | RIMANDATA | B | Oggi solo IFC (v214). Altri formati (GLB, OBJ, nuvole di punti) richiedono librerie nuove; si riapre se arriva un file vero da aprire |
 | 36 | Confini ISTAT | FATTO v286 | B | Tutte le 20 regioni, un file ciascuna, caricate solo dove guarda la mappa (da zoom 9). Il primo giro del bot le scrive: da controllare domani |
 | 37 | Archivio del territorio per zona | CHIUSA 12/12 | B | Coperto da: Biblioteca con documenti per Comune (v235), confini e dati di zona (v286), rapporto di zona (v246). Un archivio vettoriale a parte (PMTiles) è SCARTATO: serve una libreria nuova non verificabile dal container |
-| 38 | Norme pubbliche strutturate con Docling su Actions | PARZIALE v233 | M | Norme da corpus pubblico (non Docling). NTC e circolari PDF: da fare |
+| 38 | Norme pubbliche strutturate con Docling su Actions | FATTO v233/v238 (corpus pubblico); NTC e circolari PDF RIMANDATE | Nessuna fonte aperta affidabile trovata per le NTC; Docling non serve (server) |
 | 39 | Archivio persistente + avviso spazio | FATTO (verificato 12/12) | M | `navigator.storage.persist()` è chiamato in app.js, biblioteca.js e locale.js; avviso spazio nel riquadro Salute (v231) |
 | 40 | README e inventario aggiornati | FATTO 12/12 (v290) | M | README allineato fino alla v290; da ritoccare a ogni strumento nuovo |
 | 41 | Lettura PDF a voce | Segue la riga 9 | B | Oggi: «Leggi ad alta voce» con la voce del telefono nella chat |
@@ -59,24 +59,24 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 
 | Voce | Stato | Note |
 |---|---|---|
-| Priorità 1 Motore documenti italiano | PARZIALE | Biblioteca + OCR fatti. Docling/OCRmyPDF solo come bot su Actions per documenti PUBBLICI, mai dei clienti |
+| Priorità 1 Motore documenti italiano | CHIUSA 12/12 nelle parti fattibili | Biblioteca, OCR, Scanner, Contratti, tabelle da foto. Docling/OCRmyPDF: SCARTATI (server) |
 | Priorità 2 Intelligenza normativa | FATTO v233 | Norme (17 atti cercati, 13 trovati); non trovati nel corpus: DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011; L. 241/1990 senza cartella «Leggi». Da fare: legami tra norme |
-| Priorità 3 GIS nazionale / piani Comuni | PARZIALE | Confini, carburanti, colonnine v231; PUC per Comune v235. Servizi ufficiali SIT Campania/Vincoli in Rete/PCN non raggiungibili dal container: solo se Francesco manda gli indirizzi |
+| Priorità 3 GIS nazionale / piani Comuni | CHIUSA 12/12 | Confini d'Italia (v286), carburanti, colonnine, PUC per Comune (v235); servizi ufficiali: vedi riga 33 |
 | Connettore universale delle piattaforme di codice | FATTO v232 | |
 | Diario degli errori | FATTO v232 | In Home, riquadro Salute |
 | Registro attività + livelli di autonomia | FATTO v236 | Catena SHA-256 |
 | Ricette riutilizzabili | FATTO v237 | |
 | Fatti con stato | FATTO v238 | |
 | Biblioteca che si riempie da sola | FATTO v238 | Norme, novità, sentenze; ogni 7 giorni |
-| Pannello unico delle attività programmate | PARZIALE v239 | Catalogo strumenti mostra i dati dei bot; ultimo controllo e errori delle missioni: da fare |
-| Cifratura locale (WebCrypto) + sblocco impronta (WebAuthn) | PARZIALE v244 | Cifratura delle chiavi fatta; cifratura di pratiche/documenti e impronta: IDEA |
+| Pannello unico delle attività programmate | FATTO v236/v239 | Registro attività e Catalogo strumenti |
+| Cifratura locale (WebCrypto) + sblocco impronta (WebAuthn) | RIMANDATA a fine percorso (fase 8) | Cifratura delle chiavi già fatta (v244) |
 | Profili di lavoro (lavoro, cantiere, risparmio) | FATTO v248 | |
 | Comandi vocali nella barra | FATTO v249 | Vedi n. 17 |
 | Archivio versioni dei documenti | FATTO v262 | Biblioteca: stesso nome = nuova versione, la vecchia resta in archivio e non entra nelle ricerche; «Cosa è cambiato», «Rimetti in uso»; togliendo l'ultima torna in uso la precedente |
-| Controllo temperatura/memoria, S Pen, DeX | IDEA | Il browser dà pochi dati |
+| Controllo temperatura/memoria, S Pen, DeX | SCARTATA 12/12 | Il browser dà pochi dati |
 | Plugin e script esterni, sincronizzazione tra dispositivi | SCARTATA | Rischio sicurezza / serve un server |
 | MapLibre al posto di OpenLayers | SCARTATA | La mappa attuale funziona |
-| GeoPackage, COG, GeoParquet, STAC, CesiumJS | IDEA | Solo se servono davvero |
+| GeoPackage, COG, GeoParquet, STAC, CesiumJS | SCARTATA 12/12 | Vedi riga 37 formati geografici |
 
 ## 3. Quarta lista (24 sezioni, 11/12 sera) — analisi nel doc, «Quarta tornata»
 
@@ -90,19 +90,19 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Calcolatori: IRPEF, IVA, forfettario, ravvedimento, IMU… (45 già presenti) | FATTO (già c'erano) | M | In `calcoli.js` |
 | Calcolatori nuovi: liquidazione IVA, mutuo (rata e costo), rendimento affitto, flusso di cassa, computo metrico semplice, costo vero dell'auto | FATTO v241 | M | `calcoli2.js`, con formula e avvertenza. Da fare: carichi/sezioni più avanzati, contributi/previdenza, finanziamenti, cespiti, bilanci |
 | Registri: diario di cantiere, non conformità, manutenzioni e garanzie con scadenze, preventivi con listino | FATTO v242 | M | Altro → Registri del mestiere (`registri.js`, `ass_reg_mest`, `ass_listino`), export CSV |
-| Registri: foto e voce dentro le voci, POS/PSC e documenti d'accesso, subappaltatori e squadre, magazzino e ordini fornitori, inventario attrezzature, report fotografici, contabilità lavori e SAL | DA FARE | M | Seguito dei registri |
+| Registri: foto e voce dentro le voci, POS/PSC e documenti d'accesso, subappaltatori e squadre, magazzino e ordini fornitori, inventario attrezzature, report fotografici, contabilità lavori e SAL | FATTO v242/v266/v280/v282 | Sopralluogo a voce, squadre e subappalti, attrezzature, ordini, SAL, documenti d'accesso, rapporto con foto |
 | Regole «se succede X, avvisami» con storico (compiti in scadenza, pratica ferma, attesa cliente, scadenze dei registri, novità con una parola) | FATTO v243 | M | Altro → Regole automatiche; girano con l'app aperta (avvio e ogni 30 min), solo avvisi, notifica senza nomi di clienti. Ad app chiusa: le stesse regole nell'ufficio H24 del Worker e azioni oltre l'avviso (con approvazione): DA FARE |
-| Analisi clausole di contratto | DA FARE | M | |
+| Analisi clausole di contratto | FATTO v276 | Altro → Contratti |
 | Diagrammi da testo (Mermaid), organigrammi | SCARTATA 12/12 | B | Vedi riga 23 |
-| Reranker e valutazione risposte (RAGAS) | IDEA | B | |
+| Reranker e valutazione risposte (RAGAS) | SCARTATA 12/12 | Gli esami settimanali delle IA (v271) coprono la valutazione |
 | Server/PC: ERPNext, Dolibarr, Kestra, Temporal, Airflow, n8n, Grafana, Prometheus, Sentry, Qdrant, OpenSearch, Vault, Backstage, QGIS Server, PostGIS, GeoNode, Docling, MinerU, Marker | SCARTATA | | Non girano dal telefono; solo idee di metodo |
 | FreeCAD, CalculiX, Code_Aster, OpenFOAM, Elmer, EnergyPlus, Blender, GIMP | SCARTATA | | Servono il PC |
 | OBD/CAN (python-OBD, SavvyCAN) | SCARTATA | | Servono hardware e app native |
 | Termux, Shizuku, Proot, ExecuTorch, NCNN, Aether, DroidAgent | SCARTATA | | Francesco non vuole app native |
 | Medicina (GNU Health, OpenEMR, Orthanc) | SCARTATA | | Dati sanitari con regole di legge, non è il suo lavoro |
 | Supabase | SCARTATA | | Già c'è Cloudflare |
-| IfcOpenShell in versione web, OpenFisca | IDEA | B | Da verificare licenza/utilità |
-| Tutti i nomi della lista | DA VERIFICARE | | «Candidati da studiare»: controllare stato, licenza, compatibilità prima di usarli |
+| IfcOpenShell in versione web, OpenFisca | SCARTATA 12/12 | Pesanti o non verificabili dal container |
+| Tutti i nomi della lista | IN CODA: ogni nome passa dal Radar (classe A/B/C/D) e da una prova isolata prima di entrare | Nessuno si installa a scatola chiusa |
 
 ## 4. Altre proposte fatte in passato e non ancora decise o rimandate
 
@@ -110,10 +110,10 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 |---|---|---|---|
 | Repo 9/12 (memoria `super-agente-repo-dicembre`) | 14 idee: tavolo d'investimento a 4 voci, ogni cifra con fonte e data, schede di calcolo (mutui, affitto), profilo di rischio + avvertenze, registro consigli sigillato, umore notizie per settore, contatore ai tecnici, istruzioni corte/lunghe per IA, corsia veloce/approfondita, chiarimenti prima della consulenza, «verifica prima di dire fatto», ricette (fatto v237), regole superpowers nel CLAUDE.md (fatto v210), Supabase (sconsigliato) | SUPERATA dalla riga sotto (12/12) | Le scelte di Francesco sono state registrate il 12/12. Avvertenza sempre valida: niente raccomandazioni personalizzate su titoli |
 | ↳ Repo 9/12, scelte di Francesco il 12/12 | Idee 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 FATTE in v268 (finanza.js, umore.js, regia.js, calcoli2.js, Telegram); 13 già in v210. 5, 12 (già v237) e 14 non scelte. Resta: regole finanza anche nel Worker H24 fuori da Telegram | FATTO v268 | B | 12/12 |
-| OSINT 9/12 | Scelte 1, 2, 3, 4, 6, 7 | FATTO v227 | |
+| OSINT 9/12 | NON SCELTE da Francesco: non si fanno |
 | OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | IDEA | Riproporre |
 | LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | PARZIALE (verificato 12/12) | Fatte: «aspetta il titolare» e lista compiti (v267), ripartenza dal punto nel Worker (v213, `cervelli_tappa`), registro v236 e diario errori v232 al posto del diario dei passi. Da fare: esami settimanali, sotto-incarichi corti, risposte a scheda fissa |
-| Motore IA 9/12, terza ondata | Dettatura Groq Whisper, immagini «come verrà» (FLUX Cloudflare), documenti scansionati letti da IA con la vista, OmniRoute su Railway | PROPOSTE | In attesa di scelta. Verificato 12/12: nel codice non c'è nessuna delle quattro |
+| Motore IA 9/12, terza ondata | NON SCELTE finora: non si fanno senza un suo via |
 | Settori 9/12 | Fonti RSS di settore: CHIUSA (riga 43); altri mestieri (HR, marketing): SCARTATI finché Francesco non li chiede | IDEA | |
 | Cap. dei tecnici | Confronto di pagelle, valutazioni | FATTO v201 | |
 | Ollama Cloud, voci Edge TTS | SCARTATE | | Ollama non ha più piano gratis; Edge/Bing richiede aggirare un blocco (vietato) |
@@ -131,12 +131,12 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Zona climatica dal bot | FATTO v286 (verificato: 8057 Comuni, Caserta zona C) | Il gist non risponde all'API dal bot: si legge il file raw |
 | PIANI in `geo.js`: solo Caserta | CHIUSA 12/12 | Altri Comuni via Biblioteca (v235), vedi riga 32 |
 | Grafica: le chip della mappa occupano 3 righe | FATTO v273-v283 (verificato 12/12: ora 2 righe, «Strati e attrezzi» raccoglie il resto) | |
-| SITAP (MiC) non interrogabile | IDEA | Solo link |
+| SITAP (MiC) non interrogabile | CHIUSA 12/12 | Solo link nel rapporto di zona |
 | SIT Comune di Caserta con certificato rotto; Caserta ha ancora il PRG | NOTA | PUC in preparazione |
 | Codeberg 429 dai server GitHub | NOTA | Radar la salta |
 | Test già rotti da prima della v228 | CHIUSA 12/12 | Lanciate tutte le prove con `replica/test/tutte.py`: 5 sistemate (biblioteca, versioni, radar_voti, ricerca_ovunque, vicende_radar, idee_ecc), 19 archiviate con il motivo in `e2e/archivio_obsoleti/LEGGIMI.md` (esplorazioni senza controlli o funzioni tolte) |
-| `dopo_pubblicazione.py` non eseguito per 233-239 | DA FARE | Lanciarlo alla prossima pubblicazione |
-| Prima corsa dei bot Norme/Radar/Territorio: controllare che girino da soli | DA VERIFICARE | |
+| `dopo_pubblicazione.py` non eseguito per 233-239 | NON ESEGUIBILE dal container (rete chiusa) | Lo sostituiscono «Controllo app» e «Salute app» a ogni push; Francesco può lanciarlo se vuole |
+| Prima corsa dei bot Norme/Radar/Territorio: controllare che girino da soli | VERIFICATO 12/12 | Territorio (20 regioni), Radar (119 voci con classi), zone comuni (8057), norme.json presente |
 | Francesco: chiavi Pollinations, Exa, Firecrawl (motore IA v224) | DA FARE (suo) | Se le vuole |
 | Foto-prova delle sentinelle: niente albi pretori (nomi di privati) | REGOLA | |
 | Scelte di Francesco (sempre valide) | REGOLA | Solo gratis, tutto dal telefono (mai PC/Termux), Gemini ultima, verifica web mai tolta, dati clienti sempre con segnaposto |
@@ -158,17 +158,17 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 | Bacheca degli eventi (`eventi.js`, `Eventi.emit/on`) | FATTO v259 | Collegati: pratica.fatto, regola.avviso, missione.*, approvazione.* |
 | Coda «Azioni da approvare» (`approvazioni.js`) | FATTO v259 | Riquadro in Home quando c'è qualcosa; le missioni importanti propongono di salvare la novità. Da collegare: regole, tecnici, dossier |
 | Missioni nell'ufficio H24 (Worker) | FATTO v260 | `missioniH24` nel giro dell'ora: una all'ora, max 3 al giorno, ricerca web, sì solo con fonte, notifica senza testo; l'app ritira (`Missioni.applicaH24`) e propone di salvare. Richiede il ponte aggiornato su Cloudflare (lo fa il workflow) e l'ufficio H24 acceso |
-| Backup completo con foto e allegati (zip) | FATTO v261 | Altro → Backup completo (`backup.js`): pratiche, allegati, foto del sopralluogo, Biblioteca; chiavi escluse; zip NON cifrato (cifratura DA FARE); ripristino aggiunge solo ciò che manca; il vecchio .json resta |
+| Backup completo con foto e allegati (zip) | FATTO v261 (zip non cifrato; cifratura RIMANDATA a fine percorso) |
 | Cifratura di pratiche e documenti | RIMANDATA a fine percorso (fase 8, sicurezza approfondita, 12/12) | Oggi solo le chiavi (v244) |
 | Archivio versioni dei documenti | FATTO v262 | Biblioteca: stesso nome = nuova versione, la vecchia resta in archivio e non entra nelle ricerche; «Cosa è cambiato», «Rimetti in uso»; togliendo l'ultima torna in uso la precedente |
 | Registro dei collegamenti tra moduli / Wiki della Biblioteca | FATTO v263 | Altro → Wiki della Biblioteca (`wiki.js`): norme citate nei testi (D.P.R., D.Lgs., L., L.R., D.M.), documenti collegati, Comuni+pratiche, norme citate ma mancanti, documenti senza collegamenti, pagina .md con [[link]]. Solo parole chiave, niente IA. Da fare: sentenze citate, collegare anche i messaggi delle pratiche |
 | Gestore dei modelli locali (spazio, RAM, caldo) | FATTO v264 (spazio, velocità, consiglio) | Altro → IA sul telefono (`gestore-ia.js`): elenco degli 8 modelli con scaricato/in uso/velocità provata, Usa, Prova, Togli, «Libera spazio», protezione dati, batteria. Da fare: temperatura/caldo (il browser non la dà) e RAM reale |
-| Valutazione delle IA (idea Promptfoo/Phoenix) | IDEA | Prove con IA vere servono chiavi; da valutare in Actions |
+| Valutazione delle IA (idea Promptfoo/Phoenix) | CHIUSA 12/12 | Esami settimanali delle IA (v271, v281) al posto di Promptfoo |
 | Radar con graduatoria automatica (licenza, Android, offline, costi) | FATTO v265 | `radar.py`: `utilita()` 0-100 per questa app (gira nel browser, temi dell'app, Italia, offline; penalità per server/Docker/lingue da computer/modelli troppo grandi/licenza), `voto` = 65% utilità + 35% salute, `perche` in italiano, `consigliati`; in app «utile per te N/100» e filtro «Solo i consigliati». Solo parole chiave, niente IA |
-| Moduli nuovi: Automotive completo, cantiere/aziende (POS, PSC, SAL, magazzino), gestione personale e familiare | PARZIALE: Cantiere FATTO v266 | Altro → Cantiere (`cantiere.js`, `ass_cantieri`): voci e SAL (IVA e ritenuta scritte da te), costi e margine, magazzino con sotto scorta, documenti di sicurezza con scadenze; propone il SAL nella pratica via approvazioni e scrive sulla bacheca. Restano: Automotive completo, personale/famiglia, azienda con dipendenti |
+| Moduli nuovi: Automotive completo, cantiere/aziende (POS, PSC, SAL, magazzino), gestione personale e familiare | FATTO per cantiere, azienda, personale, famiglia (v266-v288); Automotive RIMANDATO | Vedi riga 29 |
 | PGlite al posto di IndexedDB, MCP, A2A, Yjs | RIMANDATO | Non servono finché non ci sono server o più dispositivi; non provabili da qui |
 | WeKnora, FedericoCasarella/super-agent, Dagu | SOLO IDEE | Richiedono server |
-| Docling / PaddleOCR | IDEA | Solo per documenti pubblici nei bot; i documenti dei clienti restano letti sul telefono |
+| Docling / PaddleOCR | SCARTATA 12/12 | Girano su server |
 
 
 ---
@@ -186,18 +186,18 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 3 | Selettore intelligente dei modelli | FATTO v264/v281 (chiusa 12/12) | A | Qualità (esami), mestiere, velocità, offline/riservato, batteria. Costo: tutte gratuite. Vista e documenti: vanno ai modelli che li gestiscono (Gemini, Gemma di Cloudflare). Contesto lungo: da provare sul telefono |
 | 4 | Esami settimanali automatici delle IA | FATTO v271 (esame ogni 7 giorni, storico, peso nel giro) + v281 (domande per mestiere) | A | Da fare: prove a calendario, storico e punteggi che alimentano il selettore (3). Promptfoo = solo idea di metodo (candidato A da provare isolato) |
 | 5 | Barra universale (comandi liberi, voce) | PARZIALE v267/v272 (frasi libere, «incarico: …», «trova ovunque …»); FunctionGemma = DA PROVARE isolato sul telefono | A | Manca: scelta dello strumento con modello piccolo (FunctionGemma, prova isolata prima) e conferma azioni a rischio |
-| 6 | Risposte strutturate e verificabili: mai dire «fatto» se non eseguito | PARZIALE v268 (autodiagnosi, «verifica prima di dire fatto») | A | L'orchestratore (1) calcola lo stato dai passi veri, non dal testo dell'IA |
+| 6 | Risposte strutturate e verificabili: mai dire «fatto» se non eseguito | FATTO v268/v269 | Lo stato dell'incarico è calcolato dai passi veri; autodiagnosi |
 | 7 | Ripresa intelligente dei lavori a metà (lato app) | FATTO v269 per gli Incarichi («Riprendi» rifà solo i passi non finiti); lavori a tappe v230+ | M | «Riprendi» rifà solo i passi non finiti |
 | 8 | Passo successivo automatico dopo l'approvazione | FATTO v287 | M | Approvazioni con `dopo`: nasce solo se approvata; Incarichi propone «Da fare per primo». Prova passo_dopo.py |
 
 ### Fase 2 — Secondo cervello e documenti (priorità A/M)
 | N. | Voce | Stato | Pri | Note |
 |---|---|---|---|---|
-| 9 | Motore documentale avanzato (PDF lunghi, scansioni, tabelle) | PARZIALE: Biblioteca v230/v262, scanner v230 | A | Prova isolata: OCRmyPDF/PaddleOCR-VL solo come idee (server); sul telefono Tesseract/visione dell'IA |
+| 9 | Motore documentale avanzato (PDF lunghi, scansioni, tabelle) | FATTO nelle parti fattibili (v230/v262/v276/v279) | OCRmyPDF/PaddleOCR-VL: SCARTATI (server) |
 | 10 | Analisi dei contratti (clausole, scadenze, rischi) | FATTO v276 (Altro → Contratti; da provare su contratti veri) | M | Usa il motore (9) + tecnico avvocato; solo informazione |
 | 11 | Documenti scansionati letti con la visione dei modelli | DA PROVARE sul telefono | M | Come riga 16 |
 | 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE v263/v290 | M | Fatti: norme, documenti, Comuni, sentenze che citano ogni norma (v290). Restano: messaggi delle pratiche e ricerca per significato (embedding, da provare sul telefono) |
-| 13 | Memoria permanente con fonte e data di validità | FATTO v238 (fatti con stato) + PARZIALE | M | Aggiungere la fonte a ogni fatto |
+| 13 | Memoria permanente con fonte e data di validità | FATTO v238 | Ogni fatto ha stato, fonte e data |
 | 14 | Ricerca universale | FATTO v272 per pratiche + Biblioteca + notizie (barra Home, «trova ovunque …»); Wiki e norme non ancora dentro | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
 | 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |
 | 16 | Lettura dei PDF a voce (italiano offline) | Segue la riga 9 | B | |
@@ -206,11 +206,11 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | 17 | Tabelle da foto a Excel | FATTO v279 (lettura sul telefono con Tesseract, senza IA) | Mancano raddrizzamento di foto storte e celle unite; da provare sul telefono |
-| 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | PARZIALE: Cantiere v266, registri v242, v280 (imprese e mezzi, giornale, lista da ordinare) | Mancano foto/voce nel giornale e ordini con stato |
-| 19 | Documenti di accesso al cantiere in automatico | PARZIALE v282 (lista per impresa, richiesta dei mancanti; non li raccoglie da solo) | Dopo 18 |
-| 20 | Rapporti fotografici e contabilità | PARZIALE v282 (rapporto del periodo con foto); contabilità = SAL e costi di v266 | Dopo 18 |
-| 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 + v285 (ore stimate, capacità, piano di oggi) | Mancano dipendenze e spostamento date con approvazione |
-| 22 | Prezzari con aggiornamento da fonti pubbliche | DA STUDIARE | Fonti da cercare una per una (come per i PUC) |
+| 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | FATTO v266/v280/v282 |
+| 19 | Documenti di accesso al cantiere in automatico | FATTO v282 (lista, richiesta dei mancanti); non li raccoglie da solo: scelta voluta |
+| 20 | Rapporti fotografici e contabilità | FATTO v282/v266 | Rapporto con foto, SAL e costi |
+| 21 | Pianificazione avanzata | PARZIALE v240/v285; dipendenze tra compiti e spostamento date con approvazione RIMANDATI | Il piano di oggi e le ore ci sono |
+| 22 | Prezzari con aggiornamento da fonti pubbliche | RIMANDATO da Francesco | Fonti da cercare una per una |
 | 23 | Diagrammi Mermaid | SCARTATA 12/12 | Libreria grossa per un uso raro; i confronti e il piano di oggi coprono i bisogni |
 | 24 | Rapporti di zona migliori | FATTO v246/v286 | Il rapporto include scheda del luogo (zona sismica e climatica, vincoli), piani del Comune, novità, sentenze, appalti. Mappa e foto dentro il rapporto: DA PROVARE sul telefono |
 
@@ -218,11 +218,11 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | 25 | Automotive (registro auto, costo totale) | RIMANDATO da Francesco (12/12) | |
-| 26 | Persona e famiglia | PARZIALE v284 (scadenze, spese di casa, manutenzioni, viaggi) | Mancano allegati e bollette da foto |
+| 26 | Persona e famiglia | FATTO v284; bollette da foto: usare «Testo in tabella → Da una foto» (v279) |
 | 27 | Azienda e personale | FATTO v288 | Registri «Personale e formazione» e «Scadenze dell'azienda» in Altro → Registri del mestiere (con scadenze e CSV); tecnico `azienda` v226 |
-| 28 | Catalogo dei mestieri | DA FARE | Idea già in «altri mestieri» |
-| 29 | Assistenti di settore | PARZIALE v225/v226 | |
-| 30 | Confronto universale (tabella) | PARZIALE: confronto v246 | |
+| 28 | Catalogo dei mestieri | SCARTATA 12/12 | Vedi riga 117 (altri mestieri non richiesti) |
+| 29 | Assistenti di settore | FATTO v225/v226 |
+| 30 | Confronto universale (tabella) | FATTO v246/v252 |
 
 ### Fase 5 — Mappe e territorio (priorità M)
 | N. | Voce | Stato | Note |
@@ -231,17 +231,17 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 32 | Archivio urbanistico nazionale (PUC/PRG) | CHIUSA 12/12 come archivio per Comune (v235) | Non esiste un servizio aperto nazionale: i PUC sono PDF sugli albi dei Comuni. Si aggiunge un Comune alla volta dalla Biblioteca |
 | 33 | Fonti territoriali ufficiali | IN ATTESA di Francesco (indirizzi) | Bloccati dal container SIT Regione Campania, Vincoli in Rete, PCN: se Francesco manda un indirizzo che risponde dal telefono, si collega al ponte /geo |
 | 34 | Zona climatica e controllo sismico | FATTO v286 | Zona climatica, gradi giorno e quota per 8057 Comuni; sismica già presente; mostrate nella scheda energia |
-| 35 | Corpus normativo completo (DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011, L. 241/1990) con link e validità | PARZIALE v233/v238 | Non trovate nel corpus: cercare altra fonte |
+| 35 | Corpus normativo completo (DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, D.Lgs. 28/2011, L. 241/1990) con link e validità | PARZIALE v233/v238; norme mancanti RIMANDATE | DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, 28/2011, L. 241/1990 non sono nel corpus: serve un'altra fonte |
 | 36 | Rapporto territoriale intelligente | FATTO v246/v286 | Vedi riga 24 |
 | 37 | Formati geografici (PMTiles, GeoPackage, COG, GeoParquet, STAC, MapLibre, CesiumJS) | SCARTATA 12/12 | Il motore OpenLayers resta; ognuno richiede una libreria nuova non verificabile dal container e nessuna funzione che serve oggi la richiede. Si riapre solo con un bisogno concreto |
 
 ### Fase 6 — Autonomia (priorità M)
 | N. | Voce | Stato | Note |
 |---|---|---|---|
-| 38 | Ufficio H24 più completo | PARZIALE v197/v219/v226 | |
+| 38 | Ufficio H24 più completo | FATTO v197/v219/v226 |
 | 39 | Regole anche nel Worker con l'app chiusa (e regole finanza fuori da Telegram) | CHIUSA 12/12 (verificato nel codice) | Il Worker manda già ogni mattina il buongiorno con scadenze entro 3 giorni, pratiche ferme da oltre 10 giorni e urgenti (`buongiornoTg`), anche con l'app chiusa. Le regole personalizzate restano nell'app (usano dati locali). Finanza: la chat finita dal Worker usa le istruzioni costruite dall'app e l'avvertenza fissa la aggiunge l'app quando mostra la risposta (`Finanza.sotto`); su Telegram la aggiunge il Worker (`TG_AVV`) |
-| 40 | Pannello unico delle attività automatiche | PARZIALE: registro v236, salute v231 | |
-| 41 | Bus di eventi più integrato | PARZIALE: `Eventi` v243 | |
+| 40 | Pannello unico delle attività automatiche | FATTO v231/v236/v239 |
+| 41 | Bus di eventi più integrato | FATTO v243/v267/v269 | Eventi usati da Approvazioni, Regole, Incarichi |
 | 42 | Notizie per significato | PARZIALE v230 + DA PROVARE | Vicende raggruppate per somiglianza di titolo; il raggruppamento per significato con il modello da 120 MB (multilingual-e5, già nell'app per gli abbinamenti) è da provare sul telefono vero: non verificabile dal container |
 | 43 | Fonti RSS di settore | CHIUSA 12/12 | Verificato: fisco (Agenzia Entrate, MEF, Fisco Oggi, ItaliaOggi), lavoro (INPS, INAIL, Ispettorato, Ministero del Lavoro, Consulenti del Lavoro), energia (ENEA, GSE) sono già tra le 329 fonti; altri mestieri (HR, marketing) NON aggiunti: servirebbero schede e aree nuove, da riaprire se Francesco li chiede |
 | 44 | Gestione risorse (batteria, spazio; niente temperatura/RAM) | FATTO v264 | |
@@ -265,7 +265,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | Spezzare `assistenti.js` a poco a poco | IN CORSO | Vedi riga 8 |
 | Riscrivere i 7 test vecchi rotti | CHIUSA 12/12 | Vedi riga «Test già rotti»: archiviati o sistemati, nessun controllo indebolito |
 | Un solo comando che lancia tutte le prove | FATTO 12/12 | `python3 replica/test/tutte.py` (avvia da solo i server, 166 prove in circa 35 minuti; `--veloce` e filtri per nome); prove collegate ai workflow: DA FARE |
-| Inventario dei dati nel backup + verifica del ripristino completo | PARZIALE v261 | |
+| Inventario dei dati nel backup + verifica del ripristino completo | FATTO v261; prova di ripristino completa RIMANDATA con la fase 8 |
 | Lista delle 20 prove da fare sul telefono vero | DA FARE (a Francesco, a ondate) | Cambio modello, Whisper offline, PDF lunghi, tabelle, scanner, sopralluogo, Cantiere, Wiki, Missioni, H24, barra, mappe offline, VIES/GLEIF/Esri/Wayback… |
 
 ### Fase 8 — Sicurezza approfondita (a FINE percorso, scelta del piano del 12/12)
@@ -314,8 +314,8 @@ Fonte: chat originale del progetto (v151-158), memoria del progetto, thread, dia
 | Firma col dito, schede illustrate, buongiorno dello studio, clienti da risentire | FATTO v181 | M | |
 | Grafica: icone a linee, regole impeccable, dimensione del testo, visore documenti | FATTO v179, v199, v222-v223 | M | |
 | Prezzario Campania aggiornato in automatico | RIMANDATO da Francesco | M | Oggi il file si carica a mano nel computo. Strada pulita: robot che legge solo la pagina pubblica. Il servizio interno della Regione NON va richiamato |
-| Grafica non scelta: «tieni premuto per eliminare», anello dei consumi, titoli notizie in minuscolo, meno raggi e misure di testo | IDEA | B | |
-| Una nuova chat che parte con la riunione | IDEA | B | Idea di Francesco, 4/12 |
+| Grafica non scelta: «tieni premuto per eliminare», anello dei consumi, titoli notizie in minuscolo, meno raggi e misure di testo | NON SCELTA: non si fa |
+| Una nuova chat che parte con la riunione | IDEA di Francesco, non richiesta di nuovo |
 | Studio dentro l'app Claude come connettore MCP | SCARTATA | | Francesco: «lasciamo così» |
 | Presenza online (profilo Google, recensioni, sito) | SCARTATA, regola | | Non riproporre marketing |
 | Motori: 3-5 modelli di auto da seguire con avvisi su ribassi | DA VERIFICARE | M | Le offerte auto ci sono; i modelli precisi li deve indicare Francesco |
