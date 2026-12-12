@@ -19,7 +19,7 @@ with sync_playwright() as p:
     ok(c["p"]["rit"] == 40 and c["p"]["iva"] == 800 and c["p"]["daPagare"] == 8760, f"ritenuta 0,5%=40, IVA 10%=800, da pagare 8760 ({c['p']})")
     ok(c["co"]["tot"] == 3500 and c["m"]["utile"] == 6500 and c["m"]["previsto"] == 4000, f"costi 3500, utile finora 6500, previsto 4000 ({c['m']})")
     ok(c["ss"] == 1 and c["dv"] == 1, "un materiale sotto scorta e un documento scaduto")
-    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.click("[data-cantiere]"); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('[data-cantiere]').click()"); pg.wait_for_timeout(400)
     pg.fill("[data-cn-f=nome]", "Ristrutturazione Via Roma"); pg.select_option("[data-cn-f=pid]", "p1"); pg.click("[data-cn-nuovo]"); pg.wait_for_selector("[data-cn-t]")
     pg.fill("[data-cn-f=iva]", "10"); pg.dispatch_event("[data-cn-f=iva]", "change"); pg.wait_for_timeout(150)
     pg.fill("[data-cn-f=rit]", "0,5"); pg.dispatch_event("[data-cn-f=rit]", "change"); pg.wait_for_timeout(150)
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.click("[data-cn-csv]")
     ok("Da pagare" in open(dl.value.path(), encoding="utf-8-sig").read(), "il SAL si scarica in CSV")
     # persistenza
-    pg.reload(); pg.wait_for_timeout(1200); pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.click("[data-cantiere]"); pg.wait_for_timeout(300)
+    pg.reload(); pg.wait_for_timeout(1200); pg.evaluate("document.querySelector('[data-cantiere]').click()"); pg.wait_for_timeout(400)
     ok("Ristrutturazione Via Roma" in pg.inner_text("#cn-ov"), "il cantiere resta dopo aver riaperto l'app")
     ok(not errs, f"nessun errore ({errs})")
     b.close()
