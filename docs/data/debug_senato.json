@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-12T08:38:19Z",
+ "quando": "2026-12-12T10:10:51Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
@@ -11,17 +11,13 @@
   },
   {
    "fonte": "sito del Senato",
-   "errore": "sito del Senato: ValueError: gruppo non trovato: M5S"
+   "errore": "sito del Senato: ValueError: gruppo non trovato: FdI"
   },
   {
    "fonte": "Wikidata",
    "righe": [
     [
-     "Movimento 5 Stelle",
-     3
-    ],
-    [
-     "Gruppo misto nella XIX legislatura",
+     "Per le Autonomie",
      5
     ],
     [
@@ -33,16 +29,20 @@
      6
     ],
     [
-     "Per le Autonomie",
-     5
-    ],
-    [
      "Fratelli d'Italia",
      8
     ],
     [
      "Partito Democratico",
      6
+    ],
+    [
+     "Gruppo misto nella XIX legislatura",
+     5
+    ],
+    [
+     "Movimento 5 Stelle",
+     3
     ]
    ]
   },
