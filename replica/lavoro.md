@@ -1109,3 +1109,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v279 — Tabelle da una foto (13/12)
 - In Altro → Testo in tabella c'è «📷 Da una foto»: la foto si legge SUL TELEFONO con Tesseract (lo stesso della Biblioteca, anche senza internet; grigio e contrasto prima della lettura) e le colonne si ricostruiscono dalla posizione delle parole (`Tabelle.righeDaParole`: righe alla stessa altezza, colonna = spazio più largo di una lettera e mezza). Poi anteprima con totali, correzione a mano, .xlsx/.csv come prima. Nessuna IA, nessuna richiesta, la foto non esce. Prova `e2e/tabelle_foto.py` (porta 8913) con lettura vera di una foto finta.
 - Non fatto: raddrizzare foto storte e tabelle con celle unite (resta da provare sul telefono vero).
+
+## v280 — Cantiere: imprese e mezzi, giornale, lista da ordinare (13/12)
+- In Altro → Cantiere due schede nuove: «👷 Imprese e mezzi» (squadre, subappaltatori, attrezzature con la scadenza che conta: DURC, assicurazione, verifica; avviso sulla bacheca 14 giorni prima, `cantiere.scadenza`) e «📝 Giornale» (rapporto del giorno: presenti, meteo, lavori, problemi; copia o proponi per la pratica dalle approvazioni). Nel magazzino: «Copia la lista da ordinare» (si riporta la scorta a due volte il minimo). Tutto in `ass_cantieri`, già nel backup, nessuna IA. Prova `e2e/cantiere_registri.py` (porta 8914).
+- Non fatto: ordini ai fornitori con stato, documenti di accesso in automatico, rapporti fotografici e contabilità (punti 19-20 del piano), voce/foto dentro il giornale.

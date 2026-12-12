@@ -206,7 +206,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | N. | Voce | Stato | Note |
 |---|---|---|---|
 | 17 | Tabelle da foto a Excel | FATTO v279 (lettura sul telefono con Tesseract, senza IA) | Mancano raddrizzamento di foto storte e celle unite; da provare sul telefono |
-| 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | PARZIALE: Cantiere v266, registri v242 | Mancano squadre, subappalti, attrezzature, ordini, rapporto giornaliero |
+| 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | PARZIALE: Cantiere v266, registri v242, v280 (imprese e mezzi, giornale, lista da ordinare) | Mancano foto/voce nel giornale e ordini con stato |
 | 19 | Documenti di accesso al cantiere in automatico | DA FARE | Dopo 18 |
 | 20 | Rapporti fotografici e contabilità | DA FARE | Dopo 18 |
 | 21 | Pianificazione avanzata | PARZIALE: pianifica.js v240 | |

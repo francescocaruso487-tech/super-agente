@@ -30,6 +30,12 @@
   const margine = (c) => { const k = costi(c).tot, pr = prossimoSal(c).cum; return { incassabile: pr, costi: k, utile: r2(pr - k), previsto: r2(totaleContratto(c) - n(c.budget)) }; };
   const sottoScorta = (c) => (c.mag || []).filter((m) => n(m.min) > 0 && n(m.gi) < n(m.min));
   const docVicini = (c, gg = 30, ora = Date.now()) => (c.doc || []).filter((d) => d.scad && new Date(d.scad + "T12:00").getTime() <= ora + gg * 864e5).sort((a, b) => a.scad.localeCompare(b.scad));
+  // v280: imprese/squadre/mezzi con scadenza (DURC, assicurazione, verifica…), giornale, lista da ordinare
+  const TIPI_IMP = { squadra: "Squadra", subappalto: "Subappaltatore", mezzo: "Attrezzatura / mezzo" };
+  const impVicine = (c, gg = 30, ora = Date.now()) => (c.imp || []).filter((x) => x.scad && new Date(x.scad + "T12:00").getTime() <= ora + gg * 864e5).sort((a, b) => a.scad.localeCompare(b.scad));
+  const daOrdinare = (c) => sottoScorta(c).map((m) => ({ nome: m.nome, um: m.um || "", q: r2(Math.max(0, n(m.min) * 2 - n(m.gi))) })); // si riporta la scorta a due volte il minimo
+  const testoOrdine = (c) => { const L = daOrdinare(c); return L.length ? `Da ordinare per ${c.nome} (${dIt(oggi())}):\n` + L.map((x) => `- ${x.nome}: ${x.q} ${x.um}`.trim()).join("\n") : ""; };
+  const testoGiornale = (c, g) => `${c.nome}: rapporto del ${dIt(g.data)}. Presenti ${g.pres || "n.d."}; meteo ${g.meteo || "n.d."}. Lavori svolti: ${g.lav || "—"}.${g.prob ? " Problemi: " + g.prob + "." : ""}`;
   function testoSal(c, s) { return `${c.nome}: SAL n. ${s.n} del ${dIt(s.data)}. Avanzamento ${s.pc}% (lavori eseguiti ${eu(s.cum)} su ${eu(s.contratto)}). Importo del periodo ${eu(s.periodo)}; IVA ${eu(s.iva)}; ritenuta ${eu(s.rit)}; da pagare ${eu(s.daPagare)}.`; }
   function emettiSal(id) {
     const L = tutti(), c = L.find((x) => x.id === id); if (!c) throw new Error("cantiere non trovato");
@@ -61,7 +67,7 @@
       const P = prossimoSal(c), ss = sottoScorta(c), dv = docVicini(c);
       const tab = (k, et) => `<button class="chip${S.tab === k ? " on" : ""}" data-cn-t="${k}">${et}</button>`;
       corpo = `<p class="ass-nota"><b>${esc(c.nome)}</b> · avanzamento ${P.pc}% · contratto ${eu(totaleContratto(c))} <button class="mini" data-cn-indietro>↩ Tutti i cantieri</button></p>
-        <div class="hm-es">${tab("sal", "📈 Voci e SAL")}${tab("costi", "💶 Costi")}${tab("mag", "📦 Magazzino" + (ss.length ? " ⚠️" : ""))}${tab("sic", "🦺 Sicurezza" + (dv.length ? " ⏰" : ""))}</div>`;
+        <div class="hm-es">${tab("sal", "📈 Voci e SAL")}${tab("costi", "💶 Costi")}${tab("mag", "📦 Magazzino" + (ss.length ? " ⚠️" : ""))}${tab("sic", "🦺 Sicurezza" + (dv.length ? " ⏰" : ""))}${tab("imp", "👷 Imprese e mezzi" + (impVicine(c).length ? " ⏰" : ""))}${tab("gio", "📝 Giornale")}</div>`;
       if (S.tab === "sal") corpo += `
         <div class="bib-ed"><b>Aliquote</b> (le scegli tu) · IVA % ${inp("iva", "es. 10", c.iva ?? "", "cn-s")} · Ritenuta % ${inp("rit", "es. 0,5", c.rit ?? "", "cn-s")}</div>
         ${(c.voci || []).map((v) => `<div class="ass-comp"><span><b>${esc(v.d)}</b><small data-cn-eseg="${esc(v.id)}">${eu(n(v.imp))} · eseguito ${eu(r2(n(v.imp) * Math.min(100, n(v.perc)) / 100))}</small></span><span class="ass-locb"><input class="ass-in cn-s" data-cn-p="${esc(v.id)}" value="${esc(v.perc ?? 0)}" inputmode="decimal" aria-label="Percentuale eseguita"> %<button class="mini" data-cn-via="voci:${esc(v.id)}">🗑️</button></span></div>`).join("") || `<p class="ass-nota">Aggiungi le voci del contratto (lavorazione e importo).</p>`}
@@ -76,7 +82,14 @@
         ${(c.spese || []).slice().reverse().slice(0, 30).map((s) => `<div class="ass-comp"><span><b>${esc(s.d)}</b><small>${esc(s.cat)} · ${dIt(s.data)}</small></span><span class="ass-locb"><b>${eu(n(s.imp))}</b><button class="mini" data-cn-via="spese:${esc(s.id)}">🗑️</button></span></div>`).join("")}`;
       if (S.tab === "mag") corpo += `${ss.length ? `<p class="ass-nota">⚠️ Sotto scorta: <b>${ss.map((m) => esc(m.nome)).join(", ")}</b></p>` : ""}
         ${(c.mag || []).map((m) => `<div class="ass-comp"><span><b>${esc(m.nome)}</b><small>${n(m.gi)} ${esc(m.um || "")}${n(m.min) ? ` · minimo ${n(m.min)}` : ""}${n(m.min) > 0 && n(m.gi) < n(m.min) ? " · ⚠️ sotto scorta" : ""}${(m.mov || [])[0] ? ` · ultimo: ${m.mov[0].q > 0 ? "+" : ""}${m.mov[0].q} il ${dIt(m.mov[0].d)}` : ""}</small></span><span class="ass-locb"><input class="ass-in cn-s" data-cn-q="${esc(m.id)}" placeholder="Quantità" inputmode="decimal"><button class="mini" data-cn-carico="${esc(m.id)}">➕ Carico</button><button class="mini" data-cn-scarico="${esc(m.id)}">➖ Scarico</button><button class="mini" data-cn-via="mag:${esc(m.id)}">🗑️</button></span></div>`).join("") || `<p class="ass-nota">Nessun materiale in magazzino.</p>`}
-        <div class="bib-ed">${inp("mn", "Materiale (es. Sacchi di cemento)")}${inp("mu", "Unità (sacchi, m, kg…)", "", "cn-s")}${inp("mg", "Giacenza iniziale", "", "cn-s")}${inp("mm", "Scorta minima", "", "cn-s")}<button class="mini" data-cn-mat>➕ Aggiungi materiale</button></div>`;
+        <div class="bib-ed">${inp("mn", "Materiale (es. Sacchi di cemento)")}${inp("mu", "Unità (sacchi, m, kg…)", "", "cn-s")}${inp("mg", "Giacenza iniziale", "", "cn-s")}${inp("mm", "Scorta minima", "", "cn-s")}<button class="mini" data-cn-mat>➕ Aggiungi materiale</button></div>
+        ${ss.length ? `<div class="ass-az"><button class="mini" data-cn-ordine>📋 Copia la lista da ordinare (${ss.length})</button></div>` : ""}`;
+      if (S.tab === "imp") corpo += `<p class="ass-nota">Squadre, subappaltatori e mezzi del cantiere. La scadenza è quella che conta (DURC, assicurazione, verifica o revisione del mezzo): quando è vicina l'app te lo dice sulla bacheca.</p>
+        ${(c.imp || []).map((x) => `<div class="ass-comp"><span><b>${esc(x.nome)}</b><small data-cn-ism="${esc(x.id)}">${esc(TIPI_IMP[x.tipo] || "")}${x.ruolo ? " · " + esc(x.ruolo) : ""} · ${txtScad(x)}</small></span><span class="ass-locb"><input class="ass-in" type="date" data-cn-is="${esc(x.id)}" value="${esc(x.scad || "")}" aria-label="Scadenza"><button class="mini" data-cn-via="imp:${esc(x.id)}">${S.conferma === "imp:" + x.id ? "Sicuro?" : "🗑️"}</button></span></div>`).join("") || `<p class="ass-nota">Ancora nessuna impresa o mezzo.</p>`}
+        <div class="bib-ed">${inp("in", "Nome (es. Edil Rossi srl, Gru a torre)")}<select class="ass-in" data-cn-f="it">${Object.entries(TIPI_IMP).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>${inp("ir", "Cosa fa (es. impianti elettrici)")}<button class="mini" data-cn-imp>➕ Aggiungi</button></div>`;
+      if (S.tab === "gio") corpo += `<p class="ass-nota">Il rapporto del giorno: scrivilo qui, poi copialo o proponi di metterlo nella pratica (lo approvi tu).</p>
+        <div class="bib-ed"><input class="ass-in" type="date" data-cn-f="gd" value="${oggi()}">${inp("gp", "Persone presenti (es. 6)")}${inp("gm", "Meteo (es. sereno 14°)")}<textarea class="ass-in" rows="3" data-cn-f="gl" placeholder="Lavori svolti oggi"></textarea>${inp("gx", "Problemi o ritardi (facoltativo)")}<button class="mini on" data-cn-gio>💾 Salva il rapporto</button></div>
+        ${(c.gio || []).slice().reverse().slice(0, 15).map((g) => `<div class="bib-r"><b>${dIt(g.data)}</b> <small>${esc(g.pres ? g.pres + " presenti · " : "")}${esc(g.meteo || "")}</small><br><small>${esc(g.lav || "")}${g.prob ? " ⚠️ " + esc(g.prob) : ""}</small><div class="ass-az"><button class="mini" data-cn-gcopia="${esc(g.id)}">📋 Copia</button><button class="mini" data-cn-gprat="${esc(g.id)}">Proponi per la pratica</button><button class="mini" data-cn-via="gio:${esc(g.id)}">${S.conferma === "gio:" + g.id ? "Sicuro?" : "🗑️"}</button></div></div>`).join("")}`;
       if (S.tab === "sic") corpo += `<p class="ass-nota">Segna cosa hai e fino a quando vale. Quando una scadenza è vicina l'app te lo dice sulla bacheca degli eventi. Resta compito del coordinatore e del datore di lavoro verificare i documenti.</p>
         ${(c.doc || []).map((d) => `<div class="ass-comp"><span><b>${d.ok ? "✅" : "⬜"} ${esc(d.nome)}</b><small data-cn-dsm="${esc(d.id)}">${txtScad(d)}</small></span><span class="ass-locb"><button class="mini" data-cn-ok="${esc(d.id)}">${d.ok ? "Presente" : "Segna presente"}</button><input class="ass-in" type="date" data-cn-sc="${esc(d.id)}" value="${esc(d.scad || "")}" aria-label="Scadenza"><button class="mini" data-cn-via="doc:${esc(d.id)}">🗑️</button></span></div>`).join("")}
         <div class="ass-az">${(c.doc || []).length ? "" : `<button class="mini on" data-cn-tipici>📋 Aggiungi i documenti tipici</button>`}</div>
@@ -87,6 +100,7 @@
   function avvisi() { // scadenze vicine dei documenti di sicurezza: una volta al giorno per documento, sulla bacheca
     const k = J("cant_av", {}), g = oggi(); let cambiato = false;
     for (const c of tutti()) for (const d of docVicini(c, 14)) { const kk = c.id + d.id; if (k[kk] === g) continue; k[kk] = g; cambiato = true; if (window.Eventi) window.Eventi.emit("cantiere.scadenza", { testo: `${d.nome} (${c.nome.slice(0, 30)}) scade il ${dIt(d.scad)}` }); }
+    for (const c of tutti()) for (const x of impVicine(c, 14)) { const kk = c.id + x.id; if (k[kk] === g) continue; k[kk] = g; cambiato = true; if (window.Eventi) window.Eventi.emit("cantiere.scadenza", { testo: `${x.nome} (${c.nome.slice(0, 30)}) scade il ${dIt(x.scad)}` }); }
     if (cambiato) W("cant_av", k);
   }
   function apri() { let o = $("#cn-ov"); if (!o) { o = document.createElement("div"); o.id = "cn-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Cantiere"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; render(); avvisi(); }
@@ -113,9 +127,15 @@
     if (ca || sc) { const id = (ca || sc).dataset.cnCarico || (ca || sc).dataset.cnScarico, q = n(($(`#cn-ov [data-cn-q="${id}"]`) || {}).value); prova(() => { if (q <= 0) throw new Error("scrivi la quantità"); movimento(id, ca ? q : -q, ca ? "carico" : "scarico"); const m = (cur().mag || []).find((x) => x.id === id); return m && n(m.min) > 0 && n(m.gi) < n(m.min) ? `⚠️ ${m.nome} è sotto scorta (${n(m.gi)} ${m.um || ""}).` : ""; }); return; }
     if (b("[data-cn-tipici]")) { prova(() => { mod((c) => { c.doc = DOC_TIPICI.map((x) => ({ id: nid(), nome: x, ok: false, scad: "" })); }); return ""; }); return; }
     if (b("[data-cn-doc]")) { prova(() => { const nm = F("dn").trim(); if (!nm) throw new Error("scrivi il nome del documento"); mod((c) => { (c.doc = c.doc || []).push({ id: nid(), nome: nm.slice(0, 80), ok: false, scad: "" }); }); return ""; }); return; }
+    if (b("[data-cn-imp]")) { prova(() => { const nm = F("in").trim(); if (!nm) throw new Error("scrivi il nome"); mod((c) => { (c.imp = c.imp || []).push({ id: nid(), nome: nm.slice(0, 60), tipo: F("it") || "squadra", ruolo: F("ir").slice(0, 60), scad: "" }); }); return ""; }); return; }
+    if (b("[data-cn-gio]")) { prova(() => { const lav = F("gl").trim(); if (!lav) throw new Error("scrivi i lavori svolti"); mod((c) => { (c.gio = c.gio || []).push({ id: nid(), data: F("gd") || oggi(), pres: F("gp").slice(0, 20), meteo: F("gm").slice(0, 40), lav: lav.slice(0, 600), prob: F("gx").slice(0, 300) }); }); if (window.Registro) window.Registro.annota("cantiere", "Rapporto del giorno salvato"); return "Rapporto salvato."; }); return; }
+    const gc = b("[data-cn-gcopia]"), gp = b("[data-cn-gprat]");
+    if (gc || gp) { const c = cur(), g = c && (c.gio || []).find((x) => x.id === (gc || gp).dataset[gc ? "cnGcopia" : "cnGprat"]); if (!g) return; const tx = testoGiornale(c, g);
+      if (gc) { try { await navigator.clipboard.writeText(tx); S.msg = "Copiato."; } catch (x) { S.msg = tx; } } else if (window.Approvazioni) { window.Approvazioni.proponi({ da: "Cantiere", titolo: `Rapporto del ${dIt(g.data)}: ${c.nome.slice(0, 40)}`, dettaglio: tx, tipo: "fatto", dati: { testo: "🏗️ " + tx } }); S.msg = "Proposta messa in «Azioni da approvare»: scegli tu la pratica."; } render(); return; }
+    if (b("[data-cn-ordine]")) { const c = cur(), tx = c && testoOrdine(c); if (tx) { try { await navigator.clipboard.writeText(tx); S.msg = "Lista copiata: incollala dove vuoi (WhatsApp, email)."; } catch (x) { S.msg = tx; } render(); } return; }
     const ok = b("[data-cn-ok]"); if (ok) { mod((c) => { const d = (c.doc || []).find((x) => x.id === ok.dataset.cnOk); if (d) d.ok = !d.ok; }); render(); return; }
     const via = b("[data-cn-via]"); if (via) {
-      const k = via.dataset.cnVia; if (S.conferma !== k && /^(sal|doc|mag):/.test(k)) { S.conferma = k; render(); return; } S.conferma = ""; const [lista, id] = k.split(":");
+      const k = via.dataset.cnVia; if (S.conferma !== k && /^(sal|doc|mag|imp|gio):/.test(k)) { S.conferma = k; render(); return; } S.conferma = ""; const [lista, id] = k.split(":");
       mod((c) => { if (lista === "sal") (c.sal || []).pop(); else c[lista] = (c[lista] || []).filter((x) => x.id !== id); }); render();
     }
   });
@@ -128,8 +148,9 @@
   document.addEventListener("change", (e) => {
     if (!e.target.closest || !e.target.closest("#cn-ov")) return; const d = e.target.dataset || {};
     if (d.cnP) { mod((c) => { const v = (c.voci || []).find((x) => x.id === d.cnP); if (v) v.perc = Math.min(100, Math.max(0, n(e.target.value))); }); aggiornaSomme(); return; }
+    if (d.cnIs !== undefined) { mod((c) => { const x = (c.imp || []).find((y) => y.id === d.cnIs); if (x) { x.scad = e.target.value; const m = $(`#cn-ov [data-cn-ism="${x.id}"]`); if (m) m.textContent = (TIPI_IMP[x.tipo] || "") + (x.ruolo ? " · " + x.ruolo : "") + " · " + txtScad(x); } }); avvisi(); return; }
     if (d.cnSc !== undefined) { mod((c) => { const x = (c.doc || []).find((y) => y.id === d.cnSc); if (x) { x.scad = e.target.value; const m = $(`#cn-ov [data-cn-dsm="${x.id}"]`); if (m) m.textContent = txtScad(x); } }); avvisi(); return; }
     if (d.cnF === "iva" || d.cnF === "rit" || d.cnF === "budget") { mod((c) => { c[d.cnF] = e.target.value; }); aggiornaSomme(); }
   });
-  window.Cantiere = { apri, chiudi, calcola: { totaleContratto, lordoCumulato, prossimoSal, costi, margine, sottoScorta, docVicini }, emettiSal, movimento, lista: tutti };
+  window.Cantiere = { apri, chiudi, calcola: { totaleContratto, lordoCumulato, prossimoSal, costi, margine, sottoScorta, docVicini, impVicine, daOrdinare, testoOrdine, testoGiornale }, emettiSal, movimento, lista: tutti };
 })();
