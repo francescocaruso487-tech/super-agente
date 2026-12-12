@@ -1232,3 +1232,6 @@ penna.js aveva il numero di versione vecchio nell'indice: allineato.
 
 ## v313 — 12/12/2026 — Gemini Nano: errore leggibile
 Il plugin racconta l'errore con la catena delle cause e il codice di AICore (prima «null»); la Diagnosi spiega che di solito manca o è spento Google AICore. Nuovo guscio.
+
+## v314 — 12/12/2026 — Diagnosi: Gemini Nano non esposto
+Se AICore risponde con un errore interno (NullPointerException) la Diagnosi lo spiega come «non esposto alle app di terzi su questo telefono», senza allarmi; il ripiego resta.
