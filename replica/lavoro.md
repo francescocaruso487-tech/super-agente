@@ -1190,3 +1190,6 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 
 ## v299 — 12/12/2026 — Voce migliore offline (Piper) per la lettura
 - vendor/piper (vits-web 1.0.3 patchato + piper-wasm + onnxruntime-web 1.18, MIT) e docs/voce-piper.js: voce italiana Paola (circa 60 MB, da rhasspy/piper-voices su Hugging Face) scaricata solo col tasto «Scarica la voce migliore» nel lettore; poi offline. Frase per frase con la successiva preparata, ripiego automatico sulla voce del telefono se non parte; i riservati restano sul telefono (anche Piper gira in locale). Prova voce_piper.py (8921): fonetica italiana e wasm di onnxruntime provati davvero, voce sintetizzata finta. NON verificato: download delle voci da Hugging Face e qualità/velocità sul telefono.
+
+## v300 — 12/12/2026 — Diagnosi delle funzioni (preparazione APK)
+- docs/diagnosi.js: schermata Altro → Diagnosi delle funzioni: ambiente (browser, PWA, WebView, guscio APK), IA locale, wllama, voce e Piper, dettatura, microfono, fotocamera, archivio, notifiche, GPS, condivisione, offline; per ogni mancanza il ripiego. Rapporto copiabile. Prova diagnosi.py (8923); altro_hub 44 voci.
