@@ -1087,3 +1087,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v274 — Linguaggio visivo comune su Home e Studio (12/12, ritocco grafico ondata 2)
 - Blocco «v274» in fondo a `style.css`: ogni riquadro della Home (`.hm-w[data-hm-w=…]`) e ogni tasto della griglia dello Studio (`.ass-sez-b[data-ass-…]`) ha una tinta (`--h`) con icona in pastiglia (variabili `--t-bg`/`--t-fg`, chiaro e scuro con la classe `sc` di v273). Tasto premuto = leggero rimpicciolimento; animazioni spente con «riduci movimento». Nessun cambio di codice JS, nessuna voce toccata.
 - Controlli fatti: `e2e/altro_hub.py`, `barra_studio.py`, `comandi_liberi.py` verdi; guardia web, controlli_base ed ESLint verdi.
+
+## v275 — Pratiche, Rubrica, Notizie e scheda pratica nello stesso stile (12/12, ritocco grafico ondata 3: «grafica finita»)
+- Nuovo `docs/tinte.js` (in `index.html` e `SHELL`): dà a ogni `.ass-faldone` (pratica o cliente) e a ogni `.grp-head` (gruppo di notizie) una tinta stabile `--h` ricavata dal nome; solo aspetto, nessun dato o tasto toccato. Blocco «v275» in fondo a `style.css`: icone in pastiglie, tasti che si premono, scheda attiva della pratica (`.ass-ptabs`) con la tinta della sua sezione, tema chiaro e scuro.
+- Controlli fatti: `altro_hub.py`, `barra_studio.py`, `comandi_liberi.py`, controlli_base, guardia web, ESLint.

@@ -1344,3 +1344,28 @@ html .ol-viewport,.bim-c{touch-action:none}
 .chip,.mini{transition:transform .15s var(--out,ease),background .2s}.chip:active,.mini:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.ass-sez-b,.hm-w,.chip,.mini{transition:none}}
 .ass-sez-b{background:transparent;box-shadow:none}.ass-sez-b.on{box-shadow:none;background:var(--t-bg)}
+
+
+/* v275 — pratiche, rubrica e gruppi di notizie: tinta stabile per voce, icone in pastiglie, tasti che si premono */
+.ass-faldone,.grp-head{--h:215;--t-bg:hsl(var(--h) 70% 93%);--t-fg:hsl(var(--h) 60% 32%)}
+.sc .ass-faldone,.sc .grp-head{--t-bg:hsl(var(--h) 32% 22%);--t-fg:hsl(var(--h) 75% 80%)}
+.ass-faldone .ass-ic{background:var(--t-bg);color:var(--t-fg);border-radius:16px;width:46px;height:46px}
+.ass-faldone .ass-ic .ic{width:24px;height:24px}
+.ass-faldone,.grp-head{transition:transform .18s var(--out,ease),background .2s}
+.ass-faldone:active,.grp-head:active{transform:scale(.985)}
+.grp-head .sez-titolo>.ic:first-child{box-sizing:content-box;width:18px;height:18px;padding:6px;border-radius:11px;background:var(--t-bg);color:var(--t-fg);flex:none}
+.grp-head .sez-titolo{display:flex;align-items:center;gap:10px}
+.grp-head{background:var(--card);box-shadow:var(--shadow)}
+@media (prefers-reduced-motion:reduce){.ass-faldone,.grp-head{transition:none}}
+
+/* v275 — scheda pratica: la scheda attiva prende la tinta della sua sezione */
+.ass-ptabs button{--h:215}
+.ass-ptabs button:nth-child(1){--h:215}
+.ass-ptabs button:nth-child(2){--h:140}
+.ass-ptabs button:nth-child(3){--h:265}
+.ass-ptabs button:nth-child(4){--h:28}
+.ass-ptabs button:nth-child(5){--h:160}
+.ass-ptabs button:nth-child(6){--h:350}
+.ass-ptabs button:nth-child(7){--h:235}
+.ass-ptabs button.on{background:hsl(var(--h) 70% 93%);color:hsl(var(--h) 60% 32%);box-shadow:none}
+.sc .ass-ptabs button.on{background:hsl(var(--h) 32% 22%);color:hsl(var(--h) 75% 80%)}
