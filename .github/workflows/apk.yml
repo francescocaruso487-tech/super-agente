@@ -60,19 +60,67 @@ jobs:
           PY
       - name: Accetta le licenze dell'SDK Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      - name: Costruisci l'APK
+      - name: Numero del guscio (versionCode = numero della costruzione)
+        working-directory: android-guscio
+        run: |
+          python3 - <<'PY'
+          import re, os
+          p = "android/app/build.gradle"
+          s = open(p, encoding="utf-8").read()
+          s = re.sub(r"versionCode\s+\d+", "versionCode " + os.environ["GITHUB_RUN_NUMBER"], s)
+          s = re.sub(r'versionName\s+"[^"]*"', 'versionName "guscio ' + os.environ["GITHUB_RUN_NUMBER"] + '"', s)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+          grep -n "versionCode\|versionName" android/app/build.gradle
+      - name: Chiave di firma (serve il segreto APK_PASSWORD)
+        id: chiave
+        env:
+          APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+        run: |
+          if [ -z "$APK_PASSWORD" ]; then echo "firmata=no" >> "$GITHUB_OUTPUT"; echo "Manca il segreto APK_PASSWORD: costruisco solo l'APK di prova."; exit 0; fi
+          if [ -f android-guscio/chiave.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:APK_PASSWORD -in android-guscio/chiave.enc -out "$RUNNER_TEMP/chiave.jks"
+            echo "Chiave ritrovata nel repository (cifrata)."
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/chiave.jks" -storepass "$APK_PASSWORD" -keypass "$APK_PASSWORD" -alias super -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Super Agente, O=Studio"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:APK_PASSWORD -in "$RUNNER_TEMP/chiave.jks" -out android-guscio/chiave.enc
+            git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+            git add android-guscio/chiave.enc; git commit -m "Chiave di firma dell'APK (cifrata con APK_PASSWORD) [skip ci]"; git pull -q --rebase origin main; git push -q origin HEAD:main
+            echo "Chiave creata e salvata cifrata."
+          fi
+          keytool -list -keystore "$RUNNER_TEMP/chiave.jks" -storepass "$APK_PASSWORD" | head -5
+          echo "firmata=si" >> "$GITHUB_OUTPUT"
+      - name: Costruisci l'APK di prova (chiave di debug)
+        if: steps.chiave.outputs.firmata != 'si'
         working-directory: android-guscio/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Costruisci l'APK firmato
+        if: steps.chiave.outputs.firmata == 'si'
+        env:
+          APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+        run: |
+          (cd android-guscio/android && ./gradlew assembleRelease --no-daemon --stacktrace)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          R=$(ls android-guscio/android/app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -p -f 4 "$R" "$RUNNER_TEMP/allineato.apk"
+          mkdir -p out
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/chiave.jks" --ks-pass env:APK_PASSWORD --key-pass env:APK_PASSWORD --ks-key-alias super --out out/super-agente.apk "$RUNNER_TEMP/allineato.apk"
+          "$BT/apksigner" verify --print-certs out/super-agente.apk | head -3
       - name: Rinomina e controlla
         run: |
           mkdir -p out
-          cp android-guscio/android/app/build/outputs/apk/debug/app-debug.apk out/super-agente-prova.apk
+          [ -f out/super-agente.apk ] || cp android-guscio/android/app/build/outputs/apk/debug/app-debug.apk out/super-agente-prova.apk
           ls -la out
-          unzip -l out/super-agente-prova.apk | tail -3
       - uses: actions/upload-artifact@v4
-        with: { name: super-agente-prova-apk, path: out/super-agente-prova.apk }
+        with: { name: super-agente-apk, path: "out/*.apk" }
       - name: Pubblica nella pagina Releases
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release delete apk-prova --yes --cleanup-tag 2>/dev/null || true
-          gh release create apk-prova out/super-agente-prova.apk --title "APK di prova" --notes "APK di PROVA del guscio Android di Super Agente (chiave di debug). Si installa sul telefono scaricando questo file. L'app vera si aggiorna da sola come la PWA." --prerelease
+          N=${{ github.run_number }}
+          if [ -f out/super-agente.apk ]; then
+            gh release delete apk --yes --cleanup-tag 2>/dev/null || true
+            gh release create apk out/super-agente.apk --title "Super Agente (APK firmato)" --notes "APK FIRMATO di Super Agente: guscio $N. Si installa sopra la versione precedente senza perdere i dati. L'app vera si aggiorna da sola; questo file serve solo quando cambiano le parti native."
+          else
+            gh release delete apk-prova --yes --cleanup-tag 2>/dev/null || true
+            gh release create apk-prova out/super-agente-prova.apk --title "APK di prova" --notes "APK di PROVA del guscio Android di Super Agente (chiave di debug): guscio $N. Non si installa sopra le versioni precedenti: serve l'APK firmato." --prerelease
+          fi

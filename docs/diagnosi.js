@@ -42,7 +42,7 @@
     // — Dati
     let idb = false; try { idb = !!window.indexedDB; } catch (e) { /* no */ }
     P("Dati", "Archivio dei documenti e della Biblioteca (IndexedDB)", idb, idb ? "disponibile" : "mancante", "");
-    let pers = false; try { pers = !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch (e) { /* no */ }
+    let pers = false; try { pers = !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()) || !!(window.NativoApk && window.NativoApk.nativo); } catch (e) { /* no */ }
     P("Dati", "Archivio protetto (il telefono non lo cancella)", pers, pers ? "protetto" : "non protetto: tocca «Proteggi» in IA sul telefono" + (localStorage.getItem("apk_persist") === "0" ? " (nell'APK la richiesta automatica è stata rifiutata: la copia di sicurezza è il paracadute)" : ""), "Copia di sicurezza (.zip) regolare.");
     let q = ""; try { const e = await navigator.storage.estimate(); q = `${Math.round(e.usage / 1048576)} MB usati su ${Math.round(e.quota / 1073741824)} GB`; } catch (e) { /* no */ }
     P("Dati", "Spazio disponibile", !!q, q || "non misurabile", "");

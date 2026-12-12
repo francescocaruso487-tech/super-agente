@@ -1208,3 +1208,6 @@ Il backup non contiene le chiavi IA (per scelta). Nuovo «Manda le chiavi (cifra
 
 ## v305 — 12/12/2026 — APK: widget, notifiche locali, voce e archivio
 Ondata 2 dell'APK: widget «Il tuo studio» (Java nel guscio, legge il riassunto scritto dalla Home, senza nomi di clienti), promemoria locali per le scadenze (un'ora prima se c'è l'ora, alle 8 altrimenti), archivio protetto richiesto da solo nell'APK, invito a scaricare Piper quando manca la voce del telefono, Diagnosi che riconosce le notifiche native. Prova nativo_apk.py.
+
+## v306 — 12/12/2026 — APK: avviso nuovo APK, firma, Proteggi
+Avviso «C'è un nuovo APK» in Home (controlla le Releases, numero del guscio = versionCode), workflow che firma con chiave fissa cifrata (segreto APK_PASSWORD) e pubblica l'APK firmato nella release «apk», «Proteggi» mostra sempre un esito (attesa massima 4 s, nell'APK i dati sono già nella memoria privata). Prova nativo_apk.py.

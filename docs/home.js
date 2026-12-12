@@ -121,7 +121,7 @@
 
   async function salute() {
     const el = $("#hm-sis"); if (!el) return; const R = [];
-    try { const p = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false; R.push(p ? "📌 Archivio protetto: il telefono non cancella i tuoi dati" : "📌 Archivio non ancora protetto: tocca «Proteggi» in IA sul telefono"); } catch (e) {}
+    try { const p = (navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false) || !!(window.NativoApk && window.NativoApk.nativo); R.push(p ? "📌 Archivio protetto: il telefono non cancella i tuoi dati" : "📌 Archivio non ancora protetto: tocca «Proteggi» in IA sul telefono"); } catch (e) {}
     try { const s = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (s && s.usage != null) R.push(`💾 Spazio usato dall'app: ${(s.usage / 1048576).toFixed(0)} MB${s.quota ? ` su ${(s.quota / 1073741824).toFixed(0)} GB disponibili` : ""}`); } catch (e) {}
     const ag = ($("#aggiornato") || {}).textContent || "";
     R.push(`🔄 Versione ${esc(window.VERSIONE_APP || "?")}${ag && !/Caricamento/.test(ag) ? " · " + esc(ag.replace(/\s*·.*$/, "")) : ""}`);
@@ -142,6 +142,8 @@
     return { ord: b2, off, mio: !!(c && c.ord) };
   }
 
+  // 🔄 v306: nell'APK, se c'è un guscio più nuovo (parti native cambiate) un riquadro lo dice con il tasto per scaricarlo
+  function bannerApk() { const n = window.NativoApk && window.NativoApk.nativo && window.NativoApk.nuovoApk && window.NativoApk.nuovoApk(); return n ? `<section class="hm-w"><div class="hm-c"><p class="hm-riga">🔄 <b>C'è un nuovo APK</b> (guscio ${n.n}, tu hai il ${n.mio}): serve per le novità native. Le novità dell'app arrivano già da sole.</p><button class="mini on" data-hm-apk>Scarica e installa</button></div></section>` : ""; }
   function disegna() {
     const box = $("#home-box"); if (!box) return;
     const S = studio(), O = ordine(S), attivo = document.activeElement && document.activeElement.id === "hm-q";
@@ -153,7 +155,7 @@
     }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
-    box.innerHTML = chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
       + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
     if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
   }
@@ -192,6 +194,8 @@
     try { sr.start(); } catch (e) { sr = null; btn.classList.remove("on"); btn.textContent = "🎤"; }
   }
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "hm-q") bozzaBarra = e.target.value; });
+  window.addEventListener("apk-nuovo", () => { try { disegna(); } catch (e) { /* mai fermare la Home */ } });
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-hm-apk]") && window.NativoApk) window.NativoApk.scaricaApk(); });
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-mic], #home-box [data-hm-appr], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
     if (!t) return;

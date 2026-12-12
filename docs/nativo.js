@@ -18,6 +18,23 @@
   }
   window.NativoApk = { nativo, plugin, salva, disponibile: (n) => !!plugin(n) };
   if (!nativo) return;
+
+  // 🔄 v306: avviso «c'è un nuovo APK»: il guscio ha un numero (versionCode = numero della costruzione); la pagina Releases dice qual è l'ultimo.
+  // Le versioni dell'app web arrivano da sole (il guscio carica il sito): l'APK nuovo serve solo quando cambiano le parti native.
+  const REPO = "francescocaruso487-tech/super-agente";
+  window.NativoApk.nuovoApk = () => { try { return JSON.parse(localStorage.getItem("apk_nuovo") || "null"); } catch (e) { return null; } };
+  window.NativoApk.controllaApk = async function () {
+    const App = plugin("App"); if (!App) return null;
+    const mio = +((await App.getInfo()).build || 0); let ult = null;
+    for (const tag of ["apk", "apk-prova"]) {
+      try { const r = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`); if (!r.ok) continue; const j = await r.json(), m = String(j.body || "").match(/guscio (\d+)/), a = (j.assets || []).find((x) => /\.apk$/.test(x.name)); if (m && a) { ult = { n: +m[1], url: a.browser_download_url, tag }; break; } } catch (e) { /* senza rete */ }
+    }
+    localStorage.setItem("apk_ctrl", String(Date.now()));
+    if (ult && ult.n > mio) localStorage.setItem("apk_nuovo", JSON.stringify({ ...ult, mio })); else localStorage.removeItem("apk_nuovo");
+    return window.NativoApk.nuovoApk();
+  };
+  window.NativoApk.scaricaApk = async function () { const n = window.NativoApk.nuovoApk(), B = plugin("Browser"); if (!n) return; if (B) await B.open({ url: n.url }); else window.open(n.url, "_blank"); };
+  setTimeout(() => { if (Date.now() - (+localStorage.getItem("apk_ctrl") || 0) > 6 * 36e5) window.NativoApk.controllaApk().then(() => { window.dispatchEvent(new Event("apk-nuovo")); }).catch(() => {}); }, 9000);
   // archivio protetto: nell'APK si chiede da soli, una volta per avvio (se il telefono rifiuta, lo diciamo nella Diagnosi)
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then((v) => { try { localStorage.setItem("apk_persist", v ? "1" : "0"); } catch (e) { /* pieno */ } }).catch(() => {}); } catch (e) { /* no */ }
   // widget e notifiche: la Home passa il riassunto dello studio (senza nomi di clienti) e qui diventa widget sulla schermata Home + promemoria locali

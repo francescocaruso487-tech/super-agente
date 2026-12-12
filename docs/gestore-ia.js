@@ -49,7 +49,7 @@
     if (!b("#gi-ov")) return;
     const l = L(); if (b("[data-gi-x]")) { chiudi(); return; }
     if (b("[data-gi-ric]")) { S.msg = ""; await leggi(); render(); return; }
-    if (b("[data-gi-tieni]")) { const ok = await l.tieni(); S.msg = ok ? "Dati protetti: il browser non li cancella da solo." : "Il browser non ha concesso la protezione: succede se l'app non è installata sulla schermata Home."; await leggi(); render(); return; }
+    if (b("[data-gi-tieni]")) { S.msg = "Controllo…"; render(); const ok = await l.tieni(), apk = !!(window.NativoApk && window.NativoApk.nativo); S.msg = ok ? (apk ? "Protetti: nell'app Android i dati stanno nella memoria privata dell'app e Android non li cancella da solo (si perdono solo se disinstalli l'app o cancelli i dati da Impostazioni). Ogni tanto fai la copia di sicurezza." : "Dati protetti: il browser non li cancella da solo.") : "Il telefono non ha concesso la protezione: succede se l'app non è installata sulla schermata Home. Nessun danno: fai ogni tanto la copia di sicurezza (.zip)."; await leggi(); render(); return; }
     const u = b("[data-gi-usa]"); if (u) {
       const id = u.dataset.giUsa, x = l.cat.find((y) => y.id === id);
       try { await l.scegli(id); localStorage.setItem("loc_grande", "1"); S.m[id] = S.dentro[id] ? "Metto in uso…" : "Scarico il modello (può volerci qualche minuto)…"; render();

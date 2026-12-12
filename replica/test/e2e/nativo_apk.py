@@ -3,9 +3,9 @@
 from playwright.sync_api import sync_playwright
 U="http://localhost:8924/index.html"
 INIT="""window.__sh=[];window.__fs=[];
-window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>['Filesystem','Share','FilePicker','Preferences','LocalNotifications'].includes(n),
+window.Capacitor={isNativePlatform:()=>true,isPluginAvailable:n=>['Filesystem','Share','FilePicker','Preferences','LocalNotifications','App','Browser'].includes(n),
  registerPlugin:n=>({writeFile:async o=>{__fs.push(['w',o.path,o.data.length]);return {uri:'file:///cache/'+o.path}},appendFile:async o=>{__fs.push(['a',o.path,o.data.length])},
- share:async o=>{__sh.push(o)},pickFiles:async()=>({files:[]}),set:async o=>{__pr=o},checkPermissions:async()=>({display:'granted'}),requestPermissions:async()=>({display:'granted'}),getPending:async()=>({notifications:[]}),cancel:async()=>{},schedule:async o=>{__ln=o.notifications}})};window.__pr=null;window.__ln=null;"""
+ share:async o=>{__sh.push(o)},pickFiles:async()=>({files:[]}),set:async o=>{__pr=o},getInfo:async()=>({build:'3'}),open:async o=>{__ap=o.url},checkPermissions:async()=>({display:'granted'}),requestPermissions:async()=>({display:'granted'}),getPending:async()=>({notifications:[]}),cancel:async()=>{},schedule:async o=>{__ln=o.notifications}})};window.__pr=null;window.__ap=null;window.__ln=null;"""
 ko=0
 def ok(c,t):
     global ko; print(("  ✓ " if c else "  ✗ ")+t); ko+= (not c)
@@ -26,6 +26,13 @@ with sync_playwright() as p:
     w=pg.evaluate("__pr && JSON.parse(__pr.value)")
     ok(w and w["righe"][0]=="3 pratiche aperte" and "Rossi" not in str(w),"il widget riceve il riassunto senza nomi di clienti")
     ok(pg.evaluate("__ln && __ln.length")==1 and pg.evaluate("__ln[0].body")=="Consegna CILA","la scadenza diventa un promemoria locale")
+    pg.route("https://api.github.com/repos/**",lambda r: r.fulfill(status=200,content_type="application/json",headers={"access-control-allow-origin":"*"},body='{"body":"APK FIRMATO guscio 7. ok","assets":[{"name":"super-agente.apk","browser_download_url":"https://x.test/super-agente.apk"}]}'))
+    n=pg.evaluate("NativoApk.controllaApk()")
+    ok(n and n["n"]==7 and n["mio"]==3,"il guscio 7 è più nuovo del 3: avviso «nuovo APK»")
+    pg.evaluate("window.dispatchEvent(new Event('apk-nuovo'))"); pg.wait_for_timeout(400)
+    ok(pg.evaluate("!!document.querySelector('[data-hm-apk]')"),"in Home compare il riquadro con il tasto per scaricare")
+    pg.evaluate("document.querySelector('[data-hm-apk]').click()"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("__ap")=="https://x.test/super-agente.apk","il tasto apre il download dell'APK")
     ok(not errs,"nessun errore di pagina "+str(errs[:2]))
     b.close()
 raise SystemExit(1 if ko else 0)

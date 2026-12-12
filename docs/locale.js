@@ -216,9 +216,10 @@
   // 📦 spazio del telefono: quanto usa l'app e richiesta di tenere i dati «per sempre» (il browser non li cancella se manca spazio)
   async function spazio() {
     const s = navigator.storage || {}, est = s.estimate ? await s.estimate().catch(() => ({})) : {};
-    return { usato: est.usage || 0, quota: est.quota || 0, fisso: s.persisted ? await s.persisted().catch(() => false) : false };
+    return { usato: est.usage || 0, quota: est.quota || 0, fisso: (s.persisted ? await s.persisted().catch(() => false) : false) || !!(window.NativoApk && window.NativoApk.nativo) };
   }
-  async function tieni() { const s = navigator.storage || {}; return s.persist ? !!(await s.persist().catch(() => false)) : false; }
+  // v306: nella WebView dell'APK persist() può non rispondere mai: dopo 4 secondi si decide da soli (nell'APK i dati stanno già nella memoria privata dell'app)
+  async function tieni() { const s = navigator.storage || {}, apk = !!(window.NativoApk && window.NativoApk.nativo); let ok = false; if (s.persist) ok = await Promise.race([s.persist().then((v) => !!v, () => false), new Promise((r) => setTimeout(() => r(false), 4000))]); return ok || apk; }
   // 🔋 gestore delle risorse (idea ChatGPT «Device Intelligence Manager»): i lavori pesanti fatti da soli (abbinamenti, IA locale
   // automatica) aspettano se la batteria è sotto il 20% e il telefono non è in carica. Le domande di Francesco partono sempre.
   let BAT = null;
