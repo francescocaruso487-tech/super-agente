@@ -33,6 +33,7 @@
     { g: "Sul telefono", id: "regole", n: "Regole automatiche", f: "Avvisi «se succede X» su scadenze, pratiche ferme e novità, quando l'app è aperta.", mod: "Regole", alt: "Ufficio H24, sentinelle, Telegram" },
     { g: "Sul telefono", id: "cassaforte", n: "Cassaforte delle chiavi", f: "Cifra le chiavi delle IA con una parola d'ordine; chiusa, nel telefono non restano in chiaro.", mod: "Cassaforte", alt: "Chiavi in chiaro come prima" },
     { g: "Sul telefono", id: "rapporto", n: "Rapporto di zona", f: "Luogo, vincoli, piani, novità, sentenze e appalti di una pratica in un solo rapporto, con ciò che non è verificato.", mod: "Rapporto", alt: "Scheda completa della mappa" },
+    { g: "Sul telefono", id: "wiki", n: "Wiki della Biblioteca", f: "Collega documenti, norme citate, Comuni e pratiche; mostra le norme che mancano e scarica la pagina .md.", mod: "Wiki", alt: "Biblioteca dello studio" },
     { g: "Sul telefono", id: "backup", n: "Backup completo", f: "Un file .zip con pratiche, allegati, foto dei sopralluoghi e Biblioteca, con ripristino.", mod: "Backup", alt: "Copia di sicurezza dello Studio (.json)" },
     { g: "Sul telefono", id: "approvazioni", n: "Azioni da approvare", f: "Le proposte dei moduli automatici: approvi o rifiuti, tutto nel registro.", mod: "Approvazioni", alt: "Avvisi e notifiche" },
     { g: "Sul telefono", id: "missioni", n: "Missioni", f: "Controlli periodici sul web che ti avvisano solo se la novità è importante (max 4 al giorno).", mod: "Missioni", alt: "Regole automatiche" },

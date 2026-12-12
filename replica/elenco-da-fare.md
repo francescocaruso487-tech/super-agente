@@ -6,7 +6,7 @@ Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/
 **Regola per chi lavora sull'app:** a ogni versione aggiorna questo file (cambia lo stato, scrivi la versione, aggiungi le voci nuove) PRIMA del commit, insieme al blocco in `replica/lavoro.md`.
 
 Stati: **FATTO vNNN** · **PARZIALE** (cosa c'è, cosa manca) · **IN CORSO** · **DA FARE** · **IDEA** (solo se serve, non installabile o rimandata) · **SCARTATA** (con il motivo) · **DA PROVARE** (pubblicata ma serve il telefono vero).
-Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v262 (11/12/2026).
+Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v263 (11/12/2026).
 
 ---
 ## 1. Le 41 idee delle chat ChatGPT (doc analisi, tabelle 1-41)
@@ -160,7 +160,7 @@ Fonte: analisi ChatGPT sulla v258 (cervello centrale, orchestratore, eventi, MCP
 | Backup completo con foto e allegati (zip) | FATTO v261 | Altro → Backup completo (`backup.js`): pratiche, allegati, foto del sopralluogo, Biblioteca; chiavi escluse; zip NON cifrato (cifratura DA FARE); ripristino aggiunge solo ciò che manca; il vecchio .json resta |
 | Cifratura di pratiche e documenti | DA FARE | Oggi solo le chiavi (v244) |
 | Archivio versioni dei documenti | FATTO v262 | Biblioteca: stesso nome = nuova versione, la vecchia resta in archivio e non entra nelle ricerche; «Cosa è cambiato», «Rimetti in uso»; togliendo l'ultima torna in uso la precedente |
-| Registro dei collegamenti tra moduli / Wiki della Biblioteca | DA FARE | Grafo della conoscenza: idea da WeKnora |
+| Registro dei collegamenti tra moduli / Wiki della Biblioteca | FATTO v263 | Altro → Wiki della Biblioteca (`wiki.js`): norme citate nei testi (D.P.R., D.Lgs., L., L.R., D.M.), documenti collegati, Comuni+pratiche, norme citate ma mancanti, documenti senza collegamenti, pagina .md con [[link]]. Solo parole chiave, niente IA. Da fare: sentenze citate, collegare anche i messaggi delle pratiche |
 | Gestore dei modelli locali (spazio, RAM, caldo) | DA FARE | |
 | Valutazione delle IA (idea Promptfoo/Phoenix) | IDEA | Prove con IA vere servono chiavi; da valutare in Actions |
 | Radar con graduatoria automatica (licenza, Android, offline, costi) | DA FARE | Estendere `scripts/radar.py` |
