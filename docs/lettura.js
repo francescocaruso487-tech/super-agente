@@ -73,7 +73,7 @@
   }
   async function avvia(id, nome, ris) {
     const S = tts(); L.msg = "";
-    if (!S && !usaPiper()) { L.F = []; L.msg = "Questo telefono non ha la lettura a voce nel browser."; barra(); return; }
+    if (!S && !usaPiper()) { L.F = []; L.msg = window.VocePiper && window.VocePiper.supportato() && !window.VocePiper.installata() ? "Questo telefono non ha una voce italiana: tocca «Scarica la voce migliore (~60 MB)» qui sotto, una volta sola, e poi legge anche senza internet." : "Questo telefono non ha la lettura a voce nel browser."; barra(); return; }
     if (window.BIBLIO && window.BIBLIO.leggibile) {
       const P = await window.BIBLIO.leggibile(id); L.F = frasi(P);
     }

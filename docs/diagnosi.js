@@ -43,15 +43,15 @@
     let idb = false; try { idb = !!window.indexedDB; } catch (e) { /* no */ }
     P("Dati", "Archivio dei documenti e della Biblioteca (IndexedDB)", idb, idb ? "disponibile" : "mancante", "");
     let pers = false; try { pers = !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch (e) { /* no */ }
-    P("Dati", "Archivio protetto (il telefono non lo cancella)", pers, pers ? "protetto" : "non protetto: tocca «Proteggi» in IA sul telefono", "Copia di sicurezza (.zip) regolare.");
+    P("Dati", "Archivio protetto (il telefono non lo cancella)", pers, pers ? "protetto" : "non protetto: tocca «Proteggi» in IA sul telefono" + (localStorage.getItem("apk_persist") === "0" ? " (nell'APK la richiesta automatica è stata rifiutata: la copia di sicurezza è il paracadute)" : ""), "Copia di sicurezza (.zip) regolare.");
     let q = ""; try { const e = await navigator.storage.estimate(); q = `${Math.round(e.usage / 1048576)} MB usati su ${Math.round(e.quota / 1073741824)} GB`; } catch (e) { /* no */ }
     P("Dati", "Spazio disponibile", !!q, q || "non misurabile", "");
     // — Offline e aggiornamenti
     P("Offline", "Funzionamento senza rete (Service Worker)", "serviceWorker" in navigator, ("serviceWorker" in navigator ? (navigator.serviceWorker.controller ? "attivo" : "registrato, parte al prossimo avvio") : "mancante"), "Nel guscio APK l'app si apre anche senza rete con la copia in memoria.");
     P("Offline", "Mappe senza internet", idb && ("caches" in window), "usa l'archivio dell'app", "");
     // — Avvisi e collegamento
-    const nt = "Notification" in window;
-    P("Avvisi", "Notifiche dell'app", nt, nt ? "permesso: " + Notification.permission : "non disponibili nel visore", "Le notifiche ntfy e Telegram arrivano comunque (app separate). Nel guscio: notifiche locali native.");
+    const nt = "Notification" in window, LN = window.NativoApk && window.NativoApk.disponibile("LocalNotifications");
+    P("Avvisi", "Notifiche dell'app", nt || LN, LN ? "notifiche locali native del guscio (scadenze e agenda)" : nt ? "permesso: " + Notification.permission : "non disponibili nel visore", "Le notifiche ntfy e Telegram arrivano comunque (app separate). Nel guscio: notifiche locali native.");
     P("Avvisi", "Posizione GPS (sopralluogo)", !!navigator.geolocation, navigator.geolocation ? "disponibile" : "mancante", "Posizione scelta sulla mappa.");
     P("Avvisi", "Condividere e incollare", !!(navigator.share || navigator.clipboard), [navigator.share ? "condividi" : "", navigator.clipboard ? "appunti" : ""].filter(Boolean).join(" + ") || "mancanti", "Copia manuale del testo.");
     P("Avvisi", "Ricevere file condivisi da altre app Android", true, "dichiarato nel manifest (share target)", "Nel guscio: ricezione nativa.");

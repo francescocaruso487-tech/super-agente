@@ -145,6 +145,7 @@
   function disegna() {
     const box = $("#home-box"); if (!box) return;
     const S = studio(), O = ordine(S), attivo = document.activeElement && document.activeElement.id === "hm-q";
+    if (window.NativoApk && window.NativoApk.sincronizza && S) window.NativoApk.sincronizza(S);
     if (pers) {
       box.innerHTML = `<div class="hm-w"><h3>Personalizza la Home</h3><p class="hm-riga">Accendi o spegni i riquadri e spostali con le frecce.</p>${O.ord.map((k, i) => `<div class="hm-pr"><label><input type="checkbox" data-hm-on="${k}"${O.off.includes(k) ? "" : " checked"}> ${esc(NOMI[k])}</label><span><button class="mini" data-hm-su="${i}" aria-label="Su"${i ? "" : " disabled"}>↑</button><button class="mini" data-hm-giu="${i}" aria-label="Giù"${i < O.ord.length - 1 ? "" : " disabled"}>↓</button></span></div>`).join("")}
         <div class="hm-es"><button class="chip" data-hm-auto>Ordine automatico</button><button class="chip on" data-hm-fine>Fatto</button></div></div>`;

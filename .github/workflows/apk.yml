@@ -36,6 +36,28 @@ jobs:
           open(p, "w", encoding="utf-8").write(s)
           print(s)
           PY
+      - name: Widget «Il tuo studio» e notifiche locali (parti native)
+        working-directory: android-guscio
+        run: |
+          d=android/app/src/main
+          mkdir -p $d/java/it/superagente/studio $d/res/layout $d/res/xml $d/res/drawable
+          cp nativo/WidgetStudio.java $d/java/it/superagente/studio/
+          cp nativo/widget_studio.xml $d/res/layout/
+          cp nativo/widget_studio_info.xml $d/res/xml/
+          cp nativo/widget_sfondo.xml $d/res/drawable/
+          python3 - <<'PY'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          rec = """
+              <receiver android:name=".WidgetStudio" android:exported="true" android:label="Il tuo studio">
+                  <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                  <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_studio_info" />
+              </receiver>
+          """
+          if "WidgetStudio" not in s:
+              s = s.replace("</application>", rec + "</application>")
+          open(p, "w", encoding="utf-8").write(s)
+          PY
       - name: Accetta le licenze dell'SDK Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Costruisci l'APK

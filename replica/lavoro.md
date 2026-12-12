@@ -1205,3 +1205,6 @@ Nell'APK la WebView non scaricava i file blob e non apriva il selettore: nuovo n
 
 ## v304 — 12/12/2026 — Chiavi IA nell'APK, cifrate
 Il backup non contiene le chiavi IA (per scelta). Nuovo «Manda le chiavi (cifrate)» nel pannello del backup: pacchetto cifrato (PBKDF2+AES-GCM, parola d'ordine scelta da Francesco) con chiavi, indirizzo del ponte e password dell'ufficio, passa dal ponte con codice SK1|…; nell'altra app si incolla il codice, si scrive la stessa parola e «Prendi dal ponte». Prova chiavi_pacchetto.py.
+
+## v305 — 12/12/2026 — APK: widget, notifiche locali, voce e archivio
+Ondata 2 dell'APK: widget «Il tuo studio» (Java nel guscio, legge il riassunto scritto dalla Home, senza nomi di clienti), promemoria locali per le scadenze (un'ora prima se c'è l'ora, alle 8 altrimenti), archivio protetto richiesto da solo nell'APK, invito a scaricare Piper quando manca la voce del telefono, Diagnosi che riconosce le notifiche native. Prova nativo_apk.py.

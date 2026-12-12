@@ -18,6 +18,29 @@
   }
   window.NativoApk = { nativo, plugin, salva, disponibile: (n) => !!plugin(n) };
   if (!nativo) return;
+  // archivio protetto: nell'APK si chiede da soli, una volta per avvio (se il telefono rifiuta, lo diciamo nella Diagnosi)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then((v) => { try { localStorage.setItem("apk_persist", v ? "1" : "0"); } catch (e) { /* pieno */ } }).catch(() => {}); } catch (e) { /* no */ }
+  // widget e notifiche: la Home passa il riassunto dello studio (senza nomi di clienti) e qui diventa widget sulla schermata Home + promemoria locali
+  let ultima = "";
+  window.NativoApk.sincronizza = async function (S) {
+    if (!S) return;
+    const righe = [S.aperte + " pratiche aperte"].concat(S.scadute.length ? [S.scadute.length + " scadenze passate"] : [], S.settimana.slice(0, 4).map((c) => String(c.d || "").slice(5, 10).split("-").reverse().join("/") + (c.h ? " " + c.h : "") + " · " + String(c.t || "").slice(0, 48)));
+    const sig = JSON.stringify([righe, S.settimana.map((c) => [c.d, c.h, c.t])]); if (sig === ultima) return; ultima = sig;
+    const Pr = plugin("Preferences"); if (Pr) { try { await Pr.set({ key: "widget_testo", value: JSON.stringify({ titolo: "Il tuo studio", righe, agg: Date.now() }) }); } catch (e) { /* senza widget */ } }
+    const LN = plugin("LocalNotifications"); if (!LN || localStorage.getItem("apk_notifiche") === "no") return;
+    try {
+      let pm = await LN.checkPermissions(); if (pm.display === "prompt" || pm.display === "prompt-with-rationale") pm = await LN.requestPermissions(); if (pm.display !== "granted") return;
+      const pend = await LN.getPending(); if (pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
+      const ora = Date.now(), N = [];
+      S.settimana.slice(0, 40).forEach((c, i) => {
+        const [a, m, g] = String(c.d || "").split("-").map(Number); if (!a) return;
+        const [hh, mm] = c.h ? String(c.h).split(":").map(Number) : [8, 0], quando = new Date(a, m - 1, g, hh || 8, mm || 0);
+        if (c.h) quando.setHours(quando.getHours() - 1); // con l'ora: un'ora prima
+        if (quando.getTime() > ora + 60000) N.push({ id: 1000 + i, title: "📅 Scadenza", body: String(c.t || "").slice(0, 80), schedule: { at: quando, allowWhileIdle: true } });
+      });
+      if (N.length) await LN.schedule({ notifications: N });
+    } catch (e) { /* le notifiche restano quelle di ntfy/Telegram */ }
+  };
   const orig = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
     if (this.hasAttribute("download") && /^(blob:|data:)/.test(this.href)) {
