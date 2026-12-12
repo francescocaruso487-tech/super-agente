@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "276"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "277"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1174,9 +1174,25 @@ window.renderTutto = renderTutto;
 // Funziona con una "sentinella" nella cronologia: il tasto la consuma, l'app fa un passo indietro e la rimette.
 let uscitaAperta = false;
 function armaIndietro() { if (uscitaAperta) return; if (!(history.state && history.state.rbg)) history.pushState({ rbg: 1 }, ""); }
+// v276: chiude l'ultimo pannello aperto (le schermate a tutto schermo .sk-ov dei moduli, il foglio dei colori, le aree di Altro).
+function chiudiPannelloAperto() {
+  const ovs = [...document.querySelectorAll(".sk-ov")].filter((o) => o.isConnected);
+  const o = ovs[ovs.length - 1];
+  if (o) {
+    const x = o.querySelector('[aria-label^="Chiudi"]');
+    if (x) x.click(); else { o.remove(); document.body.style.overflow = ""; }
+    return true;
+  }
+  const sh = document.getElementById("tema-sheet");
+  if (sh && !sh.hidden) { const bg = sh.querySelector(".sheet-bg"); if (bg) bg.click(); return true; }
+  const alt = document.getElementById("tab-altro");
+  if (alt && alt.classList.contains("active") && window.Altro && window.Altro.inArea && window.Altro.inArea()) { window.Altro.mostraHub(); return true; }
+  return false;
+}
 function unPassoIndietro() {
   if (window.Visore && window.Visore.aperto && window.Visore.chiudi()) return true; // v223 visore foto/PDF
   if (window.chiudiFirma && window.chiudiFirma()) return true;
+  if (chiudiPannelloAperto()) return true; // v276 tutti i pannelli (.sk-ov), fogli e finestre: un livello per volta
   if (window.Mappa && window.Mappa.aperta && (window.Mappa.indietro ? window.Mappa.indietro() : window.Mappa.chiudi())) return true;
   if (window.VERIFICHE && window.VERIFICHE.chiudi()) return true; // v227 verifiche e controlli
   if (window.BIBLIO && window.BIBLIO.chiudi()) return true; // v230 biblioteca
