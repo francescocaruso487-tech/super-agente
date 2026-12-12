@@ -21,7 +21,7 @@
       "--accent-soft": hsl(h, n * .9, 88), "--ink-accent": hsl(h, s, 38), "--brand": hsl(h, s, 42), "--shadow": "0 1px 2px rgba(0,0,0,.03)", "--nav": hsl(h, g, 100) + " / .85"
     };
     for (const k in v) r.setProperty(k, v[k]);
-    r.setProperty("color-scheme", dark ? "dark" : "light");
+    r.setProperty("color-scheme", dark ? "dark" : "light"); document.documentElement.classList.toggle("sc", dark);
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.content = dark ? hsl(h, g, 8) : hsl(h, g, 96.5);
     document.body && document.body.classList.toggle("scuro", dark);

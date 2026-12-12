@@ -1276,3 +1276,31 @@ html .ol-viewport,.bim-c{touch-action:none}
 .um-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line,#dde3ee);margin:6px 0}
 .um-bar .um-p{background:#2e8b57}.um-bar .um-n{background:#c0392b}
 .um-tit{display:block;font-size:.8rem;margin:2px 0;line-height:1.3}
+
+
+/* v273 — Altro a indice: ricerca, recenti, aree a riquadri tinti (una tinta per area, solo variabile --h) */
+.al-tile,.al-chip,.al-testa{--al-bg:hsl(var(--h,215) 70% 93%);--al-fg:hsl(var(--h,215) 60% 32%)}
+.sc .al-tile,.sc .al-chip,.sc .al-testa{--al-bg:hsl(var(--h,215) 32% 22%);--al-fg:hsl(var(--h,215) 75% 80%)}
+.al-cerca{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px;margin:0 0 14px;height:50px;color:var(--mute)}
+.al-cerca input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:calc(16px*var(--ts,1));min-width:0;outline:none;height:100%}
+.al-tit{font-size:calc(13px*var(--ts,1));font-weight:600;color:var(--mute);margin:18px 6px 8px;letter-spacing:0}
+.al-rec{display:flex;gap:8px;overflow-x:auto;padding:0 2px 4px;scrollbar-width:none}.al-rec::-webkit-scrollbar{display:none}
+.al-chip{flex:none;display:flex;align-items:center;gap:8px;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:calc(14px*var(--ts,1));font-weight:500;padding:6px 14px 6px 6px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer;touch-action:manipulation}
+.al-ico{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--al-bg);color:var(--al-fg);flex:none}
+.al-chip .al-ico{width:30px;height:30px;border-radius:50%}
+.al-ico .ic{width:20px;height:20px}
+.al-griglia{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.al-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:0;background:var(--card);color:var(--ink);font:inherit;padding:14px;border-radius:22px;box-shadow:var(--shadow);cursor:pointer;min-height:118px;touch-action:manipulation;animation:alIn .38s var(--out,ease) both;animation-delay:calc(var(--i,0)*28ms);transition:transform .18s var(--out,ease)}
+.al-tile:active,.al-chip:active{transform:scale(.97)}
+.al-tile .al-ico{width:44px;height:44px;border-radius:15px;margin-bottom:auto}
+.al-tile .al-ico .ic{width:24px;height:24px}
+.al-tile b{font-size:calc(15px*var(--ts,1));font-weight:600;line-height:1.2}
+.al-tile small{color:var(--mute);font-size:calc(12.5px*var(--ts,1))}
+.al-indietro{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--accent-ink,var(--ink-accent));font:inherit;font-weight:600;padding:6px 4px;margin:0 0 6px;cursor:pointer}
+.al-testa{display:flex;align-items:center;gap:12px;margin:0 4px 14px}.al-testa h2{margin:0;font-size:calc(22px*var(--ts,1));font-weight:600;letter-spacing:-.01em}
+#altro-area:not([hidden]){animation:alIn .3s var(--out,ease) both}
+.al-vuoto{color:var(--mute);text-align:center;padding:24px 12px}
+@keyframes alIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.al-tile,#altro-area{animation:none}}
+.al-tile:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;gap:12px}.al-tile:last-child:nth-child(odd) .al-ico{margin:0}.al-tile:last-child:nth-child(odd) small{margin-left:auto}
+#altro-g .ui-ic{background:hsl(var(--h) 70% 93%);color:hsl(var(--h) 60% 32%)}.sc #altro-g .ui-ic{background:hsl(var(--h) 32% 22%);color:hsl(var(--h) 75% 80%)}

@@ -273,3 +273,10 @@ Cifratura di pratiche e documenti · backup .zip cifrato · controllo di integri
 
 ### Ordine di lavoro proposto (24 passi del piano)
 1 cervello centrale (orchestratore) → 2 sotto-agenti → 3 modelli/selettore → 4 esami IA → 5 barra universale → 6 motore documentale → 7 secondo cervello/Wiki → 8 contratti e dossier → 9 tabelle dallo scanner → 10 cantiere/registri → 11 documenti e rapporti automatici → 12 pianificazione → 13 automotive → 14 persona/famiglia → 15 azienda/personale → 16 competenze e assistenti di settore → 17 mappe/GIS nazionali → 18 normativa/sentenze → 19 H24 e regole → 20 Atlante tecnologie/Radar → 21 voce/lettura PDF → 22 3D e diagrammi → 23 ottimizzazione → 24 sicurezza.
+
+## 8. Ritocco grafico e navigazione (12/12, richiesto da Francesco: «grafica ancora semplice, tutto è finito in Altro»)
+| N. | Voce | Stato | Note |
+|---|---|---|---|
+| G1 | Altro a indice: ricerca strumenti, «Usati di recente», 9 aree a riquadri tinti (Pratiche e clienti, Documenti e Biblioteca, Cantiere e lavori, Mappa e territorio, Finanza e calcoli, Automazioni, Strumenti IA, Notizie e fonti, Impostazioni e sicurezza) | FATTO v273 (`altro.js`, prova `e2e/altro_hub.py`) | Le 41 voci sono le stesse di prima, solo spostate; una voce nuova non assegnata finisce in Impostazioni |
+| G2 | Linguaggio visivo comune (tinte per area, card, stati, animazioni leggere, tema chiaro/scuro) | IN CORSO v274 | Solo variabili e CSS, 0 KB di librerie |
+| G3 | Home/Studio/Notizie con lo stesso linguaggio dell'indice | DA FARE | Dopo G2 |

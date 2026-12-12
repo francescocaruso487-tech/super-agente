@@ -1078,3 +1078,8 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v272 — Ricerca universale nella barra (12/12)
 - Nuovo `docs/ricerca.js` (`window.Ricerca.ovunque`): «trova ovunque …» / «cerca tutto …» nella barra della Home cerca insieme in pratiche (titolo, note, fatti, compiti), Biblioteca (con pagina) e notizie, senza IA e senza richieste; «sismica» trova anche «sismico». Righe cliccabili (pratica, notizia, Biblioteca). Chip d'esempio «trova ovunque sismica». Prova `e2e/ricerca_ovunque.py` (porta 8911).
 - FunctionGemma (scelta dello strumento con un modello piccolo) NON integrato: dal container non si può scaricare né provare un modello sul telefono; resta DA PROVARE isolato, sul telefono di Francesco, prima di entrare nell'app.
+
+## v273 — Altro a indice per aree (12/12, ritocco grafico ondata 1)
+- Nuovo `docs/altro.js` (in `index.html` e in `SHELL` di `sw.js`): le 41 righe di «Altro» non cambiano e non si cancellano, vengono solo spostate dal codice in 9 aree (`AREE`). Ricerca in cima (titolo + descrizione), «Usati di recente» (chiave `altro_rec`, ultime 8, mostra 4), riquadri con una tinta per area (variabile `--h`), pagina d'area con «‹ Altro». Un tocco su «Altro» in basso riporta all'indice. Righe non assegnate finiscono in Impostazioni.
+- `theme.js` mette la classe `sc` su `<html>` quando il tema è scuro (serve alle tinte). Stili in fondo a `style.css` (blocco v273), animazioni spente con «riduci movimento».
+- Prova: `e2e/altro_hub.py` (porta 8931; con Chromium del container: `PW_CHROMIUM=/opt/pw-browsers/chromium`). Controlli fatti: 41 voci presenti, Biblioteca e Cantiere si aprono dalle aree, ricerca e «nessun risultato», guardia web e controlli_base verdi.
