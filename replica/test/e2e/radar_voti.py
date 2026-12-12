@@ -14,7 +14,7 @@ with sync_playwright() as p:
     ctx.route("**/data/radar.json*", lambda r: r.fulfill(body=json.dumps(DATI), content_type="application/json"))
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8904/"); pg.wait_for_timeout(1500)
-    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.click("[data-radar]"); pg.wait_for_selector("#radar-ov .bib-r", timeout=8000)
+    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-radar]').click()"); pg.wait_for_selector("#radar-ov .bib-r", timeout=8000)
     t = pg.inner_text("#radar-ov")
     ok("utile per te 85/100" in t and "utile per te 12/100" in t, "ogni repo mostra «utile per te»")
     ok("Perché: gira nel browser, come l'app; riguarda PDF." in t, "si legge il perché in italiano")

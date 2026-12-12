@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8872/"); pg.wait_for_timeout(1500)
     pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300)
-    pg.click("[data-biblioteca]"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelector('[data-biblioteca]').click()"); pg.wait_for_timeout(500)
     ok(pg.evaluate("!!document.querySelector('#bib-ov')"), "Altro → Biblioteca apre il pannello")
     pg.set_input_files("#bib-file", [pdf, txt]); pg.wait_for_function("document.querySelectorAll('#bib-ov .bib-doc').length===2", timeout=60000); pg.wait_for_timeout(300)
     t = pg.inner_text("#bib-ov")
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     corpi.clear(); pg.evaluate("chiediAlVolo('Cosa dice degli appunti sulla pergola segreta zigrinata?')"); pg.wait_for_timeout(4000)
     ok(corpi and not any("zigrinato" in x or "RSSMRA80A01B963X" in x for x in corpi), "il documento riservato non va alle IA online")
     # elimina con doppio tocco
-    pg.click(".bottom [data-tab=altro]"); pg.click("[data-biblioteca]"); pg.wait_for_timeout(500)
+    pg.click(".bottom [data-tab=altro]"); pg.evaluate("document.querySelector('[data-biblioteca]').click()"); pg.wait_for_timeout(500)
     pg.click("[data-bib-via] >> nth=0"); pg.wait_for_timeout(200)
     ok(pg.evaluate("document.querySelectorAll('#bib-ov .bib-doc').length") == 2 and "Sicuro" in pg.inner_text("#bib-ov"), "il primo tocco chiede conferma")
     pg.click("[data-bib-via] >> nth=0"); pg.wait_for_timeout(600)

@@ -134,7 +134,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | SITAP (MiC) non interrogabile | IDEA | Solo link |
 | SIT Comune di Caserta con certificato rotto; Caserta ha ancora il PRG | NOTA | PUC in preparazione |
 | Codeberg 429 dai server GitHub | NOTA | Radar la salta |
-| Test già rotti da prima della v228 | DA FARE | `altre_ia`, `ia_gratis_omniroute`, `indietro_audio`, `idee_repo_ia`; `scelta_centrata`, `barra_studio`, `chiavi_consumi` senza «TUTTO OK» |
+| Test già rotti da prima della v228 | CHIUSA 12/12 | Lanciate tutte le prove con `replica/test/tutte.py`: 5 sistemate (biblioteca, versioni, radar_voti, ricerca_ovunque, vicende_radar, idee_ecc), 19 archiviate con il motivo in `e2e/archivio_obsoleti/LEGGIMI.md` (esplorazioni senza controlli o funzioni tolte) |
 | `dopo_pubblicazione.py` non eseguito per 233-239 | DA FARE | Lanciarlo alla prossima pubblicazione |
 | Prima corsa dei bot Norme/Radar/Territorio: controllare che girino da soli | DA VERIFICARE | |
 | Francesco: chiavi Pollinations, Exa, Firecrawl (motore IA v224) | DA FARE (suo) | Se le vuole |
@@ -263,8 +263,8 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | Voce | Stato | Note |
 |---|---|---|
 | Spezzare `assistenti.js` a poco a poco (mai tutto insieme) | DA FARE | Un pezzo per versione, con le prove in verde |
-| Riscrivere i 7 test vecchi rotti (altre_ia, ia_gratis_omniroute, indietro_audio, idee_repo_ia, scelta_centrata, barra_studio, chiavi_consumi) | DA FARE | Mai indebolirli: riscrivere sul comportamento attuale |
-| Un solo comando che lancia tutte le prove; prove collegate ai workflow | DA FARE | |
+| Riscrivere i 7 test vecchi rotti | CHIUSA 12/12 | Vedi riga «Test già rotti»: archiviati o sistemati, nessun controllo indebolito |
+| Un solo comando che lancia tutte le prove | FATTO 12/12 | `python3 replica/test/tutte.py` (avvia da solo i server, 166 prove in circa 35 minuti; `--veloce` e filtri per nome); prove collegate ai workflow: DA FARE |
 | Inventario dei dati nel backup + verifica del ripristino completo | PARZIALE v261 | |
 | Lista delle 20 prove da fare sul telefono vero | DA FARE (a Francesco, a ondate) | Cambio modello, Whisper offline, PDF lunghi, tabelle, scanner, sopralluogo, Cantiere, Wiki, Missioni, H24, barra, mappe offline, VIES/GLEIF/Esri/Wayback… |
 

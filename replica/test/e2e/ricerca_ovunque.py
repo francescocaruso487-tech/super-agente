@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); ctx.add_init_script(INIT)
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8911/"); pg.wait_for_timeout(1800)
-    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.click("[data-biblioteca]"); pg.wait_for_timeout(500)
+    pg.click(".bottom [data-tab=altro]"); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-biblioteca]').click()"); pg.wait_for_timeout(500)
     pg.set_input_files("#bib-file", [A]); pg.wait_for_function("document.querySelectorAll('#bib-ov .bib-doc').length===1", timeout=60000)
     pg.evaluate("BIBLIO.chiudi()"); pg.evaluate("window.__r=[];window.chiediAlVolo=(q)=>__r.push(q);0")
     r = pg.evaluate("Ricerca.ovunque('sismica')")

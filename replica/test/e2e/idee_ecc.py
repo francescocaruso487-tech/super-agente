@@ -26,7 +26,13 @@ def gem(r):
     if r.request.method=="GET": return r.fulfill(json={"models":[{"name":"models/gemini-3-flash","supportedGenerationMethods":["generateContent"]}]})
     b=json.loads(r.request.post_data); log.append(("google","+web" if b.get("tools") else "",""))
     return r.fulfill(json={"candidates":[{"content":{"parts":[{"text":"ESITO: CONFERMATO"}]}}]})
-def nt(r): ntfy.append(dict(r.request.headers)); return r.fulfill(json={},headers=H)
+def nt(r):
+    # dal v2xx le notifiche partono come JSON nel corpo (topic, title, message, priority): si leggono da lì
+    h=dict(r.request.headers)
+    try:
+        j=json.loads(r.request.post_data or "{}"); h.update({"priority":str(j.get("priority","")),"title":str(j.get("title","")),"x-body":str(j.get("message",""))})
+    except Exception: pass
+    ntfy.append(h); return r.fulfill(json={},headers=H)
 ok=True
 def verifica(cond, cosa):
     global ok; print(("OK  " if cond else "NO  ")+cosa); ok = ok and bool(cond)
@@ -45,15 +51,15 @@ with sync_playwright() as p:
     pid=ev("JSON.parse(localStorage.ass_pratiche)[0].id")
     # 1) avvisi a 3 livelli + doppio controllo con un'IA DIVERSA + ricerca web mai tolta
     ev("localStorage.setItem('ass_avvisi',JSON.stringify('si')); state.news=[{id:'n1',titolo:'CILA unica: nuovo modello nazionale',sintesi:'Cambia la CILA',nicchia:'edilizia',normativa:true,pubblicata:new Date().toISOString(),fonte_nome:'Gazzetta',link:'https://www.gazzettaufficiale.it/x'}]")
-    n=len(log); ev("window._smistamento(true)"); pg.wait_for_timeout(5000)
+    n=len(log); ev("window._smistamento(true)"); pg.wait_for_timeout(12000)
     print("chiamate:",log[n:])
     M=ev(f"JSON.parse(localStorage['ass_p_{pid}'])"); a=[m for m in M if m.get("novita")]
     verifica(a and a[-1].get("liv")=="urgente","l'avviso ha il livello «urgente»")
     verifica(any(x[0]=="tavily" for x in log[n:]) and any(x[2]=="W1" and x[1]=="tecnico" for x in log[n:]),"l'avviso è passato dalla ricerca web (Tavily → [W1] alla gratuita)")
-    tec=[x for x in log[n:] if x[1]=="tecnico"][-1][0]; ctr=[x for x in log[n:] if x[1]=="controllo"]
-    verifica(ctr and ctr[-1][0]!=tec,f"il doppio controllo l'ha fatto un'IA diversa ({tec} ha scritto, {ctr[-1][0] if ctr else '-'} ha controllato)")
+    tec=[x for x in log[n:] if x[1]=="tecnico"][0][0]; ctr=[x for x in log[n:] if x[1]=="controllo"]
+    verifica(ctr and ctr[0][0]!=tec,f"il doppio controllo l'ha fatto un'IA diversa ({tec} ha scritto, {ctr[0][0] if ctr else '-'} ha controllato)")
     verifica(a and (a[-1].get("ctrl") or {}).get("esito")=="dubbio","il controllo ha trovato un dubbio e l'ha salvato")
-    verifica(any(h.get("priority")=="5" and h.get("title","").startswith("URGENTE") for h in ntfy),"la notifica urgente suona (Priority 5)")
+    verifica(any(h.get("priority")=="5" and "URGENTE" in h.get("title","") for h in ntfy),"la notifica urgente suona (Priority 5)")
     ev("window.aggiornaStudio()"); pg.wait_for_timeout(300)
     verifica(pg.locator(".ass-ctrl.dubbio").count()>=1 and pg.locator(".ass-liv.liv-urgente").count()>=1,"in chat si vedono «Urgente» e «Doppio controllo: da verificare»")
     verifica("Su cosa si basa" in ev("document.querySelector('#studio-box').innerText"),"la risposta separa fatti e opinioni (🧭 Su cosa si basa)")

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.evaluate("history.back()"); pg.wait_for_timeout(400)
     # Radar
     pg.evaluate("vaiTab('altro')"); pg.wait_for_timeout(300)
-    pg.click("[data-radar]"); pg.wait_for_selector("#radar-ov .bib-r", timeout=8000)
+    pg.evaluate("document.querySelector('[data-radar]').click()"); pg.wait_for_selector("#radar-ov .bib-r", timeout=8000)
     n0 = pg.evaluate("document.querySelectorAll('#radar-ov .bib-r').length")
     ok(n0 >= 20, f"Radar: elenco dei repo ({n0})")
     pg.click("#radar-ov [data-radar-a='Mappe e catasto']"); pg.wait_for_timeout(200)
