@@ -185,7 +185,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 2 | Sotto-agenti specialisti (idee da LangGraph, senza server) | PARZIALE v270: passi per tecnico + controllore con IA diversa; mancano ruoli cercatore/redattore | A | Nell'orchestratore: passi con ruoli (cercatore, controllore, redattore); il controllore è sempre un'IA diversa (`evita`) |
 | 3 | Selettore intelligente dei modelli (qualità, costo, italiano, ragionamento, vista, contesto, offline) | PARZIALE: gestore IA v264, staffetta v234, motore v224 | A | Manca il punteggio per mestiere e la scelta automatica per tipo di compito |
 | 4 | Esami settimanali automatici delle IA | FATTO v271 (esame ogni 7 giorni, storico, peso nel giro); mancano le domande per mestiere | A | Da fare: prove a calendario, storico e punteggi che alimentano il selettore (3). Promptfoo = solo idea di metodo (candidato A da provare isolato) |
-| 5 | Barra universale (comandi liberi, voce) | PARZIALE v267 (frasi libere senza IA) | A | Manca: scelta dello strumento con modello piccolo (FunctionGemma, prova isolata prima) e conferma azioni a rischio |
+| 5 | Barra universale (comandi liberi, voce) | PARZIALE v267/v272 (frasi libere, «incarico: …», «trova ovunque …»); FunctionGemma = DA PROVARE isolato sul telefono | A | Manca: scelta dello strumento con modello piccolo (FunctionGemma, prova isolata prima) e conferma azioni a rischio |
 | 6 | Risposte strutturate e verificabili: mai dire «fatto» se non eseguito | PARZIALE v268 (autodiagnosi, «verifica prima di dire fatto») | A | L'orchestratore (1) calcola lo stato dai passi veri, non dal testo dell'IA |
 | 7 | Ripresa intelligente dei lavori a metà (lato app) | FATTO v269 per gli Incarichi («Riprendi» rifà solo i passi non finiti); lavori a tappe v230+ | M | «Riprendi» rifà solo i passi non finiti |
 | 8 | Passo successivo automatico dopo l'approvazione | PARZIALE: coda approvazioni v267 | M | Collegare gli Incarichi alla coda: approvato → passo dopo |
@@ -198,7 +198,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 11 | Documenti scansionati letti con la visione dei modelli | PARZIALE (Gemini/modelli con immagini) | M | Dopo 9 |
 | 12 | Wiki semantica (sentenze, messaggi delle pratiche) | PARZIALE: Wiki v263 (norme, documenti, Comuni) | M | Manca: sentenze e messaggi; ricerca per significato (BGE-M3 = idea, da provare piccolo) |
 | 13 | Memoria permanente con fonte e data di validità | FATTO v238 (fatti con stato) + PARZIALE | M | Aggiungere la fonte a ogni fatto |
-| 14 | Ricerca universale | PARZIALE: cercaStoria, Biblioteca, Wiki | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
+| 14 | Ricerca universale | FATTO v272 per pratiche + Biblioteca + notizie (barra Home, «trova ovunque …»); Wiki e norme non ancora dentro | M | Una sola barra che cerca in pratiche, Biblioteca, Wiki, norme |
 | 15 | Dossier automatici | FATTO v246/v266 (dossier, rapporto di zona) | M | Da collegare all'orchestratore |
 | 16 | Lettura dei PDF a voce (italiano offline) | DA FARE | B | Piper/sherpa-onnx da provare isolato (già idea 9 della tornata ChatGPT) |
 

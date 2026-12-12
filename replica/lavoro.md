@@ -1074,3 +1074,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 - Lo storico degli esami (`ass_esami_storia`, ultime 12 volte) con ▲▼ rispetto all'esame prima nella tabella dei voti. Esame automatico una volta a settimana, 90 s dopo l'apertura, solo se l'app è libera, non è accesa la modalità riservata e l'interruttore «Esame ogni settimana» (`ass_esame_auto`, nelle chiavi) è sì. `window.EsamiIA`.
 - `punteggio(id)` del giro ora somma l'ultimo esame (entro 14 giorni), peso massimo ±0,15: le IA che sbagliano le domande note scendono nel giro. Prova `e2e/esami_settimana.py` (porta 8910).
 - Non fatto: esame per mestiere (domande di fisco, sicurezza ecc.) e scelta del modello per tipo di compito: resta nel punto 3 del piano.
+
+## v272 — Ricerca universale nella barra (12/12)
+- Nuovo `docs/ricerca.js` (`window.Ricerca.ovunque`): «trova ovunque …» / «cerca tutto …» nella barra della Home cerca insieme in pratiche (titolo, note, fatti, compiti), Biblioteca (con pagina) e notizie, senza IA e senza richieste; «sismica» trova anche «sismico». Righe cliccabili (pratica, notizia, Biblioteca). Chip d'esempio «trova ovunque sismica». Prova `e2e/ricerca_ovunque.py` (porta 8911).
+- FunctionGemma (scelta dello strumento con un modello piccolo) NON integrato: dal container non si può scaricare né provare un modello sul telefono; resta DA PROVARE isolato, sul telefono di Francesco, prima di entrare nell'app.

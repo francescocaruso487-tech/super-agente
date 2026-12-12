@@ -22,6 +22,8 @@
     q = String(q || "").trim(); if (!q) return;
     RIS = null; const l = q.toLowerCase();
     let m;
+    // v272: ricerca universale (pratiche + Biblioteca + notizie, senza IA)
+    if ((m = l.match(/^(cerca|trova|ricerca)\s+(ovunque|dappertutto|dappertutto in app|tutto)\s+(.+)/)) && window.Ricerca) { const qq = q.slice(q.length - m[3].length); window.Ricerca.ovunque(qq).then((r) => { RIS = r; disegna(); }); return "ricerca"; }
     if ((m = l.match(/^(cerca|trova|ricerca)\s+(.+)/))) { window.vaiTab("archivio"); const c = $("#cerca"); if (c) { c.value = q.slice(q.length - m[2].length); c.dispatchEvent(new Event("input", { bubbles: true })); } return "cerca"; }
     if (/^(apri |mostra )?(la )?(mappa|catasto)\b|\bfoglio\s+\d+|\bparticell/.test(l) && window.Mappa) {
       window.Mappa.apri({}); const testo = q.replace(/^(apri |mostra )?(la )?(mappa|catasto)\s*(di|a|in)?\s*/i, "").trim();
@@ -50,7 +52,7 @@
   // ---------- riquadri ----------
   const W = {
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
-      <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : `<p class="hm-riga">${esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
+      <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "trova ovunque sismica", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : r.nid ? `<button class="hm-el" data-hm-n="${esc(r.nid)}"><b>${esc(r.t)}</b></button>` : r.bib ? `<button class="hm-el" data-hm-sc="biblioteca"><b>${esc(r.t)}</b></button>` : `<p class="hm-riga">${r.sez ? "<b>" + esc(r.t) + "</b>" : esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
     approvazioni: () => { const n = window.Approvazioni ? window.Approvazioni.conta() : 0; return n ? `<p class="hm-riga">${n} ${n === 1 ? "azione aspetta" : "azioni aspettano"} la tua approvazione.</p><button class="mini on" data-hm-appr>Apri e decidi</button>` : ""; },
     giornata: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
