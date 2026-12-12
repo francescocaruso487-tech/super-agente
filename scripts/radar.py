@@ -109,14 +109,25 @@ def f_codeberg(q, token, giorni=30):
 
 
 def f_hf(q, token, giorni=30):
-    j = _get("https://huggingface.co/api/models", {"search": q, "sort": "downloads", "direction": -1, "limit": 8})
+    out = []
+    for tipo, etic, pre in (("models", "Modello", ""), ("datasets", "Dataset", "datasets/"), ("spaces", "Space", "spaces/")):
+        try:
+            j = _get("https://huggingface.co/api/" + tipo, {"search": q, "sort": "downloads" if tipo != "spaces" else "likes", "direction": -1, "limit": 8 if tipo == "models" else 4})
+        except Exception as e:  # dataset o Spaces che non rispondono non fermano i modelli
+            print(f"⚠️ HF {tipo} {q}: {e}", file=sys.stderr)
+            continue
+        out += _hf_voci(j, etic, pre)
+    return out
+
+
+def _hf_voci(j, etic, pre):
     out = []
     for it in j:
         lic = "?"
         for t in it.get("tags", []):
             if t.startswith("license:"):
                 lic = {"mit": "MIT", "apache-2.0": "Apache-2.0", "bsd-3-clause": "BSD-3-Clause", "mpl-2.0": "MPL-2.0", "cc0-1.0": "CC0-1.0"}.get(t[8:], t[8:])
-        out.append(_norm("Hugging Face", it.get("id", ""), "https://huggingface.co/" + it.get("id", ""), "Modello · " + (it.get("pipeline_tag") or ""),
+        out.append(_norm("Hugging Face", it.get("id", ""), "https://huggingface.co/" + pre + it.get("id", ""), etic + " · " + (it.get("pipeline_tag") or ""),
                          it.get("likes"), lic, it.get("lastModified"), "", it.get("createdAt")))
     return out
 
@@ -200,6 +211,39 @@ def utilita(v):
     return max(0, min(100, punti)), perche[:4]
 
 
+def classe(v):
+    """Graduatoria A/B/C/D (piano del 12/12): A = da integrare, B = da adattare, C = da studiare, D = da scartare. Solo regole, niente IA."""
+    if not v.get("libera") or v["voto"] < 25 or any("troppo grande" in x or "server" in x and v["utile"] < 40 for x in v.get("perche", [])):
+        return "D"
+    if v["voto"] >= 65 and any("browser" in x or "telefono" in x for x in v.get("perche", [])):
+        return "A"
+    if v["voto"] >= 45:
+        return "B"
+    return "C"
+
+
+def scheda_tecnica(v):
+    """Una riga di scheda: cosa è, licenza, dove gira, quanto è fresco. Pensata per decidere senza aprire il repo."""
+    t = (v.get("nome", "") + " " + v.get("descr", "")).lower()
+    dove = "nel browser del telefono" if any("gira nel browser" in x for x in v.get("perche", [])) else "serve un computer o un server" if any("server" in x or "computer" in x for x in v.get("perche", [])) else "da verificare"
+    return {"licenza": v.get("licenza", "?"), "dove": dove, "agg": v.get("agg", ""), "peso": "modello grande" if "troppo grande" in " ".join(v.get("perche", [])) else "leggero" if any(k in t for k in ("tiny", "small", "mini", "lite", "q4")) else "",
+            "cosa_si_prende": {"A": "integrarlo (prova isolata prima)", "B": "adattare l'idea al nostro codice", "C": "studiarlo, forse più avanti", "D": "scartarlo"}[v["classe"]]}
+
+
+def aggiornamenti_usati(token):
+    """Per i componenti già dentro l'app: ultima versione pubblicata, così il Radar propone l'aggiornamento (mai automatico)."""
+    out = []
+    for nome in sorted(USATI):
+        try:
+            j = _get(f"https://api.github.com/repos/{nome}/releases/latest", None, {"Authorization": "Bearer " + token} if token else None)
+            if j and j.get("tag_name"):
+                out.append({"nome": nome, "versione": j["tag_name"], "data": str(j.get("published_at", ""))[:10], "url": j.get("html_url", "")})
+        except Exception as e:
+            print(f"⚠️ release {nome}: {e}", file=sys.stderr)
+        time.sleep(0.5)
+    return out
+
+
 def main():
     token = os.environ.get("GITHUB_TOKEN", "")
     vecchio = {}
@@ -237,8 +281,10 @@ def main():
         v["salute"] = salute(v)
         v["utile"], v["perche"] = utilita(v)
         v["voto"] = round(0.65 * v["utile"] + 0.35 * v["salute"])  # conta di più l'utilità per l'app che la popolarità
+        v["classe"] = classe(v)
+        v["tec"] = scheda_tecnica(v)
     voci = sorted(trovati.values(), key=lambda x: (-(x["voto"] + (5 if x["nuovo"] else 0)), -x["stelle"]))
-    out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "errori": errori, "voci": voci, "consigliati": [v["nome"] for v in voci if v["voto"] >= 60 and v["libera"]][:8],
+    out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "errori": errori, "voci": voci, "consigliati": [v["nome"] for v in voci if v["voto"] >= 60 and v["libera"]][:8], "usati": aggiornamenti_usati(token),
            "visti": sorted(visti | set(trovati))[-3000:]}
     FILE.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"Radar: {len(voci)} repo, {sum(1 for v in voci if v['nuovo'])} nuovi, {errori} ricerche fallite")

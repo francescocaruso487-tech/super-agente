@@ -1152,3 +1152,7 @@ Controlli fatti: biblioteca_auto, biblioteca, piani_comune, ricette, fatti, regi
 ## v288 — Registri di azienda e personale (12/12, passata di chiusura)
 - In «Registri del mestiere» due registri nuovi: 👷 Personale e formazione (visite mediche, corsi di sicurezza, preposto, antincendio… con scadenza) e 🏢 Scadenze dell'azienda (DURC, assicurazioni, SOA, revisioni, rinnovi). Le scadenze vicine compaiono in cima insieme a quelle di manutenzioni e garanzie; export CSV; tutto resta sul telefono, nessuna IA.
 - Prova `registri.py` estesa.
+
+## v289 — Radar: classi A/B/C/D, scheda tecnica, aggiornamenti dei componenti, Hugging Face più largo (12/12, passata di chiusura)
+- `scripts/radar.py`: ogni voce ha una classe (A integrare, B adattare, C studiare, D scartare) calcolata dalle regole già esistenti, una scheda tecnica (licenza, dove gira, peso, cosa se ne prende) e il bot controlla l'ultima versione uscita dei componenti già dentro l'app (`usati`; mai aggiornamenti automatici). Hugging Face cerca anche dataset e Spaces, non solo modelli.
+- Pannello Radar: filtri per classe, scheda tecnica sotto ogni voce, riquadro «Componenti già nell'app». Prova `radar_voti.py` estesa. Non verificabile dal container: le chiamate a Hugging Face e alle release di GitHub (rete bloccata), si vedono al primo giro di lunedì o lanciando il lavoro a mano.

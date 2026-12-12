@@ -18,7 +18,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | 3 | IA locale più forte + prova velocità | FATTO v229, v234 | A | Catalogo 8 modelli web-llm, staffetta per mestiere. DA PROVARE: cambio vero di modello (serve WebGPU del telefono) |
 | 4 | Scanner: bordi, raddrizza, tabelle in Excel | PARZIALE v230 | M | Scanner c'è; tabelle in Excel da testo FATTO v255 (vedi 33); da foto: da fare |
 | 5 | Radar delle novità | FATTO v230, v232 | M | GitHub, GitLab, Hugging Face (Codeberg dà 429 dai server: saltata) |
-| 6 | Notizie smistate per significato | PARZIALE v230 | M | Vicende raggruppate (n. 20); smistamento per significato vero da fare |
+| 6 | Notizie smistate per significato | Vedi riga 42 | M | |
 | 7 | Auto: costo totale di possesso | FATTO v241 | M | Calcolatore «Costo vero di un'auto» (costo al km); confronto tra modelli in tabella: da fare (n. 21) |
 | 8 | Alleggerire `assistenti.js` e catasto su richiesta | DA FARE | M | Lavoro tecnico, più avanti |
 | 9 | Voce italiana offline (Piper/sherpa-onnx) | DA FARE | B | ~60 MB da scaricare; oggi voce del telefono |
@@ -114,7 +114,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | IDEA | Riproporre |
 | LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | PARZIALE (verificato 12/12) | Fatte: «aspetta il titolare» e lista compiti (v267), ripartenza dal punto nel Worker (v213, `cervelli_tappa`), registro v236 e diario errori v232 al posto del diario dei passi. Da fare: esami settimanali, sotto-incarichi corti, risposte a scheda fissa |
 | Motore IA 9/12, terza ondata | Dettatura Groq Whisper, immagini «come verrà» (FLUX Cloudflare), documenti scansionati letti da IA con la vista, OmniRoute su Railway | PROPOSTE | In attesa di scelta. Verificato 12/12: nel codice non c'è nessuna delle quattro |
-| Settori 9/12 | Fonti RSS di settore nel bot (oggi la rassegna è quasi solo edilizia); altri mestieri (HR, marketing) | IDEA | |
+| Settori 9/12 | Fonti RSS di settore: CHIUSA (riga 43); altri mestieri (HR, marketing): SCARTATI finché Francesco non li chiede | IDEA | |
 | Cap. dei tecnici | Confronto di pagelle, valutazioni | FATTO v201 | |
 | Ollama Cloud, voci Edge TTS | SCARTATE | | Ollama non ha più piano gratis; Edge/Bing richiede aggirare un blocco (vietato) |
 | obscura stealth, lettori/proxy per 403/428 | SCARTATA | | Mai aggirare i blocchi anti-robot |
@@ -242,19 +242,19 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 39 | Regole anche nel Worker con l'app chiusa (e regole finanza fuori da Telegram) | DA FARE | Cambia il codice del Worker (workflow «Aggiorna il ponte») |
 | 40 | Pannello unico delle attività automatiche | PARZIALE: registro v236, salute v231 | |
 | 41 | Bus di eventi più integrato | PARZIALE: `Eventi` v243 | |
-| 42 | Notizie per significato | PARZIALE: vicende v230 | |
-| 43 | Fonti RSS di settore | DA FARE | Idea già in super-agente-settori |
+| 42 | Notizie per significato | PARZIALE v230 + DA PROVARE | Vicende raggruppate per somiglianza di titolo; il raggruppamento per significato con il modello da 120 MB (multilingual-e5, già nell'app per gli abbinamenti) è da provare sul telefono vero: non verificabile dal container |
+| 43 | Fonti RSS di settore | CHIUSA 12/12 | Verificato: fisco (Agenzia Entrate, MEF, Fisco Oggi, ItaliaOggi), lavoro (INPS, INAIL, Ispettorato, Ministero del Lavoro, Consulenti del Lavoro), energia (ENEA, GSE) sono già tra le 329 fonti; altri mestieri (HR, marketing) NON aggiunti: servirebbero schede e aree nuove, da riaprire se Francesco li chiede |
 | 44 | Gestione risorse (batteria, spazio; niente temperatura/RAM) | PARZIALE: gestore IA v264 | |
 
 ### Fase 7 — Radar / Atlante delle tecnologie
 | N. | Voce | Stato | Note |
 |---|---|---|---|
-| 45 | Analisi più profonda dei repo | PARZIALE v265 | |
-| 46 | Hugging Face più largo (dataset, Spaces, raccolte) | DA FARE | |
-| 47 | Sistemare i connettori dei repo (nell'ultimo giro mancavano risultati di alcune piattaforme) | DA VERIFICARE | Codeberg dà 429 dai server GitHub |
-| 48 | Graduatoria A/B/C/D (A integrare, B adattare, C studiare, D scartare) | PARZIALE: voto v265 | Mappare voto → lettera |
-| 49 | Scheda tecnica per candidato | DA FARE | |
-| 50 | Radar che propone gli aggiornamenti | DA FARE | |
+| 45 | Analisi più profonda dei repo | FATTO v265/v289 | Voto «utile per te», perché, classe, scheda |
+| 46 | Hugging Face più largo (dataset, Spaces, raccolte) | FATTO v289 (modelli, dataset, Spaces); raccolte NON fatte | Da vedere al primo giro di lunedì |
+| 47 | Sistemare i connettori dei repo | DA VERIFICARE al giro di lunedì | Codeberg dà 429 dai server GitHub: il bot la salta e lo segnala nel diario errori. Non risolvibile da qui (mai aggirare i blocchi) |
+| 48 | Graduatoria A/B/C/D | FATTO v289 | Classe nel bot e nel pannello, con filtro |
+| 49 | Scheda tecnica per candidato | FATTO v289 | Licenza, dove gira, peso, cosa se ne prende |
+| 50 | Radar che propone gli aggiornamenti | FATTO v289 | Riquadro «Componenti già nell'app»: ultima versione uscita, mai automatico |
 
 **Candidati A (prima prova isolata, poi integrazione):** selfstore, Promptfoo, Paperview, Quickscan, Aether, Sovereign Vault. **Candidati B (adattare/studiare):** BrowserLM, Gemma 4 Agentic Web, EasyConvert, SoraFiles (AGPL: solo idee), Browser Whisper, Local Scribe, Kitsy, Langfuse, Arize Phoenix, Superpowers, BMAD, FreeHand, BGE-M3, PaddleOCR-VL, OCRmyPDF, STAC-GIS/GeoLibre, rag-mcp-go, IfcOpenShell Web, DuckDB. **Non si installano (server/PC):** Qdrant, Ollama, QGIS Server, PostGIS, Docling, n8n, ERPNext, Dolibarr, Temporal.
 **Piattaforme per il Radar:** GitHub, GitLab, Codeberg, Hugging Face (già), da aggiungere Bitbucket, Gitea, Forgejo, SourceForge, SourceHut (CodeCommit/Azure Repos solo se pubblici).
@@ -319,7 +319,7 @@ Fonte: chat originale del progetto (v151-158), memoria del progetto, thread, dia
 | Studio dentro l'app Claude come connettore MCP | SCARTATA | | Francesco: «lasciamo così» |
 | Presenza online (profilo Google, recensioni, sito) | SCARTATA, regola | | Non riproporre marketing |
 | Motori: 3-5 modelli di auto da seguire con avvisi su ribassi | DA VERIFICARE | M | Le offerte auto ci sono; i modelli precisi li deve indicare Francesco |
-| Fonti RSS di settore nel bot | IDEA | M | Già in sezione 4 |
+| Fonti RSS di settore nel bot | CHIUSA 12/12 | M | Vedi riga 43 |
 
 ## 9. Esito del check totale del 12/12/2026
 Documento completo: «Check totale dell'app Super Agente» (Claude Doc nel progetto). Riassunto:
