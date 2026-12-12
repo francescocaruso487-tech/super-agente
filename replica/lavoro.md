@@ -1223,3 +1223,6 @@ Nell'APK i file e i testi condivisi da altre app (WhatsApp, Gmail, Galleria, Fil
 
 ## v310 — 12/12/2026 — Gemini Nano (Android) come modello sul telefono
 Plugin nativo GeminiNano (ML Kit GenAI Prompt API / AICore) nel guscio: stato, scarica, genera; compare nel catalogo dei modelli solo se Android lo supporta, risposte brevi (contesto piccolo), Diagnosi lo riporta, nessun cambio di staffetta. Prova nativo_apk.py.
+
+## v311 — 12/12/2026 — Nuovo APK sempre visibile, S Pen e DeX
+Controllo del nuovo APK all'apertura e al ritorno nell'app (ogni 20 minuti al massimo, prima 6 ore nascondeva l'APK nuovo), tasto «Controlla se c'è un nuovo APK» in Gestore IA con versione nativa e link, riga nella Diagnosi; S Pen/DeX: palmo ignorato con la penna vicina, tratto con pressione nella firma, scorciatoie (/ Ctrl+K Alt+1-5 Esc), Home a due colonne su schermo largo. Prove nativo_apk.py, penna_dex.py.

@@ -1420,3 +1420,10 @@ html .ol-viewport,.bim-c{touch-action:none}
 
 /* v284 Persona e famiglia: colori delle scadenze */
 .fm-scaduta{color:#b3261e;font-weight:600}.fm-vicina{color:#9a6700;font-weight:600}
+
+/* v311 schermo largo (DeX, tablet in orizzontale, PC): più spazio e Home a due colonne */
+@media (min-width:1000px){
+  main,.hero{max-width:1100px}.bottom{max-width:1100px}
+  .home-box{max-width:1100px;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}
+  .home-box>*:not(.hm-w),.home-box>.hm-w[data-hm-w="barra"],.home-box>.hm-w[data-hm-w="polso"]{grid-column:1/-1}
+}

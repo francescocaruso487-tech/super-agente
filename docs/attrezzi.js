@@ -442,11 +442,11 @@ window.creaAttrezzi = function (S) {
     const ov = document.createElement("div"); ov.id = "ass-firma"; ov.className = "uscita on";
     ov.innerHTML = `<div class="uscita-box ass-firma-box"><b>${chi === "tecnico" ? "Firma del tecnico" : "Firma del committente"}</b><p class="uscita-p">Firma con il dito nel riquadro.</p><canvas width="600" height="220"></canvas><div class="uscita-az"><button class="pop-btn" data-f="canc">Cancella</button><button class="pop-btn" data-f="no">Annulla</button><button class="pop-btn uscita-si" data-f="ok">Salva</button></div></div>`;
     document.body.appendChild(ov);
-    const c = ov.querySelector("canvas"), g = c.getContext("2d"); let giu = false, tratti = 0;
+    const c = ov.querySelector("canvas"), g = c.getContext("2d"); let giu = false, tratti = 0, ux = 0, uy = 0;
     g.lineWidth = 3.2; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#0b1f4d";
     const pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
-    c.addEventListener("pointerdown", (e) => { giu = true; tratti++; c.setPointerCapture(e.pointerId); const [x, y] = pt(e); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y + 0.1); g.stroke(); });
-    c.addEventListener("pointermove", (e) => { if (!giu) return; const [x, y] = pt(e); g.lineTo(x, y); g.stroke(); });
+    c.addEventListener("pointerdown", (e) => { giu = true; tratti++; c.setPointerCapture(e.pointerId); const [x, y] = pt(e); ux = x; uy = y; g.lineWidth = e.pointerType === "pen" ? 1.2 + 4 * (e.pressure || 0.5) : 3.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.1, y + 0.1); g.stroke(); });
+    c.addEventListener("pointermove", (e) => { if (!giu) return; const [x, y] = pt(e); if (e.pointerType === "pen") { g.lineWidth = 1.2 + 4 * (e.pressure || 0.5); g.beginPath(); g.moveTo(ux, uy); } g.lineTo(x, y); g.stroke(); ux = x; uy = y; }); // v311: con la penna il tratto segue la pressione
     const su = () => { giu = false; }; c.addEventListener("pointerup", su); c.addEventListener("pointercancel", su);
     ov.addEventListener("click", (e) => { const f = e.target.closest("[data-f]"); if (!f) return;
       if (f.dataset.f === "canc") { g.clearRect(0, 0, c.width, c.height); tratti = 0; return; }
