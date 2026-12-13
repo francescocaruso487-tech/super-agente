@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "370"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "371"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1161,9 +1161,24 @@ function vaiTab(nome) {
   if (nome !== "studio" && window.pausaVoceStudio) window.pausaVoceStudio();
   if (localStorage.getItem("vibra") === "1" && navigator.vibrate) try { navigator.vibrate(6); } catch {}
   window.scrollTo(0, 0);
+  if (window.Motore) window.Motore.aggiorna();
 }
 window.vaiTab = vaiTab;
-document.querySelectorAll(".bottom button").forEach((b) => b.addEventListener("click", () => vaiTab(b.dataset.tab)));
+// v372: toccare il tasto della schermata in cui sei già → torni alla sua schermata iniziale (chiude schede, pannelli e sezioni aperte); Indietro poi risale alla Home
+function radiceTab(tab) {
+  for (let n = 0; n < 10; n++) {
+    if (window.Indietro && (window.Indietro.sopra() || window.Indietro.modifiche())) continue;
+    if (window.Visore && window.Visore.aperto && window.Visore.chiudi()) continue;
+    if (chiudiPannelloAperto()) continue;
+    if (popAperto) { chiudiPop(true); continue; }
+    if (almAperto) { chiudiAlm(true); continue; }
+    if (tab === "studio" && window.indietroStudio && window.indietroStudio()) continue;
+    break;
+  }
+  vaiTab(tab); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.radiceTab = radiceTab;
+document.querySelectorAll(".bottom button").forEach((b) => b.addEventListener("click", () => { if (b.dataset.tab === (document.body.dataset.tab || "home") || (b.dataset.tab === "altro" && ["link", "fonti"].includes(document.body.dataset.tab))) radiceTab(b.dataset.tab); else vaiTab(b.dataset.tab); }));
 document.body.dataset.tab = "home"; // v229: si apre sulla Home con i riquadri
 
 carica(false).then(() => store.set("ultimaVisita", new Date().toISOString()));

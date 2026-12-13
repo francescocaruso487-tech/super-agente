@@ -646,7 +646,14 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     // 🔒 v229 modalità riservata: SOLO le domande che Francesco scrive nella chat di una pratica (chatD), mai i lavori automatici
     // (che restano online con la verifica sul web, regola 1). Risponde l'IA del telefono e niente esce dal telefono.
     if (opz.chatD && !opz.sistema && get("ass_riservato", false)) return rispondiRiservato(domanda, opz);
-    try { return await rispondiGemini(domanda, opz); } catch (e) {
+    // 🔀 v371 motore a tre modalità (Internet / Locale / Senza restrizioni) scelto da Francesco per area; i lavori automatici restano Internet con verifica web
+    const mo = window.Motore ? window.Motore.perChiamata(opz) : "internet"; let notaMotore = "";
+    if (mo !== "internet") {
+      let rm = null; try { rm = await rispondiMotore(domanda, opz, mo); } catch (er) { rm = null; }
+      if (rm) return rm;
+      notaMotore = `ℹ️ _${mo === "libero" ? "Nessun modello senza restrizioni pronto" : "Nessun modello locale pronto"} (oppure la richiesta ha allegati): ho usato Internet. Scarica e attiva i modelli in «IA sul telefono»._\n\n`;
+    }
+    try { const r0 = await rispondiGemini(domanda, opz); if (notaMotore && r0 && typeof r0.testo === "string") r0.testo = notaMotore + r0.testo; return r0; } catch (e) {
       const grande = !!(window.Locale && Locale.pronta && Locale.pronta());
       if (e.message === "ANNULLATO" || opz.sistema || !window.Locale || !(Locale.attivo("chat") || grande)) throw e;
       passo(grande ? `Nessuna IA online risponde: risponde l'IA sul telefono (${Locale.nomeMod(Locale.scelto())})…` : "Gemini non raggiungibile: risponde il modello sul telefono…");
@@ -658,6 +665,25 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       return { testo: (grande ? `📱 _Risposta dell'IA sul telefono (${Locale.nomeMod(Locale.scelto())}, senza rete e senza ricerca web): buona per bozze e ragionamenti, ricontrolla norme e numeri quando torna la rete._\n\n` : "🧠 _Risposta offline del modello sul telefono: è meno precisa, ricontrollala quando torna Gemini._\n\n") + t, modello: grande ? "IA sul telefono · " + Locale.nomeMod(Locale.scelto()) : "modello locale", trovati: { news: [], atti: [], bandi: [] } };
     }
   }
+  // risposta con i modelli del telefono scelti per compito (v371): null = nessun modello pronto o allegati da leggere → il chiamante ripiega su Internet dichiarandolo
+  async function generaLoc(q, sis, modo) {
+    if (window.Locale && Locale.generaModo) { const r = await Locale.generaModo(q, sis, modo); if (r) return r; }
+    if (modo === "libero") return null;
+    if (window.Locale && Locale.pronta && Locale.pronta()) { const t = await Locale.genera(q, sis); if (t) return { testo: t, nome: Locale.nomeMod(Locale.scelto()), ruolo: "" }; }
+    return null;
+  }
+  async function rispondiMotore(domanda, opz, modo) {
+    if (!window.Locale || (opz.parti && opz.parti.some((x) => x.file_data || x.inline_data))) return null;
+    const vuoto = { news: [], atti: [], bandi: [] }, f = (opz.fig && FIGURE.find((x) => x.id === opz.fig)) || figura(), pr = pratica(A.lavoro || A.aperta);
+    const ctx = pr ? `\nPratica: ${pr.titolo}.${(pr.fatti || []).length ? " Fatti noti: " + pr.fatti.slice(-12).map((x) => x.t).join("; ").slice(0, 1800) : ""}${pr.note ? " Note: " + String(maschera(pr.note, pr.id)).slice(0, 800) : ""}` : "";
+    const storia = opz.senzaStoria ? "" : msgsDi(A.lavoro || A.aperta).filter((m) => m.r !== "v" && !m.att && typeof m.t === "string").slice(-6).map((m) => (m.r === "u" ? "Titolare: " : "Tu: ") + String(m.t).slice(0, 500)).join("\n");
+    const bib = window.BIBLIO ? await BIBLIO.contesto(domanda, { riservati: true, n: 3, max: 500 }).catch(() => "") : "";
+    const sis = `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`;
+    passo(modo === "libero" ? "🔓 Risponde un modello senza restrizioni del telefono…" : "📱 Risponde l'IA del telefono…");
+    const r = await generaLoc((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda + bib, sis, modo); if (!r) return null;
+    const perche = r.ruolo ? ` scelto per «${(window.Locale.staffetta.ruoli.find((x) => x.k === r.ruolo) || {}).nome || r.ruolo}»` : "";
+    return { testo: `${modo === "libero" ? "🔓" : "📱"} _Risposta del modello ${r.nome}${perche}: gira nel telefono, senza ricerca web${modo === "libero" ? " e senza filtri" : ""}. Ricontrolla norme, numeri e scadenze._\n\n` + r.testo, modello: "telefono · " + r.nome, trovati: vuoto };
+  }
   async function rispondiRiservato(domanda, opz) {
     const vuoto = { news: [], atti: [], bandi: [] };
     if (!window.Locale || !Locale.webgpu() || !Locale.pronta()) return { testo: "🔒 _Modalità riservata accesa, ma l'IA del telefono non è ancora pronta: niente è stato mandato su internet._\n\nVai in **Impostazioni dello Studio → 📱 IA sul telefono**, tocca **Usa** su un modello (consigliato Qwen 3.5 4B) e aspetta che si scarichi. Oppure spegni la modalità riservata per usare le IA online.", modello: "modalità riservata", trovati: vuoto };
@@ -668,8 +694,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const ctx = pr ? `\nPratica: ${pr.titolo}.${(pr.fatti || []).length ? " Fatti noti: " + pr.fatti.slice(-12).map((x) => x.t).join("; ").slice(0, 1800) : ""}${pr.note ? " Note: " + String(pr.note).slice(0, 800) : ""}` : "";
     const storia = msgsDi(A.lavoro || A.aperta).filter((m) => m.r !== "v" && !m.att && typeof m.t === "string").slice(-6).map((m) => (m.r === "u" ? "Titolare: " : "Tu: ") + String(m.t).slice(0, 500)).join("\n");
     const bib = window.BIBLIO ? await BIBLIO.contesto(domanda, { riservati: true, n: 3, max: 500 }).catch(() => "") : ""; // qui anche i documenti riservati: niente esce dal telefono
-    let t = ""; try { t = await Locale.genera((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda + bib, `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`); } catch (er) { return { testo: "🔒 _Modalità riservata: l'IA del telefono non è riuscita a rispondere (" + String((er && er.message) || er).slice(0, 120) + "). Niente è stato mandato su internet._\n\nSe il modello non è ancora scaricato, scaricalo col Wi-Fi da **Impostazioni dello Studio → 📱 IA sul telefono**, oppure spegni la modalità riservata.", modello: "telefono", trovati: vuoto }; }
-    return { testo: `🔒 _Risposta riservata dell'IA del telefono (${Locale.nomeMod(Locale.scelto())}): niente è uscito dal telefono, ma è senza ricerca web${conDoc ? " e senza leggere i documenti allegati alla pratica" : ""}. Ricontrolla norme, numeri e scadenze._\n\n` + (t || "(nessuna risposta)"), modello: "IA sul telefono · " + Locale.nomeMod(Locale.scelto()), trovati: vuoto };
+    let t = "", nomeM = Locale.nomeMod(Locale.scelto()); try { const rl = await generaLoc((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda + bib, `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`, "locale"); if (rl) { t = rl.testo; nomeM = rl.nome; } else t = await Locale.genera((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda + bib, `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`); } catch (er) { return { testo: "🔒 _Modalità riservata: l'IA del telefono non è riuscita a rispondere (" + String((er && er.message) || er).slice(0, 120) + "). Niente è stato mandato su internet._\n\nSe il modello non è ancora scaricato, scaricalo col Wi-Fi da **Impostazioni dello Studio → 📱 IA sul telefono**, oppure spegni la modalità riservata.", modello: "telefono", trovati: vuoto }; }
+    return { testo: `🔒 _Risposta riservata dell'IA del telefono (${nomeM}): niente è uscito dal telefono, ma è senza ricerca web${conDoc ? " e senza leggere i documenti allegati alla pratica" : ""}. Ricontrolla norme, numeri e scadenze._\n\n` + (t || "(nessuna risposta)"), modello: "IA sul telefono · " + Locale.nomeMod(Locale.scelto()), trovati: vuoto };
   }
   // 🧩 le IA gratuite spesso non scrivono JSON pulito (```json, virgolette tipografiche, virgole in più): lo si legge lo stesso
   function jsonDa(t) {
@@ -684,6 +710,14 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   window.normTag = normTag;
   function jsonOk(t) { const j = jsonDa(t); if (!j) throw new Error("JSON non valido"); return j; }
   window.jsonDa = jsonDa;
+  // 🌐 v371: elenco delle IA Internet (chiavi API e gratuite) per il pannello unico «IA»: quali sono collegate e quanto le sto usando oggi
+  window.IAInternet = () => {
+    const f = (get("ass_uso", {}).f || {}), base = [["Google", "key", "Gemini"], ["OpenRouter", "okey"], ["Groq", "gkey"], ["Cohere", "ckey"], ["Z.ai", "zkey"], ["SambaNova", "skey"]];
+    const out = base.map(([n, k, alt]) => ({ nome: alt ? n + " (" + alt + ")" : n, ic: ICONA[n] || "🔑", on: !!get(K[k], ""), oggi: (f[n] || {}).n || 0, lim: LIMITI[n] || "" }));
+    EXTRA.forEach((x) => out.push({ nome: x.nome, ic: x.ic || "🔑", on: usaExtra(x), oggi: (f[x.nome] || {}).n || 0, lim: x.lim || "" }));
+    out.push({ nome: "OmniRoute", ic: "🔀", on: !!omniURL(), oggi: (f.OmniRoute || {}).n || 0, lim: LIMITI.OmniRoute || "" });
+    return out;
+  };
   window.assRispondi = (d, o) => rispondi(d, o || {}); // v224: per le prove automatiche del motore delle IA
   async function rispondiGemini(domanda, opz = {}) {
     const key = get(K.key, ""), domOrig = domanda;

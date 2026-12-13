@@ -1905,3 +1905,13 @@ body.td-on,body.td-on *{-webkit-user-select:none!important;user-select:none!impo
 [style*="hue-rotate"],[style*="zoom"]{transition:none!important}
 body{transition:none!important}
 .nicchie button,.seg button,.bottom button,.bottom button span,.ass-ptabs button,.ass-sez-b,.ass-faldone,.card,.icon-btn,.tap,.ui-riga,.more{transition:transform .14s var(--out,ease)!important}
+
+/* v372: larghezze armonizzate: la barra in alto dei pannelli (.sk-top) occupa TUTTA la larghezza del telefono come l'intestazione dell'app (niente «scalino»); il contenuto resta rientrato di 14px */
+.sk-ov{--px:max(14px,calc((100vw - 560px)/2))}
+.sk-ov .sk-box,#bib-ov .sk-box{max-width:none!important;margin:0!important;padding-inline:var(--px)!important}
+.sk-ov .sk-top{margin-inline:calc(-1*var(--px))!important;padding-inline:var(--px)!important;width:auto}
+.sk-ov{padding-inline:0!important}
+/* v372 regola di centratura (solo per banner e pulsanti principali): le righe di chip/pulsanti si distribuiscono e le ultime righe restano CENTRATE, mai spinte a sinistra */
+.hm-prof-in{display:flex!important;flex-wrap:wrap;justify-content:center;gap:var(--fb2)}
+.hm-prof-in>.chip{flex:1 1 calc(33.3% - var(--fb2))!important;min-width:96px;max-width:none}
+.hm-prof-in>[data-sm-apri]{flex:1 1 100%}

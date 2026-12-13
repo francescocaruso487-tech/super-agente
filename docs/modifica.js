@@ -9,13 +9,17 @@
   const salvaA = (a) => { if (window.Aspetto && window.Aspetto.salva) window.Aspetto.salva(a); };
   let edit = null, sel = null; // edit = nome del tab in modifica
   const blocchi = (tab) => { const c = $(TABS[tab][0]); return c ? [...c.children].filter((e) => e.nodeType === 1 && !e.hasAttribute("data-mod-ui")) : []; };
-  const chiave = (el, i) => el.id || ((el.className && String(el.className).split(/\s+/).filter((x) => x && !x.startsWith("mod-"))[0]) || el.tagName.toLowerCase()) + ":" + i;
-  const chiavi = (tab) => blocchi(tab).map(chiave);
+  // v372: la chiave di un blocco = nome + numero d'ordine TRA I BLOCCHI CON LO STESSO NOME (non la posizione assoluta): così resta uguale anche quando lo Studio
+  // si ridisegna con più o meno blocchi (prima l'ordine «tornava come prima» perché la posizione cambiava)
+  const nomeBlocco = (el) => el.id || ((el.className && String(el.className).split(/\s+/).filter((x) => x && !x.startsWith("mod-"))[0]) || el.tagName.toLowerCase());
+  const chiaveLista = (B) => { const n = {}; return B.map((el) => { const b = nomeBlocco(el); if (el.id) return b; n[b] = (n[b] || 0) + 1; return b + ":" + (n[b] - 1); }); };
+  const chiave = (el, i) => chiaveLista(blocchi(el.parentElement === $(TABS.novita[0]) ? "novita" : el.parentElement === $(TABS.archivio[0]) ? "archivio" : "studio"))[i];
+  const chiavi = (tab) => chiaveLista(blocchi(tab));
   const conf = (tab) => { const b = (A().blk || {})[tab]; return { ord: (b && b.ord) || [], off: (b && b.off) || [], z: (b && b.z) || {} }; };
   function applica() {
     for (const tab of Object.keys(TABS)) {
       const c = $(TABS[tab][0]); if (!c) continue; const cf = conf(tab), usa = cf.ord.length || cf.off.length || Object.keys(cf.z).length;
-      const B = blocchi(tab), K = B.map(chiave);
+      const B = blocchi(tab), K = chiaveLista(B);
       if (usa) { c.style.display = "flex"; c.style.flexDirection = "column"; } else if (c.dataset.modFlex) { c.style.display = ""; c.style.flexDirection = ""; }
       c.dataset.modFlex = usa ? "1" : "";
       B.forEach((el, i) => {
@@ -52,7 +56,7 @@
     const c = $(TABS[edit][0]); if (!c || !c.contains(e.target)) return;
     e.preventDefault(); e.stopPropagation(); // in modifica i tocchi scelgono il blocco, non aprono nulla
     let el = e.target; while (el && el.parentElement !== c) el = el.parentElement; if (!el) return;
-    const B = blocchi(edit), i = B.indexOf(el); if (i < 0) return; sel = chiave(el, i); applica(); barra();
+    const B = blocchi(edit), i = B.indexOf(el); if (i < 0) return; sel = chiaveLista(B)[i]; applica(); barra();
   }, true);
   // quando la schermata si ridisegna (nuove notizie, sezioni dello Studio) si rimettono ordine e misure
   let t0 = null; const riap = () => { clearTimeout(t0); t0 = setTimeout(applica, 60); };
@@ -60,7 +64,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
   document.addEventListener("click", () => setTimeout(applica, 200));
   // trascinamento diretto (trascina.js): ordine nuovo dei blocchi, dall'alto in basso
-  const chiaveDi = (tab, el) => chiave(el, blocchi(tab).indexOf(el));
+  const chiaveDi = (tab, el) => { const B = blocchi(tab); return chiaveLista(B)[B.indexOf(el)]; };
   const mostra = (tab, k) => aggiorna(tab, (cf) => { cf.off = cf.off.filter((x) => x !== k); });
   const riordina = (tab, K) => aggiorna(tab, (cf) => { cf.ord = K.slice(); });
   window.Modifica = { chiaveDi, mostra, riordina, tabs: TABS, entra, esci, applica, chiavi, conf, _stato: () => ({ edit, sel }) };

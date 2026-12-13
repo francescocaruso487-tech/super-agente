@@ -42,9 +42,9 @@
     const r = it.getBoundingClientRect(), g = it.cloneNode(true); g.removeAttribute("id"); g.className += " td-ghost"; g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${Math.min(r.height, 150)}px;overflow:hidden;margin:0;pointer-events:none;z-index:10080`;
     document.body.appendChild(g); it.classList.add("td-src"); document.body.classList.add("td-on");
     const prima = lettura(items).map((o) => A.key(o.el));
-    S = { A, it, items, ghost: g, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, prima, w: r.width, h: r.height };
+    S = { fisso: !!it.closest(".bottom,.top,[data-fisso]"), A, it, items, ghost: g, dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY, prima, w: r.width, h: r.height };
     if (navigator.vibrate) try { navigator.vibrate(14); } catch (x) { /* ok */ }
-    const giro = () => { if (!S) return; const m = 84, top = 70; if (S.y < top + m) window.scrollBy(0, -Math.ceil((top + m - S.y) / 6)); else if (S.y > innerHeight - m - 60) window.scrollBy(0, Math.ceil((S.y - (innerHeight - m - 60)) / 6)); const d = destinazione(); S.d = d; linea(d); S.raf = requestAnimationFrame(giro); };
+    const giro = () => { if (!S) return; const m = 84, top = 70; if (S.fisso) { /* barra fissa (dock): la pagina NON scorre mai durante lo spostamento */ } else if (S.y < top + m) window.scrollBy(0, -Math.ceil((top + m - S.y) / 6)); else if (S.y > innerHeight - m - 60) window.scrollBy(0, Math.ceil((S.y - (innerHeight - m - 60)) / 6)); const d = destinazione(); S.d = d; linea(d); S.raf = requestAnimationFrame(giro); };
     S.raf = requestAnimationFrame(giro); return true;
   }
   function muovi(e) { if (!S) return; S.x = e.clientX; S.y = e.clientY; S.ghost.style.left = e.clientX - S.dx + "px"; S.ghost.style.top = e.clientY - S.dy + "px"; }

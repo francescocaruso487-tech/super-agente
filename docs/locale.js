@@ -184,16 +184,48 @@
     FORZ = id;
   }
   async function instrada(domanda) {
-    if (!staffAttiva() || !haWebGPU() || eSF(ls("loc_scelto")) || eNano(ls("loc_scelto"))) return; // il modello senza filtri scelto a mano non viene cambiato dalla staffetta
+    if (window._motFisso || !staffAttiva() || !haWebGPU() || eSF(ls("loc_scelto")) || eNano(ls("loc_scelto"))) return; // il modello senza filtri scelto a mano non viene cambiato dalla staffetta
     const k = ruolo(domanda), R = RUOLI.find((x) => x.k === k), base = ls("loc_grande_mod") || scelto() || M.grande.id;
     if (Date.now() - MC.t > 60000) { MC = { t: Date.now(), v: await inMemoria() }; }
     let id = R.id || base;
     if (k === "difficile" && !(await batteria() || {}).carica) id = base; // il 9B scalda e consuma: solo in carica
     if (k === "veloce") id = CARICATO && P.grande ? CARICATO : base;
+    if (attiviLeggi() && !eAttivo(id)) id = eAttivo(base) ? base : (attivi().find((x) => MC.v[x]) || base); // solo tra i modelli ATTIVI
     if (!MC.v[id]) id = MC.v[base] || CARICATO === base ? base : id; // modello non scaricato: ripiego sul modello di base, mai download di nascosto
     if (!MC.v[id] && id !== CARICATO) return;
     ULT = { ruolo: k, id, d: Date.now() };
     if (id !== CARICATO || !P.grande) await cambia(id);
+  }
+  // ✅ v371 MODELLI ATTIVI (scelta di Francesco 13/12): i modelli si SCARICANO, si ELIMINANO, si AGGIORNANO e si ATTIVANO: più modelli attivi insieme,
+  // l'app sceglie quello giusto per ogni compito (criteri visibili in «IA sul telefono»). «Preferito» = quello per «tutto il resto».
+  const attiviLeggi = () => { try { const a = JSON.parse(ls("loc_attivi") || "null"); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
+  const attivi = () => { const a = attiviLeggi(); if (a) return a.filter((id) => CAT.some((x) => x.id === id)); return CAT.map((x) => x.id); }; // di partenza TUTTI i modelli scaricati sono attivi (Francesco li vuole usare tutti)
+  const eAttivo = (id) => attivi().includes(id);
+  function attiva(id, on) { const a = attivi().filter((x) => x !== id); if (on) a.push(id); ls("loc_attivi", JSON.stringify(a)); }
+  const versNuova = (id) => { const x = CAT.find((y) => y.id === id) || {}, k = "loc_ver_" + id, v = +(ls(k) || 0); if (!v) { ls(k, String(x.v || 1)); return false; } return (x.v || 1) > v; };
+  const segnaVersione = (id) => ls("loc_ver_" + id, String((CAT.find((y) => y.id === id) || {}).v || 1));
+  const ORD_SF = { difficile: "gemma", scrivere: "gemma", calcoli: "qwen", veloce: "smollm", generale: "gemma" };
+  // modelli pronti per una modalità: «locale» = non senza filtri, «libero» = senza filtri. Solo scaricati e attivi (mai download di nascosto).
+  async function candidati(modo) {
+    const dentro = await inMemoria(), sf = modo === "libero", ordine = attivi();
+    return ordine.filter((id) => dentro[id] && eSF(id) === sf && (eSF(id) || eNano(id) || haWebGPU()));
+  }
+  // criterio: ruolo della domanda → modello preferito per quel ruolo tra gli attivi; il modello grosso solo col telefono in carica; altrimenti il Preferito, poi l'ordine dei più veloci
+  async function sceltaPerCompito(domanda, modo) {
+    const C = await candidati(modo); if (!C.length) return [];
+    const k = ruolo(domanda), R = RUOLI.find((x) => x.k === k) || {}, base = ls("loc_grande_mod") || scelto() || "", B = banco();
+    let pref = "";
+    if (modo === "libero") pref = C.find((id) => (id.toLowerCase().includes(ORD_SF[k] || "gemma"))) || "";
+    else { pref = R.id && C.includes(R.id) ? R.id : ""; if (k === "veloce" && CARICATO && C.includes(CARICATO)) pref = CARICATO; if (k === "difficile" && pref && !((await batteria()) || {}).carica) pref = ""; }
+    const veloci = C.slice().sort((a, b) => ((B[b] || {}).tps || 0) - ((B[a] || {}).tps || 0));
+    const ord = [pref, C.includes(base) ? base : "", ...veloci].filter(Boolean); return [...new Set(ord)].map((id) => ({ id, ruolo: k }));
+  }
+  // risposta con modello locale per la modalità: prova i modelli nell'ordine dei criteri, ripiega sul successivo; null se nessuno è pronto
+  async function generaModo(domanda, sistema, modo) {
+    const L = await sceltaPerCompito(domanda, modo); window._motFisso = true;
+    try { for (const m of L) { try { if (m.id !== (ls("loc_grande_mod") || "") || !P.grande) await scegli(m.id); ls("loc_grande", "1"); ULT = { ruolo: m.ruolo, id: m.id, d: Date.now() }; const t = await genera(domanda, sistema); if (t) return { testo: t, id: m.id, nome: nomeMod(m.id), ruolo: m.ruolo }; } catch (e) { /* prossimo modello */ } } }
+    finally { window._motFisso = false; }
+    return null;
   }
   // 🔁 cambia modello: libera la memoria del vecchio, il nuovo si prepara alla prossima domanda (o subito con «Usa»)
   async function scegli(id) {
@@ -248,6 +280,6 @@
   async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
   async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
   window.Locale = { _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
-    cat: CAT, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
+    cat: CAT, attivi, eAttivo, attiva, versNuova, segnaVersione, candidati, sceltaPerCompito, generaModo, ruoloDi: ruolo, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
     staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
 })();
