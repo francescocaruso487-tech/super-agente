@@ -1313,3 +1313,6 @@ Aspetto: spessore icone, barra isola/attaccata, bordi sicuri, modalità una mano
 
 ## v340 — 12/12/2026 — Modalità modifica dei blocchi
 Aspetto → Sposta e ridimensiona i blocchi: in Notizie, Cerca e Studio si sceglie un blocco e si sposta, ingrandisce, rimpicciolisce o nasconde; si salva e si ripristina per schermata. Prova: modifica.py.
+
+## v341 — 12/12/2026 — Moduli alla Good Lock e Cestino
+Aspetto: velocità animazioni, colore barra, indicatore di rete, maniglie ai bordi, copia/incolla impostazioni (SAI1). Nuovo Cestino delle pratiche (30 giorni) in Altro. Recon dei moduli in replica/recon-goodlock.md. Prove: aspetto, cestino, altro_hub.

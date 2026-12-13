@@ -52,6 +52,12 @@ with sync_playwright() as p:
     t=pg.evaluate("document.getElementById('asp-st').textContent")
     ok("linear-gradient(165deg" in t and "repeat(4" in t,"sfondo a sfumatura e tasti rapidi a 4 per riga")
 
+    pg.evaluate("document.querySelector('#asp-ov [data-asp-vel=v]').click()"); pg.evaluate("document.querySelector('#asp-ov [data-asp-barh2=\"145\"]').click()"); pg.evaluate("document.querySelector('#asp-ov [data-asp-rete]').click()"); pg.evaluate("document.querySelector('#asp-ov [data-asp-gesti]').click()"); pg.wait_for_timeout(300)
+    t=pg.evaluate("document.getElementById('asp-st').textContent")
+    ok("transition-duration:.12s" in t and "hsl(145 50% 30%)" in t,"animazioni veloci e barra verde")
+    ok(pg.evaluate("!!document.getElementById('asp-rete') && document.querySelectorAll('.asp-man').length==2"),"indicatore di rete e due maniglie ai bordi")
+    pg.evaluate("Aspetto.importa('SAI1:'+btoa(unescape(encodeURIComponent(JSON.stringify({ts:{},d:{},col:{},r:1,lab:true,bar:'normale',sez:3,sezt:1,sp:2.4})))))"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("Aspetto.leggi().sp===2.4 && !Aspetto.leggi().rete"),"si importano le impostazioni da un testo copiato")
     pg.evaluate("document.querySelector('#asp-ov [data-asp-reset]').click()"); pg.wait_for_timeout(200)
     ok(pg.evaluate("getComputedStyle(document.querySelector('.bottom button[data-tab=novita]')).display")!="none","il ripristino rimette la barra in basso")
     pg.evaluate("document.querySelector('#asp-ov [data-asp-prof=cantiere]').click()"); pg.wait_for_timeout(200)

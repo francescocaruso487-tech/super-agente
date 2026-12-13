@@ -123,6 +123,9 @@
   const delDoc = (id) => tx("readwrite", (st) => st.delete(id));
   window.delDocStudio = (id) => delDoc(id);
   const delDocsPratica = async (pid) => { for (const d of await docsDi(pid)) await delDoc(d.id); };
+  // v341: Cestino (idea da File Guardian): una pratica eliminata resta recuperabile 30 giorni; i documenti si cancellano solo quando scade o si svuota
+  window.delDocsPraticaCestino = (pid) => delDocsPratica(pid);
+  window.ripristinaPraticaCestino = (p, chat) => { if (!p || PR.some((x) => x.id === p.id)) return false; PR.push(p); if (chat != null) { try { localStorage.setItem("ass_p_" + p.id, chat); } catch (e) { /* pieno */ } } salvaLista(); aggiorna(); return true; };
   A.docs = {};
   const caricaDocs = async (pid) => { A.docs[pid] = (await docsDi(pid).catch(() => [])) || []; const p = pratica(pid); if (p) { const c = A.docs[pid].filter((d) => !d.escluso).map((d) => catDa(d)).slice(0, 40); if (JSON.stringify(c) !== JSON.stringify(p.docCat || [])) { p.docCat = c; salvaLista(); } } aggiorna(); };
   const b64 = (blob) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
@@ -6698,7 +6701,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-tec]")) { A.tec = !A.tec; aggiorna(); return; }
     if (t.closest("[data-ass-salvatec]")) { put("ass_tecnico", leggiCampi("t")); A.tec = false; aggiorna(); return; }
     if (t.closest("[data-ass-arch]")) { const p = pratica(A.aperta); if (p) { p.stato = p.stato === "aperta" ? "archiviata" : "aperta"; salvaLista(); A.filtro = p.stato === "aperta" ? "aperta" : "arch"; A.aperta = null; aggiorna(); } return; }
-    if (t.closest("[data-ass-del]")) { const p = pratica(A.aperta); if (p && confirm(`Eliminare definitivamente la pratica "${p.titolo}", la conversazione e i documenti?`)) { if (p.cli && p.cli.tok) h24Chiama("cliente", { tok: p.cli.tok, via: true }).catch((e) => problema("Link della pagina del cliente", e)); delDocsPratica(p.id).catch(() => {}); PR = PR.filter((x) => x.id !== p.id); salvaLista(); localStorage.removeItem("ass_p_" + p.id); delete A.cache[p.id]; A.aperta = null; aggiorna(); } return; }
+    if (t.closest("[data-ass-del]")) { const p = pratica(A.aperta); if (p && confirm(`Spostare nel cestino la pratica "${p.titolo}" con la conversazione e i documenti? Resta recuperabile per 30 giorni (Altro → Cestino).`)) { if (p.cli && p.cli.tok) h24Chiama("cliente", { tok: p.cli.tok, via: true }).catch((e) => problema("Link della pagina del cliente", e)); if (window.Cestino) window.Cestino.metti(p, localStorage.getItem("ass_p_" + p.id)); else delDocsPratica(p.id).catch(() => {}); PR = PR.filter((x) => x.id !== p.id); salvaLista(); localStorage.removeItem("ass_p_" + p.id); delete A.cache[p.id]; A.aperta = null; aggiorna(); } return; }
     if (t.closest("[data-ass-export]")) { esporta(); return; }
     if (t.closest("[data-ass-rub]")) { A.calcoli = false; A.incassi = false; A.agenda = false; A.rubrica = true; A.cliEdit = null; aggiorna(); window.scrollTo(0, 0); return; }
     if (t.closest("[data-ass-rubl]")) { A.cliEdit = null; aggiorna(); return; }

@@ -6,13 +6,28 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
   const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
   const salva = (a) => { try { localStorage.setItem("aspetto", JSON.stringify(a)); } catch (e) { /* pieno */ } };
+  const S2 = { msg: "" };
   let stile = null, ultimaBase = null, bordiPx = 0;
+  // «Indicatore di rete» (idea da QuickStar): tipo di connessione e velocità stimata dal telefono, in un'etichetta piccola in alto
+  function rete(on) {
+    let b = document.getElementById("asp-rete"); if (!on) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("div"); b.id = "asp-rete"; b.setAttribute("aria-hidden", "true"); b.style.cssText = "position:fixed;top:calc(4px + env(safe-area-inset-top));right:8px;z-index:50;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--card);color:var(--mute);box-shadow:0 1px 4px rgba(0,0,0,.2);pointer-events:none"; document.body.appendChild(b); const c = navigator.connection; const agg = () => { b.textContent = !navigator.onLine ? "senza rete" : c ? `${(c.effectiveType || "rete").toUpperCase()}${c.downlink ? " · " + c.downlink + " Mbps" : ""}` : "in linea"; }; agg(); window.addEventListener("online", agg); window.addEventListener("offline", agg); if (c && c.addEventListener) c.addEventListener("change", agg); }
+  }
+  // «Maniglie ai bordi» (idea da One Hand Operation+): due piccole maniglie; scorri la sinistra verso destra = Indietro, la destra verso sinistra = Home
+  function maniglie(on) {
+    document.querySelectorAll(".asp-man").forEach((x) => x.remove()); if (!on) return;
+    [["sx", "left", 1], ["dx", "right", -1]].forEach(([k, lato, dir]) => {
+      const m = document.createElement("div"); m.className = "asp-man"; m.setAttribute("aria-hidden", "true"); m.style.cssText = `position:fixed;${lato}:0;top:55%;width:14px;height:90px;border-radius:${dir > 0 ? "0 10px 10px 0" : "10px 0 0 10px"};background:var(--accent);opacity:.45;z-index:45;touch-action:none`;
+      let x0 = null; m.addEventListener("pointerdown", (e) => { x0 = e.clientX; m.setPointerCapture(e.pointerId); }); m.addEventListener("pointerup", (e) => { if (x0 == null) return; const dx = (e.clientX - x0) * dir; x0 = null; if (dx > 50) { if (dir > 0) { const x = document.querySelector("[data-asp-x],.sk-ov [data-bk-x],.sk-ov .mini[aria-label=Chiudi]"); if (x) x.click(); else history.back(); } else if (window.vaiTab) window.vaiTab("home"); } });
+      document.body.appendChild(m);
+    });
+  }
   // «Bordi sicuri» (idea da Edge Touch): i tocchi vicini al bordo dello schermo si ignorano, così non scattano toccando il telefono con il palmo
   ["pointerdown", "click"].forEach((ev) => document.addEventListener(ev, (e) => { if (bordiPx && e.clientX != null && (e.clientX < bordiPx || e.clientX > window.innerWidth - bordiPx) && !(e.target.closest && e.target.closest("#asp-ov"))) { e.stopPropagation(); e.preventDefault(); } }, true));
   const base = () => parseFloat(document.documentElement.style.getPropertyValue("--ts")) || 1; // dimensione scelta nel tema: l'aspetto per area ci si somma
@@ -49,17 +64,21 @@
     if (a.sp) css.push(`.ic,.ico,.ic.ie{stroke-width:${a.sp}!important}`);
     if (a.isola === false) css.push(`.bottom{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;max-width:none!important;border-top:1px solid var(--line)!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}`);
     if (a.contr) css.push(`:root{--mute:var(--ink)!important;--line:color-mix(in srgb,var(--ink) 45%,transparent)!important}.card,.pcard,.hm-w,.ass-riga{border:1.5px solid var(--ink)!important}`);
+    if (a.vel === "v") css.push(`*,*::before,*::after{transition-duration:.12s!important;animation-duration:.15s!important}`);
+    if (a.vel === "l") css.push(`*,*::before,*::after{transition-duration:.55s!important;animation-duration:.7s!important}`);
+    if (a.barH != null) css.push(`.bottom{background:hsl(${a.barH} 50% 30%)!important}.bottom button,.bottom button.on{color:#fff!important}.bottom button.on{background:hsl(${a.barH} 50% 42%)!important}`);
     if (a.fermo) css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
     if (a.mano) css.push(`main{padding-top:32vh!important}`);
     if (a.sf === "grad") css.push(`body{background-image:linear-gradient(165deg,var(--accent-soft),var(--bg) 55%)!important;background-attachment:fixed}`);
     if (a.sf === "foto") { let u = ""; try { u = localStorage.getItem("aspetto_sf") || ""; } catch (e) { u = ""; } if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)) css.push(`body{background-image:linear-gradient(color-mix(in srgb,var(--bg) 86%,transparent),color-mix(in srgb,var(--bg) 86%,transparent)),url("${u}")!important;background-size:cover!important;background-attachment:fixed!important}`); }
     if (a.cols && a.cols !== 3) css.push(`.hm-griglia{grid-template-columns:repeat(${a.cols},1fr)!important}`);
-    bordiPx = a.bordi || 0;
+    bordiPx = a.bordi || 0; rete(a.rete); maniglie(a.gesti);
     const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
     document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
   }
+  function importa(txt) { try { const m = String(txt || "").trim().match(/^SAI1:([A-Za-z0-9+/=]+)$/); if (!m) throw new Error("x"); const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (!o || typeof o !== "object" || !o.ts) throw new Error("x"); salva(Object.assign(VUOTO(), o)); applica(); S2.msg = "Impostazioni importate."; } catch (e) { S2.msg = "Il testo non è valido: deve iniziare con SAI1:"; } render(); }
   async function foto(file) { const b = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.6); }
   function chiudi() { const o = $("#asp-ov"); if (o) o.remove(); }
   function render() {
@@ -97,6 +116,13 @@
         <label class="ass-chk"><input type="checkbox" data-asp-fermo${a.fermo ? " checked" : ""}> Niente animazioni</label>
         <div class="hm-es"><small class="ass-nota">Bordi sicuri (tocchi ignorati vicino ai lati):</small>${[[0, "No"], [12, "Stretti"], [24, "Larghi"]].map(([v, t]) => `<button class="chip${(a.bordi || 0) === v ? " on" : ""}" data-asp-bordi="${v}">${t}</button>`).join("")}</div>
         <div class="hm-es"><small class="ass-nota">Tasti rapidi della Home per riga:</small>${[[0, "Normale"], [2, "2"], [4, "4"], [5, "5"]].map(([v, t]) => `<button class="chip${(a.cols || 0) === v ? " on" : ""}" data-asp-cols="${v}">${t}</button>`).join("")}</div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Velocità delle animazioni</b><div class="hm-es">${[["v", "Veloci"], ["", "Normali"], ["l", "Lente"]].map(([v, t]) => `<button class="chip${(a.vel || "") === v ? " on" : ""}" data-asp-vel="${v}">${t}</button>`).join("")}</div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Colore della barra in basso</b><div class="hm-es">${SW.map(([t, h]) => `<button class="chip${a.barH === h ? " on" : ""}" data-asp-barh2="${h}" style="border-left:6px solid hsl(${h} 70% 40%)">${t}</button>`).join("")}<button class="chip${a.barH == null ? " on" : ""}" data-asp-barh2="">Come il tema</button></div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Extra</b>
+        <label class="ass-chk"><input type="checkbox" data-asp-rete${a.rete ? " checked" : ""}> Indicatore di rete in alto (tipo e velocità)</label>
+        <label class="ass-chk"><input type="checkbox" data-asp-gesti${a.gesti ? " checked" : ""}> Maniglie ai bordi: sinistra = Indietro, destra = Home</label></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Condividi le tue impostazioni (come le Routines)</b>
+        <div class="hm-es"><button class="chip" data-asp-copia>Copia come testo</button><button class="chip" data-asp-incolla>Incolla da testo</button></div>${S2.msg ? `<small class="ass-nota">${esc(S2.msg)}</small>` : ""}</div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Sfondo</b><div class="hm-es">${[["", "Tinta unita"], ["grad", "Sfumatura"], ["foto", "Mia foto"]].map(([v, t]) => `<button class="chip${(a.sf || "") === v ? " on" : ""}" data-asp-sf="${v}">${t}</button>`).join("")}</div>
         <label class="ass-nota">Scegli la foto <input type="file" accept="image/*" data-asp-foto></label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Stile delle schede</b><label class="ass-chk"><input type="checkbox" data-asp-cls${a.cls ? " checked" : ""}> Stile classico (schede come prima)</label></div>
@@ -107,7 +133,7 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-vel],#asp-ov [data-asp-barh2],#asp-ov [data-asp-copia],#asp-ov [data-asp-incolla],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
@@ -118,6 +144,10 @@
     if (t.matches("[data-asp-barh]")) { const k = t.dataset.aspBarh; a.boff = (a.boff || []).includes(k) ? a.boff.filter((x) => x !== k) : (a.boff || []).concat(k); salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-al]")) { const [k, d] = t.dataset.aspAl.split(":"); a.alOrd = mv(a.alOrd, AL(), k, +d); salva(a); render(); return; }
     if (t.matches("[data-asp-alh]")) { const k = t.dataset.aspAlh; a.alOff = (a.alOff || []).includes(k) ? a.alOff.filter((x) => x !== k) : (a.alOff || []).concat(k); salva(a); render(); return; }
+    if (t.matches("[data-asp-vel]")) { a.vel = t.dataset.aspVel; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-barh2]")) { a.barH = t.dataset.aspBarh2 === "" ? null : +t.dataset.aspBarh2; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-copia]")) { const txt = "SAI1:" + btoa(unescape(encodeURIComponent(JSON.stringify(a)))); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { S2.msg = "Copiato: incollalo dove vuoi (anche su un altro telefono)."; render(); }).catch(() => { S2.msg = "Non riesco a copiare; riprova."; render(); }); return; }
+    if (t.matches("[data-asp-incolla]")) { (navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject()).then((x) => { importa(x); }).catch(() => { S2.msg = "Il telefono non lascia leggere gli appunti: usa «Incolla» qui sotto."; render(); }); return; }
     if (t.matches("[data-asp-sp]")) { a.sp = +t.dataset.aspSp; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-bordi]")) { a.bordi = +t.dataset.aspBordi; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-cols]")) { a.cols = +t.dataset.aspCols; salva(a); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
@@ -140,6 +170,8 @@
     if ("aspLab" in t.dataset) { a.lab = t.checked; salva(a); applica(); }
     else if ("aspBarc" in t.dataset) { a.bar = t.checked ? "compatta" : "normale"; salva(a); applica(); }
     else if ("aspPiano" in t.dataset) { a.piano = Object.assign({}, a.piano, { [t.dataset.aspPiano]: t.value }); if (t.dataset.aspPiano === "s") a.autoSera = false; salva(a); applica(); }
+    else if ("aspRete" in t.dataset) { a.rete = t.checked; salva(a); applica(); }
+    else if ("aspGesti" in t.dataset) { a.gesti = t.checked; salva(a); applica(); }
     else if ("aspIsola" in t.dataset) { a.isola = t.checked; salva(a); applica(); }
     else if ("aspMano" in t.dataset) { a.mano = t.checked; salva(a); applica(); }
     else if ("aspContr" in t.dataset) { a.contr = t.checked; salva(a); applica(); }
@@ -151,6 +183,6 @@
   });
   // il tema può cambiare la dimensione base del testo: si riapplica
   try { new MutationObserver(() => { if (base() !== ultimaBase) applica(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] }); } catch (e) { /* senza osservatore si riapplica ai cambi di area */ }
-  window.Aspetto = { salva, altro: () => { const a = leggi(); return { ord: a.alOrd || [], off: a.alOff || [] }; }, apri, chiudi, applica, leggi };
+  window.Aspetto = { importa, salva, altro: () => { const a = leggi(); return { ord: a.alOrd || [], off: a.alOff || [] }; }, apri, chiudi, applica, leggi };
   applica();
 })();
