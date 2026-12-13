@@ -88,8 +88,8 @@ def f_gitlab(q, token, giorni=30):
     return out
 
 
-def f_codeberg(q, token, giorni=30):
-    j = _get("https://codeberg.org/api/v1/repos/search", {"q": q, "sort": "updated", "order": "desc", "limit": 8, "archived": "false", "is_private": "false"})
+def _forgejo(base, nome, q, giorni):
+    j = _get(f"{base}/api/v1/repos/search", {"q": q, "sort": "updated", "order": "desc", "limit": 8, "archived": "false", "is_private": "false"})
     dal = (datetime.now(timezone.utc) - timedelta(days=giorni)).strftime("%Y-%m-%d")
     out = []
     for it in j.get("data", []):
@@ -97,15 +97,24 @@ def f_codeberg(q, token, giorni=30):
             continue
         lic = "?"
         try:  # la ricerca non dice la licenza: la si chiede al singolo repo (Forgejo la espone)
-            ls = _get(f"https://codeberg.org/api/v1/repos/{it['full_name']}/licenses")
+            ls = _get(f"{base}/api/v1/repos/{it['full_name']}/licenses")
             if isinstance(ls, list) and ls:
                 lic = str(ls[0])
         except Exception:
             pass
-        out.append(_norm("Codeberg", it.get("full_name", ""), it.get("html_url", ""), it.get("description"), it.get("stars_count"), lic,
+        out.append(_norm(nome, it.get("full_name", ""), it.get("html_url", ""), it.get("description"), it.get("stars_count"), lic,
                          it.get("updated_at"), it.get("language"), it.get("created_at")))
         time.sleep(0.5)
     return out
+
+
+def f_codeberg(q, token, giorni=30):
+    return _forgejo("https://codeberg.org", "Codeberg", q, giorni)
+
+
+def f_gitea(q, token, giorni=30):
+    """v344: Gitea.com (stessa interfaccia di Codeberg/Forgejo)."""
+    return _forgejo("https://gitea.com", "Gitea", q, giorni)
 
 
 def f_hf(q, token, giorni=30):
@@ -132,7 +141,7 @@ def _hf_voci(j, etic, pre):
     return out
 
 
-FORNITORI = {"GitHub": f_github, "GitLab": f_gitlab, "Codeberg": f_codeberg, "Hugging Face": f_hf}
+FORNITORI = {"GitHub": f_github, "GitLab": f_gitlab, "Codeberg": f_codeberg, "Gitea": f_gitea, "Hugging Face": f_hf}
 SOLO_AREE = {"Hugging Face": {"IA sul telefono", "Voce"}}  # i modelli hanno senso solo per queste aree
 
 

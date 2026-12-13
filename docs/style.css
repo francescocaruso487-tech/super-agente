@@ -1491,3 +1491,11 @@ body:not(.asp-classico) .ass-campo{border-radius:16px}
 .mod-barra{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:var(--card);color:var(--ink);border-radius:22px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}
 .mod-barra small{color:var(--mute)}
 .mod-az{display:flex;flex-wrap:wrap;gap:6px}.mod-az button{flex:1;padding:9px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}.mod-az button.on{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent}.mod-az button:disabled{opacity:.4}
+
+/* v344: comportamento da app Android (regola di Francesco 13/12). Si spegne dal pannello «Personalizza tutto» (body senza .nat-on).
+   Eccezioni selezionabili: campi di testo, chat (.msg), documenti e testi di lettura (.sel-ok, pre, code, .ass-fdoc, .bib-r) */
+html,body{overscroll-behavior:none}
+body.nat-on{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body.nat-on input,body.nat-on textarea,body.nat-on [contenteditable=true],body.nat-on .msg,body.nat-on .msg *,body.nat-on .sel-ok,body.nat-on .sel-ok *,body.nat-on pre,body.nat-on code,body.nat-on .ass-fdoc-testo,body.nat-on .nr-testo,body.nat-on #bk-codice{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body.nat-on img,body.nat-on a,body.nat-on svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+body.nat-on .vis-c,body.nat-on .ol-viewport,body.nat-on .bim-c{-webkit-user-select:none;user-select:none}

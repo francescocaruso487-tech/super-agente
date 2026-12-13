@@ -88,6 +88,12 @@
   // v222: blocca lo zoom col pizzico anche su iPhone (Safari ignora user-scalable=no); mappa e 3D restano zoomabili
   const libero = (e) => e.target && e.target.closest && e.target.closest(".ol-viewport,.bim-c,.vis-c");
   ["gesturestart", "gesturechange"].forEach((n) => document.addEventListener(n, (e) => { if (!libero(e)) e.preventDefault(); }, { passive: false }));
+  // v344: niente menu del tasto lungo (copia/condividi immagine, apri link) fuori dalle eccezioni, come nelle app Android
+  document.addEventListener("contextmenu", (e) => {
+    if (!document.body.classList.contains("nat-on")) return;
+    if (e.target && e.target.closest && e.target.closest("input,textarea,[contenteditable=true],.msg,.sel-ok,pre,code,.ass-fdoc-testo,.nr-testo,#bk-codice")) return;
+    e.preventDefault();
+  });
   mq.addEventListener("change", () => applica(get()));
   document.addEventListener("DOMContentLoaded", () => {
     applica(get()); UI();

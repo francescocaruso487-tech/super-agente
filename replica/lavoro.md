@@ -1322,3 +1322,6 @@ Altro → Strumenti IA → Monitor del telefono: batteria, memoria, spazio e ret
 
 ## v343 — 12/12/2026 — Monitor nativo nell'APK
 v343: plugin nativo Monitor (batteria con temperatura, caldo, RAM, spazio, tempo d'uso per app, registro notifiche) con permessi concessi dall'utente; monitor.js lo usa dentro l'APK; nuovo APK necessario.
+
+## v344 — 12/12/2026 — Regole da app Android
+v344: comportamento da app Android (niente selezione/menu del tasto lungo fuori da campi, chat, documenti; pizzico solo mappa/3D/documenti; overscroll spento; interruttore in Personalizza tutto), debug WebView spento (nuovo APK), Radar con Gitea, versione web nel Monitor, valutazione Riepilogo 2.0 in replica/valutazione-riepilogo-2.md.
