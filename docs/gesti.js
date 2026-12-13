@@ -10,7 +10,7 @@
   const K = "gesti_cfg", TABS = ["home", "novita", "studio", "archivio", "altro"];
   const NOMI = { home: "Home", novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro" };
   const AZIONI = [["", "Nessuna"], ["home", "Vai alla Home"], ["novita", "Vai a Notizie"], ["studio", "Vai allo Studio"], ["archivio", "Vai a Cerca"], ["altro", "Vai ad Altro"], ["comando", "Scrivi un comando (barra della Home)"], ["qui", "Personalizza questa schermata"], ["notifiche", "Centro notifiche"], ["su", "Torna in cima"]];
-  const DEF = () => ({ dt: "", scorri: false, eff: "", bdg: "num", alCol: 2 });
+  const DEF = () => ({ dt: "", scorri: false, eff: "", bdg: "num", alCol: 2, ic: {}, ib: {} });
   const cfg = () => { try { return Object.assign(DEF(), JSON.parse(localStorage.getItem(K) || "{}")); } catch (e) { return DEF(); } };
   const salva = (c) => { try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) { /* pieno */ } };
   const tabAtt = () => document.body.dataset.tab || "home";
@@ -73,6 +73,25 @@
     if (Math.abs(dx) < 110 || Math.abs(dy) > 50 || dt > 450 || Math.abs(dx) < Math.abs(dy) * 3) return;
     const i = TABS.indexOf(tabAtt()); if (i < 0) return; const j = i + (dx < 0 ? 1 : -1); if (j >= 0 && j < TABS.length && window.vaiTab) window.vaiTab(TABS[j]);
   }, { passive: true });
+  // ---- gesti e badge sulle singole icone della Home (v349): scorri in su sull'icona = azione scelta; badge = un contatore a scelta ----
+  const SORG = [["", "Nessun badge"], ["scadute", "Scadenze passate"], ["nuove", "Notizie nuove"], ["appr", "Da approvare"]];
+  const valoreBadge = (k) => { const R = conta(); return k === "scadute" ? R.studio : k === "nuove" ? R.archivio : k === "appr" ? R.altro : 0; };
+  function badgeIcone() {
+    const c = cfg(); document.querySelectorAll("#home-box [data-hm-sc]").forEach((b) => {
+      const k = b.dataset.hmSc, src = (c.ib || {})[k], n = src ? valoreBadge(src) : 0; let x = b.querySelector(".gs-bdg");
+      if (!n) { if (x) x.remove(); return; } if (!x) { x = document.createElement("i"); b.style.position = "relative"; b.appendChild(x); }
+      x.className = "gs-bdg gs-ic"; x.textContent = n > 99 ? "99+" : String(n);
+    });
+  }
+  try { let tb = null; new MutationObserver(() => { clearTimeout(tb); tb = setTimeout(badgeIcone, 200); }).observe($("#home-box") || document.body, { childList: true, subtree: true }); } catch (e) { /* senza badge */ }
+  let ps = null, ultimoSwipe = 0;
+  document.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("#home-box [data-hm-sc]"); ps = b && (cfg().ic || {})[b.dataset.hmSc] ? { k: b.dataset.hmSc, x: e.clientX, y: e.clientY, t: Date.now() } : null; }, true);
+  document.addEventListener("pointerup", (e) => {
+    if (!ps) return; const d = ps; ps = null; const dy = e.clientY - d.y, dx = e.clientX - d.x;
+    if (dy < -45 && Math.abs(dx) < 35 && Date.now() - d.t < 500) { ultimoSwipe = Date.now(); esegui((cfg().ic || {})[d.k]); }
+  }, true);
+  document.addEventListener("click", (e) => { if (Date.now() - ultimoSwipe < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+  function impostaIcona(k, campo, v) { const c = cfg(); c[campo] = c[campo] || {}; if (v) c[campo][k] = v; else delete c[campo][k]; salva(c); badgeIcone(); }
   // ---- pannello ----
   function apri() {
     let o = $("#gs-ov"); if (!o) { o = document.createElement("div"); o.id = "gs-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Gesti e schede"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; render();
@@ -101,5 +120,5 @@
     if ("gs" in t.dataset) { const k = t.dataset.gs; c[k] = k === "alCol" ? +t.value : t.value; } else if ("gsScorri" in t.dataset) c.scorri = t.checked; else return;
     salva(c); applica(); render();
   });
-  window.Gesti = { cfg, salva, applica, esegui, apri, chiudi, badge, conta };
+  window.Gesti = { AZIONI, SORG, impostaIcona, badgeIcone, cfg, salva, applica, esegui, apri, chiudi, badge, conta };
 })();

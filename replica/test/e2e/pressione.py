@@ -46,6 +46,16 @@ with sync_playwright() as p:
     ok("145" in (pg.evaluate("localStorage.getItem('aspetto')") or ""),"Applica tiene le modifiche")
     pg.evaluate("Pressione.apriQui()"); pg.evaluate("document.querySelector('[data-qui-rip]').click()"); pg.evaluate("document.querySelector('[data-qui-ok]').click()"); pg.wait_for_timeout(200)
     ok("145" not in (pg.evaluate("localStorage.getItem('aspetto')") or ""),"Ripristina toglie le scelte della schermata")
+    # v349: descrivi il tuo stile
+    P=pg.evaluate("Pressione._stileDaParole('voglio tutto scuro, grande e verde')")
+    ok(P and P.get("amoled") is True and P.get("ts")==1.25 and P.get("col")==145,"«scuro, grande, verde» diventa impostazioni: "+str(P))
+    ok(pg.evaluate("Pressione._stileDaParole('xyz abc')") is None,"parole sconosciute: nessuna impostazione")
+    V=pg.evaluate("Pressione._validaStile({ts:9,col:999,fnt:'comic',amoled:'si',r:0.1})")
+    ok(V=={"ts":1.4,"col":360,"r":0.4},"i valori dell'IA vengono limitati e filtrati: "+str(V))
+    pg.evaluate("Pressione.apriQui()"); pg.fill("#qui-desc","scuro e verde"); pg.evaluate("document.querySelector('[data-qui-desc]').click()"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("Aspetto.leggi().amoled")==True,"lo stile descritto si applica dal vivo")
+    pg.evaluate("document.querySelector('[data-qui-ann]').click()"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("Aspetto.leggi().amoled")==False,"Annulla lo toglie")
     # spegnere
     pg.evaluate("""void (()=>{const a=Aspetto.leggi();a.lp=false;Aspetto.salva(a)})()"""); lungo(*box); pg.wait_for_timeout(200)
     ok(pg.query_selector("#lp-menu") is None,"con l'opzione spenta non compare")

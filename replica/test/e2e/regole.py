@@ -41,6 +41,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-regole]').click()"); pg.wait_for_timeout(400)
     t = pg.inner_text("#reg2-ov"); ok("Cosa è scattato" in t and "Nuova SCIA" in t, "il pannello mostra lo storico")
     pg.click("[data-rg-mod='0']"); ok("Regola aggiunta" in pg.inner_text("#reg2-ov"), "modello pronto aggiunto")
+    ok(pg.query_selector(".rg-cat") is not None and "QUANDO" in pg.inner_text("#reg2-ov") and "ALLORA" in pg.inner_text("#reg2-ov"), "ogni regola mostra la catena QUANDO → SE → ALLORA")
     pg.click("[data-rg-prova]"); pg.wait_for_timeout(500); ok("Trovato" in pg.inner_text("#reg2-ov") or "Controllato" in pg.inner_text("#reg2-ov"), "«Controlla adesso» risponde")
     pg.click("[data-rg-x]"); ok(pg.query_selector("#reg2-ov") is None, "si chiude")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")

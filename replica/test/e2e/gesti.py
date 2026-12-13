@@ -23,6 +23,15 @@ with sync_playwright() as p:
     ok(pg.evaluate("Gesti.cfg().dt")=="" and pg.evaluate("Gesti.cfg().alCol")==2,"Ripristina il predefinito")
     pg.evaluate("Gesti.chiudi()")
     n=pg.evaluate("Gesti.conta()"); ok(isinstance(n,dict) and "studio" in n,"i conteggi dei badge si calcolano: "+str(n))
+    # icona della Home: gesto e badge
+    pg.evaluate("vaiTab('home')"); pg.wait_for_timeout(800)
+    k=pg.evaluate("(document.querySelector('#home-box [data-hm-sc]')||{dataset:{}}).dataset.hmSc")
+    if k:
+        pg.evaluate("k=>Gesti.impostaIcona(k,'ic','altro')",k); pg.evaluate("k=>Gesti.impostaIcona(k,'ib','scadute')",k)
+        ok(pg.evaluate("Gesti.cfg().ic['%s']"%k)=="altro","il gesto dell'icona si salva")
+        pg.evaluate("""k=>{const b=document.querySelector('#home-box [data-hm-sc="'+k+'"]');const r=b.getBoundingClientRect();const o={bubbles:true,clientX:r.x+r.width/2};b.dispatchEvent(new PointerEvent('pointerdown',{...o,clientY:r.y+r.height/2}));b.dispatchEvent(new PointerEvent('pointerup',{...o,clientY:r.y+r.height/2-80}))}""",k); pg.wait_for_timeout(300)
+        ok(pg.evaluate("document.body.dataset.tab")=="altro","scorrendo in su sull'icona parte l'azione scelta")
+    else: ok(True,"(nessuna icona nella Home in questo profilo)")
     ok(not errs,"nessun errore "+str(errs[:2]))
     b.close()
 raise SystemExit(1 if ko else 0)

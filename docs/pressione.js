@@ -12,7 +12,7 @@
   const imp = () => (window.Aspetto && Aspetto.leggi ? Aspetto.leggi() : {}) || {};
   const attivo = () => imp().lp !== false;
   const durata = () => Math.max(300, Math.min(1500, +imp().lpms || 550));
-  const PROTETTI = "#lp-menu,#asp-ov,#mod-barra,input,textarea,select,[contenteditable=true],.ol-viewport,.bim-c,.vis-c,.bottom,.sk-top,#home-box .hm-w[data-hm-w]";
+  const PROTETTI = "#lp-menu,#asp-ov,#mod-barra,input,textarea,select,[contenteditable=true],.ol-viewport,.bim-c,.vis-c,.bottom,.sk-top";
   const ELEM = "button,.card,.al-tile,.ui-riga,.chip,h1,h2,h3,.msg,.ass-riga,.ass-faldone,.ass-scheda,.card-mini,.po-t,[data-pid]";
   const VIETATI_TAG = /^(html|body|main)$/i;
 
@@ -84,7 +84,7 @@
       const { A } = sceltaElementi(e);
       menu.innerHTML = `<b class="lp-t">${esc(((e.getAttribute("aria-label") || e.textContent || "Elemento").trim().replace(/\s+/g, " ")).slice(0, 38))}</b>` +
         A.map((a, i) => `<button class="lp-b${a[2] ? " lp-peg" : ""}" data-lp-a="${i}">${esc(a[0])}</button>`).join("") +
-        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button><button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
+        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${e.closest("#home-box [data-hm-sc]") && window.Gesti ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
         (Modifica_ok(e) ? `<button class="lp-b" data-lp-mod>Sposta e ridimensiona la schermata</button>` : "") +
         `<button class="lp-b" data-lp-info>Informazioni</button>`;
       menu._A = A;
@@ -96,6 +96,9 @@
         <button class="lp-b" data-lp-off>${r.off ? "Mostra di nuovo" : "Nascondi questo elemento"}</button>
         <button class="lp-b lp-peg" data-lp-rip>Ripristina questo elemento</button>` : `<p class="lp-n">Questo elemento non si può personalizzare da solo. Usa «Sposta e ridimensiona la schermata» o «Personalizza tutto».</p>`) +
         `<button class="lp-b" data-lp-indietro>‹ Indietro</button>`;
+    } else if (sub === "ic") {
+      const ic = e.closest("#home-box [data-hm-sc]"), kk = ic ? ic.dataset.hmSc : "", c = Gesti.cfg();
+      menu.innerHTML = `<b class="lp-t">Questa icona</b><small>Scorri in su sull'icona per…</small><div class="lp-r">${Gesti.AZIONI.map(([a, t]) => `<button class="lp-c${((c.ic || {})[kk] || "") === a ? " on" : ""}" data-lp-icg="${a}">${esc(t)}</button>`).join("")}</div><small>Badge</small><div class="lp-r">${Gesti.SORG.map(([a, t]) => `<button class="lp-c${((c.ib || {})[kk] || "") === a ? " on" : ""}" data-lp-icb="${a}">${esc(t)}</button>`).join("")}</div><button class="lp-b" data-lp-indietro>‹ Indietro</button>`; menu._ic = kk;
     } else if (sub === "info") {
       const r2 = e.getBoundingClientRect();
       menu.innerHTML = `<b class="lp-t">Informazioni</b><p class="lp-n">${esc(e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).slice(0, 3).join(".") : ""))}<br>${Math.round(r2.width)} × ${Math.round(r2.height)} px<br>${k ? "Regola salvata: " + (reg()[k] ? "sì" : "no") : "Non personalizzabile da solo"}</p><button class="lp-b" data-lp-indietro>‹ Indietro</button>`;
@@ -118,6 +121,7 @@
   const annulla = () => { clearTimeout(t0); t0 = null; };
   document.addEventListener("pointerdown", (e) => {
     annulla(); if (!attivo() || e.button > 0 || !e.target.closest) return;
+    if (e.target.closest("#home-box .hm-w[data-hm-w]") && !e.target.closest("button")) return; // sui riquadri vale il menu della Home
     if (e.target.closest(PROTETTI) || document.body.classList.contains("mod-on")) return;
     bersaglio = e.target; x0 = e.clientX; y0 = e.clientY;
     t0 = setTimeout(() => { t0 = null; if (bersaglio && bersaglio.isConnected) { appenaAperto = Date.now(); apri(bersaglio); } }, durata());
@@ -129,12 +133,15 @@
   document.addEventListener("contextmenu", (e) => { if (attivo() && menu) e.preventDefault(); }, true);
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
+    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
     const d = b.dataset, k = kCorrente;
     if (d.lpA != null) { const a = menu._A[+d.lpA], el = elCorrente; chiudi(); if (a) a[1](el); return; }
     if (d.lpPers != null) { disegna("pers"); return; }
     if (d.lpInfo != null) { disegna("info"); return; }
     if (d.lpIndietro != null) { disegna(); return; }
+    if (d.lpIc != null) { disegna("ic"); return; }
+    if (d.lpIcg != null) { Gesti.impostaIcona(menu._ic, "ic", d.lpIcg); disegna("ic"); return; }
+    if (d.lpIcb != null) { Gesti.impostaIcona(menu._ic, "ib", d.lpIcb); disegna("ic"); return; }
     if (d.lpQui != null) { chiudi(); apriQui(); return; }
     if (d.lpTutto != null) { chiudi(); if (window.Aspetto) Aspetto.apri(); return; }
     if (d.lpMod != null) { const tab = (elCorrente.closest("#tab-novita") ? "novita" : elCorrente.closest("#tab-archivio") ? "archivio" : "studio"); chiudi(); Modifica.entra(tab); return; }
@@ -152,7 +159,7 @@
   // ---- 🎛 Personalizza qui (v345): pannello basso con ANTEPRIMA dal vivo; Applica / Annulla / Ripristina ----
   const SWQ = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const NOMI_AREA = { home: "Home", novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro" };
-  let snap = null;
+  let snap = null, qMsg = "";
   const asp = () => window.Aspetto;
   function aspLeggi() { return asp() ? asp().leggi() : {}; }
   function aspScrivi(a) { asp().salva(a); asp().applica(); }
@@ -166,9 +173,43 @@
       <label>Spazi <input type="range" min="0.8" max="1.4" step="0.05" value="${d}" data-qui-d><small>${Math.round(d * 100)}%</small></label>
       <label>Icone <input type="range" min="0.8" max="1.5" step="0.1" value="${a.ico || 1}" data-qui-ico><small>${Math.round((a.ico || 1) * 100)}%</small></label>
       <label>Angoli <input type="range" min="0.4" max="1.5" step="0.1" value="${a.r == null ? 1 : a.r}" data-qui-r><small>${Math.round((a.r == null ? 1 : a.r) * 100)}%</small></label>
+      <div class="qui-c"><input id="qui-desc" placeholder="Descrivi il tuo stile: «scuro, grande, verde»" maxlength="120" style="flex:1;min-width:0;border:1px solid var(--line,#ccd);border-radius:10px;padding:8px;font:inherit"><button class="lp-c" data-qui-desc>Applica lo stile</button></div><small data-qui-descm class="lp-n">${esc(qMsg)}</small>
       <div class="qui-c">${SWQ.map(([t, x]) => `<button class="lp-c${h === x ? " on" : ""}" data-qui-h="${x}" style="border-left:6px solid hsl(${x} 70% 40%)">${t}</button>`).join("")}<button class="lp-c${h == null ? " on" : ""}" data-qui-h="">Tema</button></div>
       <div class="qui-c">${Modifica_tab(k) ? `<button class="lp-c" data-qui-mod>Sposta e ridimensiona i blocchi</button>` : ""}<button class="lp-c" data-qui-tutto>Tutte le impostazioni…</button></div>
       <div class="qui-az"><button class="lp-c" data-qui-ann>Annulla</button><button class="lp-c" data-qui-rip>Ripristina</button><button class="lp-c on" data-qui-ok>Applica</button></div>`;
+  }
+  // ---- ✨ Descrivi il tuo stile (v349, idea da «Nova Agents»): parole chiave subito, senza IA; se non basta, l'IA propone e noi controlliamo i valori ----
+  const COLORI = { verde: 145, blu: 215, azzurro: 195, rosso: 5, viola: 265, rosa: 335, arancio: 25, arancione: 25, acqua: 185, turchese: 185, grafite: 220, giallo: 45 };
+  function stileDaParole(t) {
+    const x = String(t || "").toLowerCase(), P = {}, k = areaCorrente(), has = (re) => re.test(x);
+    if (has(/grand|legg|leggibil|ingrand|vista/)) { P.ts = 1.25; P.ico = 1.2; } if (has(/piccol|rimpicc|più contenuto/)) { P.ts = 0.9; }
+    if (has(/compatt|dens|stretto|più cose/)) { P.d = 0.85; P.bar = "compatta"; } if (has(/spazios|ariosa|aria|respir/)) { P.d = 1.2; }
+    if (has(/scur|nero|oled|amoled|notte/)) { P.amoled = true; } if (has(/arrotond|morbid|tond/)) { P.r = 1.4; P.fnt = "tondo"; } if (has(/squadr|spigol|netto/)) { P.r = 0.5; }
+    if (has(/elegant|serif|classic[oa] elegante/)) P.fnt = "grazie"; if (has(/tecnic|mono|ingegner/)) P.fnt = "mono"; if (has(/trasparen|vetro|vetr/)) P.trasp = 0.8; if (has(/stile classico|come prima|semplice/)) P.cls = true;
+    for (const c of Object.keys(COLORI)) if (new RegExp("\\b" + c).test(x)) { P.col = COLORI[c]; break; }
+    return Object.keys(P).length ? P : null;
+  }
+  const SIS_STILE = "Sei un assistente che sceglie impostazioni grafiche. Rispondi SOLO con un oggetto JSON, senza altro testo, usando solo queste chiavi facoltative: ts (0.8-1.4 dimensione testo), d (0.8-1.4 spazi), ico (0.8-1.5), r (0.4-1.5 angoli), col (0-360 tinta), amoled (true/false nero puro), trasp (0.5-1), bar (\"compatta\" o \"normale\"), fnt (\"\", \"tondo\", \"grazie\", \"mono\"), cls (true/false). Niente nomi di persone.";
+  const cl = (v, a, b) => Math.max(a, Math.min(b, +v));
+  function validaStile(o) {
+    const P = {}; if (!o || typeof o !== "object") return null;
+    if (o.ts != null) P.ts = cl(o.ts, 0.8, 1.4); if (o.d != null) P.d = cl(o.d, 0.8, 1.4); if (o.ico != null) P.ico = cl(o.ico, 0.8, 1.5); if (o.r != null) P.r = cl(o.r, 0.4, 1.5); if (o.col != null) P.col = Math.round(cl(o.col, 0, 360));
+    if (typeof o.amoled === "boolean") P.amoled = o.amoled; if (o.trasp != null) P.trasp = cl(o.trasp, 0.5, 1); if (o.bar === "compatta" || o.bar === "normale") P.bar = o.bar; if (["", "tondo", "grazie", "mono"].includes(o.fnt)) P.fnt = o.fnt; if (typeof o.cls === "boolean") P.cls = o.cls;
+    for (const k of Object.keys(P)) if (typeof P[k] === "number" && !isFinite(P[k])) delete P[k];
+    return Object.keys(P).length ? P : null;
+  }
+  function applicaStile(P) {
+    const a = aspLeggi(), k = areaCorrente(); a.ts = a.ts || {}; a.d = a.d || {}; a.col = a.col || {};
+    if (P.ts != null) a.ts[k] = P.ts; if (P.d != null) a.d[k] = P.d; if (P.col != null) a.col[k] = P.col;
+    ["ico", "r", "amoled", "trasp", "bar", "fnt", "cls"].forEach((c) => { if (P[c] != null) a[c] = P[c]; });
+    aspScrivi(a); rinfresca();
+  }
+  async function descrivi(testo) {
+    let P = stileDaParole(testo), via = "parole";
+    if (!P && window.DossierApi && DossierApi.haIA() && !DossierApi.riservato()) {
+      try { const r = await DossierApi.rispondi("Descrizione dello stile voluto: " + String(testo).slice(0, 300), { senzaStoria: true, sistema: SIS_STILE, web: false }); const m = String(r.testo || "").match(/\{[\s\S]*\}/); P = m ? validaStile(JSON.parse(m[0])) : null; via = "IA"; } catch (e) { P = null; }
+    }
+    return P ? { P, via } : null;
   }
   const Modifica_tab = (k) => !!(window.Modifica && ["novita", "archivio", "studio"].includes(k));
   function apriQui() {
@@ -189,6 +230,7 @@
     aspScrivi(a); const sm = t.parentElement.querySelector("small"); if (sm) sm.textContent = Math.round(+t.value * 100) + "%";
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("[data-qui-desc]")) { const v = ($("#qui-desc") || {}).value || ""; if (!v.trim()) return; qMsg = "Cerco le impostazioni…"; rinfresca(); descrivi(v).then((r) => { if (r) { qMsg = "Applicato (" + (r.via === "IA" ? "con l'IA" : "dalle parole") + "): guarda l'anteprima, poi Applica o Annulla."; applicaStile(r.P); } else { qMsg = "Non ho capito lo stile: prova con parole come «scuro», «grande», «verde», «compatto»."; rinfresca(); } }); return; }
     const b = e.target.closest && e.target.closest("#btn-qui,[data-qui-h],[data-qui-ok],[data-qui-ann],[data-qui-rip],[data-qui-mod],[data-qui-tutto]"); if (!b) return;
     if (b.id === "btn-qui") { if ($("#qui-ov")) chiudiQui(true); else apriQui(); return; }
     const d = b.dataset, k = areaCorrente();
@@ -220,5 +262,5 @@
   });
   try { new MutationObserver(schedula).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* si riapplica ai cambi di schermata */ }
   document.addEventListener("DOMContentLoaded", applicaTutte); setTimeout(applicaTutte, 800);
-  window.Pressione = { apriQui, chiudiQui, apri, chiudi, imposta, ripristina, ripristinaTutte, elenco, chiave, reg, applicaTutte };
+  window.Pressione = { _stileDaParole: stileDaParole, _validaStile: validaStile, descrivi, apriQui, chiudiQui, apri, chiudi, imposta, ripristina, ripristinaTutte, elenco, chiave, reg, applicaTutte };
 })();

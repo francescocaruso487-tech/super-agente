@@ -1337,3 +1337,6 @@ v347: Centro notifiche (stato e prova per canale, orari silenziosi), ntfy spento
 
 ## v348 — 12/12/2026 — Workspace e gesti
 v348: workspace tuoi nella Home, gesti/effetti/badge/colonne Altro ispirati a Nova Launcher (rifatti da zero).
+
+## v349 — 12/12/2026 — Catena regole, stile a parole, gesti icone
+v349: catena QUANDO-SE-ALLORA, Descrivi il tuo stile (parole chiave e IA con valori limitati), gesto e badge per singola icona della Home.
