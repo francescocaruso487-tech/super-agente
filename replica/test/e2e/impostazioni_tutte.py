@@ -5,7 +5,9 @@ ko=0; riep=[]
 def ok(c,t):
     global ko; print(("  ✓ " if c else "  ✗ ")+t); ko+= (not c)
 PAN=[("Aspetto","#asp-ov","[data-aspetto]","aspetto","[data-asp-reset]","[data-asp-x]"),
-     ("Notifiche","#nt-ov","[data-notifiche]","ass_notifiche",None,None)]
+     ("Notifiche","#nt-ov","[data-notifiche]","ass_notifiche",None,None),
+     ("Stile icone","#ic-ov","js:IconeMie.apri()","ico_cfg",None,None),
+     ("Layout","#ly-ov","js:Layout.apri()","lay_cfg",None,None)]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.add_init_script("localStorage.setItem('bib_auto','0')")
@@ -14,7 +16,8 @@ with sync_playwright() as p:
     def snap(): return pg.evaluate("JSON.stringify(Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])))")
     for nome,ov,apri,chiave,rip,fine in PAN:
         pg.evaluate("window.vaiTab('altro')"); pg.wait_for_timeout(300)
-        pg.evaluate("(s)=>{const e=document.querySelector(s);e&&e.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:200,clientY:300}))}",apri); pg.wait_for_timeout(1600)
+        if apri.startswith("js:"): pg.evaluate("()=>{"+apri[3:]+"}"); pg.wait_for_timeout(600)
+        else: pg.evaluate("(s)=>{const e=document.querySelector(s);e&&e.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:200,clientY:300}))}",apri); pg.wait_for_timeout(1600)
         if not pg.is_visible(ov): ok(False,"%s: il pannello si apre"%nome); continue
         n=pg.evaluate("(o)=>document.querySelectorAll(o+' button,'+o+' input,'+o+' select').length",ov); toccati=0; senza=[]
         for i in range(n):
@@ -26,7 +29,10 @@ with sync_playwright() as p:
             pg.evaluate("""([o,i])=>{const e=document.querySelectorAll(o+' button,'+o+' input,'+o+' select')[i];if(!e)return;if(e.tagName==='SELECT'){e.selectedIndex=(e.selectedIndex+1)%e.options.length;e.dispatchEvent(new Event('change',{bubbles:true}))}else if(e.type==='range'){e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}))}else e.click()}""",[ov,i]); pg.wait_for_timeout(120)
             toccati+=1
             if snap()==before and not pg.evaluate("(o)=>!!document.querySelector(o)",ov): senza.append(info["t"])
-            if not pg.is_visible(ov): pg.evaluate("(s)=>{const e=document.querySelector(s);e&&e.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:200,clientY:300}))}",apri); pg.wait_for_timeout(250)
+            if not pg.is_visible(ov):
+                if apri.startswith("js:"): pg.evaluate("()=>{"+apri[3:]+"}")
+                else: pg.evaluate("(s)=>{const e=document.querySelector(s);e&&e.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:200,clientY:300}))}",apri)
+                pg.wait_for_timeout(250)
         ok(toccati>5,"%s: toccati %d controlli senza bloccarsi"%(nome,toccati))
         ok(not errs,"%s: nessun errore di pagina durante i tocchi: %s"%(nome,errs[:2]))
         s1=pg.evaluate("localStorage.getItem(%s)"%json.dumps(chiave))

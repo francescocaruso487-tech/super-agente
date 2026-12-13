@@ -1379,3 +1379,6 @@ Regola «niente doppioni»: in «Aggiungi un componente» (Le mie schermate) ci�
 
 ## v362 — 12/12/2026 — Trascinamento diretto con pressione lunga
 Tieni premuto e trascina per spostare: riquadri della Home, tessere delle funzioni agganciate, barra in basso, aree di Altro, blocchi piccoli di Notizie/Cerca/Studio (trascina.js). Copia sollevata, linea di destinazione, scorrimento ai bordi, avviso «Spostato» con Annulla. Fermo = menu a pressione; gesto rapido = scorrimento normale. Si spegne da Aspetto. Prova trascina.
+
+## v363 — 12/12/2026 — Comandi per usare l'app dalla barra
+azioni-app.js: «profilo casa», «carattere futuristico», «testo più grande», «aggiungi/togli il riquadro X», «aggancia X alla home» con Annulla; senza IA, punto di aggancio AzioniApp.modello per FunctionGemma. Prove comandi_app e impostazioni_tutte (Aspetto, Notifiche, Stile icone, Layout).

@@ -45,6 +45,8 @@
         if (!nome) { if (window.HOME && window.HOME.applicaProfilo) { window.HOME.applicaProfilo(r[1]); return "profilo"; } continue; }
         if (window[nome] && window[nome].apri) { window[nome].apri(); return nome; } }
     }
+    // v362: comandi per usare l'app (regole subito; il modello piccolo si collega dopo)
+    const az = window.AzioniApp && window.AzioniApp.prova(q); if (az) { if (!az.ok && az.msg && window.Popup) window.Popup.toast(az.msg); return "azione"; }
     // v267: frasi libere (aprire una pratica per nome, aggiungere un compito, domande su scadenze e pratiche ferme): senza IA, i nomi non escono dal telefono
     const ris = window.Comandi && window.Comandi.prova(q);
     if (ris) { RIS = ris; if (ris.apri && window.apriPraticaStudio) { RIS = null; window.vaiTab("studio"); window.apriPraticaStudio(ris.apri); return "pratica"; } disegna(); return "comando"; }
