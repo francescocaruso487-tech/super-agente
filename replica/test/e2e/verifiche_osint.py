@@ -117,6 +117,11 @@ with sync_playwright() as p:
     controlla("Com'era: tasti «Date vere qui» e Copernicus", ev("!!document.querySelector('[data-mp=date-vere]')") and ev("!!document.querySelector('a[href*=\"browser.dataspace.copernicus.eu\"]')"))
     ev("document.querySelector('[data-mp=date-vere]').click()"); pg.wait_for_timeout(1500)
     controlla("Com'era: compaiono le 3 date dello scatto", ev("[...document.querySelectorAll('[data-mp-anno^=dv]')].length") == 3)
+    # v333: foto pulita (GPS riconosciuto nel JPEG) e scheda «Foto e prove»
+    g = pg.evaluate("""(()=>{const mk=(gps)=>{const tiff=[0x4D,0x4D,0,0x2A,0,0,0,8,0,1,...(gps?[0x88,0x25]:[0x01,0x0F]),0,4,0,0,0,1,0,0,0,0,0,0,0,0];const body=[0x45,0x78,0x69,0x66,0,0,...tiff];const len=body.length+2;return new Uint8Array([0xFF,0xD8,0xFF,0xE1,len>>8,len&255,...body,0xFF,0xD9]).buffer};return [VERIFICHE.exifGps(mk(true)),VERIFICHE.exifGps(mk(false))]})()""")
+    controlla("riconosce la posizione GPS nei metadati di una foto: " + str(g), g == [True, False])
+    pg.evaluate("VERIFICHE.apri('prove')"); pg.wait_for_timeout(300)
+    controlla("scheda «Foto e prove» con scelta foto e prova datata", pg.evaluate("!!document.querySelector('#ver-ov [data-ver-foto]') && !!document.querySelector('#ver-purl')"))
     controlla("nessun errore JavaScript" + (": " + errs[0][:200] if errs else ""), not errs)
     b.close()
 print("TUTTO OK" if ok else "QUALCOSA NON VA"); sys.exit(0 if ok else 1)

@@ -184,10 +184,27 @@ Quello che ho già controllato in app: ${(R.righe || []).map((x) => x.t.replace(
       <div class="ass-vbtn"><button class="pop-btn" data-ver-az="chiedi-fondi">🤖 Bandi e fondi per questo Comune (Finanza agevolata)</button></div>
       <p class="ass-nota">Progetti finanziati con fondi europei e nazionali: <a href="https://opencoesione.gov.it/it/" target="_blank" rel="noopener">OpenCoesione</a> · <a href="https://www.opencup.gov.it/" target="_blank" rel="noopener">OpenCUP</a> · <a href="https://www.italiadomani.gov.it/" target="_blank" rel="noopener">Italia Domani (PNRR)</a>. Dati ufficiali; i lavori qui sopra vengono dalla piattaforma ANAC.</p>`;
   }
+  // v333: prove e foto — (1) foto pulita: si toglie posizione GPS, data e modello (la foto viene ridisegnata e non porta più i metadati); (2) prova datata di una pagina (Internet Archive, apre il sito: l'app non invia nulla)
+  function exifGps(buf) { // true se il JPEG ha il blocco GPS nei metadati (tag 0x8825 nella prima tabella)
+    const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return null; let p = 2;
+    while (p + 4 < v.byteLength) { const m = v.getUint16(p), len = v.getUint16(p + 2); if (m === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) { const t = p + 10, le = v.getUint16(t) === 0x4949, g = (o, l) => (l ? v.getUint16(o, le) : v.getUint16(o, le)); const ifd = t + v.getUint32(t + 4, le), n = v.getUint16(ifd, le); for (let i = 0; i < n; i++) if (v.getUint16(ifd + 2 + i * 12, le) === 0x8825) return true; return false; } if ((m & 0xFF00) !== 0xFF00) break; p += 2 + len; }
+    return false;
+  }
+  async function pulisciFoto(file) {
+    const buf = await file.arrayBuffer(); let gps = null; try { gps = exifGps(buf); } catch (e) { gps = null; }
+    const bmp = await createImageBitmap(new Blob([buf])), M = 2400, k = Math.min(1, M / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9)); return { blob, gps, nome: (file.name || "foto").replace(/\.[^.]+$/, "") + "-pulita.jpg" };
+  }
+  const htmlProve = () => `<p class="ass-nota">Prima di mandare una foto a qualcuno: togli posizione, data e modello del telefono.</p>
+    <label class="ass-nota">Scegli una foto <input type="file" accept="image/*" data-ver-foto></label>${S.fotoMsg ? `<p class="ass-nota">${esc(S.fotoMsg)}</p>` : ""}${S.fotoUrl ? `<a class="pop-btn" href="${S.fotoUrl}" download="${esc(S.fotoNome)}">⬇️ Scarica la foto pulita</a>` : ""}
+    <h3 class="bib-h">Prova datata di una pagina</h3><p class="ass-nota">Per dimostrare cosa c'era scritto in una pagina in un certo giorno: si salva una copia sul sito Internet Archive (si apre una nuova scheda; l'app non invia nulla).</p>
+    <input class="ass-in" id="ver-purl" type="url" placeholder="https://…" value="${esc(S.purl || "")}" data-ver-purl>
+    ${/^https?:\/\//i.test(S.purl || "") ? `<div class="ass-vbtn"><a class="pop-btn" href="https://web.archive.org/save/${esc(S.purl)}" target="_blank" rel="noopener">📸 Salva una copia datata ora</a><a class="pop-btn sec" href="https://web.archive.org/web/*/${esc(S.purl)}" target="_blank" rel="noopener">🕰️ Vedi le copie già salvate</a></div>` : ""}`;
   function render() {
     const o = $("#ver-ov"); if (!o) return;
-    const T = [["firma", "🧾 Prima di firmare"], ["impresa", "🏢 Impresa o fornitore"], ["pro", "👷 Professionista"], ["appalti", "📑 Appalti"], ["fondi", "💶 Soldi pubblici nei Comuni"]];
-    const corpo = { impresa: htmlImpresa, pro: htmlPro, firma: htmlFirma, appalti: htmlAppalti, fondi: htmlFondi }[S.tab] || htmlImpresa;
+    const T = [["firma", "🧾 Prima di firmare"], ["impresa", "🏢 Impresa o fornitore"], ["pro", "👷 Professionista"], ["appalti", "📑 Appalti"], ["fondi", "💶 Soldi pubblici nei Comuni"], ["prove", "📸 Foto e prove"]];
+    const corpo = { impresa: htmlImpresa, pro: htmlPro, firma: htmlFirma, appalti: htmlAppalti, fondi: htmlFondi, prove: htmlProve }[S.tab] || htmlImpresa;
     const att = document.activeElement && document.activeElement.id, pos = att && document.activeElement.selectionStart;
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🔎 Verifiche e controlli</b><button class="mini" data-ver-x aria-label="Chiudi">✕</button></div>
       <div class="ass-vbtn">${T.map(([k, t]) => chip(k, t, S.tab === k)).join("")}</div>${corpo()}</div>`;
@@ -200,6 +217,12 @@ Quello che ho già controllato in app: ${(R.righe || []).map((x) => x.t.replace(
   function chiudi() { const o = $("#ver-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
   const chiedi = (titolo, q, fig) => { chiudi(); if (window.chiediVerifica) window.chiediVerifica(titolo, q, fig); };
 
+  document.addEventListener("change", async (e) => {
+    const f = e.target.closest && e.target.closest("#ver-ov [data-ver-foto]"); if (!f || !f.files[0]) return;
+    try { const r = await pulisciFoto(f.files[0]); if (S.fotoUrl) URL.revokeObjectURL(S.fotoUrl); S.fotoUrl = URL.createObjectURL(r.blob); S.fotoNome = r.nome; S.fotoMsg = r.gps === true ? "La foto aveva la posizione GPS: l'ho tolta insieme a data e modello." : r.gps === false ? "La foto non aveva la posizione GPS. Ho tolto comunque data e modello." : "Ho tolto tutti i metadati (posizione, data, modello)."; } catch (x) { S.fotoMsg = "Non riesco a leggere questa foto."; S.fotoUrl = ""; }
+    render();
+  });
+  document.addEventListener("input", (e) => { const u = e.target.closest && e.target.closest("#ver-ov [data-ver-purl]"); if (u) { S.purl = u.value.trim(); render(); } });
   document.addEventListener("click", async (e) => {
     const b = (s) => e.target.closest(s);
     if (b("[data-verifiche]")) { apri(b("[data-verifiche]").dataset.verifiche || null); return; }
@@ -238,5 +261,5 @@ Quello che ho già controllato in app: ${(R.righe || []).map((x) => x.t.replace(
     const f = (S.firma.fatti = S.firma.fatti || {}); f[S.firma.tipo] = f[S.firma.tipo] || {}; f[S.firma.tipo][k] = e.target.checked; put("ver_firma", S.firma); render();
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "ver-q") { e.preventDefault(); S.q = e.target.value; verificaImpresa(S.q); } });
-  window.VERIFICHE = { apri, chiudi, pivaOk, inAppalti, verificaImpresa, appalti, _S: S };
+  window.VERIFICHE = { exifGps, pulisciFoto, apri, chiudi, pivaOk, inAppalti, verificaImpresa, appalti, _S: S };
 })();

@@ -1289,3 +1289,6 @@ Registri del mestiere: Auto (rifornimenti, tagliandi, bollo, assicurazione, revi
 
 ## v332 — 12/12/2026 — Backup cifrato e difesa dai testi trappola
 Backup: parola d'ordine facoltativa (.sacif, AES-GCM, PBKDF2). Difesa: frasi nascoste nelle pagine web e in «Leggi pagina» tolte prima dell'IA, con avviso all'IA; registrato nel diario. Prove: backup.py, difesa.py.
+
+## v333 — 12/12/2026 — Foto pulita e prova datata
+Verifiche: scheda «Foto e prove» (toglie GPS, data e modello dalle foto; prova datata con Internet Archive); le fonti web portano «letta il» con la data. Prova: verifiche_osint.py.
