@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
+  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
@@ -61,6 +61,20 @@
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "trova ovunque sismica", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : r.nid ? `<button class="hm-el" data-hm-n="${esc(r.nid)}"><b>${esc(r.t)}</b></button>` : r.bib ? `<button class="hm-el" data-hm-sc="biblioteca"><b>${esc(r.t)}</b></button>` : r.wiki ? `<button class="hm-el" data-hm-sc="wiki"><b>${esc(r.t)}</b></button>` : r.sent ? `<a class="hm-el" href="${esc(r.sent)}" target="_blank" rel="noopener"><b>${esc(r.t)}</b></a>` : `<p class="hm-riga">${r.sez ? "<b>" + esc(r.t) + "</b>" : esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
     approvazioni: () => { const n = window.Approvazioni ? window.Approvazioni.conta() : 0; return n ? `<p class="hm-riga">${n} ${n === 1 ? "azione aspetta" : "azioni aspettano"} la tua approvazione.</p><button class="mini on" data-hm-appr>Apri e decidi</button>` : ""; },
+    comando: (S) => {
+      const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
+      const oggi = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+      const L = (typeof state !== "undefined" && state.lette) || null, letta = (id) => !!L && (L.has ? L.has(id) : L[id]);
+      const nuove = notizie().filter((n) => !letta(n.id) && Date.now() - Date.parse(n.pubblicata || n.visto) < 864e5).length;
+      const appr = window.Approvazioni ? window.Approvazioni.conta() : 0;
+      const K = [["Scadute", S ? S.scadute.length : 0, S && S.scadute.length ? "rosso" : "", "studio"], ["Questa settimana", S ? S.settimana.length : 0, "", "studio"], ["Pratiche aperte", S ? S.aperte : 0, "", "studio"], ["Da approvare", appr, appr ? "arancio" : "", "appr"], ["Notizie nuove", nuove, "", "archivio"]];
+      const prossime = S ? [...S.scadute.map((x) => ({ ...x, pass: true })), ...S.settimana].slice(0, 3) : [];
+      const ia = (window.Locale && window.Locale.pronta && window.Locale.pronta()) ? "IA sul telefono pronta" : "IA online";
+      return `<div class="cmd-hero"><div class="cmd-top"><div><div class="cmd-sal">${saluto}, Francesco</div><div class="cmd-data">${esc(oggi)}</div></div><span class="cmd-ia">${esc(ia)}</span></div>
+        <div class="cmd-kpi">${K.map(([t, n, c, to]) => `<button class="cmd-k ${c}" ${to === "appr" ? "data-hm-appr" : `data-hm-tab="${to}"`}><b>${n}</b><span>${t}</span></button>`).join("")}</div>
+        <div class="cmd-adesso"><b>Adesso</b>${prossime.length ? prossime.map((c) => `<button class="cmd-el${c.pass ? " pass" : ""}" data-hm-p="${esc(c.pid)}"><span>${esc(dataIt(c.d))}${c.h ? " " + esc(c.h) : ""}</span>${esc(String(c.t).slice(0, 60))}</button>`).join("") : `<p>Niente di urgente: nessuna scadenza nei prossimi giorni.</p>`}</div>
+        <div class="cmd-az">${[["chiedi", "Chiedi", "💬"], ["scanner", "Scanner", "📷"], ["mappa", "Mappa", "🗺️"], ["calcoli", "Calcoli", "🧮"]].map(([k, n, e]) => k === "chiedi" ? `<button class="cmd-a" data-hm-es=""><span>${e}</span>${n}</button>` : `<button class="cmd-a" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div></div>`;
+    },
     giornata: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
       const oggi = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
@@ -137,12 +151,13 @@
     const h = new Date().getHours(), urgente = S && S.scadute.length;
     let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
     if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
-    return ["barra", "approvazioni", "polso", ...o, "bot", "ia", "scorciatoie", "sistema"];
+    return ["comando", "barra", "approvazioni", "polso", ...o, "bot", "ia", "scorciatoie", "sistema"];
   }
   function ordine(S) {
     const c = leggi("home_w", null);
     const base = c && c.ord ? [...c.ord.filter((k) => TUTTI.includes(k)), ...TUTTI.filter((k) => !c.ord.includes(k))] : ordineAuto(S);
     const off = (c && c.off) || [];
+    if (!(c && c.ord && c.ord.includes("comando")) && c && c.ord) base.unshift(...base.splice(base.indexOf("comando"), 1));
     const b2 = base.filter((k) => k !== "approvazioni"); b2.splice(Math.min(1, b2.length), 0, "approvazioni");
     return { ord: b2, off, mio: !!(c && c.ord) };
   }
@@ -160,7 +175,7 @@
     }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
-    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
       + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
     if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
   }
@@ -183,7 +198,7 @@
   function impostaDim(k, v) { const z = leggi("home_sz", {}); if (v === 1) delete z[k]; else z[k] = v; scrivi("home_sz", z); disegna(); }
   function chiudiMenuRiq() { const m = $("#hm-menu-riq"); if (m) m.remove(); }
   function menuRiq(k) {
-    chiudiMenuRiq(); const sec = $(`#home-box [data-hm-w="${k}"]`); if (!sec || k === "barra") return;
+    chiudiMenuRiq(); const sec = $(`#home-box [data-hm-w="${k}"]`); if (!sec || k === "barra" || k === "comando") return;
     const S = studio(), O = ordine(S), i = O.ord.indexOf(k), z = dimRiq(k), m = document.createElement("div"); m.id = "hm-menu-riq"; m.className = "hm-menu-riq";
     m.innerHTML = `<b>${esc(NOMI[k] || k)}</b><div class="hm-es">${[[0, "Compatto"], [1, "Normale"], [2, "Largo"]].map(([v, t]) => `<button class="chip${z === v ? " on" : ""}" data-hm-dim="${k}" data-v="${v}">${t}</button>`).join("")}</div><div class="hm-es"><button class="chip" data-hm-muovi="${k}" data-v="-1"${i <= 0 ? " disabled" : ""}>Sposta su</button><button class="chip" data-hm-muovi="${k}" data-v="1"${i >= O.ord.length - 1 ? " disabled" : ""}>Sposta giù</button><button class="chip" data-hm-nascondi="${k}">Nascondi</button><button class="chip" data-hm-chiudi-menu>Chiudi</button></div>`;
     sec.insertBefore(m, sec.firstChild.nextSibling);

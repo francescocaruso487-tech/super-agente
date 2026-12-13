@@ -1262,3 +1262,6 @@ Home: «Scegli i tasti» nel riquadro Scorciatoie (accendi/spegni, chiave home_s
 
 ## v323 — 12/12/2026 — Misure nel sopralluogo e PDF del rapporto
 Sopralluogo: «3,40 per 2,80» diventa 9,52 m² con totale per stanza; Rapporto di zona: Stampa o salva PDF diretto.
+
+## v324 — 12/12/2026 — Centro di comando e schede nuove
+Home: Centro di comando (pannello scuro con numeri, Adesso, azioni rapide; riquadro «comando», nascondibile in Personalizza). Schede Notizie/Pratiche con barra colore spessa e angoli larghi; Aspetto → Stile classico le riporta come prima. Prove: home_*, aspetto.

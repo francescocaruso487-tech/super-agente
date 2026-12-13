@@ -1444,3 +1444,35 @@ body.asp-nolab.asp-barc .bottom button{padding:8px 0 7px}
 .hm-w[data-sz="2"] .hm-c{font-size:calc(1em*1.04)}
 .hm-menu-riq{background:var(--chip);border-radius:16px;padding:10px 12px;margin:6px 0 10px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
 .hm-sc.hm-sc-off{opacity:.4;filter:grayscale(1)}
+
+/* v324 — Centro di comando: pannello scuro con numeri grandi, «Adesso» e azioni rapide */
+.hm-w[data-hm-w="comando"]{padding:0;background:none;border:0;box-shadow:none}
+.cmd-hero{border-radius:28px;padding:20px 16px 16px;color:#eef3ff;background:linear-gradient(160deg,#16233f 0%,#1d3a6e 55%,#245a8f 100%);box-shadow:0 10px 28px -12px rgba(20,40,90,.55)}
+.cmd-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.cmd-sal{font-size:calc(24px*var(--ts,1));font-weight:600;letter-spacing:-.02em}
+.cmd-data{font-size:calc(13px*var(--ts,1));opacity:.75;text-transform:capitalize;margin-top:2px}
+.cmd-ia{font-size:calc(11px*var(--ts,1));padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);white-space:nowrap}
+.cmd-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 12px}
+.cmd-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:18px;border:0;background:rgba(255,255,255,.1);color:inherit;text-align:left;font:inherit;cursor:pointer}
+.cmd-k b{font-size:calc(28px*var(--ts,1));line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+.cmd-k span{font-size:calc(11px*var(--ts,1));opacity:.8}
+.cmd-k.rosso{background:#c0392b}.cmd-k.arancio{background:#c9771a}
+.cmd-adesso{background:rgba(255,255,255,.08);border-radius:18px;padding:10px 12px;margin-bottom:12px}
+.cmd-adesso>b{font-size:calc(12px*var(--ts,1));opacity:.75;font-weight:500;display:block;margin-bottom:4px}
+.cmd-adesso p{margin:2px 0;font-size:calc(13px*var(--ts,1));opacity:.85}
+.cmd-el{display:flex;gap:10px;align-items:baseline;width:100%;padding:7px 0;border:0;border-top:1px solid rgba(255,255,255,.12);background:none;color:inherit;font:inherit;font-size:calc(14px*var(--ts,1));text-align:left;cursor:pointer}
+.cmd-el:first-of-type{border-top:0}
+.cmd-el span{min-width:52px;font-variant-numeric:tabular-nums;opacity:.7;font-size:.85em}
+.cmd-el.pass span{color:#ffb4a8;opacity:1}
+.cmd-az{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cmd-a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:20px;border:0;background:#fff;color:#16233f;font:inherit;font-size:calc(12px*var(--ts,1));font-weight:600;cursor:pointer}
+.cmd-a span{font-size:22px;line-height:1}
+@media(min-width:700px){.cmd-kpi{grid-template-columns:repeat(5,1fr)}}
+.cmd-k:last-child:nth-child(5){grid-column:span 2}@media(min-width:700px){.cmd-k:last-child:nth-child(5){grid-column:auto}}
+
+/* v324 — schede nuove (Notizie, Pratiche): barra colore spessa, angoli larghi, titoli più forti. «Stile classico» in Aspetto le riporta com'erano */
+body:not(.asp-classico) .card{border-radius:22px;padding:16px 18px 13px 24px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px -14px rgba(20,40,90,.35)}
+body:not(.asp-classico) .card::before{display:block;width:7px;border-radius:0 6px 6px 0;background:var(--c,var(--accent))}
+body:not(.asp-classico) .card h3,body:not(.asp-classico) .card .tit{font-weight:650;letter-spacing:-.01em;line-height:1.28}
+body:not(.asp-classico) .pcard{border-radius:22px;border-left:7px solid var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px -14px rgba(20,40,90,.35)}
+body:not(.asp-classico) .hm-w:not([data-hm-w="comando"]){border-radius:24px}

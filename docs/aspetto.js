@@ -5,7 +5,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "" });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
@@ -34,7 +34,7 @@
     const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
-    document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
+    document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
   }
   function chiudi() { const o = $("#asp-ov"); if (o) o.remove(); }
   function render() {
@@ -52,6 +52,7 @@
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Carattere</b><div class="hm-es">${FONT.map(([v, t]) => `<button class="chip${(a.fnt || "") === v ? " on" : ""}" data-asp-fnt="${v}">${t}</button>`).join("")}</div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Angoli dei riquadri</b>
         <label class="ass-nota"><input type="range" min="0.2" max="1.4" step="0.1" value="${a.r}" data-asp-r style="width:100%"> <small>${a.r < 0.5 ? "quasi dritti" : a.r > 1.1 ? "molto tondi" : "normali"}</small></label></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Stile delle schede</b><label class="ass-chk"><input type="checkbox" data-asp-cls${a.cls ? " checked" : ""}> Stile classico (schede come prima)</label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Barra in basso</b>
         <label class="ass-chk"><input type="checkbox" data-asp-lab${a.lab === false ? "" : " checked"}> Mostra le scritte sotto le icone</label>
         <label class="ass-chk"><input type="checkbox" data-asp-barc${a.bar === "compatta" ? " checked" : ""}> Barra più bassa (compatta)</label></div>
@@ -81,6 +82,7 @@
     const t = e.target; if (!t.closest || !t.closest("#asp-ov")) return; const a = leggi();
     if ("aspLab" in t.dataset) { a.lab = t.checked; salva(a); applica(); }
     else if ("aspBarc" in t.dataset) { a.bar = t.checked ? "compatta" : "normale"; salva(a); applica(); }
+    else if ("aspCls" in t.dataset) { a.cls = t.checked; salva(a); applica(); }
     else if ("aspR" in t.dataset) render();
   });
   // il tema può cambiare la dimensione base del testo: si riapplica

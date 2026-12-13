@@ -11,7 +11,7 @@ with sync_playwright() as p:
     pg.goto("http://localhost:8929/index.html"); pg.wait_for_timeout(2000)
     def lungo(k):
         pg.evaluate("""k=>{const s=document.querySelector('#home-box [data-hm-w="'+k+'"] h3');s.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}""",k); pg.wait_for_timeout(750)
-    ks=pg.evaluate("[...document.querySelectorAll('#home-box .hm-w[data-hm-w]')].map(x=>x.dataset.hmW).filter(k=>k!='barra')")
+    ks=pg.evaluate("[...document.querySelectorAll('#home-box .hm-w[data-hm-w]')].map(x=>x.dataset.hmW).filter(k=>k!='barra'&&k!='comando')")
     k=ks[0]; ok(len(ks)>=3,"ci sono i riquadri: "+",".join(ks[:4]))
     lungo(k); ok(pg.evaluate("!!document.querySelector('#hm-menu-riq')"),"tenendo premuto compare il menu del riquadro")
     pg.evaluate("document.querySelector('#hm-menu-riq [data-hm-dim][data-v=\"0\"]').click()"); pg.wait_for_timeout(300)

@@ -24,7 +24,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.body.dataset.tab") == "home", "l'app si apre sulla Home")
     ok(pg.evaluate("document.querySelector('.bottom button.on').dataset.tab") == "home", "nella barra in basso è acceso Home")
     ok(pg.evaluate("document.querySelector('#tab-home').offsetHeight > 200"), "la Home è visibile")
-    w = pg.evaluate("[...document.querySelectorAll('#home-box [data-hm-w]')].map(x=>x.dataset.hmW)")
+    w = pg.evaluate("[...document.querySelectorAll('#home-box [data-hm-w]')].map(x=>x.dataset.hmW).filter(k=>k!='comando')")
     ok(w[0] == "barra" and {"giornata", "urgenti", "scadenze", "notizie", "ia", "scorciatoie"} <= set(w), f"tutti i riquadri, la barra in cima ({w})")
     ok(w.index("scadenze") == w.index("polso") + 1 and w.index("polso") <= 2, "c'è una scadenza passata: le scadenze salgono subito sotto la barra e il polso (v278)")
     t = pg.inner_text("#home-box")

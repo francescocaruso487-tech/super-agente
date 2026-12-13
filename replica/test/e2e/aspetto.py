@@ -30,6 +30,8 @@ with sync_playwright() as p:
     ok("Georgia" in pg.evaluate("document.getElementById('asp-st').textContent"),"carattere «Con grazie» applicato")
     pg.evaluate("document.querySelector('#asp-ov [data-asp-reset]').click()"); pg.wait_for_timeout(200)
     ok("Georgia" not in pg.evaluate("document.getElementById('asp-st').textContent"),"il ripristino toglie il carattere")
+    pg.evaluate("document.querySelector('#asp-ov [data-asp-cls]').click()"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("document.body.classList.contains('asp-classico')"),"stile classico delle schede acceso")
     pg.evaluate("document.querySelector('#asp-ov [data-asp-prof=cantiere]').click()"); pg.wait_for_timeout(200)
     ok(pg.evaluate("document.body.classList.contains('asp-barc') && document.body.classList.contains('asp-nolab')") and abs(pg.evaluate("parseFloat(getComputedStyle(document.body).getPropertyValue('--ts'))")-1.25)<0.01,"il profilo «Cantiere» cambia tutto insieme")
     pg.evaluate("document.querySelector('#asp-ov [data-asp-sez=\"4\"]').click()"); pg.wait_for_timeout(200)
