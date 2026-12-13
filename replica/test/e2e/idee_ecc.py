@@ -41,7 +41,7 @@ with sync_playwright() as p:
     ctx=br.new_context(viewport={"width":412,"height":915},service_workers="block")
     ctx.route("https://openrouter.ai/**",oai("openrouter")); ctx.route("https://api.groq.com/**",oai("groq")); ctx.route("https://api.tavily.com/**",tav); ctx.route("https://generativelanguage.googleapis.com/**",gem); ctx.route("https://ntfy.sh/**",nt)
     ctx.route("**/data/catasto/config.json",lambda r:r.fulfill(json={"topic_avvisi":"prova"}))
-    ctx.add_init_script("""localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','"no"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_titoli_ok','true');localStorage.setItem('ass_avvisi','"no"');
+    ctx.add_init_script("""localStorage.setItem('notif_cfg','{\"ntfy\":true}');localStorage.setItem('ass_auto','false');localStorage.setItem('ass_ufficio','"no"');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_titoli_ok','true');localStorage.setItem('ass_avvisi','"no"');
       localStorage.setItem('ass_key',JSON.stringify('AQ.Ab8RN6'+'x'.repeat(40)));localStorage.setItem('ass_okey',JSON.stringify('sk-or-v1-'+'a'.repeat(40)));localStorage.setItem('ass_gkey',JSON.stringify('gsk_'+'g'.repeat(40)));localStorage.setItem('ass_tkey',JSON.stringify('tvly-'+'t'.repeat(30)));""")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8793/"); pg.wait_for_timeout(1500)

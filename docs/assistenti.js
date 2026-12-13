@@ -718,6 +718,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     out.push({ nome: "OmniRoute", ic: "🔀", on: !!omniURL(), oggi: (f.OmniRoute || {}).n || 0, lim: LIMITI.OmniRoute || "" });
     return out;
   };
+  window.IAStato = () => ({ esiti: A.esiti || {}, riepilogo: A.ptRis || "" }); // v373: per il centro unico del Gestore IA
   window.assRispondi = (d, o) => rispondi(d, o || {}); // v224: per le prove automatiche del motore delle IA
   async function rispondiGemini(domanda, opz = {}) {
     const key = get(K.key, ""), domOrig = domanda;

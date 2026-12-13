@@ -1409,3 +1409,6 @@ v371: nuovo motore IA (docs/motore.js): tasto in alto 🌐 Internet / 📱 Local
 
 ## v372 — 12/12/2026 — Modelli locali non spariscono più, rientro senza lampi
 v372: BUG GRAVE corretto: sw.js cancellava a ogni aggiornamento tutte le cache non in elenco, comprese webllm/* dove stanno i modelli IA locali; ora si cancellano solo le cache delle versioni vecchie (v<numero>). All'avvio si chiede persist() e si controlla che i modelli segnati scaricati (loc_ver_*) ci siano: se mancano lo dice (toast, loc_mancanti) senza riscaricare. Micro-lag dopo modifica schermate: Modifica.applica ora sincrona (osservatore, vaiTab, click) invece di 60/200 ms dopo il disegno. Prove: sw_cache_modelli.py, rientro_senza_lampo.py.
+
+## v373 — 12/12/2026 — Centro unico chiavi e IA, fonti proposte a misura
+v373: Gestore IA come centro unico: suggerimenti automatici (chiavi mancanti o sola una, quota oltre l'80%, modelli spariti, nessun modello attivo, IA lente), barra consumo e tasto Chiave per ogni IA su Internet, Prova tutte le IA, ordine d'uso spiegato. Check completo: suite 166 prove, biblioteca e idee_ecc aggiornate (conferma con popup, ntfy spento), scheda_sintesi_gate archiviata (UI cambiata). Errore grafico: le Fonti proposte dal bot uscivano dallo schermo (584px), ora a colonna.

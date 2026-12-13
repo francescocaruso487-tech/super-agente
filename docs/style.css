@@ -1915,3 +1915,9 @@ body{transition:none!important}
 .hm-prof-in{display:flex!important;flex-wrap:wrap;justify-content:center;gap:var(--fb2)}
 .hm-prof-in>.chip{flex:1 1 calc(33.3% - var(--fb2))!important;min-width:96px;max-width:none}
 .hm-prof-in>[data-sm-apri]{flex:1 1 100%}
+
+/* v373 Gestore IA: barra consumo */
+.gi-barra{display:block;height:5px;margin-top:8px;border-radius:3px;background:var(--bd,#8883);overflow:hidden}.gi-barra>b{display:block;height:100%;background:var(--ac,#4a8)}
+
+/* v373: fonti proposte dal bot: scheda in colonna (prima le righe uscivano dallo schermo) */
+.fonte-prop{flex-direction:column;align-items:stretch;gap:5px;overflow-wrap:anywhere}

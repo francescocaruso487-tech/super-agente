@@ -423,7 +423,7 @@ async function fontiProposte() {
   const box = $("#lista-fonti"); if (!box || !P) return;
   let el = $("#fonti-proposte"); if (!el) { el = document.createElement("div"); el.id = "fonti-proposte"; box.prepend(el); }
   const decise = JSON.parse(localStorage.getItem("fonti_decise") || "{}"), L = (P.proposte || []).filter((x) => !decise[x.dominio]), agg = (P.aggiunte || []).slice(-6).reverse();
-  el.innerHTML = (L.length ? `<div class="gruppo">🆕 Fonti proposte dal bot (da approvare)</div>` + L.map((x) => `<div class="fonte"><b>${esc(x.nome || x.dominio)}</b><div class="m">${esc(x.dominio)} · trovata ${x.conteggio} volte nelle tue ricerche${(x.aree || []).length ? " · " + esc(x.aree.join(", ")) : ""}</div>${(x.esempi || []).slice(0, 2).map((t) => `<div class="m">• ${esc(t)}</div>`).join("")}<div class="fonte-az"><button class="pop-btn" data-fonte-ok="${esc(x.dominio)}">✅ Aggiungi</button><button class="pop-btn sec" data-fonte-no="${esc(x.dominio)}">No</button></div></div>`).join("") : "")
+  el.innerHTML = (L.length ? `<div class="gruppo">🆕 Fonti proposte dal bot (da approvare)</div>` + L.map((x) => `<div class="fonte fonte-prop"><b>${esc(x.nome || x.dominio)}</b><div class="m">${esc(x.dominio)} · trovata ${x.conteggio} volte nelle tue ricerche${(x.aree || []).length ? " · " + esc(x.aree.join(", ")) : ""}</div>${(x.esempi || []).slice(0, 2).map((t) => `<div class="m">• ${esc(t)}</div>`).join("")}<div class="fonte-az"><button class="pop-btn" data-fonte-ok="${esc(x.dominio)}">✅ Aggiungi</button><button class="pop-btn sec" data-fonte-no="${esc(x.dominio)}">No</button></div></div>`).join("") : "")
     + (agg.length ? `<div class="gruppo">🤖 Aggiunte di recente</div>` + agg.map((x) => `<div class="fonte"><b>${esc(x.nome || x.dominio)}</b><div class="m">${esc(x.dominio)} · ${x.come === "pubblica" ? "ente pubblico, aggiunta in automatico" : "approvata da te"} il ${esc(x.d)}</div></div>`).join("") : "");
   el.onclick = async (e) => {
     const b = e.target.closest("[data-fonte-ok],[data-fonte-no]"); if (!b || !cfg.topic_fonti) return;
@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "372"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "373"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {

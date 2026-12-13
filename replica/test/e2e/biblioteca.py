@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # elimina con doppio tocco
     pg.click(".bottom [data-tab=altro]"); pg.evaluate("document.querySelector('[data-biblioteca]').click()"); pg.wait_for_timeout(500)
     pg.click("[data-bib-via] >> nth=0"); pg.wait_for_timeout(200)
-    ok(pg.evaluate("document.querySelectorAll('#bib-ov .bib-doc').length") == 2 and "Sicuro" in pg.inner_text("#bib-ov"), "il primo tocco chiede conferma")
+    ok(pg.evaluate("document.querySelectorAll('#bib-ov .bib-doc').length") == 2 and (pg.evaluate("!!document.querySelector('.pp-ok')") or "Sicuro" in pg.inner_text("#bib-ov")), "il primo tocco chiede conferma")
     pg.click(".pp-ok"); pg.wait_for_timeout(700)
     ok(pg.evaluate("document.querySelectorAll('#bib-ov .bib-doc').length") == 1, "il secondo tocco elimina")
     pg.reload(); pg.wait_for_timeout(1200); pg.evaluate("BIBLIO.apri()"); pg.wait_for_timeout(600)
