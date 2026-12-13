@@ -1256,3 +1256,6 @@ Gestore IA: «Dove va lo spazio» (documenti, mappe e voci, modelli) e tasto per
 
 ## v321 — 12/12/2026 — Aspetto: carattere a scelta
 Aspetto: scelta del carattere (Normale, Tondo, Con grazie, Tecnico); il ripristino lo toglie. Prova: aspetto.py.
+
+## v322 — 12/12/2026 — Home: tasti rapidi a scelta
+Home: «Scegli i tasti» nel riquadro Scorciatoie (accendi/spegni, chiave home_sc), ripristino anche da Aspetto. Prova: home_scorciatoie.py.

@@ -63,7 +63,7 @@
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
-    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-fnt]")) { a.fnt = t.dataset.aspFnt; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sez]")) { a.sez = +t.dataset.aspSez; salva(a); applica(); render(); return; }

@@ -11,6 +11,9 @@
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
+  const SC_BASE = [["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"], ["biblioteca", "📚", "Biblioteca"], ["scanner", "📷", "Scanner"], ["altro", "🧰", "Altro"], ["home-ia", "🧠", "IA"]];
+  const scTutte = () => SC_BASE; let scModo = false;
+  const scScelte = () => { try { const v = JSON.parse(localStorage.getItem("home_sc") || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) { /* predefinito */ } return SC_BASE.map((x) => x[0]); };
   let bozzaBarra = ""; // quello che sta scrivendo nella barra: resta anche se la Home si ridisegna (regola: il suo testo non si tocca)
 
   const studio = () => { try { return window.homeStudio ? window.homeStudio() : null; } catch (e) { return null; } };
@@ -92,7 +95,9 @@
     sistema: () => { setTimeout(salute, 0); const b = +leggi("ass_ultimo_backup", 0), gg = b ? Math.floor((Date.now() - b) / 864e5) : null;
       return `<div id="hm-sis"><p class="hm-riga">Controllo…</p></div><p class="hm-riga">💾 Copia di sicurezza: ${b ? (gg === 0 ? "fatta oggi" : `${gg} giorn${gg === 1 ? "o" : "i"} fa`) : "mai fatta"}${gg == null || gg > 7 ? " · <b>conviene farla</b>" : ""}</p>
         ${diarioHtml()}<div class="hm-es"><button class="chip" data-hm-backup>Fai la copia ora</button></div>`; },
-    scorciatoie: () => `<div class="hm-griglia">${[["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"], ["biblioteca", "📚", "Biblioteca"], ["scanner", "📷", "Scanner"], ["altro", "🧰", "Altro"], ["home-ia", "🧠", "IA"]].map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div>`,
+    scorciatoie: () => { const L = scTutte(), on = scScelte(); return scModo
+      ? `<p class="hm-riga">Tocca per accendere o spegnere.</p><div class="hm-griglia">${L.map(([k, e, n]) => `<button class="hm-sc${on.includes(k) ? "" : " hm-sc-off"}" data-hm-scsel="${k}" aria-pressed="${on.includes(k)}"><span>${e}</span>${n}</button>`).join("")}</div><div class="hm-es"><button class="chip" data-hm-screset>Ripristina il predefinito</button><button class="chip on" data-hm-scfine>Fatto</button></div>`
+      : `<div class="hm-griglia">${L.filter((x) => on.includes(x[0])).map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div><div class="hm-es"><button class="mini" data-hm-scmodo>Scegli i tasti</button></div>`; },
   };
 
   // 🧾 v232 diario degli errori (fase 1 della roadmap): gli errori del programma restano sul telefono (ultimi 30, senza dati dei clienti: solo il tipo,
@@ -222,10 +227,14 @@
   window.addEventListener("apk-nuovo", () => { try { disegna(); } catch (e) { /* mai fermare la Home */ } });
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-hm-apk]") && window.NativoApk) window.NativoApk.scaricaApk(); });
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-mic], #home-box [data-hm-appr], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-backup], #home-box [data-hm-diario]");
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-es], #home-box [data-hm-p], #home-box [data-hm-n], #home-box [data-hm-tab], #home-box [data-hm-sc], #home-box [data-hm-ia], #home-box [data-hm-mic], #home-box [data-hm-appr], #home-box [data-hm-pers], #home-box [data-hm-prof], #home-box [data-hm-fine], #home-box [data-hm-auto], #home-box [data-hm-su], #home-box [data-hm-giu], #home-box [data-hm-on], #home-box [data-hm-scsel], #home-box [data-hm-scmodo], #home-box [data-hm-scfine], #home-box [data-hm-screset], #home-box [data-hm-backup], #home-box [data-hm-diario]");
     if (!t) return;
     const d = t.dataset, S = studio(), O = ordine(S);
     if (d.hmEs != null) { const i = $("#hm-q"); if (i) { i.value = d.hmEs; bozzaBarra = d.hmEs; i.focus(); } return; }
+    if (d.hmScmodo != null) { scModo = true; disegna(); return; }
+    if (d.hmScfine != null) { scModo = false; disegna(); return; }
+    if (d.hmScreset != null) { localStorage.removeItem("home_sc"); disegna(); return; }
+    if (d.hmScsel) { const on = scScelte(), k = d.hmScsel, n = on.includes(k) ? on.filter((x) => x !== k) : on.concat(k); if (n.length) localStorage.setItem("home_sc", JSON.stringify(n)); disegna(); return; }
     if (d.hmRisx != null) { RIS = null; disegna(); return; }
     if (d.hmP) { if (window.apriPraticaStudio) { window.vaiTab("studio"); window.apriPraticaStudio(d.hmP); } return; }
     if (d.hmN) { const n = notizie().find((x) => x.id === d.hmN); if (n && typeof apriNews === "function") apriNews(n); return; }
