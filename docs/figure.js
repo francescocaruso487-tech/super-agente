@@ -167,5 +167,15 @@
     digitale: ["SPID e CIE (app CieID)", "INI-PEC e INAD", "Firma digitale (app dei certificatori)", "Fatture e corrispettivi", "Conservazione a norma", "Bitwarden (password, gratuito)", "Backup su disco esterno e cloud"],
     valutatore: ["OMI e Geopoi (gratuito)", "Consultazione valori immobiliari dichiarati (Agenzia Entrate, gratuito)", "Portale vendite pubbliche (gratuito)", "Sister", "fogli di calcolo MCA"],
   };
-  window.AssDati = { FIGURE, FONTI, PERSONE, EXTRA_RUOLO, SOFTWARE };
+  const C_CAMPI = [["nome", "Nome e cognome / ragione sociale", ""], ["forma", "Forma giuridica (s.r.l., s.n.c., ditta individuale…)", "azienda"], ["cf", "Codice fiscale", ""], ["piva", "Partita IVA", ""],
+    ["nascita", "Luogo e data di nascita (es. Caserta, 01/01/1970)", "privato"], ["documento", "Documento d'identità (tipo, numero, rilasciato da, il)", "privato"],
+    ["legalerapp", "Legale rappresentante (nome e cognome)", "azienda"], ["cflegale", "Codice fiscale del legale rappresentante", "azienda"], ["rea", "Iscrizione CCIAA / REA", "azienda"], ["sdi", "Codice destinatario SDI", "azienda"],
+    ["indirizzo", "Residenza / sede legale (via e n.)", ""], ["cap", "CAP", ""], ["comune", "Comune", ""], ["prov", "Prov.", ""], ["tel", "Telefono", ""], ["email", "Email", ""], ["pec", "PEC", ""],
+    ["note", "Altre informazioni da riportare nei documenti (es. comproprietario con…, in qualità di…)", ""]];
+  const TIPI_C = [["privato", "👤 Privato"], ["azienda", "🏢 Impresa / società"], ["ente", "🏛️ Ente / condominio"]];
+  const I_CAMPI = [["indirizzo", "Indirizzo dell'immobile"], ["comune", "Comune"], ["foglio", "Foglio"], ["particella", "Particella"], ["sub", "Subalterno"], ["categoria", "Categoria catastale (es. A/2)"]];
+  const T_CAMPI = [["nome", "Nome e cognome"], ["titolo", "Titolo (es. Geom., Ing., Arch.)"], ["albo", "Ordine/Collegio e n. iscrizione"], ["cf", "Codice fiscale"], ["piva", "Partita IVA"], ["studio", "Indirizzo dello studio"], ["tel", "Telefono"], ["email", "Email"], ["pec", "PEC"]];
+  const SEZ_C = { regola: ["📏", "Regole", "Regola"], decisione: ["✅", "Decisioni", "Decisione"], procedura: ["🧭", "Procedure", "Procedura"] };
+  const STATI = { lav: ["al lavoro", 0], coda: ["in coda", 1], attesa: ["aspetta te", 2], leggi: ["da leggere", 3], libero: ["libero", 4] };
+  window.AssDati = { C_CAMPI, TIPI_C, I_CAMPI, T_CAMPI, SEZ_C, STATI, FIGURE, FONTI, PERSONE, EXTRA_RUOLO, SOFTWARE };
 })();

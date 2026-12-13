@@ -1,7 +1,7 @@
 /* Assistenti professionali: chat con IA (Google Gemini, chiave personale salvata solo sul telefono).
    Prima di rispondere cerca tra notizie, atti e bandi raccolti dall'app e li passa all'IA come aggiornamenti. */
 (() => {
-  const { FIGURE, FONTI, PERSONE, EXTRA_RUOLO, SOFTWARE } = window.AssDati; // docs/figure.js (v329)
+  const { FIGURE, FONTI, PERSONE, EXTRA_RUOLO, SOFTWARE, C_CAMPI, TIPI_C, I_CAMPI, T_CAMPI, SEZ_C, STATI } = window.AssDati; // docs/figure.js (v329)
   FIGURE.forEach((f) => { const P = PERSONE[f.id]; if (P) { f.stanza = P[0]; f.chips = P[1]; f.comp = P[1].join(", ").toLowerCase(); } if (EXTRA_RUOLO[f.id]) f.ruolo += EXTRA_RUOLO[f.id]; });
   const nomeP = (x) => (x || {}).nome || "";
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
@@ -199,12 +199,6 @@
   let CL = get("ass_clienti", []);
   const salvaClienti = () => put("ass_clienti", CL);
   const cliente = (id) => CL.find((c) => c.id === id);
-  const C_CAMPI = [["nome", "Nome e cognome / ragione sociale", ""], ["forma", "Forma giuridica (s.r.l., s.n.c., ditta individuale…)", "azienda"], ["cf", "Codice fiscale", ""], ["piva", "Partita IVA", ""],
-    ["nascita", "Luogo e data di nascita (es. Caserta, 01/01/1970)", "privato"], ["documento", "Documento d'identità (tipo, numero, rilasciato da, il)", "privato"],
-    ["legalerapp", "Legale rappresentante (nome e cognome)", "azienda"], ["cflegale", "Codice fiscale del legale rappresentante", "azienda"], ["rea", "Iscrizione CCIAA / REA", "azienda"], ["sdi", "Codice destinatario SDI", "azienda"],
-    ["indirizzo", "Residenza / sede legale (via e n.)", ""], ["cap", "CAP", ""], ["comune", "Comune", ""], ["prov", "Prov.", ""], ["tel", "Telefono", ""], ["email", "Email", ""], ["pec", "PEC", ""],
-    ["note", "Altre informazioni da riportare nei documenti (es. comproprietario con…, in qualità di…)", ""]];
-  const TIPI_C = [["privato", "👤 Privato"], ["azienda", "🏢 Impresa / società"], ["ente", "🏛️ Ente / condominio"]];
   function formCliente(c) {
     c = c || {}; const tp = c.tipo || "privato";
     return `<div class="ass-griglia ass-cli tipo-${tp}"><b>👤 Dati del committente</b>
@@ -218,8 +212,6 @@
     if (c.tipo === "ente") return [c.nome, sede && `con sede in ${sede}`, c.cf && `C.F. ${c.cf}`, c.legalerapp && `in persona di ${c.legalerapp}`].filter(Boolean).join(", ");
     return [c.nome, c.nascita && `nato/a a ${c.nascita}`, sede && `residente in ${sede}`, c.cf && `C.F. ${c.cf}`].filter(Boolean).join(", ");
   }
-  const I_CAMPI = [["indirizzo", "Indirizzo dell'immobile"], ["comune", "Comune"], ["foglio", "Foglio"], ["particella", "Particella"], ["sub", "Subalterno"], ["categoria", "Categoria catastale (es. A/2)"]];
-  const T_CAMPI = [["nome", "Nome e cognome"], ["titolo", "Titolo (es. Geom., Ing., Arch.)"], ["albo", "Ordine/Collegio e n. iscrizione"], ["cf", "Codice fiscale"], ["piva", "Partita IVA"], ["studio", "Indirizzo dello studio"], ["tel", "Telefono"], ["email", "Email"], ["pec", "PEC"]];
   const tecnico = () => get("ass_tecnico", {});
   const residenza = (c) => [c.indirizzo, [c.cap, c.comune].filter(Boolean).join(" "), c.prov ? `(${c.prov})` : ""].filter(Boolean).join(", ").replace(", (", " (");
   // valori che l'IA non vede: scrive {{CHIAVE}} e l'app li compila sul telefono
@@ -340,7 +332,6 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     if (fatte.length) put("ass_lezioni", L); return fatte;
   }
   // ---------- 🧠 CERVELLO DELLO STUDIO: memoria comune (regole, decisioni, procedure) che tutti i tecnici leggono e scrivono ----------
-  const SEZ_C = { regola: ["📏", "Regole", "Regola"], decisione: ["✅", "Decisioni", "Decisione"], procedura: ["🧭", "Procedure", "Procedura"] };
   const cervello = () => get("ass_cervello", []);
   const nTit = (t) => normQ(t).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   const paroleDi = (t) => new Set(nTit(t).split(" ").filter((w) => w.length > 3));
@@ -419,7 +410,6 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     return h;
   }
   // ---------- 🟢 PALLINI DI STATO: chi lavora, chi ha finito, chi aspetta una tua risposta ----------
-  const STATI = { lav: ["al lavoro", 0], coda: ["in coda", 1], attesa: ["aspetta te", 2], leggi: ["da leggere", 3], libero: ["libero", 4] };
   function chiedeAte(m) { if (!m || m.r !== "a") return false; if (m.req) return m.req.stato === "attesa" && !m.req.auto; if (m.doc || m.verbale) return false;
     const corpo = String(m.t || "").split("\n").filter((r) => !/^\s*[*_]*\s*(✅|📌|❓|💡|♻️|🧠|📚|🆕)|da verificare|su cosa mi baso/i.test(r)).join("\n").trim(); return /\?/.test(corpo.slice(-350)); }
   function statoTecnici(soloPid) {

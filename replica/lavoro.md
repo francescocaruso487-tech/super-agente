@@ -1301,3 +1301,6 @@ Gestore IA: interruttore «Risposte a scheda fissa» (breve, norma, rischi, pros
 
 ## v336 — 12/12/2026 — Notizie sullo stesso tema
 Home: sotto le notizie, «N notizie sullo stesso tema» (significato con il modello Abbinamenti se scaricato, altrimenti parole del titolo). Prova: significato.py.
+
+## v337 — 12/12/2026 — assistenti.js: altri dati in figure.js
+Tabelle dei campi (cliente, immobile, tecnico), stati e sezioni spostate in docs/figure.js.
