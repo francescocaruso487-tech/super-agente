@@ -138,7 +138,7 @@
   }
   // v293: «A valid external Instance reference no longer exists» = il motore (WebAssembly) è stato liberato mentre un lavoro era ancora in corso
   // (cambio di modello della staffetta, memoria grafica persa): si butta il riferimento vecchio e al prossimo uso il modello si ricarica da solo
-  const RE_ISTANZA = /external Instance reference|Instance reference no longer/i;
+  const RE_ISTANZA = /external Instance reference|Instance reference no longer|Model not loaded|MLCEngine\.reload|not loaded before/i;
   function dimenticaMotore() { P.grande = null; C.grande = null; stato.grande = ""; CARICATO = ""; }
   window.addEventListener("unhandledrejection", (e) => { const m = String((e.reason && e.reason.message) || e.reason || ""); if (RE_ISTANZA.test(m)) { dimenticaMotore(); e.preventDefault(); } });
   // v298: risposta di un modello senza filtri = bozza non verificata: l'avvertenza la scrive l'APP, non il modello
@@ -165,8 +165,11 @@
     if (attivo("grande") && (haWebGPU() || eNano(scelto()))) {
       try {
         try { await instrada(domanda); } catch (x) { /* la staffetta non deve mai impedire la risposta */ }
-        const e = await prepara("grande"); tocca();
-        const r = await conLimite(e, e.chat.completions.create({ messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } }));
+        let e = await prepara("grande"); tocca();
+        const args = { messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } };
+        let r; // v380: se il motore era stato scaricato dalla memoria («Model not loaded»), si butta e si ricarica una volta da solo
+        try { r = await conLimite(e, e.chat.completions.create(args)); }
+        catch (e1) { if (!RE_ISTANZA.test(String((e1 && e1.message) || e1))) throw e1; dimenticaMotore(); e = await prepara("grande"); tocca(); r = await conLimite(e, e.chat.completions.create(args)); }
         const t = String((((r.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return eSF(CARICATO) ? t + AVV_SF : t;
       } catch (e) { if (RE_ISTANZA.test(String((e && e.message) || e))) dimenticaMotore(); if (!attivo("chat")) throw e; }
     }

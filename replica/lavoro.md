@@ -1430,3 +1430,6 @@ v378: modelli locali: si libera la memoria dopo 10 minuti senza uso (i file rest
 
 ## v379 — 12/12/2026 — Scelta sicura: modalità leggera accesa e nessun modello locale attivo di partenza
 v379: per sicurezza (blocchi anche di One UI): Modalità leggera ACCESA di partenza (si spegne dal Monitor), nessun modello locale attivo finché non li accendi tu uno alla volta (migrazione una tantum), rifiuto di caricare un modello troppo grande per la RAM del telefono, Significato non carica il modello a modalità leggera. Nessuna funzione tolta.
+
+## v380 — 12/12/2026 — Chat riservata: il modello si ricarica da solo; via le avvertenze finanza
+Errore «Model not loaded» (motore scaricato dalla memoria): riconosciuto, si ricarica e riprova una volta; messaggio in italiano semplice. Tolte le avvertenze fisse OCF/KID (app, Telegram, Worker); restano fonti e verifica web.

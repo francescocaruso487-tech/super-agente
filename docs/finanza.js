@@ -65,12 +65,7 @@
   const profiloMancante = (f, pid) => !!f && f.id === "patrimonio" && !prof(pid);
 
   // ---------- avvertenze fisse e cifre senza fonte (scritte dall'APP, non dall'IA) ----------
-  const AVVERTENZE = {
-    patrimonio: "Informazione generale, non consulenza personalizzata su strumenti finanziari (riservata agli iscritti all'albo OCF e agli intermediari autorizzati). I rendimenti passati non garantiscono quelli futuri e si può perdere parte del capitale. Prima di investire leggi i documenti dell'offerta (KID) e controlla chi te la propone su consob.it e sull'albo OCF.",
-    mutui: "Stime per ragionare: rata e TAEG veri sono quelli dell'offerta scritta della banca (documento ESIS). Confronta almeno tre offerte e controlla spese, assicurazioni obbligatorie e cosa succede se il tasso cambia.",
-    immobiliare: "Valori indicativi dai dati pubblici e dagli annunci, non una perizia. Prima di comprare servono la verifica urbanistica e catastale e un controllo di un tecnico.",
-    azienda: "Quadro generale: per decisioni su bilancio, finanziamenti o fisco dell'impresa conferma con il commercialista dell'azienda.",
-  };
+  const AVVERTENZE = { /* v380: nessuna avvertenza fissa (scelta di Francesco: è uno strumento dello studio) */ };
   const RX_CIFRA = /(\d+(?:[.,]\d+)?\s?%|€\s?\d|\d[\d.,]*\s?(?:€|euro\b)|\b[A-Z]{2}[A-Z0-9]{9}\d\b)/;
   const RX_DERIVATA = /[=×]|\besemp|\bipotes|\bscenario|\bsimulaz|\bse (?:il|lo|la|i|gli|le) |\bad esempio/i;
   const RX_FONTE = /https?:\/\/|\[[NABW]\d+\]|\bfonte\b|\bfonti\b|\bsecondo\b|\b(?:MEF|Tesoro|Banca d['’]Italia|BCE|Borsa Italiana|Consob|COVIP|ISTAT|Agenzia|OMI|Eurostat|INPS|ABI|Normattiva|Gazzetta|KID|ESIS|sito)\b|da verificare/i;
