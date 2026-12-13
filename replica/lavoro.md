@@ -1436,3 +1436,6 @@ Errore «Model not loaded» (motore scaricato dalla memoria): riconosciuto, si r
 
 ## v381 — 12/12/2026 — Interruttore Modifica ON/OFF, profili Ufficio e Casa, barra in alto curata
 Nuovo interruttore in alto (docs/modo-modifica.js): OFF = schermate statiche; ON = Aggiungi, Modifica, trascinamento, menu a pressione e profili di fabbrica nascosti. Di base solo Ufficio e Casa. Conferma prima di eliminare una schermata. Icone in alto piu piccole e uniformi (44px di tocco). Prova modo_modifica.py.
+
+## v382 — 12/12/2026 — Conferma popup su ogni cancellazione
+docs/conferma-elimina.js: un intercettatore unico apre «Eliminare?» con Annulla su 48 tasti che eliminano (pratiche, clienti, documenti, chiavi, modelli, registri, schermate, diario...), senza doppie domande dove gia c'era. Prova conferma_elimina.py.

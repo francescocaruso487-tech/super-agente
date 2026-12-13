@@ -83,3 +83,4 @@ alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.
 
 ## Interruttore Modifica (v381, scelta di Francesco 13/12)
 - `docs/modo-modifica.js`: `window.EdOn()`; OFF (di base) = schermate statiche (niente ＋ Aggiungi/Modifica, trascinamento, menu a pressione, cursori); ON = si personalizza tutto e compaiono profili/cose di fabbrica nascosti (classe `ed-on` su html). Ogni nuovo controllo di personalizzazione va nascosto in OFF (CSS `html:not(.ed-on)`) e le prove che modificano devono impostare `ed_on=1`. Eliminare cose proprie: sempre `Popup.conferma`.
+- v382 conferma su ogni cancellazione: `docs/conferma-elimina.js` (elenco `ELIMINA`/`NO`). Nuovo tasto che elimina = aggiungere il suo `data-…` in ELIMINA; la prova `conferma_elimina.py` fallisce se un attributo con del/canc/via/togli/azzera/vuota non è in elenco.
