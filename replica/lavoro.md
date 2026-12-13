@@ -1307,3 +1307,6 @@ Tabelle dei campi (cliente, immobile, tecnico), stati e sezioni spostate in docs
 
 ## v338 — 12/12/2026 — Personalizza tutto
 Aspetto diventa «Personalizza tutto»: dimensione icone, ordine e visibilità delle voci della barra in basso e delle aree di Altro, profilo Sera automatico dopo le 19; sempre con Ripristina. Prova: aspetto.py.
+
+## v339 — 12/12/2026 — Personalizza tutto: moduli alla Good Lock
+Aspetto: spessore icone, barra isola/attaccata, bordi sicuri, modalità una mano, modalità automatiche per fascia oraria, sfondo sfumato o foto, contrasto alto, niente animazioni, tasti rapidi per riga. Prova: aspetto.py.

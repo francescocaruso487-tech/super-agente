@@ -6,19 +6,25 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
   const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
   const salva = (a) => { try { localStorage.setItem("aspetto", JSON.stringify(a)); } catch (e) { /* pieno */ } };
-  let stile = null, ultimaBase = null;
+  let stile = null, ultimaBase = null, bordiPx = 0;
+  // «Bordi sicuri» (idea da Edge Touch): i tocchi vicini al bordo dello schermo si ignorano, così non scattano toccando il telefono con il palmo
+  ["pointerdown", "click"].forEach((ev) => document.addEventListener(ev, (e) => { if (bordiPx && e.clientX != null && (e.clientX < bordiPx || e.clientX > window.innerWidth - bordiPx) && !(e.target.closest && e.target.closest("#asp-ov"))) { e.stopPropagation(); e.preventDefault(); } }, true));
   const base = () => parseFloat(document.documentElement.style.getPropertyValue("--ts")) || 1; // dimensione scelta nel tema: l'aspetto per area ci si somma
   // v338: «Personalizza tutto» — profilo Sera automatico dopo le 19 (senza salvare niente: si vede e basta), icone, barra in basso, aree di Altro
   const BAR = [["home", "Home"], ["novita", "Notizie"], ["studio", "Studio"], ["archivio", "Cerca"], ["altro", "Altro"]];
   const AL = () => (window.Altro && window.Altro.aree ? window.Altro.aree : []);
   const ordina = (lista, ord) => lista.slice().sort((x, y) => { const i = ord.indexOf(x[0] || x.id), j = ord.indexOf(y[0] || y.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-  function effettivo() { const a = leggi(), h = new Date().getHours(); if (a.autoSera && (h >= 19 || h < 6)) { const p = PRESET.sera.a; return Object.assign({}, a, p, { ts: Object.assign({}, a.ts, p.ts), d: Object.assign({}, a.d, p.d) }); } return a; }
+  function effettivo() {
+    const a = leggi(), h = new Date().getHours(), slot = h >= 19 || h < 6 ? "s" : h < 13 ? "m" : "p", k = (a.piano || {})[slot] || (slot === "s" && a.autoSera ? "sera" : "");
+    if (k && PRESET[k]) { const p = PRESET[k].a; return Object.assign({}, a, p, { ts: Object.assign({}, a.ts, p.ts), d: Object.assign({}, a.d, p.d) }); }
+    return a;
+  }
   function applica() {
     const a = effettivo();
     if (!stile) { stile = document.createElement("style"); stile.id = "asp-st"; document.head.appendChild(stile); }
@@ -40,11 +46,21 @@
     if (a.ico && a.ico !== 1) css.push(`.ic.ie{width:${(1.15 * a.ico).toFixed(2)}em!important;height:${(1.15 * a.ico).toFixed(2)}em!important}.bottom button .ic,.bottom button svg{width:${Math.round(24 * a.ico)}px!important;height:${Math.round(24 * a.ico)}px!important}.bottom button span{font-size:${Math.round(22 * a.ico)}px}.al-ico svg{width:${Math.round(26 * a.ico)}px;height:${Math.round(26 * a.ico)}px}`);
     ordina(BAR, a.bord).forEach(([k], i) => { if (a.bord.length) css.push(`.bottom button[data-tab="${k}"]{order:${i}}`); });
     (a.boff || []).filter((k) => k !== "altro").forEach((k) => css.push(`.bottom button[data-tab="${k}"]{display:none!important}`));
+    if (a.sp) css.push(`.ic,.ico,.ic.ie{stroke-width:${a.sp}!important}`);
+    if (a.isola === false) css.push(`.bottom{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;max-width:none!important;border-top:1px solid var(--line)!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}`);
+    if (a.contr) css.push(`:root{--mute:var(--ink)!important;--line:color-mix(in srgb,var(--ink) 45%,transparent)!important}.card,.pcard,.hm-w,.ass-riga{border:1.5px solid var(--ink)!important}`);
+    if (a.fermo) css.push(`*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}`);
+    if (a.mano) css.push(`main{padding-top:32vh!important}`);
+    if (a.sf === "grad") css.push(`body{background-image:linear-gradient(165deg,var(--accent-soft),var(--bg) 55%)!important;background-attachment:fixed}`);
+    if (a.sf === "foto") { let u = ""; try { u = localStorage.getItem("aspetto_sf") || ""; } catch (e) { u = ""; } if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)) css.push(`body{background-image:linear-gradient(color-mix(in srgb,var(--bg) 86%,transparent),color-mix(in srgb,var(--bg) 86%,transparent)),url("${u}")!important;background-size:cover!important;background-attachment:fixed!important}`); }
+    if (a.cols && a.cols !== 3) css.push(`.hm-griglia{grid-template-columns:repeat(${a.cols},1fr)!important}`);
+    bordiPx = a.bordi || 0;
     const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
     document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
   }
+  async function foto(file) { const b = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.6); }
   function chiudi() { const o = $("#asp-ov"); if (o) o.remove(); }
   function render() {
     const o = $("#asp-ov"); if (!o) return; const a = leggi();
@@ -69,7 +85,18 @@
       ${AL().length ? `<div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Aree di «Altro»: ordine e visibilità</b>
         ${ordina(AL(), a.alOrd).map((x, i, L) => `<div class="hm-pr"><span>${esc(x.nome)}</span><span><button class="mini" data-asp-al="${x.id}:-1"${i ? "" : " disabled"}>↑</button><button class="mini" data-asp-al="${x.id}:1"${i < L.length - 1 ? "" : " disabled"}>↓</button><button class="mini${(a.alOff || []).includes(x.id) ? " on" : ""}" data-asp-alh="${x.id}">${(a.alOff || []).includes(x.id) ? "Nascosta" : "Visibile"}</button></div>`).join("")}
         <small class="ass-nota">Le aree nascoste si trovano comunque con la ricerca di «Altro».</small></div>` : ""}
-      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Modalità automatica</b><label class="ass-chk"><input type="checkbox" data-asp-autosera${a.autoSera ? " checked" : ""}> Dopo le 19 (fino alle 6) passa da solo al profilo «Sera»</label></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Modalità automatiche (come Routines+)</b>
+        ${[["m", "Mattina (6-13)"], ["p", "Pomeriggio (13-19)"], ["s", "Sera e notte (19-6)"]].map(([k, n]) => `<label class="ass-nota">${n} <select class="ass-in" data-asp-piano="${k}"><option value="">nessun cambio</option>${Object.entries(PRESET).map(([pk, pv]) => `<option value="${pk}"${((a.piano || {})[k] || (k === "s" && a.autoSera ? "sera" : "")) === pk ? " selected" : ""}>${pv.n}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Icone: spessore del tratto</b><div class="hm-es">${[[0, "Normale"], [1.2, "Sottile"], [2.4, "Spesso"]].map(([v, t]) => `<button class="chip${(a.sp || 0) === v ? " on" : ""}" data-asp-sp="${v}">${t}</button>`).join("")}</div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Comandi e schermo</b>
+        <label class="ass-chk"><input type="checkbox" data-asp-isola${a.isola === false ? "" : " checked"}> Barra in basso staccata dai bordi (isola)</label>
+        <label class="ass-chk"><input type="checkbox" data-asp-mano${a.mano ? " checked" : ""}> Modalità una mano: il contenuto parte più in basso</label>
+        <label class="ass-chk"><input type="checkbox" data-asp-contr${a.contr ? " checked" : ""}> Contrasto alto</label>
+        <label class="ass-chk"><input type="checkbox" data-asp-fermo${a.fermo ? " checked" : ""}> Niente animazioni</label>
+        <div class="hm-es"><small class="ass-nota">Bordi sicuri (tocchi ignorati vicino ai lati):</small>${[[0, "No"], [12, "Stretti"], [24, "Larghi"]].map(([v, t]) => `<button class="chip${(a.bordi || 0) === v ? " on" : ""}" data-asp-bordi="${v}">${t}</button>`).join("")}</div>
+        <div class="hm-es"><small class="ass-nota">Tasti rapidi della Home per riga:</small>${[[0, "Normale"], [2, "2"], [4, "4"], [5, "5"]].map(([v, t]) => `<button class="chip${(a.cols || 0) === v ? " on" : ""}" data-asp-cols="${v}">${t}</button>`).join("")}</div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Sfondo</b><div class="hm-es">${[["", "Tinta unita"], ["grad", "Sfumatura"], ["foto", "Mia foto"]].map(([v, t]) => `<button class="chip${(a.sf || "") === v ? " on" : ""}" data-asp-sf="${v}">${t}</button>`).join("")}</div>
+        <label class="ass-nota">Scegli la foto <input type="file" accept="image/*" data-asp-foto></label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Stile delle schede</b><label class="ass-chk"><input type="checkbox" data-asp-cls${a.cls ? " checked" : ""}> Stile classico (schede come prima)</label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Barra in basso</b>
         <label class="ass-chk"><input type="checkbox" data-asp-lab${a.lab === false ? "" : " checked"}> Mostra le scritte sotto le icone</label>
@@ -78,17 +105,21 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
-    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
     const mv = (arr, tutti, id, dir) => { const L = ordina(tutti.map((x) => (Array.isArray(x) ? x : [x.id])), arr).map((x) => x[0]); const i = L.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= L.length) return arr; [L[i], L[j]] = [L[j], L[i]]; return L; };
     if (t.matches("[data-asp-bar]")) { const [k, d] = t.dataset.aspBar.split(":"); a.bord = mv(a.bord, BAR, k, +d); salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-barh]")) { const k = t.dataset.aspBarh; a.boff = (a.boff || []).includes(k) ? a.boff.filter((x) => x !== k) : (a.boff || []).concat(k); salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-al]")) { const [k, d] = t.dataset.aspAl.split(":"); a.alOrd = mv(a.alOrd, AL(), k, +d); salva(a); render(); return; }
     if (t.matches("[data-asp-alh]")) { const k = t.dataset.aspAlh; a.alOff = (a.alOff || []).includes(k) ? a.alOff.filter((x) => x !== k) : (a.alOff || []).concat(k); salva(a); render(); return; }
+    if (t.matches("[data-asp-sp]")) { a.sp = +t.dataset.aspSp; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-bordi]")) { a.bordi = +t.dataset.aspBordi; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-cols]")) { a.cols = +t.dataset.aspCols; salva(a); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-sf]")) { a.sf = t.dataset.aspSf; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-fnt]")) { a.fnt = t.dataset.aspFnt; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sez]")) { a.sez = +t.dataset.aspSez; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sezt]")) { a.sezt = +t.dataset.aspSezt; salva(a); applica(); render(); return; }
@@ -106,7 +137,12 @@
     const t = e.target; if (!t.closest || !t.closest("#asp-ov")) return; const a = leggi();
     if ("aspLab" in t.dataset) { a.lab = t.checked; salva(a); applica(); }
     else if ("aspBarc" in t.dataset) { a.bar = t.checked ? "compatta" : "normale"; salva(a); applica(); }
-    else if ("aspAutosera" in t.dataset) { a.autoSera = t.checked; salva(a); applica(); }
+    else if ("aspPiano" in t.dataset) { a.piano = Object.assign({}, a.piano, { [t.dataset.aspPiano]: t.value }); if (t.dataset.aspPiano === "s") a.autoSera = false; salva(a); applica(); }
+    else if ("aspIsola" in t.dataset) { a.isola = t.checked; salva(a); applica(); }
+    else if ("aspMano" in t.dataset) { a.mano = t.checked; salva(a); applica(); }
+    else if ("aspContr" in t.dataset) { a.contr = t.checked; salva(a); applica(); }
+    else if ("aspFermo" in t.dataset) { a.fermo = t.checked; salva(a); applica(); }
+    else if ("aspFoto" in t.dataset && t.files && t.files[0]) { foto(t.files[0]).then((u) => { try { localStorage.setItem("aspetto_sf", u); a.sf = "foto"; salva(a); applica(); render(); } catch (x) { /* memoria piena */ } }).catch(() => {}); }
     else if ("aspIco" in t.dataset) render();
     else if ("aspCls" in t.dataset) { a.cls = t.checked; salva(a); applica(); }
     else if ("aspR" in t.dataset) render();
