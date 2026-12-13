@@ -192,7 +192,11 @@
   const profilo = () => { const k = leggi("home_prof", ""); return PROF[k] ? k : ""; };
   // v348 «workspace» tuoi: salvi il layout attuale (riquadri, misure, scorciatoie, colori e testo) con un nome e lo richiami con un tocco
   const WS = () => leggi("home_ws", []), wsAtt = () => leggi("home_ws_att", -1);
-  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(v.n)}</button>`).join("")}${WS().map((w, i) => `<button class="chip${wsAtt() === i ? " on" : ""}" data-hm-ws="${i}">${esc(w.n)}</button>`).join("")}${wsAtt() >= 0 ? `<button class="chip" data-hm-wsdel="${wsAtt()}" aria-label="Elimina questo workspace">Elimina «${esc((WS()[wsAtt()] || {}).n || "")}»</button>` : ""}<form class="hm-ws-f" data-hm-wsf style="display:inline-flex;gap:4px"><input id="hm-ws-nome" maxlength="18" placeholder="Salva questo layout come…" style="width:11em;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit"><button class="chip" type="submit">Salva</button></form></div>`;
+  // v350: nomi dei profili scelti da te (rinominati con la pressione lunga): valgono subito, a ogni disegno, in tutti i profili
+  const NOMI_PROF = () => leggi("home_prof_nomi", {});
+  const nomeProf = (k, v) => NOMI_PROF()[k] || v.n;
+  function rinominaProfilo(k, nome) { const N = NOMI_PROF(); if (nome) N[k] = String(nome).slice(0, 18); else delete N[k]; scrivi("home_prof_nomi", N); disegna(); }
+  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}${WS().map((w, i) => `<button class="chip${wsAtt() === i ? " on" : ""}" data-hm-ws="${i}">${esc(w.n)}</button>`).join("")}${wsAtt() >= 0 ? `<button class="chip" data-hm-wsdel="${wsAtt()}" aria-label="Elimina questo workspace">Elimina «${esc((WS()[wsAtt()] || {}).n || "")}»</button>` : ""}<form class="hm-ws-f" data-hm-wsf style="display:inline-flex;gap:4px"><input id="hm-ws-nome" maxlength="18" placeholder="Salva questo layout come…" style="width:11em;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit"><button class="chip" type="submit">Salva</button></form></div>`;
   function salvaWs(nome) {
     const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
     const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
@@ -293,7 +297,7 @@
 
   // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
   window.aggiornaHome = disegna;
-  window.HOME = { esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF };
+  window.HOME = { rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF };
   const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
   setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });

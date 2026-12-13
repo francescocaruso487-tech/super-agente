@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     # Studio -> Pratiche -> Home
     p.click('.bottom [data-tab="studio"]'); p.wait_for_timeout(500); indietro(); assert tab() in ("home", "studio")
     # dalla Home: Indietro mostra «Vuoi chiudere l'app?» e NON esce
-    p.evaluate("window.vaiTab('home')"); p.click("body", position={"x": 200, "y": 300}); indietro()
+    p.evaluate("window.vaiTab('home')"); p.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); indietro()  # (il tocco vero cadeva su un tasto del Centro di comando)
     assert p.locator("#uscita:not([hidden])").count() == 1, "manca la richiesta di uscita"
     assert p.url == url, p.url
     assert not err, err

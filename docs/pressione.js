@@ -20,6 +20,10 @@
   function chiave(el) {
     if (!el || VIETATI_TAG.test(el.tagName)) return null;
     if (el.id && /^[\w-]+$/.test(el.id)) return "#" + el.id;
+    // v350: un attributo data-* con valore proprio (es. data-hm-prof="risparmio") identifica l'elemento anche se la schermata si ridisegna o cambia l'ordine
+    for (const at of Array.from(el.attributes)) {
+      if (/^data-(?!lp)/.test(at.name) && /^[\w:.-]{1,40}$/.test(at.value) && at.value) { const sel = el.tagName.toLowerCase() + "[" + at.name + '="' + at.value + '"]'; try { if (document.querySelectorAll(sel).length === 1) return sel; } catch (e) { /* prova il percorso */ } }
+    }
     const p = []; let n = el;
     for (let i = 0; i < 7 && n && !VIETATI_TAG.test(n.tagName); i++) {
       if (n.id && /^[\w-]+$/.test(n.id)) { p.unshift("#" + n.id); return p.join(">"); }
@@ -42,10 +46,14 @@
   function toglli(k) { const el = trova(k); if (!el) return; el.style.removeProperty("zoom"); el.style.removeProperty("filter"); el.classList.remove("lp-off"); if (el.dataset.lpOrig != null) { const t = nodoTesto(el); if (t) t.nodeValue = el.dataset.lpOrig; delete el.dataset.lpOrig; } }
   let tm = null;
   function applicaTutte() { const R = reg(); Object.keys(R).forEach((k) => applicaUno(k, R[k])); }
-  function schedula() { clearTimeout(tm); tm = setTimeout(applicaTutte, 350); }
-  function imposta(k, patch) { const R = reg(), r = Object.assign({}, R[k] || {}, patch); if (!r.off && (!r.z || r.z === 1) && r.h == null && !r.nome) delete R[k]; else R[k] = r; salvaReg(R); if (R[k]) applicaUno(k, R[k]); else toglli(k); }
-  function ripristina(k) { const R = reg(); delete R[k]; salvaReg(R); toglli(k); }
-  function ripristinaTutte() { Object.keys(reg()).forEach(toglli); salvaReg({}); }
+  let dentro = false;
+  function schedula() { if (dentro) return; dentro = true; try { applicaTutte(); } finally { dentro = false; } } // v350: subito (prima che il telefono disegni), niente più «lampo» del nome vecchio
+  function imposta(k, patch) {
+    const el0 = trova(k);
+    if (el0 && el0.dataset && el0.dataset.hmProf && "nome" in patch && window.HOME && HOME.rinominaProfilo) { HOME.rinominaProfilo(el0.dataset.hmProf, patch.nome || ""); const R0 = reg(), r0 = Object.assign({}, R0[k] || {}); delete r0.nome; if (r0.off || (r0.z && r0.z !== 1) || r0.h != null) R0[k] = r0; else delete R0[k]; salvaReg(R0); return; }
+    const R = reg(), r = Object.assign({}, R[k] || {}, patch); if (!r.off && (!r.z || r.z === 1) && r.h == null && !r.nome) delete R[k]; else R[k] = r; salvaReg(R); if (R[k]) applicaUno(k, R[k]); else toglli(k); }
+  function ripristina(k) { const e1 = trova(k); if (e1 && e1.dataset && e1.dataset.hmProf && window.HOME && HOME.rinominaProfilo) HOME.rinominaProfilo(e1.dataset.hmProf, ""); const R = reg(); delete R[k]; salvaReg(R); toglli(k); }
+  function ripristinaTutte() { Object.keys(reg()).forEach(toglli); salvaReg({}); localStorage.removeItem("home_prof_nomi"); if (window.aggiornaHome) window.aggiornaHome(); }
 
   // ---- menu ----
   let menu = null, elCorrente = null, kCorrente = null;

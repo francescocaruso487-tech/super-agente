@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "349"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "350"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1216,17 +1216,28 @@ function mostraUscita() {
   uscitaAperta = true; ov.hidden = false; requestAnimationFrame(() => ov.classList.add("on"));
 }
 function chiudiUscita() { const ov = document.getElementById("uscita"); uscitaAperta = false; if (ov) { ov.classList.remove("on"); ov.hidden = true; } }
+// v350: chiusura VERA. Nel guscio Android si usa il plugin App (exitApp, altrimenti minimizeApp); nel browser/PWA si esce dalla cronologia.
+let uscitaConferma = false;
+function esciApp() {
+  uscitaConferma = true; chiudiUscita();
+  try { const N = window.NativoApk, A = N && N.nativo && N.disponibile("App") ? N.plugin("App") : null; if (A) { if (A.exitApp) { A.exitApp(); return; } if (A.minimizeApp) { A.minimizeApp(); return; } } } catch (e) { /* ripiego */ }
+  setTimeout(() => { uscitaConferma = false; armaIndietro(); }, 1500); // se non si è chiusa, torna tutto come prima
+  try { window.close(); } catch (e) { /* di solito non basta */ }
+  try { history.go(-Math.max(1, history.length - 1)); } catch (e) { /* ripiego */ }
+}
+window.esciApp = esciApp;
 window.addEventListener("popstate", () => {
+  if (uscitaConferma) return;
   if (history.state && history.state.rbg) return;
-  if (uscitaAperta) { chiudiUscita(); armaIndietro(); return; }
+  if (uscitaAperta) { esciApp(); return; } // secondo Indietro con il popup aperto = chiudi davvero (prima rimetteva solo il popup)
   if (unPassoIndietro()) { armaIndietro(); return; }
   mostraUscita(); // niente sentinella: un altro Indietro chiude davvero l'app
 });
-document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#uscita")) armaIndietro(); }, { capture: true });
+document.addEventListener("pointerdown", (e) => { if (!uscitaConferma && !e.target.closest("#uscita")) armaIndietro(); }, { capture: true });
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-uscita]"); if (!b) return;
   if (b.dataset.uscita === "no") { chiudiUscita(); armaIndietro(); return; }
-  try { window.close(); } catch (er) {}
+  esciApp();
   setTimeout(() => { const p = document.querySelector("#uscita .uscita-p"); if (p) p.textContent = "Se l'app non si è chiusa, premi Indietro un'altra volta."; }, 400);
 });
 try { history.replaceState({ rbbase: 1 }, ""); armaIndietro(); } catch (e) {}

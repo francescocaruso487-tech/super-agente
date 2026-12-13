@@ -1340,3 +1340,6 @@ v348: workspace tuoi nella Home, gesti/effetti/badge/colonne Altro ispirati a No
 
 ## v349 — 12/12/2026 — Catena regole, stile a parole, gesti icone
 v349: catena QUANDO-SE-ALLORA, Descrivi il tuo stile (parole chiave e IA con valori limitati), gesto e badge per singola icona della Home.
+
+## v350 — 12/12/2026 — Uscita vera e nomi che restano
+v350: «Sì, chiudi» e secondo Indietro chiudono l'app (exitApp), rinomina elementi stabile (chiave da attributo, applicata subito, nomi profili Home salvati a parte), prova rinomina_uscita.
