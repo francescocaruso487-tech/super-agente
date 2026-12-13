@@ -22,7 +22,7 @@
   // documenti della Biblioteca e pagine della Wiki che parlano della stessa cosa (solo sul telefono, i riservati restano locali)
   async function extra(el, out, K) {
     try {
-      if (window.BIBLIO && K.length) (await window.BIBLIO.cerca(K.join(" "), { n: 5, riservati: true })).forEach((r) => out.push({ id: "b:" + r.doc, nome: r.nome + (r.pag ? " · p. " + r.pag : ""), nota: "documento della Biblioteca" + (r.rs ? " (riservato)" : ""), gruppo: "Biblioteca" }));
+      if (window.BIBLIO && K.length) (await window.BIBLIO.cerca(K.join(" "), { n: 5, riservati: true, sePronto: true })).forEach((r) => out.push({ id: "b:" + r.doc, nome: r.nome + (r.pag ? " · p. " + r.pag : ""), nota: "documento della Biblioteca" + (r.rs ? " (riservato)" : ""), gruppo: "Biblioteca" }));
       if (window.Wiki && window.Wiki.costruisci && window.Norme && window.Norme.richiami) {
         const host = (el && el.closest && el.closest("[data-pid],.card,.cmd-el,.hm-el,.ass-docbody")) || el, R = window.Norme.richiami(String((host && host.textContent) || "").slice(0, 600));
         if (R.length) { const G = await window.Wiki.costruisci(); R.slice(0, 3).forEach((r) => { const n = G.norme.find((x) => String(x.nome || x.key).includes(r) || r.includes(String(x.key))); if (n) n.docs.slice(0, 3).forEach((d) => out.push({ id: "b:" + d.id, nome: ((G.docs.find((x) => x.id === d.id) || {}).nome) || "Documento", nota: "cita " + r, gruppo: "Wiki: dove è citata" })); }); }

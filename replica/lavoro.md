@@ -1439,3 +1439,6 @@ Nuovo interruttore in alto (docs/modo-modifica.js): OFF = schermate statiche; ON
 
 ## v382 — 12/12/2026 — Conferma popup su ogni cancellazione
 docs/conferma-elimina.js: un intercettatore unico apre «Eliminare?» con Annulla su 48 tasti che eliminano (pratiche, clienti, documenti, chiavi, modelli, registri, schermate, diario...), senza doppie domande dove gia c'era. Prova conferma_elimina.py.
+
+## v383 — 12/12/2026 — Meno blocchi: Biblioteca a pezzi, icone solo sui nodi nuovi
+biblioteca.js: letture a pagine con pausa, indice costruito a fette da 12 ms in una sola corsa, pezzi di un documento letti per chiave; collegati.js non costruisce l'indice da solo. icone-mie.js: solo nodi nuovi, a fette da 8 ms, niente a pagina nascosta o senza icone tue. app.js: ricarico automatico dati ogni 15 min (30 in Modalita leggera). Prova prestazioni_biblioteca.py (4000 pezzi).

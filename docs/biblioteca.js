@@ -28,6 +28,18 @@
   }
   const tx = async (st, modo, fn) => { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction(st, modo); let out; Promise.resolve(fn(t)).then((x) => { out = x; }); t.oncomplete = () => ok(out); t.onerror = () => ko(t.error); t.onabort = () => ko(t.error || new Error("annullato")); }); };
   const tutti = (store) => tx([store], "readonly", (t) => new Promise((ok) => { const r = t.objectStore(store).getAll(); r.onsuccess = () => ok(r.result || []); }));
+  // v383: letture a PAGINE con pausa (prima un solo getAll di tutti i pezzi bloccava il telefono 1-3 s) e lettura dei soli pezzi di un documento (chiave «id:N»)
+  const pausa = () => new Promise((r) => { if (window.scheduler && window.scheduler.yield) window.scheduler.yield().then(r); else setTimeout(r, 0); });
+  async function tuttiPag(store, n) {
+    n = n || 250; const out = []; let ultimo = null;
+    for (;;) {
+      const parte = await tx([store], "readonly", (t) => new Promise((ok) => { const r = t.objectStore(store).getAll(ultimo == null ? null : IDBKeyRange.lowerBound(ultimo, true), n); r.onsuccess = () => ok(r.result || []); }));
+      for (let i = 0; i < parte.length; i++) out.push(parte[i]);
+      if (parte.length < n) break; ultimo = parte[parte.length - 1].id; await pausa();
+    }
+    return out;
+  }
+  const pezziDi = (id) => tx(["pezzi"], "readonly", (t) => new Promise((ok) => { const r = t.objectStore("pezzi").getAll(IDBKeyRange.bound(id + ":", id + ":\uffff")); r.onsuccess = () => ok(r.result || []); }));
   async function elenco() { S.docs = (await tutti("doc")).sort((a, b) => b.d - a.d); return S.docs; }
 
   // ---------- lettura dei file ----------
@@ -179,7 +191,7 @@
   }
   // testo intero di un documento (per il confronto di due versioni in Norme): i pezzi in ordine, tolta la parte ripetuta tra un pezzo e il successivo
   async function testo(id) {
-    const P = (await tutti("pezzi")).filter((p) => p.doc === id).sort((a, b) => (+a.id.split(":").pop()) - (+b.id.split(":").pop()));
+    const P = (await pezziDi(id)).filter((p) => p.doc === id).sort((a, b) => (+a.id.split(":").pop()) - (+b.id.split(":").pop()));
     let out = "";
     for (const p of P) {
       let k = Math.min(250, out.length, p.t.length);
@@ -190,7 +202,7 @@
   }
   // v297: il testo in pezzi con il numero di pagina, senza le sovrapposizioni, per la lettura a voce
   async function leggibile(id) {
-    const P = (await tutti("pezzi")).filter((p) => p.doc === id).sort((a, b) => (+a.id.split(":").pop()) - (+b.id.split(":").pop())), out = []; let prec = "";
+    const P = (await pezziDi(id)).filter((p) => p.doc === id).sort((a, b) => (+a.id.split(":").pop()) - (+b.id.split(":").pop())), out = []; let prec = "";
     for (const p of P) { let k = Math.min(250, prec.length, p.t.length); while (k > 20 && prec.slice(-k) !== p.t.slice(0, k)) k--; const t = k > 20 ? p.t.slice(k) : p.t; prec = p.t; if (t.trim()) out.push({ pag: p.pag || 1, t }); }
     return out;
   }
@@ -215,14 +227,24 @@
   }
 
   // ---------- ricerca (parole con BM25 + significato) ----------
+  let IDXP = null;
   async function indice() {
-    if (IDX) return IDX;
-    const [D0, P] = await Promise.all([tutti("doc"), tutti("pezzi")]), D = D0.filter((x) => !x.rimpiazzato), DM = new Map(D.map((d) => [d.id, d])), df = new Map();
-    const L = P.filter((p) => DM.has(p.doc)).map((p) => { const w = parole(p.t), tf = new Map(); w.forEach((x) => tf.set(x, (tf.get(x) || 0) + 1)); tf.forEach((_, x) => df.set(x, (df.get(x) || 0) + 1)); return { ...p, len: w.length, tf, d: DM.get(p.doc) }; });
-    IDX = { pezzi: L, df, N: L.length || 1, avgdl: L.reduce((s, p) => s + p.len, 0) / (L.length || 1) };
-    return IDX;
+    if (IDX) return IDX; if (IDXP) return IDXP;
+    IDXP = (async () => {
+      const [D0, P] = await Promise.all([tutti("doc"), tuttiPag("pezzi")]), D = D0.filter((x) => !x.rimpiazzato), DM = new Map(D.map((d) => [d.id, d])), df = new Map(), L = [];
+      let t0 = performance.now(), somma = 0;
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i]; if (!DM.has(p.doc)) continue;
+        const w = parole(p.t), tf = new Map(); w.forEach((x) => tf.set(x, (tf.get(x) || 0) + 1)); tf.forEach((_, x) => df.set(x, (df.get(x) || 0) + 1)); L.push({ ...p, len: w.length, tf, d: DM.get(p.doc) }); somma += w.length;
+        if (performance.now() - t0 > 12) { await pausa(); t0 = performance.now(); } // a fette da 12 ms: l'app resta fluida
+      }
+      IDX = { pezzi: L, df, N: L.length || 1, avgdl: somma / (L.length || 1) };
+      return IDX;
+    })().finally(() => { IDXP = null; });
+    return IDXP;
   }
   async function cerca(q, opz = {}) {
+    if (opz.sePronto && !IDX) { if (!IDXP && (window.requestIdleCallback || setTimeout)) (window.requestIdleCallback || setTimeout)(() => { indice().catch(() => {}); }, { timeout: 4000 }); return []; }
     const I = await indice(); if (!I.pezzi.length || !String(q || "").trim()) return [];
     const Q = [...new Set(parole(q))], k1 = 1.2, b = 0.75;
     let qv = null; if (embOn() && I.pezzi.some((p) => p.v)) { try { [qv] = await Locale.vettoriBiblio([q], "q"); } catch (e) { qv = null; } }

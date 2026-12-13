@@ -26,7 +26,7 @@
   function applicaStile(c) {
     c = c || cfg(); if (!st) { st = document.createElement("style"); st.id = "ico-st"; document.head.appendChild(st); } st.textContent = css(c);
     const h = document.documentElement; ["cerchio", "squircle", "quadrato"].forEach((f) => h.classList.toggle("ic-f-" + f, c.forma === f));
-    applicaSingole(c);
+    applicaSingole();
   }
   // ---- singole icone ----
   function contenuto(o) {
@@ -36,18 +36,31 @@
     if (o.img) return `<img class="ic-mio ic-img" alt="" src="${esc(o.img)}">`;
     return null;
   }
-  function applicaSingole(c) {
-    c = c || cfg(); const S = c.sing || {}; if (!Object.keys(S).length) return;
-    document.querySelectorAll(HOLDER).forEach((h) => {
-      if (h.closest("#lp-menu,#ic-ov,.pp-ov")) return; const k = chiave(h), o = k && S[k]; if (!o) return;
-      const sorg = h.querySelector(":scope > .ui-ic, :scope .ui-ic") || h; const bersaglio = h.querySelector(".ic, .ic-mio"); if (!bersaglio) return;
-      const x = contenuto(o); const firma = JSON.stringify(o);
-      if (x && h.dataset.icMio !== firma) { bersaglio.outerHTML = x; h.dataset.icMio = firma; }
-      const t = h.querySelector(".ic, .ic-mio"); if (t && o.c) { t.style.color = o.c; if (sorg !== h) sorg.style.color = o.c; }
-    });
+  // v383: solo sui nodi NUOVI, a pezzi da 8 ms con pausa, mai a pagina nascosta; senza icone tue non si fa niente (prima: tutta la pagina a ogni modifica = blocchi da 1-3 s)
+  const haSing = () => { try { const r = localStorage.getItem(K); return !!r && r.indexOf('"sing":{"') >= 0; } catch (e) { return false; } };
+  function applicaUno(h, S) {
+    if (h.closest("#lp-menu,#ic-ov,.pp-ov")) return; const k = chiave(h), o = k && S[k]; if (!o) return;
+    const sorg = h.querySelector(":scope > .ui-ic, :scope .ui-ic") || h; const bersaglio = h.querySelector(".ic, .ic-mio"); if (!bersaglio) return;
+    const x = contenuto(o); const firma = JSON.stringify(o);
+    if (x && h.dataset.icMio !== firma) { bersaglio.outerHTML = x; h.dataset.icMio = firma; }
+    const t = h.querySelector(".ic, .ic-mio"); if (t && o.c) { t.style.color = o.c; if (sorg !== h) sorg.style.color = o.c; }
   }
-  let tm = null; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { try { applicaSingole(); } catch (e) { /* mai fermare l'app */ } }, 40); }).observe(document.body, { childList: true, subtree: true });
-  function imposta(k, o) { const c = cfg(); if (o) c.sing[k] = o; else delete c.sing[k]; salva(c); document.querySelectorAll("[data-ic-mio]").forEach((h) => { if (chiave(h) === k) { delete h.dataset.icMio; } }); applicaSingole(c); }
+  let coda = [], inCorso = false;
+  function lavora() {
+    if (document.hidden) { inCorso = false; coda = []; return; }
+    const c = cfg(), S = c.sing || {}, t0 = performance.now();
+    while (coda.length && performance.now() - t0 < 8) { const h = coda.shift(); if (h.isConnected) { try { applicaUno(h, S); } catch (e) { /* mai fermare l'app */ } } }
+    if (coda.length) setTimeout(lavora, 30); else inCorso = false;
+  }
+  function metti(radici) {
+    if (!haSing()) return; const visti = new Set(coda);
+    radici.forEach((r) => { if (!r.isConnected) return; if (r.matches && r.matches(HOLDER) && !visti.has(r)) { coda.push(r); visti.add(r); } if (r.querySelectorAll) r.querySelectorAll(HOLDER).forEach((h) => { if (!visti.has(h)) { coda.push(h); visti.add(h); } }); });
+    if (coda.length && !inCorso) { inCorso = true; setTimeout(lavora, 0); }
+  }
+  function applicaSingole() { if (haSing()) metti([document.body]); }
+  let tm = null, nuovi = new Set();
+  new MutationObserver((ms) => { if (document.hidden || !haSing()) return; for (const m of ms) m.addedNodes.forEach((n) => { if (n.nodeType === 1) nuovi.add(n); }); if (tm || !nuovi.size) return; tm = setTimeout(() => { tm = null; const r = [...nuovi]; nuovi = new Set(); metti(r); }, 120); }).observe(document.body, { childList: true, subtree: true });
+  function imposta(k, o) { const c = cfg(); if (o) c.sing[k] = o; else delete c.sing[k]; salva(c); document.querySelectorAll("[data-ic-mio]").forEach((h) => { if (chiave(h) === k) { delete h.dataset.icMio; } }); applicaSingole(); }
   async function scegli(el) {
     const h = holder(el); if (!h || !window.Popup) return; const k = chiave(h), prima = cfg().sing[k] || null, I = (window.ICONE && window.ICONE.I) || {};
     const voci = [{ id: "@emoji", nome: "Scrivi una emoji…", nota: "qualsiasi emoji o lettera", gruppo: "Tue" }, { id: "@img", nome: "Carica un'immagine…", nota: "la riduco a 96 px", gruppo: "Tue" }, { id: "@col", nome: "Colore di questa icona…", nota: "solo per questa", gruppo: "Tue" }]
