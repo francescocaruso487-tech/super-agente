@@ -19,12 +19,24 @@
     if (window.Funzioni) window.Funzioni.cerca((K2.length ? K2 : K).join(" "), 4).forEach((f) => out.push({ id: "f:" + f.id, nome: f.nome, nota: f.area.nome, ico: f.ic, gruppo: "Funzioni utili" }));
     return { out, K: K2.length ? K2 : K };
   }
+  // documenti della Biblioteca e pagine della Wiki che parlano della stessa cosa (solo sul telefono, i riservati restano locali)
+  async function extra(el, out, K) {
+    try {
+      if (window.BIBLIO && K.length) (await window.BIBLIO.cerca(K.join(" "), { n: 5, riservati: true })).forEach((r) => out.push({ id: "b:" + r.doc, nome: r.nome + (r.pag ? " · p. " + r.pag : ""), nota: "documento della Biblioteca" + (r.rs ? " (riservato)" : ""), gruppo: "Biblioteca" }));
+      if (window.Wiki && window.Wiki.costruisci && window.Norme && window.Norme.richiami) {
+        const host = (el && el.closest && el.closest("[data-pid],.card,.cmd-el,.hm-el,.ass-docbody")) || el, R = window.Norme.richiami(String((host && host.textContent) || "").slice(0, 600));
+        if (R.length) { const G = await window.Wiki.costruisci(); R.slice(0, 3).forEach((r) => { const n = G.norme.find((x) => String(x.nome || x.key).includes(r) || r.includes(String(x.key))); if (n) n.docs.slice(0, 3).forEach((d) => out.push({ id: "b:" + d.id, nome: ((G.docs.find((x) => x.id === d.id) || {}).nome) || "Documento", nota: "cita " + r, gruppo: "Wiki: dove è citata" })); }); }
+      }
+    } catch (e) { /* senza Biblioteca o Wiki */ }
+    const vis = new Set(); return out.filter((o) => { const k = o.id + "|" + o.gruppo; if (vis.has(k)) return false; vis.add(k); return true; });
+  }
   async function apri(el) {
-    if (!window.Popup) return; const { out, K } = calcola(el);
+    if (!window.Popup) return; let { out, K } = calcola(el); out = await extra(el, out, K);
     if (!out.length) { window.Popup.toast("Nessun collegamento trovato per questa voce"); return; }
     const s = await window.Popup.elenco({ titolo: "Collegati" + (K.length ? " · " + K.slice(0, 3).join(", ") : ""), voci: out }); if (!s) return;
     const [t, ...r] = s.split(":"), v = r.join(":");
     if (t === "p" && window.apriPraticaStudio) { window.vaiTab("studio"); window.apriPraticaStudio(v); }
+    else if (t === "b" && window.BIBLIO) window.BIBLIO.apri();
     else if (t === "n") { const n = news().find((x) => String(x.id) === v); if (n && typeof apriNews === "function") apriNews(n); }
     else if (t === "norma" && window.Norme && window.Norme.apri) window.Norme.apri();
     else if (t === "f" && window.Funzioni) window.Funzioni.apri(s.slice(2));

@@ -219,13 +219,13 @@
   function rinominaProfilo(k, nome) { const N = NOMI_PROF(); if (nome) N[k] = String(nome).slice(0, 18); else delete N[k]; scrivi("home_prof_nomi", N); disegna(); }
   const chipProfili = () => `<div class="hm-es hm-prof-in" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}<button class="chip${wsAtt() >= 0 ? " on" : ""}" data-hm-wsmenu>▦ Layout${wsAtt() >= 0 ? ": " + esc((WS()[wsAtt()] || {}).n || "") : ""}</button>${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}</div><div class="hm-es hm-barra-wd"><button class="chip on" data-wd-aggiungi>＋ Aggiungi</button><button class="chip${document.body.classList.contains("home-edit") ? " on" : ""}" data-wd-modifica>✎ Modifica</button></div>`;
   function salvaWs(nome) {
-    const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
+    const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), wc: leggi("home_wc", {}), pin: leggi("fun_pin", []), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
     const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
   }
   function applicaWs(i) {
     const w = WS()[i]; if (!w) return;
     const rip = (k, v) => { if (v == null || (typeof v === "object" && !Object.keys(v).length && !Array.isArray(v))) localStorage.removeItem(k); else scrivi(k, v); };
-    rip("home_w", w.w); rip("home_sz", w.sz); rip("home_sc", w.sc); rip("home_prof", w.prof);
+    rip("home_w", w.w); rip("home_sz", w.sz); rip("home_sc", w.sc); rip("home_wc", w.wc); rip("home_prof", w.prof); if (window.Funzioni && w.pin) window.Funzioni.setPin(w.pin);
     if (window.Aspetto && Aspetto.leggi && w.asp) { const a = Aspetto.leggi(); a.ts = w.asp.ts; a.d = w.asp.d; a.col = w.asp.col; if (w.asp.ico != null) a.ico = w.asp.ico; if (w.asp.r != null) a.r = w.asp.r; Aspetto.salva(a); Aspetto.applica(); }
     scrivi("home_ws_att", i); disegna();
   }

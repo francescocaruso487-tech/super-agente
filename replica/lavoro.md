@@ -1370,3 +1370,6 @@ Tasto «Funzioni» (qui-funzioni.js) in alto in OGNI schermata: elenco con ricer
 
 ## v359 — 12/12/2026 — Niente lampi grafici e avvisi allineati
 Pannello «Avvisi e agenti» riscritto secondo le notifiche decise (app per scadenze e agenda, Telegram per urgenti e riepilogo, silenzio 22-7, ntfy spento e riattivabile) con tasto al Centro notifiche; via le istruzioni ntfy e le icone nel testo. Micro-lag: le righe di scelte (Scelte) diventano segmenti nello stesso fotogramma (prima dopo 120 ms), le schede non rifanno l'animazione d'ingresso a ogni ridisegno, transizioni dei tasti più brevi, icone personalizzate applicate dopo 40 ms invece di 200. Test nessun_lampo.
+
+## v360 — 12/12/2026 — Collegati con Biblioteca e Wiki, aree di lavoro, recenti
+Collegati: documenti della Biblioteca e Wiki (dove è citata la norma). Tasto Funzioni: gruppo «Usate di recente». Layout salvati ricordano funzioni agganciate e forma/colore riquadri (aree di lavoro).

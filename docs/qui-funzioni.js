@@ -11,6 +11,7 @@
     const pin = new Set(F.pin()), out = [], vis = new Set();
     const add = (f, g, nota) => { const id = f.id + "|" + g; if (vis.has(id)) return; vis.add(id); out.push({ id: f.id, nome: f.nome, nota: nota || (f.area && f.area.nome) || "", gruppo: g, ico: f.ic || "", attivo: pin.has(f.id) }); };
     L.filter((f) => pin.has(f.id)).forEach((f) => add(f, "Agganciate alla Home"));
+    const U = F.usi ? F.usi() : {}; L.filter((f) => U[f.id]).sort((a, b) => U[b.id].t - U[a.id].t).slice(0, 6).forEach((f) => add(f, "Usate di recente", "ultimo uso " + new Date(U[f.id].t).toLocaleDateString("it-IT", { day: "numeric", month: "short" })));
     const aree = PER_TAB[tab] || []; L.filter((f) => f.area && aree.includes(f.area.id)).forEach((f) => add(f, "Per questa schermata (" + (NOME_TAB[tab] || tab) + ")"));
     try { (F.suggerite(window.HOME ? window.HOME.studio() : null, 4) || []).forEach(({ f, perche }) => add(f, "Suggerite per te", perche)); } catch (e) { /* senza contesto */ }
     L.forEach((f) => add(f, (f.area && f.area.nome) || "Altro"));
