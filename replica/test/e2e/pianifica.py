@@ -41,6 +41,7 @@ with sync_playwright() as p:
     pg.click("[data-pia-stop]"); ok("Registrati" in pg.inner_text("#pia-ov"), "si ferma e registra")
     ok(pg.evaluate("JSON.parse(localStorage.ass_ore).length") == 2, "due registrazioni salvate")
     # v285: ore e piano di oggi
+    ok(pg.evaluate("""(()=>{const a={t:'Invia pratica (dopo: rilievo)'},b={t:'Rilievo in cantiere',ok:false},p={compiti:[a,b]};const q={compiti:[a,{t:'Rilievo',ok:true}]};return Pianifica.bloccato(p,a)&&!Pianifica.bloccato(q,a)})()"""), "un compito «dopo: …» aspetta finché l'altro non è chiuso")
     r = pg.evaluate("""(()=>{const P=praticheTutte(), k=Pianifica; const O=k.pianoOggi(P, 2, Date.now());
       const mk=(n,ok)=>Array.from({length:n},(_, i)=>({t:'c'+i,ok:ok,d:ok?'':'2999-01-01'}));
       return {m0:k.stimaMin(P,[]), m1:k.stimaMin([{compiti:mk(4,true)}],[{min:240}]), m2:k.stimaMin([{compiti:mk(4,true)}],[{min:4000}]), O:O,

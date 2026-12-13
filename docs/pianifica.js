@@ -43,9 +43,12 @@
   const capSett = () => { const v = +J("ass_pia_cap", 30); return v > 0 && v <= 100 ? v : 30; };
   function stimaMin(P, L = ore()) { const chiusi = P.reduce((s, p) => s + p.compiti.filter((c) => c.ok).length, 0), tot = L.reduce((s, x) => s + x.min, 0); return chiusi >= 3 && tot > 0 ? Math.max(15, Math.min(240, Math.round(tot / chiusi))) : 60; }
   function caricoOre(P, cap = capSett(), ora0 = Date.now()) { const C = carico(P, ora0), m = stimaMin(P); return { m, sett: C.sett.map((x) => ({ da: x.da, n: x.n, ore: Math.round(x.n * m / 6) / 10, troppo: x.n * m / 60 > cap })), ritardoOre: Math.round(C.ritardo * m / 6) / 10 }; }
+  // v327: dipendenze tra compiti — scrivendo «… (dopo: titolo di un altro compito)» il compito aspetta finché quell'altro non è chiuso
+  const dopoDi = (c) => { const m = String(c.t || "").match(/\(?\bdopo:\s*([^)]+)\)?/i); return m ? m[1].trim().toLowerCase() : ""; };
+  const bloccato = (p, c) => { const d = dopoDi(c); return !!d && p.compiti.some((x) => !x.ok && x !== c && String(x.t || "").toLowerCase().includes(d)); };
   function pianoOggi(P, capGiorno = capSett() / 5, ora0 = Date.now()) {
     const m = stimaMin(P), oggi0 = giorno(new Date(ora0).toISOString().slice(0, 10)), C = [];
-    P.forEach((p) => p.compiti.filter((c) => !c.ok && c.d && giorno(c.d) <= oggi0 + 0.5 * DAY).forEach((c) => C.push({ pid: p.id, p: p.titolo, t: c.t, d: c.d, prio: p.prio || 2, scad: giorno(c.d) < oggi0 - 0.5 * DAY })));
+    P.forEach((p) => p.compiti.filter((c) => !c.ok && c.d && giorno(c.d) <= oggi0 + 0.5 * DAY && !bloccato(p, c)).forEach((c) => C.push({ pid: p.id, p: p.titolo, t: c.t, d: c.d, prio: p.prio || 2, scad: giorno(c.d) < oggi0 - 0.5 * DAY })));
     C.sort((x, y) => (y.scad - x.scad) || (x.d < y.d ? -1 : x.d > y.d ? 1 : 0) || (x.prio - y.prio));
     let usati = 0; const fare = [], resto = [];
     C.forEach((c) => { if (!fare.length || usati + m <= capGiorno * 60) { fare.push({ ...c, min: m, motivo: c.scad ? "scaduto" : "per oggi" }); usati += m; } else resto.push(c); });
@@ -105,5 +108,5 @@
   });
   document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#pia-ov") && e.target.matches("[data-pia-sel]")) { S.pid = e.target.value; S.msg = ""; render(); } });
   document.addEventListener("change", (e) => { if (e.target && e.target.matches && e.target.matches("[data-pia-cap]") && e.target.closest("#pia-ov")) { const v = +e.target.value; if (v >= 5 && v <= 100) { W("ass_pia_cap", v); try { e.target.blur(); } catch (x) { /* già fuori */ } setTimeout(render, 60); } } });
-  window.Pianifica = { stimaMin, caricoOre, pianoOggi, apri, chiudi, carico, rischi, aggiungiOre, avvia, ferma, totaliOre };
+  window.Pianifica = { bloccato, stimaMin, caricoOre, pianoOggi, apri, chiudi, carico, rischi, aggiungiOre, avvia, ferma, totaliOre };
 })();

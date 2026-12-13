@@ -1271,3 +1271,6 @@ Norme: negli articoli aperti, tasti «Richiama:» per articoli e atti citati (D.
 
 ## v326 — 12/12/2026 — Studio e pratica con le schede nuove
 Studio, Rubrica e scheda pratica: schede con barra colore, angoli larghi, titoli più forti (spenti da Stile classico).
+
+## v327 — 12/12/2026 — Dipendenze tra compiti
+Piano di oggi: un compito con «(dopo: …)» aspetta che l'altro sia chiuso. Prova: pianifica.py.
