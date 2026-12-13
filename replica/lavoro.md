@@ -1304,3 +1304,6 @@ Home: sotto le notizie, «N notizie sullo stesso tema» (significato con il mode
 
 ## v337 — 12/12/2026 — assistenti.js: altri dati in figure.js
 Tabelle dei campi (cliente, immobile, tecnico), stati e sezioni spostate in docs/figure.js.
+
+## v338 — 12/12/2026 — Personalizza tutto
+Aspetto diventa «Personalizza tutto»: dimensione icone, ordine e visibilità delle voci della barra in basso e delle aree di Altro, profilo Sera automatico dopo le 19; sempre con Ripristina. Prova: aspetto.py.

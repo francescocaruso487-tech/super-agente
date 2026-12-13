@@ -55,6 +55,8 @@
   const recenti = () => { try { return JSON.parse(localStorage.getItem("altro_rec") || "[]"); } catch { return []; } };
   const tutte = righe;
   const perChiave = (k) => tutte.find((r) => chiave(r) === k);
+  // v338: ordine e visibilità scelti in Aspetto → «Personalizza tutto» (le aree nascoste restano raggiungibili con la ricerca)
+  const aree = () => { let o = { ord: [], off: [] }; try { if (window.Aspetto && window.Aspetto.altro) o = window.Aspetto.altro(); } catch (e) { /* ordine predefinito */ } return AREE.filter((x) => !o.off.includes(x.id)).sort((x, y) => { const i = o.ord.indexOf(x.id), j = o.ord.indexOf(y.id); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }); };
   const areaDi = (r) => AREE.find((a) => perArea[a.id].includes(r));
   const tinta = (a) => `style="--h:${a.h}"`;
 
@@ -66,7 +68,7 @@
       <div id="altro-corpo">
         ${rec.length ? `<h3 class="al-tit">Usati di recente</h3><div class="al-rec">${rec.map((r) => { const a = areaDi(r) || AREE[0]; return `<button class="al-chip" ${tinta(a)} data-k="${chiave(r)}"><span class="al-ico">${r.querySelector(".ui-ic").innerHTML}</span><span>${titolo(r)}</span></button>`; }).join("")}</div>` : ""}
         <h3 class="al-tit">Aree</h3>
-        <div class="al-griglia">${AREE.map((a, i) => `<button class="al-tile" ${tinta(a)} data-area="${a.id}" style="--h:${a.h};--i:${i}"><span class="al-ico">${a.ic}</span><b>${a.nome}</b><small>${perArea[a.id].length} ${perArea[a.id].length === 1 ? "voce" : "voci"}</small></button>`).join("")}</div>
+        <div class="al-griglia">${aree().map((a, i) => `<button class="al-tile" ${tinta(a)} data-area="${a.id}" style="--h:${a.h};--i:${i}"><span class="al-ico">${a.ic}</span><b>${a.nome}</b><small>${perArea[a.id].length} ${perArea[a.id].length === 1 ? "voce" : "voci"}</small></button>`).join("")}</div>
       </div>`;
   }
 
