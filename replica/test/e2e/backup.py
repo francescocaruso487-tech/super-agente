@@ -46,5 +46,7 @@ with sync_playwright() as p:
     # file sbagliato
     pg2.set_input_files("#bk-file",files=[{"name":"x.zip","mimeType":"application/zip","buffer":b"non sono uno zip"}]); pg2.wait_for_timeout(800)
     ok("Non riesco a ripristinare" in pg2.evaluate("document.querySelector('#bk-ov').innerText"),"un file sbagliato è rifiutato con un messaggio chiaro")
+    r=pg2.evaluate("""(async()=>{const B=Backup,z=new Blob(['ciao zip']);const c=await B.cifraBlob(z,'parola-lunga');const f=new File([c],'x.sacif');const cif=await B.eCifrato(f);let sbagl='';try{await B.decifraBlob(f,'altra-parola')}catch(e){sbagl=e.message}const d=await B.decifraBlob(f,'parola-lunga');return {cif,sbagl,t:await d.text(),chiaro:await B.eCifrato(new File([z],'a.zip'))}})()""")
+    ok(r["cif"] and r["t"]=="ciao zip" and "sbagliata" in r["sbagl"] and not r["chiaro"],f"backup cifrato: si apre solo con la parola giusta {r}")
     ok(not errs,f"nessun errore {errs}"); b.close()
 print("TUTTO OK" if not KO else "FALLITI: "+"; ".join(KO))

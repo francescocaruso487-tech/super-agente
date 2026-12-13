@@ -605,6 +605,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
         if (x.ok && d.data && d.data.content) r = { url, testo: String(d.data.content).slice(0, 30000), da: "jina" };
       } catch (e) { if (e.message === "ANNULLATO") throw e; }
     }
+    if (r && window.Difesa && r.testo) { const q = window.Difesa.racchiudi(r.testo, url); r.testo = q.testo; if (q.tolte.length) r.sospetto = q.tolte.length; }
     if (r) leggiCache[url] = { t: Date.now(), r }; return r;
   }
   window.leggiPagina = leggiPagina;
@@ -885,7 +886,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       if (w) { try { const p = await leggiPagina(w.url); if (p && p.testo) { w.content = p.testo.replace(/\s+/g, " ").slice(0, 3000); w.letta = true; } } catch (e) { if (e.message === "ANNULLATO") throw e; } } }
     cacheW[q] = { t: Date.now(), r }; return r;
   }
-  const blocoWeb = (L) => `\n\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA (${oggi()}) ===\nUsali per verificare e aggiornare quello che sai: se contraddicono le tue conoscenze, prevalgono loro (preferisci le fonti ufficiali: .gov.it, Gazzetta Ufficiale, Normattiva, Agenzia delle Entrate, GSE, ENEA, Regione Campania, Comuni). Cita la fonte col codice [W1], [W2]… e non inventare fonti che non sono qui.\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\n${w.content}`).join("\n\n")}`;
+  const blocoWeb = (L) => `\n\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA (${oggi()}) ===\nUsali per verificare e aggiornare quello che sai: se contraddicono le tue conoscenze, prevalgono loro (preferisci le fonti ufficiali: .gov.it, Gazzetta Ufficiale, Normattiva, Agenzia delle Entrate, GSE, ENEA, Regione Campania, Comuni). Cita la fonte col codice [W1], [W2]… e non inventare fonti che non sono qui.\n${(window.Difesa ? window.Difesa.AVVISO + "\n" : "")}${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\n${window.Difesa ? window.Difesa.racchiudi(w.content, w.url).testo : w.content}`).join("\n\n")}`;
   // SambaNova (gratis, ~20 richieste al giorno per modello) e Cohere (gratis, ~1000 al mese): elenco letto con la chiave, un giorno in memoria
   const SN_MOD = ["gpt-oss-120b", "DeepSeek-V3.1", "Meta-Llama-3.3-70B-Instruct", "Llama-4-Maverick-17B-128E-Instruct", "gemma-4-31B-it"];
   const ZA_MOD = ["glm-4.7-flash", "glm-4.5-flash"]; // Z.ai: modelli Flash gratuiti

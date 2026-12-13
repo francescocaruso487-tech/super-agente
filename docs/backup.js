@@ -52,7 +52,23 @@
     F.unshift({ nome: "MANIFEST.json", testo: JSON.stringify(man, null, 1) });
     return { zip: await creaZip(F), man };
   }
+  // v332: backup cifrato (facoltativo). Formato: «SACIF1» + sale(16) + iv(12) + AES-GCM; chiave da parola d'ordine (PBKDF2 600000). Senza parola d'ordine il file non si apre.
+  const MAGIC = new TextEncoder().encode("SACIF1");
+  async function chiaveDa(pass, salt) { const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+  async function cifraBlob(blob, pass) {
+    if (!pass || pass.length < 8) throw new Error("la parola d'ordine deve avere almeno 8 caratteri");
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await chiaveDa(pass, salt);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await blob.arrayBuffer()));
+    return new Blob([MAGIC, salt, iv, ct], { type: "application/octet-stream" });
+  }
+  async function eCifrato(file) { const h = new Uint8Array(await file.slice(0, MAGIC.length).arrayBuffer()); return h.length === MAGIC.length && h.every((v, i) => v === MAGIC[i]); }
+  async function decifraBlob(file, pass) {
+    if (!pass) throw new Error("questo backup è cifrato: scrivi la parola d'ordine");
+    const buf = new Uint8Array(await file.arrayBuffer()), salt = buf.slice(MAGIC.length, MAGIC.length + 16), iv = buf.slice(MAGIC.length + 16, MAGIC.length + 28), key = await chiaveDa(pass, salt);
+    try { return new Blob([await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, buf.slice(MAGIC.length + 28))], { type: "application/zip" }); } catch (e) { throw new Error("parola d'ordine sbagliata o file rovinato"); }
+  }
   async function ripristina(file) {
+    if (await eCifrato(file)) file = await decifraBlob(file, S.pw || ($("#bk-pw") || {}).value || "");
     const Z = await leggiZip(file), man = JSON.parse((await Z.testo("MANIFEST.json")) || "null"); if (!man || man.app !== "Rassegna-backup-completo") throw new Error("non è un backup completo di questa app");
     const d = JSON.parse(await Z.testo("copia.json")), R = { pratiche: 0, foto: 0, bib: 0 };
     R.pratiche = await window.BackupApi.applica(d, async (x) => (x.file ? await Z.blob(x.file) : null));
@@ -69,6 +85,7 @@
       <p class="ass-nota">${g == null ? "Non hai ancora fatto nessuna copia." : g === 0 ? "Ultima copia: oggi." : `Ultima copia: ${g} giorni fa.`}${I.uso ? ` · L'app occupa ${mb(I.uso / 1048576)} MB sul telefono.` : ""}</p>
       <label class="ass-check"><input type="checkbox" id="bk-foto" checked> Foto dei sopralluoghi (${I.foto || 0})</label>
       <label class="ass-check"><input type="checkbox" id="bk-bib" checked> Biblioteca (${I.bib || 0} documenti, circa ${mb(I.bibMB)} MB)</label>
+      <label class="ass-nota">Parola d'ordine (facoltativa, almeno 8 caratteri): cifra il file. Serve anche per ripristinarlo; se la perdi il backup non si apre più.</label><input class="ass-in" id="bk-pw" type="password" autocomplete="new-password" placeholder="Parola d'ordine del backup">
       <div class="ass-az"><button class="mini on" data-bk-crea${S.corso ? " disabled" : ""}>${S.corso ? "⏳ Preparo il file…" : "📦 Crea il backup (.zip)"}</button><label class="mini" style="position:relative;overflow:hidden">♻️ Ripristina da un backup<input type="file" id="bk-file" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>${window.NativoApk && window.NativoApk.disponibile("FilePicker") ? '<button class="mini" data-bk-nativo>📂 Scegli il file (modo 2, per l\'APK)</button>' : ""}</div>
       <div class="ass-az" style="flex-direction:column;align-items:stretch"><b>🔁 Passa il backup a un altro telefono o all'APK, senza scegliere file</b>
         <small class="ass-nota">1) Nell'app dove hai i dati tocca «Manda al ponte»: ottieni un codice, già copiato. 2) Nell'altra app incolla il codice qui sotto e tocca «Prendi dal ponte». Serve il ponte Cloudflare; il file sparisce dopo 1 ora.</small>
@@ -88,8 +105,8 @@
     if (!b("#bk-ov")) return;
     if (b("[data-bk-x]")) { chiudi(); return; }
     if (b("[data-bk-crea]") && !S.corso) {
-      const opz = { foto: !!($("#bk-foto") || {}).checked, bib: !!($("#bk-bib") || {}).checked }; S.corso = true; S.msg = ""; render();
-      try { const { zip, man } = await crea(opz), a = document.createElement("a"); a.href = URL.createObjectURL(zip); a.download = `super-agente-backup-${new Date().toISOString().slice(0, 10)}.zip`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      const opz = { foto: !!($("#bk-foto") || {}).checked, bib: !!($("#bk-bib") || {}).checked, pw: ($("#bk-pw") || {}).value || "" }; S.corso = true; S.msg = ""; render();
+      try { const pw = opz.pw, { zip: zip0, man } = await crea(opz), zip = pw ? await cifraBlob(zip0, pw) : zip0, a = document.createElement("a"); a.href = URL.createObjectURL(zip); a.download = `super-agente-backup-${new Date().toISOString().slice(0, 10)}.${pw ? "sacif" : "zip"}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
         localStorage.setItem("ass_ultimo_backup", String(Date.now())); if (window.Registro) window.Registro.annota("copia", `Backup completo: ${man.pratiche} pratiche, ${man.allegati} allegati, ${man.foto} foto, ${man.biblioteca} documenti`); if (window.Eventi) window.Eventi.emit("backup.fatto", { testo: `${man.pratiche} pratiche, ${man.allegati} allegati` });
         S.msg = `Fatto: ${man.pratiche} pratiche, ${man.clienti} clienti, ${man.allegati} allegati, ${man.foto} foto, ${man.biblioteca} documenti della Biblioteca (${(zip.size / 1048576).toLocaleString("it-IT", { maximumFractionDigits: 1 })} MB).`; } catch (x) { S.msg = "Non sono riuscito a fare il backup: " + (x && x.message ? x.message : "errore"); }
       S.corso = false; render(); return;
@@ -97,7 +114,7 @@
   });
   // v301: nell'APK il selettore del browser può non aprirsi: il «modo 2» usa il selettore nativo di Android (plugin FilePicker) e passa il file all'app
   async function ripristinaFile(f) {
-    S.corso = true; S.msg = "Ripristino…"; render();
+    S.pw = ($("#bk-pw") || {}).value || ""; S.corso = true; S.msg = "Ripristino…"; render();
     try { const R = await ripristina(f); S.msg = `Ripristinate ${R.pratiche} pratiche, ${R.foto} foto, ${R.bib} documenti della Biblioteca. Quello che c'era già non è stato toccato.`; if (window.Registro) window.Registro.annota("copia", "Backup completo ripristinato"); } catch (x) { S.msg = "Non riesco a ripristinare: " + (x && x.message ? x.message : "file non valido"); }
     S.corso = false; render();
   }
@@ -170,5 +187,5 @@
     try { const R = await ripristina(f); S.msg = `Ripristinate ${R.pratiche} pratiche, ${R.foto} foto, ${R.bib} documenti della Biblioteca. Quello che c'era già non è stato toccato.`; if (window.Registro) window.Registro.annota("copia", "Backup completo ripristinato"); } catch (x) { S.msg = "Non riesco a ripristinare: " + (x && x.message ? x.message : "file non valido"); }
     S.corso = false; render();
   });
-  window.Backup = { apri, chiudi, crea, ripristina, creaZip, leggiZip, crc32 };
+  window.Backup = { cifraBlob, decifraBlob, eCifrato, apri, chiudi, crea, ripristina, creaZip, leggiZip, crc32 };
 })();

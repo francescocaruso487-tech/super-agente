@@ -1286,3 +1286,6 @@ Elenco dei software dei tecnici (SOFTWARE) spostato in docs/figure.js. Prove di 
 
 ## v331 — 12/12/2026 — Registro dell'auto
 Registri del mestiere: Auto (rifornimenti, tagliandi, bollo, assicurazione, revisione) con consumo medio l/100 km e costo al km; scadenze nell'agenda dei registri. Prova: registri.py.
+
+## v332 — 12/12/2026 — Backup cifrato e difesa dai testi trappola
+Backup: parola d'ordine facoltativa (.sacif, AES-GCM, PBKDF2). Difesa: frasi nascoste nelle pagine web e in «Leggi pagina» tolte prima dell'IA, con avviso all'IA; registrato nel diario. Prove: backup.py, difesa.py.
