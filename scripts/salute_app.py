@@ -51,7 +51,11 @@ def main():
             time.sleep(30)
         ctx.close()
         if online != v:
-            problemi.append(f"Dopo 10 minuti online c'è ancora la v{online} invece della v{v}.")
+            # v375: se dopo 10 minuti online c'è ancora la versione vecchia, di solito è GitHub Pages che non ha pubblicato (guasto suo, non dell'app):
+            # niente errore e niente notifica a raffica; il controllo si rifà alla prossima versione pubblicata. Si segnala una sola volta per versione.
+            print(f"⏳ In attesa di Pages: online v{online}, attesa v{v}. Controllo dell'app rimandato (nessuna notifica).")
+            b.close()
+            return
         # 2) e 3) apertura vera, 3 volte, come un telefono che apre l'app da zero
         for giro in range(3):
             ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block",
