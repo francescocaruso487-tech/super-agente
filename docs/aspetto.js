@@ -126,7 +126,7 @@
         <label class="ass-nota">Trasparenza delle schede: ${Math.round((a.trasp || 1) * 100)}% <input type="range" min="0.5" max="1" step="0.05" value="${a.trasp || 1}" data-asp-trasp style="width:100%"></label>
         <label class="ass-chk"><input type="checkbox" data-asp-lp${a.lp !== false ? " checked" : ""}> Menu a pressione lunga (tieni premuto su un elemento: azioni e «Personalizza»)</label>
         <label class="ass-nota">Durata della pressione: ${a.lpms || 550} ms <input type="range" min="300" max="1200" step="50" value="${a.lpms || 550}" data-asp-lpms style="width:100%"></label>
-        <button class="chip" data-asp-lpreg>Regole per elemento (${Object.keys((window.Pressione && Pressione.reg()) || {}).length})</button>
+        <button class="chip" data-gs-apri>Gesti, effetti e badge…</button> <button class="chip" data-asp-lpreg>Regole per elemento (${Object.keys((window.Pressione && Pressione.reg()) || {}).length})</button>
         <label class="ass-chk"><input type="checkbox" data-asp-gesti${a.gesti ? " checked" : ""}> Maniglie ai bordi: sinistra = Indietro, destra = Home</label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Condividi le tue impostazioni (come le Routines)</b>
         <div class="hm-es"><button class="chip" data-asp-copia>Copia come testo</button><button class="chip" data-asp-incolla>Incolla da testo</button></div>${S2.msg ? `<small class="ass-nota">${esc(S2.msg)}</small>` : ""}</div>
@@ -144,7 +144,7 @@
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
-    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); if (window.Pressione) Pressione.ripristinaTutte(); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); if (window.Pressione) Pressione.ripristinaTutte(); localStorage.removeItem("gesti_cfg"); if (window.Gesti) Gesti.applica(); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
     const mv = (arr, tutti, id, dir) => { const L = ordina(tutti.map((x) => (Array.isArray(x) ? x : [x.id])), arr).map((x) => x[0]); const i = L.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= L.length) return arr; [L[i], L[j]] = [L[j], L[i]]; return L; };
     if (t.matches("[data-asp-bar]")) { const [k, d] = t.dataset.aspBar.split(":"); a.bord = mv(a.bord, BAR, k, +d); salva(a); applica(); render(); return; }

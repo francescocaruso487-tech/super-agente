@@ -190,7 +190,27 @@
     risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie"] },
   };
   const profilo = () => { const k = leggi("home_prof", ""); return PROF[k] ? k : ""; };
-  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k ? " on" : ""}" data-hm-prof="${k}">${esc(v.n)}</button>`).join("")}</div>`;
+  // v348 «workspace» tuoi: salvi il layout attuale (riquadri, misure, scorciatoie, colori e testo) con un nome e lo richiami con un tocco
+  const WS = () => leggi("home_ws", []), wsAtt = () => leggi("home_ws_att", -1);
+  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(v.n)}</button>`).join("")}${WS().map((w, i) => `<button class="chip${wsAtt() === i ? " on" : ""}" data-hm-ws="${i}">${esc(w.n)}</button>`).join("")}${wsAtt() >= 0 ? `<button class="chip" data-hm-wsdel="${wsAtt()}" aria-label="Elimina questo workspace">Elimina «${esc((WS()[wsAtt()] || {}).n || "")}»</button>` : ""}<form class="hm-ws-f" data-hm-wsf style="display:inline-flex;gap:4px"><input id="hm-ws-nome" maxlength="18" placeholder="Salva questo layout come…" style="width:11em;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit"><button class="chip" type="submit">Salva</button></form></div>`;
+  function salvaWs(nome) {
+    const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
+    const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
+  }
+  function applicaWs(i) {
+    const w = WS()[i]; if (!w) return;
+    const rip = (k, v) => { if (v == null || (typeof v === "object" && !Object.keys(v).length && !Array.isArray(v))) localStorage.removeItem(k); else scrivi(k, v); };
+    rip("home_w", w.w); rip("home_sz", w.sz); rip("home_sc", w.sc); rip("home_prof", w.prof);
+    if (window.Aspetto && Aspetto.leggi && w.asp) { const a = Aspetto.leggi(); a.ts = w.asp.ts; a.d = w.asp.d; a.col = w.asp.col; if (w.asp.ico != null) a.ico = w.asp.ico; if (w.asp.r != null) a.r = w.asp.r; Aspetto.salva(a); Aspetto.applica(); }
+    scrivi("home_ws_att", i); disegna();
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("#home-box [data-hm-ws],#home-box [data-hm-wsdel],#home-box [data-hm-prof]"); if (!t) return;
+    if (t.dataset.hmWs != null) { applicaWs(+t.dataset.hmWs); e.stopImmediatePropagation(); return; }
+    if (t.dataset.hmWsdel != null) { const L = WS(); L.splice(+t.dataset.hmWsdel, 1); scrivi("home_ws", L); scrivi("home_ws_att", -1); disegna(); e.stopImmediatePropagation(); return; }
+    scrivi("home_ws_att", -1); // scegliendo un profilo fisso il workspace tuo non è più quello attivo
+  }, true);
+  document.addEventListener("submit", (e) => { const f = e.target.closest && e.target.closest("[data-hm-wsf]"); if (!f) return; e.preventDefault(); const v = (f.querySelector("#hm-ws-nome") || {}).value || ""; if (v.trim()) salvaWs(v); });
   function applicaProfilo(k) {
     const P = PROF[k]; if (!P) return;
     if (P.ord) { const ord = [...P.ord, ...TUTTI.filter((x) => !P.ord.includes(x))]; scrivi("home_w", { ord, off: P.off }); } else localStorage.removeItem("home_w");

@@ -1334,3 +1334,6 @@ v346: nero puro (AMOLED), trasparenza delle schede, profilo Focus nella Home, KP
 
 ## v347 — 12/12/2026 — Centro notifiche
 v347: Centro notifiche (stato e prova per canale, orari silenziosi), ntfy spento di serie e riattivabile, riepilogo mattutino Telegram con le notizie, avvisi dell'app come notifiche locali, Worker con tgprova e Telegram muto di notte.
+
+## v348 — 12/12/2026 — Workspace e gesti
+v348: workspace tuoi nella Home, gesti/effetti/badge/colonne Altro ispirati a Nova Launcher (rifatti da zero).
