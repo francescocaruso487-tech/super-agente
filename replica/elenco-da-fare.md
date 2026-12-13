@@ -359,4 +359,4 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - Scartato/rimandato: caricamento a moduli (Home già 0,4 s), Gemini Nano (telefono non lo espone), Gmail (non serve ora), riordino dei tasti dello Studio (rischio di perdere funzioni).
 - Da fare: rifiniture grafiche con «Ripristina», Centro di comando, prove sul telefono vero.
 - v321: Aspetto → Carattere (Normale, Tondo, Con grazie, Tecnico). FATTO. v322: Home → «Scegli i tasti» nelle Scorciatoie, con ripristino. FATTO (Centro di comando = Home + barra + scorciatoie a scelta + riquadri a misura).
-- Restano solo sotto-voci «Da fare» di singole righe (misure nel sopralluogo, PDF diretto del rapporto, sentenze citate nella Wiki, prove a calendario degli esami IA, legami tra norme) e tutto ciò che si verifica solo sul telefono vero.
+- v323: sopralluogo con misure dettate (superficie per stanza e totale), rapporto di zona con «Stampa o salva PDF». FATTO. Wiki: le sentenze che citano ogni norma erano già dalla v290.

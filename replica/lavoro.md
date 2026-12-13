@@ -1259,3 +1259,6 @@ Aspetto: scelta del carattere (Normale, Tondo, Con grazie, Tecnico); il ripristi
 
 ## v322 — 12/12/2026 — Home: tasti rapidi a scelta
 Home: «Scegli i tasti» nel riquadro Scorciatoie (accendi/spegni, chiave home_sc), ripristino anche da Aspetto. Prova: home_scorciatoie.py.
+
+## v323 — 12/12/2026 — Misure nel sopralluogo e PDF del rapporto
+Sopralluogo: «3,40 per 2,80» diventa 9,52 m² con totale per stanza; Rapporto di zona: Stampa o salva PDF diretto.

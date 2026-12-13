@@ -29,11 +29,18 @@
   function salva(pid, b) { const o = lg(); o[pid] = b; sv(o); }
   // «stanza cucina ...» a voce: la parola «stanza/ambiente/locale» apre un nuovo titolo
   const aggiungi = (pid, t) => { t = String(t || "").trim(); if (!t) return false; const b = bozza(pid); b.note.push({ t, h: new Date().toTimeString().slice(0, 5) }); salva(pid, b); return true; };
+  // v323: misure dettate («3,40 per 2,80», «3.4 x 2.8») → superficie scritta accanto e totale per stanza
+  const num = (x) => parseFloat(String(x).replace(",", "."));
+  function misure(t) { const m = String(t).match(/(\d+(?:[.,]\d+)?)\s*(?:x|×|per|\*)\s*(\d+(?:[.,]\d+)?)(?!\s*(?:x|×|per)\s*\d)/i); if (!m) return null; const a = num(m[1]) * num(m[2]); return isFinite(a) && a > 0 && a < 5000 ? a : null; }
+  const fmt = (a) => a.toFixed(2).replace(".", ",") + " m²";
   function relazione(pid) {
     const p = pratiche().find((x) => x.id === pid), b = bozza(pid), data = new Date(b.d).toLocaleDateString("it-IT");
     let out = `RELAZIONE DI SOPRALLUOGO\nPratica: ${p ? p.titolo : "—"}\nData: ${data}\nPresenti: ${b.presenti || "da indicare"}\n\nCostatazioni:\n`;
     let n = 0, zona = "";
-    b.note.forEach((x) => { const m = x.t.match(/^(stanza|ambiente|locale|zona)\s+(.+?)[:\.]\s*(.*)$/i); if (m) { zona = m[2]; out += `\n${zona.toUpperCase()}\n`; if (m[3]) out += `${++n}. ${m[3]}\n`; } else out += `${++n}. ${x.t}\n`; });
+    let tz = 0, tt = 0; const chiudiZona = () => { if (tz) out += `   Superficie ${zona ? "di " + zona + " " : ""}dalle misure dettate: ${fmt(tz)}\n`; tz = 0; };
+    const riga = (t) => { const a = misure(t); if (a) { tz += a; tt += a; return `${++n}. ${t} (= ${fmt(a)})\n`; } return `${++n}. ${t}\n`; };
+    b.note.forEach((x) => { const m = x.t.match(/^(stanza|ambiente|locale|zona)\s+(.+?)[:\.]\s*(.*)$/i); if (m) { chiudiZona(); zona = m[2]; out += `\n${zona.toUpperCase()}\n`; if (m[3]) out += riga(m[3]); } else out += riga(x.t); });
+    chiudiZona(); if (tt) out += `\nTotale delle superfici dalle misure dettate: ${fmt(tt)} (calcolo base × altezza, da verificare con rilievo).\n`;
     if (!n) out += "(nessuna annotazione)\n";
     return out + `\nDa verificare: quanto sopra è la trascrizione di annotazioni dettate sul posto; misure e conformità vanno controllate con rilievo e documenti.\n`;
   }
@@ -84,5 +91,5 @@
     if (e.target.id === "sop-file" && S.pid && e.target.files.length) { const ta = $("#sop-t"), testo = ta ? ta.value : ""; for (const f of e.target.files) await aggiungiFoto(S.pid, f, testo); S.msg = `${e.target.files.length} foto aggiunte.`; render(); return; } if (e.target.matches && e.target.matches("[data-sop-pr]")) { S.pid = e.target.value; S.msg = ""; render(); } if (e.target.id === "sop-pres" && S.pid) { const bz = bozza(S.pid); bz.presenti = e.target.value; salva(S.pid, bz); } });
   // per il backup completo: tutte le foto (id → file) e il rimetterle a posto
   const fotoIds = () => Object.values(lg()).flatMap((b) => (b.note || []).map((x) => x.f).filter(Boolean));
-  window.Sopralluogo = { apri, chiudi, aggiungi, relazione, bozza, aggiungiFoto, fotoGet, pagina, fotoIds, fotoPut, fotoEsiste: async (id) => !!(await fotoGet(id)) };
+  window.Sopralluogo = { misure, apri, chiudi, aggiungi, relazione, bozza, aggiungiFoto, fotoGet, pagina, fotoIds, fotoPut, fotoEsiste: async (id) => !!(await fotoGet(id)) };
 })();

@@ -54,6 +54,8 @@
     const riga = (r) => `<li><b>${esc(r.k)}</b>${r.v ? ": " + esc(r.v) : ""}${r.esito && !["info", "no"].includes(r.esito) ? ` <em>[${esc(ESI[r.esito])}]</em>` : ""}${r.fonte ? ` <small>(${r.link ? `<a href="${esc(r.link)}">${esc(r.fonte)}</a>` : esc(r.fonte)})</small>` : ""}</li>`;
     return `<!doctype html><html lang="it"><meta charset="utf-8"><title>Rapporto di zona</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 14px}h1{font-size:22px}h2{font-size:17px;margin:22px 0 6px;border-bottom:1px solid #ccc}li{margin:4px 0}small{color:#555}.nv{background:#fff6e0;padding:8px 14px;border-radius:8px}</style><h1>Rapporto di zona</h1><p><b>${esc(R.titolo)}</b>${R.comune ? " · " + esc(R.comune) : ""}<br><small>Preparato il ${dIt(R.d)}. Dati indicativi raccolti da fonti pubbliche: fanno fede atti, certificati e il CDU del Comune.</small></p>${R.sez.map((s) => `<h2>${esc(s.t)}</h2><ul>${s.righe.map(riga).join("")}</ul>`).join("")}<h2>Cosa non si è potuto verificare</h2><div class="nv"><ul>${R.nonVer.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></html>`;
   }
+  // v323: «Stampa o salva PDF» senza passare dal file: pagina in un riquadro nascosto e finestra di stampa del telefono
+  function stampa(R) { const f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; f.srcdoc = pagina(R); f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* stampa non disponibile */ } setTimeout(() => f.remove(), 60000); }; document.body.appendChild(f); }
   function scarica(R) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([pagina(R)], { type: "text/html;charset=utf-8" })); a.download = `rapporto-zona-${nc(R.titolo).replace(/ /g, "-").slice(0, 40) || "pratica"}.html`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 
   function render() {
@@ -64,7 +66,7 @@
       <p class="ass-nota">Per una pratica: luogo e vincoli, piani del Comune, novità e norme, sentenze e appalti, appunti, e in fondo cosa non è stato possibile verificare. Nessuna IA, niente esce dal telefono.</p>
       <select class="ass-in" data-rz-sel><option value="">— scegli una pratica —</option>${P.map((p) => `<option value="${esc(p.id)}"${S.pid === p.id ? " selected" : ""}>${esc(p.titolo)}</option>`).join("")}</select>
       ${S.pid ? `<button class="mini" data-rz-luogo>🛰️ Raccogli i dati del luogo</button> <button class="mini ass-si" data-rz-fai>Prepara il rapporto</button>` : ""}${S.attesa ? `<p class="ass-nota">⏳ Un attimo…</p>` : ""}${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}
-      ${R ? `<button class="mini" data-rz-copia>Copia come testo</button> <button class="mini" data-rz-scarica>⬇️ Scarica la pagina (da stampare o salvare in PDF)</button>${sezioni}<h3 class="bib-h">Cosa non si è potuto verificare</h3>${R.nonVer.map((x) => `<div class="bib-r">❔ ${esc(x)}</div>`).join("")}` : ""}</div>`;
+      ${R ? `<button class="mini" data-rz-copia>Copia come testo</button> <button class="mini" data-rz-stampa>🖨️ Stampa o salva PDF</button> <button class="mini" data-rz-scarica>⬇️ Scarica la pagina (da stampare o salvare in PDF)</button>${sezioni}<h3 class="bib-h">Cosa non si è potuto verificare</h3>${R.nonVer.map((x) => `<div class="bib-r">❔ ${esc(x)}</div>`).join("")}` : ""}</div>`;
   }
   function apri(pid) { let o = $("#rz-ov"); if (!o) { o = document.createElement("div"); o.id = "rz-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Rapporto di zona"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; if (pid) S.pid = pid; S.msg = ""; render(); }
   function chiudi() { const o = $("#rz-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
@@ -76,6 +78,7 @@
     if (b("[data-rz-luogo]")) { S.attesa = true; S.msg = ""; render(); try { const r = await window.aggiornaLuogoPratica(S.pid); S.msg = r ? "Dati del luogo raccolti." : "Non ho trovato un punto per questa pratica."; } catch (x) { S.msg = "Raccolta non riuscita: " + (x.message || x); } S.attesa = false; render(); return; }
     if (b("[data-rz-fai]")) { S.attesa = true; S.msg = ""; render(); try { S.R = await costruisci(S.pid); } catch (x) { S.msg = x.message || String(x); } S.attesa = false; if (S.R && window.Registro) window.Registro.annota("rapporto", "Rapporto di zona preparato"); render(); return; }
     if (b("[data-rz-copia]") && S.R) { try { await navigator.clipboard.writeText(testo(S.R)); S.msg = "Copiato."; } catch (x) { S.msg = "Copia non permessa dal telefono: usa «Scarica»."; } render(); return; }
+    if (b("[data-rz-stampa]") && S.R) { stampa(S.R); return; }
     if (b("[data-rz-scarica]") && S.R) scarica(S.R);
   });
   document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#rz-ov") && e.target.matches("[data-rz-sel]")) { S.pid = e.target.value; S.R = null; S.msg = ""; render(); } });

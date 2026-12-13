@@ -20,6 +20,7 @@ with sync_playwright() as p:
     ok("umidità" in ev("document.querySelector('#sop-t').value"),"la dettatura riempie il campo")
     ev("document.querySelector('[data-sop-add]').click()"); pg.wait_for_timeout(200)
     ev("document.querySelector('#sop-t').value='Crepa sul solaio'; document.querySelector('[data-sop-add]').click()"); pg.wait_for_timeout(200)
+    ok(abs(ev("Sopralluogo.misure('Camera 3,40 per 2,80')")-9.52)<0.001 and ev("Sopralluogo.misure('nessuna misura')")is None,"le misure dettate diventano metri quadri")
     r=ev("Sopralluogo.relazione('p1')")
     ok("CUCINA" in r and "1. umidità" in r and "2. Crepa" in r and "Sig. Rossi" in r,"relazione numerata per stanza con i presenti")
     with pg.expect_download() as d: ev("document.querySelector('[data-sop-rel]').click()")
