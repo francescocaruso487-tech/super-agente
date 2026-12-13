@@ -20,6 +20,7 @@
     if (window.Modifica) { const a = window.Aspetto ? window.Aspetto.leggi() : { blk: {} }; Object.keys(a.blk || {}).forEach((tab) => ((a.blk[tab] || {}).off || []).forEach((k) => L.push({ id: "m:" + tab + ":" + k, gruppo: "Blocchi di Notizie, Cerca e Studio", nome: k.split(":")[0].replace(/[-_]/g, " ") + " (" + ({ novita: "Notizie", archivio: "Cerca", studio: "Studio" }[tab] || tab) + ")", nota: "nascosto", rimetti: () => window.Modifica.mostra(tab, k) }))); }
     if (window.Schermate) window.Schermate.cestino().forEach((s) => L.push({ id: "s:" + s.id, gruppo: "Schermate mie eliminate", nome: s.nome, nota: (s.blocchi || []).length + " componenti", rimetti: () => window.Schermate.rimetti(s.id) }));
     if (H) { const T = H.leggi("home_sc", null); if (Array.isArray(T)) { const tutte = (window.HOME && window.HOME.scorciatoieTutte) ? window.HOME.scorciatoieTutte() : []; tutte.filter((x) => !T.includes(x[0])).forEach((x) => L.push({ id: "c:" + x[0], gruppo: "Scorciatoie spente", nome: x[2], nota: "spenta", rimetti: () => { H.scrivi("home_sc", [...new Set(T.concat(x[0]))]); H.disegna(); } })); } }
+    if (window.ImparareArchivio) window.ImparareArchivio.lista().forEach((x, i) => L.push({ id: "i:" + i, gruppo: "Da imparare: archiviate", nome: x.t, nota: x.motivo, ico: "🗃️", rimetti: () => window.ImparareArchivio.rimetti(window.ImparareArchivio.lista().indexOf(x)) }));
     return L;
   }
   const rimetti = (id) => { const x = lista().find((y) => y.id === id); if (!x) return false; x.rimetti(); return true; };

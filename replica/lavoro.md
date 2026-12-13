@@ -1394,3 +1394,6 @@ v366: regola «niente si elimina davvero». Tutto ciò che togli o nascondi (riq
 
 ## v367 — 12/12/2026 — Lo spostamento col dito si salva
 v367: correzione del trascinamento sul telefono. Causa 1: Android manda «pointercancel» appena il dito si muove e questo annullava lo spostamento (ora si continua con i tocchi e si salva al rilascio). Causa 2: cambiando profilo (Ufficio/Cantiere/Casa) l'ordine dei riquadri tornava a quello predefinito (ora ogni profilo ricorda il suo, home_w_<profilo>; riscegliere lo stesso profilo non azzera). Prova trascina_salva.py con tocco vero (CDP), ricarico, cambio schermata e profilo.
+
+## v368 — 12/12/2026 — Studio dei professionisti tutto automatico
+v368: «Da imparare» è automatico. Un giro unico (studiaTutto) ogni mezz'ora a app aperta e dopo 40 s dall'avvio: studia le novità e poi tutti gli argomenti in coda finché non resta niente (prima ne faceva 6 e quelli senza risposta restavano per sempre). Gli argomenti non confermati dal web dopo 2 tentativi o scartati vanno in Archivio con il motivo e si rimettono (anche da Tolti). Gli strumenti nuovi proposti dallo studio arrivano in «Da approvare». «Studia adesso» e «Prepara la richiesta» sono facoltativi (a tendina), con messaggio di esito visibile e riepilogo dell'ultimo giro. «Cosa hanno imparato» con data, tecnico e fonte. Prova studio_automatico.py.

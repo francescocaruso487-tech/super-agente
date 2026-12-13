@@ -2905,7 +2905,7 @@ Wn è il numero del risultato web che lo conferma. Massimo 12 righe SAPERE e 3 S
     return `<div class="ass-area"><div class="ass-area-t"><span>📚 Studio quotidiano</span><small>${st.quando ? "ultimo: " + new Date(st.quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "non ancora fatto"}</small></div>
       <p class="ass-nota">Ogni giorno ogni tecnico studia TUTTE le novità del suo settore sui suoi portali (con l'ufficio H24 acceso lo fa Cloudflare, anche ad app chiusa), con la ricerca web, e tiene a mente le cose nuove per 45 giorni. In più, alla prima apertura, tutti leggono le novità normative della rassegna. Le fonti di ognuno sono nella sua stanza.</p>
       ${L.length ? L.map((x) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-comp"><span><b>${f.ic || "📚"} ${esc(x.t)}</b><small>${esc(f.nome || "")} · ${esc(x.g || "")}${x.fonte ? " · " + esc(x.fonte) : ""}${x.link ? ` · <a href="${esc(x.link)}" target="_blank" rel="noopener">fonte</a>` : ""}</small></span></div>`; }).join("") : `<p class="ass-nota">Ancora niente: comparirà dopo il primo studio.</p>`}
-      <button class="mini ass-si" data-ass-studiaora${A.studiando ? " disabled" : ""}>${A.studiando ? "⏳ Sto studiando…" : "📚 Studia adesso le novità"}</button></div>`;
+      <details class="ass-nota"><summary>Facoltativo: studia ora</summary><button class="mini ass-si" data-ass-studiaora${A.studiando || A.studiaTutto ? " disabled" : ""}>${A.studiando || A.studiaTutto ? "⏳ Sto studiando…" : "📚 Studia adesso le novità"}</button></details></div>`;
   }
   // ---------- 🧑‍💼 IL CAPO DEI TECNICI (v201, idea di Francesco): come il coordinatore di un progetto, sta sopra ai tecnici.
   // Ogni giorno: 1) pagella di ognuno (studio recente, pratiche in carico, proposte serali, lezioni utili, errori);
@@ -5783,30 +5783,60 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   const richiestaClaude = (x) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `Claude, nell'app Rassegna (repo super-agente) aggiungi questa NUOVA COMPETENZA per ${f.nome || "lo studio"}: "${x.t}"${x.link ? ` (fonte: ${x.link})` : ""}${x.m ? ` — ${x.m}` : ""}. Studiala con le skill replica (ricerca, confronto, costruzione, test) e aggiungi nell'app quello che serve: modello guidato con "Come si fa", strumento o calcolatore, istruzioni per l'assistente. Gratis, senza servizi a pagamento.`; };
   // 📚 APPRENDIMENTO AUTOMATICO: le cose "da imparare" le studiano da soli (con verifica sul web), senza che l'utente faccia nulla
   const appreseDi = (fid) => get("ass_apprese", []).filter((x) => x.fig === fid).slice(-15);
-  async function autoApprendimento(forza) {
-    const st = get("ass_appr_stato", {}), ora = Date.now();
-    if ((!forza && st.quando && ora - st.quando < 30 * 60000) || A.apprendendo || !haIA()) return;
-    const L = competenze().slice(0, 6); put("ass_appr_stato", { quando: ora }); if (!L.length) return;
-    A.apprendendo = true;
+  // v368: tutto automatico. Ogni giro studia fino a 6 argomenti; quelli che il web non conferma dopo 2 tentativi vanno in ARCHIVIO con il motivo (mai persi: «Rimetti»).
+  const archImp = () => get("ass_imp_arch", []);
+  function archiviaImp(x, motivo) { const A2 = archImp(); if (!A2.some((y) => (y.id && y.id === x.id) || y.t === x.t)) A2.push({ id: x.id || "", fig: x.fig, t: x.t, m: x.m || "", link: x.link || "", da: x.da || "chat", motivo: String(motivo || "").slice(0, 160), d: Date.now() }); put("ass_imp_arch", A2.slice(-200)); }
+  function rimettiImp(i) { const A2 = archImp(), x = A2[i]; if (!x) return false; A2.splice(i, 1); put("ass_imp_arch", A2);
+    if (x.da === "notizie") put("ass_imp_ign", get("ass_imp_ign", []).filter((k) => k !== x.id)); else { const Ls = get("ass_imparare", []), y = Ls.find((z) => (x.id && z.id === x.id) || z.t === x.t); if (y) y.fatto = false; else Ls.push({ id: x.id || nuovoId(), fig: x.fig, t: x.t, m: x.m, da: "studio", link: x.link }); put("ass_imparare", Ls); }
+    const T = get("ass_imp_tent", {}); delete T[x.id || x.t]; put("ass_imp_tent", T); return true; }
+  window.ImparareArchivio = { lista: archImp, rimetti: rimettiImp };
+  async function autoApprendimento(forza, silenzio) {
+    const st = get("ass_appr_stato", {}), ora = Date.now(), res = { imparate: [], archiviate: 0, restano: 0, errore: "" };
+    if ((!forza && st.quando && ora - st.quando < 30 * 60000) || A.apprendendo || !haIA()) { res.errore = !haIA() ? "nessuna IA collegata" : ""; return res; }
+    const L = competenze().slice(0, 6); put("ass_appr_stato", { quando: ora }); if (!L.length) return res;
+    A.apprendendo = true; if (!silenzio) aggiorna();
     try {
       const r = await rispondi(L.map((x, i) => `[K${i + 1}] per ${nomeFig(x.fig)} (id ${x.fig}): ${x.t}${x.m ? " – " + x.m : ""}${x.link ? " (" + x.link + ")" : ""}`).join("\n"), { senzaStoria: true, web: true, sistema: `Sei il responsabile della formazione di uno studio tecnico multidisciplinare in provincia di Caserta. Per ogni argomento cerca sul web le fonti ufficiali e aggiornate e prepara la scheda di studio del professionista indicato: cos'è, a cosa serve nel lavoro di tutti i giorni, come si usa passo per passo (portali, software o procedure gratuite), norme e date in vigore, errori da evitare. Scarta ciò che è vecchio, superato o pubblicitario. Rispondi SOLO con righe: Knumero | id_professionista | nome breve | scheda in 2-4 frasi precise con norme e date. Per gli argomenti da scartare: Knumero | SCARTA | motivo.` });
-      const ap = get("ass_apprese", []), ign = get("ass_imp_ign", []), Ls = get("ass_imparare", []);
-      String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*K(\d+)\s*\|\s*([a-z_A-Z]+)\s*\|\s*([^|]+?)\s*(?:\|\s*(.+))?$/.exec(riga); if (!m) return; const x = L[+m[1] - 1]; if (!x) return;
+const ap = get("ass_apprese", []), ign = get("ass_imp_ign", []), Ls = get("ass_imparare", []), T = get("ass_imp_tent", {}), visti = new Set();
+      String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*K(\d+)\s*\|\s*([a-z_A-Z]+)\s*\|\s*([^|]+?)\s*(?:\|\s*(.+))?$/.exec(riga); if (!m) return; const x = L[+m[1] - 1]; if (!x) return; visti.add(+m[1] - 1);
         if (x.da === "notizie") ign.push(x.id); else { const y = Ls.find((z) => z.id === x.id || z.t === x.t); if (y) y.fatto = true; }
-        if (m[2] !== "SCARTA" && m[4]) ap.push({ fig: FIGURE.some((f) => f.id === m[2]) ? m[2] : x.fig, nome: m[3].replace(/\*\*/g, "").slice(0, 80), t: m[4].replace(/\*\*/g, "").slice(0, 600), link: x.link || "", fonti: (r.web || []).slice(0, 3).map((w) => w.uri), d: Date.now() }); });
-      put("ass_apprese", ap.slice(-300)); put("ass_imp_ign", ign.slice(-500)); put("ass_imparare", Ls);
-    } catch (e) { problema("Apprendimento automatico delle competenze", e); } finally { A.apprendendo = false; aggiorna(); }
+        if (m[2] === "SCARTA") { archiviaImp(x, "scartata: " + m[3].replace(/\*\*/g, "")); res.archiviate++; return; }
+        if (m[4]) { const o = { fig: FIGURE.some((f) => f.id === m[2]) ? m[2] : x.fig, nome: m[3].replace(/\*\*/g, "").slice(0, 80), t: m[4].replace(/\*\*/g, "").slice(0, 600), link: x.link || "", fonti: (r.web || []).slice(0, 3).map((w) => w.uri), d: Date.now() }; if (!ap.some((y) => y.fig === o.fig && y.nome === o.nome)) ap.push(o); res.imparate.push(o.nome);
+          if (x.da === "studio" && window.Approvazioni) window.Approvazioni.proponi({ da: nomeFig(o.fig), titolo: "Strumento nuovo: " + o.nome, dettaglio: (x.m || o.t).slice(0, 300), tipo: "strumento", dati: { nome: o.nome, link: x.link || "" } }); } });
+      L.forEach((x, i) => { if (visti.has(i)) return; const k = x.id || x.t; T[k] = (T[k] || 0) + 1; if (T[k] >= 2) { if (x.da === "notizie") ign.push(x.id); else { const y = Ls.find((z) => z.id === x.id || z.t === x.t); if (y) y.fatto = true; } archiviaImp(x, "il web non l'ha confermato dopo 2 tentativi"); res.archiviate++; delete T[k]; } });
+      put("ass_apprese", ap.slice(-300)); put("ass_imp_ign", ign.slice(-500)); put("ass_imparare", Ls); put("ass_imp_tent", T);
+    } catch (e) { res.errore = String((e && e.message) || e).slice(0, 120); problema("Apprendimento automatico delle competenze", e); } finally { A.apprendendo = false; res.restano = competenze().length; if (!silenzio) aggiorna(); }
+    return res;
   }
-  setTimeout(() => autoApprendimento(false), 40000); setInterval(() => autoApprendimento(false), 30 * 60000);
+  // v368: «Studia ora» (facoltativo) e giro automatico: studia le novità, poi tutto ciò che è «da imparare», finché non resta niente. Riepilogo breve in ass_riep.
+  async function studiaTutto(manuale) {
+    if (A.studiaTutto || !haIA()) { if (manuale && !haIA()) { A.stMsg = "Serve almeno un'IA collegata (Impostazioni → IA)."; aggiorna(); } return; }
+    A.studiaTutto = true; const riep = { quando: Date.now(), imparate: [], archiviate: 0, manuale: !!manuale }; A.stMsg = "Studio le novità…"; aggiorna();
+    try {
+      await studioQuotidiano(!!manuale);
+      for (let giro = 0; giro < 6 && competenze().length; giro++) {
+        A.stMsg = `Imparo… restano ${competenze().length} argomenti`; aggiorna();
+        const r = await autoApprendimento(true, true); riep.imparate.push(...r.imparate); riep.archiviate += r.archiviate;
+        if (r.errore) { riep.errore = r.errore; break; }
+      }
+    } catch (e) { riep.errore = String((e && e.message) || e).slice(0, 120); }
+    A.studiaTutto = false; riep.restano = competenze().length;
+    A.stMsg = riep.errore ? `Non sono riuscito a finire: ${riep.errore}. Riprovo da solo più tardi.` : `Fatto: ${riep.imparate.length} cose imparate${riep.archiviate ? `, ${riep.archiviate} archiviate (le ritrovi in fondo)` : ""}${riep.restano ? `, ne restano ${riep.restano}` : ""}.`;
+    put("ass_riep", riep); if (window.Popup && manuale) window.Popup.toast(A.stMsg); aggiorna();
+  }
+  setTimeout(() => studiaTutto(false), 40000); setInterval(() => studiaTutto(false), 30 * 60000); // automatico: nessun tasto da premere
   window._autoApprendimento = autoApprendimento;
   function renderImparare() {
     const L = competenze();
     return `<div class="ass-studio"><div class="ass-st-top"><b>🆕 Da imparare</b><button class="mini" data-ass-acc>← Accoglienza</button></div>
       ${pannelloStudio()}
-      <p class="ass-nota">Non devi fare niente: gli assistenti studiano da soli le novità (verificandole sul web) ogni mezz'ora quando l'app è aperta e le usano nelle pratiche. Qui sotto quello che hanno imparato; più giù ciò che stanno per studiare. Se vuoi anche uno strumento o un modello nuovo nell'app, puoi sempre preparare la richiesta per Claude.</p>
-      ${(() => { const Ap = get("ass_apprese", []).slice(-12).reverse(); return Ap.length ? `<div class="ass-area"><div class="ass-area-t"><span>📚 Imparato da soli</span><small>${Ap.length} recenti</small></div>${Ap.map((c) => { const f = FIGURE.find((y) => y.id === c.fig) || {}; return `<p style="margin:4px 0"><b>${f.ic || ""} ${esc(f.nome || "")} · ${esc(c.nome)}</b> <small>${new Date(c.d).toLocaleDateString("it-IT")}</small><br><small>${esc(c.t)}</small></p>`; }).join("")}</div>` : ""; })()}
+      <p class="ass-nota"><b>Come funziona.</b> Fa tutto da solo: ogni mezz'ora (e di notte con l'ufficio H24) gli assistenti leggono le novità, le verificano sul web, imparano e le usano nelle pratiche. Tu devi solo leggere qui sotto cosa hanno imparato; gli strumenti nuovi arrivano in «Da approvare» e ciò che scartano resta in archivio.</p>
+      ${A.stMsg ? `<p class="ass-nota">${A.studiaTutto ? "⏳ " : "✓ "}${esc(A.stMsg)}</p>` : ""}
+      ${(() => { const R = get("ass_riep", null); return R ? `<p class="ass-nota"><small>Ultimo giro: ${new Date(R.quando).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · imparate ${R.imparate.length}${R.archiviate ? " · archiviate " + R.archiviate : ""}${R.restano ? " · in coda " + R.restano : ""}</small></p>` : ""; })()}
+      ${(() => { const Ap = get("ass_apprese", []).slice(-30).reverse(); return Ap.length ? `<div class="ass-area"><div class="ass-area-t"><span>📚 Cosa hanno imparato</span><small>${Ap.length} recenti</small></div>${Ap.map((c) => { const f = FIGURE.find((y) => y.id === c.fig) || {}; return `<p style="margin:4px 0"><b>${f.ic || ""} ${esc(f.nome || "")} · ${esc(c.nome)}</b> <small>${new Date(c.d).toLocaleDateString("it-IT")}</small><br><small>${esc(c.t)}</small>${(c.fonti && c.fonti[0]) || c.link ? `<br><small><a href="${esc((c.fonti && c.fonti[0]) || c.link)}" target="_blank" rel="noopener">fonte</a></small>` : ""}</p>`; }).join("")}</div>` : ""; })()}
       ${A.apprendendo ? `<p class="ass-nota">⏳ Stanno studiando…</p>` : ""}
-      ${L.length ? L.map((x, i) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-area"><div class="ass-area-t"><span>${f.ic || "🆕"} ${esc(f.nome || "")}</span><small>${x.da === "notizie" ? "dalle notizie" : "segnalata in chat"}</small></div><p style="margin:4px 0 8px;line-height:1.4"><b>${esc(x.t)}</b>${x.m ? `<br><small>${esc(x.m)}</small>` : ""}</p>${x.link ? `<a class="lk" href="${esc(x.link)}" target="_blank" rel="noopener">Apri la fonte</a>` : ""}<div class="ass-form-b" style="flex-direction:row;margin-top:8px"><button class="pop-btn" data-ass-impcopia="${i}">📋 Prepara la richiesta</button><button class="pop-btn sec" data-ass-impign="${i}">Ignora</button></div></div>`; }).join("") : `<p class="ass-vuoto">Per ora nessuna novità pratica da imparare.</p>`}</div>`;
+      ${L.length ? L.map((x, i) => { const f = FIGURE.find((y) => y.id === x.fig) || {}; return `<div class="ass-area"><div class="ass-area-t"><span>${f.ic || "🆕"} ${esc(f.nome || "")}</span><small>${x.da === "notizie" ? "dalle notizie" : "segnalata in chat"}</small></div><p style="margin:4px 0 8px;line-height:1.4"><b>${esc(x.t)}</b>${x.m ? `<br><small>${esc(x.m)}</small>` : ""}</p>${x.link ? `<a class="lk" href="${esc(x.link)}" target="_blank" rel="noopener">Apri la fonte</a>` : ""}<details class="ass-nota"><summary>Facoltativo</summary><div class="ass-form-b" style="flex-direction:row;margin-top:8px"><button class="pop-btn" data-ass-impcopia="${i}">📋 Prepara la richiesta</button><button class="pop-btn sec" data-ass-impign="${i}">Archivia</button></div></details></div>`; }).join("") : `<p class="ass-vuoto">Niente in coda: hanno già studiato tutto.</p>`}
+      ${(() => { const R = archImp().slice().reverse(); return R.length ? `<details class="ass-area"><summary><b>🗃️ Archivio (${R.length})</b> <small>scartate o non confermate: si possono rimettere</small></summary>${R.slice(0, 30).map((x) => `<p style="margin:6px 0"><b>${esc(x.t)}</b><br><small>${esc(x.motivo)}</small> <button class="mini" data-ass-imprimetti="${archImp().indexOf(x)}">Rimetti in coda</button></p>`).join("")}</details>` : ""; })()}</div>`;
   }
   // ---------- riunione a voce ----------
   // ---------- RICHIESTE DI INGRESSO: ogni collega chiede il permesso prima di parlare ----------
@@ -6453,8 +6483,9 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-impara]")) { A.imparare = true; A.acc = false; aggiorna(); window.scrollTo(0, 0); return; }
     const ic = t.closest("[data-ass-impcopia]");
     if (ic) { const x = competenze()[+ic.dataset.assImpcopia]; if (x && navigator.clipboard) navigator.clipboard.writeText(richiestaClaude(x)); ic.textContent = "Copiata ✓ incollala a Claude"; return; }
+    const rm = t.closest("[data-ass-imprimetti]"); if (rm) { rimettiImp(+rm.dataset.assImprimetti); aggiorna(); return; }
     const ig = t.closest("[data-ass-impign]");
-    if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
+    if (ig) { const x = competenze()[+ig.dataset.assImpign]; if (x) { archiviaImp(x, "archiviata da te"); if (x.da === "notizie") put("ass_imp_ign", [...get("ass_imp_ign", []), x.id].slice(-300)); else put("ass_imparare", get("ass_imparare", []).map((y) => (y.id === x.id ? Object.assign(y, { fatto: true }) : y))); } aggiorna(); return; }
     if (t.closest("[data-ass-chiudiriu]")) { chiudiRiunione(); return; }
     const dt = t.closest("[data-ass-dt]"); if (dt) { detta(dt.dataset.assDt, () => {}); aggiorna(); return; }
     if (t.closest("[data-ass-lplay]")) { if (L) L.stato === "pausa" ? riprendiLettura() : pausaLettura(); return; }
@@ -6471,7 +6502,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const rg = t.closest("[data-ass-rigen]"); if (rg) { A.gate = null; const M = msgsDi(A.aperta), m = M[+rg.dataset.assRigen]; if (m) { m.imp = undefined; const k0 = +rg.dataset.assRigen; A.vediDoc = null; if (m.mid) invia("", { modulo: m.mid, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.sw) invia(m.swc || "", { swDoc: m.sw, fig: m.fig, scalOk: true, sostituisci: k0 }); else if (m.az) invia("", { azione: m.az, fig: m.fig, scalOk: true, sostituisci: k0 }); } return; }
     if (t.closest("[data-ass-zip]")) { zipFaldone(A.aperta); return; }
     if (t.closest("[data-ass-studiaset]")) { studioSettore(FIGURE.find((f) => f.id === t.closest("[data-ass-studiaset]").dataset.assStudiaset), true); return; }
-    if (t.closest("[data-ass-studiaora]")) { studioQuotidiano(true).then(() => aggiorna()); aggiorna(); return; }
+    if (t.closest("[data-ass-studiaora]")) { studiaTutto(true); return; }
     const vno = t.closest("[data-ass-vnorme]"); if (vno) { verificaNormeWeb(pratica(A.aperta), +vno.dataset.assVnorme); return; }
     const nag = t.closest("[data-ass-naggiorna]"); if (nag) { const p = pratica(A.aperta), i = +nag.dataset.assNaggiorna, m = msgsDi(p.id)[i]; if (m) { const NL = normeLocale(normeCitate(compila(m.t, p.id, m.mid))), W = ((m.vn || {}).righe || []).filter((r) => !/vigent|non so/.test(r.st));
         const note = [...W.map((r) => `${r.k}: ${r.st} — ${r.nota}`), ...NL.filter((x) => x.rec || (x.R && x.R.abrogata)).map((x) => `${x.k}: secondo Normattiva ${x.R.abrogata ? `ne è disposta l'abrogazione${x.R.abrogata_da ? " (" + x.R.abrogata_da + ")" : ""}, verifica da quando ha effetto e la norma che la sostituisce; ` : ""}${x.R.ultima ? `ultima modifica il ${x.R.ultima.d} con ${x.R.ultima.atto}${(x.R.ultima.art || []).length ? " (" + x.R.ultima.art.join(", ") + ")" : ""}` : ""}`), ...NL.filter((x) => x.H.length).map((x) => `${x.k}: notizia del ${x.H[0].d} «${x.H[0].tit}»`)].join("\n");
