@@ -1476,3 +1476,9 @@ body:not(.asp-classico) .card::before{display:block;width:7px;border-radius:0 6p
 body:not(.asp-classico) .card h3,body:not(.asp-classico) .card .tit{font-weight:650;letter-spacing:-.01em;line-height:1.28}
 body:not(.asp-classico) .pcard{border-radius:22px;border-left:7px solid var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px -14px rgba(20,40,90,.35)}
 body:not(.asp-classico) .hm-w:not([data-hm-w="comando"]){border-radius:24px}
+
+/* v326 — Studio, Rubrica e scheda pratica con lo stesso linguaggio delle schede nuove (si spegne con «Stile classico») */
+body:not(.asp-classico) .ass-riga,body:not(.asp-classico) .ass-faldone,body:not(.asp-classico) .ass-scheda,body:not(.asp-classico) .ass-fsez{border-radius:20px!important;border:0!important;border-left:6px solid var(--accent)!important;background:var(--card)!important;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 20px -14px rgba(20,40,90,.35)!important;padding:12px 14px!important}
+body:not(.asp-classico) .ass-ph b,body:not(.asp-classico) .ass-st-top b{font-size:calc(22px*var(--ts,1));font-weight:650;letter-spacing:-.015em}
+body:not(.asp-classico) .ass-fsez>b,body:not(.asp-classico) .ass-scheda>b{font-weight:650}
+body:not(.asp-classico) .ass-campo{border-radius:16px}

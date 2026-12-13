@@ -1268,3 +1268,6 @@ Home: Centro di comando (pannello scuro con numeri, Adesso, azioni rapide; riqua
 
 ## v325 — 12/12/2026 — Legami tra norme
 Norme: negli articoli aperti, tasti «Richiama:» per articoli e atti citati (D.P.R., D.Lgs., legge), avviano la ricerca. Prova: norme.py.
+
+## v326 — 12/12/2026 — Studio e pratica con le schede nuove
+Studio, Rubrica e scheda pratica: schede con barra colore, angoli larghi, titoli più forti (spenti da Stile classico).
