@@ -63,7 +63,11 @@
   };
   window.NativoApk.scaricaApk = async function () { const n = window.NativoApk.nuovoApk(), B = plugin("Browser"); if (!n) return; if (B) await B.open({ url: n.url }); else window.open(n.url, "_blank"); };
   // si controlla all'apertura e ogni volta che si torna nell'app, al massimo ogni 20 minuti (v309: prima era ogni 6 ore e un controllo fatto troppo presto nascondeva l'APK nuovo)
-  const controllaSeServe = () => { if (Date.now() - (+localStorage.getItem("apk_ctrl") || 0) > 20 * 6e4) window.NativoApk.controllaApk().then(() => { window.dispatchEvent(new Event("apk-nuovo")); }).catch(() => {}); };
+  const controllaSeServe = () => { if (Date.now() - (+localStorage.getItem("apk_ctrl") || 0) > 3 * 6e4) window.NativoApk.controllaApk().then(() => { window.dispatchEvent(new Event("apk-nuovo")); }).catch(() => {}); };
+  // v351: appena si apre l'app si confronta SUBITO la versione nativa installata con l'avviso salvato: se hai appena installato l'APK nuovo il banner sparisce da solo
+  const sincronizzaApk = async () => { try { const App = plugin("App"); if (!App) return; const mio = +((await App.getInfo()).build || 0); localStorage.setItem("apk_mio", String(mio)); const n = window.NativoApk.nuovoApk(); if (n && n.n <= mio) { localStorage.removeItem("apk_nuovo"); window.dispatchEvent(new Event("apk-nuovo")); } } catch (e) { /* resta com'era */ } };
+  sincronizzaApk().then(() => { localStorage.setItem("apk_ctrl", "0"); controllaSeServe(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizzaApk(); });
   setTimeout(controllaSeServe, 6000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(controllaSeServe, 1500); });
   // archivio protetto: nell'APK si chiede da soli, una volta per avvio (se il telefono rifiuta, lo diciamo nella Diagnosi)
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then((v) => { try { localStorage.setItem("apk_persist", v ? "1" : "0"); } catch (e) { /* pieno */ } }).catch(() => {}); } catch (e) { /* no */ }
@@ -98,4 +102,12 @@
     }
     return orig.apply(this, arguments);
   };
+})();
+
+// 📐 v351 area sicura: con foro della fotocamera e barra di stato (One UI 9) l'app è a tutto schermo. Se la pagina non riceve i margini dal sistema (env = 0) si mette un margine di riserva in alto.
+(function () {
+  const r = document.documentElement;
+  const misura = () => { const p = document.createElement("div"); p.style.cssText = "position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden"; document.body.appendChild(p); const h = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove(); return h; };
+  const applica = () => { try { const nat = window.NativoApk && window.NativoApk.nativo; if (!nat || !document.body) return; const h = misura(); r.style.setProperty("--sat", h >= 20 ? h + "px" : "36px"); r.classList.add("sat-ok"); } catch (e) { /* resta env() */ } };
+  window.addEventListener("DOMContentLoaded", applica); window.addEventListener("resize", applica); window.addEventListener("orientationchange", () => setTimeout(applica, 300)); setTimeout(applica, 800);
 })();

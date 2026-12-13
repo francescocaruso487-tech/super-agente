@@ -175,6 +175,9 @@
         <div class="hm-es"><button class="chip" data-hm-auto>Ordine automatico</button><button class="chip on" data-hm-fine>Fatto</button></div></div>`;
       return;
     }
+    // v351: una «schermata mia» attiva prende il posto dei riquadri (stesso contenitore, quindi tutti i tasti dei riquadri funzionano)
+    const SM = window.Schermate && window.Schermate.attiva();
+    if (SM) { if (attivo) return; box.innerHTML = bannerApk() + chipProfili() + window.Schermate.html(SM, S); return; }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
     box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
@@ -196,7 +199,7 @@
   const NOMI_PROF = () => leggi("home_prof_nomi", {});
   const nomeProf = (k, v) => NOMI_PROF()[k] || v.n;
   function rinominaProfilo(k, nome) { const N = NOMI_PROF(); if (nome) N[k] = String(nome).slice(0, 18); else delete N[k]; scrivi("home_prof_nomi", N); disegna(); }
-  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}${WS().map((w, i) => `<button class="chip${wsAtt() === i ? " on" : ""}" data-hm-ws="${i}">${esc(w.n)}</button>`).join("")}${wsAtt() >= 0 ? `<button class="chip" data-hm-wsdel="${wsAtt()}" aria-label="Elimina questo workspace">Elimina «${esc((WS()[wsAtt()] || {}).n || "")}»</button>` : ""}<form class="hm-ws-f" data-hm-wsf style="display:inline-flex;gap:4px"><input id="hm-ws-nome" maxlength="18" placeholder="Salva questo layout come…" style="width:11em;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit"><button class="chip" type="submit">Salva</button></form></div>`;
+  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}${WS().map((w, i) => `<button class="chip${wsAtt() === i ? " on" : ""}" data-hm-ws="${i}">${esc(w.n)}</button>`).join("")}${wsAtt() >= 0 ? `<button class="chip" data-hm-wsdel="${wsAtt()}" aria-label="Elimina questo workspace">Elimina «${esc((WS()[wsAtt()] || {}).n || "")}»</button>` : ""}${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}<form class="hm-ws-f" data-hm-wsf style="display:inline-flex;gap:4px"><input id="hm-ws-nome" maxlength="18" placeholder="Salva questo layout come…" style="width:11em;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit"><button class="chip" type="submit">Salva</button></form></div>`;
   function salvaWs(nome) {
     const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
     const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
@@ -297,7 +300,7 @@
 
   // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
   window.aggiornaHome = disegna;
-  window.HOME = { rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF };
+  window.HOME = { NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF };
   const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
   setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });

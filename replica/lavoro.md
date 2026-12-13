@@ -1343,3 +1343,6 @@ v349: catena QUANDO-SE-ALLORA, Descrivi il tuo stile (parole chiave e IA con val
 
 ## v350 — 12/12/2026 — Uscita vera e nomi che restano
 v350: «Sì, chiudi» e secondo Indietro chiudono l'app (exitApp), rinomina elementi stabile (chiave da attributo, applicata subito, nomi profili Home salvati a parte), prova rinomina_uscita.
+
+## v351 — 12/12/2026 — Le mie schermate, banner APK, area sicura, design system
+v351: schermate.js (schermate personali con IA), banner APK sincronizzato all'avvio, area sicura --sat, campi di testo senza maniglia, design system vetro/token.

@@ -380,3 +380,11 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - v343: parti NATIVE del Monitor (serve nuovo APK, guscio): MonitorPlugin.java (batteria con temperatura/tensione/salute, caldo del telefono PowerManager, RAM ActivityManager, spazio StatFs, tempo d'uso per app con UsageStatsManager, registro notifiche con NotificationListenerService NotiLog, solo sul telefono, 7 giorni, titolo facoltativo, mai testo). Permessi speciali concessi da Francesco nelle impostazioni di Android. NON verificato sul telefono (Java non compilabile dal container: controllare la CI dell'APK).
   Davvero solo di sistema (impossibili per un'app normale): ibernazione/wakelock per app (Battery Guardian), cambio soglie termiche (Thermal Guardian), compilazione dex2oat (App Booster), profili LMKD (Memory Guardian), consumo batteria per singola app (BatteryStats è privilegiato: sostituito dal tempo schermo). Non si scaricano né si smontano gli APK Samsung.
 - Non fattibili da qui, con il motivo: prezzari automatici (il sito della Regione non si legge dal container e il servizio interno non va richiamato; resta il caricamento del file); PGlite/MCP/A2A/Yjs (servono server o più dispositivi che sincronizzano: oggi non ci sono; PGlite non porta vantaggi rispetto a IndexedDB e la migrazione rischia i dati); cifratura dei dati sul telefono «a riposo» (tutta l'app legge localStorage in modo sincrono: andrebbe riscritta; coperti backup, chiavi, cassaforte).
+
+### v351 (13/12)
+- FATTO «Le mie schermate» (docs/schermate.js): componenti reali (riquadri, contatori, schede, ogni funzione di Altro, titoli/note), anteprima dal vivo, IA o parole chiave, salva/duplica/elimina/esporta SSC1/importa.
+- FATTO banner «nuovo APK»: controllo immediato all'avvio e al ritorno; sparisce da solo dopo l'installazione.
+- FATTO area sicura (foro fotocamera/One UI): `--sat` con riserva nell'APK, margini laterali in orizzontale.
+- FATTO campi di scrittura: regola unica (niente maniglia, altezza a contenuto con limite, stesso testo ovunque).
+- FATTO design system «Super Agente OS» (token e vetro in fondo a style.css) applicato a pannelli e righe di Altro.
+- DA FARE: gesto/badge su ogni icona oltre la Home; rivedere voci parziali.

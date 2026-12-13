@@ -100,3 +100,6 @@
     applica(get()); UI();
   });
 })();
+
+// ✍️ v351 campi di testo: niente angolino per ridimensionare (spostava tutto); l'altezza cresce da sola fino a un limite, senza muovere la pagina
+document.addEventListener("input", (e) => { const t = e.target; if (!t || t.tagName !== "TEXTAREA") return; const y = window.scrollY; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight + 2, Math.round(innerHeight * 0.4)) + "px"; if (window.scrollY !== y) window.scrollTo(0, y); }, true);
