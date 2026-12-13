@@ -79,6 +79,6 @@
     if ((t = b("[data-mis-pausa]"))) { const L = lg(), m = L.find((x) => x.id === t.dataset.misPausa); if (m) { m.attiva = !m.attiva; sv(L); } render(); return; }
     if ((t = b("[data-mis-del]"))) { sv(lg().filter((x) => x.id !== t.dataset.misDel)); render(); return; }
   });
-  setTimeout(() => { giro().catch(() => {}); setInterval(() => giro().catch(() => {}), 30 * 60e3); }, 90e3);
+  setTimeout(() => { giro().catch(() => {}); setInterval(() => { if (!document.hidden) giro().catch(() => {}); }, 30 * 60e3); }, 90e3);
   window.Missioni = { SIS, perH24, applicaH24, registraEsito, apri, chiudi, aggiungi, esegui, scaduta, leggi, giro, FREQ, _lista: lg };
 })();

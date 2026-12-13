@@ -74,3 +74,9 @@ alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.
 - Menu a pressione: intestazione «Stai modificando» + nome, poi azioni a riquadro.
 - **Indietro**: un solo gestore (`docs/indietro.js` + `navPila` in app.js). Nuovi pannelli con id `…-ov` si chiudono da soli; se hanno stato da annullare vanno in `CHIUSURE`.
 - **Niente si elimina davvero**: ciò che si toglie va registrato in `docs/nascosti.js` (scheda «Tolti»).
+
+## Regole di prestazione (v376, scelte di Francesco 13/12: «regole su qualsiasi cosa»)
+- Nessun lavoro ripetuto a pagina nascosta: ogni `setInterval`/timer di avvio ha `if (!document.hidden)`.
+- Un osservatore (`MutationObserver`) su tutta la pagina è sempre smorzato (timer/rAF); solo icone.js, scelte.js, motore.js sono liberi (evitano il lampo).
+- Un testo si scompone una sola volta (`parole()` ha la memoria); una ricerca non usa più di 30 parole (`cerca()`); i lavori a pagina lunga con IA locale solo se i dati sono cambiati.
+- Prova: `replica/test/e2e/prestazioni.py` (CPU 4 volte più lenta, dati simulati). Non aggiungere timer o osservatori senza farla passare.

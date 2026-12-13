@@ -39,8 +39,9 @@
       riga.scrollLeft += (e.left + e.width / 2) - (r.left + r.width / 2);
     });
   }
-  let att = 0;
-  const pianifica = () => { if (att) return; att = requestAnimationFrame(() => { att = 0; centra(); }); };
+  // v376 regola di prestazione: un osservatore che guarda TUTTA la pagina non lavora a ogni mutazione: al massimo una volta ogni 250 ms, e mai a pagina nascosta
+  let att = 0, ultimo = 0;
+  const pianifica = () => { if (att || document.hidden) return; const attesa = Math.max(0, 250 - (Date.now() - ultimo)); att = setTimeout(() => { att = requestAnimationFrame(() => { att = 0; ultimo = Date.now(); centra(); }); }, attesa); };
   new MutationObserver(pianifica).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   window.addEventListener("load", pianifica);
   window.centraScelte = centra;

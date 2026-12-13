@@ -1418,3 +1418,6 @@ v374: IAInternet è l'unica fonte dello stato delle IA con chiave (stessi nomi, 
 
 ## v375 — 12/12/2026 — Avvio più leggero (niente libreria IA locale all'avvio)
 v375: segnalazione «l'app si blocca spesso» (Samsung): dalla v372 all'avvio si caricava la libreria web-llm per controllare i modelli: ora si guarda solo la memoria dei modelli (caches.has) senza caricare librerie, dopo 20 s. Pannelli e prove invariati.
+
+## v376 — 12/12/2026 — Blocchi: ricerche IA 17 volte più leggere, regole di prestazione
+v376: l'app si bloccava. Misure (CPU 4x più lenta, 60 pratiche, 6000 notizie): ogni richiesta all'IA rifaceva la ricerca su tutte le notizie con prompt lunghi (5,2 s di lavoro in 110 s, ora 0,3 s): parole() con memoria, ricerca limitata a 30 parole. ui.js: osservatore su tutta la pagina smorzato (922 ms -> 36 ms in uso). Timer in background mai a pagina nascosta; abbinamento col modello locale ogni 5 minuti e solo se i dati cambiano. Prova prestazioni.py + regole in CLAUDE.md.
