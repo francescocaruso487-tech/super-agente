@@ -209,7 +209,7 @@ Criterio di chiusura: **DA STUDIARE** → **DA VERIFICARE** → **DA PROVARE** (
 | 18 | Registri di cantiere evoluti (foto/voce, POS/PSC, squadre, subappalti, attrezzature, ordini, rapporto) | FATTO v266/v280/v282 |
 | 19 | Documenti di accesso al cantiere in automatico | FATTO v282 (lista, richiesta dei mancanti); non li raccoglie da solo: scelta voluta |
 | 20 | Rapporti fotografici e contabilità | FATTO v282/v266 | Rapporto con foto, SAL e costi |
-| 21 | Pianificazione avanzata | PARZIALE v240/v285; dipendenze tra compiti e spostamento date con approvazione RIMANDATI | Il piano di oggi e le ore ci sono |
+| 21 | Pianificazione avanzata | FATTO v240/v285/v327 (dipendenze «dopo:» e spostamenti con approvazione) | Il piano di oggi e le ore ci sono |
 | 22 | Prezzari con aggiornamento da fonti pubbliche | RIMANDATO da Francesco | Fonti da cercare una per una |
 | 23 | Diagrammi Mermaid | SCARTATA 12/12 | Libreria grossa per un uso raro; i confronti e il piano di oggi coprono i bisogni |
 | 24 | Rapporti di zona migliori | FATTO v246/v286 | Il rapporto include scheda del luogo (zona sismica e climatica, vincoli), piani del Comune, novità, sentenze, appalti. Mappa e foto dentro il rapporto: DA PROVARE sul telefono |
@@ -389,3 +389,4 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - FATTO design system «Super Agente OS» (token e vetro in fondo a style.css) applicato a pannelli e righe di Altro.
 - DA FARE: gesto/badge su ogni icona oltre la Home; rivedere voci parziali.
 - v352 FATTO gesti e badge su OGNI voce (righe di Altro, barra in basso, chip, riquadri, icone Home): su/giù/sinistra/destra + badge; azioni includono schermate e profili tuoi. Menu «Gesto e badge di questa voce…».
+- 13/12 revisione finale: le voci ancora parziali sono tutte RIMANDATE da Francesco (cifratura/sicurezza, registro auto, prezzari), NON verificabili dal container (telefono vero, host bloccati) o in coda con prova isolata (FunctionGemma, notizie per significato, PaddleOCR). Nessuna voce è rimasta «in versione minima» senza motivo scritto.
