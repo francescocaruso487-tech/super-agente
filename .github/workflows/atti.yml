@@ -22,6 +22,7 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_CONTENUTI: ${{ vars.NTFY_ATTIVO == '1' && 'acceso' || 'spento' }}
         run: python scripts/atti.py
       - name: Salva i dati
         run: |

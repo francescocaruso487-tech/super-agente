@@ -729,6 +729,8 @@ def ai_summary(item):
 # ---------------------------------------------------------------- notifiche
 def ntfy(payload):
     topic = os.environ.get("NTFY_TOPIC")
+    if os.environ.get("NTFY_CONTENUTI") == "spento":  # v347: ntfy di riserva (variabile NTFY_ATTIVO=1 per riaccenderlo)
+        return False
     if not topic:
         return False
     payload = dict(payload, topic=topic)

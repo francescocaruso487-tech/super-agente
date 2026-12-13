@@ -83,6 +83,7 @@
         const [a, m, g] = String(c.d || "").split("-").map(Number); if (!a) return;
         const [hh, mm] = c.h ? String(c.h).split(":").map(Number) : [8, 0], quando = new Date(a, m - 1, g, hh || 8, mm || 0);
         if (c.h) quando.setHours(quando.getHours() - 1); // con l'ora: un'ora prima
+        if (window.Notifiche) { if (!window.Notifiche.cfg().locali) return; const q2 = window.Notifiche.fuoriSilenzio(quando); quando.setTime(q2.getTime()); } // v347: orari silenziosi
         if (quando.getTime() > ora + 60000) N.push({ id: 1000 + i, title: "📅 Scadenza", body: String(c.t || "").slice(0, 80), schedule: { at: quando, allowWhileIdle: true } });
       });
       if (N.length) await LN.schedule({ notifications: N });

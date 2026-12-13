@@ -47,6 +47,11 @@ def scheda(tipo, oggetto, righe=(), link=None, vai=None, prio=3, fonte=None):
 
 
 def invia(topic, payload):
+    # v347: ntfy dei contenuti (notizie, bandi, norme...) spento di serie: gli avvisi vanno su Telegram e notifiche dell'app.
+    # Si riaccende impostando la variabile del repository NTFY_ATTIVO = 1 (Settings > Variables). I workflow tecnici (controllo, salute, ponte) non lo usano.
+    if os.environ.get("NTFY_CONTENUTI") == "spento":
+        print("[ntfy spento] ", payload.get("title", "")[:80])
+        return False
     if not topic:
         print("[prova]", payload["title"], "|", payload["message"][:200])
         return False

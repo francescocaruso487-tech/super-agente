@@ -58,6 +58,7 @@ jobs:
         run: python scripts/fetch.py --invia-notifiche
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_CONTENUTI: ${{ vars.NTFY_ATTIVO == '1' && 'acceso' || 'spento' }}
       - name: Salva elenco notificate
         run: |
           git config user.name "super-agente-bot"

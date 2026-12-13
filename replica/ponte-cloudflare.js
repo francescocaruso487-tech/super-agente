@@ -255,6 +255,7 @@ async function studio(req, env, ctx, azione, h) {
     await scrivi(env, "chat", Q.slice(-10)); ctx.waitUntil(chatInSospeso(env, 25000));
     return json({ ok: true }, h);
   }
+  if (azione === "tgprova") { const c = await leggi(env, "tg", null); if (!c || !c.chat) return json({ ok: false, errore: "Telegram non è collegato" }, h); await tgManda(env, "✅ <b>Prova</b>: Telegram funziona. Gli urgenti e il riepilogo del mattino arrivano qui."); return json({ ok: true }, h); }
   if (azione === "telegram") return tgImposta(req, env, h, new URL(req.url).origin);
   // 📸📄 v212: l'app scarica da qui la foto o il documento mandato su Telegram (solo quelli arrivati dalla chat di Francesco)
   if (azione === "cliente") return studioCliente(req, env, h);
@@ -296,6 +297,14 @@ async function buongiornoTg(env, forza) {
   if (urg.length) r.push("", "🔥 <b>Prima di tutto</b> (dice il capo)", ...urg.slice(0, 4).map((p) => `• ${tgEsc(p.titolo)}${p.perche ? " — " + tgEsc(p.perche) : ""}`));
   if (ferme.length) r.push("", `🕒 <b>Ferme da più di 10 giorni:</b> ${ferme.slice(0, 5).map((p) => tgEsc(p.titolo)).join(", ")}`);
   if (sen.length) r.push("", "🛰️ <b>Novità dagli enti</b>", ...sen.map((x) => `• ${tgEsc(x.pnome)}: ${tgEsc(((x.righe || [])[0] || {}).t || "")}`));
+  // v347: un solo riepilogo mattutino delle notizie (al posto delle singole notifiche ntfy): le più utili delle ultime 24 ore, prima le normative
+  if (!d.notif || d.notif.notizie !== false) {
+    try {
+      const j = await (await fetch((d.app || APP + "/").replace(/\/?$/, "/") + "data/news.json")).json(), L = (j.notizie || []).filter((n) => Date.now() - Date.parse(n.pubblicata || n.visto || 0) < 864e5);
+      const top = [...L.filter((n) => n.normativa), ...L.filter((n) => !n.normativa && n.tipo !== "stampa"), ...L.filter((n) => !n.normativa && n.tipo === "stampa")].slice(0, 5);
+      if (top.length) r.push("", "📰 <b>Notizie del giorno</b>", ...top.map((n) => `• ${n.normativa ? "⚖️ " : ""}<a href="${tgEsc(n.link)}">${tgEsc(String(n.titolo).slice(0, 110))}</a> <i>(${tgEsc(n.fonte_nome || n.fonte || "")})</i>`));
+    } catch (e) {}
+  }
   if (r.length === 1) r.push("", "Niente scadenze nei prossimi 3 giorni. Buon lavoro!");
   await tgApi(c.token, "sendMessage", { chat_id: c.chat, text: r.join("\n").slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true });
   await scrivi(env, "tg_bg", { giorno: R.giorno, d: Date.now() });
@@ -313,7 +322,9 @@ async function tgStato(env) { const c = await leggi(env, "tg", null); return c ?
 async function tgApi(tok, metodo, corpo) { const r = await fetch(TG + tok + "/" + metodo, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo || {}) }); const d = await r.json().catch(() => ({})); if (!d.ok) throw new Error(d.description || "Telegram " + r.status); return d.result; }
 async function tgManda(env, testo, tasti) {
   if (!env.STUDIO) return; const c = await leggi(env, "tg", null); if (!c || !c.chat) return;
-  return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: testo.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true, ...(tasti ? { reply_markup: { inline_keyboard: tasti } } : {}) });
+  // v347: orari silenziosi (di serie 22-7): il messaggio arriva ma senza suono né vibrazione
+  const dn = await leggi(env, "dati", {}), sl = (dn.notif && dn.notif.silenzio) || [22, 7], ora = oraRoma(Date.now()).ora, muto = sl.length === 2 && (sl[0] > sl[1] ? ora >= sl[0] || ora < sl[1] : ora >= sl[0] && ora < sl[1]);
+  return tgApi(c.token, "sendMessage", { chat_id: c.chat, text: testo.slice(0, 4000), parse_mode: "HTML", disable_web_page_preview: true, disable_notification: muto, ...(tasti ? { reply_markup: { inline_keyboard: tasti } } : {}) });
 }
 async function tgImposta(req, env, h, origine) {
   const b = await req.json().catch(() => ({})), RT = /\d{5,}:[A-Za-z0-9_-]{30,}/, tok = ((String(b.token || "").match(RT) || String(b.token || "").replace(/\s+/g, "").match(RT) || [])[0] || "");

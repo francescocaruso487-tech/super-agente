@@ -45,6 +45,7 @@ jobs:
       - name: Giro delle sentinelle
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_CONTENUTI: ${{ vars.NTFY_ATTIVO == '1' && 'acceso' || 'spento' }}
         run: python scripts/sentinelle.py
       - uses: actions/cache/save@v4
         if: always()

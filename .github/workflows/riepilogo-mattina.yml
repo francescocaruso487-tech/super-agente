@@ -22,6 +22,7 @@ jobs:
       - run: python scripts/fetch.py --digest
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_CONTENUTI: ${{ vars.NTFY_ATTIVO == '1' && 'acceso' || 'spento' }}
       - name: Salva data ultimo riepilogo
         run: |
           git config user.name "super-agente-bot"

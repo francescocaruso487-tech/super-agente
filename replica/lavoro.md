@@ -1331,3 +1331,6 @@ v345: menu a pressione lunga (azioni dell'elemento + Personalizza elemento con r
 
 ## v346 — 12/12/2026 — AMOLED, trasparenza, Focus
 v346: nero puro (AMOLED), trasparenza delle schede, profilo Focus nella Home, KPI Regole attive; ondata 1 del piano Super Agente OS.
+
+## v347 — 12/12/2026 — Centro notifiche
+v347: Centro notifiche (stato e prova per canale, orari silenziosi), ntfy spento di serie e riattivabile, riepilogo mattutino Telegram con le notizie, avvisi dell'app come notifiche locali, Worker con tgprova e Telegram muto di notte.
