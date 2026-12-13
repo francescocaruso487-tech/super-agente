@@ -45,7 +45,7 @@ jobs:
           cp nativo/WidgetStudioPiccolo.java nativo/WidgetStudioLargo.java nativo/TileChiedi.java $d/java/it/superagente/studio/
           cp nativo/widget_studio_piccolo_info.xml nativo/widget_studio_largo_info.xml nativo/scorciatoie.xml $d/res/xml/
           mkdir -p $d/res/values && cp nativo/stringhe_extra.xml $d/res/values/stringhe_extra.xml
-          cp nativo/GeminiNanoPlugin.java $d/java/it/superagente/studio/
+          cp nativo/GeminiNanoPlugin.java nativo/MonitorPlugin.java nativo/NotiLog.java $d/java/it/superagente/studio/
           cp nativo/MainActivity.java $d/java/it/superagente/studio/MainActivity.java
           python3 - <<'PY2'
           import re
@@ -73,6 +73,18 @@ jobs:
           """
           if "WidgetStudio" not in s:
               s = s.replace("</application>", rec + "</application>")
+          # v343: monitor del telefono (dati di utilizzo) e registro notifiche (accesso alle notifiche, deciso dall'utente nelle impostazioni di Android)
+          if "NotiLog" not in s:
+              if "xmlns:tools" not in s:
+                  s = s.replace("<manifest ", '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+              svc = """
+              <service android:name=".NotiLog" android:label="Registro notifiche" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+                  <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+              </service>
+          """
+              s = s.replace("</application>", svc + "</application>")
+              pm = '    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />\n    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />\n'
+              s = s.replace("</manifest>", pm + "</manifest>")
           extra = """
               <receiver android:name=".WidgetStudioPiccolo" android:exported="true" android:label="Il tuo studio (piccolo)">
                   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

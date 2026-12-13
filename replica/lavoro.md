@@ -1319,3 +1319,6 @@ Aspetto: velocità animazioni, colore barra, indicatore di rete, maniglie ai bor
 
 ## v342 — 12/12/2026 — Monitor del telefono
 Altro → Strumenti IA → Monitor del telefono: batteria, memoria, spazio e rete con cronologia a 7 giorni, nota sulla temperatura, pulizia dei documenti doppi della Biblioteca. Prove: monitor.py, altro_hub.py.
+
+## v343 — 12/12/2026 — Monitor nativo nell'APK
+v343: plugin nativo Monitor (batteria con temperatura, caldo, RAM, spazio, tempo d'uso per app, registro notifiche) con permessi concessi dall'utente; monitor.js lo usa dentro l'APK; nuovo APK necessario.

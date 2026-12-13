@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GeminiNanoPlugin.class);
+        registerPlugin(MonitorPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
