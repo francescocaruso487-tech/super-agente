@@ -34,7 +34,7 @@ with sync_playwright() as p:
     ok("Caldaia" in pg.inner_text("#fm-ov") and "ogni 12 mesi" in pg.inner_text("#fm-ov"), "manutenzione aggiunta")
     pg.click("[data-fm-t=viag]"); pg.fill("[data-fm-f=gd]", "Londra"); pg.fill("[data-fm-f=gdal]", "2027-02-01"); pg.fill("[data-fm-f=gal]", "2027-02-05"); pg.click("[data-fm-addviag]"); pg.wait_for_timeout(200)
     ok("Londra" in pg.inner_text("#fm-ov") and "Passaporto" in pg.inner_text("#fm-ov"), "viaggio con avviso sul passaporto scaduto")
-    pg.click("[data-fm-via^='viaggi:']"); ok("Sicuro?" in pg.inner_text("#fm-ov"), "cancellare chiede conferma")
+    pg.click("[data-fm-via^='viaggi:']"); ok(pg.is_visible(".pp-box"), "cancellare chiede conferma (finestra)"); pg.click(".pp-annulla,.pp-az [data-pp=no]")
     ok(ev("!!JSON.parse(localStorage.getItem('ass_famiglia')).spese.length"), "dati salvati sul telefono")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()

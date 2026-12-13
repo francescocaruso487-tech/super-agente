@@ -1352,3 +1352,6 @@ v352: gesti su/giù/sinistra/destra e badge su ogni icona e voce; azioni verso s
 
 ## v353 — 12/12/2026 — Pannelli a schede, popup e conferme
 v353: stile a schede per i pannelli di Altro, popup.js (conferme, fogli, avvisi), confirm() sostituita, tabelle scorrevoli, correzioni Gestore IA.
+
+## v354 — 12/12/2026 — Liste di scelte, Home rifinita, titolo in alto
+v354: scelte.js (segmenti/a capo/foglio con ricerca), Home: contatori leggibili, Adesso raggruppato con Fatto/Rinvia, menu layout; titolo sempre visibile; test aggiornati.

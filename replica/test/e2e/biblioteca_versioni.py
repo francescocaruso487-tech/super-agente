@@ -40,7 +40,7 @@ with sync_playwright() as p:
     ids = pg.evaluate("[...document.querySelectorAll('#bib-ov .bib-doc')].map(e=>!e.innerText.includes('archivio'))")
     i = ids.index(True)
     via = pg.query_selector_all("#bib-ov .bib-doc")[i].query_selector("[data-bib-via]"); via.click(); pg.wait_for_timeout(300)
-    pg.query_selector_all("#bib-ov .bib-doc")[i].query_selector("[data-bib-via]").click(); pg.wait_for_timeout(800)
+    pg.click(".pp-ok"); pg.wait_for_timeout(900)
     t = pg.inner_text("#bib-ov")
     ok("1 documento" in t and "archivio" not in t, "tolta la versione in uso, resta l'altra e torna in uso")
     ok(not errs, f"nessun errore ({errs})")

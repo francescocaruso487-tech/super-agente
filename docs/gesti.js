@@ -49,7 +49,7 @@
   function conta() {
     const R = {}, S = (() => { try { return window.homeStudio ? window.homeStudio() : null; } catch (e) { return null; } })();
     R.studio = S ? S.scadute.length : 0;
-    try { const L = (typeof state !== "undefined" && state.lette) || null; const N = (typeof state !== "undefined" && state.news) || []; R.archivio = N.filter((n) => !(L && (L.has ? L.has(n.id) : L[n.id])) && Date.now() - Date.parse(n.pubblicata || n.visto || 0) < 864e5).length; } catch (e) { R.archivio = 0; }
+    try { const L = (typeof state !== "undefined" && state.lette) || null; const N = (typeof state !== "undefined" && state.news) || []; R.archivio = N.filter((n) => !(L && (L.has ? L.has(n.id) : L[n.id])) && n.pubblicata && Date.parse(n.pubblicata) > 0 && Date.now() - Date.parse(n.pubblicata) < 864e5).length; } catch (e) { R.archivio = 0; }
     R.altro = window.Approvazioni ? window.Approvazioni.conta() : 0;
     return R;
   }
@@ -115,6 +115,7 @@
     const sel = (k, L, v) => `<select data-gs="${k}">${L.map(([a, t]) => `<option value="${a}"${String(v) === String(a) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>Gesti e schede</b><button class="mini" data-gs-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">Idee prese dai launcher Android (gesti, effetti, badge, griglia), rifatte da zero. Tutto si può ripristinare.</p>
+      ${window.Scelte ? window.Scelte.pannello() : ""}
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Doppio tocco sulla barra in alto</b>${sel("dt", AZIONI, c.dt)}</div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><label class="ass-chk"><input type="checkbox" data-gs-scorri${c.scorri ? " checked" : ""}> Scorri di lato sullo sfondo per cambiare scheda</label><small class="ass-nota">Non scatta su mappe, 3D, campi di testo e liste che scorrono di lato.</small></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Effetto quando cambi scheda</b>${sel("eff", [["", "Nessuno"], ["fade", "Dissolvenza"], ["slide", "Scorrimento"], ["zoom", "Zoom"]], c.eff)}</div>

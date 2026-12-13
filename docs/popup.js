@@ -34,6 +34,29 @@
     if (o.annulla) e.querySelector("button").addEventListener("click", () => { try { o.annulla(); } catch (x) { /* niente */ } via(); });
     setTimeout(via, o.ms || (o.annulla ? 6000 : 3200)); return via;
   }
+
+  // v353b: elenco lungo in foglio dal basso, con ricerca, preferiti/recenti in alto e gruppi. voci: [{id, nome, nota, attivo, gruppo, rec}]
+  function elenco(o) {
+    o = o || {}; return new Promise((res) => {
+      const V = o.voci || [];
+      monta(`<div class="pp-box pp-foglio pp-alto"><i class="pp-maniglia"></i><h3>${esc(o.titolo || "Scegli")}</h3>${V.length > 7 ? `<input class="pp-cerca" type="search" placeholder="Cerca…" autocomplete="off">` : ""}<div class="pp-lista"></div><button class="pp-voce pp-annulla" data-pp="no">Chiudi</button></div>`, "foglio", (v) => res(v === false ? null : v), null);
+      const L = aperta.el.querySelector(".pp-lista"), C = aperta.el.querySelector(".pp-cerca");
+      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const disegna = () => {
+        const q = norm(C ? C.value : ""), ok = V.filter((v) => !q || norm(v.nome + " " + (v.nota || "") + " " + (v.gruppo || "")).includes(q));
+        const gr = {}; ok.filter((v) => !q && v.rec).forEach((v) => { (gr["Recenti"] = gr["Recenti"] || []).push(v); }); ok.forEach((v) => { const g = v.gruppo || ""; (gr[g] = gr[g] || []).push(v); });
+        L.innerHTML = Object.keys(gr).map((g) => `${g ? `<small class="pp-gr">${esc(g)}</small>` : ""}${gr[g].map((v) => `<button class="pp-voce${v.attivo ? " pp-on" : ""}" data-pp="${esc(v.id)}"><b>${esc(v.nome)}</b>${v.nota ? `<small>${esc(v.nota)}</small>` : ""}</button>`).join("")}`).join("") || `<p class="pp-vuoto">Nessun risultato.</p>`;
+      };
+      disegna(); if (C) C.addEventListener("input", disegna);
+    });
+  }
+  // v353b: una domanda con un campo di testo
+  function testo(o) {
+    o = o || {}; return new Promise((res) => {
+      monta(`<div class="pp-box"><h3>${esc(o.titolo || "Scrivi")}</h3>${o.testo ? `<p>${esc(o.testo)}</p>` : ""}<input class="pp-campo" maxlength="${o.max || 40}" placeholder="${esc(o.segnaposto || "")}" value="${esc(o.valore || "")}"><div class="pp-az"><button data-pp="no">Annulla</button><button data-pp="ok" class="pp-ok">${esc(o.ok || "Salva")}</button></div></div>`, "dialogo", (v) => { const c = aperta && aperta.el.querySelector(".pp-campo"); res(v === true ? valore : null); }, false);
+      const c = aperta.el.querySelector(".pp-campo"); let valore = c.value; c.addEventListener("input", () => { valore = c.value; }); c.addEventListener("keydown", (e) => { if (e.key === "Enter") aperta.el.querySelector("[data-pp=ok]").click(); }); setTimeout(() => c.focus(), 80);
+    });
+  }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && aperta) { e.stopPropagation(); chiudiTutto(false); } }, true);
   // window.confirm → finestra bella. Il click che l'ha chiamata viene ripetuto una volta sola dopo il «sì».
   const nativa = window.confirm.bind(window); let ultimo = null, ok1 = 0;
@@ -48,7 +71,7 @@
   // pulsanti «Togli / Elimina» con doppio tocco: il primo tocco apre la finestra, il «sì» fa i due tocchi da solo
   const SEL = "button";
   const attrVia = (b) => Object.keys(b.dataset).find((k) => /Via$|Libera$|Vuota$|Del$|Elimina$/.test(k) && /^(gi|bib|cn|ric|fm|reg)/.test(k));
-  window.Popup = { conferma, scelta, toast, ok: false, chiudi: () => chiudiTutto(false) };
+  window.Popup = { conferma, scelta, elenco, testo, toast, ok: false, chiudi: () => chiudiTutto(false) };
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest(SEL); if (!b || window.Popup.ok || !b.closest(".sk-ov")) return; const k = attrVia(b); if (!k) return;
     e.preventDefault(); e.stopImmediatePropagation();

@@ -48,7 +48,7 @@ with sync_playwright() as p:
     h = open(dl.value.path(), encoding="utf-8").read()
     ok("Rapporto di cantiere: Via Roma" in h and "Getto del solaio" in h and "Edil Rossi srl" in h and "data:image/jpeg" in h, "rapporto con giornale, imprese e foto")
     ok(len(h) < 400000, f"foto ridotte (file di {len(h)//1024} kB)")
-    pg.click("[data-cn-t=imp]"); pg.click("[data-cn-via^='imp:']"); pg.wait_for_timeout(150); ok("Sicuro?" in pg.inner_text("#cn-ov"), "la cancellazione chiede conferma")
+    pg.click("[data-cn-t=imp]"); pg.click("[data-cn-via^='imp:']"); pg.wait_for_timeout(150); ok(pg.is_visible(".pp-box"), "la cancellazione chiede conferma (finestra)"); pg.click(".pp-az [data-pp=no]")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()
 print("TUTTO OK" if not KO else "KO: " + str(KO)); raise SystemExit(1 if KO else 0)

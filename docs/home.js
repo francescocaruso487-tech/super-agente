@@ -65,14 +65,16 @@
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
       const oggi = new Date().toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
       const L = (typeof state !== "undefined" && state.lette) || null, letta = (id) => !!L && (L.has ? L.has(id) : L[id]);
-      const nuove = notizie().filter((n) => !letta(n.id) && Date.now() - Date.parse(n.pubblicata || n.visto) < 864e5).length;
+      const nuove = notizie().filter((n) => !letta(n.id) && n.pubblicata && Date.now() - Date.parse(n.pubblicata) < 864e5).length;
       const appr = window.Approvazioni ? window.Approvazioni.conta() : 0;
-      const K = [["Scadute", S ? S.scadute.length : 0, S && S.scadute.length ? "rosso" : "", "studio"], ["Questa settimana", S ? S.settimana.length : 0, "", "studio"], ["Pratiche aperte", S ? S.aperte : 0, "", "studio"], ["Da approvare", appr, appr ? "arancio" : "", "appr"], ["Notizie nuove", nuove, "", "archivio"], ["Regole attive", (() => { try { return JSON.parse(localStorage.getItem("ass_regole") || "[]").filter((r) => r.attiva).length; } catch (e) { return 0; } })(), "", "altro"]];
-      const prossime = S ? [...S.scadute.map((x) => ({ ...x, pass: true })), ...S.settimana].slice(0, 3) : [];
+      const K = [["Scadute", S ? S.scadute.length : 0, S && S.scadute.length ? "rosso" : "", "studio"], ["Questa settimana", S ? S.settimana.length : 0, "", "studio"], ["Pratiche aperte", S ? S.aperte : 0, "", "studio"], ["Da approvare", appr, appr ? "arancio" : "", "appr"], ["Nuove da oggi", nuove, "", "archivio"], ["Regole attive", (() => { try { return JSON.parse(localStorage.getItem("ass_regole") || "[]").filter((r) => r.attiva).length; } catch (e) { return 0; } })(), "", "altro"]];
+      const tutte = S ? [...S.scadute.map((x) => ({ ...x, pass: true })), ...S.settimana] : [], gruppi = [];
+      tutte.forEach((x) => { const k = x.pid + "|" + String(x.t).trim().toLowerCase(), g = gruppi.find((y) => y.k === k); if (g) { g.n++; g.date.push(x.d); } else gruppi.push({ ...x, k, n: 1, date: [x.d] }); });
+      const prossime = gruppi.slice(0, 3);
       const ia = (window.Locale && window.Locale.pronta && window.Locale.pronta()) ? "IA sul telefono pronta" : "IA online";
       return `<div class="cmd-hero"><div class="cmd-top"><div><div class="cmd-sal">${saluto}, Francesco</div><div class="cmd-data">${esc(oggi)}</div></div><span class="cmd-ia">${esc(ia)}</span></div>
         <div class="cmd-kpi">${K.map(([t, n, c, to]) => `<button class="cmd-k ${c}" ${to === "appr" ? "data-hm-appr" : `data-hm-tab="${to}"`}><b>${n}</b><span>${t}</span></button>`).join("")}</div>
-        <div class="cmd-adesso"><b>Adesso</b>${prossime.length ? prossime.map((c) => `<button class="cmd-el${c.pass ? " pass" : ""}" data-hm-p="${esc(c.pid)}"><span>${esc(dataIt(c.d))}${c.h ? " " + esc(c.h) : ""}</span>${esc(String(c.t).slice(0, 60))}</button>`).join("") : `<p>Niente di urgente: nessuna scadenza nei prossimi giorni.</p>`}</div>
+        <div class="cmd-adesso"><b>Adesso${gruppi.length > 3 ? ` · altre ${gruppi.length - 3}` : ""}</b>${prossime.length ? prossime.map((c) => `<div class="cmd-riga"><button class="cmd-el${c.pass ? " pass" : ""}" data-hm-p="${esc(c.pid)}"><span>${esc(dataIt(c.d))}${c.h ? " " + esc(c.h) : ""}</span>${esc(String(c.t).slice(0, 60))}${c.n > 1 ? `<em>×${c.n}</em>` : ""}</button><button class="cmd-q" data-hm-fatto="${esc(c.pid)}" data-hm-t="${esc(c.t)}" aria-label="Fatto">✓</button><button class="cmd-q" data-hm-rinv="${esc(c.pid)}" data-hm-t="${esc(c.t)}" aria-label="Rinvia a domani">⏭</button></div>`).join("") : `<p>Niente di urgente: nessuna scadenza nei prossimi giorni.</p>`}</div>
         <div class="cmd-az">${[["chiedi", "Chiedi", "💬"], ["scanner", "Scanner", "📷"], ["mappa", "Mappa", "🗺️"], ["calcoli", "Calcoli", "🧮"]].map(([k, n, e]) => k === "chiedi" ? `<button class="cmd-a" data-hm-es=""><span>${e}</span>${n}</button>` : `<button class="cmd-a" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div></div>`;
     },
     giornata: (S) => {
@@ -197,9 +199,10 @@
   const WS = () => leggi("home_ws", []), wsAtt = () => leggi("home_ws_att", -1);
   // v350: nomi dei profili scelti da te (rinominati con la pressione lunga): valgono subito, a ogni disegno, in tutti i profili
   const NOMI_PROF = () => leggi("home_prof_nomi", {});
-  const nomeProf = (k, v) => NOMI_PROF()[k] || v.n;
+  const ICO_NOME = [[/casa|famigl|person/i, "🏠"], [/uffic|lavor|studio/i, "💼"], [/cantier|sopralluog/i, "🏗️"], [/focus|concentr/i, "🎯"], [/viagg|vacanz|ferie/i, "✈️"], [/notte|sera|riposo/i, "🌙"]];
+  const nomeProf = (k, v) => { const o = NOMI_PROF()[k]; if (!o) return v.n; const ic = (ICO_NOME.find(([r]) => r.test(o)) || [null, v.n.split(" ")[0]])[1]; return ic + " " + o; };
   function rinominaProfilo(k, nome) { const N = NOMI_PROF(); if (nome) N[k] = String(nome).slice(0, 18); else delete N[k]; scrivi("home_prof_nomi", N); disegna(); }
-  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}${WS().map((w, i) => `<button class="chip${wsAtt() === i ? " on" : ""}" data-hm-ws="${i}">${esc(w.n)}</button>`).join("")}${wsAtt() >= 0 ? `<button class="chip" data-hm-wsdel="${wsAtt()}" aria-label="Elimina questo workspace">Elimina «${esc((WS()[wsAtt()] || {}).n || "")}»</button>` : ""}${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}<form class="hm-ws-f" data-hm-wsf style="display:inline-flex;gap:4px"><input id="hm-ws-nome" maxlength="18" placeholder="Salva questo layout come…" style="width:11em;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:inherit"><button class="chip" type="submit">Salva</button></form></div>`;
+  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}<button class="chip${wsAtt() >= 0 ? " on" : ""}" data-hm-wsmenu>▦ Layout${wsAtt() >= 0 ? ": " + esc((WS()[wsAtt()] || {}).n || "") : ""}</button>${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}</div>`;
   function salvaWs(nome) {
     const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
     const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
@@ -217,6 +220,16 @@
     if (t.dataset.hmWsdel != null) { const L = WS(); L.splice(+t.dataset.hmWsdel, 1); scrivi("home_ws", L); scrivi("home_ws_att", -1); disegna(); e.stopImmediatePropagation(); return; }
     scrivi("home_ws_att", -1); // scegliendo un profilo fisso il workspace tuo non è più quello attivo
   }, true);
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-fatto],#home-box [data-hm-rinv]"); if (!t || !window.compitoDaHome) return; e.stopImmediatePropagation(); e.preventDefault();
+    const fatto = t.dataset.hmFatto != null, pid = fatto ? t.dataset.hmFatto : t.dataset.hmRinv, tit = t.dataset.hmT, n = window.compitoDaHome(pid, tit, fatto ? "fatto" : "rinvia", 1);
+    if (n && window.Popup) window.Popup.toast(fatto ? "Segnato come fatto" : "Rinviato a domani", { annulla: () => { /* torna com'era */ window.compitoDaHome(pid, tit, fatto ? "riapri" : "rinvia", -1); } }); disegna(); }, true);
+  // v354: i layout si gestiscono da un solo menu (richiama, salva quello attuale, elimina)
+  document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-wsmenu]"); if (!t || !window.Popup) return; e.stopImmediatePropagation(); e.preventDefault();
+    const L = WS(), att = wsAtt(), voci = L.map((w, i) => ({ id: "u" + i, nome: w.n, nota: "Richiama questo layout", attivo: att === i })).concat([{ id: "salva", nome: "Salva il layout attuale…", nota: "Riquadri, misure, scorciatoie, colori e testo" }], att >= 0 ? [{ id: "del", nome: "Elimina «" + ((L[att] || {}).n || "") + "»", nota: "Non si può annullare" }] : []);
+    const s = await window.Popup.scelta({ titolo: "I tuoi layout", voci }); if (!s) return;
+    if (s === "salva") { const n = await window.Popup.testo({ titolo: "Nome del layout", segnaposto: "es. Mattina in cantiere", ok: "Salva" }); if (n && n.trim()) { salvaWs(n); window.Popup.toast("Layout salvato"); } }
+    else if (s === "del") { const ok = await window.Popup.conferma({ pericolo: true, titolo: "Eliminare il layout?", testo: "«" + ((L[att] || {}).n || "") + "» sarà tolto.", ok: "Elimina" }); if (ok) { L.splice(att, 1); scrivi("home_ws", L); scrivi("home_ws_att", -1); disegna(); } }
+    else if (s[0] === "u") applicaWs(+s.slice(1)); }, true);
   document.addEventListener("submit", (e) => { const f = e.target.closest && e.target.closest("[data-hm-wsf]"); if (!f) return; e.preventDefault(); const v = (f.querySelector("#hm-ws-nome") || {}).value || ""; if (v.trim()) salvaWs(v); });
   function applicaProfilo(k) {
     const P = PROF[k]; if (!P) return;
