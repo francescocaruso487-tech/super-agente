@@ -1,0 +1,49 @@
+/* 📟 Monitor del telefono (v342, idee da Battery Tracker, Memory Guardian, Thermal Guardian e Media File Guardian di Good Guardians).
+   Dal browser si vedono batteria, memoria, spazio e rete; la temperatura NON è leggibile da un'app web (lo dice la schermata).
+   Ogni apertura (e ogni 15 minuti mentre è aperta) salva un campione; si tengono 7 giorni. Pulizia: documenti duplicati della Biblioteca. Tutto sul telefono. */
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const K = "ass_mon", GG = 7 * 864e5;
+  const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const mb = (n) => (n / 1048576).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " MB";
+  const lg = () => { try { return JSON.parse(localStorage.getItem(K) || "[]"); } catch (e) { return []; } };
+  let msg = "", dup = null, timer = null;
+  async function campione() {
+    const c = { t: Date.now() };
+    try { if (navigator.getBattery) { const b = await navigator.getBattery(); c.bat = Math.round(b.level * 100); c.car = !!b.charging; } } catch (e) { /* senza batteria */ }
+    try { if (performance && performance.memory) c.heap = Math.round(performance.memory.usedJSHeapSize / 1048576); } catch (e) { /* non disponibile */ }
+    try { if (navigator.storage && navigator.storage.estimate) { const s = await navigator.storage.estimate(); c.uso = Math.round((s.usage || 0) / 1048576); } } catch (e) { /* non disponibile */ }
+    return c;
+  }
+  async function registra() { const c = await campione(), L = lg().filter((x) => x.t > Date.now() - GG); L.push(c); try { localStorage.setItem(K, JSON.stringify(L.slice(-300))); } catch (e) { /* pieno */ } return c; }
+  const barre = (L, k, max, un) => { const P = L.filter((x) => x[k] != null).slice(-24); if (P.length < 2) return `<small class="ass-nota">Servono almeno due rilevazioni: riapri questa schermata più tardi.</small>`; return `<div style="display:flex;gap:2px;align-items:flex-end;height:46px">${P.map((x) => `<i title="${new Date(x.t).toLocaleString("it-IT")}: ${x[k]}${un}" style="flex:1;background:var(--accent);opacity:.75;height:${Math.max(4, Math.round(46 * x[k] / max))}px;border-radius:3px 3px 0 0"></i>`).join("")}</div><small class="ass-nota">da ${new Date(P[0].t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} a ora, ${P.length} rilevazioni</small>`; };
+  async function trovaDuplicati() {
+    if (!window.BIBLIO) return [];
+    const D = await window.BIBLIO.elenco(), G = new Map(); D.forEach((d) => { const k = String(d.nome).trim().toLowerCase() + "|" + (d.dim || 0); (G.get(k) || G.set(k, []).get(k)).push(d); });
+    const R = []; G.forEach((v) => { if (v.length > 1) { v.sort((a, b) => b.d - a.d); R.push({ tieni: v[0], via: v.slice(1) }); } }); return R;
+  }
+  async function render() {
+    const o = $("#mon-ov"); if (!o) return; const c = await registra(), L = lg(), conn = navigator.connection || {};
+    const spazio = window.Locale && Locale.spazio ? await Locale.spazio().catch(() => null) : null;
+    o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>📟 Monitor del telefono</b><button class="mini" data-mon-x aria-label="Chiudi">✕</button></div>
+      <h3 class="bib-h">Batteria</h3>${c.bat != null ? `<p><b>${c.bat}%</b>${c.car ? " · in carica" : ""}</p>${barre(L, "bat", 100, "%")}` : `<p class="ass-nota">Questo browser non dà il livello della batteria.</p>`}
+      <h3 class="bib-h">Memoria</h3><p>${navigator.deviceMemory ? `Il telefono dichiara circa ${navigator.deviceMemory} GB di RAM. ` : ""}${c.heap != null ? `L'app usa ora ${c.heap} MB.` : "L'uso di memoria dell'app non è leggibile in questo browser."}</p>${c.heap != null ? barre(L, "heap", Math.max(...L.map((x) => x.heap || 0), 50), " MB") : ""}
+      <h3 class="bib-h">Spazio dell'app</h3><p>${c.uso != null ? `${c.uso} MB usati.` : "Non leggibile."}${spazio && spazio.det ? ` Modelli IA: ${esc(mb((spazio.det.modelli || 0)))}.` : ""}</p>${c.uso != null ? barre(L, "uso", Math.max(...L.map((x) => x.uso || 0), 50), " MB") : ""}
+      <h3 class="bib-h">Rete</h3><p>${conn.effectiveType ? esc(conn.effectiveType.toUpperCase()) : "—"}${conn.downlink ? " · circa " + conn.downlink + " Mbps" : ""}${conn.saveData ? " · risparmio dati acceso" : ""}</p>
+      <h3 class="bib-h">Temperatura</h3><p class="ass-nota">Un'app web non può leggere la temperatura del telefono né cambiare le soglie di caldo: lo fanno solo le app di sistema (Thermal Guardian). Per l'IA sul telefono, se senti caldo fermala dal Gestore IA.</p>
+      <h3 class="bib-h">Pulizia della Biblioteca</h3>${msg ? `<p class="ass-nota">${esc(msg)}</p>` : ""}${dup == null ? `<button class="mini" data-mon-dup>Cerca documenti doppi</button>` : dup.length ? `<p class="ass-nota">${dup.length} documenti compaiono più volte (stesso nome e stessa dimensione). Tengo il più recente di ognuno.</p>${dup.slice(0, 10).map((g) => `<div class="bib-r"><b>${esc(g.tieni.nome)}</b> <small class="ass-nota">${g.via.length} copie in più, circa ${esc(mb(g.via.reduce((s, x) => s + (x.dim || 0), 0)))}</small></div>`).join("")}<button class="mini ass-si" data-mon-pulisci>Togli le copie in più</button>` : `<p class="ass-nota">Nessun documento doppio.</p>`}
+      <button class="mini" data-mon-azzera>Cancella la cronologia delle rilevazioni</button></div>`;
+  }
+  function apri() { let o = $("#mon-ov"); if (!o) { o = document.createElement("div"); o.id = "mon-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Monitor del telefono"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; msg = ""; dup = null; render(); clearInterval(timer); timer = setInterval(() => { if ($("#mon-ov")) render(); else clearInterval(timer); }, 15 * 60 * 1000); }
+  function chiudi() { const o = $("#mon-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; clearInterval(timer); return true; }
+  document.addEventListener("click", async (e) => {
+    const b = (s) => e.target.closest && e.target.closest(s);
+    if (b("[data-monitor]")) { apri(); return; }
+    if (!b("#mon-ov")) return;
+    if (b("[data-mon-x]")) { chiudi(); return; }
+    if (b("[data-mon-dup]")) { dup = await trovaDuplicati(); render(); return; }
+    if (b("[data-mon-pulisci]")) { let n = 0; for (const g of dup || []) for (const x of g.via) { try { await window.BIBLIO.elimina(x.id); n++; } catch (x2) { /* passa oltre */ } } dup = null; msg = `Tolte ${n} copie in più.`; render(); return; }
+    if (b("[data-mon-azzera]")) { localStorage.removeItem(K); msg = "Cronologia cancellata."; render(); }
+  });
+  window.Monitor = { apri, chiudi, campione, registra, trovaDuplicati, lista: lg };
+})();

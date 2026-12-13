@@ -1316,3 +1316,6 @@ Aspetto → Sposta e ridimensiona i blocchi: in Notizie, Cerca e Studio si scegl
 
 ## v341 — 12/12/2026 — Moduli alla Good Lock e Cestino
 Aspetto: velocità animazioni, colore barra, indicatore di rete, maniglie ai bordi, copia/incolla impostazioni (SAI1). Nuovo Cestino delle pratiche (30 giorni) in Altro. Recon dei moduli in replica/recon-goodlock.md. Prove: aspetto, cestino, altro_hub.
+
+## v342 — 12/12/2026 — Monitor del telefono
+Altro → Strumenti IA → Monitor del telefono: batteria, memoria, spazio e rete con cronologia a 7 giorni, nota sulla temperatura, pulizia dei documenti doppi della Biblioteca. Prove: monitor.py, altro_hub.py.

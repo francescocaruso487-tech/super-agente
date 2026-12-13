@@ -19,3 +19,7 @@ Nessun codice, nessuna API privata: solo descrizioni pubbliche delle funzioni.
 | Good Guardians: File Guardian | file cancellati tenuti per un periodo | Cestino delle pratiche, 30 giorni |
 | Good Guardians: Battery/Memory/Thermal Guardian, App Booster, Battery Tracker | sistema Android | non copiabili da una web app (Gestore IA mostra solo spazio e batteria dei modelli) |
 | Sound Assistant, Keys Cafe, Camera/Gallery Assistant, Game Booster+, Nice Shot, MultiStar, Wonderland (sfondi 3D), Edge Lighting+, Dropship, Galaxy To Share | sistema Android o solo Corea | non copiabili; sfondo sfumato/foto copre il lato semplice di Wonderland |
+
+## Aggiunta 13/12 (catalogo incollato da Francesco, generato da un'altra IA)
+Il repo github.com/fahadalijaved/GoodSam contiene solo un README e uno screenshot: è una piccola app che elenca i moduli e li apre (scarica da APKMirror). Non ha codice utile. Le descrizioni e i nomi di pacchetto del catalogo incollato NON sono verificati: le ho usate solo come elenco di funzioni.
+Fatto nell'app: Monitor del telefono (v342, Altro → Strumenti IA): batteria, memoria dell'app, spazio e rete con cronologia a 7 giorni; pulizia dei documenti doppi in Biblioteca (da Media File Guardian). Non possibile da un'app web: temperatura e soglie di caldo (Thermal Guardian), compilazione app (App Booster), ibernazione app e wakelock (Battery Guardian), profili di memoria del sistema (Memory Guardian), consumi per app (Battery Tracker).
