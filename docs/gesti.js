@@ -10,12 +10,16 @@
   const K = "gesti_cfg", TABS = ["home", "novita", "studio", "archivio", "altro"];
   const NOMI = { home: "Home", novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro" };
   const AZIONI = [["", "Nessuna"], ["home", "Vai alla Home"], ["novita", "Vai a Notizie"], ["studio", "Vai allo Studio"], ["archivio", "Vai a Cerca"], ["altro", "Vai ad Altro"], ["comando", "Scrivi un comando (barra della Home)"], ["qui", "Personalizza questa schermata"], ["notifiche", "Centro notifiche"], ["su", "Torna in cima"]];
-  const DEF = () => ({ dt: "", scorri: false, eff: "", bdg: "num", alCol: 2, ic: {}, ib: {} });
+  const DEF = () => ({ dt: "", scorri: false, eff: "", bdg: "num", alCol: 2, ic: {}, ib: {}, gx: {} });
   const cfg = () => { try { return Object.assign(DEF(), JSON.parse(localStorage.getItem(K) || "{}")); } catch (e) { return DEF(); } };
   const salva = (c) => { try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) { /* pieno */ } };
   const tabAtt = () => document.body.dataset.tab || "home";
+  // v351: le azioni includono anche le schermate e i profili che hai creato, e «premi la voce X»
+  const azioni = () => { const A = AZIONI.slice(); try { if (window.Schermate) { A.push(["sch:", "Home standard"]); window.Schermate.lista().forEach((s) => A.push(["sch:" + s.id, "Schermata «" + s.nome + "»"])); } if (window.HOME && window.HOME.PROF) Object.entries(window.HOME.PROF).forEach(([k, v]) => A.push(["prof:" + k, "Profilo «" + (v.n || v.nome || k) + "»"])); } catch (e) { /* solo azioni di base */ } return A; };
   function esegui(a) {
     if (!a) return;
+    if (a.startsWith("sch:")) { if (window.Schermate) window.Schermate.usa(a.slice(4)); if (window.vaiTab) window.vaiTab("home"); return; }
+    if (a.startsWith("prof:")) { if (window.HOME && window.HOME.applicaProfilo) window.HOME.applicaProfilo(a.slice(5)); return; }
     if (TABS.includes(a)) { if (window.vaiTab) window.vaiTab(a); return; }
     if (a === "comando") { if (window.vaiTab) window.vaiTab("home"); setTimeout(() => { const q = $("#hm-q"); if (q) q.focus(); }, 250); return; }
     if (a === "qui" && window.Pressione) { window.Pressione.apriQui(); return; }
@@ -76,22 +80,31 @@
   // ---- gesti e badge sulle singole icone della Home (v349): scorri in su sull'icona = azione scelta; badge = un contatore a scelta ----
   const SORG = [["", "Nessun badge"], ["scadute", "Scadenze passate"], ["nuove", "Notizie nuove"], ["appr", "Da approvare"]];
   const valoreBadge = (k) => { const R = conta(); return k === "scadute" ? R.studio : k === "nuove" ? R.archivio : k === "appr" ? R.altro : 0; };
+  // v351: gesti e badge su OGNI icona/voce (Home, righe di Altro, barra in basso, chip, riquadri): su/giù/sinistra/destra + badge.
+  const SEL = "[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az";
+  const chiaveEl = (el) => { if (!el) return ""; if (el.dataset && el.dataset.hmSc) return el.dataset.hmSc; try { return window.Pressione ? "k:" + window.Pressione.chiave(el) : ""; } catch (e) { return ""; } };
+  const elGesto = (t) => { const el = t && t.closest && t.closest(SEL); return el && !el.closest("#gs-ov,#lp-menu,#qui-ov,#sm-ov,#nt-ov") ? el : null; };
   function badgeIcone() {
-    const c = cfg(); document.querySelectorAll("#home-box [data-hm-sc]").forEach((b) => {
-      const k = b.dataset.hmSc, src = (c.ib || {})[k], n = src ? valoreBadge(src) : 0; let x = b.querySelector(".gs-bdg");
-      if (!n) { if (x) x.remove(); return; } if (!x) { x = document.createElement("i"); b.style.position = "relative"; b.appendChild(x); }
+    const c = cfg(), ib = c.ib || {}; if (!Object.keys(ib).length) { document.querySelectorAll(".gs-bdg.gs-ic").forEach((x) => x.remove()); return; }
+    document.querySelectorAll(SEL).forEach((b) => {
+      if (b.closest("#gs-ov,#lp-menu")) return; const k = chiaveEl(b), src = k && ib[k], n = src ? valoreBadge(src) : 0; let x = b.querySelector(":scope > .gs-bdg.gs-ic");
+      if (!n) { if (x) x.remove(); return; } if (!x) { x = document.createElement("i"); if (getComputedStyle(b).position === "static") b.style.position = "relative"; b.appendChild(x); }
       x.className = "gs-bdg gs-ic"; x.textContent = n > 99 ? "99+" : String(n);
     });
   }
-  try { let tb = null; new MutationObserver(() => { clearTimeout(tb); tb = setTimeout(badgeIcone, 200); }).observe($("#home-box") || document.body, { childList: true, subtree: true }); } catch (e) { /* senza badge */ }
+  try { let tb = null; new MutationObserver(() => { clearTimeout(tb); tb = setTimeout(badgeIcone, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* senza badge */ }
+  const hanno = () => { const c = cfg(); return Object.keys(c.ic || {}).length || Object.keys(c.gx || {}).length; };
   let ps = null, ultimoSwipe = 0;
-  document.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("#home-box [data-hm-sc]"); ps = b && (cfg().ic || {})[b.dataset.hmSc] ? { k: b.dataset.hmSc, x: e.clientX, y: e.clientY, t: Date.now() } : null; }, true);
+  document.addEventListener("pointerdown", (e) => { ps = null; if (!hanno()) return; const b = elGesto(e.target); if (!b) return; const k = chiaveEl(b), c = cfg(); if ((c.ic || {})[k] || (c.gx || {})[k]) ps = { k, x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
   document.addEventListener("pointerup", (e) => {
-    if (!ps) return; const d = ps; ps = null; const dy = e.clientY - d.y, dx = e.clientX - d.x;
-    if (dy < -45 && Math.abs(dx) < 35 && Date.now() - d.t < 500) { ultimoSwipe = Date.now(); esegui((cfg().ic || {})[d.k]); }
+    if (!ps) return; const d = ps; ps = null; const dy = e.clientY - d.y, dx = e.clientX - d.x, c = cfg(); if (Date.now() - d.t > 600) return;
+    let dir = ""; if (Math.abs(dx) < 35 && dy < -45) dir = "su"; else if (Math.abs(dx) < 35 && dy > 45) dir = "giu"; else if (Math.abs(dy) < 35 && dx < -45) dir = "sx"; else if (Math.abs(dy) < 35 && dx > 45) dir = "dx";
+    if (!dir) return; const a = dir === "su" ? (c.ic || {})[d.k] : ((c.gx || {})[d.k] || {})[dir]; if (!a) return;
+    ultimoSwipe = Date.now(); esegui(a);
   }, true);
   document.addEventListener("click", (e) => { if (Date.now() - ultimoSwipe < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
-  function impostaIcona(k, campo, v) { const c = cfg(); c[campo] = c[campo] || {}; if (v) c[campo][k] = v; else delete c[campo][k]; salva(c); badgeIcone(); }
+  // campo: "ic" = su (come prima), "ib" = badge, "giu"/"sx"/"dx" = altre direzioni
+  function impostaIcona(k, campo, v) { const c = cfg(); if (campo === "giu" || campo === "sx" || campo === "dx") { c.gx = c.gx || {}; c.gx[k] = c.gx[k] || {}; if (v) c.gx[k][campo] = v; else delete c.gx[k][campo]; if (!Object.keys(c.gx[k]).length) delete c.gx[k]; } else { c[campo] = c[campo] || {}; if (v) c[campo][k] = v; else delete c[campo][k]; } salva(c); badgeIcone(); }
   // ---- pannello ----
   function apri() {
     let o = $("#gs-ov"); if (!o) { o = document.createElement("div"); o.id = "gs-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Gesti e schede"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; render();
@@ -120,5 +133,5 @@
     if ("gs" in t.dataset) { const k = t.dataset.gs; c[k] = k === "alCol" ? +t.value : t.value; } else if ("gsScorri" in t.dataset) c.scorri = t.checked; else return;
     salva(c); applica(); render();
   });
-  window.Gesti = { AZIONI, SORG, impostaIcona, badgeIcone, cfg, salva, applica, esegui, apri, chiudi, badge, conta };
+  window.Gesti = { AZIONI, azioni, chiaveEl, SORG, impostaIcona, badgeIcone, cfg, salva, applica, esegui, apri, chiudi, badge, conta };
 })();

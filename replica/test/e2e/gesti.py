@@ -22,6 +22,16 @@ with sync_playwright() as p:
     pg.evaluate("Gesti.apri()"); pg.evaluate("document.querySelector('[data-gs-rip]').click()")
     ok(pg.evaluate("Gesti.cfg().dt")=="" and pg.evaluate("Gesti.cfg().alCol")==2,"Ripristina il predefinito")
     pg.evaluate("Gesti.chiudi()")
+
+    # v351: gesti su OGNI voce (riga di Altro, tasto della barra)
+    pg.evaluate("vaiTab('altro')"); pg.wait_for_timeout(300)
+    k=pg.evaluate("Gesti.chiaveEl(document.querySelector('#tab-altro .ui-riga'))"); ok(k.startswith("k:"),"ogni riga ha una chiave stabile: "+k)
+    pg.evaluate("(k)=>{Gesti.impostaIcona(k,'sx','home');Gesti.impostaIcona(k,'giu','studio');Gesti.impostaIcona(k,'ib','scadute')}",k)
+    ok(pg.evaluate("(k)=>!!Gesti.cfg().gx[k].sx && !!Gesti.cfg().gx[k].giu",k),"azioni per sinistra e giù salvate")
+    pg.evaluate("""void (()=>{const r=document.querySelector('#tab-altro .ui-riga');const o=r.getBoundingClientRect();const x=o.left+o.width/2,y=o.top+o.height/2;
+      r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:x,clientY:y}));r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:x-90,clientY:y}))})()"""); pg.wait_for_timeout(300)
+    ok(pg.evaluate("document.body.dataset.tab")=="home","scorrere a sinistra su una riga di Altro porta alla Home")
+    ok("Home standard" in str(pg.evaluate("Gesti.azioni()")),"le azioni includono schermate e profili")
     n=pg.evaluate("Gesti.conta()"); ok(isinstance(n,dict) and "studio" in n,"i conteggi dei badge si calcolano: "+str(n))
     # icona della Home: gesto e badge
     pg.evaluate("vaiTab('home')"); pg.wait_for_timeout(800)

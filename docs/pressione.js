@@ -92,7 +92,7 @@
       const { A } = sceltaElementi(e);
       menu.innerHTML = `<b class="lp-t">${esc(((e.getAttribute("aria-label") || e.textContent || "Elemento").trim().replace(/\s+/g, " ")).slice(0, 38))}</b>` +
         A.map((a, i) => `<button class="lp-b${a[2] ? " lp-peg" : ""}" data-lp-a="${i}">${esc(a[0])}</button>`).join("") +
-        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${e.closest("#home-box [data-hm-sc]") && window.Gesti ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
+        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
         (Modifica_ok(e) ? `<button class="lp-b" data-lp-mod>Sposta e ridimensiona la schermata</button>` : "") +
         `<button class="lp-b" data-lp-info>Informazioni</button>`;
       menu._A = A;
@@ -105,8 +105,9 @@
         <button class="lp-b lp-peg" data-lp-rip>Ripristina questo elemento</button>` : `<p class="lp-n">Questo elemento non si può personalizzare da solo. Usa «Sposta e ridimensiona la schermata» o «Personalizza tutto».</p>`) +
         `<button class="lp-b" data-lp-indietro>‹ Indietro</button>`;
     } else if (sub === "ic") {
-      const ic = e.closest("#home-box [data-hm-sc]"), kk = ic ? ic.dataset.hmSc : "", c = Gesti.cfg();
-      menu.innerHTML = `<b class="lp-t">Questa icona</b><small>Scorri in su sull'icona per…</small><div class="lp-r">${Gesti.AZIONI.map(([a, t]) => `<button class="lp-c${((c.ic || {})[kk] || "") === a ? " on" : ""}" data-lp-icg="${a}">${esc(t)}</button>`).join("")}</div><small>Badge</small><div class="lp-r">${Gesti.SORG.map(([a, t]) => `<button class="lp-c${((c.ib || {})[kk] || "") === a ? " on" : ""}" data-lp-icb="${a}">${esc(t)}</button>`).join("")}</div><button class="lp-b" data-lp-indietro>‹ Indietro</button>`; menu._ic = kk;
+      const ic = e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az"), kk = ic ? Gesti.chiaveEl(ic) : "", c = Gesti.cfg(), AZ = Gesti.azioni();
+      const riga = (tit, att, attr) => `<small>${tit}</small><div class="lp-r">${AZ.map(([a, t]) => `<button class="lp-c${(att || "") === a ? " on" : ""}" ${attr}="${esc(a)}">${esc(t)}</button>`).join("")}</div>`, gx = (c.gx || {})[kk] || {};
+      menu.innerHTML = `<b class="lp-t">Questa voce</b>` + riga("Scorri in su per…", (c.ic || {})[kk], "data-lp-icg") + riga("Scorri in giù per…", gx.giu, "data-lp-gx-giu") + riga("Scorri a sinistra per…", gx.sx, "data-lp-gx-sx") + riga("Scorri a destra per…", gx.dx, "data-lp-gx-dx") + `<small>Badge</small><div class="lp-r">${Gesti.SORG.map(([a, t]) => `<button class="lp-c${((c.ib || {})[kk] || "") === a ? " on" : ""}" data-lp-icb="${a}">${esc(t)}</button>`).join("")}</div><button class="lp-b" data-lp-indietro>‹ Indietro</button>`; menu._ic = kk;
     } else if (sub === "info") {
       const r2 = e.getBoundingClientRect();
       menu.innerHTML = `<b class="lp-t">Informazioni</b><p class="lp-n">${esc(e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).slice(0, 3).join(".") : ""))}<br>${Math.round(r2.width)} × ${Math.round(r2.height)} px<br>${k ? "Regola salvata: " + (reg()[k] ? "sì" : "no") : "Non personalizzabile da solo"}</p><button class="lp-b" data-lp-indietro>‹ Indietro</button>`;
@@ -141,7 +142,7 @@
   document.addEventListener("contextmenu", (e) => { if (attivo() && menu) e.preventDefault(); }, true);
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
+    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-gx-giu],#lp-menu [data-lp-gx-sx],#lp-menu [data-lp-gx-dx],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
     const d = b.dataset, k = kCorrente;
     if (d.lpA != null) { const a = menu._A[+d.lpA], el = elCorrente; chiudi(); if (a) a[1](el); return; }
     if (d.lpPers != null) { disegna("pers"); return; }
@@ -149,6 +150,7 @@
     if (d.lpIndietro != null) { disegna(); return; }
     if (d.lpIc != null) { disegna("ic"); return; }
     if (d.lpIcg != null) { Gesti.impostaIcona(menu._ic, "ic", d.lpIcg); disegna("ic"); return; }
+    for (const dir of ["giu", "sx", "dx"]) { const v = d["lpGx" + dir[0].toUpperCase() + dir.slice(1)]; if (v != null) { Gesti.impostaIcona(menu._ic, dir, v); disegna("ic"); return; } }
     if (d.lpIcb != null) { Gesti.impostaIcona(menu._ic, "ib", d.lpIcb); disegna("ic"); return; }
     if (d.lpQui != null) { chiudi(); apriQui(); return; }
     if (d.lpTutto != null) { chiudi(); if (window.Aspetto) Aspetto.apri(); return; }

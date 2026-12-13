@@ -1346,3 +1346,6 @@ v350: «Sì, chiudi» e secondo Indietro chiudono l'app (exitApp), rinomina elem
 
 ## v351 — 12/12/2026 — Le mie schermate, banner APK, area sicura, design system
 v351: schermate.js (schermate personali con IA), banner APK sincronizzato all'avvio, area sicura --sat, campi di testo senza maniglia, design system vetro/token.
+
+## v352 — 12/12/2026 — Gesti e badge su ogni voce
+v352: gesti su/giù/sinistra/destra e badge su ogni icona e voce; azioni verso schermate e profili.

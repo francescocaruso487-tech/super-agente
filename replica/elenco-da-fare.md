@@ -388,3 +388,4 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - FATTO campi di scrittura: regola unica (niente maniglia, altezza a contenuto con limite, stesso testo ovunque).
 - FATTO design system «Super Agente OS» (token e vetro in fondo a style.css) applicato a pannelli e righe di Altro.
 - DA FARE: gesto/badge su ogni icona oltre la Home; rivedere voci parziali.
+- v352 FATTO gesti e badge su OGNI voce (righe di Altro, barra in basso, chip, riquadri, icone Home): su/giù/sinistra/destra + badge; azioni includono schermate e profili tuoi. Menu «Gesto e badge di questa voce…».
