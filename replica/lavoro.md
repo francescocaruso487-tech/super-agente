@@ -1433,3 +1433,6 @@ v379: per sicurezza (blocchi anche di One UI): Modalità leggera ACCESA di parte
 
 ## v380 — 12/12/2026 — Chat riservata: il modello si ricarica da solo; via le avvertenze finanza
 Errore «Model not loaded» (motore scaricato dalla memoria): riconosciuto, si ricarica e riprova una volta; messaggio in italiano semplice. Tolte le avvertenze fisse OCF/KID (app, Telegram, Worker); restano fonti e verifica web.
+
+## v381 — 12/12/2026 — Interruttore Modifica ON/OFF, profili Ufficio e Casa, barra in alto curata
+Nuovo interruttore in alto (docs/modo-modifica.js): OFF = schermate statiche; ON = Aggiungi, Modifica, trascinamento, menu a pressione e profili di fabbrica nascosti. Di base solo Ufficio e Casa. Conferma prima di eliminare una schermata. Icone in alto piu piccole e uniformi (44px di tocco). Prova modo_modifica.py.

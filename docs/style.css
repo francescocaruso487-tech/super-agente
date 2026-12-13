@@ -1922,3 +1922,13 @@ body{transition:none!important}
 /* v373: fonti proposte dal bot: scheda in colonna (prima le righe uscivano dallo schermo) */
 .fonte-prop{flex-direction:column;align-items:stretch;gap:5px;overflow-wrap:anywhere}
 .gi-evid{outline:2px solid var(--ac,#4a8);outline-offset:3px;border-radius:13px}
+
+/* v381 interruttore Modifica: in OFF la schermata è statica; barra in alto più piccola e uniforme */
+html:not(.ed-on) .hm-barra-wd,html:not(.ed-on) #btn-qui,html:not(.ed-on) [data-hm-wsmenu],html:not(.ed-on) [data-sm-apri],html:not(.ed-on) .hm-prof-x{display:none!important}
+.top-az{display:flex;align-items:center;gap:5px}
+.top .icon-btn{width:44px;height:44px;position:relative;background:transparent!important}
+.top .icon-btn .ic{width:19px;height:19px;stroke-width:1.7}
+.top .icon-btn::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--chip);opacity:.55;z-index:-1}
+#btn-ed .ed-pt{position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--muted,#999);opacity:.6}
+#btn-ed.on .ed-pt{background:var(--accent,#2f6fed);opacity:1}
+#btn-ed.on::before{background:color-mix(in srgb,var(--accent,#2f6fed) 22%,transparent);opacity:1}

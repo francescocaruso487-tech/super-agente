@@ -7,7 +7,7 @@
   "use strict";
   const $ = (s, r) => (r || document).querySelector(s);
   const J = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-  const attivo = () => J("trascina_off", false) !== true && document.body.dataset.tab !== undefined;
+  const attivo = () => (!window.EdOn || window.EdOn()) && J("trascina_off", false) !== true && document.body.dataset.tab !== undefined;
   const ARMA_MS = () => { const a = J("aspetto", {}); const lp = +(a && a.lpms) || 550; return Math.max(180, Math.min(320, Math.round(lp * 0.6))); };
   const bloccoTab = (tab) => ({ nome: "blocchi di " + tab, cont: () => $(window.Modifica.tabs[tab][0]), item: (c) => [...c.children].filter((e) => e.nodeType === 1 && !e.hasAttribute("data-mod-ui") && e.offsetHeight > 0), key: (el) => window.Modifica.chiaveDi(tab, el), salva: (K) => window.Modifica.riordina(tab, K), solo: "[data-mod-entra]" });
   const ADATTATORI = [

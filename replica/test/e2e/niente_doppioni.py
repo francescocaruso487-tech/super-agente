@@ -5,7 +5,7 @@ def ok(c,t):
     global ko; print(("  ✓ " if c else "  ✗ ")+t); ko+= (not c)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
-    ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.add_init_script("""localStorage.setItem('bib_auto','0');
+    ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.add_init_script("""localStorage.setItem('bib_auto','0');localStorage.setItem('ed_on','1');
       localStorage.setItem('sch_mie',JSON.stringify([{id:'s1',nome:'Doppia',blocchi:[{t:'riq',k:'polso'},{t:'riq',k:'polso'},{t:'riq',k:'bot'},{t:'riq',k:'bot'},{t:'kpi',k:'scadute'}]}]));
       localStorage.setItem('fun_pin',JSON.stringify(['fn:data-schede','fn:data-schede']));
       localStorage.setItem('home_sc',JSON.stringify(['chiedi','chiedi','mappa','mappa']));localStorage.setItem('aspetto',JSON.stringify({bord:['home','home','studio','studio'],boff:['novita','novita'],alOrd:['pratiche','pratiche'],alOff:['mappa','mappa']}));

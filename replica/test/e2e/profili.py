@@ -7,7 +7,7 @@ def ok(c,t):
     if not c: KO.append(t)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
-    pg=b.new_context(viewport={"width":412,"height":915},service_workers="block").new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    _c=b.new_context(viewport={"width":412,"height":915},service_workers="block"); _c.add_init_script("localStorage.setItem('ed_on','1')"); pg=_c.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8891/"); pg.wait_for_timeout(1500); ev=pg.evaluate
     ev("vaiTab('home')"); pg.wait_for_timeout(500)
     ok(ev("document.querySelectorAll('[data-hm-prof]').length")==3,"tre profili visibili")

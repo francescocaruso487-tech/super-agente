@@ -6,7 +6,7 @@ def ok(c,t):
     global ko; print(("  ✓ " if c else "  ✗ ")+t); ko+= (not c)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
-    ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block",has_touch=True); ctx.add_init_script("localStorage.setItem('bib_auto','0')")
+    ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block",has_touch=True); ctx.add_init_script("localStorage.setItem('bib_auto','0');localStorage.setItem('ed_on','1')")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8939/index.html"); pg.wait_for_timeout(2000)
     pg.evaluate("""void (()=>{const d=document.createElement('div');d.id='prv';d.style.cssText='position:fixed;top:120px;left:20px;z-index:50;background:#fff';d.innerHTML='<article class="card" id="cd"><h3>Titolo prova</h3><a href="https://esempio.it/x">leggi</a><button id="el1">Elimina</button></article><button id="bt">Pulsante</button>';document.body.appendChild(d)})()""")

@@ -220,6 +220,7 @@
   };
 
   if (!leggi("home_mig357", 0)) { const N = leggi("home_prof_nomi", {}); if (/^casa$/i.test(N.risparmio || "")) { delete N.risparmio; scrivi("home_prof_nomi", N); } scrivi("home_mig357", 1); }
+  const PROF_BASE = ["lavoro", "casa"]; // di fabbrica restano solo Ufficio e Casa; gli altri compaiono in modalità Modifica
   const profilo = () => { const k = leggi("home_prof", ""); return PROF[k] ? k : ""; };
   // v348 «workspace» tuoi: salvi il layout attuale (riquadri, misure, scorciatoie, colori e testo) con un nome e lo richiami con un tocco
   const WS = () => leggi("home_ws", []), wsAtt = () => leggi("home_ws_att", -1);
@@ -228,7 +229,7 @@
   const ICO_NOME = [[/casa|famigl|person/i, "🏠"], [/uffic|lavor|studio/i, "💼"], [/cantier|sopralluog/i, "🏗️"], [/focus|concentr/i, "🎯"], [/viagg|vacanz|ferie/i, "✈️"], [/notte|sera|riposo/i, "🌙"]];
   const nomeProf = (k, v) => { const o = NOMI_PROF()[k]; if (!o) return v.n; const ic = (ICO_NOME.find(([r]) => r.test(o)) || [null, v.n.split(" ")[0]])[1]; return ic + " " + o; };
   function rinominaProfilo(k, nome) { const N = NOMI_PROF(); if (nome) N[k] = String(nome).slice(0, 18); else delete N[k]; scrivi("home_prof_nomi", N); disegna(); }
-  const chipProfili = () => `<div class="hm-es hm-prof-in" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}<button class="chip${wsAtt() >= 0 ? " on" : ""}" data-hm-wsmenu>▦ Layout${wsAtt() >= 0 ? ": " + esc((WS()[wsAtt()] || {}).n || "") : ""}</button>${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}</div><div class="hm-es hm-barra-wd"><button class="chip on" data-wd-aggiungi>＋ Aggiungi</button><button class="chip${document.body.classList.contains("home-edit") ? " on" : ""}" data-wd-modifica>✎ Modifica</button></div>`;
+  const chipProfili = () => `<div class="hm-es hm-prof-in" data-hm-profili>${Object.entries(PROF).filter(([k]) => PROF_BASE.includes(k) || (window.EdOn && window.EdOn()) || profilo() === k).map(([k, v]) => `<button class="chip${PROF_BASE.includes(k) ? "" : " hm-prof-x"}${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}<button class="chip${wsAtt() >= 0 ? " on" : ""}" data-hm-wsmenu>▦ Layout${wsAtt() >= 0 ? ": " + esc((WS()[wsAtt()] || {}).n || "") : ""}</button>${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}</div><div class="hm-es hm-barra-wd"><button class="chip on" data-wd-aggiungi>＋ Aggiungi</button><button class="chip${document.body.classList.contains("home-edit") ? " on" : ""}" data-wd-modifica>✎ Modifica</button></div>`;
   function salvaWs(nome) {
     const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), wc: leggi("home_wc", {}), pin: leggi("fun_pin", []), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
     const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
@@ -358,7 +359,8 @@
 
   // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
   window.aggiornaHome = disegna;
-  window.HOME = { NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), scorciatoieTutte: () => SC_BASE, tracciaTolti, pilaChiavi, PILA_OK, rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF, ordine, leggi, scrivi, studio, dimRiq, impostaDim, TUTTI, W, menuRiq };
+  document.addEventListener("ed-cambiato", () => disegna());
+  window.HOME = { ridisegna: () => disegna(), NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), scorciatoieTutte: () => SC_BASE, tracciaTolti, pilaChiavi, PILA_OK, rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF, ordine, leggi, scrivi, studio, dimRiq, impostaDim, TUTTI, W, menuRiq };
   const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
   setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });

@@ -80,3 +80,6 @@ alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.
 - Un osservatore (`MutationObserver`) su tutta la pagina è sempre smorzato (timer/rAF); solo icone.js, scelte.js, motore.js sono liberi (evitano il lampo).
 - Un testo si scompone una sola volta (`parole()` ha la memoria); una ricerca non usa più di 30 parole (`cerca()`); i lavori a pagina lunga con IA locale solo se i dati sono cambiati.
 - Prova: `replica/test/e2e/prestazioni.py` (CPU 4 volte più lenta, dati simulati). Non aggiungere timer o osservatori senza farla passare.
+
+## Interruttore Modifica (v381, scelta di Francesco 13/12)
+- `docs/modo-modifica.js`: `window.EdOn()`; OFF (di base) = schermate statiche (niente ＋ Aggiungi/Modifica, trascinamento, menu a pressione, cursori); ON = si personalizza tutto e compaiono profili/cose di fabbrica nascosti (classe `ed-on` su html). Ogni nuovo controllo di personalizzazione va nascosto in OFF (CSS `html:not(.ed-on)`) e le prove che modificano devono impostare `ed_on=1`. Eliminare cose proprie: sempre `Popup.conferma`.

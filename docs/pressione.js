@@ -10,7 +10,7 @@
   const reg = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { return {}; } };
   const salvaReg = (r) => { try { localStorage.setItem(K, JSON.stringify(r)); } catch (e) { /* pieno */ } };
   const imp = () => (window.Aspetto && Aspetto.leggi ? Aspetto.leggi() : {}) || {};
-  const attivo = () => imp().lp !== false;
+  const attivo = () => (!window.EdOn || window.EdOn()) && imp().lp !== false;
   const durata = () => Math.max(300, Math.min(1500, +imp().lpms || 550));
   const PROTETTI = "#lp-menu,#asp-ov,#mod-barra,input,textarea,select,[contenteditable=true],.ol-viewport,.bim-c,.vis-c,.bottom,.sk-top";
   const ELEM = "button,.card,.al-tile,.ui-riga,.chip,h1,h2,h3,.msg,.ass-riga,.ass-faldone,.ass-scheda,.card-mini,.po-t,[data-pid]";

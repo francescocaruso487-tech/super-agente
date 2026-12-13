@@ -6,7 +6,7 @@ def ok(c,t):
 def tocca(cdp,tipo,x,y): cdp.send("Input.dispatchTouchEvent",{"type":tipo,"touchPoints":([{"x":x,"y":y,"id":1}] if tipo!="touchEnd" else [])})
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
-    ctx=b.new_context(viewport={"width":412,"height":915},has_touch=True,service_workers="block"); ctx.add_init_script("localStorage.setItem('bib_auto','0')")
+    ctx=b.new_context(viewport={"width":412,"height":915},has_touch=True,service_workers="block"); ctx.add_init_script("localStorage.setItem('bib_auto','0');localStorage.setItem('ed_on','1')")
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8962/index.html"); pg.wait_for_timeout(2500); cdp=ctx.new_cdp_session(pg)
     ordine=lambda: pg.evaluate("[...document.querySelectorAll('#home-box > .hm-w[data-hm-w]')].map(e=>e.dataset.hmW)")
