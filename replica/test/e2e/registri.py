@@ -44,6 +44,8 @@ with sync_playwright() as p:
     pg.fill("[data-rm-f=ente]", "Cassa edile"); pg.fill("[data-rm-f=scad]", iso(8)); pg.click("[data-rm-ok]")
     S2 = pg.evaluate("RegistriMestiere.scadenze(30).map(x=>x.tipo)"); ok("pers" in S2 and "az" in S2, f"le scadenze di personale e azienda compaiono ({S2})")
     ok("Cassa edile" in pg.evaluate("RegistriMestiere.csv('az')"), "export CSV dell'azienda")
+    C = pg.evaluate("""(()=>{const R=RegistriMestiere;R.aggiungi('auto',{veicolo:'Panda',cosa:'Rifornimento',km:'10000',litri:'30',costo:'55'});R.aggiungi('auto',{veicolo:'Panda',cosa:'Rifornimento',km:'10500',litri:'30',costo:'57'});return R.consumiAuto('Panda')})()""")
+    ok(C and C["l100"] == 6 and C["km"] == 500, f"consumo medio dell'auto dai pieni: {C}")
     pg.click("[data-rm-x]"); ok(pg.query_selector("#rm-ov") is None, "si chiude")
     ok(not errs, f"nessun errore di pagina {errs[:2]}")
     b.close()

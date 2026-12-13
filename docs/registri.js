@@ -17,7 +17,16 @@
     // v288: azienda e personale (registro delle scadenze di chi lavora con te e della tua attività). Solo sul telefono, nessuna IA.
     pers: { ic: "👷", nome: "Personale e formazione", campi: [["nome", "Persona (nome e cognome)"], ["ruolo", "Ruolo (es. operaio, preposto, tecnico)"], ["cosa", "Corso, visita o idoneità", ["Visita medica", "Formazione sicurezza", "Aggiornamento sicurezza", "Preposto", "Primo soccorso", "Antincendio", "Patentino mezzi", "Altro"]], ["fatto", "Fatto il", "date"], ["scad", "Scade il", "date"], ["note", "Note", "area"]], titolo: (e) => `${e.nome || ""}${e.ruolo ? " · " + e.ruolo : ""}`.slice(0, 90), riga: (e) => `${e.cosa || ""}${e.fatto ? " · fatto " + dIt(e.fatto) : ""}${e.scad ? " · scade " + dIt(e.scad) : ""}` },
     az: { ic: "🏢", nome: "Scadenze dell'azienda", campi: [["cosa", "Cosa scade", ["DURC", "Assicurazione", "Attestazione SOA", "Certificazione", "Iscrizione albo o camera di commercio", "Revisione mezzo", "Verifica attrezzatura", "Rinnovo contratto", "Imposta o contributo", "Altro"]], ["ente", "Ente o fornitore"], ["scad", "Scade il", "date"], ["importo", "Importo (€)"], ["note", "Note", "area"]], titolo: (e) => `${e.cosa || ""}${e.ente ? " · " + e.ente : ""}`.slice(0, 90), riga: (e) => `${e.scad ? "scade " + dIt(e.scad) : "senza scadenza"}${e.importo ? " · " + eu(n(e.importo)) : ""}` },
+    // v331: registro dell'auto (rifornimenti con consumo medio, tagliandi, bollo, assicurazione, revisione). Solo sul telefono, nessuna IA.
+    auto: { ic: "🚗", nome: "Auto: rifornimenti e scadenze", campi: [["veicolo", "Auto (es. Panda targa AB123CD)"], ["cosa", "Voce", ["Rifornimento", "Tagliando", "Gomme", "Bollo", "Assicurazione", "Revisione", "Riparazione", "Altro"]], ["data", "Data", "date"], ["km", "Chilometri sul contachilometri"], ["litri", "Litri (se rifornimento)"], ["costo", "Costo (€)"], ["scad", "Prossima scadenza", "date"], ["note", "Note", "area"]], titolo: (e) => `${e.cosa || "Voce"} · ${e.veicolo || ""}`.slice(0, 90), riga: (e) => `${e.data ? dIt(e.data) : ""}${e.km ? " · " + e.km + " km" : ""}${e.litri ? " · " + e.litri + " l" : ""}${e.costo ? " · " + e.costo + " €" : ""}${e.scad ? " · prossima " + dIt(e.scad) : ""}` },
   };
+  // consumo medio e costo al chilometro dai rifornimenti dello stesso veicolo (km tra due pieni / litri del secondo pieno)
+  function consumiAuto(veicolo) {
+    const L = lista("auto").filter((e) => e.cosa === "Rifornimento" && (!veicolo || e.veicolo === veicolo) && +String(e.km).replace(",", ".") > 0 && +String(e.litri).replace(",", ".") > 0).map((e) => ({ km: +String(e.km).replace(",", "."), l: +String(e.litri).replace(",", "."), c: +String(e.costo || 0).replace(",", ".") || 0, d: e.data })).sort((a, b) => a.km - b.km);
+    if (L.length < 2) return null;
+    let km = 0, l = 0, c = 0; for (let i = 1; i < L.length; i++) { km += L[i].km - L[i - 1].km; l += L[i].l; c += L[i].c; }
+    return km > 0 && l > 0 ? { kmL: +(km / l).toFixed(1), l100: +(100 * l / km).toFixed(1), euroKm: c ? +(c / km).toFixed(3) : 0, km, pieni: L.length } : null;
+  }
   const S = { tipo: "diario", pid: "", msg: "", scheda: "reg" };
   const tutti = () => J("ass_reg_mest", {}), lista = (t) => tutti()[t] || [];
   const pratiche = () => (window.praticheTutte ? window.praticheTutte() : []);
@@ -31,6 +40,7 @@
     if (tipo === "nc" && !e.cosa) throw new Error("scrivi cosa non va");
     if (tipo === "manut" && !e.bene) throw new Error("scrivi l'impianto o il bene");
     if (tipo === "pers" && !e.nome) throw new Error("scrivi il nome della persona");
+    if (tipo === "auto" && !e.veicolo) throw new Error("scrivi quale auto");
     if (tipo === "az" && !e.scad) throw new Error("scrivi quando scade");
     const O = tutti(); O[tipo] = [e, ...(O[tipo] || [])].slice(0, 1500);
     if (!W("ass_reg_mest", O)) throw new Error("memoria del telefono piena");
@@ -45,6 +55,7 @@
     (T.manut || []).forEach((e) => { if (e.prossima && t(e.prossima) <= lim) R.push({ d: e.prossima, t: `Controllo: ${e.bene}`, tipo: "manut", id: e.id }); if (e.garanzia && t(e.garanzia) <= lim && t(e.garanzia) >= ora0 - 864e5) R.push({ d: e.garanzia, t: `Garanzia in scadenza: ${e.bene}`, tipo: "manut", id: e.id }); });
     (T.pers || []).filter((e) => e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `${e.cosa || "Scadenza"}: ${e.nome || ""}`.slice(0, 80), tipo: "pers", id: e.id }));
     (T.az || []).filter((e) => e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `Azienda: ${e.cosa || ""}${e.ente ? " (" + e.ente + ")" : ""}`.slice(0, 80), tipo: "az", id: e.id }));
+    (T.auto || []).filter((e) => e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `Auto: ${e.cosa || "scadenza"} ${e.veicolo || ""}`.slice(0, 80), tipo: "auto", id: e.id }));
     (T.nc || []).filter((e) => e.stato !== "Risolta" && e.scad && t(e.scad) <= lim).forEach((e) => R.push({ d: e.scad, t: `Non conformità da risolvere: ${e.cosa.slice(0, 60)}`, tipo: "nc", id: e.id }));
     return R.sort((a, b) => a.d.localeCompare(b.d));
   }
@@ -90,7 +101,8 @@
         <h3 class="bib-h">Preventivi salvati</h3>${PV.map((x) => `<div class="bib-r"><b>${esc(x.cliente || nomePr(x.pid) || "Preventivo")}</b> · ${eu(x.tot)}<br><small class="ass-nota">${new Date(x.creata).toLocaleDateString("it-IT")} · ${esc(x.stato)} <button class="mini" data-rm-pst="${x.id}">${x.stato === "Bozza" ? "Segna inviato" : x.stato === "Inviato" ? "Segna accettato" : "Rimetti in bozza"}</button> <button class="mini" data-rm-pdel="${x.id}">Elimina</button></small></div>`).join("") || `<p class="ass-nota">Nessun preventivo salvato.</p>`}`;
     } else {
       const L = lista(tab).filter((e) => !S.pid || e.pid === S.pid);
-      corpo = `<details><summary>➕ Nuova voce</summary><div class="ass-griglia">${R.campi.map(campo).join("")}</div><button class="mini ass-si" data-rm-ok>Aggiungi</button></details>
+      const CA = tab === "auto" ? consumiAuto() : null;
+      corpo = `${CA ? `<p><b>Consumo medio ${String(CA.l100).replace(".", ",")} l/100 km</b> (${String(CA.kmL).replace(".", ",")} km/l)${CA.euroKm ? ` · costo carburante ${String(CA.euroKm).replace(".", ",")} €/km` : ""} <small class="ass-nota">su ${CA.pieni} rifornimenti, ${CA.km} km</small></p>` : ""}<details><summary>➕ Nuova voce</summary><div class="ass-griglia">${R.campi.map(campo).join("")}</div><button class="mini ass-si" data-rm-ok>Aggiungi</button></details>
         <button class="mini" data-rm-csv>⬇️ Scarica in CSV (${lista(tab).length})</button>
         ${L.slice(0, 40).map((e) => `<div class="bib-r"><b>${esc(R.titolo(e))}</b>${e.pid ? ` <small class="ass-nota">· ${esc(nomePr(e.pid))}</small>` : ""}<br><span>${esc(R.riga(e))}</span>${tab === "diario" && e.note ? `<br><small class="ass-nota">${esc(e.note)}</small>` : ""}<br>${tab === "nc" && e.stato !== "Risolta" ? `<button class="mini" data-rm-ris="${e.id}">Segna risolta</button> ` : ""}<button class="mini" data-rm-del="${e.id}">Elimina</button></div>`).join("") || `<p class="ass-nota">Ancora nessuna voce.</p>`}`;
     }
@@ -126,5 +138,5 @@
     else if (e.target.matches("[data-rm-sc]")) { S.sconto = e.target.value; render(); }
     else if (e.target.matches("[data-rm-cl]")) { S.pcl = e.target.value; }
   });
-  window.RegistriMestiere = { apri, chiudi, aggiungi, lista, scadenze, calcolaPreventivo, leggiListino, csv, salvaPreventivo, S, REG };
+  window.RegistriMestiere = { consumiAuto, apri, chiudi, aggiungi, lista, scadenze, calcolaPreventivo, leggiListino, csv, salvaPreventivo, S, REG };
 })();

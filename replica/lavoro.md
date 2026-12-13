@@ -1283,3 +1283,6 @@ Dati dei tecnici (FIGURE, FONTI, PERSONE, EXTRA_RUOLO) spostati in docs/figure.j
 
 ## v330 — 12/12/2026 — assistenti.js ancora più leggero
 Elenco dei software dei tecnici (SOFTWARE) spostato in docs/figure.js. Prove di Studio e profili passano.
+
+## v331 — 12/12/2026 — Registro dell'auto
+Registri del mestiere: Auto (rifornimenti, tagliandi, bollo, assicurazione, revisione) con consumo medio l/100 km e costo al km; scadenze nell'agenda dei registri. Prova: registri.py.
