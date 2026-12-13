@@ -9,7 +9,7 @@
   // gruppi di indici: legge i titoli (max 60), lega con la prima notizia abbastanza simile
   async function raggruppa(titoli, opz = {}) {
     const T = titoli.slice(0, 60); let sim, modo = "parole";
-    if (!opz.senzaModello && window.Locale && Locale.attivo && Locale.attivo("emb") && Locale.vettori) {
+    if (!opz.senzaModello && !(window.Leggera && window.Leggera()) && window.Locale && Locale.attivo && Locale.attivo("emb") && Locale.vettori) {
       try { const V = await Locale.vettori(T, "p"); sim = (i, j) => coseno(V[i], V[j]); modo = "significato"; } catch (e) { sim = null; }
     }
     const soglia = modo === "significato" ? 0.86 : 0.45;

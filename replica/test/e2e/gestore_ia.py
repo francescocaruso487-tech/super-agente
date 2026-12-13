@@ -8,7 +8,7 @@ def ok(c, cosa):
 INIT = "if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_auto','false');localStorage.setItem('ass_coll','false');localStorage.setItem('ass_ufficio','\"no\"');localStorage.setItem('ass_avvisi','\"no\"');localStorage.setItem('ass_ultimo_backup',Date.now());}"
 FINTO = """(()=>{
  const L=window.Locale; window.__tolti=[]; window.__scelti=[]; window.__dentro={'Qwen3.5-4B-q4f16_1-MLC':true,'gemma-4-E2B-it-q4f16_1-MLC':true,'Llama-3.2-3B-Instruct-q4f16_1-MLC':true}; let uso='Qwen3.5-4B-q4f16_1-MLC';
- L.inMemoria=async()=>({...window.__dentro}); L.webgpu=()=>true; L.scelto=()=>uso;
+ L.inMemoria=async()=>({...window.__dentro}); L.webgpu=()=>true; ['Qwen3.5-4B-q4f16_1-MLC','gemma-4-E2B-it-q4f16_1-MLC','Llama-3.2-3B-Instruct-q4f16_1-MLC'].forEach(i=>L.attiva(i,true)); L.scelto=()=>uso;
  L.banco=()=>({'gemma-4-E2B-it-q4f16_1-MLC':{avvio:3.1,primo:1.2,tps:21.5},'Qwen3.5-4B-q4f16_1-MLC':{avvio:5,primo:2,tps:14}});
  L.elimina=async(id)=>{window.__tolti.push(id); delete window.__dentro[id];};
  L.scegli=async(id)=>{window.__scelti.push(id); uso=id;}; L.prepara=async(k,cb)=>{cb&&cb('ok');return {}};

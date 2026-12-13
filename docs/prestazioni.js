@@ -22,7 +22,7 @@
     const L = leggi().slice().reverse(), tot = L.reduce((s, x) => s + x.ms, 0), per = {}; L.forEach((x) => { const k = x.chi || "(non indicato)"; per[k] = per[k] || { n: 0, ms: 0 }; per[k].n++; per[k].ms += x.ms; });
     const top = Object.entries(per).sort((a, b) => b[1].ms - a[1].ms).slice(0, 5);
     return `<h3 class="bib-h">Blocchi dell'app</h3>
-      <label class="ass-chk"><input type="checkbox" data-perf-leggera${window.Leggera() ? " checked" : ""}> Modalità leggera: sospende i lavori automatici in background (studio, letture, abbinamenti). Non toglie nessuna funzione: serve per capire se il rallentamento viene da lì. Spenta, tutto riparte.</label>
+      <label class="ass-chk"><input type="checkbox" data-perf-leggera${window.Leggera() ? " checked" : ""}> Modalità leggera: sospende i lavori automatici in background (studio, letture, abbinamenti). Non toglie nessuna funzione: serve per capire se il rallentamento viene da lì. Spenta, tutto riparte. (Di partenza è accesa, finché non la spegni tu.)</label>
       ${L.length ? `<p class="ass-nota">${L.length} blocchi lunghi registrati (${(tot / 1000).toLocaleString("it-IT", { maximumFractionDigits: 1 })} s in tutto). Più pesanti:</p>${top.map(([k, v]) => `<div class="bib-r"><b>${esc(k)}</b> <small class="ass-nota">${v.n} volte · ${v.ms} ms</small></div>`).join("")}
         <div class="ass-az"><button class="mini" data-perf-copia>📋 Copia il registro</button><button class="mini" data-perf-azzera>Azzera</button></div>` : `<p class="ass-nota">Nessun blocco lungo registrato. Se l'app si blocca, riapri qui: troverai cosa l'ha causato.</p>`}`;
   }
@@ -32,6 +32,7 @@
     else if (b("[data-perf-copia]")) { const t = leggi().map((x) => new Date(x.t).toLocaleTimeString("it-IT") + " " + x.ms + "ms " + x.tab + " " + x.chi).join("\n"); try { navigator.clipboard.writeText(t); if (window.Popup && Popup.toast) Popup.toast("Registro copiato."); } catch (x) { /* ok */ } }
     else if (b("[data-perf-azzera]")) { buf = []; localStorage.removeItem(KL); if (window.Monitor && Monitor.apri) Monitor.apri(); }
   });
-  window.Leggera = () => localStorage.getItem(KM) === "1";
+  // v379 per sicurezza di partenza la modalità leggera è ACCESA finché Francesco non la spegne di proposito (valore «0»)
+  window.Leggera = () => localStorage.getItem(KM) !== "0";
   window.PerfLog = { html, leggi, nota };
 })();

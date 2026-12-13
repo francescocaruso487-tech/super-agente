@@ -85,6 +85,7 @@
     { const ids = FORZ || scelto(); if (eSF(ids)) { const e = await preparaGguf(ids, onStato); return e; } }
     { const ids = FORZ || scelto(); if (eNano(ids)) return preparaNano(onStato); }
     if (!haWebGPU()) throw new Error("questo browser non ha WebGPU (serve Chrome aggiornato)");
+    { const id0 = FORZ || scelto(), x0 = CAT.find((y) => y.id === id0) || {}, ram = (navigator.deviceMemory || 4) * 1024; if (x0.mb && x0.mb > ram * 0.55) throw new Error("memoria del telefono insufficiente per " + (x0.nome || id0) + " (serve più RAM): scegli un modello più piccolo"); }
     const W = await libWebLLM(), ad = await navigator.gpu.requestAdapter().catch(() => null); if (!ad) throw new Error("la scheda grafica del telefono non è disponibile per il browser");
     const poca = (ad.limits && ad.limits.maxBufferSize < 1024 * 1024 * 1024) || ls("loc_grande_mod") === M.grande.piccolo;
     const id = FORZ || scelto() || (poca ? M.grande.piccolo : M.grande.id);
@@ -217,7 +218,8 @@
   // ✅ v371 MODELLI ATTIVI (scelta di Francesco 13/12): i modelli si SCARICANO, si ELIMINANO, si AGGIORNANO e si ATTIVANO: più modelli attivi insieme,
   // l'app sceglie quello giusto per ogni compito (criteri visibili in «IA sul telefono»). «Preferito» = quello per «tutto il resto».
   const attiviLeggi = () => { try { const a = JSON.parse(ls("loc_attivi") || "null"); return Array.isArray(a) ? a : null; } catch (e) { return null; } };
-  const attivi = () => { const a = attiviLeggi(); if (a) return a.filter((id) => CAT.some((x) => x.id === id)); return CAT.map((x) => x.id); }; // di partenza TUTTI i modelli scaricati sono attivi (Francesco li vuole usare tutti)
+  if (!ls("loc_att_v379")) { ls("loc_att_v379", "1"); ls("loc_attivi", "[]"); } // v379: per sicurezza nessun modello è attivo finché non lo accendi tu, uno alla volta
+  const attivi = () => { const a = attiviLeggi(); if (a) return a.filter((id) => CAT.some((x) => x.id === id)); return []; }; // di partenza TUTTI i modelli scaricati sono attivi (Francesco li vuole usare tutti)
   const eAttivo = (id) => attivi().includes(id);
   function attiva(id, on) { const a = attivi().filter((x) => x !== id); if (on) a.push(id); ls("loc_attivi", JSON.stringify(a)); }
   const versNuova = (id) => { const x = CAT.find((y) => y.id === id) || {}, k = "loc_ver_" + id, v = +(ls(k) || 0); if (!v) { ls(k, String(x.v || 1)); return false; } return (x.v || 1) > v; };

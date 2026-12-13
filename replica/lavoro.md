@@ -1427,3 +1427,6 @@ v377: nuovo prestazioni.js: registro dei blocchi lunghi con il file/funzione che
 
 ## v378 — 12/12/2026 — Modelli locali: un solo modello in memoria, tempo limite, gara con Internet, Ferma
 v378: modelli locali: si libera la memoria dopo 10 minuti senza uso (i file restano); tempo limite 60 s (150 s per i senza filtri) e passa al successivo dichiarando chi è stato saltato; modalità Locale: se il telefono non risponde in 15 s parte Internet e vince chi arriva prima (dichiarato); ■ Ferma interrompe anche la generazione locale; vettori di significato a pezzi da 4 con pausa (non bloccano lo schermo); Monitor mostra i modelli in memoria e la RAM stimata. Prova gara_locale.py.
+
+## v379 — 12/12/2026 — Scelta sicura: modalità leggera accesa e nessun modello locale attivo di partenza
+v379: per sicurezza (blocchi anche di One UI): Modalità leggera ACCESA di partenza (si spegne dal Monitor), nessun modello locale attivo finché non li accendi tu uno alla volta (migrazione una tantum), rifiuto di caricare un modello troppo grande per la RAM del telefono, Significato non carica il modello a modalità leggera. Nessuna funzione tolta.
