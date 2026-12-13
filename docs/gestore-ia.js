@@ -19,14 +19,14 @@
     const l = L(), B = l.banco(), P = l.cat.filter((x) => B[x.id] && B[x.id].tps > 0);
     if (!P.length) return "Prova la velocità di almeno due modelli: poi qui ti dico quale conviene sul tuo telefono.";
     const buoni = P.filter((x) => B[x.id].primo <= 10), pool = buoni.length ? buoni : P, mig = pool.slice().sort((a, b) => B[b.id].tps - B[a.id].tps)[0];
-    const b = B[mig.id]; return `Il più veloce che hai provato è ${mig.nome}: ${b.tps.toLocaleString("it-IT")} parole al secondo, parte in ${b.avvio.toLocaleString("it-IT")} s.${l.scelto() === mig.id ? " È già quello in uso." : " Puoi metterlo in uso."}`;
+    const b = B[mig.id]; return `Il più veloce che hai provato è ${mig.nome}: ${b.tps.toLocaleString("it-IT")} parole al secondo, la prima parola arriva in ${b.primo.toLocaleString("it-IT")} s.${l.scelto() === mig.id ? " È già quello in uso." : " Puoi metterlo in uso."}`;
   }
   function render() {
     const o = $("#gi-ov"); if (!o) return; const l = L();
     if (!l) { o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🧠 IA sul telefono</b><button class="mini" data-gi-x aria-label="Chiudi">✕</button></div><p class="ass-vuoto">Il modulo delle IA sul telefono non è caricato.</p></div>`; return; }
     const B = l.banco(), uso = l.scelto(), scaricati = l.cat.filter((x) => S.dentro[x.id]), tot = scaricati.reduce((n, x) => n + x.mb, 0), sp = S.spazio;
-    const riga = (x) => { const b = B[x.id], dentro = !!S.dentro[x.id], inUso = uso === x.id, st = S.m[x.id];
-      return `<div class="ass-comp bib-doc"><span><b>${inUso ? "⭐ " : ""}${esc(x.nome)}</b><small>${dentro ? "✅ nel telefono" : "non scaricato"} · ${gb(x.mb)}${b ? ` · provato: ${b.tps.toLocaleString("it-IT")} parole/s, prima parola in ${b.primo.toLocaleString("it-IT")} s` : ""}<br>${esc(x.nota)}${st ? `<br><b>${esc(st)}</b>` : ""}</small></span>
+    const riga = (x) => { const b = B[x.id], dentro = !!S.dentro[x.id], inUso = uso === x.id && !!S.dentro[x.id], scelto = uso === x.id && !dentro, st = S.m[x.id];
+      return `<div class="ass-comp bib-doc"><span><b>${inUso || scelto ? "⭐ " : ""}${esc(x.nome)}</b><small>${dentro ? "✅ nel telefono" : scelto ? "scelto, ancora da scaricare" : "non scaricato"} · ${gb(x.mb)}${b ? ` · provato: ${b.tps.toLocaleString("it-IT")} parole/s, prima parola in ${b.primo.toLocaleString("it-IT")} s` : ""}<br>${esc(x.nota)}${st ? `<br><b>${esc(st)}</b>` : ""}</small></span>
         <span class="ass-locb"><button class="mini${inUso ? " on" : ""}" data-gi-usa="${esc(x.id)}">${inUso ? "In uso" : dentro ? "Usa" : "Scarica e usa"}</button><button class="mini" data-gi-vel="${esc(x.id)}">⏱️ Prova</button>${dentro ? `<button class="mini" data-gi-via="${esc(x.id)}">${S.conferma === x.id ? "Sicuro? Tocca ancora" : "🗑️ Togli"}</button>` : ""}</span></div>`; };
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🧠 IA sul telefono</b><button class="mini" data-gi-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">Qui gestisci le IA che girano dentro il telefono: funzionano anche senza internet e senza limiti di richieste. Si scaricano solo quando lo chiedi (consiglio il Wi-Fi: pesano GB).</p>
@@ -63,6 +63,12 @@
     if (b("[data-gi-tieni]")) { S.msg = "Controllo…"; render(); const ok = await l.tieni(), apk = !!(window.NativoApk && window.NativoApk.nativo); S.msg = ok ? (apk ? "Protetti: nell'app Android i dati stanno nella memoria privata dell'app e Android non li cancella da solo (si perdono solo se disinstalli l'app o cancelli i dati da Impostazioni). Ogni tanto fai la copia di sicurezza." : "Dati protetti: il browser non li cancella da solo.") : "Il telefono non ha concesso la protezione: succede se l'app non è installata sulla schermata Home. Nessun danno: fai ogni tanto la copia di sicurezza (.zip)."; await leggi(); render(); return; }
     const u = b("[data-gi-usa]"); if (u) {
       const id = u.dataset.giUsa, x = l.cat.find((y) => y.id === id);
+      if (x && !S.dentro[id] && window.Popup) {
+        // v353: scaricare GB va confermato, con peso, tipo di rete e spazio libero
+        const c = navigator.connection || {}, wifi = c.type ? c.type === "wifi" : (c.effectiveType ? null : null), sp = S.spazio, libero = sp && sp.quota ? (sp.quota - sp.usato) / 1048576 : null;
+        const avv = [wifi === false || c.saveData ? "⚠️ Non sei sul Wi-Fi: userai i dati del telefono." : wifi ? "Sei sul Wi-Fi." : "Meglio con il Wi-Fi.", libero != null ? (libero < x.mb * 1.2 ? `⚠️ Spazio libero stimato ${Math.round(libero)} MB: potrebbe non bastare.` : `Spazio libero stimato: ${gb(libero)}.`) : "", S.bat && !S.bat.carica && S.bat.livello < 30 ? `⚠️ Batteria al ${S.bat.livello}%: collega il caricatore.` : ""].filter(Boolean).join("\n");
+        if (!(await window.Popup.conferma({ icona: "⬇️", titolo: `Scaricare ${x.nome}?`, testo: `Pesa circa ${gb(x.mb)}. Resta nel telefono e funziona anche senza rete.\n${avv}`, ok: "Scarica e usa" }))) return;
+      }
       try { await l.scegli(id); localStorage.setItem("loc_grande", "1"); S.m[id] = S.dentro[id] ? "Metto in uso…" : "Scarico il modello (può volerci qualche minuto)…"; render();
         const t = setInterval(render, 1500);
         try { await l.prepara("grande", (st) => { S.m[id] = st; }); S.m[id] = "✅ In uso"; nota(`IA sul telefono: in uso ${x ? x.nome : id}`); } finally { clearInterval(t); }

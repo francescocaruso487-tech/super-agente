@@ -1349,3 +1349,6 @@ v351: schermate.js (schermate personali con IA), banner APK sincronizzato all'av
 
 ## v352 — 12/12/2026 — Gesti e badge su ogni voce
 v352: gesti su/giù/sinistra/destra e badge su ogni icona e voce; azioni verso schermate e profili.
+
+## v353 — 12/12/2026 — Pannelli a schede, popup e conferme
+v353: stile a schede per i pannelli di Altro, popup.js (conferme, fogli, avvisi), confirm() sostituita, tabelle scorrevoli, correzioni Gestore IA.
