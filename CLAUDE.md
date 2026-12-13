@@ -67,3 +67,10 @@ alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.
 - **Ogni funzione nuova** (riga di Altro, riquadro, scheda) deve avere: nome, icona (già nella mappa di `docs/icone.js`), area in `altro.js`, parole di ricerca in `PAROLE` di `docs/funzioni.js`, apertura dalla barra universale, agganciabile alla Home, widget se ha numeri/stati, collegamenti (`collegati.js`), e rispettare «riservato = mai online». La prova `replica/test/e2e/funzioni.py` controlla le regole.
 - **Niente funzioni tolte da regole di presentazione**: se una scelta cambia forma (chip → foglio con ricerca, `scelte.js`) ogni voce resta raggiungibile. Ogni personalizzazione ha anteprima dal vivo e Applica/Annulla/Ripristina.
 - **Grafica**: token in fondo a `docs/style.css` (scala di Fibonacci 5-8-13-21-34, raggi 8-13-21-34, testo 13-16-21-34, altezze 34/55/89); testo allineato a sinistra con margini costanti, icone centrate nel loro contenitore; vetro con `--vetro`/`--blur`. Conferme, fogli e avvisi solo da `docs/popup.js` (mai `confirm()` del browser: è già sostituita). Elenchi di scelte: ≤4 segmenti, ≤14 a capo, oltre foglio con ricerca.
+
+## Regole di presentazione (v370, scelte di Francesco 13/12)
+- **Popup, menu e fogli si aprono CENTRATI** (orizzontale e verso il centro dello schermo), mai laterali: `#lp-menu` (pressione.js `posiziona`), `.pp-ov` (popup.js, anche il «foglio» è una carta centrata). Fanno eccezione solo i pannelli a pagina intera (`.sk-ov`) e i fogli di personalizzazione con anteprima dal vivo (`#qui-ov`, `#wd-ov`, `#ic-ov`, `#ly-ov`, `#sm-ov`).
+- **Niente lampi di colore**: i cambi di stato/colore dei pulsanti e dello sfondo sono istantanei (solo `transform` si anima). Non aggiungere `transition` su background/color/filter.
+- Menu a pressione: intestazione «Stai modificando» + nome, poi azioni a riquadro.
+- **Indietro**: un solo gestore (`docs/indietro.js` + `navPila` in app.js). Nuovi pannelli con id `…-ov` si chiudono da soli; se hanno stato da annullare vanno in `CHIUSURE`.
+- **Niente si elimina davvero**: ciò che si toglie va registrato in `docs/nascosti.js` (scheda «Tolti»).

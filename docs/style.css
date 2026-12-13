@@ -1879,3 +1879,29 @@ body.td-on,body.td-on *{-webkit-user-select:none!important;user-select:none!impo
 #tab-novita .card,#tab-archivio .card{border:1px solid var(--vetro-bordo,transparent);background:var(--vetro,var(--card));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--e1)}
 
 .hm-sug-w{position:relative}.hm-sug-x{position:absolute;top:var(--fb2);right:var(--fb2);width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--mute);font-size:21px;line-height:1;display:grid;place-items:center}
+
+/* v370: menu a pressione e popup: intestazione evidente, azioni a riquadro, tutto CENTRATO (regola unica); niente lampi di colore */
+#lp-menu{background:var(--vetro,var(--card));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--vetro-bordo,var(--line));border-radius:var(--r-l,21px);padding:var(--sp3,13px);gap:var(--fb2,8px);box-shadow:var(--e3,0 18px 50px #0005);max-height:78vh}
+#lp-menu .lp-hd{display:flex;align-items:center;gap:var(--sp3,13px);padding:var(--fb2,8px) var(--fb2,8px) var(--sp3,13px);border-bottom:1px solid var(--line);margin-bottom:var(--fb1,5px)}
+#lp-menu .lp-hi{flex:none;width:34px;height:34px;border-radius:13px;background:var(--accent-soft,#e5ecff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent,#2563eb) 35%,transparent);position:relative}
+#lp-menu .lp-hi::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--accent,#2563eb)}
+#lp-menu .lp-ht{display:flex;flex-direction:column;min-width:0;text-align:left}
+#lp-menu .lp-ht small{padding:0;opacity:.6;font-size:calc(11px*var(--ts,1));text-transform:none;letter-spacing:.02em}
+#lp-menu .lp-ht b{font-size:calc(18px*var(--ts,1));font-weight:650;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lp-menu .lp-sez{display:block;padding:var(--fb1,5px) var(--fb2,8px) 0;opacity:.6;font-size:calc(12px*var(--ts,1))}
+#lp-menu .lp-b{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:var(--r-m,13px);padding:13px var(--sp3,13px);min-height:44px;text-align:left}
+#lp-menu .lp-b::after{content:"›";opacity:.45;font-size:21px;line-height:1;margin-left:var(--sp2,8px)}
+#lp-menu .lp-b:active{background:var(--accent-soft,#eef);border-color:var(--accent,#2563eb)}
+#lp-menu .lp-prim{border-color:color-mix(in srgb,var(--accent,#2563eb) 55%,transparent);background:var(--accent-soft,#eef);font-weight:600}
+#lp-menu .lp-peg{border-color:color-mix(in srgb,#b42318 40%,transparent)}
+#lp-menu .lp-t{display:block;padding:var(--fb2,8px) var(--fb2,8px) var(--sp3,13px);margin-bottom:var(--fb1,5px);border-bottom:1px solid var(--line);font-size:calc(18px*var(--ts,1));font-weight:650;opacity:1}
+#lp-menu .lp-r{border:1px solid var(--line);border-radius:var(--r-m,13px);padding:var(--fb2,8px);margin-bottom:var(--fb1,5px)}
+#lp-menu.lp-foglio{left:50%!important;right:auto;top:50%!important;bottom:auto;width:min(360px,calc(100vw - 34px))!important;transform:translate(-50%,-56%);max-height:78vh;border-radius:var(--r-l,21px);padding:var(--sp3,13px);animation:lpCentro .2s var(--out,ease) both}
+@keyframes lpCentro{from{opacity:0;transform:translate(-50%,-52%) scale(.96)}}
+.pp-ov.pp-foglio{place-items:center;padding:20px}
+.pp-foglio .pp-box{width:min(420px,100%);max-height:78vh;overflow:auto;border-radius:var(--r-l);padding:20px 16px 16px;animation:pp-su .32s var(--mv) both}
+/* niente «bianco poi blu»: i cambi di colore/stato dei pulsanti sono istantanei (la transizione faceva vedere lo stato grigio per un istante) */
+.chip,.pn-sg,.pn-c,.lp-c,.lp-b,.hm-es button,.hm-prof-in button,.sm-az button,.mini,.pop-btn{transition:transform .12s var(--out,ease)!important}
+[style*="hue-rotate"],[style*="zoom"]{transition:none!important}
+body{transition:none!important}
+.nicchie button,.seg button,.bottom button,.bottom button span,.ass-ptabs button,.ass-sez-b,.ass-faldone,.card,.icon-btn,.tap,.ui-riga,.more{transition:transform .14s var(--out,ease)!important}

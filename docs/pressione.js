@@ -96,9 +96,9 @@
     const k = kCorrente, r = (reg()[k] || {}), e = elCorrente;
     if (!sub) {
       const { A } = sceltaElementi(e);
-      menu.innerHTML = `<b class="lp-t">${esc(titoloEl(e))}</b>` +
+      menu.innerHTML = `<div class="lp-hd"><span class="lp-hi" aria-hidden="true"></span><span class="lp-ht"><small>Stai modificando</small><b>${esc(titoloEl(e))}</b></span></div><small class="lp-sez">Cosa puoi fare</small>` +
         A.map((a, i) => `<button class="lp-b${a[2] ? " lp-peg" : ""}" data-lp-a="${i}">${esc(a[0])}</button>`).join("") +
-        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}${window.Collegati && window.Collegati.possibile(e) ? `<button class="lp-b" data-lp-col>Collegati…</button>` : ""}${window.Funzioni && window.Funzioni.di(e) ? `<button class="lp-b" data-lp-pin>${window.Funzioni.agganciata(window.Funzioni.di(e).id) ? "Stacca dalla Home" : "Aggancia alla Home"}</button>` : ""}${window.IconeMie && window.IconeMie.holder(e) ? `<button class="lp-b" data-lp-ico>Cambia questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-lay>Layout di questa schermata…</button><button class="lp-b" data-lp-icst>Stile di tutte le icone…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
+        `<button class="lp-b lp-prim" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}${window.Collegati && window.Collegati.possibile(e) ? `<button class="lp-b" data-lp-col>Collegati…</button>` : ""}${window.Funzioni && window.Funzioni.di(e) ? `<button class="lp-b" data-lp-pin>${window.Funzioni.agganciata(window.Funzioni.di(e).id) ? "Stacca dalla Home" : "Aggancia alla Home"}</button>` : ""}${window.IconeMie && window.IconeMie.holder(e) ? `<button class="lp-b" data-lp-ico>Cambia questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-lay>Layout di questa schermata…</button><button class="lp-b" data-lp-icst>Stile di tutte le icone…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
         (Modifica_ok(e) ? `<button class="lp-b" data-lp-mod>Sposta e ridimensiona la schermata</button>` : "") +
         `<button class="lp-b" data-lp-info>Informazioni</button>`;
       menu._A = A;
@@ -123,14 +123,10 @@
   const Modifica_ok = (e) => !!(window.Modifica && e.closest("#tab-novita,#tab-archivio,#studio-box"));
   function posiziona() {
     if (!menu || !elCorrente) return;
-    if (menu.classList.contains("lp-foglio")) { // foglio in basso: l'elemento che modifichi resta visibile sopra
-      ["left", "top", "width"].forEach((x) => menu.style.removeProperty(x)); const alto = menu.offsetHeight, rr = elCorrente.getBoundingClientRect(), lim = innerHeight - alto - 12;
-      if (rr.bottom > lim) { try { window.scrollBy(0, Math.min(rr.bottom - lim, Math.max(0, rr.top - 90))); } catch (x) { /* ok */ } }
-      return;
-    }
-    const r = elCorrente.getBoundingClientRect(), w = Math.min(280, innerWidth - 16);
-    menu.style.width = w + "px"; menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
-    const h = menu.offsetHeight, sotto = r.bottom + 8 + h < innerHeight - 8; menu.style.top = Math.max(8, sotto ? r.bottom + 8 : Math.min(innerHeight - h - 8, r.top - h - 8)) + "px";
+    if (menu.classList.contains("lp-foglio")) { menu.style.removeProperty("width"); menu.style.removeProperty("left"); menu.style.removeProperty("top"); return; } // il foglio è una carta centrata (CSS)
+    // regola unica (v370): ogni menu/popup si apre CENTRATO, in orizzontale e un po' sopra il centro dello schermo (mai laterale)
+    const w = Math.min(320, innerWidth - 34); menu.style.width = w + "px"; menu.style.left = Math.round((innerWidth - w) / 2) + "px";
+    const h = menu.offsetHeight; menu.style.top = Math.max(21, Math.round((innerHeight - h) / 2 - 34)) + "px";
   }
   function apri(target) {
     chiudi(); const { el } = sceltaElementi(target); elCorrente = el; kCorrente = chiave(el);

@@ -1400,3 +1400,6 @@ v368: «Da imparare» è automatico. Un giro unico (studiaTutto) ogni mezz'ora a
 
 ## v369 — 12/12/2026 — Indietro unico come la Home Samsung
 v369: tasto Indietro con regola unica. Ogni Indietro chiude prima ciò che sta più in alto (popup, menu a pressione, galleria widget, fogli icone/layout/schermate/personalizza, modalità modifica, pannelli), poi risale la pila delle schermate visitate (Altro → Studio → Indietro torna ad Altro → Home), poi dalla Home «Vuoi chiudere l'app?». docs/indietro.js + navPila in app.js. Prova indietro.py (da Altro, da popup, da area, da modifica, pila lunga senza giri).
+
+## v370 — 12/12/2026 — Menu centrati, intestazione, niente lampi
+v370: regola unica di presentazione. Menu a pressione con intestazione «Stai modificando · <nome>» e azioni a riquadro; menu, sottomenu e popup/fogli si aprono centrati (mai laterali). Lampo bianco→blu: tolte le transizioni di colore/sfondo su chip, pulsanti, barra, card e body (restano solo i movimenti), e anche su elementi con colore/zoom dalla pressione lunga. Regole scritte in CLAUDE.md. Prova popup_centrati.py.
