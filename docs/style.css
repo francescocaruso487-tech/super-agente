@@ -1694,3 +1694,99 @@ body.compatto .top{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blu
 .cmd-riga{display:flex;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.12)}.cmd-riga:first-of-type{border-top:0}.cmd-riga .cmd-el{border-top:0;flex:1;min-width:0;text-align:left}
 .cmd-riga .cmd-q{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;display:grid;place-items:center;padding:0}
 .hm-es.hm-ws-barra{flex-wrap:wrap}
+
+/* ===== v355 PROPORZIONI: scala di Fibonacci (3·5·8·13·21·34·55·89) e rapporto aureo =====
+   Spazi: 5 · 8 · 13 · 21 · 34. Raggi: 8 · 13 · 21 · 34. Testo: 13 · 16 · 21 · 34 (ogni passo ≈ ×1,618 ogni due gradini). Altezze: 34 (compatto) · 55 (comodo) · 89 (scheda).
+   Le schede larghe stanno a 1 : 1,618; le icone sono SEMPRE centrate sull'asse del loro contenitore. */
+:root{--fb1:3px;--fb2:5px;--fb3:8px;--fb4:13px;--fb5:21px;--fb6:34px;--fb7:55px;--fb8:89px;--phi:1.618;
+  --sp1:5px;--sp2:8px;--sp3:13px;--sp4:21px;--sp5:34px;--r-s:8px;--r-m:13px;--r-l:21px;--r-xl:34px;
+  --f-s:calc(13px*var(--ts,1));--f-m:calc(16px*var(--ts,1));--f-l:calc(21px*var(--ts,1));--f-xl:calc(34px*var(--ts,1));--h-s:34px;--h-m:55px}
+/* allineamento ottico: ogni contenitore di icona ha la stessa forma e l'icona sta esattamente al centro */
+.ui-ic,.cmd-a>span,.hm-sc>span:first-child,.sm-ic{display:inline-grid!important;place-items:center;width:var(--h-m);height:var(--h-m);border-radius:var(--r-m);flex:none;line-height:0}
+.ui-ic .ic,.cmd-a>span .ic,.hm-sc>span:first-child .ic{display:block;margin:0;width:var(--fb5);height:var(--fb5)}
+html.ic-f-cerchio .ui-ic,html.ic-f-cerchio .cmd-a>span,html.ic-f-cerchio .hm-sc>span:first-child{border-radius:50%}
+html.ic-f-squircle .ui-ic,html.ic-f-squircle .cmd-a>span,html.ic-f-squircle .hm-sc>span:first-child{border-radius:34%}
+html.ic-f-quadrato .ui-ic,html.ic-f-quadrato .cmd-a>span,html.ic-f-quadrato .hm-sc>span:first-child{border-radius:8px}
+html[class*="ic-f-"] .ui-ic,html[class*="ic-f-"] .cmd-a>span,html[class*="ic-f-"] .hm-sc>span:first-child{background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.ic-mio{display:inline-grid;place-items:center;width:var(--fb5);height:var(--fb5);font-size:var(--fb5);line-height:1;object-fit:contain}
+.bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--fb2)}.bottom button .ic{display:block;margin:0}
+/* righe e schede: altezza 55, spazi 13/21 */
+.ui-riga{min-height:var(--h-m);gap:var(--sp3);padding:var(--sp3) var(--sp4)}
+.sk-ov .ass-comp,.sk-ov .bib-doc,.sk-ov .bib-r{padding:var(--sp3) var(--sp4);margin:var(--sp2) 0;border-radius:var(--r-m)}
+.sk-ov .mini,.sk-ov .chip{min-height:var(--h-s);padding:var(--fb3) var(--sp4)}
+.chip{min-height:var(--h-s);display:inline-flex;align-items:center;justify-content:center}
+.hm-w,.card{border-radius:var(--r-l)}.hm-w{padding:var(--sp4)}
+.sk-ov .sk-top{padding-inline:var(--sp4)}
+.sk-top b,.top b,.hero h1{line-height:1.236}
+/* scheda aurea: la larghezza è 1,618 volte l'altezza dove serve una forma fissa */
+.cmd-k{aspect-ratio:1.618/1;justify-content:center}
+.ui-gruppo{border-radius:var(--r-l)}
+/* ===== v355 layout alternativi per schermata (vedi layout.js) ===== */
+body[data-lay="griglia"][data-tab="home"] #home-box,body[data-lay="griglia"][data-tab="altro"] .ui-gruppo,body[data-lay="griglia"][data-tab="novita"] #lista-novita,body[data-lay="griglia"][data-tab="archivio"] #lista-archivio{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);align-items:start}
+body[data-lay="griglia"][data-tab="home"] #home-box>[data-hm-w="comando"],body[data-lay="griglia"][data-tab="home"] #home-box>[data-hm-w="barra"],body[data-lay="griglia"][data-tab="home"] #home-box>.hm-es,body[data-lay="griglia"][data-tab="home"] #home-box>*:not(.hm-w){grid-column:1/-1}
+body[data-lay="griglia"][data-tab="altro"] .ui-riga{flex-direction:column;align-items:flex-start;text-align:left;min-height:var(--fb8)}
+body[data-lay="lista"] .hm-w{padding:var(--sp3);border-radius:var(--r-m)}body[data-lay="lista"] .ui-riga{min-height:var(--h-s);padding:var(--fb3) var(--sp3)}body[data-lay="lista"] .ui-ic{width:var(--h-s);height:var(--h-s)}body[data-lay="lista"] .card{padding:var(--fb3) var(--sp3)}
+body[data-lay="grandi"] .hm-w,body[data-lay="grandi"] .card{padding:var(--sp5);border-radius:var(--r-xl)}body[data-lay="grandi"] .ui-riga{min-height:var(--fb8);padding:var(--sp4) var(--sp5)}body[data-lay="grandi"] .ui-ic{width:var(--fb7);height:var(--fb7)}body[data-lay="grandi"] #studio-box{--sp3:21px}
+body[data-lay="compatto"] .hm-w,body[data-lay="compatto"] .card{padding:var(--fb3);margin-bottom:var(--fb3);border-radius:var(--r-m)}body[data-lay="compatto"] #home-box{gap:var(--fb3)}body[data-lay="compatto"] .ui-riga{min-height:var(--h-s);padding:var(--fb2) var(--sp3)}body[data-lay="compatto"] .ui-ic{width:var(--h-s);height:var(--h-s)}body[data-lay="compatto"] #studio-box{--sp3:8px;--sp4:13px}
+body[data-lay="magazine"][data-tab="home"] #home-box,body[data-lay="magazine"][data-tab="novita"] #lista-novita,body[data-lay="magazine"][data-tab="archivio"] #lista-archivio,body[data-lay="magazine"][data-tab="altro"] .ui-gruppo{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);align-items:start}
+body[data-lay="magazine"] #home-box>*:first-child,body[data-lay="magazine"] #lista-novita>*:first-child,body[data-lay="magazine"] #lista-archivio>*:first-child,body[data-lay="magazine"] .ui-gruppo>*:first-child,body[data-lay="magazine"] #home-box>.hm-es{grid-column:1/-1}
+body[data-lay="magazine"] #lista-novita>*:first-child,body[data-lay="magazine"] #lista-archivio>*:first-child{font-size:1.15em}
+body[data-lay="colonne"][data-tab="home"] #home-box,body[data-lay="colonne"][data-tab="novita"] #lista-novita,body[data-lay="colonne"][data-tab="archivio"] #lista-archivio,body[data-lay="colonne"][data-tab="altro"] .ui-gruppo{display:block;column-count:2;column-gap:var(--sp3)}
+body[data-lay="colonne"] #home-box>*,body[data-lay="colonne"] #lista-novita>*,body[data-lay="colonne"] #lista-archivio>*,body[data-lay="colonne"][data-tab="altro"] .ui-riga{break-inside:avoid;margin-bottom:var(--sp3)}
+body[data-lay="colonne"][data-tab="home"] #home-box>.hm-es{column-span:all}
+/* pannelli in basso (icone, layout): stesso aspetto del pannello «Personalizza qui» */
+#ic-ov,#ly-ov{position:fixed;left:0;right:0;bottom:0;z-index:10040;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-top:1px solid color-mix(in srgb,var(--accent) 40%,transparent);color:var(--ink);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--e3);padding:var(--sp3) var(--sp4) calc(var(--sp3) + env(safe-area-inset-bottom,0px));max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:var(--sp2)}
+body.ic-on main,body.ic-on #app,body.ly-on main,body.ly-on #app{padding-bottom:48vh}
+.ly-modi{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:var(--sp2)}
+.ly-m{display:flex;flex-direction:column;align-items:center;gap:var(--fb2);padding:var(--sp3) var(--fb3);border:1.5px solid var(--line);border-radius:var(--r-m);background:var(--card);color:var(--ink);font:inherit;font-size:var(--f-s);font-weight:600}.ly-m small{color:var(--mute);font-weight:400;text-align:center}.ly-m.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.ly-p{display:grid;gap:3px;width:55px;height:34px;grid-template-columns:1fr 1fr}.ly-p b{background:color-mix(in srgb,var(--accent) 55%,var(--card));border-radius:3px}
+.ly-p-lista{grid-template-columns:1fr}.ly-p-lista b:nth-child(n+3){display:none}.ly-p-grandi{grid-template-columns:1fr}.ly-p-grandi b:nth-child(n+2){display:none}.ly-p-std{grid-template-columns:1fr}.ly-p-std b:nth-child(n+4){display:none}.ly-p-std b:first-child{opacity:.6}
+.ly-p-magazine b:first-child{grid-column:1/-1}.ly-p-compatto{grid-template-columns:1fr 1fr 1fr}.ly-p-colonne b:nth-child(odd){height:120%}
+.pp-voce.pp-ico{flex-direction:row;align-items:center;gap:var(--sp3)}.pp-i{display:inline-grid;place-items:center;width:var(--h-s);height:var(--h-s);border-radius:var(--r-s);background:color-mix(in srgb,var(--accent) 12%,var(--card));flex:none}.pp-i .ic{width:var(--fb5);height:var(--fb5);display:block}
+
+/* ===== v355 PANNELLI DI PERSONALIZZAZIONE (design OS): sezioni con titolo, cursori su griglia fissa, campioni rotondi, comandi segmentati ===== */
+#qui-ov,#ic-ov,#ly-ov,#sm-ov{max-height:42vh;padding-top:var(--fb3);gap:var(--sp3);text-align:left;overscroll-behavior:contain}
+body.qui-on main,body.qui-on #app,body.ic-on main,body.ly-on main{padding-bottom:44vh}
+.pn-man{display:block;width:55px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 22%,transparent);margin:0 auto var(--fb2)}
+#qui-ov .qui-t b,#ic-ov .qui-t b,#ly-ov .qui-t b{font-size:var(--f-l);letter-spacing:-.02em}
+.pn-sez{display:flex;flex-direction:column;gap:var(--sp2);padding:var(--sp3) var(--sp3);border-radius:var(--r-m);background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
+.pn-sez h4{margin:0;font-size:var(--f-s);font-weight:650;color:var(--mute);letter-spacing:.01em}
+/* cursori: etichetta (34% fissa) · barra · valore (55px a destra) — tutte le barre partono dallo stesso punto */
+.pn-r{display:grid!important;grid-template-columns:5.5em 1fr 3.6em;align-items:center;gap:var(--sp3);font-size:var(--f-m)}
+.pn-r>span{text-align:left}.pn-r output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:var(--f-s)}
+input[type=range].pn-sl{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent) var(--p,50%),color-mix(in srgb,var(--ink) 14%,transparent) var(--p,50%));border:0;padding:0;margin:0;min-height:0}
+input[type=range].pn-sl::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+input[type=range].pn-sl::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* campioni di colore: cerchi uguali da 34, anello quando scelto */
+.pn-sw{display:flex;flex-wrap:wrap;gap:var(--sp2)}
+.pn-c{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--c,var(--accent));box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.25);position:relative;flex:none}
+.pn-c.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c,var(--accent))}
+.pn-tema{background:conic-gradient(from 90deg,#2563eb,#7c3aed,#db2777,#ea580c,#16a34a,#0891b2,#2563eb)}
+/* comandi segmentati */
+.pn-seg{display:flex;gap:3px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pn-sg{flex:1;min-height:var(--h-s);border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-size:var(--f-s);font-weight:600;padding:0 var(--fb3)}
+.pn-sg.on{background:var(--card);box-shadow:var(--e1);color:var(--accent)}
+.pn-f{display:flex;gap:var(--sp2)}.pn-f input{flex:1;min-width:0}
+/* scorciatoie a schede */
+.pn-go{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp2)}
+.pn-go button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:var(--sp3);border:1px solid var(--vetro-bordo);border-radius:var(--r-m);background:var(--card);color:var(--ink);font:inherit;text-align:left;box-shadow:var(--e1)}
+.pn-go b{font-weight:650}.pn-go small{color:var(--mute);font-size:var(--f-s)}
+/* barra dei pulsanti fissa in fondo al pannello */
+.pn-az,#ic-ov .qui-az,#ly-ov .qui-az{position:sticky;bottom:calc(-1*var(--sp3));padding:var(--sp2) 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--card) 96%,transparent) 30%);justify-content:flex-end;gap:var(--sp2)}
+#qui-ov .lp-c,#ic-ov .lp-c,#ly-ov .lp-c{min-height:var(--h-s);padding:0 var(--sp4);border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--ink);font:inherit;font-weight:600}
+#qui-ov .lp-c.on,#ic-ov .lp-c.on,#ly-ov .lp-c.on{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#000));color:#fff;box-shadow:0 6px 16px -6px var(--accent)}
+/* layout di Altro: le aree (tessere) e le voci dentro un'area */
+body[data-lay="griglia"] .al-griglia{grid-template-columns:repeat(3,1fr)!important;gap:var(--sp2)!important}
+body[data-lay="lista"] .al-griglia,body[data-lay="grandi"] .al-griglia{grid-template-columns:1fr!important}
+body[data-lay="lista"] .al-tile{flex-direction:row!important;align-items:center;min-height:var(--h-m);padding:var(--sp2) var(--sp3)!important}
+body[data-lay="grandi"] .al-tile{min-height:var(--fb8);padding:var(--sp4)!important}
+body[data-lay="compatto"] .al-griglia{grid-template-columns:repeat(3,1fr)!important;gap:var(--fb3)!important}body[data-lay="compatto"] .al-tile{padding:var(--fb3)!important}
+body[data-lay="magazine"] .al-griglia{grid-template-columns:1fr 1fr!important}body[data-lay="magazine"] .al-tile:first-child{grid-column:1/-1}
+body[data-lay="colonne"] .al-griglia{grid-template-columns:1fr 1fr!important}
+
+/* v355 intestazione: il nome della schermata sta SOLO in alto (barra), il titolone sotto sparisce così non si sovrappongono */
+.hero h1{display:none}
+.hero{min-height:0;padding:var(--fb3) var(--sp4) var(--fb4)}
+.hero .sub{margin-top:0;color:var(--mute)}
+.hero{margin-top:0!important}
+.cmd-kpi{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cmd-k{min-width:0;aspect-ratio:auto!important;align-items:flex-start}.cmd-k span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}

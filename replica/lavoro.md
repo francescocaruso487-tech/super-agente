@@ -1355,3 +1355,6 @@ v353: stile a schede per i pannelli di Altro, popup.js (conferme, fogli, avvisi)
 
 ## v354 — 12/12/2026 — Liste di scelte, Home rifinita, titolo in alto
 v354: scelte.js (segmenti/a capo/foglio con ricerca), Home: contatori leggibili, Adesso raggruppato con Fatto/Rinvia, menu layout; titolo sempre visibile; test aggiornati.
+
+## v355 — 12/12/2026 — Icone tue, layout, pannelli e proporzioni
+v355: icone-mie.js, layout.js, pannello Personalizza rifatto, scala di Fibonacci, intestazione corretta.

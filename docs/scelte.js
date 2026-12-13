@@ -5,7 +5,7 @@
    Le soglie e la modalità si cambiano da Aspetto → Gesti e schede → «Liste di scelte» (con «Ripristina»). I chip originali restano al loro posto (nascosti nel caso «foglio»):
    il tocco sul foglio li preme davvero, quindi ogni schermata continua a funzionare come prima. */
 (function () {
-  const ROWS = ".chips,.sotto,.nicchie,.profbar,.ass-fig,.ass-ctabs,.hm-es,.mp-anni-l";
+  const ROWS = ".al-rec,.chips,.sotto,.nicchie,.profbar,.ass-fig,.ass-ctabs,.hm-es,.mp-anni-l";
   const K = "scelte_cfg", KR = "scelte_rec";
   const DEF = () => ({ modo: "auto", seg: 4, wrap: 14 });
   const cfg = () => { try { return Object.assign(DEF(), JSON.parse(localStorage.getItem(K) || "{}")); } catch (e) { return DEF(); } };
@@ -22,7 +22,7 @@
     const F = figli(r), n = F.length; r.classList.remove("sc-seg", "sc-wrap", "sc-scroll", "sc-nasc");
     let pk = r.previousElementSibling; if (pk && !pk.classList.contains("sc-pick")) pk = null;
     if (n < 2) { if (pk) pk.remove(); return; }
-    const m = modoDi(n); if (m !== "foglio") { if (pk) pk.remove(); r.classList.add("sc-" + m); return; }
+    let m = r.classList.contains("al-rec") ? "wrap" : modoDi(n); if (m === "seg" && F.reduce((t, c) => t + testo(c).length, 0) > 26) m = "wrap"; if (m !== "foglio") { if (pk) pk.remove(); r.classList.add("sc-" + m); return; }
     r.classList.add("sc-nasc"); const att = F.find(attivo), et = att ? testo(att) : "Scegli…";
     if (!pk) { pk = document.createElement("button"); pk.type = "button"; pk.className = "sc-pick"; r.parentNode.insertBefore(pk, r); }
     const h = `<span class="sc-v">${esc(et.slice(0, 40))}</span><small>${n} voci</small><i aria-hidden="true">▾</i>`; if (pk.innerHTML !== h) pk.innerHTML = h;

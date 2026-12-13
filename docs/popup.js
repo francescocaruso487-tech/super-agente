@@ -45,7 +45,7 @@
       const disegna = () => {
         const q = norm(C ? C.value : ""), ok = V.filter((v) => !q || norm(v.nome + " " + (v.nota || "") + " " + (v.gruppo || "")).includes(q));
         const gr = {}; ok.filter((v) => !q && v.rec).forEach((v) => { (gr["Recenti"] = gr["Recenti"] || []).push(v); }); ok.forEach((v) => { const g = v.gruppo || ""; (gr[g] = gr[g] || []).push(v); });
-        L.innerHTML = Object.keys(gr).map((g) => `${g ? `<small class="pp-gr">${esc(g)}</small>` : ""}${gr[g].map((v) => `<button class="pp-voce${v.attivo ? " pp-on" : ""}" data-pp="${esc(v.id)}"><b>${esc(v.nome)}</b>${v.nota ? `<small>${esc(v.nota)}</small>` : ""}</button>`).join("")}`).join("") || `<p class="pp-vuoto">Nessun risultato.</p>`;
+        L.innerHTML = Object.keys(gr).map((g) => `${g ? `<small class="pp-gr">${esc(g)}</small>` : ""}${gr[g].map((v) => `<button class="pp-voce${v.attivo ? " pp-on" : ""}${v.ico ? " pp-ico" : ""}" data-pp="${esc(v.id)}">${v.ico ? `<span class="pp-i">${v.ico}</span>` : ""}<b>${esc(v.nome)}</b>${v.nota ? `<small>${esc(v.nota)}</small>` : ""}</button>`).join("")}`).join("") || `<p class="pp-vuoto">Nessun risultato.</p>`;
       };
       disegna(); if (C) C.addEventListener("input", disegna);
     });

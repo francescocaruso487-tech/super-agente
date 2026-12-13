@@ -92,7 +92,7 @@
       const { A } = sceltaElementi(e);
       menu.innerHTML = `<b class="lp-t">${esc(((e.getAttribute("aria-label") || e.textContent || "Elemento").trim().replace(/\s+/g, " ")).slice(0, 38))}</b>` +
         A.map((a, i) => `<button class="lp-b${a[2] ? " lp-peg" : ""}" data-lp-a="${i}">${esc(a[0])}</button>`).join("") +
-        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
+        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}${window.IconeMie && window.IconeMie.holder(e) ? `<button class="lp-b" data-lp-ico>Cambia questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-lay>Layout di questa schermata…</button><button class="lp-b" data-lp-icst>Stile di tutte le icone…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
         (Modifica_ok(e) ? `<button class="lp-b" data-lp-mod>Sposta e ridimensiona la schermata</button>` : "") +
         `<button class="lp-b" data-lp-info>Informazioni</button>`;
       menu._A = A;
@@ -142,7 +142,7 @@
   document.addEventListener("contextmenu", (e) => { if (attivo() && menu) e.preventDefault(); }, true);
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-gx-giu],#lp-menu [data-lp-gx-sx],#lp-menu [data-lp-gx-dx],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
+    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-ico],#lp-menu [data-lp-lay],#lp-menu [data-lp-icst],#lp-menu [data-lp-gx-giu],#lp-menu [data-lp-gx-sx],#lp-menu [data-lp-gx-dx],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
     const d = b.dataset, k = kCorrente;
     if (d.lpA != null) { const a = menu._A[+d.lpA], el = elCorrente; chiudi(); if (a) a[1](el); return; }
     if (d.lpPers != null) { disegna("pers"); return; }
@@ -152,6 +152,9 @@
     if (d.lpIcg != null) { Gesti.impostaIcona(menu._ic, "ic", d.lpIcg); disegna("ic"); return; }
     for (const dir of ["giu", "sx", "dx"]) { const v = d["lpGx" + dir[0].toUpperCase() + dir.slice(1)]; if (v != null) { Gesti.impostaIcona(menu._ic, dir, v); disegna("ic"); return; } }
     if (d.lpIcb != null) { Gesti.impostaIcona(menu._ic, "ib", d.lpIcb); disegna("ic"); return; }
+    if (d.lpIco != null) { const el = elCorrente; chiudi(); window.IconeMie.scegli(el); return; }
+    if (d.lpLay != null) { chiudi(); window.Layout.apri(); return; }
+    if (d.lpIcst != null) { chiudi(); window.IconeMie.apri(); return; }
     if (d.lpQui != null) { chiudi(); apriQui(); return; }
     if (d.lpTutto != null) { chiudi(); if (window.Aspetto) Aspetto.apri(); return; }
     if (d.lpMod != null) { const tab = (elCorrente.closest("#tab-novita") ? "novita" : elCorrente.closest("#tab-archivio") ? "archivio" : "studio"); chiudi(); Modifica.entra(tab); return; }
@@ -178,15 +181,13 @@
     const a = aspLeggi(), k = areaCorrente();
     a.ts = a.ts || {}; a.d = a.d || {}; a.col = a.col || {};
     const ts = +a.ts[k] || 1, d = +a.d[k] || 1, h = a.col[k];
-    return `<div class="qui-t"><b>Personalizza: ${esc(NOMI_AREA[k] || k)}</b><small>Le modifiche si vedono subito qui sopra</small></div>
-      <label>Testo <input type="range" min="0.8" max="1.4" step="0.05" value="${ts}" data-qui-ts><small>${Math.round(ts * 100)}%</small></label>
-      <label>Spazi <input type="range" min="0.8" max="1.4" step="0.05" value="${d}" data-qui-d><small>${Math.round(d * 100)}%</small></label>
-      <label>Icone <input type="range" min="0.8" max="1.5" step="0.1" value="${a.ico || 1}" data-qui-ico><small>${Math.round((a.ico || 1) * 100)}%</small></label>
-      <label>Angoli <input type="range" min="0.4" max="1.5" step="0.1" value="${a.r == null ? 1 : a.r}" data-qui-r><small>${Math.round((a.r == null ? 1 : a.r) * 100)}%</small></label>
-      <div class="qui-c"><input id="qui-desc" placeholder="Descrivi il tuo stile: «scuro, grande, verde»" maxlength="120" style="flex:1;min-width:0;border:1px solid var(--line,#ccd);border-radius:10px;padding:8px;font:inherit"><button class="lp-c" data-qui-desc>Applica lo stile</button></div><small data-qui-descm class="lp-n">${esc(qMsg)}</small>
-      <div class="qui-c">${SWQ.map(([t, x]) => `<button class="lp-c${h === x ? " on" : ""}" data-qui-h="${x}" style="border-left:6px solid hsl(${x} 70% 40%)">${t}</button>`).join("")}<button class="lp-c${h == null ? " on" : ""}" data-qui-h="">Tema</button></div>
-      <div class="qui-c">${Modifica_tab(k) ? `<button class="lp-c" data-qui-mod>Sposta e ridimensiona i blocchi</button>` : ""}<button class="lp-c" data-qui-tutto>Tutte le impostazioni…</button></div>
-      <div class="qui-az"><button class="lp-c" data-qui-ann>Annulla</button><button class="lp-c" data-qui-rip>Ripristina</button><button class="lp-c on" data-qui-ok>Applica</button></div>`;
+    const rg = (lab, attr, min, max, step, v) => { const pc = Math.round(((v - min) / (max - min)) * 100); return `<label class="pn-r"><span>${lab}</span><input type="range" class="pn-sl" min="${min}" max="${max}" step="${step}" value="${v}" ${attr} style="--p:${pc}%"><output>${Math.round(v * 100)}%</output></label>`; };
+    return `<i class="pn-man" aria-hidden="true"></i><div class="qui-t"><b>Personalizza: ${esc(NOMI_AREA[k] || k)}</b><small>Le modifiche si vedono subito qui sopra</small></div>
+      <div class="pn-sez"><h4>Aspetto</h4>${rg("Testo", "data-qui-ts", 0.8, 1.4, 0.05, ts)}${rg("Spazi", "data-qui-d", 0.8, 1.4, 0.05, d)}${rg("Icone", "data-qui-ico", 0.8, 1.5, 0.1, a.ico || 1)}${rg("Angoli", "data-qui-r", 0.4, 1.5, 0.1, a.r == null ? 1 : a.r)}</div>
+      <div class="pn-sez"><h4>Colore</h4><div class="pn-sw">${SWQ.map(([t, x]) => `<button class="pn-c${h === x ? " on" : ""}" data-qui-h="${x}" aria-label="${t}" title="${t}" style="--c:hsl(${x} 70% 45%)"></button>`).join("")}<button class="pn-c pn-tema${h == null ? " on" : ""}" data-qui-h="" aria-label="Del tema" title="Del tema"></button></div></div>
+      <div class="pn-sez"><h4>Descrivi lo stile</h4><div class="pn-f"><input id="qui-desc" placeholder="«scuro, grande, verde»" maxlength="120"><button class="lp-c on" data-qui-desc>Applica</button></div><small data-qui-descm class="lp-n">${esc(qMsg)}</small></div>
+      <div class="pn-sez"><h4>Altro</h4><div class="pn-go"><button data-qui-icone><b>Icone</b><small>stile, forma, colore</small></button><button data-qui-layout><b>Layout</b><small>griglia, lista, magazine…</small></button>${Modifica_tab(k) ? `<button data-qui-mod><b>Blocchi</b><small>sposta e ridimensiona</small></button>` : ""}<button data-qui-tutto><b>Tutto</b><small>tutte le impostazioni</small></button></div></div>
+      <div class="qui-az pn-az"><button class="lp-c" data-qui-ann>Annulla</button><button class="lp-c" data-qui-rip>Ripristina</button><button class="lp-c on" data-qui-ok>Applica</button></div>`;
   }
   // ---- ✨ Descrivi il tuo stile (v349, idea da «Nova Agents»): parole chiave subito, senza IA; se non basta, l'IA propone e noi controlliamo i valori ----
   const COLORI = { verde: 145, blu: 215, azzurro: 195, rosso: 5, viola: 265, rosa: 335, arancio: 25, arancione: 25, acqua: 185, turchese: 185, grafite: 220, giallo: 45 };
@@ -237,13 +238,15 @@
   document.addEventListener("input", (e) => {
     const t = e.target; if (!t.closest || !t.closest("#qui-ov")) return; const a = aspLeggi(), k = areaCorrente(); a.ts = a.ts || {}; a.d = a.d || {};
     if ("quiTs" in t.dataset) a.ts[k] = +t.value; else if ("quiD" in t.dataset) a.d[k] = +t.value; else if ("quiIco" in t.dataset) a.ico = +t.value; else if ("quiR" in t.dataset) a.r = +t.value; else return;
-    aspScrivi(a); const sm = t.parentElement.querySelector("small"); if (sm) sm.textContent = Math.round(+t.value * 100) + "%";
+    aspScrivi(a); const sm = t.parentElement.querySelector("output,small"); if (sm) sm.textContent = Math.round(+t.value * 100) + "%"; t.style.setProperty("--p", Math.round(((+t.value - +t.min) / (+t.max - +t.min)) * 100) + "%");
   });
   document.addEventListener("click", (e) => {
     if (e.target.closest && e.target.closest("[data-qui-desc]")) { const v = ($("#qui-desc") || {}).value || ""; if (!v.trim()) return; qMsg = "Cerco le impostazioni…"; rinfresca(); descrivi(v).then((r) => { if (r) { qMsg = "Applicato (" + (r.via === "IA" ? "con l'IA" : "dalle parole") + "): guarda l'anteprima, poi Applica o Annulla."; applicaStile(r.P); } else { qMsg = "Non ho capito lo stile: prova con parole come «scuro», «grande», «verde», «compatto»."; rinfresca(); } }); return; }
-    const b = e.target.closest && e.target.closest("#btn-qui,[data-qui-h],[data-qui-ok],[data-qui-ann],[data-qui-rip],[data-qui-mod],[data-qui-tutto]"); if (!b) return;
+    const b = e.target.closest && e.target.closest("#btn-qui,[data-qui-h],[data-qui-icone],[data-qui-layout],[data-qui-ok],[data-qui-ann],[data-qui-rip],[data-qui-mod],[data-qui-tutto]"); if (!b) return;
     if (b.id === "btn-qui") { if ($("#qui-ov")) chiudiQui(true); else apriQui(); return; }
     const d = b.dataset, k = areaCorrente();
+    if (d.quiIcone != null) { chiudiQui(false); window.IconeMie && window.IconeMie.apri(); return; }
+    if (d.quiLayout != null) { chiudiQui(false); window.Layout && window.Layout.apri(); return; }
     if (d.quiOk != null) { chiudiQui(false); return; }
     if (d.quiAnn != null) { chiudiQui(true); return; }
     if (d.quiMod != null) { chiudiQui(false); Modifica.entra(k); return; }
