@@ -6,7 +6,7 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, nat: true, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, nat: true, lp: true, lpms: 550, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
@@ -76,7 +76,7 @@
     const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
-    document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("nat-on", a.nat !== false); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
+    document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("nat-on", a.nat !== false); document.body.classList.toggle("lp-on", a.lp !== false && a.nat !== false); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
   }
   function importa(txt) { try { const m = String(txt || "").trim().match(/^SAI1:([A-Za-z0-9+/=]+)$/); if (!m) throw new Error("x"); const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (!o || typeof o !== "object" || !o.ts) throw new Error("x"); salva(Object.assign(VUOTO(), o)); applica(); S2.msg = "Impostazioni importate."; } catch (e) { S2.msg = "Il testo non è valido: deve iniziare con SAI1:"; } render(); }
   async function foto(file) { const b = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.6); }
@@ -120,6 +120,9 @@
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Colore della barra in basso</b><div class="hm-es">${SW.map(([t, h]) => `<button class="chip${a.barH === h ? " on" : ""}" data-asp-barh2="${h}" style="border-left:6px solid hsl(${h} 70% 40%)">${t}</button>`).join("")}<button class="chip${a.barH == null ? " on" : ""}" data-asp-barh2="">Come il tema</button></div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Extra</b>
         <label class="ass-chk"><input type="checkbox" data-asp-rete${a.rete ? " checked" : ""}> Indicatore di rete in alto (tipo e velocità)</label>
+        <label class="ass-chk"><input type="checkbox" data-asp-lp${a.lp !== false ? " checked" : ""}> Menu a pressione lunga (tieni premuto su un elemento: azioni e «Personalizza»)</label>
+        <label class="ass-nota">Durata della pressione: ${a.lpms || 550} ms <input type="range" min="300" max="1200" step="50" value="${a.lpms || 550}" data-asp-lpms style="width:100%"></label>
+        <button class="chip" data-asp-lpreg>Regole per elemento (${Object.keys((window.Pressione && Pressione.reg()) || {}).length})</button>
         <label class="ass-chk"><input type="checkbox" data-asp-gesti${a.gesti ? " checked" : ""}> Maniglie ai bordi: sinistra = Indietro, destra = Home</label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Condividi le tue impostazioni (come le Routines)</b>
         <div class="hm-es"><button class="chip" data-asp-copia>Copia come testo</button><button class="chip" data-asp-incolla>Incolla da testo</button></div>${S2.msg ? `<small class="ass-nota">${esc(S2.msg)}</small>` : ""}</div>
@@ -137,7 +140,7 @@
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
-    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); if (window.Pressione) Pressione.ripristinaTutte(); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
     const mv = (arr, tutti, id, dir) => { const L = ordina(tutti.map((x) => (Array.isArray(x) ? x : [x.id])), arr).map((x) => x[0]); const i = L.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= L.length) return arr; [L[i], L[j]] = [L[j], L[i]]; return L; };
     if (t.matches("[data-asp-bar]")) { const [k, d] = t.dataset.aspBar.split(":"); a.bord = mv(a.bord, BAR, k, +d); salva(a); applica(); render(); return; }
@@ -164,6 +167,7 @@
     if (t.dataset.aspTs) { a.ts[t.dataset.aspTs] = +t.value; salva(a); applica(); const s = t.parentElement.querySelector("small"); if (s) s.textContent = Math.round(+t.value * 100) + "%"; }
     else if ("aspR" in t.dataset) { a.r = +t.value; salva(a); applica(); }
     else if ("aspIco" in t.dataset) { a.ico = +t.value; salva(a); applica(); }
+    else if ("aspLpms" in t.dataset) { a.lpms = +t.value; salva(a); }
   });
   document.addEventListener("change", (e) => {
     const t = e.target; if (!t.closest || !t.closest("#asp-ov")) return; const a = leggi();
@@ -177,9 +181,10 @@
     else if ("aspContr" in t.dataset) { a.contr = t.checked; salva(a); applica(); }
     else if ("aspFermo" in t.dataset) { a.fermo = t.checked; salva(a); applica(); }
     else if ("aspFoto" in t.dataset && t.files && t.files[0]) { foto(t.files[0]).then((u) => { try { localStorage.setItem("aspetto_sf", u); a.sf = "foto"; salva(a); applica(); render(); } catch (x) { /* memoria piena */ } }).catch(() => {}); }
-    else if ("aspIco" in t.dataset) render();
+    else if ("aspIco" in t.dataset || "aspLpms" in t.dataset) render();
     else if ("aspCls" in t.dataset) { a.cls = t.checked; salva(a); applica(); }
     else if ("aspNat" in t.dataset) { a.nat = t.checked; salva(a); applica(); }
+    else if ("aspLp" in t.dataset) { a.lp = t.checked; salva(a); applica(); document.body.classList.toggle("lp-on", a.lp !== false && a.nat !== false); }
     else if ("aspR" in t.dataset) render();
   });
   // il tema può cambiare la dimensione base del testo: si riapplica

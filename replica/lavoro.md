@@ -1325,3 +1325,6 @@ v343: plugin nativo Monitor (batteria con temperatura, caldo, RAM, spazio, tempo
 
 ## v344 — 12/12/2026 — Regole da app Android
 v344: comportamento da app Android (niente selezione/menu del tasto lungo fuori da campi, chat, documenti; pizzico solo mappa/3D/documenti; overscroll spento; interruttore in Personalizza tutto), debug WebView spento (nuovo APK), Radar con Gitea, versione web nel Monitor, valutazione Riepilogo 2.0 in replica/valutazione-riepilogo-2.md.
+
+## v345 — 12/12/2026 — Pressione lunga e Personalizza qui
+v345: menu a pressione lunga (azioni dell'elemento + Personalizza elemento con regole salvate e ripristino singolo, durata regolabile, vibrazione), pannello «Personalizza qui» con anteprima dal vivo e Applica/Annulla/Ripristina (tasto in alto), la chat si seleziona dal menu.

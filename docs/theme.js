@@ -91,7 +91,8 @@
   // v344: niente menu del tasto lungo (copia/condividi immagine, apri link) fuori dalle eccezioni, come nelle app Android
   document.addEventListener("contextmenu", (e) => {
     if (!document.body.classList.contains("nat-on")) return;
-    if (e.target && e.target.closest && e.target.closest("input,textarea,[contenteditable=true],.msg,.sel-ok,pre,code,.ass-fdoc-testo,.nr-testo,#bk-codice")) return;
+    if (e.target && e.target.closest && e.target.closest("input,textarea,[contenteditable=true],.sel-ok,pre,code,.ass-fdoc-testo,.nr-testo,#bk-codice,.lp-sel")) return;
+    if (!document.body.classList.contains("lp-on") && e.target.closest && e.target.closest(".msg")) return;
     e.preventDefault();
   });
   mq.addEventListener("change", () => applica(get()));

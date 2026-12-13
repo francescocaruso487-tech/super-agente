@@ -1496,6 +1496,21 @@ body:not(.asp-classico) .ass-campo{border-radius:16px}
    Eccezioni selezionabili: campi di testo, chat (.msg), documenti e testi di lettura (.sel-ok, pre, code, .ass-fdoc, .bib-r) */
 html,body{overscroll-behavior:none}
 body.nat-on{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-body.nat-on input,body.nat-on textarea,body.nat-on [contenteditable=true],body.nat-on .msg,body.nat-on .msg *,body.nat-on .sel-ok,body.nat-on .sel-ok *,body.nat-on pre,body.nat-on code,body.nat-on .ass-fdoc-testo,body.nat-on .nr-testo,body.nat-on #bk-codice{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body.nat-on input,body.nat-on textarea,body.nat-on [contenteditable=true],body.nat-on:not(.lp-on) .msg,body.nat-on:not(.lp-on) .msg *,body.nat-on .lp-sel,body.nat-on .lp-sel *,body.nat-on .sel-ok,body.nat-on .sel-ok *,body.nat-on pre,body.nat-on code,body.nat-on .ass-fdoc-testo,body.nat-on .nr-testo,body.nat-on #bk-codice{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body.nat-on img,body.nat-on a,body.nat-on svg{-webkit-user-drag:none;-webkit-touch-callout:none}
 body.nat-on .vis-c,body.nat-on .ol-viewport,body.nat-on .bim-c{-webkit-user-select:none;user-select:none}
+
+/* v345 menu a pressione lunga e pannello «Personalizza qui» */
+.lp-off{display:none!important}
+#lp-menu{position:fixed;z-index:10050;background:var(--card,#fff);color:var(--ink,#1b2333);border-radius:18px;box-shadow:0 8px 30px #0004;padding:8px;display:flex;flex-direction:column;gap:2px;max-height:70vh;overflow:auto;animation:lpIn .16s ease both}
+@keyframes lpIn{from{opacity:0;transform:scale(.94)}}
+#lp-menu .lp-t{padding:6px 10px;font-size:calc(13px*var(--ts,1));opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lp-menu small{padding:4px 10px 0;opacity:.65}.lp-n{padding:6px 10px;margin:0;font-size:calc(13px*var(--ts,1));opacity:.8}
+.lp-b{border:0;background:none;color:inherit;font:inherit;font-size:calc(15px*var(--ts,1));text-align:left;padding:11px 12px;border-radius:12px;cursor:pointer}.lp-b:active,.lp-b:hover{background:var(--accent-soft,#eef)}.lp-peg{color:#b42318}
+.lp-r{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px}.lp-r input{flex:1;min-width:0;border:1px solid var(--line,#ccd);border-radius:10px;padding:8px;font:inherit}
+.lp-c{border:1px solid var(--line,#ccd);background:var(--card,#fff);color:inherit;font:inherit;font-size:calc(13px*var(--ts,1));padding:7px 11px;border-radius:999px;cursor:pointer}.lp-c.on{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+#qui-ov{position:fixed;left:0;right:0;bottom:0;z-index:10040;background:var(--card,#fff);color:var(--ink,#1b2333);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0003;padding:12px 14px calc(12px + env(safe-area-inset-bottom));max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#qui-ov .qui-t{display:flex;flex-direction:column}#qui-ov .qui-t small{opacity:.65}
+#qui-ov label{display:flex;align-items:center;gap:10px;font-size:calc(14px*var(--ts,1))}#qui-ov label input{flex:1}#qui-ov label small{width:44px;text-align:right}
+.qui-c{display:flex;flex-wrap:wrap;gap:6px}.qui-az{display:flex;gap:8px;justify-content:flex-end}
+body.qui-on main,body.qui-on #app{padding-bottom:46vh}
