@@ -59,5 +59,8 @@
   const avvia = () => { for (const tab of Object.keys(TABS)) { const c = $(TABS[tab][0]); if (c) try { new MutationObserver(riap).observe(c, { childList: true }); } catch (e) { /* senza osservatore si riapplica ai cambi di scheda */ } } applica(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
   document.addEventListener("click", () => setTimeout(applica, 200));
-  window.Modifica = { entra, esci, applica, chiavi, conf, _stato: () => ({ edit, sel }) };
+  // trascinamento diretto (trascina.js): ordine nuovo dei blocchi, dall'alto in basso
+  const chiaveDi = (tab, el) => chiave(el, blocchi(tab).indexOf(el));
+  const riordina = (tab, K) => aggiorna(tab, (cf) => { cf.ord = K.slice(); });
+  window.Modifica = { chiaveDi, riordina, tabs: TABS, entra, esci, applica, chiavi, conf, _stato: () => ({ edit, sel }) };
 })();

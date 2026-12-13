@@ -126,6 +126,7 @@
         <label class="ass-chk"><input type="checkbox" data-asp-rete${a.rete ? " checked" : ""}> Indicatore di rete in alto (tipo e velocità)</label>
         <label class="ass-chk"><input type="checkbox" data-asp-amoled${a.amoled ? " checked" : ""}> Nero puro (AMOLED) nel tema scuro: risparmia batteria sullo schermo OLED</label>
         <label class="ass-nota">Trasparenza delle schede: ${Math.round((a.trasp || 1) * 100)}% <input type="range" min="0.5" max="1" step="0.05" value="${a.trasp || 1}" data-asp-trasp style="width:100%"></label>
+        <label class="ass-chk"><input type="checkbox" data-asp-drag${localStorage.getItem("trascina_off") === "true" ? "" : " checked"}> Trascinamento: tieni premuto e trascina per spostare riquadri, tessere e icone</label>
         <label class="ass-chk"><input type="checkbox" data-asp-lp${a.lp !== false ? " checked" : ""}> Menu a pressione lunga (tieni premuto su un elemento: azioni e «Personalizza»)</label>
         <label class="ass-nota">Durata della pressione: ${a.lpms || 550} ms <input type="range" min="300" max="1200" step="50" value="${a.lpms || 550}" data-asp-lpms style="width:100%"></label>
         <button class="chip" data-gs-apri>Gesti, effetti e badge…</button> <button class="chip" data-asp-lpreg>Regole per elemento (${Object.keys((window.Pressione && Pressione.reg()) || {}).length})</button>
@@ -142,11 +143,11 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-fw],#asp-ov [data-asp-num],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-vel],#asp-ov [data-asp-barh2],#asp-ov [data-asp-copia],#asp-ov [data-asp-incolla],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-fw],#asp-ov [data-asp-drag],#asp-ov [data-asp-num],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-vel],#asp-ov [data-asp-barh2],#asp-ov [data-asp-copia],#asp-ov [data-asp-incolla],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
-    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); if (window.Pressione) Pressione.ripristinaTutte(); localStorage.removeItem("gesti_cfg"); if (window.Gesti) Gesti.applica(); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
+    if (t.matches("[data-asp-reset]")) { localStorage.removeItem("trascina_off"); localStorage.removeItem("aspetto"); localStorage.removeItem("aspetto_sf"); localStorage.removeItem("home_sz"); localStorage.removeItem("home_sc"); if (window.Pressione) Pressione.ripristinaTutte(); localStorage.removeItem("gesti_cfg"); if (window.Gesti) Gesti.applica(); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
     const mv = (arr, tutti, id, dir) => { const L = ordina(tutti.map((x) => (Array.isArray(x) ? x : [x.id])), arr).map((x) => x[0]); const i = L.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= L.length) return arr; [L[i], L[j]] = [L[j], L[i]]; return L; };
     if (t.matches("[data-asp-bar]")) { const [k, d] = t.dataset.aspBar.split(":"); a.bord = mv(a.bord, BAR, k, +d); salva(a); applica(); render(); return; }
@@ -161,6 +162,7 @@
     if (t.matches("[data-asp-bordi]")) { a.bordi = +t.dataset.aspBordi; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-cols]")) { a.cols = +t.dataset.aspCols; salva(a); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-sf]")) { a.sf = t.dataset.aspSf; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-drag]")) { if (t.checked) localStorage.removeItem("trascina_off"); else localStorage.setItem("trascina_off", "true"); return; }
     if (t.matches("[data-asp-fw]")) { a.fw = +t.dataset.aspFw; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-num]")) { a.num = !a.num; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-fnt]")) { a.fnt = t.dataset.aspFnt; salva(a); applica(); render(); return; }
