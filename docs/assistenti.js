@@ -654,7 +654,21 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     if (opz.chatD && !opz.sistema && get("ass_riservato", false)) return rispondiRiservato(domanda, opz);
     // 🔀 v371 motore a tre modalità (Internet / Locale / Senza restrizioni) scelto da Francesco per area; i lavori automatici restano Internet con verifica web
     const mo = window.Motore ? window.Motore.perChiamata(opz) : "internet"; let notaMotore = "";
-    if (mo !== "internet") {
+    if (mo === "locale" && !(opz.parti && opz.parti.some((x) => x.file_data || x.inline_data))) {
+      // v378 GARA (come tra gli agenti): se il modello del telefono non risponde in 15 secondi parte subito anche Internet, vince chi arriva prima
+      const loc = rispondiMotore(domanda, opz, mo).catch(() => null), LENTO = {}, p1 = await Promise.race([loc, new Promise((r) => setTimeout(() => r(LENTO), 15000))]);
+      if (p1 && p1 !== LENTO) return p1;
+      if (p1 === LENTO) {
+        const net = rispondiGemini(domanda, opz).then((r) => ({ r })).catch((err) => ({ err })), l2 = loc.then((r) => (r ? { r, loc: true } : new Promise(() => {})));
+        const w = await Promise.race([net, l2]);
+        if (w.loc) return w.r;
+        if (w.err) { const r2 = await loc; if (r2) return r2; throw w.err; }
+        if (window.Locale && Locale.ferma) Locale.ferma();
+        if (w.r && typeof w.r.testo === "string") w.r.testo = "⚡ _Il modello del telefono era lento: ha risposto prima Internet._\n\n" + w.r.testo;
+        return w.r;
+      }
+      notaMotore = "ℹ️ _Nessun modello locale pronto (oppure la richiesta ha allegati): ho usato Internet. Scarica e attiva i modelli in «IA sul telefono»._\n\n";
+    } else if (mo !== "internet") {
       let rm = null; try { rm = await rispondiMotore(domanda, opz, mo); } catch (er) { rm = null; }
       if (rm) return rm;
       notaMotore = `ℹ️ _${mo === "libero" ? "Nessun modello senza restrizioni pronto" : "Nessun modello locale pronto"} (oppure la richiesta ha allegati): ho usato Internet. Scarica e attiva i modelli in «IA sul telefono»._\n\n`;
@@ -687,8 +701,9 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const sis = `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`;
     passo(modo === "libero" ? "🔓 Risponde un modello senza restrizioni del telefono…" : "📱 Risponde l'IA del telefono…");
     const r = await generaLoc((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda + bib, sis, modo); if (!r) return null;
+    const salt = (r.saltati || []).length ? ` ⏭️ Saltati perché lenti: ${r.saltati.join("; ")}.` : "";
     const perche = r.ruolo ? ` scelto per «${(window.Locale.staffetta.ruoli.find((x) => x.k === r.ruolo) || {}).nome || r.ruolo}»` : "";
-    return { testo: `${modo === "libero" ? "🔓" : "📱"} _Risposta del modello ${r.nome}${perche}: gira nel telefono, senza ricerca web${modo === "libero" ? " e senza filtri" : ""}. Ricontrolla norme, numeri e scadenze._\n\n` + r.testo, modello: "telefono · " + r.nome, trovati: vuoto };
+    return { testo: `${modo === "libero" ? "🔓" : "📱"} _Risposta del modello ${r.nome}${perche}: gira nel telefono, senza ricerca web${modo === "libero" ? " e senza filtri" : ""}.${salt} Ricontrolla norme, numeri e scadenze._\n\n` + r.testo, modello: "telefono · " + r.nome, trovati: vuoto };
   }
   async function rispondiRiservato(domanda, opz) {
     const vuoto = { news: [], atti: [], bandi: [] };
@@ -6957,7 +6972,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-invia]")) { invia(($("#ass-in") || {}).value); return; }
     const es = t.closest("[data-ass-es]");
     if (es) { invia(es.dataset.assEs); return; }
-    if (t.closest("[data-ass-stop]")) { A.annullato = true; if (A.ctrl) A.ctrl.abort(); (A.ctrls || []).forEach((c) => c.abort()); return; }
+    if (t.closest("[data-ass-stop]")) { A.annullato = true; if (window.Locale && Locale.ferma) Locale.ferma(); if (A.ctrl) A.ctrl.abort(); (A.ctrls || []).forEach((c) => c.abort()); return; }
     if (t.closest("[data-ass-imp]")) { A.okChiavi = ""; A.impost = true; aggiorna(); return; }
     if (t.closest("[data-ass-provavoce]")) { zitto(); const f = figura(); leggi(`Buongiorno, sono ${f.nome.toLowerCase().startsWith("assistente") ? "l'" + f.nome.toLowerCase() : "il " + f.nome.toLowerCase()} dello studio. Questa è la voce con cui ti leggerò le risposte: dimmi se il ritmo ti va bene.`, "prova", f.id); return; }
     const vb = t.closest("[data-ass-voce]");

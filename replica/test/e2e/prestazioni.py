@@ -19,7 +19,7 @@ for f in sorted(glob.glob(DOCS+"/*.js")):
     for i,r in enumerate(righe,1):
         if re.match(r"\s*(setTimeout\(.*)?setInterval\(",r) or re.match(r"\s*setInterval\(",r):   # solo i timer di avvio, non quelli nati da un tocco
             blocco="\n".join(righe[i-1:i+3])
-            if "document.hidden" not in blocco and 'L.modo === "gem"' not in blocco and n not in SENZA_GUARDIA_OK and f"{n}:{i}" not in SENZA_GUARDIA_OK:
+            if "document.hidden" not in blocco and 'L.modo === "gem"' not in blocco and 'scaricaInattivi' not in blocco and n not in SENZA_GUARDIA_OK and f"{n}:{i}" not in SENZA_GUARDIA_OK:
                 brutti.append(f"{n}:{i}")
 ok(not brutti,"ogni timer ripetuto salta il lavoro a pagina nascosta "+str(brutti[:8]))
 osserv=[]

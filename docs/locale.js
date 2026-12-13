@@ -116,8 +116,8 @@
   async function vettori(testi, tipo) {
     const p = await prepara("emb"), out = [], mancano = [];
     testi.forEach((t, i) => { const k = tipo + ":" + t.slice(0, 400); if (VC.has(k)) out[i] = VC.get(k); else mancano.push(i); });
-    for (let j = 0; j < mancano.length; j += 16) {
-      const gr = mancano.slice(j, j + 16), r = await p(gr.map((i) => (tipo === "q" ? "query: " : "passage: ") + testi[i].slice(0, 400)), { pooling: "mean", normalize: true });
+    for (let j = 0; j < mancano.length; j += 4) { await respira(); tocca();
+      const gr = mancano.slice(j, j + 4), r = await p(gr.map((i) => (tipo === "q" ? "query: " : "passage: ") + testi[i].slice(0, 400)), { pooling: "mean", normalize: true });
       const L = r.tolist(); gr.forEach((i, k) => { out[i] = L[k]; VC.set(tipo + ":" + testi[i].slice(0, 400), L[k]); });
     }
     return out;
@@ -125,7 +125,7 @@
   // 📚 v230 biblioteca: vettori senza memoria (i pezzi dei PDF sono migliaia: si salvano nel telefono, non qui)
   async function vettoriBiblio(testi, tipo) {
     const p = await prepara("emb"), out = [];
-    for (let j = 0; j < testi.length; j += 16) { const r = await p(testi.slice(j, j + 16).map((t) => (tipo === "q" ? "query: " : "passage: ") + String(t).slice(0, 1200)), { pooling: "mean", normalize: true }); out.push(...r.tolist()); }
+    for (let j = 0; j < testi.length; j += 4) { await respira(); tocca(); const r = await p(testi.slice(j, j + 4).map((t) => (tipo === "q" ? "query: " : "passage: ") + String(t).slice(0, 1200)), { pooling: "mean", normalize: true }); out.push(...r.tolist()); }
     return out;
   }
   const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
@@ -142,12 +142,30 @@
   window.addEventListener("unhandledrejection", (e) => { const m = String((e.reason && e.reason.message) || e.reason || ""); if (RE_ISTANZA.test(m)) { dimenticaMotore(); e.preventDefault(); } });
   // v298: risposta di un modello senza filtri = bozza non verificata: l'avvertenza la scrive l'APP, non il modello
   const AVV_SF = "\n\n⚠️ _Modello senza filtri sul telefono: non ha verificato niente. Norme, importi e scadenze vanno controllati (verifica online o dal tecnico) prima di usarli._";
+  // v378 REGOLE DEI MODELLI LOCALI (Francesco 13/12): un modello alla volta in memoria; se non risponde entro il tempo limite si passa al successivo (e si dice);
+  // dopo 10 minuti senza uso si libera la memoria (il file resta sul telefono); «Ferma» interrompe subito; i vettori si calcolano a piccoli pezzi per non bloccare lo schermo
+  let USO = Date.now(), FERMA = false; const tocca = () => { USO = Date.now(); };
+  const LIM_MS = () => (CARICATO && eSF(CARICATO) ? 150000 : 60000);
+  let SALTATI = [];
+  function conLimite(eng, prom) {
+    let tm; const ms = LIM_MS(), id = CARICATO;
+    return Promise.race([prom, new Promise((_, no) => { tm = setInterval(() => { if (FERMA) { clearInterval(tm); no(new Error("FERMATO")); } }, 300); setTimeout(() => { clearInterval(tm); try { eng.interruptGenerate && eng.interruptGenerate(); } catch (x) { /* ok */ } SALTATI.push({ id, motivo: "non ha risposto entro " + Math.round(ms / 1000) + " secondi" }); no(new Error("TEMPO_MODELLO")); }, ms); })]).finally(() => { clearInterval(tm); tocca(); });
+  }
+  function ferma() { FERMA = true; try { const e = P.grande; e && e.interruptGenerate && e.interruptGenerate(); } catch (x) { /* ok */ } setTimeout(() => { FERMA = false; }, 1500); }
+  const respira = () => new Promise((r) => setTimeout(r, 25));
+  async function scaricaInattivi() {
+    if (Date.now() - USO < 10 * 60000 || window._locBusy || window._motFisso) return;
+    if (P.grande && !C.pendente) { const e = P.grande; P.grande = null; C.grande = null; stato.grande = ""; CARICATO = ""; try { e.unload && await e.unload(); } catch (x) { /* già libero */ } }
+    if (P.emb) { const p = P.emb; P.emb = null; C.emb = null; try { p.dispose && await p.dispose(); } catch (x) { /* ok */ } }
+  }
+  setInterval(() => { scaricaInattivi().catch(() => {}); }, 2 * 60000);
+  function memoriaCaricata() { const n = [], v = (id) => { const x = CAT.find((y) => y.id === id) || {}; return x.mb || 0; }; let mb = 0; if (P.grande && CARICATO) { n.push(CARICATO); mb += v(CARICATO); } if (P.emb) { n.push("significato"); mb += 150; } if (P.chat) { n.push("chat leggera"); mb += 300; } return { n, mb }; }
   async function genera(domanda, sistema) {
     if (attivo("grande") && (haWebGPU() || eNano(scelto()))) {
       try {
         try { await instrada(domanda); } catch (x) { /* la staffetta non deve mai impedire la risposta */ }
-        const e = await prepara("grande");
-        const r = await e.chat.completions.create({ messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } });
+        const e = await prepara("grande"); tocca();
+        const r = await conLimite(e, e.chat.completions.create({ messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } }));
         const t = String((((r.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return eSF(CARICATO) ? t + AVV_SF : t;
       } catch (e) { if (RE_ISTANZA.test(String((e && e.message) || e))) dimenticaMotore(); if (!attivo("chat")) throw e; }
     }
@@ -222,8 +240,8 @@
   }
   // risposta con modello locale per la modalità: prova i modelli nell'ordine dei criteri, ripiega sul successivo; null se nessuno è pronto
   async function generaModo(domanda, sistema, modo) {
-    const L = await sceltaPerCompito(domanda, modo); window._motFisso = true;
-    try { for (const m of L) { try { if (m.id !== (ls("loc_grande_mod") || "") || !P.grande) await scegli(m.id); ls("loc_grande", "1"); ULT = { ruolo: m.ruolo, id: m.id, d: Date.now() }; const t = await genera(domanda, sistema); if (t) return { testo: t, id: m.id, nome: nomeMod(m.id), ruolo: m.ruolo }; } catch (e) { /* prossimo modello */ } } }
+    const L = await sceltaPerCompito(domanda, modo); window._motFisso = true; SALTATI = [];
+    try { for (const m of L) { try { if (m.id !== (ls("loc_grande_mod") || "") || !P.grande) await scegli(m.id); ls("loc_grande", "1"); ULT = { ruolo: m.ruolo, id: m.id, d: Date.now() }; const t = await genera(domanda, sistema); if (t) return { testo: t, id: m.id, nome: nomeMod(m.id), ruolo: m.ruolo, saltati: SALTATI.map((x) => nomeMod(x.id) + " (" + x.motivo + ")") }; } catch (e) { if (String((e && e.message) || e) === "FERMATO") return null; /* prossimo modello */ } } }
     finally { window._motFisso = false; }
     return null;
   }
@@ -287,7 +305,7 @@
     const ce = await caches.has("webllm/model");
     if (!ce) { ls("loc_mancanti", JSON.stringify(segnati)); if (window.Popup && Popup.toast) Popup.toast("Il telefono ha tolto " + segnati.length + " modello/i locale/i: vai in Gestore IA per riscaricarli (non lo faccio da solo)."); } else ls("loc_mancanti", "[]");
   } catch (e) { /* ok */ } }, 20000);
-  window.Locale = { _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
+  window.Locale = { ferma, memoriaCaricata, tocca, _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
     cat: CAT, attivi, eAttivo, attiva, versNuova, segnaVersione, candidati, sceltaPerCompito, generaModo, ruoloDi: ruolo, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
     staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
 })();
