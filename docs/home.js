@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie", funzioni: "📌 Le tue funzioni", suggerite: "💡 Suggerite per te", casa: "🏠 Casa e famiglia" };
+  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie", funzioni: "📌 Le tue funzioni", suggerite: "💡 Suggerite per te", casa: "🏠 Casa e famiglia", attivita: "🤖 Cosa fanno le IA" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
@@ -60,6 +60,9 @@
     polso: (S) => { setTimeout(() => { if (window.Polso) window.Polso.meteo(); }, 0); return window.Polso ? window.Polso.html(S) : ""; },
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "trova ovunque sismica", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : r.nid ? `<button class="hm-el" data-hm-n="${esc(r.nid)}"><b>${esc(r.t)}</b></button>` : r.bib ? `<button class="hm-el" data-hm-sc="biblioteca"><b>${esc(r.t)}</b></button>` : r.wiki ? `<button class="hm-el" data-hm-sc="wiki"><b>${esc(r.t)}</b></button>` : r.sent ? `<a class="hm-el" href="${esc(r.sent)}" target="_blank" rel="noopener"><b>${esc(r.t)}</b></a>` : `<p class="hm-riga">${r.sez ? "<b>" + esc(r.t) + "</b>" : esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
+    attivita: () => { const L = leggi("reg_att", []).slice(-40), g = Date.now() - 864e5, ia = L.filter((x) => x.k === "ia" && x.t > g).length, R = L.slice(-5).reverse();
+      const fa = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? "ora" : m < 60 ? m + " min fa" : m < 1440 ? Math.round(m / 60) + " h fa" : Math.round(m / 1440) + " g fa"; };
+      return `<p class="hm-riga"><b>${ia}</b> domande alle IA nelle ultime 24 ore · <b>${L.filter((x) => x.t > g).length}</b> azioni registrate</p>${R.length ? R.map((x) => `<div class="hm-el"><span class="hm-prio p3"></span><b>${esc(x.d || x.k)}</b> <small>${fa(x.t)}</small></div>`).join("") : `<p class="hm-riga">Ancora nessuna attività registrata.</p>`}<div class="hm-es"><button class="chip" data-hm-fn="fn:data-registro">Apri il registro</button></div>`; },
     casa: () => { const Fm = window.Famiglia; if (!Fm) return ""; let v = [], sp = null, d = null; try { d = Fm.dati(); v = Fm.calc.vicine(d).slice(0, 4); sp = Fm.calc.totaleSpese(d.spese || []); } catch (e) { /* senza dati */ }
       return `${v.length ? v.map((x) => { let s = { t: "", k: "vicina" }; try { s = Fm.calc.stato(x); } catch (e) { /* ok */ } return `<button class="hm-el" data-hm-fn="fn:data-famiglia"><span class="hm-prio p${s.k === "scaduta" ? 1 : 2}"></span><b>${esc(x.tipo || "Scadenza")}${x.nome ? " · " + esc(x.nome) : ""}</b> <small>${esc(s.t)}</small></button>`; }).join("") : `<p class="hm-riga">Niente di urgente in casa: nessuna scadenza vicina.</p>`}${sp && sp.tot ? `<p class="hm-riga">Spese di casa: circa <b>${Math.round(sp.mese)} €</b> al mese.</p>` : ""}<div class="hm-es"><button class="chip" data-hm-fn="fn:data-famiglia">Apri Famiglia</button></div>`; },
     funzioni: () => { const F = window.Funzioni; if (!F) return ""; const P = F.pin().map((id) => F.poi(id)).filter(Boolean);
@@ -160,7 +163,7 @@
     const h = new Date().getHours(), urgente = S && S.scadute.length;
     let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
     if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
-    return ["comando", "barra", "approvazioni", "polso", ...o, "suggerite", "funzioni", "bot", "ia", "scorciatoie", "sistema"];
+    return ["comando", "barra", "approvazioni", "polso", ...o, "suggerite", "funzioni", "bot", "ia", "attivita", "scorciatoie", "sistema"];
   }
   function ordine(S) {
     const c = leggi("home_w", null);
@@ -195,14 +198,14 @@
   // 🎚️ v248 profili di lavoro: un tocco cambia ordine e riquadri della Home (stessa memoria di «Personalizza»)
   // v357: spazi preimpostati — Ufficio, Cantiere, Casa (poi Focus e Risparmio); ognuno ha i suoi riquadri e le sue funzioni agganciate, che poi puoi cambiare
   const PROF = {
-    lavoro: { n: "💼 Ufficio", ord: ["comando", "barra", "approvazioni", "scadenze", "urgenti", "giornata", "suggerite", "funzioni", "notizie", "polso"], off: ["ia", "sistema", "bot", "scorciatoie", "casa"],
+    lavoro: { n: "💼 Ufficio", ord: ["comando", "barra", "approvazioni", "scadenze", "urgenti", "giornata", "suggerite", "funzioni", "notizie", "polso"], off: ["ia", "sistema", "bot", "scorciatoie", "casa", "attivita"],
       pin: ["fn:data-approvazioni", "fn:data-schede", "fn:data-biblioteca", "fn:data-norme", "fn:data-contratti", "fn:data-pianifica"] },
-    cantiere: { n: "🏗️ Cantiere", ord: ["comando", "barra", "scadenze", "urgenti", "giornata", "funzioni", "scorciatoie"], off: ["notizie", "ia", "sistema", "polso", "bot", "casa", "suggerite"],
+    cantiere: { n: "🏗️ Cantiere", ord: ["comando", "barra", "scadenze", "urgenti", "giornata", "funzioni", "scorciatoie"], off: ["notizie", "ia", "sistema", "polso", "bot", "casa", "suggerite", "attivita"],
       pin: ["fn:data-cantiere", "fn:data-sopralluogo", "fn:data-registri", "fn:data-rapporto", "fn:ui=calcoli", "fn:data-scanner"] },
-    casa: { n: "🏠 Casa", ord: ["comando", "barra", "giornata", "casa", "scadenze", "funzioni", "notizie", "suggerite"], off: ["polso", "bot", "ia", "sistema", "urgenti", "scorciatoie", "approvazioni"],
+    casa: { n: "🏠 Casa", ord: ["comando", "barra", "giornata", "casa", "scadenze", "funzioni", "notizie", "suggerite"], off: ["polso", "bot", "ia", "sistema", "urgenti", "scorciatoie", "approvazioni", "attivita"],
       pin: ["fn:data-famiglia", "fn:data-registri", "fn:data-finprof", "fn:ui=calcoli", "fn:ui=oggi", "fn:data-notifiche"] },
-    focus: { n: "🎯 Focus", ord: ["comando", "barra", "giornata", "scadenze"], off: ["notizie", "ia", "sistema", "scorciatoie", "polso", "bot", "urgenti", "casa", "funzioni", "suggerite"] },
-    risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie", "casa", "funzioni", "suggerite"] },
+    focus: { n: "🎯 Focus", ord: ["comando", "barra", "giornata", "scadenze"], off: ["notizie", "ia", "sistema", "scorciatoie", "polso", "bot", "urgenti", "casa", "funzioni", "suggerite", "attivita"] },
+    risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie", "casa", "funzioni", "suggerite", "attivita"] },
   };
 
   if (!leggi("home_mig357", 0)) { const N = leggi("home_prof_nomi", {}); if (/^casa$/i.test(N.risparmio || "")) { delete N.risparmio; scrivi("home_prof_nomi", N); } scrivi("home_mig357", 1); }

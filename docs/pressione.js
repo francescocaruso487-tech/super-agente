@@ -209,7 +209,7 @@
     if (has(/grand|legg|leggibil|ingrand|vista/)) { P.ts = 1.25; P.ico = 1.2; } if (has(/piccol|rimpicc|più contenuto/)) { P.ts = 0.9; }
     if (has(/compatt|dens|stretto|più cose/)) { P.d = 0.85; P.bar = "compatta"; } if (has(/spazios|ariosa|aria|respir/)) { P.d = 1.2; }
     if (has(/scur|nero|oled|amoled|notte/)) { P.amoled = true; } if (has(/arrotond|morbid|tond/)) { P.r = 1.4; P.fnt = "tondo"; } if (has(/squadr|spigol|netto/)) { P.r = 0.5; }
-    if (has(/elegant|serif|classic[oa] elegante/)) P.fnt = "grazie"; if (has(/tecnic|mono|ingegner/)) P.fnt = "mono"; if (has(/trasparen|vetro|vetr/)) P.trasp = 0.8; if (has(/stile classico|come prima|semplice/)) P.cls = true;
+    if (has(/elegant|serif|classic[oa] elegante/)) P.fnt = "grazie"; if (has(/futurist|sci-?fi|avanguardia/)) P.fnt = "tech"; if (has(/geometric/)) P.fnt = "geo"; if (has(/tecnic|mono|ingegner/)) P.fnt = "mono"; if (has(/trasparen|vetro|vetr/)) P.trasp = 0.8; if (has(/stile classico|come prima|semplice/)) P.cls = true;
     for (const c of Object.keys(COLORI)) if (new RegExp("\\b" + c).test(x)) { P.col = COLORI[c]; break; }
     return Object.keys(P).length ? P : null;
   }
@@ -218,7 +218,7 @@
   function validaStile(o) {
     const P = {}; if (!o || typeof o !== "object") return null;
     if (o.ts != null) P.ts = cl(o.ts, 0.8, 1.4); if (o.d != null) P.d = cl(o.d, 0.8, 1.4); if (o.ico != null) P.ico = cl(o.ico, 0.8, 1.5); if (o.r != null) P.r = cl(o.r, 0.4, 1.5); if (o.col != null) P.col = Math.round(cl(o.col, 0, 360));
-    if (typeof o.amoled === "boolean") P.amoled = o.amoled; if (o.trasp != null) P.trasp = cl(o.trasp, 0.5, 1); if (o.bar === "compatta" || o.bar === "normale") P.bar = o.bar; if (["", "tondo", "grazie", "mono"].includes(o.fnt)) P.fnt = o.fnt; if (typeof o.cls === "boolean") P.cls = o.cls;
+    if (typeof o.amoled === "boolean") P.amoled = o.amoled; if (o.trasp != null) P.trasp = cl(o.trasp, 0.5, 1); if (o.bar === "compatta" || o.bar === "normale") P.bar = o.bar; if (["", "tondo", "grazie", "mono", "tech", "geo", "pulito"].includes(o.fnt)) P.fnt = o.fnt; if (typeof o.cls === "boolean") P.cls = o.cls;
     for (const k of Object.keys(P)) if (typeof P[k] === "number" && !isFinite(P[k])) delete P[k];
     return Object.keys(P).length ? P : null;
   }

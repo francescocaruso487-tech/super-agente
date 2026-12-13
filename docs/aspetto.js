@@ -6,9 +6,9 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, nat: true, lp: true, lpms: 550, amoled: false, trasp: 1, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", fw: 0, num: false, cls: false, nat: true, lp: true, lpms: 550, amoled: false, trasp: 1, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
-  const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
+  const FONT = [["", "Normale", ""], ["tech", "Futuristico", "Bahnschrift,\"DIN Alternate\",\"Segoe UI Variable Display\",\"Roboto Condensed\",\"Google Sans\",system-ui,sans-serif"], ["geo", "Geometrico", "Futura,\"Century Gothic\",\"Avenir Next\",\"Trebuchet MS\",\"Google Sans\",system-ui,sans-serif"], ["pulito", "Pulito", "Inter,\"Roboto Flex\",\"SF Pro Text\",\"Segoe UI\",system-ui,sans-serif"], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
   const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
   const salva = (a) => { try { localStorage.setItem("aspetto", JSON.stringify(a)); } catch (e) { /* pieno */ } };
@@ -73,6 +73,7 @@
     if (a.sf === "foto") { let u = ""; try { u = localStorage.getItem("aspetto_sf") || ""; } catch (e) { u = ""; } if (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)) css.push(`body{background-image:linear-gradient(color-mix(in srgb,var(--bg) 86%,transparent),color-mix(in srgb,var(--bg) 86%,transparent)),url("${u}")!important;background-size:cover!important;background-attachment:fixed!important}`); }
     if (a.cols && a.cols !== 3) css.push(`.hm-griglia{grid-template-columns:repeat(${a.cols},1fr)!important}`);
     bordiPx = a.bordi || 0; rete(a.rete); maniglie(a.gesti);
+    if (a.fw) css.push(`h1,h2,h3,h4,.qui-t b,.cmd-k b,.hm-w>h3{font-weight:${a.fw}!important}`); if (a.num) css.push(`body{font-variant-numeric:tabular-nums lining-nums}.cmd-k b,.kpi b,.hm-w b,time,output{font-family:ui-monospace,"SF Mono","Roboto Mono",Consolas,monospace!important;letter-spacing:-.02em}`);
     const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
     if (a.trasp && a.trasp < 1) css.push(`body.asp-tr .card,body.asp-tr .pcard,body.asp-tr .hm-w,body.asp-tr .ass-riga,body.asp-tr .al-tile,body.asp-tr .cmd-hero{background-color:color-mix(in srgb,var(--card) ${Math.round(a.trasp * 100)}%,transparent)!important;backdrop-filter:blur(10px)}`);
     document.body.classList.toggle("asp-tr", !!(a.trasp && a.trasp < 1));
@@ -95,7 +96,8 @@
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Griglia dei tasti dello Studio</b>
         <div class="hm-es">${[2, 3, 4, 5].map((n) => `<button class="chip${(a.sez || 3) === n ? " on" : ""}" data-asp-sez="${n}">${n} per riga</button>`).join("")}</div>
         <div class="hm-es">${[[0.85, "Piccoli"], [1, "Normali"], [1.2, "Grandi"]].map(([v, t]) => `<button class="chip${(a.sezt || 1) === v ? " on" : ""}" data-asp-sezt="${v}">${t}</button>`).join("")}</div></div>
-      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Carattere</b><div class="hm-es">${FONT.map(([v, t]) => `<button class="chip${(a.fnt || "") === v ? " on" : ""}" data-asp-fnt="${v}">${t}</button>`).join("")}</div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Carattere</b><div class="hm-es">${FONT.map(([v, t]) => `<button class="chip${(a.fnt || "") === v ? " on" : ""}" data-asp-fnt="${v}">${t}</button>`).join("")}</div>
+        <small class="ass-nota">Titoli: <span class="hm-es" style="display:inline-flex">${[[0, "Normali"], [500, "Leggeri"], [600, "Medi"], [700, "Marcati"]].map(([v, t]) => `<button class="chip${(a.fw || 0) === v ? " on" : ""}" data-asp-fw="${v}">${t}</button>`).join("")}</span> · <button class="chip${a.num ? " on" : ""}" data-asp-num>Numeri tecnici</button></small></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Angoli dei riquadri</b>
         <label class="ass-nota"><input type="range" min="0.2" max="1.4" step="0.1" value="${a.r}" data-asp-r style="width:100%"> <small>${a.r < 0.5 ? "quasi dritti" : a.r > 1.1 ? "molto tondi" : "normali"}</small></label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Sposta e ridimensiona i blocchi</b><small class="ass-nota">Scegli una schermata: i blocchi si spostano, si ingrandiscono, si rimpiccioliscono o si nascondono.</small>
@@ -140,7 +142,7 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-vel],#asp-ov [data-asp-barh2],#asp-ov [data-asp-copia],#asp-ov [data-asp-incolla],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-fw],#asp-ov [data-asp-num],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt],#asp-ov [data-asp-vel],#asp-ov [data-asp-barh2],#asp-ov [data-asp-copia],#asp-ov [data-asp-incolla],#asp-ov [data-asp-sp],#asp-ov [data-asp-bordi],#asp-ov [data-asp-cols],#asp-ov [data-asp-sf],#asp-ov [data-asp-bar],#asp-ov [data-asp-barh],#asp-ov [data-asp-al],#asp-ov [data-asp-alh]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
@@ -159,6 +161,8 @@
     if (t.matches("[data-asp-bordi]")) { a.bordi = +t.dataset.aspBordi; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-cols]")) { a.cols = +t.dataset.aspCols; salva(a); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-sf]")) { a.sf = t.dataset.aspSf; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-fw]")) { a.fw = +t.dataset.aspFw; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-num]")) { a.num = !a.num; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-fnt]")) { a.fnt = t.dataset.aspFnt; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sez]")) { a.sez = +t.dataset.aspSez; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sezt]")) { a.sezt = +t.dataset.aspSezt; salva(a); applica(); render(); return; }
