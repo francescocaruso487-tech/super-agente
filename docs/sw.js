@@ -1,5 +1,5 @@
 // Service worker: l'app si apre anche offline con le ultime notizie salvate.
-const VERSIONE = "v371";
+const VERSIONE = "v372";
 // librerie pesanti (lettore documenti): non cambiano tra le versioni, si scaricano una volta sola
 const VENDOR = "vendor-ocr-5.1.1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "lettura.js", "voce-piper.js", "diagnosi.js", "nativo.js", "aspetto.js", "pressione.js", "notifiche.js", "gesti.js", "schermate.js", "popup.js", "scelte.js", "icone-mie.js", "layout.js", "funzioni.js", "nascosti.js", "indietro.js", "motore.js", "widget.js", "qui-funzioni.js", "trascina.js", "azioni-app.js", "collegati.js", "modifica.js", "penna.js", "link.js", "modelli.js", "calcoli.js", "calcoli2.js", "guide.js", "attrezzi.js", "difesa.js", "significato.js", "figure.js", "assistenti.js", "mappa.js", "geo.js", "whisper.js", "locale.js", "ui.js", "altro.js", "tinte.js", "polso.js", "home.js", "comandi.js", "theme.js", "icone.js", "schede.js", "rete.js", "sentinelle.js", "verifiche.js", "biblioteca.js", "scanner.js", "radar.js", "norme.js", "registro.js", "ricette.js", "cestino.js", "monitor.js", "fatti.js", "finanza.js", "umore.js", "regia.js", "catalogo.js", "pianifica.js", "registri.js", "regole.js", "cassaforte.js", "rapporto.js", "offline.js", "sopralluogo.js", "confronto.js", "dossier.js", "tabelle.js", "missioni.js", "backup.js", "wiki.js", "gestore-ia.js", "cantiere.js", "orchestra.js", "ricerca.js", "contratti.js", "famiglia.js", "eventi.js", "approvazioni.js", "bim.js", "visore.js", "prezzario.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
@@ -12,8 +12,9 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSIONE).then((c) => c.addAll(SHELL.map((f) => new Request(conV(f), { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 // «dati» = ultima copia delle notizie e degli altri file dei bot: l'app la mostra subito all'apertura e senza rete
+// v372: si cancellano SOLO le copie delle versioni vecchie dell'app (v123…). Tutto il resto (modelli IA locali «webllm/*», mappe, dati, vendor) resta: prima un aggiornamento cancellava i modelli scaricati
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSIONE && k !== VENDOR && k !== "condivisi" && k !== "prezzario-dati" && k !== "mappa-offline" && k !== "dati").map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^v\d+$/.test(k) && k !== VERSIONE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // 📤 v214: «Condividi → Super Agente» (Web Share Target). Android manda qui i file e i testi condivisi da WhatsApp, Gmail, Galleria…
 // Si mettono da parte nella cache «condivisi» (restano sul telefono) e si apre l'app, che li propone per la pratica giusta.

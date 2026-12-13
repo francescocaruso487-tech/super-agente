@@ -59,10 +59,10 @@
     const B = blocchi(edit), i = B.indexOf(el); if (i < 0) return; sel = chiaveLista(B)[i]; applica(); barra();
   }, true);
   // quando la schermata si ridisegna (nuove notizie, sezioni dello Studio) si rimettono ordine e misure
-  let t0 = null; const riap = () => { clearTimeout(t0); t0 = setTimeout(applica, 60); };
+  let t0 = null; const riap = () => { applica(); /* subito, prima del disegno: niente lampo del vecchio ordine */ };
   const avvia = () => { for (const tab of Object.keys(TABS)) { const c = $(TABS[tab][0]); if (c) try { new MutationObserver(riap).observe(c, { childList: true }); } catch (e) { /* senza osservatore si riapplica ai cambi di scheda */ } } applica(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
-  document.addEventListener("click", () => setTimeout(applica, 200));
+  document.addEventListener("click", () => { queueMicrotask(applica); setTimeout(applica, 200); });
   // trascinamento diretto (trascina.js): ordine nuovo dei blocchi, dall'alto in basso
   const chiaveDi = (tab, el) => { const B = blocchi(tab); return chiaveLista(B)[B.indexOf(el)]; };
   const mostra = (tab, k) => aggiorna(tab, (cf) => { cf.off = cf.off.filter((x) => x !== k); });

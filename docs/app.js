@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "371"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "372"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1159,6 +1159,7 @@ function vaiTab(nome) {
   if (nome === "studio" && window.aggiornaStudio) window.aggiornaStudio();
   if (nome === "home" && window.aggiornaHome) window.aggiornaHome(); // v229 Home con riquadri
   if (nome !== "studio" && window.pausaVoceStudio) window.pausaVoceStudio();
+  if (window.Modifica && window.Modifica.applica) window.Modifica.applica(); // ordine salvato prima del disegno
   if (localStorage.getItem("vibra") === "1" && navigator.vibrate) try { navigator.vibrate(6); } catch {}
   window.scrollTo(0, 0);
   if (window.Motore) window.Motore.aggiorna();
