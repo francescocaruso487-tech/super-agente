@@ -1277,3 +1277,6 @@ Piano di oggi: un compito con «(dopo: …)» aspetta che l'altro sia chiuso. Pr
 
 ## v328 — 12/12/2026 — Schede degli atti senza testo
 Norme: scheda «Atti senza testo» con riassunto breve, link ufficiale Normattiva e avviso «verifica sul testo» per DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, 28/2011, L. 241/1990 (fonti ufficiali non leggibili dal container).
+
+## v329 — 12/12/2026 — assistenti.js più leggero
+Dati dei tecnici (FIGURE, FONTI, PERSONE, EXTRA_RUOLO) spostati in docs/figure.js; assistenti.js 135 righe in meno. 15 prove di Studio, profili, tecnici passano.
