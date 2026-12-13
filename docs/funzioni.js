@@ -52,6 +52,7 @@
   // ---- agganciate alla Home ----
   const pin = () => J("fun_pin", []);
   const agganciata = (id) => pin().includes(id);
+  function setPin(L) { W("fun_pin", (L || []).filter((id) => poi(id)).slice(0, 12)); if (window.aggiornaHome) window.aggiornaHome(); }
   function aggancia(id) { const P = pin(); if (!P.includes(id)) { P.push(id); W("fun_pin", P.slice(-12)); } if (window.aggiornaHome) window.aggiornaHome(); }
   function stacca(id) { W("fun_pin", pin().filter((x) => x !== id)); if (window.aggiornaHome) window.aggiornaHome(); }
   // ---- suggerite secondo il contesto (senza IA: regole sullo stato dello studio) ----
@@ -79,6 +80,6 @@
     box.innerHTML = R.length ? `<small>Funzioni</small>${R.map((f) => `<button class="fn-r" data-fn-apri="${f.id.replace(/"/g, "&quot;")}"><span class="fn-i">${f.ic || ""}</span><span><b>${f.nome}</b><small>${f.area.nome}${f.nota ? " · " + f.nota.slice(0, 48) : ""}</small></span></button>`).join("")}` : "";
   });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-fn-apri]"); if (b) { e.preventDefault(); e.stopPropagation(); apri(b.dataset.fnApri); } }, true);
-  window.Funzioni = { lista, ricostruisci, poi, apri, cerca, pin, agganciata, aggancia, stacca, suggerite, regole, di, usi, PAROLE };
+  window.Funzioni = { setPin, lista, ricostruisci, poi, apri, cerca, pin, agganciata, aggancia, stacca, suggerite, regole, di, usi, PAROLE };
   setTimeout(ricostruisci, 700);
 })();

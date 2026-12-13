@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie", funzioni: "📌 Le tue funzioni", suggerite: "💡 Suggerite per te" };
+  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie", funzioni: "📌 Le tue funzioni", suggerite: "💡 Suggerite per te", casa: "🏠 Casa e famiglia" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
@@ -60,6 +60,8 @@
     polso: (S) => { setTimeout(() => { if (window.Polso) window.Polso.meteo(); }, 0); return window.Polso ? window.Polso.html(S) : ""; },
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "trova ovunque sismica", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : r.nid ? `<button class="hm-el" data-hm-n="${esc(r.nid)}"><b>${esc(r.t)}</b></button>` : r.bib ? `<button class="hm-el" data-hm-sc="biblioteca"><b>${esc(r.t)}</b></button>` : r.wiki ? `<button class="hm-el" data-hm-sc="wiki"><b>${esc(r.t)}</b></button>` : r.sent ? `<a class="hm-el" href="${esc(r.sent)}" target="_blank" rel="noopener"><b>${esc(r.t)}</b></a>` : `<p class="hm-riga">${r.sez ? "<b>" + esc(r.t) + "</b>" : esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
+    casa: () => { const Fm = window.Famiglia; if (!Fm) return ""; let v = [], sp = null, d = null; try { d = Fm.dati(); v = Fm.calc.vicine(d).slice(0, 4); sp = Fm.calc.totaleSpese(d.spese || []); } catch (e) { /* senza dati */ }
+      return `${v.length ? v.map((x) => { let s = { t: "", k: "vicina" }; try { s = Fm.calc.stato(x); } catch (e) { /* ok */ } return `<button class="hm-el" data-hm-fn="fn:data-famiglia"><span class="hm-prio p${s.k === "scaduta" ? 1 : 2}"></span><b>${esc(x.tipo || "Scadenza")}${x.nome ? " · " + esc(x.nome) : ""}</b> <small>${esc(s.t)}</small></button>`; }).join("") : `<p class="hm-riga">Niente di urgente in casa: nessuna scadenza vicina.</p>`}${sp && sp.tot ? `<p class="hm-riga">Spese di casa: circa <b>${Math.round(sp.mese)} €</b> al mese.</p>` : ""}<div class="hm-es"><button class="chip" data-hm-fn="fn:data-famiglia">Apri Famiglia</button></div>`; },
     funzioni: () => { const F = window.Funzioni; if (!F) return ""; const P = F.pin().map((id) => F.poi(id)).filter(Boolean);
       return `${P.length ? `<div class="hm-fn">${P.map((f) => `<button class="hm-sc" data-hm-fn="${esc(f.id)}"><span>${f.ic || ""}</span>${esc(f.nome)}</button>`).join("")}</div>` : `<p class="hm-riga">Qui metti le funzioni che usi di più, da qualunque area di Altro. Anche tenendo premuta una voce di Altro.</p>`}<div class="hm-es"><button class="chip" data-hm-fnscegli>＋ Scegli funzioni…</button>${P.length ? `<button class="chip" data-hm-fncerca>Cerca una funzione</button>` : ""}</div>`; },
     suggerite: (S) => { const F = window.Funzioni; if (!F) return ""; const L = F.suggerite(S, 4); return L.length ? L.map(({ f, perche }) => `<button class="hm-el hm-sug" data-hm-fn="${esc(f.id)}"><span class="hm-sg-i">${f.ic || ""}</span><span><b>${esc(f.nome)}</b><small>${esc(perche)}</small></span></button>`).join("") : ""; },
@@ -163,7 +165,7 @@
   function ordine(S) {
     const c = leggi("home_w", null);
     const base = c && c.ord ? [...c.ord.filter((k) => TUTTI.includes(k)), ...TUTTI.filter((k) => !c.ord.includes(k))] : ordineAuto(S);
-    const off = (c && c.off) || [];
+    const off = ((c && c.off) || []).slice(); if (!(c && c.ord && c.ord.includes("casa")) && !off.includes("casa")) off.push("casa");
     if (!(c && c.ord && c.ord.includes("comando")) && c && c.ord) base.unshift(...base.splice(base.indexOf("comando"), 1));
     const b2 = base.filter((k) => k !== "approvazioni"); b2.splice(Math.min(1, b2.length), 0, "approvazioni");
     return { ord: b2, off, mio: !!(c && c.ord) };
@@ -191,12 +193,19 @@
   }
 
   // 🎚️ v248 profili di lavoro: un tocco cambia ordine e riquadri della Home (stessa memoria di «Personalizza»)
+  // v357: spazi preimpostati — Ufficio, Cantiere, Casa (poi Focus e Risparmio); ognuno ha i suoi riquadri e le sue funzioni agganciate, che poi puoi cambiare
   const PROF = {
-    lavoro: { n: "💼 Lavoro", ord: null, off: [] },
-    cantiere: { n: "🏗️ Cantiere", ord: ["barra", "scadenze", "urgenti", "giornata", "scorciatoie"], off: ["notizie", "ia", "sistema"] },
-    focus: { n: "🎯 Focus", ord: ["comando", "barra", "giornata", "scadenze"], off: ["notizie", "ia", "sistema", "scorciatoie", "polso", "bot", "urgenti"] },
-    risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie"] },
+    lavoro: { n: "💼 Ufficio", ord: ["comando", "barra", "approvazioni", "scadenze", "urgenti", "giornata", "suggerite", "funzioni", "notizie", "polso"], off: ["ia", "sistema", "bot", "scorciatoie", "casa"],
+      pin: ["fn:data-approvazioni", "fn:data-schede", "fn:data-biblioteca", "fn:data-norme", "fn:data-contratti", "fn:data-pianifica"] },
+    cantiere: { n: "🏗️ Cantiere", ord: ["comando", "barra", "scadenze", "urgenti", "giornata", "funzioni", "scorciatoie"], off: ["notizie", "ia", "sistema", "polso", "bot", "casa", "suggerite"],
+      pin: ["fn:data-cantiere", "fn:data-sopralluogo", "fn:data-registri", "fn:data-rapporto", "fn:ui=calcoli", "fn:data-scanner"] },
+    casa: { n: "🏠 Casa", ord: ["comando", "barra", "giornata", "casa", "scadenze", "funzioni", "notizie", "suggerite"], off: ["polso", "bot", "ia", "sistema", "urgenti", "scorciatoie", "approvazioni"],
+      pin: ["fn:data-famiglia", "fn:data-registri", "fn:data-finprof", "fn:ui=calcoli", "fn:ui=oggi", "fn:data-notifiche"] },
+    focus: { n: "🎯 Focus", ord: ["comando", "barra", "giornata", "scadenze"], off: ["notizie", "ia", "sistema", "scorciatoie", "polso", "bot", "urgenti", "casa", "funzioni", "suggerite"] },
+    risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie", "casa", "funzioni", "suggerite"] },
   };
+
+  if (!leggi("home_mig357", 0)) { const N = leggi("home_prof_nomi", {}); if (/^casa$/i.test(N.risparmio || "")) { delete N.risparmio; scrivi("home_prof_nomi", N); } scrivi("home_mig357", 1); }
   const profilo = () => { const k = leggi("home_prof", ""); return PROF[k] ? k : ""; };
   // v348 «workspace» tuoi: salvi il layout attuale (riquadri, misure, scorciatoie, colori e testo) con un nome e lo richiami con un tocco
   const WS = () => leggi("home_ws", []), wsAtt = () => leggi("home_ws_att", -1);
@@ -205,7 +214,7 @@
   const ICO_NOME = [[/casa|famigl|person/i, "🏠"], [/uffic|lavor|studio/i, "💼"], [/cantier|sopralluog/i, "🏗️"], [/focus|concentr/i, "🎯"], [/viagg|vacanz|ferie/i, "✈️"], [/notte|sera|riposo/i, "🌙"]];
   const nomeProf = (k, v) => { const o = NOMI_PROF()[k]; if (!o) return v.n; const ic = (ICO_NOME.find(([r]) => r.test(o)) || [null, v.n.split(" ")[0]])[1]; return ic + " " + o; };
   function rinominaProfilo(k, nome) { const N = NOMI_PROF(); if (nome) N[k] = String(nome).slice(0, 18); else delete N[k]; scrivi("home_prof_nomi", N); disegna(); }
-  const chipProfili = () => `<div class="hm-es" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}<button class="chip${wsAtt() >= 0 ? " on" : ""}" data-hm-wsmenu>▦ Layout${wsAtt() >= 0 ? ": " + esc((WS()[wsAtt()] || {}).n || "") : ""}</button>${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}</div>`;
+  const chipProfili = () => `<div class="hm-es hm-prof-in" data-hm-profili>${Object.entries(PROF).map(([k, v]) => `<button class="chip${profilo() === k && wsAtt() < 0 ? " on" : ""}" data-hm-prof="${k}">${esc(nomeProf(k, v))}</button>`).join("")}<button class="chip${wsAtt() >= 0 ? " on" : ""}" data-hm-wsmenu>▦ Layout${wsAtt() >= 0 ? ": " + esc((WS()[wsAtt()] || {}).n || "") : ""}</button>${window.Schermate ? Schermate.lista().map((s) => `<button class="chip${Schermate.attiva() && Schermate.attiva().id === s.id ? " on" : ""}" data-sm-usa="${s.id}">${esc(s.nome)}</button>`).join("") + `<button class="chip" data-sm-apri>＋ Schermata mia</button>` : ""}</div><div class="hm-es hm-barra-wd"><button class="chip on" data-wd-aggiungi>＋ Aggiungi</button><button class="chip${document.body.classList.contains("home-edit") ? " on" : ""}" data-wd-modifica>✎ Modifica</button></div>`;
   function salvaWs(nome) {
     const L = WS(), a = (window.Aspetto && Aspetto.leggi) ? Aspetto.leggi() : {}, w = { n: String(nome).trim().slice(0, 18), w: leggi("home_w", null), sz: leggi("home_sz", {}), sc: leggi("home_sc", null), prof: leggi("home_prof", ""), asp: { ts: a.ts || {}, d: a.d || {}, col: a.col || {}, ico: a.ico, r: a.r } };
     const i = L.findIndex((x) => x.n.toLowerCase() === w.n.toLowerCase()); if (i >= 0) L[i] = w; else L.push(w); scrivi("home_ws", L.slice(-8)); scrivi("home_ws_att", i >= 0 ? i : Math.min(L.length, 8) - 1); disegna();
@@ -243,6 +252,7 @@
   function applicaProfilo(k) {
     const P = PROF[k]; if (!P) return;
     if (P.ord) { const ord = [...P.ord, ...TUTTI.filter((x) => !P.ord.includes(x))]; scrivi("home_w", { ord, off: P.off }); } else localStorage.removeItem("home_w");
+    if (window.Funzioni) { const F = window.Funzioni, prima = leggi("home_prof", "lavoro") || "lavoro"; scrivi("fun_pin_" + prima, F.pin()); const mio = leggi("fun_pin_" + k, null); F.setPin(mio || P.pin || F.pin()); }
     scrivi("home_prof", k); disegna();
   }
   // 📐 v316 riquadri a misura tua (idea da Good Lock/Home Up): tenendo premuto un riquadro si sceglie Compatto, Normale o Largo, si nasconde o si sposta.
@@ -252,7 +262,7 @@
   function menuRiq(k) {
     chiudiMenuRiq(); const sec = $(`#home-box [data-hm-w="${k}"]`); if (!sec || k === "barra" || k === "comando") return;
     const S = studio(), O = ordine(S), i = O.ord.indexOf(k), z = dimRiq(k), m = document.createElement("div"); m.id = "hm-menu-riq"; m.className = "hm-menu-riq";
-    m.innerHTML = `<b>${esc(NOMI[k] || k)}</b><div class="hm-es">${[[0, "Compatto"], [1, "Normale"], [2, "Largo"]].map(([v, t]) => `<button class="chip${z === v ? " on" : ""}" data-hm-dim="${k}" data-v="${v}">${t}</button>`).join("")}</div><div class="hm-es"><button class="chip" data-hm-muovi="${k}" data-v="-1"${i <= 0 ? " disabled" : ""}>Sposta su</button><button class="chip" data-hm-muovi="${k}" data-v="1"${i >= O.ord.length - 1 ? " disabled" : ""}>Sposta giù</button><button class="chip" data-hm-nascondi="${k}">Nascondi</button><button class="chip" data-hm-chiudi-menu>Chiudi</button></div>`;
+    m.innerHTML = `<b>${esc(NOMI[k] || k)}</b><div class="hm-es">${[[0, "Compatto"], [1, "Normale"], [2, "Largo"]].map(([v, t]) => `<button class="chip${z === v ? " on" : ""}" data-hm-dim="${k}" data-v="${v}">${t}</button>`).join("")}</div><div class="hm-es"><button class="chip" data-hm-muovi="${k}" data-v="-1"${i <= 0 ? " disabled" : ""}>Sposta su</button><button class="chip" data-hm-muovi="${k}" data-v="1"${i >= O.ord.length - 1 ? " disabled" : ""}>Sposta giù</button><button class="chip" data-hm-nascondi="${k}">Nascondi</button><button class="chip" data-wd-imp="${k}">Forma, colore, nome…</button><button class="chip" data-hm-chiudi-menu>Chiudi</button></div>`;
     sec.insertBefore(m, sec.firstChild.nextSibling);
   }
   let premuto = null;
@@ -322,7 +332,7 @@
 
   // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
   window.aggiornaHome = disegna;
-  window.HOME = { NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF };
+  window.HOME = { NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF, ordine, leggi, scrivi, studio, dimRiq, impostaDim, TUTTI, W, menuRiq };
   const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
   setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });

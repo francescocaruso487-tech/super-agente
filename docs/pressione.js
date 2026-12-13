@@ -85,12 +85,17 @@
     }
     return { el, A };
   }
+  // titolo del menu: aria-label, poi la prima riga di testo VISIBILE (innerText separa i blocchi: niente parole incollate)
+  function titoloEl(e) {
+    const a = (e.getAttribute("aria-label") || "").trim(); if (a) return a.slice(0, 38);
+    const riga = String(e.innerText || e.textContent || "").split(/\n+/).map((x) => x.trim()).filter(Boolean)[0] || "Elemento"; return riga.replace(/\s+/g, " ").slice(0, 38);
+  }
   function disegna(sub) {
-    if (!menu) return;
+    if (!menu) return; menu.classList.toggle("lp-foglio", !!sub && sub !== "info");
     const k = kCorrente, r = (reg()[k] || {}), e = elCorrente;
     if (!sub) {
       const { A } = sceltaElementi(e);
-      menu.innerHTML = `<b class="lp-t">${esc(((e.getAttribute("aria-label") || e.textContent || "Elemento").trim().replace(/\s+/g, " ")).slice(0, 38))}</b>` +
+      menu.innerHTML = `<b class="lp-t">${esc(titoloEl(e))}</b>` +
         A.map((a, i) => `<button class="lp-b${a[2] ? " lp-peg" : ""}" data-lp-a="${i}">${esc(a[0])}</button>`).join("") +
         `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}${window.Collegati && window.Collegati.possibile(e) ? `<button class="lp-b" data-lp-col>Collegati…</button>` : ""}${window.Funzioni && window.Funzioni.di(e) ? `<button class="lp-b" data-lp-pin>${window.Funzioni.agganciata(window.Funzioni.di(e).id) ? "Stacca dalla Home" : "Aggancia alla Home"}</button>` : ""}${window.IconeMie && window.IconeMie.holder(e) ? `<button class="lp-b" data-lp-ico>Cambia questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-lay>Layout di questa schermata…</button><button class="lp-b" data-lp-icst>Stile di tutte le icone…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
         (Modifica_ok(e) ? `<button class="lp-b" data-lp-mod>Sposta e ridimensiona la schermata</button>` : "") +
@@ -116,7 +121,13 @@
   }
   const Modifica_ok = (e) => !!(window.Modifica && e.closest("#tab-novita,#tab-archivio,#studio-box"));
   function posiziona() {
-    if (!menu || !elCorrente) return; const r = elCorrente.getBoundingClientRect(), w = Math.min(280, innerWidth - 16);
+    if (!menu || !elCorrente) return;
+    if (menu.classList.contains("lp-foglio")) { // foglio in basso: l'elemento che modifichi resta visibile sopra
+      ["left", "top", "width"].forEach((x) => menu.style.removeProperty(x)); const alto = menu.offsetHeight, rr = elCorrente.getBoundingClientRect(), lim = innerHeight - alto - 12;
+      if (rr.bottom > lim) { try { window.scrollBy(0, Math.min(rr.bottom - lim, Math.max(0, rr.top - 90))); } catch (x) { /* ok */ } }
+      return;
+    }
+    const r = elCorrente.getBoundingClientRect(), w = Math.min(280, innerWidth - 16);
     menu.style.width = w + "px"; menu.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
     const h = menu.offsetHeight, sotto = r.bottom + 8 + h < innerHeight - 8; menu.style.top = Math.max(8, sotto ? r.bottom + 8 : Math.min(innerHeight - h - 8, r.top - h - 8)) + "px";
   }

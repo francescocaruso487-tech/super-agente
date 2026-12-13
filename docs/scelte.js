@@ -5,7 +5,7 @@
    Le soglie e la modalità si cambiano da Aspetto → Gesti e schede → «Liste di scelte» (con «Ripristina»). I chip originali restano al loro posto (nascosti nel caso «foglio»):
    il tocco sul foglio li preme davvero, quindi ogni schermata continua a funzionare come prima. */
 (function () {
-  const ROWS = ".al-rec,.chips,.sotto,.nicchie,.profbar,.ass-fig,.ass-ctabs,.hm-es,.mp-anni-l";
+  const ROWS = ".al-rec,.chips,.sotto,.profbar,.ass-fig,.ass-ctabs,.hm-es,.mp-anni-l";
   const K = "scelte_cfg", KR = "scelte_rec";
   const DEF = () => ({ modo: "auto", seg: 4, wrap: 14 });
   const cfg = () => { try { return Object.assign(DEF(), JSON.parse(localStorage.getItem(K) || "{}")); } catch (e) { return DEF(); } };

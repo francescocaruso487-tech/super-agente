@@ -1361,3 +1361,6 @@ v355: icone-mie.js, layout.js, pannello Personalizza rifatto, scala di Fibonacci
 
 ## v356 — 12/12/2026 — Ecosistema: registro funzioni, aggancio alla Home, Collegati
 v356: funzioni.js (registro unico, ricerca, aggancio, suggerite), collegati.js, riquadri Home nuovi, regole di integrazione in CLAUDE.md.
+
+## v357 — 12/12/2026 — Home a widget e correzioni grafiche
+Home come ecosistema: profili Ufficio/Cantiere/Casa già popolati (con funzioni agganciate), «＋ Aggiungi» con galleria e anteprime (riquadri e funzioni di Altro), modo Modifica (su/giù, togli con Annulla), scheda per riquadro (misura, forma, colore, nome, Ripristina), riquadro Casa e famiglia (docs/widget.js, test home_widget_edit). Correzioni dagli screen: barra categorie di Cerca di nuovo a 4 colonne centrate (non più rimpicciolita da Scelte), titolo del menu a pressione senza parole incollate, Personalizza come foglio in basso con l'elemento sempre visibile, fogli Stile icone/Layout con titolo e sottotitolo su righe separate e barra Applica con spazio sotto, chip dei profili in griglia centrata.
