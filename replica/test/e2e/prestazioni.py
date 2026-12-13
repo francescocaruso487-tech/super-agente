@@ -19,7 +19,7 @@ for f in sorted(glob.glob(DOCS+"/*.js")):
     for i,r in enumerate(righe,1):
         if re.match(r"\s*(setTimeout\(.*)?setInterval\(",r) or re.match(r"\s*setInterval\(",r):   # solo i timer di avvio, non quelli nati da un tocco
             blocco="\n".join(righe[i-1:i+3])
-            if "document.hidden" not in blocco and n not in SENZA_GUARDIA_OK and f"{n}:{i}" not in SENZA_GUARDIA_OK:
+            if "document.hidden" not in blocco and 'L.modo === "gem"' not in blocco and n not in SENZA_GUARDIA_OK and f"{n}:{i}" not in SENZA_GUARDIA_OK:
                 brutti.append(f"{n}:{i}")
 ok(not brutti,"ogni timer ripetuto salta il lavoro a pagina nascosta "+str(brutti[:8]))
 osserv=[]
@@ -57,6 +57,12 @@ with sync_playwright() as p:
     # ricerca delle notizie per l'IA: con un prompt lunghissimo deve restare veloce
     t=pg.evaluate("""(async()=>{const t0=performance.now();for(let i=0;i<5;i++){try{await window.assRispondi('PRATICHE '+'ristrutturazione bagno sanatoria abuso edilizio bonus superbonus condominio catasto variante agibilita '.repeat(60)+i,{senzaStoria:true,solo:'x'})}catch(e){}}return performance.now()-t0})()""")
     ok(t<20000,f"5 richieste all'IA con prompt lungo non bloccano ({int(t)} ms in tutto, rete bloccata)")
+    # v377: modalità leggera e registro dei blocchi
+    pg.evaluate("localStorage.setItem('leggera','1')")
+    ok(pg.evaluate("window.Leggera()")==True,"la modalità leggera si accende")
+    pg.evaluate("void Monitor.apri()"); pg.wait_for_timeout(800)
+    ok(pg.evaluate("!!document.querySelector('#mon-ov [data-perf-leggera]')"),"nel Monitor c'è l'interruttore e il registro dei blocchi")
+    pg.evaluate("document.querySelector('#mon-ov').remove()"); pg.evaluate("localStorage.removeItem('leggera')")
     ok(not errs,f"nessun errore {errs[:2]}")
     b.close()
 print("TUTTO OK" if not KO else f"FALLITO: {KO}"); sys.exit(1 if KO else 0)

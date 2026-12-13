@@ -271,24 +271,26 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
   // ---------- ricerca negli aggiornamenti dell'app ----------
   const radice = (w) => (w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w);
   // v376 regola di prestazione: lo stesso testo si scompone UNA volta sola (prima ogni richiesta all'IA rifaceva da capo migliaia di titoli e sintesi e bloccava il telefono); i risultati sono in sola lettura
-  const _PAR = new Map();
+  const _PAR = new Map(), NPAR = new WeakMap();
   const parole = (t) => { const k = String(t); let r = _PAR.get(k); if (r) return r;
     r = [...new Set(k.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").match(/[a-z0-9./]+/g) || [])].filter((w) => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).map(radice);
-    if (_PAR.size > 15000) _PAR.clear(); _PAR.set(k, r); return r; };
+    if (_PAR.size > 30000) _PAR.clear(); _PAR.set(k, r); return r; };
   function cerca(domanda) {
     let q = parole(domanda + " " + msgs().filter((m) => m.r === "u").slice(-2).map((m) => m.t).join(" "));
-    if (q.length > 30) q = q.slice().sort((x, y) => y.length - x.length).slice(0, 30); // v376: un prompt lungo non deve far girare centinaia di parole su migliaia di notizie
+    if (q.length > 18) q = q.slice().sort((x, y) => y.length - x.length).slice(0, 18); // v376: un prompt lungo non deve far girare centinaia di parole su migliaia di notizie
     if (!q.length) return { news: [], atti: [], bandi: [] };
     const f = figura(), ora = Date.now();
-    const punti = (testo, pesoTitolo, corpo) => {
-      const tt = parole(testo), tb = parole(corpo || "");
+    const punti = (testo, pesoTitolo, corpo, og) => {
+      // v377: per le notizie le parole si tengono sull'oggetto stesso (nessuna chiave di testo lunga da cercare ogni volta)
+      let tk = og && NPAR.get(og); if (!tk) { tk = [parole(testo), parole((typeof corpo === "function" ? corpo() : corpo) || "")]; if (og) NPAR.set(og, tk); }
+      const tt = tk[0], tb = tk[1];
       let s = 0;
       for (const w of q) { if (tt.some((x) => x.startsWith(w) || w.startsWith(x) && x.length > 3)) s += pesoTitolo; else if (tb.some((x) => x.startsWith(w))) s += 1; }
       return s;
     };
     const an = state.anteprime || {};
     const news = state.news.filter((n) => n.nicchia === "edilizia" || !n.nicchia).map((n) => {
-      let s = punti(n.titolo, 3, `${n.sintesi || ""} ${(an[n.id] || {}).desc || ""}`);
+      let s = punti(n.titolo, 3, () => `${n.sintesi || ""} ${(an[n.id] || {}).desc || ""}`, n);
       if (!s) return null;
       if ((n.prof || []).some((p) => f.prof.includes(p))) s += 1.5;
       if (n.normativa) s += 1;
@@ -3189,7 +3191,7 @@ Wn è il numero del risultato web che lo conferma. Massimo 12 righe SAPERE e 3 S
   }
   // 🧠 con il modello locale degli abbinamenti, ogni minuto ricalcola quali novità somigliano a quali pratiche
   setInterval(async () => {
-    if (document.hidden || !window.Locale || !Locale.attivo("emb") || A.attesa || window._locBusy) return; // v376: mai a pagina nascosta, e solo se le novità o le pratiche sono cambiate
+    if (document.hidden || window.Leggera() || !window.Locale || !Locale.attivo("emb") || A.attesa || window._locBusy) return; // v376: mai a pagina nascosta, e solo se le novità o le pratiche sono cambiate
     if (Locale.puoLavorare && !(await Locale.puoLavorare())) return; // 🔋 v229: batteria sotto il 20% e non in carica → aspetta
     window._locBusy = true;
     try {
@@ -3793,7 +3795,7 @@ Rispondi SOLO con un oggetto JSON:
     } catch (e) { problema("Il cervello capo", e); } finally { A.capoSq = false; aggiorna(); }
   }
   setTimeout(() => quandoLibero(() => cervelloCapo(false).catch(() => {})), 70000);
-  setInterval(() => { if (!document.hidden) cervelloCapo(false).catch(() => {}); }, 30 * 60000);
+  setInterval(() => { if (!document.hidden && !window.Leggera()) cervelloCapo(false).catch(() => {}); }, 30 * 60000);
   window.cervelloCapo = cervelloCapo; window._squadra = { controllaLavoro, rifaiSeServe, lezioniCervello, lezioniSquadra, bloccoAgenti, cervelloFunzionario, applicaFunz, funzServe, domandaFunz, estraiObiettivo, misureTraguardi, serveParere, dubbia, cervelloStratega, applicaStrat, applicaComune, applicaCkn, cambiateDopo, cervelloNorme, cervelloComuni, cervelloChecklist, cervelloDopo, messaggioDopo, cervelloDocumenti, proposteDocumenti, respFase, istrSquadra: (p) => istrSquadra(p) };
   function istrSquadra(p) { return p ? istrObiettivoPratica(p) + istrDate(p) + istrComune(p) + istrFase(p) + istrCkn(p) + istrStrat(p) + istrFunz(p) : ""; }
   // ---------- v213: idee dai progetti di agenti più usati (GitHub, GitLab…): 🔁 «rifai finché è giusto» (Ralph loop), 📋 lavagna comune,
@@ -3901,7 +3903,7 @@ Rispondi SOLO con un oggetto JSON:
     const dn = t.closest("[data-ass-dopono]"); if (dn) { const p = pratica(dn.dataset.assDopono); if (p && p.dopo && p.dopo.msg) { p.dopo.msg.no = Date.now(); salvaLista(); aggiorna(); } return; }
   });
   // ==================== fine SQUADRA DEI CERVELLI ====================
-  setInterval(() => { if (!document.hidden) vantaggiGiorno().catch((e) => problema("Vantaggi del giorno", e)); }, 20 * 60000);
+  setInterval(() => { if (!document.hidden && !window.Leggera()) vantaggiGiorno().catch((e) => problema("Vantaggi del giorno", e)); }, 20 * 60000);
   function pannelloVantaggi(p) {
     const vt = p.vant || {}, V = vt.voci || [], inCorso = (A.vtIn || {})[p.id];
     const quando = vt.t ? new Date(vt.t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
@@ -3915,8 +3917,8 @@ Rispondi SOLO con un oggetto JSON:
     if ((vt.fonti || []).length) h += `<details><summary>🌐 Fonti consultate</summary>${vt.fonti.map((f) => `<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t || f.u)}</a>`).join("<br>")}</details>`;
     return h + "</div>";
   }
-  setTimeout(() => { if ((state.news || []).length) smistamento(false).catch((e) => problema("Smistamento delle novità sulle pratiche", e)); }, 25000);
-  setInterval(() => { if (!document.hidden && (state.news || []).length) smistamento(false).catch((e) => problema("Smistamento delle novità sulle pratiche", e)); }, 30 * 60000);
+  setTimeout(() => { if (!window.Leggera() && (state.news || []).length) smistamento(false).catch((e) => problema("Smistamento delle novità sulle pratiche", e)); }, 25000);
+  setInterval(() => { if (!document.hidden && !window.Leggera() && (state.news || []).length) smistamento(false).catch((e) => problema("Smistamento delle novità sulle pratiche", e)); }, 30 * 60000);
   window._smistamento = smistamento;
   window._avvisoNovita = avvisoNovita;
   function pannelloOpp(p) {
@@ -4637,8 +4639,8 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
     const tf = t.closest("[data-ass-tgfatto]"); if (tf) { const F = get("ass_tg_fare", []); F.splice(+tf.dataset.assTgfatto, 1); put("ass_tg_fare", F); aggiorna(); return; }
   });
   window._h24Sync = h24Sync; window._h24Ritira = h24Ritira; window._h24Giro = h24Giro;
-  setTimeout(() => { if (h24On()) h24Giro(); }, 15000);
-  setInterval(() => { if (h24On() && !document.hidden) h24Giro(); }, 10 * 60000);
+  setTimeout(() => { if (h24On() && !window.Leggera()) h24Giro(); }, 15000);
+  setInterval(() => { if (h24On() && !document.hidden && !window.Leggera()) h24Giro(); }, 10 * 60000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { h24Affida(); if (h24On() && Date.now() - get("ass_h24_sync", 0) > 5 * 60000) h24Sync().catch(() => {}); }
     else { (h24On() ? h24Ritira().catch(() => {}) : Promise.resolve()).then(() => setTimeout(riprendiSospesi, 500)); }
@@ -5880,7 +5882,7 @@ const ap = get("ass_apprese", []), ign = get("ass_imp_ign", []), Ls = get("ass_i
     A.stMsg = riep.errore ? `Non sono riuscito a finire: ${riep.errore}. Riprovo da solo più tardi.` : `Fatto: ${riep.imparate.length} cose imparate${riep.archiviate ? `, ${riep.archiviate} archiviate (le ritrovi in fondo)` : ""}${riep.restano ? `, ne restano ${riep.restano}` : ""}.`;
     put("ass_riep", riep); if (window.Popup && manuale) window.Popup.toast(A.stMsg); aggiorna();
   }
-  setTimeout(() => studiaTutto(false), 40000); setInterval(() => { if (!document.hidden) studiaTutto(false); }, 30 * 60000); // automatico: nessun tasto da premere
+  setTimeout(() => { if (!window.Leggera()) studiaTutto(false); }, 40000); setInterval(() => { if (!document.hidden && !window.Leggera()) studiaTutto(false); }, 30 * 60000); // automatico: nessun tasto da premere
   window._autoApprendimento = autoApprendimento;
   function renderImparare() {
     const L = competenze();
@@ -6305,7 +6307,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
       }
     } catch (e) { problema("Lettura automatica del Faldone", e); } finally { A.faldLegge = false; }
   }
-  setTimeout(() => leggiFaldoneUno(), 45000); setInterval(() => { if (!document.hidden) leggiFaldoneUno(); }, 120000);
+  setTimeout(() => { if (!window.Leggera()) leggiFaldoneUno(); }, 45000); setInterval(() => { if (!document.hidden && !window.Leggera()) leggiFaldoneUno(); }, 120000);
   window._leggiFaldone = leggiFaldoneUno;
   // ---------- ATTREZZI DI CANTIERE (modulo attrezzi.js) ----------
   const { schemaNelFaldone, apriSegna, chiudiSegna, difettiFoto, schemaSVG, aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });

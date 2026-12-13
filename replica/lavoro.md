@@ -1421,3 +1421,6 @@ v375: segnalazione «l'app si blocca spesso» (Samsung): dalla v372 all'avvio si
 
 ## v376 — 12/12/2026 — Blocchi: ricerche IA 17 volte più leggere, regole di prestazione
 v376: l'app si bloccava. Misure (CPU 4x più lenta, 60 pratiche, 6000 notizie): ogni richiesta all'IA rifaceva la ricerca su tutte le notizie con prompt lunghi (5,2 s di lavoro in 110 s, ora 0,3 s): parole() con memoria, ricerca limitata a 30 parole. ui.js: osservatore su tutta la pagina smorzato (922 ms -> 36 ms in uso). Timer in background mai a pagina nascosta; abbinamento col modello locale ogni 5 minuti e solo se i dati cambiano. Prova prestazioni.py + regole in CLAUDE.md.
+
+## v377 — 12/12/2026 — Registro dei blocchi, Modalità leggera, ricerca ancora più leggera
+v377: nuovo prestazioni.js: registro dei blocchi lunghi con il file/funzione che li causa (long-animation-frame) visibile nel Monitor con «Copia il registro»; Modalità leggera (sospende solo i lavori automatici, nessuna funzione tolta, interruttore nel Monitor). cerca(): parole tenute sull'oggetto notizia, cache 30000, massimo 18 parole. Misure con CPU 4x e dati simulati: v365 14,4 s di blocchi in 60 s (max 1,5 s), ora 2,7 s (max 0,4 s). Prova prestazioni.py estesa.

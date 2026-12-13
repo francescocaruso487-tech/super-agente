@@ -99,6 +99,6 @@
   });
   document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#reg2-ov") && e.target.matches("[data-rg-tipo]")) { S.tipo = e.target.value; render(); } });
   // controllo automatico: 40 secondi dopo l'avvio e ogni 30 minuti
-  setTimeout(() => { valuta().catch(() => {}); setInterval(() => { if (!document.hidden) valuta().catch(() => {}); }, 30 * 60e3); }, 40e3);
+  setTimeout(() => { if (!window.Leggera()) valuta().catch(() => {}); setInterval(() => { if (!document.hidden && !window.Leggera()) valuta().catch(() => {}); }, 30 * 60e3); }, 40e3);
   window.Regole = { apri, chiudi, aggiungi, valuta, regole, storico, TIPI, MODELLI };
 })();
