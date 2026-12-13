@@ -1310,3 +1310,6 @@ Aspetto diventa «Personalizza tutto»: dimensione icone, ordine e visibilità d
 
 ## v339 — 12/12/2026 — Personalizza tutto: moduli alla Good Lock
 Aspetto: spessore icone, barra isola/attaccata, bordi sicuri, modalità una mano, modalità automatiche per fascia oraria, sfondo sfumato o foto, contrasto alto, niente animazioni, tasti rapidi per riga. Prova: aspetto.py.
+
+## v340 — 12/12/2026 — Modalità modifica dei blocchi
+Aspetto → Sposta e ridimensiona i blocchi: in Notizie, Cerca e Studio si sceglie un blocco e si sposta, ingrandisce, rimpicciolisce o nasconde; si salva e si ripristina per schermata. Prova: modifica.py.

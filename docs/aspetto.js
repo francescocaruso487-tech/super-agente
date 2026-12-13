@@ -6,7 +6,7 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
@@ -77,6 +77,8 @@
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Carattere</b><div class="hm-es">${FONT.map(([v, t]) => `<button class="chip${(a.fnt || "") === v ? " on" : ""}" data-asp-fnt="${v}">${t}</button>`).join("")}</div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Angoli dei riquadri</b>
         <label class="ass-nota"><input type="range" min="0.2" max="1.4" step="0.1" value="${a.r}" data-asp-r style="width:100%"> <small>${a.r < 0.5 ? "quasi dritti" : a.r > 1.1 ? "molto tondi" : "normali"}</small></label></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Sposta e ridimensiona i blocchi</b><small class="ass-nota">Scegli una schermata: i blocchi si spostano, si ingrandiscono, si rimpiccioliscono o si nascondono.</small>
+        <div class="hm-es"><button class="chip" data-mod-entra="novita">Notizie</button><button class="chip" data-mod-entra="archivio">Cerca</button><button class="chip" data-mod-entra="studio">Studio</button></div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Dimensione delle icone</b>
         <label class="ass-nota"><input type="range" min="0.8" max="1.5" step="0.1" value="${a.ico || 1}" data-asp-ico style="width:100%"> <small>${Math.round((a.ico || 1) * 100)}%</small></label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Barra in basso: ordine e voci</b>
@@ -149,6 +151,6 @@
   });
   // il tema può cambiare la dimensione base del testo: si riapplica
   try { new MutationObserver(() => { if (base() !== ultimaBase) applica(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] }); } catch (e) { /* senza osservatore si riapplica ai cambi di area */ }
-  window.Aspetto = { altro: () => { const a = leggi(); return { ord: a.alOrd || [], off: a.alOff || [] }; }, apri, chiudi, applica, leggi };
+  window.Aspetto = { salva, altro: () => { const a = leggi(); return { ord: a.alOrd || [], off: a.alOff || [] }; }, apri, chiudi, applica, leggi };
   applica();
 })();

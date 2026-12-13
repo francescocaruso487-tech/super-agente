@@ -1482,3 +1482,12 @@ body:not(.asp-classico) .ass-riga,body:not(.asp-classico) .ass-faldone,body:not(
 body:not(.asp-classico) .ass-ph b,body:not(.asp-classico) .ass-st-top b{font-size:calc(22px*var(--ts,1));font-weight:650;letter-spacing:-.015em}
 body:not(.asp-classico) .ass-fsez>b,body:not(.asp-classico) .ass-scheda>b{font-weight:650}
 body:not(.asp-classico) .ass-campo{border-radius:16px}
+
+/* v340 — modalità modifica dei blocchi */
+.mod-off{display:none!important}
+.mod-edit{outline:2px dashed var(--accent);outline-offset:2px;border-radius:12px;cursor:pointer}
+.mod-off-edit{opacity:.35}
+.mod-sel{outline:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.mod-barra{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;background:var(--card);color:var(--ink);border-radius:22px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}
+.mod-barra small{color:var(--mute)}
+.mod-az{display:flex;flex-wrap:wrap;gap:6px}.mod-az button{flex:1;padding:9px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}.mod-az button.on{background:var(--accent);color:var(--on-accent,#fff);border-color:transparent}.mod-az button:disabled{opacity:.4}
