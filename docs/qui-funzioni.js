@@ -24,5 +24,20 @@
   function monta() { const az = document.querySelector(".top-az"); if (!az || document.getElementById("btn-fn")) return; const b = document.createElement("button"); b.id = "btn-fn"; b.className = "icon-btn"; b.setAttribute("aria-label", "Tutte le funzioni"); b.innerHTML = ICO; az.insertBefore(b, az.firstChild); }
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#btn-fn")) { e.preventDefault(); apri(); } });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", monta); else monta();
-  window.QuiFunzioni = { apri, voci };
+  // 🎯 v363 azioni sparse nelle schermate: una striscia sotto il titolo con le funzioni più utili per QUELLA schermata (più le usate di recente) + «Tutte»
+  const PREF = { novita: ["fn:data-norme", "fn:data-sentinelle", "fn:data-rete", "fn:data-biblioteca"], archivio: ["fn:data-biblioteca", "fn:data-wiki", "fn:data-norme", "fn:data-confronto"], studio: ["fn:data-schede", "fn:data-approvazioni", "fn:data-cantiere", "fn:data-pianifica"] };
+  const SEDE = { novita: () => document.getElementById("tab-novita"), archivio: () => document.getElementById("tab-archivio"), studio: () => document.getElementById("tab-studio") };
+  function striscia(tab) {
+    const F = window.Funzioni, sede = SEDE[tab] && SEDE[tab](); if (!F || !sede) return; let s = document.getElementById("qf-" + tab);
+    const U = F.usi ? F.usi() : {}, pref = (PREF[tab] || []).map((i) => F.poi(i)).filter(Boolean), rec = F.lista().filter((f) => U[f.id] && f.tipo === "funzione").sort((a, b) => U[b.id].t - U[a.id].t);
+    const L = []; [...rec.slice(0, 1), ...pref, ...rec].forEach((f) => { if (f && !L.some((x) => x.id === f.id) && L.length < 3) L.push(f); });
+    const html = L.map((f) => `<button class="qf-b" data-fn-apri="${f.id}"><span class="qf-i">${f.ic || ""}</span><span class="qf-n">${f.nome.replace(/\s*\(.*$/, "")}</span></button>`).join("") + `<button class="qf-b qf-tutte" id="btn-fn-striscia"><span class="qf-i">${ICO}</span><span class="qf-n">Tutte</span></button>`;
+    if (!s) { s = document.createElement("div"); s.id = "qf-" + tab; s.className = "qf-striscia"; s.setAttribute("data-mod-ui", ""); sede.insertBefore(s, sede.firstChild); }
+    if (s.dataset.h !== html) { s.dataset.h = html; s.innerHTML = html; }
+  }
+  const tutte = () => Object.keys(SEDE).forEach(striscia);
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#btn-fn-striscia")) { e.preventDefault(); apri(); } });
+  new MutationObserver(() => setTimeout(tutte, 80)).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+  setTimeout(tutte, 1200); setTimeout(tutte, 3500);
+  window.QuiFunzioni = { apri, voci, striscia: tutte };
 })();

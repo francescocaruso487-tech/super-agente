@@ -1382,3 +1382,6 @@ Tieni premuto e trascina per spostare: riquadri della Home, tessere delle funzio
 
 ## v363 — 12/12/2026 — Comandi per usare l'app dalla barra
 azioni-app.js: «profilo casa», «carattere futuristico», «testo più grande», «aggiungi/togli il riquadro X», «aggancia X alla home» con Annulla; senza IA, punto di aggancio AzioniApp.modello per FunctionGemma. Prove comandi_app e impostazioni_tutte (Aspetto, Notifiche, Stile icone, Layout).
+
+## v364 — 12/12/2026 — Pila intelligente e azioni in ogni schermata
+Riquadro «Pila intelligente» (più riquadri in uno, si scorre di lato, parte da quello adatto all'ora, ciò che è nella pila non si ripete). Striscia di funzioni utili sotto il titolo di Notizie, Cerca e Studio (più le usate di recente, + «Tutte»). Fix: i riquadri non presenti nell'ordine automatico ora risultano davvero «da aggiungere». Prova pila.

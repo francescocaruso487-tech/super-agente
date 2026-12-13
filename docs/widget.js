@@ -31,6 +31,7 @@
   // forma, colore e nome per riquadro: applicati ogni volta che la Home viene ridisegnata
   function rifinisci() {
     const box = $("#home-box"); if (!box) return; const C = WC(), edit = document.body.classList.contains("home-edit");
+    box.querySelectorAll(".hm-pila:not([data-pronta])").forEach((p) => { p.dataset.pronta = "1"; const i = +p.dataset.ini || 0; p.scrollLeft = i * p.clientWidth; const sl = p.children[i]; if (sl) p.style.height = sl.offsetHeight + "px"; });
     box.querySelectorAll(".hm-w[data-hm-w]").forEach((sec) => {
       const k = sec.dataset.hmW, c = C[k] || {};
       if (c.forma === 0 || c.forma === 1 || c.forma === 2) sec.dataset.wf = c.forma; else delete sec.dataset.wf;
@@ -48,6 +49,7 @@
   const avvia = () => { osserva(); setTimeout(osserva, 600); setTimeout(osserva, 1800); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
 
+  document.addEventListener("scroll", (e) => { const p = e.target; if (!p || !p.classList || !p.classList.contains("hm-pila")) return; const i = Math.round(p.scrollLeft / Math.max(1, p.clientWidth)), d = p.parentElement.querySelectorAll("[data-hm-dots] i"); d.forEach((x, j) => x.classList.toggle("on", j === i)); const sl = p.children[i]; if (sl) p.style.height = sl.offsetHeight + "px"; }, true);
   // ✎ modo modifica
   function modifica(on) { document.body.classList.toggle("home-edit", on == null ? !document.body.classList.contains("home-edit") : !!on); ridisegna(); }
 
