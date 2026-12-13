@@ -1415,3 +1415,6 @@ v373: Gestore IA come centro unico: suggerimenti automatici (chiavi mancanti o s
 
 ## v374 — 12/12/2026 — Chiavi e IA allineate tra Gestore e pannello chiavi
 v374: IAInternet è l'unica fonte dello stato delle IA con chiave (stessi nomi, ordine e parole del pannello: Attiva / Attiva senza chiave / Manca la chiave). SambaNova (tolta da v197) non compare più. OmniRoute ora ha sempre la sua scheda nel pannello chiavi (prima spariva senza indirizzo). Il tasto Chiave porta alla scheda di quella IA, evidenziata (IAVaiAChiave). Spiegato che il pallino colore è solo il segno di riconoscimento. Prova gestore_ia: tutte le IA, con chiave presente e assente.
+
+## v375 — 12/12/2026 — Avvio più leggero (niente libreria IA locale all'avvio)
+v375: segnalazione «l'app si blocca spesso» (Samsung): dalla v372 all'avvio si caricava la libreria web-llm per controllare i modelli: ora si guarda solo la memoria dei modelli (caches.has) senza caricare librerie, dopo 20 s. Pannelli e prove invariati.

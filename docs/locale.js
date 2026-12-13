@@ -279,12 +279,14 @@
   let BAT = null;
   async function batteria() { try { if (!BAT && navigator.getBattery) BAT = await navigator.getBattery(); } catch (e) {} return BAT ? { livello: Math.round(BAT.level * 100), carica: !!BAT.charging } : null; }
   async function puoLavorare() { const b = await batteria(); return !b || b.carica || b.livello >= 20; }
-  // v372: all'avvio si chiede la protezione dello spazio (i modelli non vengono tolti dal telefono) e si controlla che i modelli segnati come scaricati ci siano davvero: se uno manca lo si dice, senza riscaricarlo in silenzio
+  // v372/v375: all'avvio si chiede la protezione dello spazio e, SENZA caricare librerie pesanti (prima si caricava web-llm a ogni avvio: poteva far chiudere l'app), si guarda solo se la memoria dei modelli esiste ancora
   setTimeout(async () => { try {
     try { if (navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) await tieni(); } catch (e) { /* ok */ }
-    const M = await inMemoria(), mancano = Object.keys(localStorage).filter((k) => k.startsWith("loc_ver_")).map((k) => k.slice(8)).filter((id) => CAT.some((c) => c.id === id && !c.nano) && M[id] === false);
-    if (mancano.length) { ls("loc_mancanti", JSON.stringify(mancano)); if (window.Popup && Popup.toast) Popup.toast("Il telefono ha tolto " + mancano.length + " modello/i locale/i: vai in Gestore IA per riscaricarli (non lo faccio da solo)."); } else ls("loc_mancanti", "[]");
-  } catch (e) { /* ok */ } }, 6000);
+    const segnati = Object.keys(localStorage).filter((k) => k.startsWith("loc_ver_")).map((k) => k.slice(8)).filter((id) => CAT.some((c) => c.id === id && !c.nano && !c.sf));
+    if (!segnati.length || !window.caches) { ls("loc_mancanti", "[]"); return; }
+    const ce = await caches.has("webllm/model");
+    if (!ce) { ls("loc_mancanti", JSON.stringify(segnati)); if (window.Popup && Popup.toast) Popup.toast("Il telefono ha tolto " + segnati.length + " modello/i locale/i: vai in Gestore IA per riscaricarli (non lo faccio da solo)."); } else ls("loc_mancanti", "[]");
+  } catch (e) { /* ok */ } }, 20000);
   window.Locale = { _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
     cat: CAT, attivi, eAttivo, attiva, versNuova, segnaVersione, candidati, sceltaPerCompito, generaModo, ruoloDi: ruolo, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
     staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
