@@ -1391,3 +1391,6 @@ Stati vuoti con vetro e bordo tratteggiato, intestazioni di sezione, schede di N
 
 ## v366 — 12/12/2026 — Niente si elimina davvero: scheda Tolti
 v366: regola «niente si elimina davvero». Tutto ciò che togli o nascondi (riquadri, funzioni staccate, suggerimenti, elementi nascosti a pressione lunga, voci della barra, aree di Altro, blocchi, schermate eliminate, scorciatoie spente) resta in «＋ Aggiungi → Tolti» con «Rimetti» e «Rimetti tutto» (docs/nascosti.js). I riquadri tolti non compaiono due volte tra le scelte. Suggerimenti con ✕ e Annulla. Prova tolti.py.
+
+## v367 — 12/12/2026 — Lo spostamento col dito si salva
+v367: correzione del trascinamento sul telefono. Causa 1: Android manda «pointercancel» appena il dito si muove e questo annullava lo spostamento (ora si continua con i tocchi e si salva al rilascio). Causa 2: cambiando profilo (Ufficio/Cantiere/Casa) l'ordine dei riquadri tornava a quello predefinito (ora ogni profilo ricorda il suo, home_w_<profilo>; riscegliere lo stesso profilo non azzera). Prova trascina_salva.py con tocco vero (CDP), ricarico, cambio schermata e profilo.

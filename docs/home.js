@@ -271,8 +271,12 @@
   document.addEventListener("submit", (e) => { const f = e.target.closest && e.target.closest("[data-hm-wsf]"); if (!f) return; e.preventDefault(); const v = (f.querySelector("#hm-ws-nome") || {}).value || ""; if (v.trim()) salvaWs(v); });
   function applicaProfilo(k) {
     const P = PROF[k]; if (!P) return;
-    if (P.ord) { const ord = [...P.ord, ...TUTTI.filter((x) => !P.ord.includes(x))]; scrivi("home_w", { ord, off: P.off }); } else localStorage.removeItem("home_w");
-    if (window.Funzioni) { const F = window.Funzioni, prima = leggi("home_prof", "lavoro") || "lavoro"; scrivi("fun_pin_" + prima, F.pin()); const mio = leggi("fun_pin_" + k, null); F.setPin(mio || P.pin || F.pin()); }
+    const prima0 = leggi("home_prof", "lavoro") || "lavoro";
+    if (prima0 === k) { disegna(); return; } // stesso profilo: non si perde l'ordine che hai scelto
+    { const mioW = leggi("home_w", null); if (mioW) scrivi("home_w_" + prima0, mioW); else localStorage.removeItem("home_w_" + prima0); } // l'ordine di OGNI profilo si ricorda (prima si perdeva cambiando profilo)
+    const salvato = leggi("home_w_" + k, null);
+    if (salvato && salvato.ord) scrivi("home_w", salvato); else if (P.ord) { const ord = [...P.ord, ...TUTTI.filter((x) => !P.ord.includes(x))]; scrivi("home_w", { ord, off: P.off }); } else localStorage.removeItem("home_w");
+    if (window.Funzioni) { const F = window.Funzioni, prima = prima0; scrivi("fun_pin_" + prima, F.pin()); const mio = leggi("fun_pin_" + k, null); F.setPin(mio || P.pin || F.pin()); }
     scrivi("home_prof", k); disegna();
   }
   // 📐 v316 riquadri a misura tua (idea da Good Lock/Home Up): tenendo premuto un riquadro si sceglie Compatto, Normale o Largo, si nasconde o si sposta.

@@ -65,10 +65,14 @@
     if (armato && document._tdp && Math.hypot(e.clientX - document._tdp.x0, e.clientY - document._tdp.y0) > 9) { clearTimeout(armato); armato = null; } // si muoveva prima: è uno scorrimento normale
     if (S) { e.preventDefault(); const m = $("#lp-menu"); if (m) { m.remove(); } muovi(e); }
   }, true);
-  ["pointerup", "pointercancel"].forEach((t) => document.addEventListener(t, (e) => { clearTimeout(armato); armato = null; if (S) fine(t === "pointercancel"); }, true));
+  /* Sul telefono vero, appena il dito si muove Android spesso manda «pointercancel» (prende lui lo scorrimento): prima questo annullava lo spostamento e NIENTE si salvava.
+     Ora il pointercancel non annulla: si continua con i tocchi (touchmove) e si salva al rilascio (touchend/pointerup). Solo Esc o il tocco di sistema annullano. */
+  document.addEventListener("pointerup", () => { clearTimeout(armato); armato = null; if (S) fine(false); }, true);
+  document.addEventListener("pointercancel", () => { clearTimeout(armato); armato = null; if (S) { S.cancellato = true; clearTimeout(S.sicuro); S.sicuro = setTimeout(() => { if (S && S.cancellato) fine(false); }, 700); } }, true);
+  ["touchend", "touchcancel"].forEach((t) => document.addEventListener(t, () => { clearTimeout(armato); armato = null; if (S) fine(false); }, true));
   document.addEventListener("click", (e) => { if (blocca) { e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener("contextmenu", (e) => { if (S || armato) e.preventDefault(); }, true);
-  document.addEventListener("touchmove", (e) => { if (S) e.preventDefault(); }, { passive: false, capture: true });
+  document.addEventListener("touchmove", (e) => { if (!S) return; if (e.cancelable) e.preventDefault(); const t = e.touches && e.touches[0]; if (t) { if (S.sicuro) { clearTimeout(S.sicuro); S.sicuro = null; } muovi({ clientX: t.clientX, clientY: t.clientY }); } }, { passive: false, capture: true });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S) fine(true); }, true);
   window.Trascina = { attivo, adattatori: ADATTATORI.map((a) => a.nome), _stato: () => !!S };
 })();
