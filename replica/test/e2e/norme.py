@@ -26,6 +26,8 @@ with sync_playwright() as p:
     ok("<del" in h and "trenta" in h and "<ins" in h and "sessanta" in h, "il confronto vede trenta → sessanta")
     r = pg.evaluate("Norme._confrontaFrasi('Prima frase abbastanza lunga del regolamento. Seconda frase abbastanza lunga del regolamento.', 'Prima frase abbastanza lunga del regolamento. Seconda frase CAMBIATA abbastanza lunga del regolamento.')")
     ok(r and r["agg"] == 1 and r["tol"] == 1, "confronto per frasi (PDF): una nuova e una tolta")
+    rr = pg.evaluate("Norme.richiami('ai sensi dell\\'articolo 6 bis e del D.P.R. 380/2001 e del decreto legislativo 42 del 2004')")
+    ok("art. 6-bis" in rr and "D.P.R. 380/2001" in rr and any(x.startswith("D.Lgs. 42") for x in rr), f"i richiami tra norme sono riconosciuti {rr}")
     ok(not errs, f"nessun errore JS {errs[:3]}")
     b.close()
 print("TUTTO OK" if not KO else "DA CORREGGERE: " + "; ".join(KO)); sys.exit(1 if KO else 0)

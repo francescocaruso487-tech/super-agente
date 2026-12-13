@@ -1265,3 +1265,6 @@ Sopralluogo: «3,40 per 2,80» diventa 9,52 m² con totale per stanza; Rapporto 
 
 ## v324 — 12/12/2026 — Centro di comando e schede nuove
 Home: Centro di comando (pannello scuro con numeri, Adesso, azioni rapide; riquadro «comando», nascondibile in Personalizza). Schede Notizie/Pratiche con barra colore spessa e angoli larghi; Aspetto → Stile classico le riporta come prima. Prove: home_*, aspetto.
+
+## v325 — 12/12/2026 — Legami tra norme
+Norme: negli articoli aperti, tasti «Richiama:» per articoli e atti citati (D.P.R., D.Lgs., legge), avviano la ricerca. Prova: norme.py.

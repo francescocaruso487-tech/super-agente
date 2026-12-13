@@ -76,6 +76,13 @@
   const dataIt = (d) => String(d || "").split("-").reverse().join("/");
 
   // ---------- schermata ----------
+  // v325: legami tra norme — dentro un articolo aperto, gli articoli e gli atti richiamati diventano tasti che avviano la ricerca
+  function richiami(x) {
+    const o = new Set(), t = String(x || "");
+    for (const m of t.matchAll(/\bart(?:icolo|\.|t\.)\s*(\d+(?:[- ]?(?:bis|ter|quater|quinquies))?)/gi)) o.add("art. " + m[1].replace(/\s+/g, "-").toLowerCase());
+    for (const m of t.matchAll(/\b(d\.?\s?p\.?\s?r\.?|d\.?\s?lgs\.?|decreto legislativo|decreto del presidente della repubblica|legge)\s*(?:n\.\s*)?(\d{1,4})(?:\s*(?:\/|del\s+(?:\d{1,2}\s+\w+\s+)?)(\d{4}))?/gi)) o.add((/lgs|legislativo/i.test(m[1]) ? "D.Lgs. " : /p\.?\s?r|presidente/i.test(m[1]) ? "D.P.R. " : "legge ") + m[2] + (m[3] ? "/" + m[3] : ""));
+    return [...o].slice(0, 10);
+  }
   function corpo() {
     const I = S.idx;
     if (!I) return `<p class="ass-nota">${esc(S.msg || "Carico…")}</p>`;
@@ -83,7 +90,7 @@
       const n = Object.keys(S.atti).length;
       let h = `<form data-nm-form><input id="nm-q" class="ass-in" type="search" placeholder="Es. «CILA interventi di manutenzione» oppure «art. 6 bis»" value="${esc(S.q)}" autocomplete="off"><button class="mini ass-si">Cerca</button></form>
         <p class="ass-nota">${S.carico ? "Sto caricando i testi (una volta sola)…" : n ? `${n} atti in memoria: ${I.atti.map((a) => esc(a.nome)).join("; ")}.` : "Scrivi cosa cerchi: si caricano i testi."}</p>`;
-      if (S.q && !S.carico) h += S.ris.length ? S.ris.map((r) => { const k = r.id + ":" + r.a.n, ap = S.aperto === k; return `<div class="bib-r"><b>${esc(r.nome)} · art. ${esc(r.a.n)}</b>${r.a.t ? ` — ${esc(r.a.t)}` : ""}<p>${ap ? esc(r.a.x).replace(/\n/g, "<br>") : esc(brano(r.a.x, S.q))}</p><button class="mini" data-nm-ap="${esc(k)}">${ap ? "Chiudi" : "Leggi tutto"}</button> <button class="mini" data-nm-cp="${esc(k)}">📋 Copia con la citazione</button></div>`; }).join("") : `<p class="ass-nota">Nessun articolo trova queste parole.</p>`;
+      if (S.q && !S.carico) h += S.ris.length ? S.ris.map((r) => { const k = r.id + ":" + r.a.n, ap = S.aperto === k; return `<div class="bib-r"><b>${esc(r.nome)} · art. ${esc(r.a.n)}</b>${r.a.t ? ` — ${esc(r.a.t)}` : ""}<p>${ap ? esc(r.a.x).replace(/\n/g, "<br>") : esc(brano(r.a.x, S.q))}</p><button class="mini" data-nm-ap="${esc(k)}">${ap ? "Chiudi" : "Leggi tutto"}</button> <button class="mini" data-nm-cp="${esc(k)}">📋 Copia con la citazione</button>${ap && richiami(r.a.x).length ? `<div class="hm-es"><small>Richiama:</small> ${richiami(r.a.x).map((q) => `<button class="chip" data-nm-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}</div>`; }).join("") : `<p class="ass-nota">Nessun articolo trova queste parole.</p>`;
       return h;
     }
     if (S.tab === "cambi") {
@@ -128,6 +135,7 @@
     const b = (s) => e.target.closest && e.target.closest(s);
     if (b("[data-norme]")) { apri(); return; }
     if (!b("#nm-ov")) return;
+    const rq = b("[data-nm-q]"); if (rq) { S.q = rq.dataset.nmQ; S.aperto = ""; S.ris = cerca(S.q); render(); const i = $("#nm-q"); if (i) i.value = S.q; return; }
     if (b("[data-nm-x]")) { chiudi(); return; }
     const t = b("[data-nm-t]"); if (t) { S.tab = t.dataset.nmT; render(); return; }
     const ap = b("[data-nm-ap]"); if (ap) { S.aperto = S.aperto === ap.dataset.nmAp ? "" : ap.dataset.nmAp; render(); return; }
@@ -150,5 +158,5 @@
     if (e.target.matches("[data-nm-da]")) { S.dA = e.target.value; }
     if (e.target.matches("[data-nm-db]")) { S.dB = e.target.value; }
   });
-  window.Norme = { apri, chiudi, _confronta: confronta, _confrontaFrasi: confrontaFrasi, _cerca: cerca, _S: S };
+  window.Norme = { richiami, apri, chiudi, _confronta: confronta, _confrontaFrasi: confrontaFrasi, _cerca: cerca, _S: S };
 })();

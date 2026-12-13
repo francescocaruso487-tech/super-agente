@@ -360,3 +360,5 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - Da fare: rifiniture grafiche con «Ripristina», Centro di comando, prove sul telefono vero.
 - v321: Aspetto → Carattere (Normale, Tondo, Con grazie, Tecnico). FATTO. v322: Home → «Scegli i tasti» nelle Scorciatoie, con ripristino. FATTO (Centro di comando = Home + barra + scorciatoie a scelta + riquadri a misura).
 - v323: sopralluogo con misure dettate (superficie per stanza e totale), rapporto di zona con «Stampa o salva PDF». FATTO. Wiki: le sentenze che citano ogni norma erano già dalla v290.
+- v324: Centro di comando (riquadro «comando» in cima alla Home: numeri, Adesso, azioni rapide) + schede nuove di Notizie/Pratiche (Aspetto → «Stile classico» per tornare). FATTO. v325: legami tra norme (tasti «Richiama:» negli articoli aperti). FATTO.
+- Verifica 13/12 voce per voce: tutto ciò che resta è DA PROVARE sul telefono, RIMANDATO da Francesco (cifratura/sicurezza a fine percorso, registro auto, prezzari, pianificazione con dipendenze), IDEA non scelta (OSINT 5,8,9,10; altri mestieri) o IN CORSO (spezzare assistenti.js).
