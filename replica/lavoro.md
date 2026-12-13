@@ -1280,3 +1280,6 @@ Norme: scheda «Atti senza testo» con riassunto breve, link ufficiale Normattiv
 
 ## v329 — 12/12/2026 — assistenti.js più leggero
 Dati dei tecnici (FIGURE, FONTI, PERSONE, EXTRA_RUOLO) spostati in docs/figure.js; assistenti.js 135 righe in meno. 15 prove di Studio, profili, tecnici passano.
+
+## v330 — 12/12/2026 — assistenti.js ancora più leggero
+Elenco dei software dei tecnici (SOFTWARE) spostato in docs/figure.js. Prove di Studio e profili passano.

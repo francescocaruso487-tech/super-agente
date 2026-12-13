@@ -1,7 +1,7 @@
 /* Assistenti professionali: chat con IA (Google Gemini, chiave personale salvata solo sul telefono).
    Prima di rispondere cerca tra notizie, atti e bandi raccolti dall'app e li passa all'IA come aggiornamenti. */
 (() => {
-  const { FIGURE, FONTI, PERSONE, EXTRA_RUOLO } = window.AssDati; // docs/figure.js (v329)
+  const { FIGURE, FONTI, PERSONE, EXTRA_RUOLO, SOFTWARE } = window.AssDati; // docs/figure.js (v329)
   FIGURE.forEach((f) => { const P = PERSONE[f.id]; if (P) { f.stanza = P[0]; f.chips = P[1]; f.comp = P[1].join(", ").toLowerCase(); } if (EXTRA_RUOLO[f.id]) f.ruolo += EXTRA_RUOLO[f.id]; });
   const nomeP = (x) => (x || {}).nome || "";
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
@@ -317,38 +317,6 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
   const squadra = (p) => [...new Set([p.fig, ...(p.team || [])])].filter((id) => FIGURE.some((x) => x.id === id));
   // ---------- ecosistema: software della materia, novità della materia, collegamenti ----------
   // software e portali che ogni professionista conosce (gratuiti in grassetto nell'uso: l'app non compra niente)
-  const SOFTWARE = {
-    geometra: ["Sister (visure e ispezioni)", "DOCFA", "PREGEO", "Voltura 2.0", "ACCA PriMus (computo)", "ACCA TerMus (energia)", "SUE e SUAP del Comune", "impresainungiorno.gov.it", "Geopoi e OMI", "QGIS (gratuito)"],
-    ingegnere: ["ACCA EdiLus (strutture)", "ACCA PriMus", "ACCA TerMus", "ACCA Solarius-PV", "portale regionale del deposito sismico (Genio Civile)", "Spettri NTC del Consiglio Superiore LL.PP. (gratuito)", "ENEA (detrazioni e conto termico)", "Portale APE regionale", "AutoCAD o BricsCAD", "QGIS (gratuito)"],
-    architetto: ["QGIS (gratuito) con i WMS dei portali per la verifica dei vincoli", "ACCA Edificius (BIM)", "AutoCAD, ArchiCAD o Revit", "SketchUp e Blender (gratuito)", "Vincoli in rete del Ministero della Cultura (gratuito)", "SITAP (vincoli paesaggistici)", "SUE del Comune", "QGIS (gratuito)"],
-    geologo: ["QGIS (gratuito)", "WebGIS PAI dell'Autorità di Bacino", "IFFI ISPRA (frane, gratuito)", "Microzonazione sismica (webMS)", "Spettri NTC (gratuito)", "Geopsy per HVSR (gratuito)", "software di elaborazione MASW e penetrometriche"],
-    perito: ["ACCA PriMus", "OMI e Geopoi", "PST Giustizia e Consolle per il deposito CTU", "DM 37/08: modulistica dichiarazioni di conformità", "Excel"],
-    sicurezza: ["ACCA CerTus (PSC, POS)", "ACCA CerTus-LdL (luoghi di lavoro)", "portale regionale notifica preliminare", "Portale INL patente a crediti", "INAIL servizi online", "Banca dati INAIL agenti chimici"],
-    lavoro: ["software paghe (Zucchetti, TeamSystem o simili)", "INPS servizi online e Cassetto previdenziale", "INAIL", "Cassa Edile (MUT)", "comunicazioni obbligatorie UniLav", "DURC on line", "Portale INL patente a crediti"],
-    avvocato: ["Processo civile telematico e redattore atti", "PST Giustizia", "Portale deposito atti penali", "Giustizia amministrativa (PAT)", "Normattiva (gratuito)", "PEC e INI-PEC", "Portale vendite pubbliche (aste)"],
-    notaio: ["Sister e ispezioni ipotecarie", "Registro imprese (Telemaco)", "Agenzia Entrate adempimento unico", "Normattiva (gratuito)"],
-    commercialista: ["Entratel e Desktop telematico", "Cassetto fiscale", "Fatture e corrispettivi", "Registro imprese (Telemaco, DIRE)", "software contabili e dichiarativi", "F24 web"],
-    caf: ["Precompilata 730 (Agenzia Entrate)", "ISEE INPS (DSU precompilata)", "Successioni online", "Entratel", "F24 web", "Calcolo IMU dei Comuni"],
-    medico: ["INAIL allegato 3B online", "cartella sanitaria e di rischio informatizzata", "portali regionali per le comunicazioni sanitarie"],
-    privacy: ["Portale del Garante (notifiche data breach)", "Software PIA della CNIL (gratuito)", "registro dei trattamenti in foglio di calcolo"],
-    qualita: ["Banca dati Accredia (gratuito)", "Casellario ANAC e attestazioni SOA", "FVOE (fascicolo virtuale dell'operatore economico)"],
-    ambiente: ["RENTRI", "Albo Gestori Ambientali", "MUD telematico", "SUAP per AUA", "portale regionale terre e rocce"],
-    broker: ["RUI IVASS (gratuito)", "portali delle compagnie", "Banca dati ANIA"],
-    patrimonio: ["MEF Dipartimento del Tesoro (aste e rendimenti dei titoli di Stato, gratuito)", "Borsa Italiana (quotazioni di BTP, ETF e fondi, gratuito)", "Consob (avvisi sugli abusivi) e albo OCF dei consulenti", "Banca d'Italia (Arbitro bancario finanziario, tassi)", "COVIP (confronto dei costi dei fondi pensione, gratuito)", "Poste Italiane (buoni fruttiferi)", "foglio di calcolo per confrontare rendimento netto, costi e tasse"],
-    mutui: ["Simulatori dei mutui delle banche", "Osservatorio MutuiOnline", "CONSAP Fondo prima casa", "Centrale rischi e CRIF (visure)", "foglio di calcolo per rata, TAEG e surroga"],
-    immobiliare: ["OMI e Geopoi (gratuito)", "Immobiliare.it e Idealista (prezzi e annunci)", "Portale vendite pubbliche (aste, gratuito)", "Sister (visure)", "Portale CIN del Ministero del Turismo"],
-    azienda: ["Registro imprese e visure", "impresainungiorno.gov.it (SUAP)", "foglio di calcolo per business plan e cassa", "Piattaforma della composizione negoziata della crisi", "portali SIMEST, SACE e ICE"],
-    finanza: ["Incentivi.gov.it (gratuito)", "Invitalia", "GSE", "Fondo di garanzia PMI", "SURF Regione Campania", "Registro nazionale aiuti di Stato (RNA)"],
-    costruttore: ["ACCA PriMus e CerTus", "DURC on line", "Portale INL patente a crediti", "CNCE Edilconnect", "Acquistinretepa (MePA)", "FVOE ANAC"],
-    agronomo: ["QGIS (gratuito)", "SIAN e fascicolo aziendale (tramite CAA)", "Portale CSR/PSR Campania", "Copernicus e Sentinel (gratuito)", "Geoportale nazionale"],
-    energia: ["PVGIS della Commissione europea (gratuito)", "Simulatore CER del GSE (gratuito)", "Portale GSE (CER, Conto Termico, ritiro dedicato)", "Mappa cabine primarie GSE", "Portale ENEA", "Terna Gaudì", "ACCA Solarius-PV e TerMus"],
-    condominio: ["software gestionale condominiale", "PEC e INI-PEC", "home banking e F24", "Agenzia Entrate: comunicazioni bonus condominiali", "registro anagrafe condominiale"],
-    acustica: ["Elenco ENTECA (gratuito)", "ACCA TerMus-ACU (requisiti acustici)", "software del fonometro di classe 1", "NoiseCapture (app gratuita, solo orientativa)", "mappe di classificazione acustica comunali"],
-    archeologo: ["QGIS con il template del Geoportale nazionale per l'archeologia (GNA) per la VPIA (gratuito)", "pyArchInit (gratuito)", "Vincoli in rete (gratuito)", "Carta del rischio del Ministero della Cultura"],
-    antincendio: ["Portale Prevenzione incendi online e SUAP", "ACCA CPI win", "FDS e Smokeview del NIST (gratuiti)", "modulistica VVF (PIN)", "banche dati delle certificazioni dei prodotti"],
-    digitale: ["SPID e CIE (app CieID)", "INI-PEC e INAD", "Firma digitale (app dei certificatori)", "Fatture e corrispettivi", "Conservazione a norma", "Bitwarden (password, gratuito)", "Backup su disco esterno e cloud"],
-    valutatore: ["OMI e Geopoi (gratuito)", "Consultazione valori immobiliari dichiarati (Agenzia Entrate, gratuito)", "Portale vendite pubbliche (gratuito)", "Sister", "fogli di calcolo MCA"],
-  };
   const normQ = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   // le notizie recenti della sua materia: professioni collegate alla figura o parole chiave del suo lavoro
   function notizieFigura(f, max = 6, giorni = 30) {
