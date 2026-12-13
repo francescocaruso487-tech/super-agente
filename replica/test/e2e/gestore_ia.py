@@ -47,6 +47,16 @@ with sync_playwright() as p:
     ok("Nessuna chiave collegata" in pg.evaluate("document.getElementById('gi-ov').textContent"), "senza chiavi suggerisce di aggiungerne")
     pg.evaluate("document.querySelector('#gi-ov [data-gi-chiavi]').click()"); pg.wait_for_timeout(700)
     ok(pg.evaluate("!document.getElementById('gi-ov') && document.body.dataset.tab")=="studio", "«Chiave» porta alle chiavi nello Studio")
+    # v374: stato allineato tra Gestore e pannello chiavi, per ogni IA, con chiave assente e presente
+    NOMI=pg.evaluate("IAInternet().map(x=>x.id+'|'+x.stato)")
+    ok(not any(n.startswith('sambanova') for n in NOMI), "SambaNova (tolta) non compare più")
+    for ia in pg.evaluate("IAInternet().filter(x=>x.id!='cloudflare').map(x=>x.id)"):
+        pg.evaluate("window.vaiTab('home')"); pg.evaluate("void GestoreIA.apri()"); pg.wait_for_timeout(250)
+        pg.evaluate(f"document.querySelector('#gi-ov [data-gi-chiavi=\"{ia}\"]').click()"); pg.wait_for_timeout(700)
+        ok(pg.evaluate("document.body.dataset.tab")=="studio" and pg.evaluate("!!document.querySelector('.gi-evid')"), f"«{ia}»: il tasto porta alla scheda giusta nel pannello chiavi")
+        card=pg.evaluate("(document.querySelector('.gi-evid')||{}).innerText||''")
+        st=pg.evaluate(f"IAInternet().find(x=>x.id=='{ia}').stato")
+        if ia!="omniroute": ok(("Manca la chiave" in card)==(st=="assente"), f"«{ia}»: stato uguale nei due pannelli ({st})")
     ok(not errs, f"nessun errore ({errs})")
     b.close()
 print("TUTTO OK" if not KO else f"FALLITO: {KO}")

@@ -1921,3 +1921,4 @@ body{transition:none!important}
 
 /* v373: fonti proposte dal bot: scheda in colonna (prima le righe uscivano dallo schermo) */
 .fonte-prop{flex-direction:column;align-items:stretch;gap:5px;overflow-wrap:anywhere}
+.gi-evid{outline:2px solid var(--ac,#4a8);outline-offset:3px;border-radius:13px}

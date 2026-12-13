@@ -1412,3 +1412,6 @@ v372: BUG GRAVE corretto: sw.js cancellava a ogni aggiornamento tutte le cache n
 
 ## v373 — 12/12/2026 — Centro unico chiavi e IA, fonti proposte a misura
 v373: Gestore IA come centro unico: suggerimenti automatici (chiavi mancanti o sola una, quota oltre l'80%, modelli spariti, nessun modello attivo, IA lente), barra consumo e tasto Chiave per ogni IA su Internet, Prova tutte le IA, ordine d'uso spiegato. Check completo: suite 166 prove, biblioteca e idee_ecc aggiornate (conferma con popup, ntfy spento), scheda_sintesi_gate archiviata (UI cambiata). Errore grafico: le Fonti proposte dal bot uscivano dallo schermo (584px), ora a colonna.
+
+## v374 — 12/12/2026 — Chiavi e IA allineate tra Gestore e pannello chiavi
+v374: IAInternet è l'unica fonte dello stato delle IA con chiave (stessi nomi, ordine e parole del pannello: Attiva / Attiva senza chiave / Manca la chiave). SambaNova (tolta da v197) non compare più. OmniRoute ora ha sempre la sua scheda nel pannello chiavi (prima spariva senza indirizzo). Il tasto Chiave porta alla scheda di quella IA, evidenziata (IAVaiAChiave). Spiegato che il pallino colore è solo il segno di riconoscimento. Prova gestore_ia: tutte le IA, con chiave presente e assente.
