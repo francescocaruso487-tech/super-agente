@@ -46,6 +46,12 @@
   // v327: dipendenze tra compiti — scrivendo «… (dopo: titolo di un altro compito)» il compito aspetta finché quell'altro non è chiuso
   const dopoDi = (c) => { const m = String(c.t || "").match(/\(?\bdopo:\s*([^)]+)\)?/i); return m ? m[1].trim().toLowerCase() : ""; };
   const bloccato = (p, c) => { const d = dopoDi(c); return !!d && p.compiti.some((x) => !x.ok && x !== c && String(x.t || "").toLowerCase().includes(d)); };
+  // v334: propone (non fa) lo spostamento delle date scadute: una richiesta di approvazione per pratica
+  function proponiSpostamenti(P = (window.praticheTutte ? window.praticheTutte() : []), giorni = 3) {
+    const oggiS = new Date().toISOString().slice(0, 10); let n = 0;
+    P.forEach((p) => { const sc = (p.compiti || []).filter((c) => !c.ok && c.d && c.d < oggiS); if (sc.length && window.Approvazioni && window.Approvazioni.proponi({ da: "Pianificazione", titolo: `Sposta ${sc.length} ${sc.length === 1 ? "compito scaduto" : "compiti scaduti"} di «${String(p.titolo).slice(0, 50)}» a tra ${giorni} giorni`, dettaglio: sc.map((c) => c.t).slice(0, 5).join("; "), tipo: "sposta", dati: { pid: p.id, giorni } })) n++; });
+    return n;
+  }
   function pianoOggi(P, capGiorno = capSett() / 5, ora0 = Date.now()) {
     const m = stimaMin(P), oggi0 = giorno(new Date(ora0).toISOString().slice(0, 10)), C = [];
     P.forEach((p) => p.compiti.filter((c) => !c.ok && c.d && giorno(c.d) <= oggi0 + 0.5 * DAY && !bloccato(p, c)).forEach((c) => C.push({ pid: p.id, p: p.titolo, t: c.t, d: c.d, prio: p.prio || 2, scad: giorno(c.d) < oggi0 - 0.5 * DAY })));
@@ -84,6 +90,7 @@
       <p class="ass-nota">Ore a settimana che hai: <input class="ass-in" style="width:5em" type="number" min="5" max="100" data-pia-cap value="${capSett()}"> · un compito conta circa ${hm(X.m)} (${X.m === 60 ? "valore standard" : "dalle tue ore registrate"}).</p>
       ${X.sett.map((x, i) => `<div class="ass-gr" data-pia-ore><span class="ass-gl">${i ? "dal " + fd(x.da) : "questa settimana"}</span><small>~${String(x.ore).replace(".", ",")} h${x.troppo ? " ⚠️ più delle tue ore: sposta o delega qualcosa" : ""}</small></div>`).join("")}
       ${X.ritardoOre ? `<small class="ass-nota">Il ritardo da smaltire vale circa ${String(X.ritardoOre).replace(".", ",")} h.</small>` : ""}
+      ${C.ritardo ? `<button class="mini" data-pia-spost>📆 Proponi di spostare le date scadute</button>${S.msg ? ` <small class="ass-nota">${esc(S.msg)}</small>` : ""}` : ""}
       <h3 class="bib-h">Piano di oggi</h3>${O.fare.length ? O.fare.map((c) => `<div class="bib-r" data-pia-oggi><b>${esc(c.p)}</b> <small class="ass-nota">${c.motivo}</small><br>${esc(c.t)}</div>`).join("") + `<small class="ass-nota">${hm(O.minuti)} su ${hm(O.capMin)} di oggi${O.resto ? " · altri " + O.resto + " rimandabili" : ""}.</small>` : `<p class="ass-nota">Niente di scaduto o in scadenza oggi.</p>`}`; })()}
       <h3 class="bib-h">Linea del tempo</h3>${righe.length ? `<div class="ass-gh"><span></span><span><small>${fd(a)}</small><small>oggi</small><small>${fd(b)}</small></span></div>${righe.map(barra).join("")}<small class="ass-nota">Ogni barra va da quando è nata la pratica all'ultima scadenza; i puntini sono i compiti ancora da fare, la linea blu è oggi.</small>` : `<p class="ass-nota">Nessuna pratica ha compiti con una data.</p>`}
       <h3 class="bib-h">Rischi da guardare</h3>${R.length ? R.slice(0, 15).map((r) => `<div class="bib-r"><b>${r.g === 3 ? "🔴" : r.g === 2 ? "🟠" : "🟡"} ${esc(r.p)}</b><br><span>${esc(r.t)}</span></div>`).join("") : `<p class="ass-nota">Nessun rischio in vista.</p>`}
@@ -102,11 +109,12 @@
     if (b("[data-pianifica]")) { apri(); return; }
     if (!b("#pia-ov")) return;
     if (b("[data-pia-x]")) { chiudi(); return; }
+    if (b("[data-pia-spost]")) { const n = proponiSpostamenti(); S.msg = n ? `Ho preparato ${n} ${n === 1 ? "proposta" : "proposte"}: le trovi in «Da approvare» nella Home.` : "Nessuna proposta nuova."; render(); return; }
     if (b("[data-pia-avvia]")) { prova(() => avvia(S.pid)); return; }
     if (b("[data-pia-stop]")) { const m = ferma(); S.msg = `Registrati ${hm(m)}.`; render(); return; }
     if (b("[data-pia-ok]")) { prova(() => { aggiungiOre(S.pid, ($("[data-pia-min]") || {}).value, ""); S.msg = "Ore aggiunte."; }); }
   });
   document.addEventListener("change", (e) => { if (e.target.closest && e.target.closest("#pia-ov") && e.target.matches("[data-pia-sel]")) { S.pid = e.target.value; S.msg = ""; render(); } });
   document.addEventListener("change", (e) => { if (e.target && e.target.matches && e.target.matches("[data-pia-cap]") && e.target.closest("#pia-ov")) { const v = +e.target.value; if (v >= 5 && v <= 100) { W("ass_pia_cap", v); try { e.target.blur(); } catch (x) { /* già fuori */ } setTimeout(render, 60); } } });
-  window.Pianifica = { bloccato, stimaMin, caricoOre, pianoOggi, apri, chiudi, carico, rischi, aggiungiOre, avvia, ferma, totaliOre };
+  window.Pianifica = { proponiSpostamenti, bloccato, stimaMin, caricoOre, pianoOggi, apri, chiudi, carico, rischi, aggiungiOre, avvia, ferma, totaliOre };
 })();

@@ -1292,3 +1292,6 @@ Backup: parola d'ordine facoltativa (.sacif, AES-GCM, PBKDF2). Difesa: frasi nas
 
 ## v333 — 12/12/2026 — Foto pulita e prova datata
 Verifiche: scheda «Foto e prove» (toglie GPS, data e modello dalle foto; prova datata con Internet Archive); le fonti web portano «letta il» con la data. Prova: verifiche_osint.py.
+
+## v334 — 12/12/2026 — Spostamento date con approvazione
+Pianificazione: tasto «Proponi di spostare le date scadute»: crea una richiesta per pratica in «Da approvare»; solo dopo il tuo ok i compiti scaduti passano a tra 3 giorni. Prova: pianifica.py.
