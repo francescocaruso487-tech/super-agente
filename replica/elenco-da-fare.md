@@ -409,3 +409,12 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - FATTO: dock senza scroll nel trascinamento; chiavi stabili dei blocchi (Modifica); barra pannelli a tutta larghezza; chip profilo centrati; tasto barra = inizio sezione.
 - DA PROVARE SUL TELEFONO: tutto (spostamenti col dito, Indietro Android, modelli locali veri). Non riprodotto in container: Studio che «torna all'ordine di prima».
 - LIMITI: modalità per area vale per chat/richieste dirette; lavori automatici restano Internet con verifica web. «Aggiorna» compare solo se il catalogo ha una versione più alta.
+
+## Blocco v372-v380 (13/12)
+- v372 FATTO: i modelli locali scaricati restano dopo gli aggiornamenti (sw.js non cancella `webllm/*`), persist() all'avvio, Modifica.applica sincrono.
+- v373-v374 FATTO: Gestore IA unico (suggerimenti, barre, «Prova tutte»), stato da `IAInternet`, SambaNova tolta, OmniRoute sempre visibile, `IAVaiAChiave`.
+- v375-v377 FATTO: avvio più leggero, regole di prestazione (CLAUDE.md), `prestazioni.js` (registro blocchi in Monitor), `cerca()` ottimizzata, prova `prestazioni.py`.
+- v378 FATTO: un solo modello in RAM, scarico dopo 10 min di riposo, limite di tempo 60 s (150 s senza filtri), gara con Internet in modalità Locale, «Ferma» interrompe il locale.
+- v379 FATTO: Modalità leggera attiva di base (spenta solo con `leggera="0"`), nessun modello locale attivo di base, rifiuto di modelli troppo grandi per la RAM.
+- v380 FATTO: «Model not loaded» riconosciuto → motore ricaricato da solo e nuovo tentativo; messaggio semplice; avvertenze fisse finanza (OCF/KID) tolte da app, Telegram e Worker (restano fonti e verifica web). Il Worker va aggiornato dal workflow «Aggiorna il ponte».
+- Da provare sul telefono: tutto.
