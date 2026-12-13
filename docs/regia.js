@@ -64,8 +64,12 @@
   const DEBOLE = /\b(mini|small|lite|nano|tiny|instant)\b|0\.5b|1b\b|3b\b|7b\b|8b\b/i;
   const debole = (id, modello) => { const m = String(modello || ""), tg = taglia(m); return (tg > 0 && tg <= 24) || DEBOLE.test(m) || /^(cohere|sealion)/i.test(String(id || "")) && tg > 0 && tg <= 40; };
   const GUIDA = "\n\n=== GUIDA PASSO-PASSO (per te) ===\n1) Leggi l'ULTIMO messaggio del titolare e rispondi a quello. 2) Scrivi prima la risposta in 1-3 frasi. 3) Poi i passi numerati, uno per riga. 4) Ogni cifra o norma con la sua fonte e la data; se non la sai scrivi «da verificare». 5) Chiudi con «✅ Da verificare:» e 1-3 controlli. Non inventare, non ripetere, non uscire da questi passi.";
+  // v335: risposte «a scheda fissa» (facoltative, ass_scheda=1): stessa forma ogni volta, così si controllano più in fretta. Vale per le IA gratuite della chat (non per Gemini)
+  const SCHEDA = "\n\n=== FORMA DELLA RISPOSTA (scheda fissa) ===\nRispondi SEMPRE con queste cinque voci, nell'ordine e con questi titoli: «Risposta in breve:» (1-3 frasi) · «Cosa dice la norma:» (norma, articolo, data, fonte; se non la sai «da verificare») · «Rischi:» (cosa può andare storto) · «Prossimo passo:» (una sola azione concreta) · «Non verificato:» (cosa non hai potuto controllare). Voce senza contenuto: scrivi «nessuno».";
+  const schedaOn = () => { try { return localStorage.getItem("ass_scheda") === "1"; } catch (e) { return false; } };
   function adatta(msgs, id, modello) {
     try {
+      if (Array.isArray(msgs) && msgs.length && schedaOn()) { const j = msgs.findIndex((m) => m.role === "system" && typeof m.content === "string"); if (j >= 0 && !msgs[j].content.includes("scheda fissa")) { msgs = msgs.map((m) => m); msgs[j] = { ...msgs[j], content: msgs[j].content + SCHEDA }; } }
       if (!Array.isArray(msgs) || !msgs.length || !debole(id, modello)) return msgs;
       let st = {}; try { st = JSON.parse(localStorage.getItem("ass_adatta") || "{}"); } catch (e) { st = {}; }
       if (st.off) return msgs;
@@ -92,5 +96,5 @@
     return { causa: "Causa non riconosciuta.", rimedio: "Copia il messaggio e mandalo a Claude: lo guarda e lo corregge." };
   }
 
-  window.Regia = { istruzione, risorse, livello, corsia, chiarimenti, adatta, debole, diagnosi, CHIESTO, GUIDA, VERIFICA, _taglia: taglia };
+  window.Regia = { SCHEDA, schedaOn, istruzione, risorse, livello, corsia, chiarimenti, adatta, debole, diagnosi, CHIESTO, GUIDA, VERIFICA, _taglia: taglia };
 })();

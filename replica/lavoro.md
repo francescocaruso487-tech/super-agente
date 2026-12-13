@@ -1295,3 +1295,6 @@ Verifiche: scheda «Foto e prove» (toglie GPS, data e modello dalle foto; prova
 
 ## v334 — 12/12/2026 — Spostamento date con approvazione
 Pianificazione: tasto «Proponi di spostare le date scadute»: crea una richiesta per pratica in «Da approvare»; solo dopo il tuo ok i compiti scaduti passano a tra 3 giorni. Prova: pianifica.py.
+
+## v335 — 12/12/2026 — Risposte a scheda fissa
+Gestore IA: interruttore «Risposte a scheda fissa» (breve, norma, rischi, prossimo passo, non verificato) per la chat con le IA gratuite. Prova: gestore_ia.py.

@@ -37,6 +37,8 @@ with sync_playwright() as p:
     ok(pg.evaluate("window.__tolti").count("Qwen3.5-4B-q4f16_1-MLC") == 1 and "gemma-4-E2B-it-q4f16_1-MLC" not in pg.evaluate("window.__tolti"), "«Libera spazio» toglie gli altri ma non quello in uso")
     pg.click("[data-gi-tieni]"); pg.wait_for_timeout(500)
     ok("Dati protetti" in pg.inner_text("#gi-ov"), "tasto per proteggere i dati")
+    sc = pg.evaluate("""(()=>{localStorage.setItem('ass_scheda','1');const m=[{role:'system',content:'sei un tecnico'},{role:'user',content:'ciao'}];const o=Regia.adatta(m,'openrouter','qualcosa');localStorage.setItem('ass_scheda','0');const n=Regia.adatta(m,'openrouter','qualcosa');return [o[0].content.includes('Risposta in breve'),n[0].content.includes('Risposta in breve')]})()""")
+    ok(sc == [True, False], f"risposte a scheda fissa solo se acceso: {sc}")
     ok(not errs, f"nessun errore ({errs})")
     b.close()
 print("TUTTO OK" if not KO else f"FALLITO: {KO}")
