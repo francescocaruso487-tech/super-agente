@@ -94,9 +94,11 @@
     },
     notizie: () => {
       const N = notizie(), lim = Date.now() - 2 * 864e5;
+      // v336: «stesso tema» — gruppi di notizie recenti sullo stesso argomento (significato se il modello c'è, altrimenti parole del titolo)
+      setTimeout(async () => { const el = $("#hm-temi"); if (!el || !window.Significato) return; const R = N.filter((n) => Date.parse(n.pubblicata || n.visto) >= lim).slice(0, 40); try { const r = await window.Significato.raggruppa(R.map((n) => n.titolo)); el.innerHTML = r.gruppi.slice(0, 3).map((g) => `<p class="hm-riga">🧩 ${g.length} notizie sullo stesso tema: <b>${esc(String(R[g[0]].titolo).slice(0, 70))}</b></p>`).join(""); } catch (e) { /* senza raggruppamento la lista resta com'è */ } }, 0);
       const L = N.filter((n) => Date.parse(n.pubblicata || n.visto) >= lim).sort((a, b) => (b.normativa ? 1 : 0) - (a.normativa ? 1 : 0)).slice(0, 5);
       if (!L.length) return `<p class="hm-vuoto">${N.length ? "Nessuna notizia nelle ultime 48 ore." : "Le notizie si stanno caricando…"} <button class="mini" data-hm-tab="novita">Tutte le notizie</button></p>`;
-      return L.map((n) => `<button class="hm-el" data-hm-n="${esc(n.id)}">${n.normativa ? `<span class="hm-prio p1">Legge</span>` : ""}<b>${esc(String(n.titolo).slice(0, 100))}</b><small>${esc(n.fonte_nome || "")}</small></button>`).join("") + `<button class="mini hm-tutte" data-hm-tab="novita">Tutte le notizie</button>`;
+      return L.map((n) => `<button class="hm-el" data-hm-n="${esc(n.id)}">${n.normativa ? `<span class="hm-prio p1">Legge</span>` : ""}<b>${esc(String(n.titolo).slice(0, 100))}</b><small>${esc(n.fonte_nome || "")}</small></button>`).join("") + `<div id="hm-temi"></div><button class="mini hm-tutte" data-hm-tab="novita">Tutte le notizie</button>`;
     },
     ia: () => {
       const Lo = window.Locale, ris = leggi("ass_riservato", false), es = leggi("ass_esami", null);

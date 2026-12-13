@@ -1298,3 +1298,6 @@ Pianificazione: tasto «Proponi di spostare le date scadute»: crea una richiest
 
 ## v335 — 12/12/2026 — Risposte a scheda fissa
 Gestore IA: interruttore «Risposte a scheda fissa» (breve, norma, rischi, prossimo passo, non verificato) per la chat con le IA gratuite. Prova: gestore_ia.py.
+
+## v336 — 12/12/2026 — Notizie sullo stesso tema
+Home: sotto le notizie, «N notizie sullo stesso tema» (significato con il modello Abbinamenti se scaricato, altrimenti parole del titolo). Prova: significato.py.
