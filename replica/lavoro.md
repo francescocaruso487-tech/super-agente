@@ -1388,3 +1388,6 @@ Riquadro «Pila intelligente» (più riquadri in uno, si scorre di lato, parte d
 
 ## v365 — 12/12/2026 — Grafica ondata 3 (stati vuoti, intestazioni, schede)
 Stati vuoti con vetro e bordo tratteggiato, intestazioni di sezione, schede di Notizie e Cerca con vetro e ombra uniformi.
+
+## v366 — 12/12/2026 — Niente si elimina davvero: scheda Tolti
+v366: regola «niente si elimina davvero». Tutto ciò che togli o nascondi (riquadri, funzioni staccate, suggerimenti, elementi nascosti a pressione lunga, voci della barra, aree di Altro, blocchi, schermate eliminate, scorciatoie spente) resta in «＋ Aggiungi → Tolti» con «Rimetti» e «Rimetti tutto» (docs/nascosti.js). I riquadri tolti non compaiono due volte tra le scelte. Suggerimenti con ✕ e Annulla. Prova tolti.py.

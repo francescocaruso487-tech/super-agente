@@ -61,6 +61,7 @@
   document.addEventListener("click", () => setTimeout(applica, 200));
   // trascinamento diretto (trascina.js): ordine nuovo dei blocchi, dall'alto in basso
   const chiaveDi = (tab, el) => chiave(el, blocchi(tab).indexOf(el));
+  const mostra = (tab, k) => aggiorna(tab, (cf) => { cf.off = cf.off.filter((x) => x !== k); });
   const riordina = (tab, K) => aggiorna(tab, (cf) => { cf.ord = K.slice(); });
-  window.Modifica = { chiaveDi, riordina, tabs: TABS, entra, esci, applica, chiavi, conf, _stato: () => ({ edit, sel }) };
+  window.Modifica = { chiaveDi, mostra, riordina, tabs: TABS, entra, esci, applica, chiavi, conf, _stato: () => ({ edit, sel }) };
 })();

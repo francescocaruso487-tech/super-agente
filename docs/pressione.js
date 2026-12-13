@@ -50,6 +50,7 @@
   function schedula() { if (dentro) return; dentro = true; try { applicaTutte(); } finally { dentro = false; } } // v350: subito (prima che il telefono disegni), niente più «lampo» del nome vecchio
   function imposta(k, patch) {
     const el0 = trova(k);
+    if (patch && patch.off && el0) patch = Object.assign({ lab: titoloEl(el0) }, patch); // il nome resta, così lo ritrovi in «Tolti»
     if (el0 && el0.dataset && el0.dataset.hmProf && "nome" in patch && window.HOME && HOME.rinominaProfilo) { HOME.rinominaProfilo(el0.dataset.hmProf, patch.nome || ""); const R0 = reg(), r0 = Object.assign({}, R0[k] || {}); delete r0.nome; if (r0.off || (r0.z && r0.z !== 1) || r0.h != null) R0[k] = r0; else delete R0[k]; salvaReg(R0); return; }
     const R = reg(), r = Object.assign({}, R[k] || {}, patch); if (!r.off && (!r.z || r.z === 1) && r.h == null && !r.nome) delete R[k]; else R[k] = r; salvaReg(R); if (R[k]) applicaUno(k, R[k]); else toglli(k); }
   function ripristina(k) { const e1 = trova(k); if (e1 && e1.dataset && e1.dataset.hmProf && window.HOME && HOME.rinominaProfilo) HOME.rinominaProfilo(e1.dataset.hmProf, ""); const R = reg(); delete R[k]; salvaReg(R); toglli(k); }

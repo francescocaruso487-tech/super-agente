@@ -7,7 +7,9 @@ def ok(c,t):
 PAN=[("Aspetto","#asp-ov","[data-aspetto]","aspetto","[data-asp-reset]","[data-asp-x]"),
      ("Notifiche","#nt-ov","[data-notifiche]","ass_notifiche",None,None),
      ("Stile icone","#ic-ov","js:IconeMie.apri()","ico_cfg",None,None),
-     ("Layout","#ly-ov","js:Layout.apri()","lay_cfg",None,None)]
+     ("Layout","#ly-ov","js:Layout.apri()","lay_cfg",None,None),
+     ("Gesti, effetti, badge e Scelte","#gs-ov","js:Gesti.apri()","gesti_cfg",None,None),
+     ("Gestore IA","#gi-ov","js:GestoreIA.apri()","gi_cfg",None,None)]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.add_init_script("localStorage.setItem('bib_auto','0')")

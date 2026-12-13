@@ -150,11 +150,11 @@
     else if (b("[data-sm-ed]")) { const s = lista().find((x) => x.id === d("[data-sm-ed]").smEd); if (s) bozza = JSON.parse(JSON.stringify(s)); }
     else if (b("[data-sm-dup]")) { const L = lista(), s = L.find((x) => x.id === d("[data-sm-dup]").smDup); if (s) { L.push(Object.assign(JSON.parse(JSON.stringify(s)), { id: nuovoId(), nome: (s.nome + " bis").slice(0, 30) })); salvaLista(L); } }
     else if (b("[data-sm-exp]")) { const s = lista().find((x) => x.id === d("[data-sm-exp]").smExp); if (s) { const t = esporta(s); try { await navigator.clipboard.writeText(t); nuovoMsg = "Codice copiato: incollalo dove vuoi."; } catch (x) { nuovoMsg = t; } } }
-    else if (b("[data-sm-canc]")) { const id = d("[data-sm-canc]").smCanc; salvaLista(lista().filter((x) => x.id !== id)); if (attivaId() === id) localStorage.removeItem("sch_att"); }
+    else if (b("[data-sm-canc]")) { const id = d("[data-sm-canc]").smCanc; const gone = lista().find((x) => x.id === id); if (gone) W("sch_cestino", [gone, ...J("sch_cestino", []).filter((x) => x.id !== id)].slice(0, 12)); salvaLista(lista().filter((x) => x.id !== id)); if (attivaId() === id) localStorage.removeItem("sch_att"); }
     else if (b("[data-sm-imp]")) { try { const s = importa(($("#sm-imp") || {}).value); const L = lista(); L.push(s); salvaLista(L); nuovoMsg = "Importata: «" + s.nome + "»."; } catch (x) { nuovoMsg = "Importazione non riuscita: " + x.message; } }
     else return;
     ridisegna(); render();
   });
   document.addEventListener("input", (e) => { if (e.target.id === "sm-nome" && bozza) { bozza.nome = e.target.value.slice(0, 30); ridisegna(); } });
-  window.Schermate = { attiva, html, apri, chiudi, catalogo, valida, daParole, daIA, importa, esporta, lista, usa: (id) => { if (id) localStorage.setItem("sch_att", id); else localStorage.removeItem("sch_att"); ridisegna(); } };
+  window.Schermate = { cestino: () => J("sch_cestino", []), rimetti: (id) => { const c = J("sch_cestino", []), x = c.find((y) => y.id === id); if (!x) return; W("sch_cestino", c.filter((y) => y.id !== id)); const L = lista(); if (!L.some((y) => y.id === x.id)) L.push(x); salvaLista(L); ridisegna(); }, attiva, html, apri, chiudi, catalogo, valida, daParole, daIA, importa, esporta, lista, usa: (id) => { if (id) localStorage.setItem("sch_att", id); else localStorage.removeItem("sch_att"); ridisegna(); } };
 })();

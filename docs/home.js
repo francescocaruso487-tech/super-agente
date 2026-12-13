@@ -72,7 +72,7 @@
       return `${v.length ? v.map((x) => { let s = { t: "", k: "vicina" }; try { s = Fm.calc.stato(x); } catch (e) { /* ok */ } return `<button class="hm-el" data-hm-fn="fn:data-famiglia"><span class="hm-prio p${s.k === "scaduta" ? 1 : 2}"></span><b>${esc(x.tipo || "Scadenza")}${x.nome ? " · " + esc(x.nome) : ""}</b> <small>${esc(s.t)}</small></button>`; }).join("") : `<p class="hm-riga">Niente di urgente in casa: nessuna scadenza vicina.</p>`}${sp && sp.tot ? `<p class="hm-riga">Spese di casa: circa <b>${Math.round(sp.mese)} €</b> al mese.</p>` : ""}<div class="hm-es"><button class="chip" data-hm-fn="fn:data-famiglia">Apri Famiglia</button></div>`; },
     funzioni: () => { const F = window.Funzioni; if (!F) return ""; const P = F.pin().map((id) => F.poi(id)).filter(Boolean);
       return `${P.length ? `<div class="hm-fn">${P.map((f) => `<button class="hm-sc" data-hm-fn="${esc(f.id)}"><span>${f.ic || ""}</span>${esc(f.nome)}</button>`).join("")}</div>` : `<p class="hm-riga">Qui metti le funzioni che usi di più, da qualunque area di Altro. Anche tenendo premuta una voce di Altro.</p>`}<div class="hm-es"><button class="chip" data-hm-fnscegli>＋ Scegli funzioni…</button>${P.length ? `<button class="chip" data-hm-fncerca>Cerca una funzione</button>` : ""}</div>`; },
-    suggerite: (S) => { const F = window.Funzioni; if (!F) return ""; const L = F.suggerite(S, 4); return L.length ? L.map(({ f, perche }) => `<button class="hm-el hm-sug" data-hm-fn="${esc(f.id)}"><span class="hm-sg-i">${f.ic || ""}</span><span><b>${esc(f.nome)}</b><small>${esc(perche)}</small></span></button>`).join("") : ""; },
+    suggerite: (S) => { const F = window.Funzioni; if (!F) return ""; const L = F.suggerite(S, 4); return L.length ? L.map(({ f, perche }) => `<div class="hm-sug-w"><button class="hm-el hm-sug" data-hm-fn="${esc(f.id)}"><span class="hm-sg-i">${f.ic || ""}</span><span><b>${esc(f.nome)}</b><small>${esc(perche)}</small></span></button><button class="hm-sug-x" data-hm-sugno="${esc(f.id)}" aria-label="Non mi interessa">×</button></div>`).join("") : ""; },
     approvazioni: () => { const n = window.Approvazioni ? window.Approvazioni.conta() : 0; return n ? `<p class="hm-riga">${n} ${n === 1 ? "azione aspetta" : "azioni aspettano"} la tua approvazione.</p><button class="mini on" data-hm-appr>Apri e decidi</button>` : ""; },
     comando: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
@@ -126,9 +126,11 @@
     sistema: () => { setTimeout(salute, 0); const b = +leggi("ass_ultimo_backup", 0), gg = b ? Math.floor((Date.now() - b) / 864e5) : null;
       return `<div id="hm-sis"><p class="hm-riga">Controllo…</p></div><p class="hm-riga">💾 Copia di sicurezza: ${b ? (gg === 0 ? "fatta oggi" : `${gg} giorn${gg === 1 ? "o" : "i"} fa`) : "mai fatta"}${gg == null || gg > 7 ? " · <b>conviene farla</b>" : ""}</p>
         ${diarioHtml()}<div class="hm-es"><button class="chip" data-hm-backup>Fai la copia ora</button></div>`; },
-    scorciatoie: () => { const L = scTutte(), on = scScelte(); return scModo
+    scorciatoie: () => { const O0 = ordine(studio()), cmdOn = O0.ord.includes("comando") && !O0.off.includes("comando"), inComando = (k) => cmdOn && ["chiedi", "scanner", "mappa", "calcoli"].includes(k); // ciò che il Centro di comando mostra già non si ripete qui (niente doppioni)
+     const L = scTutte(), on = scScelte(); return scModo
       ? `<p class="hm-riga">Tocca per accendere o spegnere.</p><div class="hm-griglia">${L.map(([k, e, n]) => `<button class="hm-sc${on.includes(k) ? "" : " hm-sc-off"}" data-hm-scsel="${k}" aria-pressed="${on.includes(k)}"><span>${e}</span>${n}</button>`).join("")}</div><div class="hm-es"><button class="chip" data-hm-screset>Ripristina il predefinito</button><button class="chip on" data-hm-scfine>Fatto</button></div>`
-      : `<div class="hm-griglia">${L.filter((x) => on.includes(x[0])).map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div><div class="hm-es"><button class="mini" data-hm-scmodo>Scegli i tasti</button></div>`; },
+      
+      : `<div class="hm-griglia">${L.filter((x) => on.includes(x[0]) && !(inComando(x[0]))).map(([k, e, n]) => `<button class="hm-sc" data-hm-sc="${k}"><span>${e}</span>${n}</button>`).join("")}</div><div class="hm-es"><button class="mini" data-hm-scmodo>Scegli i tasti</button></div>`; },
   };
 
   // 🧾 v232 diario degli errori (fase 1 della roadmap): gli errori del programma restano sul telefono (ultimi 30, senza dati dei clienti: solo il tipo,
@@ -257,6 +259,8 @@
   document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("[data-hm-pilascegli]"); if (!t || !window.Popup) return; e.preventDefault(); e.stopImmediatePropagation();
     for (;;) { const K = pilaChiavi(), s = await window.Popup.elenco({ titolo: "Cosa c'è nella pila", voci: PILA_OK.filter((k) => W[k]).map((k) => ({ id: k, nome: String(NOMI[k]).replace(/^[^\wÀ-ÿ]+/u, ""), nota: K.includes(k) ? "nella pila: tocca per toglierlo" : "tocca per aggiungerlo", gruppo: K.includes(k) ? "Nella pila" : "Disponibili", attivo: K.includes(k) })).sort((a, b) => (b.attivo ? 1 : 0) - (a.attivo ? 1 : 0)) }); if (!s || s === "no") break;
       scrivi("home_pila", K.includes(s) ? K.filter((x) => x !== s) : K.concat(s)); disegna(); } }, true);
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-hm-sugno]"); if (!t || !window.Funzioni) return; e.preventDefault(); e.stopImmediatePropagation(); const id = t.dataset.hmSugno; window.Funzioni.scarta(id); disegna();
+    if (window.Popup) window.Popup.toast("Suggerimento nascosto: lo ritrovi in ＋ Aggiungi → Tolti", { annulla: () => { window.Funzioni.riammetti(id); disegna(); } }); }, true);
   // v354: i layout si gestiscono da un solo menu (richiama, salva quello attuale, elimina)
   document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-wsmenu]"); if (!t || !window.Popup) return; e.stopImmediatePropagation(); e.preventDefault();
     const L = WS(), att = wsAtt(), voci = L.map((w, i) => ({ id: "u" + i, nome: w.n, nota: "Richiama questo layout", attivo: att === i })).concat([{ id: "salva", nome: "Salva il layout attuale…", nota: "Riquadri, misure, scorciatoie, colori e testo" }], att >= 0 ? [{ id: "del", nome: "Elimina «" + ((L[att] || {}).n || "") + "»", nota: "Non si può annullare" }] : []);
@@ -296,7 +300,9 @@
     if (d.hmMuovi) { const i = O.ord.indexOf(d.hmMuovi), j = i + (+d.v), o = O.ord.slice(); if (i < 0 || j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; salvaOrd(o, O.off); return; }
     if (d.hmNascondi) { const off = O.off.filter((x) => x !== d.hmNascondi); off.push(d.hmNascondi); salvaOrd(O.ord, off); }
   });
-  function salvaOrd(ord, off) { scrivi("home_w", { ord, off }); disegna(); }
+  // 🗃️ v366 niente si elimina davvero: ciò che togli dalla Home finisce in «Tolti» (＋ Aggiungi → Tolti) e si rimette con un tocco
+  function tracciaTolti(prima, dopo) { let T = leggi("home_tolti", []); (dopo || []).forEach((k) => { if (!(prima || []).includes(k) && !T.includes(k)) T.push(k); }); T = T.filter((k) => (dopo || []).includes(k)); scrivi("home_tolti", [...new Set(T)]); }
+  function salvaOrd(ord, off) { tracciaTolti(ordine(studio()).off, off); scrivi("home_w", { ord, off }); disegna(); }
 
   document.addEventListener("submit", (e) => {
     const f = e.target.closest && e.target.closest("[data-hm-form]"); if (!f) return;
@@ -348,7 +354,7 @@
 
   // si ridisegna quando si torna alla Home, quando arrivano le notizie e ogni minuto (scadenze, ora)
   window.aggiornaHome = disegna;
-  window.HOME = { NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), pilaChiavi, PILA_OK, rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF, ordine, leggi, scrivi, studio, dimRiq, impostaDim, TUTTI, W, menuRiq };
+  window.HOME = { NOMI, riquadro: (k, S) => (W[k] ? `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>` : ""), scorciatoieTutte: () => SC_BASE, tracciaTolti, pilaChiavi, PILA_OK, rinominaProfilo, esegui, disegna, ordineAuto, applicaProfilo, profilo, PROF, ordine, leggi, scrivi, studio, dimRiq, impostaDim, TUTTI, W, menuRiq };
   const sePrima = () => { if (document.body.dataset.tab === "home") disegna(); };
   setInterval(() => { if (!document.hidden) sePrima(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sePrima(); });

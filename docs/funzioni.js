@@ -53,8 +53,12 @@
   const pin = () => [...new Set(J("fun_pin", []))];
   const agganciata = (id) => pin().includes(id);
   function setPin(L) { W("fun_pin", [...new Set(L || [])].filter((id) => poi(id)).slice(0, 12)); if (window.aggiornaHome) window.aggiornaHome(); }
-  function aggancia(id) { const P = pin(); if (!P.includes(id)) { P.push(id); W("fun_pin", P.slice(-12)); } if (window.aggiornaHome) window.aggiornaHome(); }
-  function stacca(id) { W("fun_pin", pin().filter((x) => x !== id)); if (window.aggiornaHome) window.aggiornaHome(); }
+  function aggancia(id) { const P = pin(); if (!P.includes(id)) { P.push(id); W("fun_pin", P.slice(-12)); } W("fun_tolte", J("fun_tolte", []).filter((x) => x !== id)); if (window.aggiornaHome) window.aggiornaHome(); }
+  function stacca(id) { if (pin().includes(id)) W("fun_tolte", [id, ...J("fun_tolte", []).filter((x) => x !== id)].slice(0, 30)); W("fun_pin", pin().filter((x) => x !== id)); if (window.aggiornaHome) window.aggiornaHome(); }
+  // nulla si elimina: le funzioni staccate e i suggerimenti scartati restano recuperabili (nascosti.js)
+  const tolte = () => J("fun_tolte", []).filter((i) => poi(i) && !pin().includes(i)), scartate = () => Object.keys(J("sug_no", {})).filter((i) => poi(i));
+  function scarta(id) { const s = J("sug_no", {}); s[id] = Date.now(); W("sug_no", s); }
+  function riammetti(id) { const s = J("sug_no", {}); delete s[id]; W("sug_no", s); }
   // ---- suggerite secondo il contesto (senza IA: regole sullo stato dello studio) ----
   function suggerite(S, max) {
     const out = [], add = (id, perche) => { const f = poi(id); if (f && !out.some((x) => x.f.id === id)) out.push({ f, perche }); };
@@ -66,7 +70,7 @@
     if (S && S.aperte) { add(k("data-norme"), "norme per le pratiche aperte"); add(k("data-biblioteca"), "cerca nei tuoi documenti"); }
     if (ora >= 7 && ora < 10) add(k("data-ui=oggi"), "le notizie di oggi"); if (ora >= 17) add(k("data-registro"), "cosa è successo oggi");
     const U = usi(); Object.keys(U).sort((a, b) => U[b].t - U[a].t).slice(0, 3).forEach((id) => add(id, "usata da poco"));
-    return out.filter((x) => !agganciata(x.f.id)).slice(0, max || 4);
+    const no = J("sug_no", {}); return out.filter((x) => !agganciata(x.f.id) && !no[x.f.id]).slice(0, max || 4);
   }
   // ---- controllo delle regole di integrazione ----
   function regole() { const R = []; lista().forEach((f) => { const m = []; if (!f.nome) m.push("nome"); if (f.tipo === "funzione" && !f.ic) m.push("icona"); if (!f.area) m.push("area"); if (f.parole.length < 4) m.push("parole di ricerca"); if (f.tipo === "funzione" && !f.el) m.push("apertura"); if (m.length) R.push({ id: f.id, nome: f.nome, mancano: m }); }); return R; }
@@ -80,6 +84,6 @@
     box.innerHTML = R.length ? `<small>Funzioni</small>${R.map((f) => `<button class="fn-r" data-fn-apri="${f.id.replace(/"/g, "&quot;")}"><span class="fn-i">${f.ic || ""}</span><span><b>${f.nome}</b><small>${f.area.nome}${f.nota ? " · " + f.nota.slice(0, 48) : ""}</small></span></button>`).join("")}` : "";
   });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-fn-apri]"); if (b) { e.preventDefault(); e.stopPropagation(); apri(b.dataset.fnApri); } }, true);
-  window.Funzioni = { setPin, lista, ricostruisci, poi, apri, cerca, pin, agganciata, aggancia, stacca, suggerite, regole, di, usi, PAROLE };
+  window.Funzioni = { tolte, scartate, scarta, riammetti, setPin, lista, ricostruisci, poi, apri, cerca, pin, agganciata, aggancia, stacca, suggerite, regole, di, usi, PAROLE };
   setTimeout(ricostruisci, 700);
 })();

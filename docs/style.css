@@ -1877,3 +1877,5 @@ body.td-on,body.td-on *{-webkit-user-select:none!important;user-select:none!impo
 .ass-st-top>b{font-size:var(--f-l,21px);letter-spacing:-.02em;font-weight:650}
 .ass-st-top .ass-uso-b,.ass-st-top button{min-height:var(--h-s,34px);border-radius:999px}
 #tab-novita .card,#tab-archivio .card{border:1px solid var(--vetro-bordo,transparent);background:var(--vetro,var(--card));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--e1)}
+
+.hm-sug-w{position:relative}.hm-sug-x{position:absolute;top:var(--fb2);right:var(--fb2);width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--mute);font-size:21px;line-height:1;display:grid;place-items:center}

@@ -1,0 +1,42 @@
+# v366: «niente si elimina davvero»: ciò che togli resta in «＋ Aggiungi → Tolti» e si rimette con un tocco. Server su 8960: cd docs && python3 -m http.server 8960
+from playwright.sync_api import sync_playwright
+ko=0
+def ok(c,t):
+    global ko; print(("  ✓ " if c else "  ✗ ")+t); ko+= (not c)
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+    ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block"); ctx.add_init_script("localStorage.setItem('bib_auto','0');")
+    pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+    pg.goto("http://localhost:8960/index.html"); pg.wait_for_timeout(2500)
+    ev=lambda s:pg.evaluate(s)
+    ok(ev("Nascosti.conta()")==0,"all'inizio non c'è niente di tolto")
+    k=ev("HOME.ordine(HOME.studio()).ord[0]")
+    ev("Widget.spegni('%s')"%k); pg.wait_for_timeout(300)
+    ok(ev("Nascosti.lista().some(x=>x.id==='w:%s')"%k),"un riquadro tolto finisce in Tolti")
+    ev("Funzioni.aggancia('fn:data-schede')"); ev("Funzioni.stacca('fn:data-schede')")
+    ok(ev("Nascosti.lista().some(x=>x.id==='f:fn:data-schede')"),"una funzione staccata finisce in Tolti")
+    s=ev("(Funzioni.suggerite(5)[0]||{}).id||''")
+    if s:
+        ev("Funzioni.scarta('%s')"%s); ok(ev("Nascosti.lista().some(x=>x.id==='g:%s')"%s),"un suggerimento nascosto finisce in Tolti")
+    ev("(()=>{const a=Aspetto.leggi();a.boff=['novita'];a.alOff=['pratiche'];Aspetto.salva(a);})()")
+    ok(ev("Nascosti.lista().some(x=>x.id==='b:novita')"),"voce della barra nascosta in Tolti")
+    ev("localStorage.setItem('sch_mie',JSON.stringify([{id:'s9',nome:'Prova',blocchi:[]}]))")
+    ev("Schermate.lista().length"); 
+    n=ev("Nascosti.conta()"); ids=ev("Nascosti.lista().map(x=>x.id)")
+    ok(len(ids)==len(set(ids)),"nessun doppione in Tolti")
+    ev("HOME.disegna()"); ev("Widget.apriGalleria()"); pg.wait_for_timeout(300)
+    ev("document.querySelector('[data-wd-tab=\"tolti\"]').click()"); pg.wait_for_timeout(300)
+    ok(ev("document.querySelectorAll('#wd-ov [data-wd-rimetti]').length")==n,"la scheda Tolti mostra tutto: %d"%n)
+    ok(ev("!!document.querySelector('#wd-ov [data-wd-rimetti-tutti]')"),"c'è «Rimetti tutto»")
+    ev("document.querySelector('#wd-ov [data-wd-tab=\"widget\"]').click()"); pg.wait_for_timeout(200)
+    ok(ev("!document.querySelector('#wd-ov [data-wd-agg=\"%s\"]')"%k),"un riquadro tolto non compare due volte (non è tra «Da aggiungere»)")
+    ev("document.querySelector('#wd-ov [data-wd-tab=\"tolti\"]').click()"); pg.wait_for_timeout(200)
+    ev("document.querySelector('#wd-ov [data-wd-rimetti=\"w:%s\"]').click()"%k); pg.wait_for_timeout(300)
+    ok(ev("HOME.ordine(HOME.studio()).ord.includes('%s')"%k),"«Rimetti» riporta il riquadro in Home")
+    ok(not ev("Nascosti.lista().some(x=>x.id==='w:%s')"%k),"e sparisce da Tolti")
+    ev("document.querySelector('#wd-ov [data-wd-rimetti-tutti]').click()"); pg.wait_for_timeout(300)
+    ok(ev("Nascosti.conta()")==0,"«Rimetti tutto» svuota Tolti (resta %d)"%ev("Nascosti.conta()"))
+    ok(ev("Aspetto.leggi().boff.length")==0,"la voce della barra è tornata")
+    ok(not errs,"nessun errore: %s"%errs[:2])
+    b.close()
+print("FALLITE %d"%ko if ko else "TUTTO OK"); raise SystemExit(1 if ko else 0)
