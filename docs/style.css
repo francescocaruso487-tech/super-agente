@@ -1847,3 +1847,4 @@ body.home-edit #home-box .hm-w[data-hm-w]{outline:1.5px dashed color-mix(in srgb
 /* ⚡ v359 niente lampi: le schede non rifanno l'animazione d'ingresso a ogni ridisegno (si vedeva «staccata» e poi «unita») */
 .card,.hm-w,.ass-nuova,.ass-comp{animation:none!important}
 .chip,.mini,.ui-riga,.pn-sg,.lp-c{transition:background-color 120ms ease,color 120ms ease,transform 120ms var(--out,ease)!important}
+.wd-h{margin:var(--sp2) 0 var(--fb2);font-size:var(--f-s);color:var(--mute);font-weight:600;text-align:left}

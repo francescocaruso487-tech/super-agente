@@ -50,9 +50,9 @@
       .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, max || 6).map((x) => x.f);
   }
   // ---- agganciate alla Home ----
-  const pin = () => J("fun_pin", []);
+  const pin = () => [...new Set(J("fun_pin", []))];
   const agganciata = (id) => pin().includes(id);
-  function setPin(L) { W("fun_pin", (L || []).filter((id) => poi(id)).slice(0, 12)); if (window.aggiornaHome) window.aggiornaHome(); }
+  function setPin(L) { W("fun_pin", [...new Set(L || [])].filter((id) => poi(id)).slice(0, 12)); if (window.aggiornaHome) window.aggiornaHome(); }
   function aggancia(id) { const P = pin(); if (!P.includes(id)) { P.push(id); W("fun_pin", P.slice(-12)); } if (window.aggiornaHome) window.aggiornaHome(); }
   function stacca(id) { W("fun_pin", pin().filter((x) => x !== id)); if (window.aggiornaHome) window.aggiornaHome(); }
   // ---- suggerite secondo il contesto (senza IA: regole sullo stato dello studio) ----

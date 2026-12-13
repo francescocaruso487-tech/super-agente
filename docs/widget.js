@@ -66,12 +66,15 @@
     let corpo = "";
     if (tab === "widget") {
       const z = H().dimRiq;
-      corpo = `<div class="wd-gal">${H().TUTTI.filter((k) => k !== "barra" || true).map((k) => { const on = acceso(k), ant = anteprima(k);
+      const carta = (k) => { const on = acceso(k), ant = anteprima(k);
         return `<div class="wd-card${on ? " on" : ""}" data-wd-k="${k}"><div class="wd-ant" aria-hidden="true">${ant || `<small>Si mostra quando serve</small>`}</div><b>${esc(nomeDi(k))}</b>
         <div class="wd-az">${on ? `<button class="pn-sg" data-wd-via="${k}">Togli</button><button class="pn-sg" data-wd-imp="${k}">Modifica</button>` : `<button class="pn-sg on" data-wd-agg="${k}">＋ Aggiungi</button>`}</div>
-        ${on ? `<div class="pn-seg wd-mis">${[[0, "S"], [1, "M"], [2, "L"]].map(([v, t]) => `<button class="pn-sg${z(k) === v ? " on" : ""}" data-wd-dim="${k}" data-v="${v}">${t}</button>`).join("")}</div>` : ""}</div>`; }).join("")}</div>`;
+        ${on ? `<div class="pn-seg wd-mis">${[[0, "S"], [1, "M"], [2, "L"]].map(([v, t]) => `<button class="pn-sg${z(k) === v ? " on" : ""}" data-wd-dim="${k}" data-v="${v}">${t}</button>`).join("")}</div>` : ""}</div>`; };
+      // come sui widget Samsung: ciò che è già in Home non è più tra le scelte (compare nella sua riga «Nella tua Home»); se lo togli torna disponibile
+      const dentro = H().TUTTI.filter((k) => acceso(k)), fuori = H().TUTTI.filter((k) => !acceso(k));
+      corpo = (fuori.length ? `<h4 class="wd-h">Da aggiungere</h4><div class="wd-gal">${fuori.map(carta).join("")}</div>` : `<p class="hm-riga">Hai già aggiunto tutti i riquadri.</p>`) + (dentro.length ? `<h4 class="wd-h">Nella tua Home</h4><div class="wd-gal">${dentro.map(carta).join("")}</div>` : "");
     } else if (F) {
-      const L = (ricerca ? F.cerca(ricerca, 40) : F.lista()).filter((f) => f.tipo === "funzione" || f.tipo === "schermata").slice(0, 60);
+      const L0 = (ricerca ? F.cerca(ricerca, 40) : F.lista()).filter((f) => f.tipo === "funzione" || f.tipo === "schermata"), L = [...L0.filter((f) => F.agganciata(f.id)), ...L0.filter((f) => !F.agganciata(f.id))].slice(0, 70);
       corpo = `<input class="wd-q" id="wd-q" placeholder="Cerca una funzione (es. fattura, scadenze, mappa)" value="${esc(ricerca)}"><div class="wd-fn">${L.map((f) => { const p = F.agganciata(f.id); return `<button class="wd-f${p ? " on" : ""}" data-wd-fn="${esc(f.id)}"><span class="wd-fi">${f.ic || ""}</span><span><b>${esc(f.nome)}</b><small>${esc((f.area && f.area.nome) || "")}</small></span><em>${p ? "In Home" : "＋"}</em></button>`; }).join("") || "<small>Nessuna funzione trovata.</small>"}</div>`;
     }
     c.innerHTML = `${seg}${corpo}<div class="qui-az"><button class="lp-c" data-wd-ann>Annulla</button><button class="lp-c on" data-wd-ok>Applica</button></div>`;

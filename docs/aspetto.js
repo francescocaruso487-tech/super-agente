@@ -10,7 +10,7 @@
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tech", "Futuristico", "Bahnschrift,\"DIN Alternate\",\"Segoe UI Variable Display\",\"Roboto Condensed\",\"Google Sans\",system-ui,sans-serif"], ["geo", "Geometrico", "Futura,\"Century Gothic\",\"Avenir Next\",\"Trebuchet MS\",\"Google Sans\",system-ui,sans-serif"], ["pulito", "Pulito", "Inter,\"Roboto Flex\",\"SF Pro Text\",\"Segoe UI\",system-ui,sans-serif"], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
-  const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
+  const leggi = () => { try { const o = Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); ["bord", "boff", "alOrd", "alOff"].forEach((k) => { if (Array.isArray(o[k])) o[k] = [...new Set(o[k])]; }); return o; } catch (e) { return VUOTO(); } }; // niente doppioni nelle liste salvate
   const salva = (a) => { try { localStorage.setItem("aspetto", JSON.stringify(a)); } catch (e) { /* pieno */ } };
   const S2 = { msg: "" };
   let stile = null, ultimaBase = null, bordiPx = 0;

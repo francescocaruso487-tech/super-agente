@@ -10,7 +10,8 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* pieno */ } };
-  const lista = () => J("sch_mie", []), salvaLista = (L) => W("sch_mie", L.slice(0, 12));
+  const unici = (bl) => { const v = new Set(); return (Array.isArray(bl) ? bl : []).filter((b) => { const i = b && b.t !== "titolo" && b.t !== "testo" ? idDi(b) : ""; if (!i) return true; if (v.has(i)) return false; v.add(i); return true; }); };
+  const lista = () => J("sch_mie", []).map((x) => (x && x.blocchi ? { ...x, blocchi: unici(x.blocchi) } : x)), salvaLista = (L) => W("sch_mie", L.slice(0, 12));
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   const KPI = { scadute: "Scadenze passate", settimana: "Scadenze della settimana", aperte: "Pratiche aperte", appr: "Da approvare", nuove: "Notizie nuove", regole: "Regole attive" };
   const TAB = { home: "Home", novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro" };
@@ -42,7 +43,7 @@
     (Array.isArray(bl) ? bl : []).slice(0, 30).forEach((b) => {
       if (!b || typeof b !== "object") return;
       if (b.t === "testo" || b.t === "titolo") { const tx = String(b.txt || "").slice(0, b.t === "testo" ? 400 : 60).trim(); if (tx) out.push({ t: b.t, txt: tx }); return; }
-      const id = b.id || idDi(b); if (ids.has(id)) { const c = cat.find((x) => x.id === id); out.push(blocco(c)); }
+      const id = b.id || idDi(b); if (ids.has(id) && !out.some((o) => idDi(o) === id)) { const c = cat.find((x) => x.id === id); out.push(blocco(c)); }
     });
     return out;
   }
@@ -107,7 +108,7 @@
     bozza = null; edit = false; nuovoMsg = ""; ridisegna();
   }
   function render() {
-    const o = $("#sm-ov"); if (!o || !bozza) return; const cat = catalogo(), L = lista();
+    const o = $("#sm-ov"); if (!o || !bozza) return; const L = lista(), gia = new Set(bozza.blocchi.map(idDi)), cat = catalogo().filter((c) => !gia.has(c.id)); // già aggiunti: spariscono dalle scelte (tornano se li togli)
     const gruppi = [...new Set(cat.map((c) => c.gruppo))];
     o.innerHTML = `<div class="sm-testa"><b>Schermata mia</b><small>Sopra vedi l'anteprima dal vivo</small></div>
       <div class="sm-riga"><input id="sm-nome" value="${esc(bozza.nome)}" maxlength="30" placeholder="Nome della schermata"></div>
@@ -142,7 +143,7 @@
     if (b("[data-sm-su]")) { const i = +d("[data-sm-su]").smSu; if (i > 0) [bozza.blocchi[i - 1], bozza.blocchi[i]] = [bozza.blocchi[i], bozza.blocchi[i - 1]]; }
     else if (b("[data-sm-giu]")) { const i = +d("[data-sm-giu]").smGiu; if (i < bozza.blocchi.length - 1) [bozza.blocchi[i + 1], bozza.blocchi[i]] = [bozza.blocchi[i], bozza.blocchi[i + 1]]; }
     else if (b("[data-sm-del]")) bozza.blocchi.splice(+d("[data-sm-del]").smDel, 1);
-    else if (b("[data-sm-add]")) { const c = poi(d("[data-sm-add]").smAdd); if (c && bozza.blocchi.length < 30) bozza.blocchi.push(blocco(c)); }
+    else if (b("[data-sm-add]")) { const c = poi(d("[data-sm-add]").smAdd); if (c && bozza.blocchi.length < 30 && !bozza.blocchi.some((x) => idDi(x) === c.id)) bozza.blocchi.push(blocco(c)); }
     else if (b("[data-sm-addt]")) { const v = ($("#sm-tx") || {}).value || ""; if (v.trim()) bozza.blocchi.push({ t: d("[data-sm-addt]").smAddt, txt: v.trim().slice(0, 400) }); }
     else if (b("[data-sm-ia]")) { const v = ($("#sm-desc") || {}).value || ""; if (!v.trim()) return; nuovoMsg = "Preparo la schermata…"; render(); const r = await daIA(v); if (r.blocchi.length) { bozza.blocchi = r.blocchi; if (!bozza.nome || bozza.nome === "La mia schermata") bozza.nome = r.nome; nuovoMsg = `Fatto (${r.via === "IA" ? "con l'IA" : "dalle parole"}): guarda l'anteprima, poi cambia o salva.`; } else nuovoMsg = "Non ho trovato componenti: prova con parole come «scadenze», «mappa», «calcoli», «notizie»."; }
     else if (b("[data-sm-usa]")) { localStorage.setItem("sch_att", d("[data-sm-usa]").smUsa); chiudi(false); return; }

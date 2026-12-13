@@ -13,7 +13,7 @@
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
   const SC_BASE = [["novita", "📰", "Notizie"], ["studio", "🏢", "Studio"], ["mappa", "🗺️", "Mappa"], ["calcoli", "🧮", "Calcoli"], ["verifiche", "🔎", "Verifiche"], ["archivio", "🔍", "Cerca"], ["biblioteca", "📚", "Biblioteca"], ["scanner", "📷", "Scanner"], ["altro", "🧰", "Altro"], ["home-ia", "🧠", "IA"]];
   const scTutte = () => SC_BASE; let scModo = false;
-  const scScelte = () => { try { const v = JSON.parse(localStorage.getItem("home_sc") || "null"); if (Array.isArray(v) && v.length) return v; } catch (e) { /* predefinito */ } return SC_BASE.map((x) => x[0]); };
+  const scScelte = () => { try { const v = JSON.parse(localStorage.getItem("home_sc") || "null"); if (Array.isArray(v) && v.length) return [...new Set(v)]; } catch (e) { /* predefinito */ } return SC_BASE.map((x) => x[0]); };
   let bozzaBarra = ""; // quello che sta scrivendo nella barra: resta anche se la Home si ridisegna (regola: il suo testo non si tocca)
 
   const studio = () => { try { return window.homeStudio ? window.homeStudio() : null; } catch (e) { return null; } };
@@ -167,7 +167,7 @@
   }
   function ordine(S) {
     const c = leggi("home_w", null);
-    const base = c && c.ord ? [...c.ord.filter((k) => TUTTI.includes(k)), ...TUTTI.filter((k) => !c.ord.includes(k))] : ordineAuto(S);
+    const base = c && c.ord ? [...new Set([...c.ord.filter((k) => TUTTI.includes(k)), ...TUTTI.filter((k) => !c.ord.includes(k))])] : [...new Set(ordineAuto(S))];
     const off = ((c && c.off) || []).slice(); if (!(c && c.ord && c.ord.includes("casa")) && !off.includes("casa")) off.push("casa");
     if (!(c && c.ord && c.ord.includes("comando")) && c && c.ord) base.unshift(...base.splice(base.indexOf("comando"), 1));
     const b2 = base.filter((k) => k !== "approvazioni"); b2.splice(Math.min(1, b2.length), 0, "approvazioni");
@@ -241,7 +241,8 @@
   // v356: funzioni agganciate / suggerite / scelta
   document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-fn],#home-box [data-hm-fnscegli],#home-box [data-hm-fncerca]"); if (!t || !window.Funzioni) return; e.stopImmediatePropagation(); e.preventDefault(); const F = window.Funzioni;
     if (t.dataset.hmFn) { F.apri(t.dataset.hmFn); return; }
-    F.ricostruisci(); const voci = F.lista().filter((f) => f.tipo === "funzione").map((f) => ({ id: f.id, nome: f.nome, nota: f.nota, ico: f.ic, gruppo: f.area.nome, attivo: F.agganciata(f.id) }));
+    F.ricostruisci(); const voci = F.lista().filter((f) => f.tipo === "funzione").map((f) => ({ id: f.id, nome: f.nome, nota: f.nota, ico: f.ic, gruppo: t.dataset.hmFncerca == null && F.agganciata(f.id) ? "Già in Home (tocca per toglierla)" : f.area.nome, attivo: F.agganciata(f.id) }));
+    if (t.dataset.hmFncerca == null) voci.sort((a, b) => (b.attivo ? 1 : 0) - (a.attivo ? 1 : 0)); // ciò che è già agganciato sta in un gruppo suo e non si ripete tra le scelte
     const s = await window.Popup.elenco({ titolo: t.dataset.hmFncerca != null ? "Cerca una funzione" : "Aggancia alla Home", voci }); if (!s) return;
     if (t.dataset.hmFncerca != null) { F.apri(s); return; } if (F.agganciata(s)) F.stacca(s); else F.aggancia(s); window.Popup.toast(F.agganciata(s) ? "Agganciata alla Home" : "Tolta dalla Home", { annulla: () => (F.agganciata(s) ? F.stacca(s) : F.aggancia(s)) }); }, true);
   // v354: i layout si gestiscono da un solo menu (richiama, salva quello attuale, elimina)

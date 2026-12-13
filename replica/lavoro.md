@@ -1373,3 +1373,6 @@ Pannello «Avvisi e agenti» riscritto secondo le notifiche decise (app per scad
 
 ## v360 — 12/12/2026 — Collegati con Biblioteca e Wiki, aree di lavoro, recenti
 Collegati: documenti della Biblioteca e Wiki (dove è citata la norma). Tasto Funzioni: gruppo «Usate di recente». Layout salvati ricordano funzioni agganciate e forma/colore riquadri (aree di lavoro).
+
+## v361 — 12/12/2026 — Niente doppioni e prova di tutte le impostazioni
+Regola «niente doppioni»: in «Aggiungi un componente» (Le mie schermate) ciò che è già aggiunto sparisce dalle scelte e torna se lo togli; non si aggiunge due volte; i doppioni già salvati (schermate, riquadri Home, funzioni agganciate, liste di Aspetto) si puliscono da soli. Galleria «＋ Aggiungi»: «Da aggiungere» e «Nella tua Home» separati. Aggancio funzioni: già agganciate in un gruppo a parte. Prove niente_doppioni e impostazioni_tutte (173 controlli di Aspetto + Notifiche: nessun errore, persistenti, Ripristina).
