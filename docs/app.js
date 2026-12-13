@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "368"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "369"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
@@ -1143,7 +1143,13 @@ $("#btn-refresh").addEventListener("click", async (e) => {
   try { await carica(true); } finally { b.classList.remove("spin"); }
 });
 const TITOLI = { home: "Home", novita: "Notizie", studio: "Studio", archivio: "Cerca", altro: "Altro", link: "Link utili", fonti: "Fonti" };
+// v369: pila delle schermate visitate (come la Home di Samsung): Indietro torna a quella da cui sei partito, poi alla Home.
+const navPila = []; let navIndietro = false;
+window.navPila = navPila;
 function vaiTab(nome) {
+  { const prev = document.body.dataset.tab || "home";
+    if (nome === "home") navPila.length = 0;
+    else if (!navIndietro && prev !== nome) { const i = navPila.lastIndexOf(nome); if (i >= 0) navPila.length = i; else { navPila.push(prev); if (navPila.length > 12) navPila.shift(); } } }
   const nav = { link: "altro", fonti: "altro" }[nome] || nome;
   document.querySelectorAll(".bottom button").forEach((x) => x.classList.toggle("on", x.dataset.tab === nav));
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === `tab-${nome}`));
@@ -1191,6 +1197,7 @@ function chiudiPannelloAperto() {
   return false;
 }
 function unPassoIndietro() {
+  if (window.Indietro && window.Indietro.sopra()) return true; // v369: prima ciò che sta più in alto (popup, menu, fogli)
   if (window.Visore && window.Visore.aperto && window.Visore.chiudi()) return true; // v223 visore foto/PDF
   if (window.chiudiFirma && window.chiudiFirma()) return true;
   if (chiudiPannelloAperto()) return true; // v276 tutti i pannelli (.sk-ov), fogli e finestre: un livello per volta
@@ -1203,9 +1210,9 @@ function unPassoIndietro() {
   if (popAperto) { chiudiPop(true); return true; }
   if (almAperto) { chiudiAlm(true); return true; }
   const tab = document.body.dataset.tab || "home";
+  if (window.Indietro && window.Indietro.modifiche()) return true; // modalità modifica della Home / dei blocchi
   if (tab === "studio" && window.indietroStudio && window.indietroStudio()) return true;
-  if (tab === "link" || tab === "fonti") { vaiTab("altro"); return true; }
-  if (tab !== "home") { vaiTab("home"); return true; }
+  if (tab !== "home") { let dove = navPila.pop(); if (!dove || dove === tab) dove = (tab === "link" || tab === "fonti") ? "altro" : "home"; navIndietro = true; try { vaiTab(dove); } finally { navIndietro = false; } return true; }
   if (window.scrollY > 600) { window.scrollTo({ top: 0, behavior: "smooth" }); return true; }
   return false;
 }

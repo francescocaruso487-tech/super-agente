@@ -1397,3 +1397,6 @@ v367: correzione del trascinamento sul telefono. Causa 1: Android manda «pointe
 
 ## v368 — 12/12/2026 — Studio dei professionisti tutto automatico
 v368: «Da imparare» è automatico. Un giro unico (studiaTutto) ogni mezz'ora a app aperta e dopo 40 s dall'avvio: studia le novità e poi tutti gli argomenti in coda finché non resta niente (prima ne faceva 6 e quelli senza risposta restavano per sempre). Gli argomenti non confermati dal web dopo 2 tentativi o scartati vanno in Archivio con il motivo e si rimettono (anche da Tolti). Gli strumenti nuovi proposti dallo studio arrivano in «Da approvare». «Studia adesso» e «Prepara la richiesta» sono facoltativi (a tendina), con messaggio di esito visibile e riepilogo dell'ultimo giro. «Cosa hanno imparato» con data, tecnico e fonte. Prova studio_automatico.py.
+
+## v369 — 12/12/2026 — Indietro unico come la Home Samsung
+v369: tasto Indietro con regola unica. Ogni Indietro chiude prima ciò che sta più in alto (popup, menu a pressione, galleria widget, fogli icone/layout/schermate/personalizza, modalità modifica, pannelli), poi risale la pila delle schermate visitate (Altro → Studio → Indietro torna ad Altro → Home), poi dalla Home «Vuoi chiudere l'app?». docs/indietro.js + navPila in app.js. Prova indietro.py (da Altro, da popup, da area, da modifica, pila lunga senza giri).
