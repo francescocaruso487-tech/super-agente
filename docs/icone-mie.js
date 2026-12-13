@@ -46,7 +46,7 @@
       const t = h.querySelector(".ic, .ic-mio"); if (t && o.c) { t.style.color = o.c; if (sorg !== h) sorg.style.color = o.c; }
     });
   }
-  let tm = null; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { try { applicaSingole(); } catch (e) { /* mai fermare l'app */ } }, 200); }).observe(document.body, { childList: true, subtree: true });
+  let tm = null; new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(() => { try { applicaSingole(); } catch (e) { /* mai fermare l'app */ } }, 40); }).observe(document.body, { childList: true, subtree: true });
   function imposta(k, o) { const c = cfg(); if (o) c.sing[k] = o; else delete c.sing[k]; salva(c); document.querySelectorAll("[data-ic-mio]").forEach((h) => { if (chiave(h) === k) { delete h.dataset.icMio; } }); applicaSingole(c); }
   async function scegli(el) {
     const h = holder(el); if (!h || !window.Popup) return; const k = chiave(h), prima = cfg().sing[k] || null, I = (window.ICONE && window.ICONE.I) || {};

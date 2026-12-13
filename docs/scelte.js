@@ -37,9 +37,9 @@
   }
   let t = null, dentro = false;
   const tutto = () => { if (dentro) return; dentro = true; try { document.querySelectorAll(ROWS).forEach(tratta); } finally { dentro = false; } };
-  const pianifica = () => { clearTimeout(t); t = setTimeout(tutto, 120); };
+  const pianifica = () => { tutto(); }; // subito, prima del disegno: niente lampo con i chip «staccati» prima di diventare segmenti
   new MutationObserver((ml) => { if (dentro) return; if (ml.every((m) => m.target.closest && m.target.closest(".sc-pick"))) return; pianifica(); }).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener("click", (e) => { const pk = e.target.closest && e.target.closest(".sc-pick"); if (pk) { e.preventDefault(); apriFoglio(pk); } else if (e.target.closest && e.target.closest(ROWS)) setTimeout(pianifica, 60); }, true);
+  document.addEventListener("click", (e) => { const pk = e.target.closest && e.target.closest(".sc-pick"); if (pk) { e.preventDefault(); apriFoglio(pk); } else if (e.target.closest && e.target.closest(ROWS)) requestAnimationFrame(pianifica); }, true);
   window.addEventListener("load", pianifica); setTimeout(tutto, 600);
   // pannello (dentro «Gesti e schede»)
   const pannello = () => { const c = cfg(); return `<div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Liste di scelte (professioni, filtri, categorie…)</b>

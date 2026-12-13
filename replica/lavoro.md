@@ -1367,3 +1367,6 @@ Home come ecosistema: profili Ufficio/Cantiere/Casa già popolati (con funzioni 
 
 ## v358 — 12/12/2026 — Funzioni ovunque, caratteri, attività IA
 Tasto «Funzioni» (qui-funzioni.js) in alto in OGNI schermata: elenco con ricerca di tutte le funzioni (agganciate, per questa schermata, suggerite, per area) senza passare da Altro. Carattere: nuovi Futuristico/Geometrico/Pulito (font di sistema, nessun download), peso dei titoli, numeri tecnici (tabulari), in Aspetto con anteprima dal vivo e Ripristina. Nuovo riquadro Home «Cosa fanno le IA» (domande alle IA e ultime azioni dal registro). Test funzioni_ovunque.
+
+## v359 — 12/12/2026 — Niente lampi grafici e avvisi allineati
+Pannello «Avvisi e agenti» riscritto secondo le notifiche decise (app per scadenze e agenda, Telegram per urgenti e riepilogo, silenzio 22-7, ntfy spento e riattivabile) con tasto al Centro notifiche; via le istruzioni ntfy e le icone nel testo. Micro-lag: le righe di scelte (Scelte) diventano segmenti nello stesso fotogramma (prima dopo 120 ms), le schede non rifanno l'animazione d'ingresso a ogni ridisegno, transizioni dei tasti più brevi, icone personalizzate applicate dopo 40 ms invece di 200. Test nessun_lampo.
