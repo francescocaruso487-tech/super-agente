@@ -83,8 +83,18 @@
     for (const m of t.matchAll(/\b(d\.?\s?p\.?\s?r\.?|d\.?\s?lgs\.?|decreto legislativo|decreto del presidente della repubblica|legge)\s*(?:n\.\s*)?(\d{1,4})(?:\s*(?:\/|del\s+(?:\d{1,2}\s+\w+\s+)?)(\d{4}))?/gi)) o.add((/lgs|legislativo/i.test(m[1]) ? "D.Lgs. " : /p\.?\s?r|presidente/i.test(m[1]) ? "D.P.R. " : "legge ") + m[2] + (m[3] ? "/" + m[3] : ""));
     return [...o].slice(0, 10);
   }
+  // v328: atti importanti che il corpus pubblico non ha: scheda con riassunto breve e link ufficiale (il testo vero si legge sul sito ufficiale)
+  const SCHEDE = [
+    ["D.M. 1444/1968 (2 aprile 1968)", "Limiti inderogabili di densità edilizia, altezza e distanza tra fabbricati e rapporti tra spazi per insediamenti e spazi pubblici. Definisce le zone territoriali omogenee (A-F) e, all'art. 9, le distanze minime tra edifici (tra pareti finestrate, 10 m).", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1968-04-02;1444"],
+    ["D.M. 37/2008 (22 gennaio 2008)", "Sicurezza degli impianti negli edifici (elettrico, gas, termico, idrico…). Prevede il progetto per i casi indicati e la dichiarazione di conformità rilasciata dall'impresa installatrice a fine lavori.", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.sviluppo.economico:decreto:2008-01-22;37"],
+    ["D.Lgs. 192/2005 (19 agosto 2005)", "Rendimento energetico nell'edilizia: requisiti minimi di prestazione energetica, attestato di prestazione energetica (APE), obblighi in caso di costruzione, ristrutturazione e vendita o locazione.", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-08-19;192"],
+    ["D.Lgs. 28/2011 (3 marzo 2011)", "Fonti rinnovabili di energia: obblighi di integrare quote di energia da fonti rinnovabili negli edifici nuovi o sottoposti a ristrutturazioni rilevanti, e procedure autorizzative degli impianti.", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2011-03-03;28"],
+    ["L. 241/1990 (7 agosto 1990)", "Procedimento amministrativo: responsabile del procedimento, termini per concludere, silenzio-assenso, partecipazione e diritto di accesso agli atti.", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1990-08-07;241"],
+  ];
+  const schedeHtml = () => `<p class="ass-nota">Questi atti non sono nel corpus con il testo integrale. Sotto c'è un riassunto breve e il link ufficiale: <b>verifica sul testo</b> prima di usarli in una pratica.</p>${SCHEDE.map(([n, r, u]) => `<div class="bib-r"><b>${esc(n)}</b><p>${esc(r)}</p><a class="mini" href="${esc(u)}" target="_blank" rel="noopener">Apri il testo ufficiale (Normattiva)</a></div>`).join("")}`;
   function corpo() {
     const I = S.idx;
+    if (S.tab === "schede") return schedeHtml();
     if (!I) return `<p class="ass-nota">${esc(S.msg || "Carico…")}</p>`;
     if (S.tab === "cerca") {
       const n = Object.keys(S.atti).length;
@@ -109,7 +119,7 @@
     const o = $("#nm-ov"); if (!o) return;
     const bozza = $("#nm-q") && document.activeElement === $("#nm-q") ? $("#nm-q").value : null; if (bozza != null) S.q = bozza;
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>⚖️ Norme</b><button class="mini" data-nm-x aria-label="Chiudi">✕</button></div>
-      <div class="ass-vbtn">${[["cerca", "Cerca"], ["cambi", "Cosa è cambiato"], ["conf", "Confronta due testi"]].map(([k, n]) => `<button class="chip${S.tab === k ? " on" : ""}" data-nm-t="${k}">${n}</button>`).join("")}</div>
+      <div class="ass-vbtn">${[["cerca", "Cerca"], ["cambi", "Cosa è cambiato"], ["conf", "Confronta due testi"], ["schede", "Atti senza testo"]].map(([k, n]) => `<button class="chip${S.tab === k ? " on" : ""}" data-nm-t="${k}">${n}</button>`).join("")}</div>
       ${corpo()}${S.msg && S.idx ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}<p class="ass-nota">Testi dal corpus pubblico italia-corpus (da Normattiva). Non sono testi ufficiali: per un atto importante controlla sempre la Gazzetta o Normattiva.</p></div>`;
   }
   async function testoDoc(id) {

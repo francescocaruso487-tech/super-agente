@@ -1274,3 +1274,6 @@ Studio, Rubrica e scheda pratica: schede con barra colore, angoli larghi, titoli
 
 ## v327 — 12/12/2026 — Dipendenze tra compiti
 Piano di oggi: un compito con «(dopo: …)» aspetta che l'altro sia chiuso. Prova: pianifica.py.
+
+## v328 — 12/12/2026 — Schede degli atti senza testo
+Norme: scheda «Atti senza testo» con riassunto breve, link ufficiale Normattiva e avviso «verifica sul testo» per DM 1444/1968, DM 37/2008, D.Lgs. 192/2005, 28/2011, L. 241/1990 (fonti ufficiali non leggibili dal container).

@@ -28,6 +28,8 @@ with sync_playwright() as p:
     ok(r and r["agg"] == 1 and r["tol"] == 1, "confronto per frasi (PDF): una nuova e una tolta")
     rr = pg.evaluate("Norme.richiami('ai sensi dell\\'articolo 6 bis e del D.P.R. 380/2001 e del decreto legislativo 42 del 2004')")
     ok("art. 6-bis" in rr and "D.P.R. 380/2001" in rr and any(x.startswith("D.Lgs. 42") for x in rr), f"i richiami tra norme sono riconosciuti {rr}")
+    pg.evaluate("document.querySelector('#nm-ov [data-nm-t=schede]').click()"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("document.querySelectorAll('#nm-ov a[href*=normattiva]').length")==5 and "verifica sul testo" in pg.evaluate("document.querySelector('#nm-ov').textContent"),"schede degli atti senza testo, con link ufficiale e avviso")
     ok(not errs, f"nessun errore JS {errs[:3]}")
     b.close()
 print("TUTTO OK" if not KO else "DA CORREGGERE: " + "; ".join(KO)); sys.exit(1 if KO else 0)
