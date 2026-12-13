@@ -1870,3 +1870,10 @@ body.td-on,body.td-on *{-webkit-user-select:none!important;user-select:none!impo
 .qf-n{font-size:calc(11px*var(--ts,1));font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .qf-tutte{color:var(--accent)}
 .hm-pila{align-items:flex-start;transition:height .25s var(--out,ease)}
+/* 🎨 v365 grafica ondata 3: stati vuoti, intestazioni di sezione e righe elenco (Notizie, Studio, Rubrica) con lo stesso vetro e le stesse misure */
+.ass-vuoto{border:1.5px dashed color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--vetro,var(--card));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:var(--r-l,21px);padding:var(--sp4);text-align:left;box-shadow:none}
+.ass-vuoto p{margin:0;color:var(--mute);line-height:1.5}
+.ass-st-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);margin:var(--sp3) 0 var(--sp2)}
+.ass-st-top>b{font-size:var(--f-l,21px);letter-spacing:-.02em;font-weight:650}
+.ass-st-top .ass-uso-b,.ass-st-top button{min-height:var(--h-s,34px);border-radius:999px}
+#tab-novita .card,#tab-archivio .card{border:1px solid var(--vetro-bordo,transparent);background:var(--vetro,var(--card));-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--e1)}

@@ -1385,3 +1385,6 @@ azioni-app.js: «profilo casa», «carattere futuristico», «testo più grande�
 
 ## v364 — 12/12/2026 — Pila intelligente e azioni in ogni schermata
 Riquadro «Pila intelligente» (più riquadri in uno, si scorre di lato, parte da quello adatto all'ora, ciò che è nella pila non si ripete). Striscia di funzioni utili sotto il titolo di Notizie, Cerca e Studio (più le usate di recente, + «Tutte»). Fix: i riquadri non presenti nell'ordine automatico ora risultano davvero «da aggiungere». Prova pila.
+
+## v365 — 12/12/2026 — Grafica ondata 3 (stati vuoti, intestazioni, schede)
+Stati vuoti con vetro e bordo tratteggiato, intestazioni di sezione, schede di Notizie e Cerca con vetro e ombra uniformi.
