@@ -5,8 +5,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1 });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "" });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
+  const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
   const leggi = () => { try { return Object.assign(VUOTO(), JSON.parse(localStorage.getItem("aspetto") || "{}")); } catch (e) { return VUOTO(); } };
   const salva = (a) => { try { localStorage.setItem("aspetto", JSON.stringify(a)); } catch (e) { /* pieno */ } };
@@ -30,6 +31,7 @@
     }
     if (a.sez && a.sez !== 3) css.push(`.ass-sez{grid-template-columns:repeat(${a.sez},1fr)!important}`);
     if (a.sezt && a.sezt !== 1) css.push(`.ass-sez-b small{font-size:calc(13px*var(--ts,1)*${a.sezt})!important}.ass-sez-b span .ie{width:${Math.round(22 * a.sezt)}px!important;height:${Math.round(22 * a.sezt)}px!important}.ass-sez-b{min-height:${Math.round(64 * a.sezt)}px!important}`);
+    const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
     document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
@@ -47,6 +49,7 @@
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Griglia dei tasti dello Studio</b>
         <div class="hm-es">${[2, 3, 4, 5].map((n) => `<button class="chip${(a.sez || 3) === n ? " on" : ""}" data-asp-sez="${n}">${n} per riga</button>`).join("")}</div>
         <div class="hm-es">${[[0.85, "Piccoli"], [1, "Normali"], [1.2, "Grandi"]].map(([v, t]) => `<button class="chip${(a.sezt || 1) === v ? " on" : ""}" data-asp-sezt="${v}">${t}</button>`).join("")}</div></div>
+      <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Carattere</b><div class="hm-es">${FONT.map(([v, t]) => `<button class="chip${(a.fnt || "") === v ? " on" : ""}" data-asp-fnt="${v}">${t}</button>`).join("")}</div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Angoli dei riquadri</b>
         <label class="ass-nota"><input type="range" min="0.2" max="1.4" step="0.1" value="${a.r}" data-asp-r style="width:100%"> <small>${a.r < 0.5 ? "quasi dritti" : a.r > 1.1 ? "molto tondi" : "normali"}</small></label></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Barra in basso</b>
@@ -56,12 +59,13 @@
   }
   function apri() { let o = $("#asp-ov"); if (!o) { o = document.createElement("div"); o.id = "asp-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); document.body.appendChild(o); } render(); }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt]"); if (!t) return;
+    const t = e.target.closest && e.target.closest("[data-aspetto],#asp-ov [data-asp-x],#asp-ov [data-asp-d],#asp-ov [data-asp-reset],#asp-ov [data-asp-col],#asp-ov [data-asp-prof],#asp-ov [data-asp-salvamio],#asp-ov [data-asp-sez],#asp-ov [data-asp-sezt],#asp-ov [data-asp-fnt]"); if (!t) return;
     if (t.matches("[data-aspetto]")) { apri(); return; }
     if (t.matches("[data-asp-x]")) { chiudi(); return; }
     const a = leggi();
     if (t.matches("[data-asp-reset]")) { localStorage.removeItem("aspetto"); localStorage.removeItem("home_sz"); applica(); render(); if (window.aggiornaHome) window.aggiornaHome(); return; }
     if (t.matches("[data-asp-col]")) { a.col = a.col || {}; if (t.dataset.h === "") delete a.col[t.dataset.aspCol]; else a.col[t.dataset.aspCol] = +t.dataset.h; salva(a); applica(); render(); return; }
+    if (t.matches("[data-asp-fnt]")) { a.fnt = t.dataset.aspFnt; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sez]")) { a.sez = +t.dataset.aspSez; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-sezt]")) { a.sezt = +t.dataset.aspSezt; salva(a); applica(); render(); return; }
     if (t.matches("[data-asp-salvamio]")) { localStorage.setItem("aspetto_mio", JSON.stringify(a)); render(); return; }
