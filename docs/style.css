@@ -1514,3 +1514,6 @@ body.nat-on .vis-c,body.nat-on .ol-viewport,body.nat-on .bim-c{-webkit-user-sele
 #qui-ov label{display:flex;align-items:center;gap:10px;font-size:calc(14px*var(--ts,1))}#qui-ov label input{flex:1}#qui-ov label small{width:44px;text-align:right}
 .qui-c{display:flex;flex-wrap:wrap;gap:6px}.qui-az{display:flex;gap:8px;justify-content:flex-end}
 body.qui-on main,body.qui-on #app{padding-bottom:46vh}
+
+/* v346: nero puro (AMOLED) nel tema scuro */
+html.sc body.asp-amoled{--bg:#000;--card:#0b0b0d;--bg2:#000}html.sc body.asp-amoled,html.sc body.asp-amoled .top,html.sc body.asp-amoled .bottom{background:#000}

@@ -1328,3 +1328,6 @@ v344: comportamento da app Android (niente selezione/menu del tasto lungo fuori 
 
 ## v345 — 12/12/2026 — Pressione lunga e Personalizza qui
 v345: menu a pressione lunga (azioni dell'elemento + Personalizza elemento con regole salvate e ripristino singolo, durata regolabile, vibrazione), pannello «Personalizza qui» con anteprima dal vivo e Applica/Annulla/Ripristina (tasto in alto), la chat si seleziona dal menu.
+
+## v346 — 12/12/2026 — AMOLED, trasparenza, Focus
+v346: nero puro (AMOLED), trasparenza delle schede, profilo Focus nella Home, KPI Regole attive; ondata 1 del piano Super Agente OS.

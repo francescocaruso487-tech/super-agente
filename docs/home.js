@@ -67,7 +67,7 @@
       const L = (typeof state !== "undefined" && state.lette) || null, letta = (id) => !!L && (L.has ? L.has(id) : L[id]);
       const nuove = notizie().filter((n) => !letta(n.id) && Date.now() - Date.parse(n.pubblicata || n.visto) < 864e5).length;
       const appr = window.Approvazioni ? window.Approvazioni.conta() : 0;
-      const K = [["Scadute", S ? S.scadute.length : 0, S && S.scadute.length ? "rosso" : "", "studio"], ["Questa settimana", S ? S.settimana.length : 0, "", "studio"], ["Pratiche aperte", S ? S.aperte : 0, "", "studio"], ["Da approvare", appr, appr ? "arancio" : "", "appr"], ["Notizie nuove", nuove, "", "archivio"]];
+      const K = [["Scadute", S ? S.scadute.length : 0, S && S.scadute.length ? "rosso" : "", "studio"], ["Questa settimana", S ? S.settimana.length : 0, "", "studio"], ["Pratiche aperte", S ? S.aperte : 0, "", "studio"], ["Da approvare", appr, appr ? "arancio" : "", "appr"], ["Notizie nuove", nuove, "", "archivio"], ["Regole attive", (() => { try { return JSON.parse(localStorage.getItem("ass_regole") || "[]").filter((r) => r.attiva).length; } catch (e) { return 0; } })(), "", "altro"]];
       const prossime = S ? [...S.scadute.map((x) => ({ ...x, pass: true })), ...S.settimana].slice(0, 3) : [];
       const ia = (window.Locale && window.Locale.pronta && window.Locale.pronta()) ? "IA sul telefono pronta" : "IA online";
       return `<div class="cmd-hero"><div class="cmd-top"><div><div class="cmd-sal">${saluto}, Francesco</div><div class="cmd-data">${esc(oggi)}</div></div><span class="cmd-ia">${esc(ia)}</span></div>
@@ -186,6 +186,7 @@
   const PROF = {
     lavoro: { n: "💼 Lavoro", ord: null, off: [] },
     cantiere: { n: "🏗️ Cantiere", ord: ["barra", "scadenze", "urgenti", "giornata", "scorciatoie"], off: ["notizie", "ia", "sistema"] },
+    focus: { n: "🎯 Focus", ord: ["comando", "barra", "giornata", "scadenze"], off: ["notizie", "ia", "sistema", "scorciatoie", "polso", "bot", "urgenti"] },
     risparmio: { n: "🔋 Risparmio", ord: ["barra", "giornata", "scadenze", "urgenti"], off: ["notizie", "ia", "sistema", "scorciatoie"] },
   };
   const profilo = () => { const k = leggi("home_prof", ""); return PROF[k] ? k : ""; };

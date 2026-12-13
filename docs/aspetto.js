@@ -6,7 +6,7 @@
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const AREE = [["home", "Home"], ["archivio", "Notizie"], ["studio", "Studio"], ["cerca", "Cerca"], ["altro", "Altro"]];
   const DENS = [[0.75, "Compatta"], [1, "Normale"], [1.25, "Comoda"]];
-  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, nat: true, lp: true, lpms: 550, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
+  const VUOTO = () => ({ ts: {}, d: {}, col: {}, r: 1, lab: true, bar: "normale", sez: 3, sezt: 1, fnt: "", cls: false, nat: true, lp: true, lpms: 550, amoled: false, trasp: 1, ico: 1, bord: [], boff: [], alOrd: [], alOff: [], autoSera: false, vel: "", rete: false, barH: null, gesti: false, blk: {}, sp: 0, isola: true, bordi: 0, piano: {}, contr: false, fermo: false, sf: "", mano: false, cols: 0 });
   const SW = [["Blu", 215], ["Viola", 265], ["Rosa", 335], ["Rosso", 5], ["Arancio", 25], ["Verde", 145], ["Acqua", 185], ["Grafite", 220]];
   const FONT = [["", "Normale", ""], ["tondo", "Tondo", "ui-rounded,\"SF Pro Rounded\",\"Segoe UI\",system-ui,sans-serif"], ["grazie", "Con grazie", "Georgia,\"Times New Roman\",serif"], ["mono", "Tecnico", "ui-monospace,Consolas,monospace"]];
   const PRESET = { lavoro: { n: "Lavoro", a: {} }, cantiere: { n: "Cantiere", a: { ts: { home: 1.25, studio: 1.2, cerca: 1.2 }, d: { home: 1.25, studio: 1.25 }, bar: "compatta", lab: false } }, sera: { n: "Sera", a: { ts: { home: 1.1, archivio: 1.1 }, d: { home: 0.85, archivio: 0.85 }, r: 1.1 } } };
@@ -74,9 +74,11 @@
     if (a.cols && a.cols !== 3) css.push(`.hm-griglia{grid-template-columns:repeat(${a.cols},1fr)!important}`);
     bordiPx = a.bordi || 0; rete(a.rete); maniglie(a.gesti);
     const fx = FONT.find((f) => f[0] === a.fnt); if (fx && fx[2]) css.push(`body,button,input,textarea,select{font-family:${fx[2]}!important}`);
+    if (a.trasp && a.trasp < 1) css.push(`body.asp-tr .card,body.asp-tr .pcard,body.asp-tr .hm-w,body.asp-tr .ass-riga,body.asp-tr .al-tile,body.asp-tr .cmd-hero{background-color:color-mix(in srgb,var(--card) ${Math.round(a.trasp * 100)}%,transparent)!important;backdrop-filter:blur(10px)}`);
+    document.body.classList.toggle("asp-tr", !!(a.trasp && a.trasp < 1));
     stile.textContent = css.join("\n");
     const r = document.documentElement.style; if (a.r !== 1) { r.setProperty("--r", Math.round(26 * a.r) + "px"); r.setProperty("--r2", Math.round(20 * a.r) + "px"); } else { r.removeProperty("--r"); r.removeProperty("--r2"); }
-    document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("nat-on", a.nat !== false); document.body.classList.toggle("lp-on", a.lp !== false && a.nat !== false); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
+    document.body.classList.toggle("asp-classico", !!a.cls); document.body.classList.toggle("nat-on", a.nat !== false); document.body.classList.toggle("asp-amoled", !!a.amoled); document.body.classList.toggle("lp-on", a.lp !== false && a.nat !== false); document.body.classList.toggle("asp-nolab", a.lab === false); document.body.classList.toggle("asp-barc", a.bar === "compatta");
   }
   function importa(txt) { try { const m = String(txt || "").trim().match(/^SAI1:([A-Za-z0-9+/=]+)$/); if (!m) throw new Error("x"); const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); if (!o || typeof o !== "object" || !o.ts) throw new Error("x"); salva(Object.assign(VUOTO(), o)); applica(); S2.msg = "Impostazioni importate."; } catch (e) { S2.msg = "Il testo non è valido: deve iniziare con SAI1:"; } render(); }
   async function foto(file) { const b = await createImageBitmap(file), k = Math.min(1, 900 / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.6); }
@@ -120,6 +122,8 @@
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Colore della barra in basso</b><div class="hm-es">${SW.map(([t, h]) => `<button class="chip${a.barH === h ? " on" : ""}" data-asp-barh2="${h}" style="border-left:6px solid hsl(${h} 70% 40%)">${t}</button>`).join("")}<button class="chip${a.barH == null ? " on" : ""}" data-asp-barh2="">Come il tema</button></div></div>
       <div class="ass-comp" style="flex-direction:column;align-items:stretch"><b>Extra</b>
         <label class="ass-chk"><input type="checkbox" data-asp-rete${a.rete ? " checked" : ""}> Indicatore di rete in alto (tipo e velocità)</label>
+        <label class="ass-chk"><input type="checkbox" data-asp-amoled${a.amoled ? " checked" : ""}> Nero puro (AMOLED) nel tema scuro: risparmia batteria sullo schermo OLED</label>
+        <label class="ass-nota">Trasparenza delle schede: ${Math.round((a.trasp || 1) * 100)}% <input type="range" min="0.5" max="1" step="0.05" value="${a.trasp || 1}" data-asp-trasp style="width:100%"></label>
         <label class="ass-chk"><input type="checkbox" data-asp-lp${a.lp !== false ? " checked" : ""}> Menu a pressione lunga (tieni premuto su un elemento: azioni e «Personalizza»)</label>
         <label class="ass-nota">Durata della pressione: ${a.lpms || 550} ms <input type="range" min="300" max="1200" step="50" value="${a.lpms || 550}" data-asp-lpms style="width:100%"></label>
         <button class="chip" data-asp-lpreg>Regole per elemento (${Object.keys((window.Pressione && Pressione.reg()) || {}).length})</button>
@@ -168,6 +172,7 @@
     else if ("aspR" in t.dataset) { a.r = +t.value; salva(a); applica(); }
     else if ("aspIco" in t.dataset) { a.ico = +t.value; salva(a); applica(); }
     else if ("aspLpms" in t.dataset) { a.lpms = +t.value; salva(a); }
+    else if ("aspTrasp" in t.dataset) { a.trasp = +t.value; salva(a); applica(); }
   });
   document.addEventListener("change", (e) => {
     const t = e.target; if (!t.closest || !t.closest("#asp-ov")) return; const a = leggi();
@@ -181,9 +186,10 @@
     else if ("aspContr" in t.dataset) { a.contr = t.checked; salva(a); applica(); }
     else if ("aspFermo" in t.dataset) { a.fermo = t.checked; salva(a); applica(); }
     else if ("aspFoto" in t.dataset && t.files && t.files[0]) { foto(t.files[0]).then((u) => { try { localStorage.setItem("aspetto_sf", u); a.sf = "foto"; salva(a); applica(); render(); } catch (x) { /* memoria piena */ } }).catch(() => {}); }
-    else if ("aspIco" in t.dataset || "aspLpms" in t.dataset) render();
+    else if ("aspIco" in t.dataset || "aspLpms" in t.dataset || "aspTrasp" in t.dataset) render();
     else if ("aspCls" in t.dataset) { a.cls = t.checked; salva(a); applica(); }
     else if ("aspNat" in t.dataset) { a.nat = t.checked; salva(a); applica(); }
+    else if ("aspAmoled" in t.dataset) { a.amoled = t.checked; salva(a); applica(); }
     else if ("aspLp" in t.dataset) { a.lp = t.checked; salva(a); applica(); document.body.classList.toggle("lp-on", a.lp !== false && a.nat !== false); }
     else if ("aspR" in t.dataset) render();
   });
