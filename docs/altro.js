@@ -103,6 +103,7 @@
   // Toccare «Altro» mentre ci sei già riporta all'indice
   document.querySelector('.bottom [data-tab="altro"]')?.addEventListener("click", () => mostraHub());
 
+  window.AltroIdx = { righe: () => righe, areaDi: (r) => { const x = areaDi(r); return x ? { id: x.id, nome: x.nome, h: x.h } : null; }, chiave, titolo, sotto, recenti, perChiave };
   window.Altro = { mostraHub, apriArea, inArea: () => !vista.hidden, aree: AREE.map((a) => ({ id: a.id, nome: a.nome, n: perArea[a.id].length })) };
   disegnaHub();
 })();

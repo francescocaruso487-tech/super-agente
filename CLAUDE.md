@@ -62,3 +62,8 @@ Worker Cloudflare «ponte» + ufficio H24 (`replica/ponte-cloudflare.js`). Franc
 ## Pubblicare
 Usa la skill `pubblica-versione` (`.claude/skills/pubblica-versione/SKILL.md`). In breve: controlla il numero su main,
 alza la versione in 3 posti, prove, diario, commit su main, `dopo_pubblicazione.py`.
+
+## Ecosistema e design system (v351-v356, scelte di Francesco 13/12)
+- **Ogni funzione nuova** (riga di Altro, riquadro, scheda) deve avere: nome, icona (già nella mappa di `docs/icone.js`), area in `altro.js`, parole di ricerca in `PAROLE` di `docs/funzioni.js`, apertura dalla barra universale, agganciabile alla Home, widget se ha numeri/stati, collegamenti (`collegati.js`), e rispettare «riservato = mai online». La prova `replica/test/e2e/funzioni.py` controlla le regole.
+- **Niente funzioni tolte da regole di presentazione**: se una scelta cambia forma (chip → foglio con ricerca, `scelte.js`) ogni voce resta raggiungibile. Ogni personalizzazione ha anteprima dal vivo e Applica/Annulla/Ripristina.
+- **Grafica**: token in fondo a `docs/style.css` (scala di Fibonacci 5-8-13-21-34, raggi 8-13-21-34, testo 13-16-21-34, altezze 34/55/89); testo allineato a sinistra con margini costanti, icone centrate nel loro contenitore; vetro con `--vetro`/`--blur`. Conferme, fogli e avvisi solo da `docs/popup.js` (mai `confirm()` del browser: è già sostituita). Elenchi di scelte: ≤4 segmenti, ≤14 a capo, oltre foglio con ricerca.

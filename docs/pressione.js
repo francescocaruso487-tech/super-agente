@@ -92,7 +92,7 @@
       const { A } = sceltaElementi(e);
       menu.innerHTML = `<b class="lp-t">${esc(((e.getAttribute("aria-label") || e.textContent || "Elemento").trim().replace(/\s+/g, " ")).slice(0, 38))}</b>` +
         A.map((a, i) => `<button class="lp-b${a[2] ? " lp-peg" : ""}" data-lp-a="${i}">${esc(a[0])}</button>`).join("") +
-        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}${window.IconeMie && window.IconeMie.holder(e) ? `<button class="lp-b" data-lp-ico>Cambia questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-lay>Layout di questa schermata…</button><button class="lp-b" data-lp-icst>Stile di tutte le icone…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
+        `<button class="lp-b" data-lp-pers>Personalizza questo elemento…</button>${window.Gesti && e.closest("[data-hm-sc],.ui-riga,.bottom button,.chip,.cmd-k,.hm-sc,#home-box button[data-hm-tab],.sm-az") ? `<button class="lp-b" data-lp-ic>Gesto e badge di questa icona…</button>` : ""}${window.Collegati && window.Collegati.possibile(e) ? `<button class="lp-b" data-lp-col>Collegati…</button>` : ""}${window.Funzioni && window.Funzioni.di(e) ? `<button class="lp-b" data-lp-pin>${window.Funzioni.agganciata(window.Funzioni.di(e).id) ? "Stacca dalla Home" : "Aggancia alla Home"}</button>` : ""}${window.IconeMie && window.IconeMie.holder(e) ? `<button class="lp-b" data-lp-ico>Cambia questa icona…</button>` : ""}<button class="lp-b" data-lp-qui>Personalizza questa schermata…</button><button class="lp-b" data-lp-lay>Layout di questa schermata…</button><button class="lp-b" data-lp-icst>Stile di tutte le icone…</button><button class="lp-b" data-lp-tutto>Personalizza tutto</button>` +
         (Modifica_ok(e) ? `<button class="lp-b" data-lp-mod>Sposta e ridimensiona la schermata</button>` : "") +
         `<button class="lp-b" data-lp-info>Informazioni</button>`;
       menu._A = A;
@@ -142,7 +142,7 @@
   document.addEventListener("contextmenu", (e) => { if (attivo() && menu) e.preventDefault(); }, true);
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-ico],#lp-menu [data-lp-lay],#lp-menu [data-lp-icst],#lp-menu [data-lp-gx-giu],#lp-menu [data-lp-gx-sx],#lp-menu [data-lp-gx-dx],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
+    const b = e.target.closest && e.target.closest("#lp-menu [data-lp-a],#lp-menu [data-lp-pers],#lp-menu [data-lp-tutto],#lp-menu [data-lp-qui],#lp-menu [data-lp-ic],#lp-menu [data-lp-icg],#lp-menu [data-lp-icb],#lp-menu [data-lp-ico],#lp-menu [data-lp-pin],#lp-menu [data-lp-col],#lp-menu [data-lp-lay],#lp-menu [data-lp-icst],#lp-menu [data-lp-gx-giu],#lp-menu [data-lp-gx-sx],#lp-menu [data-lp-gx-dx],#lp-menu [data-lp-mod],#lp-menu [data-lp-info],#lp-menu [data-lp-indietro],#lp-menu [data-lp-z],#lp-menu [data-lp-h],#lp-menu [data-lp-nome],#lp-menu [data-lp-off],#lp-menu [data-lp-rip]"); if (!b || !menu) return;
     const d = b.dataset, k = kCorrente;
     if (d.lpA != null) { const a = menu._A[+d.lpA], el = elCorrente; chiudi(); if (a) a[1](el); return; }
     if (d.lpPers != null) { disegna("pers"); return; }
@@ -152,6 +152,8 @@
     if (d.lpIcg != null) { Gesti.impostaIcona(menu._ic, "ic", d.lpIcg); disegna("ic"); return; }
     for (const dir of ["giu", "sx", "dx"]) { const v = d["lpGx" + dir[0].toUpperCase() + dir.slice(1)]; if (v != null) { Gesti.impostaIcona(menu._ic, dir, v); disegna("ic"); return; } }
     if (d.lpIcb != null) { Gesti.impostaIcona(menu._ic, "ib", d.lpIcb); disegna("ic"); return; }
+    if (d.lpCol != null) { const el = elCorrente; chiudi(); window.Collegati.apri(el); return; }
+    if (d.lpPin != null) { const f = window.Funzioni.di(elCorrente); chiudi(); if (f) { const era = window.Funzioni.agganciata(f.id); era ? window.Funzioni.stacca(f.id) : window.Funzioni.aggancia(f.id); window.Popup && window.Popup.toast(era ? "Tolta dalla Home" : "Agganciata alla Home", { annulla: () => (era ? window.Funzioni.aggancia(f.id) : window.Funzioni.stacca(f.id)) }); } return; }
     if (d.lpIco != null) { const el = elCorrente; chiudi(); window.IconeMie.scegli(el); return; }
     if (d.lpLay != null) { chiudi(); window.Layout.apri(); return; }
     if (d.lpIcst != null) { chiudi(); window.IconeMie.apri(); return; }

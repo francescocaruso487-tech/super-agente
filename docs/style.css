@@ -1790,3 +1790,13 @@ body[data-lay="colonne"] .al-griglia{grid-template-columns:1fr 1fr!important}
 .hero .sub{margin-top:0;color:var(--mute)}
 .hero{margin-top:0!important}
 .cmd-kpi{grid-template-columns:repeat(3,minmax(0,1fr))!important}.cmd-k{min-width:0;aspect-ratio:auto!important;align-items:flex-start}.cmd-k span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+
+/* v356 funzioni agganciate e suggerite */
+.hm-fn{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:var(--sp2)}
+.hm-fn .hm-sc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--fb2);text-align:center;min-height:var(--fb8);padding:var(--sp3) var(--fb3);border-radius:var(--r-m);font-size:var(--f-s);line-height:1.2}
+.hm-fn .hm-sc>span{display:grid;place-items:center;width:var(--h-m);height:var(--h-m);border-radius:var(--r-m);background:color-mix(in srgb,var(--accent) 12%,var(--card))}.hm-fn .hm-sc .ic{width:var(--fb5);height:var(--fb5)}
+.hm-sug{display:flex;align-items:center;gap:var(--sp3);width:100%;text-align:left}.hm-sug>span:last-child{display:flex;flex-direction:column}.hm-sug small{color:var(--mute)}
+.hm-sg-i{display:grid;place-items:center;width:var(--h-s);height:var(--h-s);border-radius:var(--r-s);background:color-mix(in srgb,var(--accent) 12%,var(--card));flex:none}.hm-sg-i .ic{width:var(--fb4);height:var(--fb4)}
+.fn-ris{display:flex;flex-direction:column;gap:var(--fb2);margin:var(--sp2) 0}.fn-ris:empty{display:none}.fn-ris>small{color:var(--mute);font-weight:600}
+.fn-r{display:flex;align-items:center;gap:var(--sp3);width:100%;text-align:left;padding:var(--fb3) var(--sp3);border:1px solid var(--vetro-bordo);border-radius:var(--r-m);background:var(--vetro);color:var(--ink);font:inherit;box-shadow:var(--e1)}
+.fn-r>span:last-child{display:flex;flex-direction:column}.fn-r small{color:var(--mute)}.fn-i{display:grid;place-items:center;width:var(--h-s);height:var(--h-s);border-radius:var(--r-s);background:color-mix(in srgb,var(--accent) 12%,var(--card));flex:none}.fn-i .ic{width:var(--fb4);height:var(--fb4)}

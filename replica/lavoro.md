@@ -1358,3 +1358,6 @@ v354: scelte.js (segmenti/a capo/foglio con ricerca), Home: contatori leggibili,
 
 ## v355 — 12/12/2026 — Icone tue, layout, pannelli e proporzioni
 v355: icone-mie.js, layout.js, pannello Personalizza rifatto, scala di Fibonacci, intestazione corretta.
+
+## v356 — 12/12/2026 — Ecosistema: registro funzioni, aggancio alla Home, Collegati
+v356: funzioni.js (registro unico, ricerca, aggancio, suggerite), collegati.js, riquadri Home nuovi, regole di integrazione in CLAUDE.md.

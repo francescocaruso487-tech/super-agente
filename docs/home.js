@@ -7,7 +7,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const leggi = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie" };
+  const NOMI = { comando: "🎛️ Centro di comando", polso: "📊 Il polso dello studio", bot: "🤖 Stato dei bot", approvazioni: "✅ Da approvare", barra: "💬 Chiedi o comanda", giornata: "📅 La giornata", urgenti: "⚠️ Pratiche da seguire", scadenze: "⏰ Scadenze", notizie: "📰 Notizie di oggi", ia: "🧠 Intelligenze artificiali", sistema: "🩺 Salute dell'app", scorciatoie: "✨ Scorciatoie", funzioni: "📌 Le tue funzioni", suggerite: "💡 Suggerite per te" };
   const TUTTI = Object.keys(NOMI);
   let pers = false; // pannello «Personalizza» aperto
   let RIS = null; // risposta ai comandi a frase libera, mostrata sotto la barra
@@ -60,6 +60,9 @@
     polso: (S) => { setTimeout(() => { if (window.Polso) window.Polso.meteo(); }, 0); return window.Polso ? window.Polso.html(S) : ""; },
     barra: () => `<form class="hm-barra" data-hm-form><input id="hm-q" type="search" enterkeyhint="send" autocomplete="off" placeholder="Chiedi a un tecnico o scrivi un comando"><button type="button" class="hm-vai hm-mic" data-hm-mic aria-label="Parla" title="Parla">🎤</button><button class="hm-vai" aria-label="Invia">➤</button></form>
       <div class="hm-es">${["Serve la CILA per il bagno?", "mappa Caserta via Roma", "cosa scade questa settimana", "quali pratiche sono ferme", "trova ovunque sismica", "calcoli"].map((x) => `<button class="chip" data-hm-es="${esc(x)}">${esc(x)}</button>`).join("")}</div>${RIS ? `<div class="hm-ris"><b>${esc(RIS.titolo)}</b>${(RIS.righe || []).map((r) => r.pid ? `<button class="hm-el" data-hm-p="${esc(r.pid)}"><b>${esc(r.t)}</b></button>` : r.nid ? `<button class="hm-el" data-hm-n="${esc(r.nid)}"><b>${esc(r.t)}</b></button>` : r.bib ? `<button class="hm-el" data-hm-sc="biblioteca"><b>${esc(r.t)}</b></button>` : r.wiki ? `<button class="hm-el" data-hm-sc="wiki"><b>${esc(r.t)}</b></button>` : r.sent ? `<a class="hm-el" href="${esc(r.sent)}" target="_blank" rel="noopener"><b>${esc(r.t)}</b></a>` : `<p class="hm-riga">${r.sez ? "<b>" + esc(r.t) + "</b>" : esc(r.t)}</p>`).join("")}<button class="mini" data-hm-risx>Chiudi</button></div>` : ""}`,
+    funzioni: () => { const F = window.Funzioni; if (!F) return ""; const P = F.pin().map((id) => F.poi(id)).filter(Boolean);
+      return `${P.length ? `<div class="hm-fn">${P.map((f) => `<button class="hm-sc" data-hm-fn="${esc(f.id)}"><span>${f.ic || ""}</span>${esc(f.nome)}</button>`).join("")}</div>` : `<p class="hm-riga">Qui metti le funzioni che usi di più, da qualunque area di Altro. Anche tenendo premuta una voce di Altro.</p>`}<div class="hm-es"><button class="chip" data-hm-fnscegli>＋ Scegli funzioni…</button>${P.length ? `<button class="chip" data-hm-fncerca>Cerca una funzione</button>` : ""}</div>`; },
+    suggerite: (S) => { const F = window.Funzioni; if (!F) return ""; const L = F.suggerite(S, 4); return L.length ? L.map(({ f, perche }) => `<button class="hm-el hm-sug" data-hm-fn="${esc(f.id)}"><span class="hm-sg-i">${f.ic || ""}</span><span><b>${esc(f.nome)}</b><small>${esc(perche)}</small></span></button>`).join("") : ""; },
     approvazioni: () => { const n = window.Approvazioni ? window.Approvazioni.conta() : 0; return n ? `<p class="hm-riga">${n} ${n === 1 ? "azione aspetta" : "azioni aspettano"} la tua approvazione.</p><button class="mini on" data-hm-appr>Apri e decidi</button>` : ""; },
     comando: (S) => {
       const h = new Date().getHours(), saluto = h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera";
@@ -155,7 +158,7 @@
     const h = new Date().getHours(), urgente = S && S.scadute.length;
     let o = h < 12 ? ["giornata", "scadenze", "notizie", "urgenti"] : h < 18 ? ["urgenti", "scadenze", "giornata", "notizie"] : ["giornata", "scadenze", "urgenti", "notizie"];
     if (urgente) o = ["scadenze", ...o.filter((x) => x !== "scadenze")];
-    return ["comando", "barra", "approvazioni", "polso", ...o, "bot", "ia", "scorciatoie", "sistema"];
+    return ["comando", "barra", "approvazioni", "polso", ...o, "suggerite", "funzioni", "bot", "ia", "scorciatoie", "sistema"];
   }
   function ordine(S) {
     const c = leggi("home_w", null);
@@ -182,7 +185,7 @@
     if (SM) { if (attivo) return; box.innerHTML = bannerApk() + chipProfili() + window.Schermate.html(SM, S); return; }
     // se sta scrivendo nella barra non ridisegniamo (regola: quello che scrive non si tocca)
     if (attivo && box.querySelector(".hm-w")) { O.ord.filter((k) => k !== "barra" && !O.off.includes(k)).forEach((k) => { const el = box.querySelector(`[data-hm-w="${k}"] .hm-c`); if (el) el.innerHTML = W[k](S); }); return; }
-    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta()))).map((k) => `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
+    box.innerHTML = bannerApk() + chipProfili() + O.ord.filter((k) => !O.off.includes(k) && !(k === "approvazioni" && !(window.Approvazioni && window.Approvazioni.conta())) && !(k === "suggerite" && !W.suggerite(S))).map((k) => `<section class="hm-w" data-hm-w="${k}" data-sz="${dimRiq(k)}">${k === "barra" || k === "comando" ? "" : `<h3>${esc(NOMI[k])}</h3>`}<div class="hm-c">${W[k](S)}</div></section>`).join("")
       + `<p class="hm-piede"><button class="mini" data-hm-pers>Personalizza la Home</button>${O.mio ? "" : " <small>ordine automatico secondo l'ora</small>"}</p>`;
     if (bozzaBarra) { const i = $("#hm-q"); if (i) i.value = bozzaBarra; }
   }
@@ -223,6 +226,12 @@
   document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-fatto],#home-box [data-hm-rinv]"); if (!t || !window.compitoDaHome) return; e.stopImmediatePropagation(); e.preventDefault();
     const fatto = t.dataset.hmFatto != null, pid = fatto ? t.dataset.hmFatto : t.dataset.hmRinv, tit = t.dataset.hmT, n = window.compitoDaHome(pid, tit, fatto ? "fatto" : "rinvia", 1);
     if (n && window.Popup) window.Popup.toast(fatto ? "Segnato come fatto" : "Rinviato a domani", { annulla: () => { /* torna com'era */ window.compitoDaHome(pid, tit, fatto ? "riapri" : "rinvia", -1); } }); disegna(); }, true);
+  // v356: funzioni agganciate / suggerite / scelta
+  document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-fn],#home-box [data-hm-fnscegli],#home-box [data-hm-fncerca]"); if (!t || !window.Funzioni) return; e.stopImmediatePropagation(); e.preventDefault(); const F = window.Funzioni;
+    if (t.dataset.hmFn) { F.apri(t.dataset.hmFn); return; }
+    F.ricostruisci(); const voci = F.lista().filter((f) => f.tipo === "funzione").map((f) => ({ id: f.id, nome: f.nome, nota: f.nota, ico: f.ic, gruppo: f.area.nome, attivo: F.agganciata(f.id) }));
+    const s = await window.Popup.elenco({ titolo: t.dataset.hmFncerca != null ? "Cerca una funzione" : "Aggancia alla Home", voci }); if (!s) return;
+    if (t.dataset.hmFncerca != null) { F.apri(s); return; } if (F.agganciata(s)) F.stacca(s); else F.aggancia(s); window.Popup.toast(F.agganciata(s) ? "Agganciata alla Home" : "Tolta dalla Home", { annulla: () => (F.agganciata(s) ? F.stacca(s) : F.aggancia(s)) }); }, true);
   // v354: i layout si gestiscono da un solo menu (richiama, salva quello attuale, elimina)
   document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("#home-box [data-hm-wsmenu]"); if (!t || !window.Popup) return; e.stopImmediatePropagation(); e.preventDefault();
     const L = WS(), att = wsAtt(), voci = L.map((w, i) => ({ id: "u" + i, nome: w.n, nota: "Richiama questo layout", attivo: att === i })).concat([{ id: "salva", nome: "Salva il layout attuale…", nota: "Riquadri, misure, scorciatoie, colori e testo" }], att >= 0 ? [{ id: "del", nome: "Elimina «" + ((L[att] || {}).n || "") + "»", nota: "Non si può annullare" }] : []);
