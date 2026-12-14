@@ -1451,3 +1451,6 @@ Nella v384 la nuova funzione sorveglia() copriva quella esistente (ESLint no-red
 
 ## v386 — 12/12/2026 — Giro da utente e piano di prova
 Nuova prova giro_utente.py (tocchi veri, 412 px), replica/test-plan.md e replica/bugs.md.
+
+## v387 — 12/12/2026 — Studio più leggero all'apertura; registro blocchi con versione
+competenzeDaNotizie memorizzato; parole delle notizie scaldate a fette da 8 ms (le non pronte contano 0 per qualche secondo); il registro blocchi ora mostra versione app e script/stile-layout.

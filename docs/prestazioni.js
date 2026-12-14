@@ -6,14 +6,14 @@
   const leggi = () => { try { return JSON.parse(localStorage.getItem(KL) || "[]"); } catch (e) { return []; } };
   let buf = null, t = null;
   const salva = () => { t = null; try { localStorage.setItem(KL, JSON.stringify((buf || []).slice(-60))); } catch (e) { /* spazio pieno: si perde il registro, non l'app */ } };
-  function nota(ms, da, extra) {
+  function nota(ms, da, extra, dett) {
     if (ms < 100) return; buf = buf || leggi();
-    buf.push({ t: Date.now(), ms: Math.round(ms), da, tab: (document.body && document.body.dataset.tab) || "", chi: extra || "" });
+    buf.push({ t: Date.now(), ms: Math.round(ms), da, tab: (document.body && document.body.dataset.tab) || "", chi: extra || "", v: (typeof VERSIONE_APP !== "undefined" ? VERSIONE_APP : ""), d: dett || "" });
     if (buf.length > 60) buf.shift(); if (!t) t = setTimeout(salva, 5000);
   }
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => {
     let chi = ""; try { const s = (e.scripts || []).sort((a, b) => b.duration - a.duration)[0]; if (s) chi = ((s.sourceURL || "").split("/").pop().split("?")[0] || "") + (s.sourceFunctionName ? ":" + s.sourceFunctionName : "") + (s.invoker ? " ← " + String(s.invoker).slice(0, 40) : ""); } catch (x) { /* ok */ }
-    nota(e.duration, "frame", chi);
+    let dett = ""; try { const sc = (e.scripts || []).reduce((a, x) => a + x.duration, 0), lay = e.styleAndLayoutStart ? Math.max(0, e.startTime + e.duration - e.styleAndLayoutStart) : 0; dett = "script " + Math.round(sc) + " · stile/layout " + Math.round(lay); } catch (x) { /* ok */ } nota(e.duration, "frame", chi, dett);
   })).observe({ type: "long-animation-frame", buffered: true }); } catch (e) {
     try { new PerformanceObserver((l) => l.getEntries().forEach((e) => nota(e.duration, "task", ""))).observe({ entryTypes: ["longtask"] }); } catch (x) { /* senza registro */ }
   }
@@ -29,7 +29,7 @@
   document.addEventListener("click", (e) => {
     const b = (s) => e.target.closest && e.target.closest(s); if (!b("#mon-ov")) return;
     if (b("[data-perf-leggera]")) { const on = b("[data-perf-leggera]").checked; localStorage.setItem(KM, on ? "1" : "0"); if (window.Popup && Popup.toast) Popup.toast(on ? "Modalità leggera accesa: i lavori automatici sono in pausa." : "Modalità leggera spenta: tutto riparte."); }
-    else if (b("[data-perf-copia]")) { const t = leggi().map((x) => new Date(x.t).toLocaleTimeString("it-IT") + " " + x.ms + "ms " + x.tab + " " + x.chi).join("\n"); try { navigator.clipboard.writeText(t); if (window.Popup && Popup.toast) Popup.toast("Registro copiato."); } catch (x) { /* ok */ } }
+    else if (b("[data-perf-copia]")) { const t = leggi().map((x) => new Date(x.t).toLocaleTimeString("it-IT") + " " + x.ms + "ms v" + (x.v || "?") + " " + x.tab + " " + x.chi + (x.d ? " [" + x.d + "]" : "")).join("\n"); try { navigator.clipboard.writeText(t); if (window.Popup && Popup.toast) Popup.toast("Registro copiato."); } catch (x) { /* ok */ } }
     else if (b("[data-perf-azzera]")) { buf = []; localStorage.removeItem(KL); if (window.Monitor && Monitor.apri) Monitor.apri(); }
   });
   // v379 per sicurezza di partenza la modalità leggera è ACCESA finché Francesco non la spegne di proposito (valore «0»)

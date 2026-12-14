@@ -275,6 +275,19 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
   const parole = (t) => { const k = String(t); let r = _PAR.get(k); if (r) return r;
     r = [...new Set(k.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").match(/[a-z0-9./]+/g) || [])].filter((w) => (w.length > 2 || /\d/.test(w)) && !STOP.has(w)).map(radice);
     if (_PAR.size > 30000) _PAR.clear(); _PAR.set(k, r); return r; };
+  // v387: scalda la memoria delle parole delle notizie a fette da 8 ms quando l'app è ferma (prima la prima ricerca le scomponeva TUTTE di colpo: 150-300 ms di blocco)
+  let _scalda = { n: -1, i: 0, on: false };
+  function scaldaNotizie() {
+    const L = (state && state.news) || []; if (_scalda.on || _scalda.n === L.length || document.hidden) return;
+    _scalda.on = true; _scalda.i = 0; const an = state.anteprime || {};
+    const passo = () => {
+      if (document.hidden) { _scalda.on = false; return; }
+      const t0 = performance.now(); let i = _scalda.i;
+      for (; i < L.length && performance.now() - t0 < 8; i++) { const n = L[i]; if (n && !NPAR.get(n)) NPAR.set(n, [parole(n.titolo), parole(`${n.sintesi || ""} ${(an[n.id] || {}).desc || ""}`)]); }
+      _scalda.i = i; if (i < L.length) setTimeout(passo, 40); else { _scalda.n = L.length; _scalda.on = false; }
+    };
+    setTimeout(passo, 0);
+  }
   function cerca(domanda) {
     let q = parole(domanda + " " + msgs().filter((m) => m.r === "u").slice(-2).map((m) => m.t).join(" "));
     if (q.length > 18) q = q.slice().sort((x, y) => y.length - x.length).slice(0, 18); // v376: un prompt lungo non deve far girare centinaia di parole su migliaia di notizie
@@ -282,7 +295,7 @@ ${cliente(p.cliente) ? `Il committente è: ${{ privato: "una persona privata", a
     const f = figura(), ora = Date.now();
     const punti = (testo, pesoTitolo, corpo, og) => {
       // v377: per le notizie le parole si tengono sull'oggetto stesso (nessuna chiave di testo lunga da cercare ogni volta)
-      let tk = og && NPAR.get(og); if (!tk) { tk = [parole(testo), parole((typeof corpo === "function" ? corpo() : corpo) || "")]; if (og) NPAR.set(og, tk); }
+      let tk = og && NPAR.get(og); if (!tk && og && _scalda.on) return 0; /* v387: la memoria si sta scaldando a fette: le notizie non ancora pronte contano 0 per qualche secondo, niente blocco */ if (!tk) { tk = [parole(testo), parole((typeof corpo === "function" ? corpo() : corpo) || "")]; if (og) NPAR.set(og, tk); }
       const tt = tk[0], tb = tk[1];
       let s = 0;
       for (const w of q) { if (tt.some((x) => x.startsWith(w) || w.startsWith(x) && x.length > 3)) s += pesoTitolo; else if (tb.some((x) => x.startsWith(w))) s += 1; }
@@ -4353,12 +4366,14 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
   let _sig = "", _sigDa = 0;
   function sorvegliaChat() {
     if (document.hidden || window.__test_no_ripresa) return;
+    try { scaldaNotizie(); } catch (e) { /* mai fermare l'app */ }
     if (A.attesa) {
       const s = String(A.passo || "") + "|" + String(A.inCorso || "") + "|" + A.coda.length;
       if (s !== _sig) { _sig = s; _sigDa = Date.now(); }
       else if (Date.now() - _sigDa > 6 * 60e3) { _sigDa = Date.now(); A.annullato = true; try { if (window.Locale && Locale.ferma) Locale.ferma(); if (A.ctrl) A.ctrl.abort(); (A.ctrls || []).forEach((c) => c.abort()); } catch (e) { /* ok */ } if (window.Popup) window.Popup.toast("Un lavoro era fermo da 6 minuti: l'ho fermato, il messaggio si riprova"); }
     } else { _sig = ""; riprendiSospesi().catch(() => {}); }
   }
+  setTimeout(() => { try { scaldaNotizie(); } catch (e) { /* ok */ } }, 2500);
   setInterval(sorvegliaChat, 30000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(sorvegliaChat, 800); });
   setTimeout(() => { if (!window.__test_no_ripresa) riprendiSospesi(); }, 4000);
@@ -5856,7 +5871,13 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   const IMPARATE = ["f73d788d939dd61a", "a09b29089c2e39d2", "47c4f87a8c24cd6d", "5e6a29cfb059391c", "c06fd3d3cf8b0803", "ccbeb7e4c7adbff9", "2749beaffe2517fb", "65f910a5d6e371f5", "1bd15b038e48bba7", "a1913dfcac4daa8f", "26a4a917d1a1dda2"];
   // temi già imparati: le stesse notizie riprese da altri giornali non tornano in "Da imparare"
   const TEMI_IMPARATI = [/accordo stato.?regioni\s*2025|formator[ei].{0,80}(sicurezza|accordo|2025)|corso datore di lavoro/i, /eduscopio|scuole migliori d.italia|(classifica|migliori).{0,40}(scuole superiori|licei).{0,40}(fondazione agnelli|2026)/i, /\bqgis\b|georeferenzia.{0,60}vincol|vincol.{0,60}(portal[ei] cartografic|georeferenzia)/i, /accordo stato.?regioni.{0,80}(formazion|cors)|(cors[oi]|formazion).{0,80}(datore di lavoro|preposto|rspp|rls).{0,80}(accordo|2025|linee guida)/i, /imu precompilat/i, /delega.{0,40}gse|gse.{0,40}delega/i, /fiume sarno.{0,60}(app|segnal)|(app|segnal).{0,60}fiume sarno|occhi sul sarno/i, /piattaforma.{0,60}(alloggi|case|casa)|(alloggi|case|casa).{0,40}(accessibil|prezzi accessibili)/i, /edilizia in un clic|edilizia scolastica.{0,60}(piattaforma|portale)|(piattaforma|portale).{0,60}edilizia scolastica/i, /cosmo v9|jsign3|dispositiv\w* (di )?firma qualificata|\bqscd\b/i, /(apertura|aprire) .{0,20}partita iva.{0,60}(online|telematic|agenzia)|partita iva.{0,40}(servizio online|procedura telematica)/i, /(affitt|locazion)\w* (brevi|turistic).{0,80}(modul|modell)|(modul|modell).{0,60}(affitt|locazion)\w* (brevi|turistic)/i]; // notizie già trasformate in competenze dell'app
+  // v387: il calcolo passa su migliaia di notizie con espressioni lunghe: si rifà solo se cambiano le notizie, le ignorate o l'ora (prima a ogni disegno dello Studio = blocchi da 300 ms)
+  let _CDN = { k: "", v: [] };
   function competenzeDaNotizie() {
+    const nw = (typeof state !== "undefined" && state.news) || [], ig = get("ass_imp_ign", []), k = nw.length + "|" + (nw[0] || {}).id + "|" + (nw[nw.length - 1] || {}).id + "|" + ig.length + "|" + Math.floor(Date.now() / 36e5);
+    if (_CDN.k === k) return _CDN.v; const v = competenzeDaNotizie0(); _CDN = { k, v }; return v;
+  }
+  function competenzeDaNotizie0() {
     const ign = [...get("ass_imp_ign", []), ...IMPARATE], limite = Date.now() - 21 * 864e5, out = [];
     ((typeof state !== "undefined" && state.news) || []).forEach((n) => {
       if (ign.includes(n.id) || TEMI_IMPARATI.some((re) => re.test(n.titolo || "")) || !RE_NUOVO.test(n.titolo || "") || new Date(n.pubblicata || n.data || 0).getTime() < limite || /vulnerabil|pubblicit|regole|risarciment/i.test(n.titolo || "")) return;
