@@ -1448,3 +1448,6 @@ Sorvegliante chat (ogni 30 s, 6 min fermi = stop, Riprova), Motore.modo unica fo
 
 ## v385 — 12/12/2026 — Correzione nome doppio nel sorvegliante chat
 Nella v384 la nuova funzione sorveglia() copriva quella esistente (ESLint no-redeclare): rinominata sorvegliaChat.
+
+## v386 — 12/12/2026 — Giro da utente e piano di prova
+Nuova prova giro_utente.py (tocchi veri, 412 px), replica/test-plan.md e replica/bugs.md.
