@@ -1,4 +1,5 @@
 # Elenco unico e vivo di tutto quello che ci siamo detti (Super Agente)
+> Elenco unico del 14/12 da scegliere: vedi `replica/elenco-unico-14-12.md` e `replica/lista-repo-idee-14-12.md`.
 
 Voluto da Francesco l'11/12/2026: «non ci perdiamo niente». Qui sta OGNI idea, piccolezza, repo studiato e proposta mandata, con stato, priorità e fonte.
 Il documento «Proposte ChatGPT per Super Agente: analisi» (claude.ai/artifact/Q4hURPoxxwTyYMnQb8bNP3) resta l'archivio delle valutazioni; le note private stanno nei file `super-agente-*.md` della memoria del progetto.
