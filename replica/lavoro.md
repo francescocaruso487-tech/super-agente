@@ -1445,3 +1445,6 @@ biblioteca.js: letture a pagine con pausa, indice costruito a fette da 12 ms in 
 
 ## v384 — 12/12/2026 — Chat sempre riprese, una sola regola per l'IA
 Sorvegliante chat (ogni 30 s, 6 min fermi = stop, Riprova), Motore.modo unica fonte con Riservato=Locale ed evento ia-cambiata (Studio, Gestore, tasto), fix test d'ingresso che chiedeva Eliminare, prove pila/rinomina/studio_h24 aggiornate, nuova ia_unica.py.
+
+## v385 — 12/12/2026 — Correzione nome doppio nel sorvegliante chat
+Nella v384 la nuova funzione sorveglia() copriva quella esistente (ESLint no-redeclare): rinominata sorvegliaChat.

@@ -4351,7 +4351,7 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
   // v384 SORVEGLIANTE delle chat (Francesco: «si è fermata una chat vecchia»): la ripresa dei messaggi in sospeso non parte più solo una volta a 4 s ma ogni 30 s,
   // quando l'app torna visibile e appena un lavoro finisce; e se un lavoro resta fermo sullo stesso passo per 6 minuti (IA che non risponde mai) lo si ferma e il messaggio si riprova da solo.
   let _sig = "", _sigDa = 0;
-  function sorveglia() {
+  function sorvegliaChat() {
     if (document.hidden || window.__test_no_ripresa) return;
     if (A.attesa) {
       const s = String(A.passo || "") + "|" + String(A.inCorso || "") + "|" + A.coda.length;
@@ -4359,8 +4359,8 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
       else if (Date.now() - _sigDa > 6 * 60e3) { _sigDa = Date.now(); A.annullato = true; try { if (window.Locale && Locale.ferma) Locale.ferma(); if (A.ctrl) A.ctrl.abort(); (A.ctrls || []).forEach((c) => c.abort()); } catch (e) { /* ok */ } if (window.Popup) window.Popup.toast("Un lavoro era fermo da 6 minuti: l'ho fermato, il messaggio si riprova"); }
     } else { _sig = ""; riprendiSospesi().catch(() => {}); }
   }
-  setInterval(sorveglia, 30000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(sorveglia, 800); });
+  setInterval(sorvegliaChat, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(sorvegliaChat, 800); });
   setTimeout(() => { if (!window.__test_no_ripresa) riprendiSospesi(); }, 4000);
   window.addEventListener("pagehide", () => h24Affida());
   async function provaUfficio() {
