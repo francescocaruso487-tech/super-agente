@@ -1460,3 +1460,6 @@ Tolti dallo Studio il secondo elenco dei modelli del telefono, la staffetta e l'
 
 ## v389 — 12/12/2026 — Messaggi di saldo/quota mai più scambiati per risposte
 Filtro RX_ERRIA su tutte le risposte OpenAI-compatibili (app e Worker): saldo, crediti, quota, top up = errore, il fornitore si salta e parte il successivo. Pollinations: saldo insufficiente salta tutto il fornitore fino a domani, tolti gli alias openai (a pagamento), stato «saldo insufficiente» nel Gestore. Prova errore_camuffato.py.
+
+## v390 — 12/12/2026 — Radar npm e MCP, prove allineate
+v390: Radar con npm e registro MCP; prova home_widget allineata al Gestore IA, il tasto IA sul telefono della Home apre il Gestore; controllo completo 220/222 (la seconda è un limite di tempo sotto sforzo, da sola passa); elenco aggiornato.

@@ -419,3 +419,13 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - v380 FATTO: «Model not loaded» riconosciuto → motore ricaricato da solo e nuovo tentativo; messaggio semplice; avvertenze fisse finanza (OCF/KID) tolte da app, Telegram e Worker (restano fonti e verifica web). Il Worker va aggiornato dal workflow «Aggiorna il ponte».
 - Da provare sul telefono: tutto.
 - v383 FATTO: blocchi lunghi (Biblioteca a pagine/fette, icone solo nodi nuovi, ricarico dati 15 min). v384 FATTO: sorvegliante chat (ripresa messaggi sospesi ogni 30 s, stop dopo 6 min fermi, Riprova visibile, max 4 riprese); IA con una sola fonte di verità (Motore.modo: scelta schermata > generale; 🔒 Riservato forza Locale; evento `ia-cambiata`); corretto v382: «Inizia il test d'ingresso» non chiede più «Eliminare?». Prova ia_unica.py. Nota: worker/telegram_aeree.mjs («Buongiorno…») fallisce già da prima (dipende dalla data).
+
+## Blocco v381-v390 (13-14/12)
+- **FATTO v381-v382** interruttore globale ✏️ Modifica (`modo-modifica.js`, spento di base: schermate statiche; acceso: ＋ Aggiungi, Modifica, profili e cose nascoste); profili di base solo Ufficio e Casa; conferma «Eliminare?» su OGNI cancellazione (`conferma-elimina.js`, prova `conferma_elimina.py`).
+- **FATTO v383-v387** blocchi eliminati: Biblioteca a pagine, icone-mie a fette, ricarica dati ≥15 min, Studio che si apre in ~150 ms invece di ~440; prove `prestazioni_biblioteca.py`, `giro_utente.py` (tocchi veri a 412 px), `replica/test-plan.md`, `replica/bugs.md`.
+- **FATTO v384-v385** `sorvegliaChat`: chat ferma = si riprende da sola, 🔁 Riprova dopo 4 tentativi.
+- **FATTO v388** Gestore IA = unico punto per modelli, modalità, riservato, staffetta; `Motore.modo` verità unica (🔒 riservato forza locale).
+- **FATTO v389** errori di saldo/crediti dei fornitori non appaiono più come risposta del tecnico (`RX_ERRIA`; anche nel Worker); Pollinations saltata fino a domani se senza saldo.
+- **FATTO v390** prova Telegram «Buongiorno…» ora passa; `home_widget.py` aggiornata al Gestore IA (il tasto «IA sul telefono» della Home apre il Gestore); Radar con due fonti in più: **npm** (librerie JavaScript con licenza) e **Registro ufficiale MCP** (strumenti collegabili, licenza «da verificare»).
+- **Ricerca siti 14/12**: oltre a GitHub, GitLab, Codeberg, Gitea e Hugging Face, ora npm e registro MCP; liste Awesome e directory MCP (Glama, mcp.so, PulseMCP, Smithery, Docker Catalog) restano consultazione manuale. Nulla installato nell'app senza prova.
+- **Ancora aperto**: ridisegno Home ogni 60 s (~130 ms), prova `prestazioni_biblioteca` a volte 171 ms con il computer sotto sforzo (da sola passa); tutto ciò che si verifica solo sul telefono (modelli locali, notifiche, widget, gesti, area sicura).

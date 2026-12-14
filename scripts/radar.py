@@ -141,8 +141,34 @@ def _hf_voci(j, etic, pre):
     return out
 
 
-FORNITORI = {"GitHub": f_github, "GitLab": f_gitlab, "Codeberg": f_codeberg, "Gitea": f_gitea, "Hugging Face": f_hf}
-SOLO_AREE = {"Hugging Face": {"IA sul telefono", "Voce"}}  # i modelli hanno senso solo per queste aree
+def f_npm(q, token, giorni=30):
+    """v390 npm: librerie JavaScript pubbliche (la licenza c'è nella scheda del pacchetto)."""
+    j = _get("https://registry.npmjs.org/-/v1/search", {"text": q, "size": 8, "quality": 0.5, "popularity": 0.5, "maintenance": 0.5})
+    out = []
+    for o in j.get("objects", []):
+        p = o.get("package", {}); lic = p.get("license")
+        if isinstance(lic, dict):
+            lic = lic.get("type")
+        out.append(_norm("npm", p.get("name", ""), (p.get("links") or {}).get("npm") or "https://www.npmjs.com/package/" + p.get("name", ""), p.get("description"),
+                         int(((o.get("downloads") or {}).get("monthly") or 0) / 10000), lic, p.get("date"), "JavaScript"))
+    return out
+
+
+def f_mcp(q, token, giorni=30):
+    """v390 registro ufficiale dei server MCP (gratis, senza chiave): idee di strumenti collegabili. La licenza non c'è: «da verificare»."""
+    j = _get("https://registry.modelcontextprotocol.io/v0/servers", {"search": q, "limit": 8})
+    out = []
+    for o in j.get("servers", []):
+        sv = o.get("server", {}); rep = (sv.get("repository") or {}).get("url") or sv.get("websiteUrl") or ""
+        agg = ((o.get("_meta") or {}).get("io.modelcontextprotocol.registry/official") or {}).get("publishedAt")
+        if sv.get("name") and rep:
+            out.append(_norm("Registro MCP", sv["name"], rep, sv.get("description"), 0, "da verificare", agg))
+    return out
+
+
+FORNITORI = {"GitHub": f_github, "GitLab": f_gitlab, "Codeberg": f_codeberg, "Gitea": f_gitea, "Hugging Face": f_hf, "npm": f_npm, "Registro MCP": f_mcp}
+SOLO_AREE = {"Hugging Face": {"IA sul telefono", "Voce"}, "Registro MCP": {"IA gratuite e agenti", "PDF, documenti e ricerca", "Edilizia e professioni"},
+             "npm": {"IA sul telefono", "PDF, documenti e ricerca", "Mappe e catasto", "BIM e 3D", "Voce"}}  # i modelli hanno senso solo per queste aree
 
 
 def giorni_da(agg):
