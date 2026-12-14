@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-13T23:10:43Z",
+ "quando": "2026-12-14T00:11:24Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
@@ -11,11 +11,19 @@
   },
   {
    "fonte": "sito del Senato",
-   "errore": "sito del Senato: ValueError: gruppo non trovato: Lega"
+   "errore": "sito del Senato: ValueError: gruppo non trovato: FI"
   },
   {
    "fonte": "Wikidata",
    "righe": [
+    [
+     "Movimento 5 Stelle",
+     3
+    ],
+    [
+     "Gruppo misto nella XIX legislatura",
+     5
+    ],
     [
      "Forza Italia",
      18
@@ -25,24 +33,16 @@
      6
     ],
     [
-     "Fratelli d'Italia",
-     8
-    ],
-    [
      "Per le Autonomie",
      5
     ],
     [
+     "Fratelli d'Italia",
+     8
+    ],
+    [
      "Partito Democratico",
      6
-    ],
-    [
-     "Gruppo misto nella XIX legislatura",
-     5
-    ],
-    [
-     "Movimento 5 Stelle",
-     3
     ]
    ]
   },
