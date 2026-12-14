@@ -77,6 +77,7 @@
       ${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}</div>`;
   }
   async function apri() { let o = $("#gi-ov"); if (!o) { o = document.createElement("div"); o.id = "gi-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "IA sul telefono"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; S.conferma = ""; render(); await leggi(); render(); }
+  document.addEventListener("ia-cambiata", () => { if ($("#gi-ov")) setTimeout(() => { try { render(); } catch (e) { /* ok */ } }, 50); });
   function chiudi() { const o = $("#gi-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
   const nota = (t) => { if (window.Registro) window.Registro.annota("ia-locale", t); };
   document.addEventListener("click", async (e) => {

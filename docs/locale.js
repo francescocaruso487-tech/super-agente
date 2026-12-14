@@ -224,7 +224,7 @@
   if (!ls("loc_att_v379")) { ls("loc_att_v379", "1"); ls("loc_attivi", "[]"); } // v379: per sicurezza nessun modello è attivo finché non lo accendi tu, uno alla volta
   const attivi = () => { const a = attiviLeggi(); if (a) return a.filter((id) => CAT.some((x) => x.id === id)); return []; }; // di partenza TUTTI i modelli scaricati sono attivi (Francesco li vuole usare tutti)
   const eAttivo = (id) => attivi().includes(id);
-  function attiva(id, on) { const a = attivi().filter((x) => x !== id); if (on) a.push(id); ls("loc_attivi", JSON.stringify(a)); }
+  function attiva(id, on) { const a = attivi().filter((x) => x !== id); if (on) a.push(id); ls("loc_attivi", JSON.stringify(a)); try { document.dispatchEvent(new CustomEvent("ia-cambiata")); } catch (x) { /* ok */ } }
   const versNuova = (id) => { const x = CAT.find((y) => y.id === id) || {}, k = "loc_ver_" + id, v = +(ls(k) || 0); if (!v) { ls(k, String(x.v || 1)); return false; } return (x.v || 1) > v; };
   const segnaVersione = (id) => ls("loc_ver_" + id, String((CAT.find((y) => y.id === id) || {}).v || 1));
   const ORD_SF = { difficile: "gemma", scrivere: "gemma", calcoli: "qwen", veloce: "smollm", generale: "gemma" };
@@ -253,7 +253,7 @@
   // 🔁 cambia modello: libera la memoria del vecchio, il nuovo si prepara alla prossima domanda (o subito con «Usa»)
   async function scegli(id) {
     if (!CAT.some((x) => x.id === id)) throw new Error("modello sconosciuto");
-    ls("loc_scelto", id); ls("loc_grande_mod", id); FORZ = ""; CARICATO = "";
+    ls("loc_scelto", id); ls("loc_grande_mod", id); FORZ = ""; CARICATO = ""; try { document.dispatchEvent(new CustomEvent("ia-cambiata")); } catch (x) { /* ok */ }
     if (C.grande) { try { await C.grande; } catch (x) {} } // un caricamento in corso finisce prima: poi si libera, mai due modelli insieme nella memoria grafica
     const e = P.grande; P.grande = null; C.grande = null; stato.grande = "";
     if (e && e.unload) { try { await e.unload(); } catch (x) {} }

@@ -1442,3 +1442,6 @@ docs/conferma-elimina.js: un intercettatore unico apre «Eliminare?» con Annull
 
 ## v383 — 12/12/2026 — Meno blocchi: Biblioteca a pezzi, icone solo sui nodi nuovi
 biblioteca.js: letture a pagine con pausa, indice costruito a fette da 12 ms in una sola corsa, pezzi di un documento letti per chiave; collegati.js non costruisce l'indice da solo. icone-mie.js: solo nodi nuovi, a fette da 8 ms, niente a pagina nascosta o senza icone tue. app.js: ricarico automatico dati ogni 15 min (30 in Modalita leggera). Prova prestazioni_biblioteca.py (4000 pezzi).
+
+## v384 — 12/12/2026 — Chat sempre riprese, una sola regola per l'IA
+Sorvegliante chat (ogni 30 s, 6 min fermi = stop, Riprova), Motore.modo unica fonte con Riservato=Locale ed evento ia-cambiata (Studio, Gestore, tasto), fix test d'ingresso che chiedeva Eliminare, prove pila/rinomina/studio_h24 aggiornate, nuova ia_unica.py.

@@ -8,7 +8,7 @@
     "data-cardel": ["questa voce", ""], "data-codel": ["questa voce", ""], "data-saldel": ["questa voce", ""], "data-mtdel": ["questa riga", ""], "data-compdel": ["questo compito", ""],
     "data-ass-docdel": ["il documento", ""], "data-ass-deldoc": ["il documento", ""], "data-ass-dizdel": ["questa voce del dizionario", ""], "data-ass-verdel": ["questa versione", ""],
     "data-ass-frdel": ["questo elemento", ""], "data-ass-fotodel": ["la foto", ""], "data-ass-rilcanc": ["il rilievo", ""], "data-ass-togliris": ["questa risposta", ""],
-    "data-ass-stvia": ["la carta intestata", ""], "data-ass-locvia": ["il modello scaricato", ""], "data-ass-corso-via": ["il corso", ""], "data-ass-condvia": ["la condivisione", ""],
+    "data-ass-stvia": ["la carta intestata", ""], "data-ass-locvia": ["il modello scaricato", ""], "data-ass-condvia": ["la condivisione", ""],
     "data-ass-clivia": ["il cliente", ""], "data-ass-tgtogli": ["il collegamento Telegram", ""],
     "data-sm-canc": ["la schermata", "tolti"], "data-sop-del": ["questo sopralluogo", ""], "data-scan-via": ["questa scansione", ""], "data-rm-del": ["questa riga del registro", ""],
     "data-rm-pdel": ["questa pratica del registro", ""], "data-ric-via": ["la ricetta", ""], "data-rg-del": ["la regola", ""], "data-off-del": ["la zona scaricata", ""],
@@ -18,7 +18,7 @@
     "data-reg-vuota": ["il registro attività", ""], "data-ass-kpiux": ["questo indicatore", ""], "data-hm-diario": ["questa voce del diario", ""], "data-perf-azzera": ["il registro dei blocchi", ""], "data-mon-azzera": ["il registro del monitor", ""],
   };
   // attributi che contengono «del/canc/via/togli» ma NON eliminano nulla (inviare, avviare, togliere dalla vista con recupero in «Tolti», ripristinare o aprire)
-  const NO = ["data-ass-slinvia", "data-ass-frinvia", "data-ass-invia", "data-bk-invia", "data-pia-avvia", "data-fm-addviag", "data-sm-del", "data-cestino", "data-cst-x", "data-asp-reset", "data-mod-reset", "data-hm-screset", "data-wd-via"];
+  const NO = ["data-ass-corso-via", "data-ass-slinvia", "data-ass-frinvia", "data-ass-invia", "data-bk-invia", "data-pia-avvia", "data-fm-addviag", "data-sm-del", "data-cestino", "data-cst-x", "data-asp-reset", "data-mod-reset", "data-hm-screset", "data-wd-via"];
   window.ConfermaElimina = { ELIMINA, NO };
   const SOLO = { "data-hm-diario": (el) => el.getAttribute("data-hm-diario") !== "copia" };
   const SEL = Object.keys(ELIMINA).map((k) => "[" + k + "]").join(",");

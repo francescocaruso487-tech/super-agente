@@ -32,7 +32,7 @@ ok(tav.includes("novità Consulente finanziario dicembre 2026") && tav.includes(
 ok(R.studioSet[0].web.length === 2 && /SAPERE \|/.test(R.studioSet[0].testo) && ia.some((s) => s.includes("RICERCA WEB")), "risultati web passati all'IA e salvati con le fonti");
 // v296: regole finanza anche ad app chiusa
 { const fin = R.studioSet.find((x) => x.fig === "patrimonio"), altro = R.studioSet.find((x) => x.fig !== "patrimonio");
-  ok(fin && /Informazione generale, non consulenza personalizzata/.test(fin.testo), "finanza: l'avvertenza è scritta dal Worker, non dall'IA");
+  ok(fin && !/Informazione generale, non consulenza personalizzata/.test(fin.testo), "finanza: nessuna avvertenza fissa (scelta di Francesco, v380)");
   ok(altro && !/consulenza personalizzata/.test(altro.testo), "altri tecnici: nessuna avvertenza finanziaria");
   ok(ia.some((s) => /Consulente finanziario/.test(s) && /REGOLE FINANZA/.test(s)) && !ia.some((s) => /Sei Ingegnere/.test(s) && /REGOLE FINANZA/.test(s)), "regole fisse nel prompt solo dei tecnici di finanza"); }
 await giro(); R = await chiama("/studio/risultati");

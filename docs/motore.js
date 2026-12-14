@@ -10,14 +10,18 @@
   const AREE = { home: "Home", novita: "Notizie", archivio: "Cerca", studio: "Studio e chat", altro: "Altro", chat: "Chat coi tecnici" };
   const areaCorrente = () => { const t = (document.body.dataset.tab || "home"); return t === "link" || t === "fonti" ? "altro" : t; };
   const cfg = () => J("mot_modo", { def: "internet" });
-  function modo(area) { const c = cfg(), a = area || areaCorrente(); const m = c[a] || c.def || "internet"; return MODI.some((x) => x[0] === m) ? m : "internet"; }
-  function imposta(area, m) { const c = cfg(); if (area === "def") { c.def = m; Object.keys(AREE).forEach((a) => delete c[a]); } else if (m == null) delete c[area]; else c[area] = m; W("mot_modo", c); disegnaBottone(); }
+  // UNICA fonte di verità (v384): la scelta della schermata vale per quella schermata, altrimenti vale la generale; la 🔒 Modalità riservata del Studio forza «Locale» (mai Internet)
+  const riservato = () => J("ass_riservato", false) === true;
+  const scelta = (area) => { const c = cfg(), a = area || areaCorrente(); const m = c[a] || c.def || "internet"; return MODI.some((x) => x[0] === m) ? m : "internet"; };
+  function modo(area) { const m = scelta(area); return riservato() && m === "internet" ? "locale" : m; }
+  const cambiata = () => { try { document.dispatchEvent(new CustomEvent("ia-cambiata")); } catch (e) { /* ok */ } };
+  function imposta(area, m) { const c = cfg(); if (area === "def") { c.def = m; Object.keys(AREE).forEach((a) => delete c[a]); } else if (m == null) delete c[area]; else c[area] = m; W("mot_modo", c); disegnaBottone(); cambiata(); }
   // per una richiesta: solo ciò che chiede lui (chat, tasti toccati); i lavori automatici restano Internet
   function perChiamata(opz) { if (!opz || (!opz.chatD && !opz.perTe && !opz.area)) return "internet"; return modo(opz.area || (opz.chatD ? (cfg().chat ? "chat" : "studio") : areaCorrente())); }
   const info = (m) => MODI.find((x) => x[0] === m) || MODI[0];
   function disegnaBottone() {
     const b = document.getElementById("btn-motore"); if (!b) return; const m = modo(), x = info(m);
-    b.textContent = x[1]; b.dataset.modo = m; b.setAttribute("aria-label", "Motore IA: " + x[2] + " (tocca per cambiare)"); b.title = "Motore IA: " + x[2];
+    b.textContent = riservato() && m === "locale" ? "🔒" : x[1]; b.dataset.modo = m; b.dataset.ris = riservato() ? "1" : ""; b.setAttribute("aria-label", "Motore IA: " + x[2] + " (tocca per cambiare)"); b.title = "Motore IA: " + x[2];
   }
   function monta() {
     const az = document.querySelector(".top-az"); if (!az || document.getElementById("btn-motore")) { disegnaBottone(); return; }
@@ -26,7 +30,7 @@
   async function apriScelta() {
     if (!window.Popup) return; const a = areaCorrente(), att = modo(a), nomeA = AREE[a] || a, c = cfg();
     const voci = MODI.map(([id, ic, nome, nota]) => ({ id, nome: ic + " " + nome, nota, attivo: att === id }))
-      .concat([{ id: "_tutta", nome: "Usa questa scelta per tutta l'app", nota: "azzera le scelte per singola area" }, { id: "_regole", nome: "Regole e modelli…", nota: "modelli attivi, criteri di scelta, chiavi" }]);
+      .concat([{ id: "_tutta", nome: "Usa questa scelta per tutta l'app", nota: "azzera le scelte per singola area" }, { id: "_regole", nome: "Regole e modelli…", nota: "(vale la scelta della schermata, altrimenti quella generale; 🔒 Riservato forza Locale) modelli attivi, criteri di scelta, chiavi" }]);
     const s = await window.Popup.scelta({ titolo: "Motore IA · " + nomeA, voci }); if (!s) return;
     if (s === "_regole") { if (window.GestoreIA) window.GestoreIA.apri(); return; }
     if (s === "_tutta") { imposta("def", att); if (window.Popup.toast) window.Popup.toast("Tutta l'app userà: " + info(att)[2]); return; }
@@ -36,8 +40,9 @@
   async function pronti(m) { try { return window.Locale ? await window.Locale.candidati(m) : []; } catch (e) { return []; } }
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#btn-motore")) { e.preventDefault(); e.stopPropagation(); apriScelta(); } }, true);
   const rid = () => disegnaBottone();
+  document.addEventListener("ia-cambiata", rid);
   new MutationObserver(() => { if (!document.getElementById("btn-motore")) monta(); }).observe(document.body, { childList: true, subtree: false });
   document.addEventListener("DOMContentLoaded", monta); setTimeout(monta, 300);
   ["pointerup", "click"].forEach((t) => document.addEventListener(t, () => setTimeout(rid, 60), true));
-  window.Motore = { aggiorna: disegnaBottone, MODI, AREE, modo, imposta, perChiamata, info, areaCorrente, pronti, apriScelta, cfg };
+  window.Motore = { riservato, scelta, cambiata, aggiorna: disegnaBottone, MODI, AREE, modo, imposta, perChiamata, info, areaCorrente, pronti, apriScelta, cfg };
 })();
