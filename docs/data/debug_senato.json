@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-14T04:09:49Z",
+ "quando": "2026-12-14T05:10:28Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
@@ -11,19 +11,11 @@
   },
   {
    "fonte": "sito del Senato",
-   "errore": "sito del Senato: ValueError: gruppo non trovato: FdI"
+   "errore": "sito del Senato: ValueError: gruppo non trovato: PD"
   },
   {
    "fonte": "Wikidata",
    "righe": [
-    [
-     "Per le Autonomie",
-     5
-    ],
-    [
-     "Forza Italia",
-     18
-    ],
     [
      "Movimento 5 Stelle",
      3
@@ -33,8 +25,16 @@
      5
     ],
     [
+     "Forza Italia",
+     18
+    ],
+    [
      "Civici d'Italia",
      6
+    ],
+    [
+     "Per le Autonomie",
+     5
     ],
     [
      "Fratelli d'Italia",
