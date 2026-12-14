@@ -1454,3 +1454,6 @@ Nuova prova giro_utente.py (tocchi veri, 412 px), replica/test-plan.md e replica
 
 ## v387 — 12/12/2026 — Studio più leggero all'apertura; registro blocchi con versione
 competenzeDaNotizie memorizzato; parole delle notizie scaldate a fette da 8 ms (le non pronte contano 0 per qualche secondo); il registro blocchi ora mostra versione app e script/stile-layout.
+
+## v388 — 12/12/2026 — IA gestita in un punto solo: Gestore IA con «Dove si cambia cosa»
+Tolti dallo Studio il secondo elenco dei modelli del telefono, la staffetta e l'interruttore riservato: ora stanno solo nel Gestore IA, con spiegazione e tasti per saltare a chiavi, modalità e modelli. Lo Studio rimanda al Gestore. Prova ia_unica estesa.
