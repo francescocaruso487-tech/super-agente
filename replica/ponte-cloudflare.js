@@ -1261,7 +1261,7 @@ async function chiedi(k, msgs, evita, presto) {
     ["groq", "https://api.groq.com/openai/v1", k.gkey, () => modelli("https://api.groq.com/openai/v1", k.gkey, [/gpt-oss-120b/, /llama-3\.3-70b/, /qwen/, /llama-4/], ["openai/gpt-oss-120b"])],
     ["kilo", "https://api.kilo.ai/api/gateway", k.kkey || "", async () => ["kilo-auto/free"]],
     ["nvidia", "https://integrate.api.nvidia.com/v1", k.nkey, () => modelli("https://integrate.api.nvidia.com/v1", k.nkey, [/deepseek-v4-pro/, /kimi-k3/, /deepseek-v4/, /kimi-k2/, /nemotron-3/], ["deepseek-ai/deepseek-v4-pro", "nvidia/nemotron-3.5-super-vl-120b-a12b"])], // v224: DeepSeek V4 e Kimi K3 gratis
-    ["pollinations", "https://gen.pollinations.ai/v1", k.pokey, () => modelli("https://gen.pollinations.ai/v1", k.pokey, [/kimi/, /glm/, /deepseek/, /mistral/], ["openai"])], // v224
+    ["pollinations", "https://gen.pollinations.ai/v1", k.pokey, () => modelli("https://gen.pollinations.ai/v1", k.pokey, [/kimi/, /glm/, /deepseek/, /mistral/], ["mistral"])], // v224
     ["zai", "https://api.z.ai/api/paas/v4", k.zkey, async () => ["glm-4.7-flash"]],
     ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
     ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
@@ -1287,6 +1287,7 @@ async function chiedi(k, msgs, evita, presto) {
         const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(presto ? presto : 90000) });
         if (!r.ok) { err.push(id + " " + r.status); if (r.status === 401 || r.status === 403) break; continue; }
         const t = (((await r.json()).choices || [])[0] || {}).message || {}; const testo = String(t.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+        if (testo && testo.length < 700 && /(more than your balance|insufficient (balance|funds|credit|quota)|top[- ]?up|out of credits?|credits? (are )?(required|exhausted)|payment required|exceeded your (current )?quota|rate limit (exceeded|reached)|this request needs about|enter\.pollinations|pollen balance)/i.test(testo)) { err.push(id + " saldo/quota"); break; } // v389: un errore di saldo scritto come risposta non è una risposta
         if (testo) return { testo, mod: id + " · " + m, forn: id };
       } catch (e) { err.push(id + " " + (e.name || "errore")); }
     }
