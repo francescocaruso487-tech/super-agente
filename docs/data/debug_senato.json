@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-14T07:12:50Z",
+ "quando": "2026-12-14T07:53:26Z",
  "tentativi": [
   {
    "fonte": "dati aperti del Senato",
@@ -11,7 +11,7 @@
   },
   {
    "fonte": "sito del Senato",
-   "errore": "sito del Senato: ValueError: gruppo non trovato: FI"
+   "errore": "sito del Senato: ValueError: gruppo non trovato: Lega"
   },
   {
    "fonte": "Wikidata",
