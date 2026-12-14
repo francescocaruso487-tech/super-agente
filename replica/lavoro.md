@@ -1463,3 +1463,6 @@ Filtro RX_ERRIA su tutte le risposte OpenAI-compatibili (app e Worker): saldo, c
 
 ## v390 — 12/12/2026 — Radar npm e MCP, prove allineate
 v390: Radar con npm e registro MCP; prova home_widget allineata al Gestore IA, il tasto IA sul telefono della Home apre il Gestore; controllo completo 220/222 (la seconda è un limite di tempo sotto sforzo, da sola passa); elenco aggiornato.
+
+## v391 — 12/12/2026 — Badge sull'icona e schermo acceso
+v391: piattaforma.js: numero scadenze sull'icona e schermo acceso durante dettatura/registrazione; prova piattaforma.py; elenco con la consultazione delle liste Awesome/MCP.
