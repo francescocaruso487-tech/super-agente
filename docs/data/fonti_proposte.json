@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-10T20:08:36Z",
+ "aggiornato": "2026-12-16T00:43:59Z",
  "proposte": [
   {
    "dominio": "news.pmiservizi.it",
@@ -145,6 +145,152 @@
     "Bonus bagno 2027: lavori ammessi, aliquote e requisiti"
    ],
    "d": "2026-12-10"
+  },
+  {
+   "dominio": "mediasetinfinity.mediaset.it",
+   "nome": "Mediaset Infinity",
+   "conteggio": 26,
+   "aree": [
+    "strutture",
+    "energia"
+   ],
+   "esempi": [
+    "Drive Up: Volkswagen Golf e T-Roc si rinnovano, nuove motorizzazioni per restare al passo con i tempi Video",
+    "Drive Up: Volkswagen T-Roc hybrid, nuova motorizzazione e consumi contenuti Video",
+    "Drive Up: Volkswagen T-Roc R, accorgimenti estetici con un'anima dinamica Video"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "borsaitaliana.it",
+   "nome": "Borsa Italiana",
+   "conteggio": 25,
+   "aree": [
+    "strutture",
+    "energia"
+   ],
+   "esempi": [
+    "New York: nuovo spunto rialzista per T-Mobile US",
+    "New York: nuovo spunto rialzista per T-Mobile US",
+    "Borse europee in calo, pesano i timori sul settore AI"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "figc.it",
+   "nome": "FIGC",
+   "conteggio": 20,
+   "aree": [
+    "strutture"
+   ],
+   "esempi": [
+    "Carlo Antonio Galliera, il predestinato tra i pali: “Mentre gli altri palleggiavano, io mi tuffavo”",
+    "Sorteggiati i gironi dell’Europeo: Italia nel Gruppo A con Croazia, Svezia e Ungheria",
+    "Doppio test match con il Portogallo il 16 e 18 dicembre: i convocati di Giovanni Costantino"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "it.euronews.com",
+   "nome": "Euronews.com",
+   "conteggio": 20,
+   "aree": [
+    "strutture"
+   ],
+   "esempi": [
+    "Iea: nel 2027 la domanda globale di petrolio sotto i livelli del 2025",
+    "Euro in calo contro dollaro, sterlina e yen mentre i debiti pesano sull'Ue",
+    "Clima, i 10 Paesi rifugio secondo GCS: 9 sono in Europa"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "lanazione.it",
+   "nome": "La Nazione",
+   "conteggio": 17,
+   "aree": [
+    "sanita",
+    "formazione_cultura"
+   ],
+   "esempi": [
+    "Il cane di Tassignano trova casa. È esposto alla sezione archeologica",
+    "Sos medici di famiglia e di guardia: in Toscana oltre 400 posti scoperti",
+    "Sos medici di famiglia. Restano scoperti 43 posti in tutta la provincia"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "mutui.it",
+   "nome": "Mutui.it",
+   "conteggio": 17,
+   "aree": [
+    "immobiliare"
+   ],
+   "esempi": [
+    "Surroga mutuo: le offerte delle banche a dicembre 2026",
+    "Surroga mutuo: offerte di novembre 2026 a confronto",
+    "Mutui prima casa: le offerte di novembre 2026"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "focus.it",
+   "nome": "Focus.it",
+   "conteggio": 14,
+   "aree": [
+    "strutture",
+    "energia"
+   ],
+   "esempi": [
+    "Perché T Coronae Borealis non è ancora esplosa e quando potremo vederla",
+    "Perché il T-Rex è una star, ma quasi nessuno conosce il Nigersaurus? Spiegato il \"blockbuster effect\"",
+    "Perché T Coronae Borealis non è ancora esplosa e quando potremo vederla"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "pasqualepillitteri.it",
+   "nome": "Pasquale Pillitteri",
+   "conteggio": 13,
+   "aree": [
+    "digitale",
+    "dichiarazioni"
+   ],
+   "esempi": [
+    "Z.ai lancia GLM-5.4, il primo modello a loop con 750 miliardi di parametri",
+    "New York vieta i giocattoli con intelligenza artificiale per 5 anni",
+    "Legge sull'intelligenza artificiale (132/2025), la guida completa"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "businessonline.it",
+   "nome": "Businessonline.it",
+   "conteggio": 13,
+   "aree": [
+    "immobiliare",
+    "hr"
+   ],
+   "esempi": [
+    "I poteri dell'amministratore in condominio cambiano dopo 3 nuove sentenze di Cassazione e Tribunali",
+    "Più tutele per i condomini sui lavori fatti male in condominio: cosa cambia dopo la sentenza della Cassazione",
+    "Chiede di vietare le bici nel cortile del condominio, ma è l'unico a passarci in auto: nuova sentenza Cassazione"
+   ],
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "condominioweb.com",
+   "nome": "Condominio web",
+   "conteggio": 13,
+   "aree": [
+    "immobiliare"
+   ],
+   "esempi": [
+    "Per trasformare le finestre in balconi non serve l'unanimità e nemmeno il permesso dell'assemblea",
+    "Spetta al condominio recuperare i compensi non dovuti per difetto di onorabilità pagati all'amministratore",
+    "Il condominio non può negare il compenso per il recupero dei documenti solo perché manca una delibera"
+   ],
+   "d": "2026-12-16"
   }
  ],
  "rifiutate": [],
@@ -190,6 +336,62 @@
    "id": "auto-regione-sardegna",
    "come": "pubblica",
    "d": "2026-12-10"
+  },
+  {
+   "dominio": "ufficiostampa.provincia.tn.it",
+   "nome": "Ufficio Stampa della Provincia autonoma di Trento",
+   "id": "auto-ufficiostampa-provincia-tn",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "comune.vicenza.it",
+   "nome": "Città di Vicenza",
+   "id": "auto-comune-vicenza",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "comune.senigallia.an.it",
+   "nome": "Comune di Senigallia",
+   "id": "auto-comune-senigallia-an",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "regione.toscana.it",
+   "nome": "Regione Toscana",
+   "id": "auto-regione-toscana",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "comune.bologna.it",
+   "nome": "Comune di Bologna",
+   "id": "auto-comune-bologna",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "sisma2016.gov.it",
+   "nome": "commissario straordinario ricostruzione sisma 2016",
+   "id": "auto-sisma2016",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "comune.caltanissetta.it",
+   "nome": "Comune di Caltanissetta",
+   "id": "auto-comune-caltanissetta",
+   "come": "pubblica",
+   "d": "2026-12-16"
+  },
+  {
+   "dominio": "regione.calabria.it",
+   "nome": "Regione Calabria",
+   "id": "auto-regione-calabria",
+   "come": "pubblica",
+   "d": "2026-12-16"
   }
  ]
 }

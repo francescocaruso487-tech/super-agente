@@ -9259,6 +9259,153 @@
       "filtra": true,
       "auto": "pubblica",
       "aggiunta": "2026-12-10"
+    },
+    {
+      "id": "auto-ufficiostampa-provincia-tn",
+      "nome": "Ufficio Stampa della Provincia autonoma di Trento",
+      "tipo": "ente",
+      "home": "https://ufficiostampa.provincia.tn.it/",
+      "aree": [
+        "strutture",
+        "energia"
+      ],
+      "gnews": [
+        "site:ufficiostampa.provincia.tn.it",
+        "site:ufficiostampa.provincia.tn.it santa",
+        "site:ufficiostampa.provincia.tn.it barbara"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-comune-vicenza",
+      "nome": "Città di Vicenza",
+      "tipo": "ente",
+      "home": "https://comune.vicenza.it/",
+      "aree": [
+        "scienze",
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.vicenza.it",
+        "site:comune.vicenza.it fogolino",
+        "site:comune.vicenza.it partiti"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-comune-senigallia-an",
+      "nome": "Comune di Senigallia",
+      "tipo": "ente",
+      "home": "https://comune.senigallia.an.it/",
+      "aree": [
+        "strutture",
+        "energia"
+      ],
+      "gnews": [
+        "site:comune.senigallia.an.it",
+        "site:comune.senigallia.an.it fishmarche"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-regione-toscana",
+      "nome": "Regione Toscana",
+      "tipo": "ente",
+      "home": "https://regione.toscana.it/",
+      "aree": [
+        "strutture",
+        "energia"
+      ],
+      "gnews": [
+        "site:regione.toscana.it",
+        "site:regione.toscana.it piattaforma",
+        "site:regione.toscana.it investimento"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-comune-bologna",
+      "nome": "Comune di Bologna",
+      "tipo": "ente",
+      "home": "https://comune.bologna.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.bologna.it",
+        "site:comune.bologna.it bilancio",
+        "site:comune.bologna.it partecipativo"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-sisma2016",
+      "nome": "commissario straordinario ricostruzione sisma 2016",
+      "tipo": "ente",
+      "home": "https://sisma2016.gov.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:sisma2016.gov.it",
+        "site:sisma2016.gov.it roccafluvione",
+        "site:sisma2016.gov.it dirittura"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-comune-caltanissetta",
+      "nome": "Comune di Caltanissetta",
+      "tipo": "ente",
+      "home": "https://comune.caltanissetta.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.caltanissetta.it",
+        "site:comune.caltanissetta.it commissione",
+        "site:comune.caltanissetta.it affari"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-regione-calabria",
+      "nome": "Regione Calabria",
+      "tipo": "ente",
+      "home": "https://regione.calabria.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:regione.calabria.it",
+        "site:regione.calabria.it biodiversità",
+        "site:regione.calabria.it calabria"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-16"
     }
   ]
 }
