@@ -5493,8 +5493,8 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
     if (ultima > 0 && n - ultima > rate * 0.1) tot = Math.min(n, ultima + Math.round(rate * 0.08));
     while (tot > 0 && Math.abs(f[tot - 1]) < 0.004) tot--; // silenzio in coda
     tot = Math.min(n, tot + Math.round(rate * 0.1));
-    const out = f.slice(0, tot), fd = Math.min(Math.round(rate * 0.04), tot >> 1); // dissolvenza: niente «tic» all'inizio e alla fine
-    for (let k = 0; k < fd; k++) { const g = k / fd; out[k] *= g; out[tot - 1 - k] *= g; }
+    const fd = Math.min(Math.round(rate * 0.12), tot >> 1), out = new Float32Array(tot + Math.round(rate * 0.25)); out.set(f.subarray(0, tot)); /* dissolvenza lunga + 0,25 s di silenzio: niente «crac» alla fine */ // dissolvenza: niente «tic» all'inizio e alla fine
+    for (let k = 0; k < fd; k++) { const g = Math.sin((k / fd) * Math.PI / 2); out[k] *= g; out[tot - 1 - k] *= g; }
     return out;
   }
   window._pulisciAudio = pulisciAudio;
@@ -5564,12 +5564,33 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   // voce Gemini: un unico audio, il segno avanza con il tempo
   function gemPlay() {
     const g = L.gem; try { V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (V.ctx.state === "suspended") V.ctx.resume(); } catch (e) { L.modo = "tel"; parlaDa(); return; }
-    const src = V.ctx.createBufferSource(), rate = Math.min(1.25, Math.max(0.85, VI().vel)); src.buffer = g.buf; src.playbackRate.value = rate; src.connect(V.ctx.destination);
+    const src = V.ctx.createBufferSource(), rate = Math.min(1.25, Math.max(0.85, VI().vel)); src.buffer = g.buf; src.playbackRate.value = rate;
+    const gn = V.ctx.createGain(); src.connect(gn); gn.connect(uscitaAudio()); src.gain = gn; avviaMedia();
     const tok = ++L.tok; src.onended = () => { if (L && tok === L.tok && L.stato === "play") finisci(); };
     g.src = src; g.t0 = V.ctx.currentTime; g.rate = rate; V.src = src; src.start(0, Math.min(g.pos, g.dur - 0.05));
   }
+  // l'audio passa da un elemento <audio> vero: così a schermo bloccato il telefono lo lascia andare (come una musica)
+  function uscitaAudio() {
+    try {
+      if (!V.dest && V.ctx.createMediaStreamDestination) { V.dest = V.ctx.createMediaStreamDestination(); V.el = new Audio(); V.el.srcObject = V.dest.stream; V.el.setAttribute("playsinline", ""); }
+      if (V.dest) return V.dest;
+    } catch (e) { V.dest = null; }
+    return V.ctx.destination;
+  }
+  function avviaMedia() {
+    try {
+      if (V.el) V.el.play().catch(() => {});
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: "Studio: lettura", artist: "Super Agente" });
+        navigator.mediaSession.setActionHandler("pause", () => pausaLettura());
+        navigator.mediaSession.setActionHandler("play", () => riprendiLettura());
+        navigator.mediaSession.setActionHandler("stop", () => zitto());
+      }
+    } catch (e) {}
+  }
   function gemPos() { const g = L && L.gem; if (!g) return 0; return L.stato === "play" && g.src ? g.pos + (V.ctx.currentTime - g.t0) * g.rate : g.pos; }
-  function gemFerma() { const g = L && L.gem; if (!g || !g.src) return; g.pos = gemPos(); L.tok++; try { g.src.stop(); } catch (e) {} g.src = null; V.src = null; }
+  function gemFerma() { const g = L && L.gem; if (!g || !g.src) return; g.pos = gemPos(); L.tok++; stopMorbido(g.src); g.src = null; V.src = null; }
+  function stopMorbido(src) { try { const t = V.ctx.currentTime; if (src.gain) { src.gain.gain.setValueAtTime(src.gain.gain.value, t); src.gain.gain.linearRampToValueAtTime(0, t + 0.04); } src.stop(t + 0.05); } catch (e) { try { src.stop(); } catch (e2) {} } }
   const kDaPos = (pos) => { const g = L.gem, f = pos / g.dur * g.cum[g.cum.length - 1]; let k = g.cum.findIndex((c) => c > f); return k < 0 ? L.u.length - 1 : k; };
   const posDaK = (k) => { const g = L.gem, tot = g.cum[g.cum.length - 1]; return k <= 0 ? 0 : (g.cum[k - 1] / tot) * g.dur; };
   setInterval(() => { if (L && L.modo === "gem" && L.stato === "play") { const k = kDaPos(gemPos()); if (k !== L.k) { L.k = k; segna(); } } }, 250);
@@ -5696,7 +5717,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
   }
   const parlando = () => V.occupato || ("speechSynthesis" in window && speechSynthesis.speaking);
   // se esci dalla chat (altra pratica, altra sezione, app in secondo piano) la lettura va in pausa: la riprendi quando torni
-  function controllaUscita() { if (L && L.stato !== "pausa" && (A.aperta !== L.pid || document.body.dataset.tab !== "studio" || document.hidden)) { if (L.mi == null) zitto(); else pausaLettura(); } }
+  function controllaUscita() { if (L && L.stato !== "pausa" && (A.aperta !== L.pid || document.body.dataset.tab !== "studio" || (document.hidden && !(L.modo === "gem" && V.dest)))) { if (L.mi == null) zitto(); else pausaLettura(); } }
   document.addEventListener("visibilitychange", controllaUscita);
   window.pausaVoceStudio = controllaUscita;
   // tasto Indietro dentro lo Studio: un livello alla volta, fino a «Tutte»
