@@ -1466,3 +1466,8 @@ v390: Radar con npm e registro MCP; prova home_widget allineata al Gestore IA, i
 
 ## v391 — 12/12/2026 — Badge sull'icona e schermo acceso
 v391: piattaforma.js: numero scadenze sull'icona e schermo acceso durante dettatura/registrazione; prova piattaforma.py; elenco con la consultazione delle liste Awesome/MCP.
+
+## v392 (17/12) — Vocali che continuano a schermo bloccato, fine senza «crac»
+- La voce Gemini ora passa da un elemento audio vero (`uscitaAudio`/`avviaMedia`, con controlli sul blocco schermo via mediaSession): a schermo bloccato non va più in pausa (`controllaUscita`). La voce del telefono (speechSynthesis) resta in pausa se lo schermo si blocca: il sistema non permette altro.
+- Fine dell'audio: dissolvenza di 0,12 s + 0,25 s di silenzio (`pulisciAudio`) e stop morbido (`stopMorbido`) per pausa/salto.
+- Non provato sul telefono vero (nel container non c'è). Controlli: sintassi, controlli_base.
