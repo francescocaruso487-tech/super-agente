@@ -684,7 +684,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     } else if (mo !== "internet") {
       let rm = null; try { rm = await rispondiMotore(domanda, opz, mo); } catch (er) { rm = null; }
       if (rm) return rm;
-      notaMotore = `ℹ️ _${mo === "libero" ? "Nessun modello senza restrizioni pronto" : "Nessun modello locale pronto"} (oppure la richiesta ha allegati): ho usato Internet. Scarica e attiva i modelli in «IA sul telefono»._\n\n`;
+      notaMotore = `ℹ️ _${mo === "libero" ? "Nessun modello senza restrizioni ha risposto" : "Nessun modello locale ha risposto"} (oppure la richiesta ha allegati): ho usato Internet.${(window._locMotivi || []).length ? " Motivo: " + window._locMotivi.join("; ") + "." : ""} Controlla i modelli in «IA sul telefono»._\n\n`;
     }
     try { const r0 = await rispondiGemini(domanda, opz); if (notaMotore && r0 && typeof r0.testo === "string") r0.testo = notaMotore + r0.testo; return r0; } catch (e) {
       const grande = !!(window.Locale && Locale.pronta && Locale.pronta());
@@ -714,7 +714,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const sis = `Sei ${f.nome} in uno studio tecnico in provincia di Caserta. ${opz.istr || ""}${ctx}`;
     passo(modo === "libero" ? "🔓 Risponde un modello senza restrizioni del telefono…" : "📱 Risponde l'IA del telefono…");
     const r = await generaLoc((storia ? "Conversazione recente:\n" + storia + "\n\n" : "") + "Domanda: " + domanda + bib, sis, modo); if (!r) return null;
-    const salt = (r.saltati || []).length ? ` ⏭️ Saltati perché lenti: ${r.saltati.join("; ")}.` : "";
+    const salt = (r.saltati || []).length ? ` ⏭️ Saltati: ${r.saltati.join("; ")}.` : "";
     const perche = r.ruolo ? ` scelto per «${(window.Locale.staffetta.ruoli.find((x) => x.k === r.ruolo) || {}).nome || r.ruolo}»` : "";
     return { testo: `${modo === "libero" ? "🔓" : "📱"} _Risposta del modello ${r.nome}${perche}: gira nel telefono, senza ricerca web${modo === "libero" ? " e senza filtri" : ""}.${salt} Ricontrolla norme, numeri e scadenze._\n\n` + r.testo, modello: "telefono · " + r.nome, trovati: vuoto };
   }

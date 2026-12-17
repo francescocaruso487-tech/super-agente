@@ -71,6 +71,10 @@
   async function preparaGguf(id, onStato) {
     const x = CAT.find((y) => y.id === id); if (!x || !x.repo) throw new Error("modello sconosciuto");
     const { Wllama } = await libWllama(), wl = new Wllama({ default: new URL("vendor/wllama/wllama.wasm", location.href).href });
+    // v393: se il file è già nella memoria dell'app si carica da lì SENZA chiedere nulla a Hugging Face (prima loadModelFromHF cercava l'elenco dei file online: senza rete il modello non partiva mai)
+    let url = ""; try { const rp = x.repo.toLowerCase(); for (const k of await wl.cacheManager.list()) { const u = String((k.metadata || {}).originalURL || ""); if (u.toLowerCase().includes("/" + rp + "/") && /\.gguf/i.test(u) && /q4_k_m/i.test(u)) { url = u; break; } } } catch (e) { url = ""; }
+    const opz = { n_ctx: 4096, progressCallback: ({ loaded, total }) => { stato.grande = total && loaded < total ? `Scarico… ${Math.round((loaded / total) * 100)}%` : "Avvio…"; onStato && onStato(stato.grande); } };
+    if (url) await wl.loadModelFromUrl(url, opz); else
     await wl.loadModelFromHF({ repo: x.repo, quant: "Q4_K_M" }, { n_ctx: 4096, progressCallback: ({ loaded, total }) => { stato.grande = total && loaded < total ? `Scarico… ${Math.round((loaded / total) * 100)}%` : "Avvio…"; onStato && onStato(stato.grande); } });
     const ok = gok(); if (!ok.includes(id)) { ok.push(id); ls(GOK, JSON.stringify(ok)); }
     const eng = { _gguf: true, unload: () => wl.exit(), chat: { completions: { create: async (o) => {
@@ -162,7 +166,7 @@
   setInterval(() => { scaricaInattivi().catch(() => {}); }, 2 * 60000);
   function memoriaCaricata() { const n = [], v = (id) => { const x = CAT.find((y) => y.id === id) || {}; return x.mb || 0; }; let mb = 0; if (P.grande && CARICATO) { n.push(CARICATO); mb += v(CARICATO); } if (P.emb) { n.push("significato"); mb += 150; } if (P.chat) { n.push("chat leggera"); mb += 300; } return { n, mb }; }
   async function genera(domanda, sistema) {
-    if (attivo("grande") && (haWebGPU() || eNano(scelto()))) {
+    if (attivo("grande") && (haWebGPU() || eNano(scelto()) || eSF(scelto()))) { // v393: i modelli senza filtri girano sul processore, non serve la scheda grafica
       try {
         try { await instrada(domanda); } catch (x) { /* la staffetta non deve mai impedire la risposta */ }
         let e = await prepara("grande"); tocca();
@@ -245,9 +249,10 @@
   }
   // risposta con modello locale per la modalità: prova i modelli nell'ordine dei criteri, ripiega sul successivo; null se nessuno è pronto
   async function generaModo(domanda, sistema, modo) {
-    const L = await sceltaPerCompito(domanda, modo); window._motFisso = true; SALTATI = [];
-    try { for (const m of L) { try { if (m.id !== (ls("loc_grande_mod") || "") || !P.grande) await scegli(m.id); ls("loc_grande", "1"); ULT = { ruolo: m.ruolo, id: m.id, d: Date.now() }; const t = await genera(domanda, sistema); if (t) return { testo: t, id: m.id, nome: nomeMod(m.id), ruolo: m.ruolo, saltati: SALTATI.map((x) => nomeMod(x.id) + " (" + x.motivo + ")") }; } catch (e) { if (String((e && e.message) || e) === "FERMATO") return null; /* prossimo modello */ } } }
+    const L = await sceltaPerCompito(domanda, modo); window._motFisso = true; SALTATI = []; window._locMotivi = L.length ? [] : ["nessun modello " + (modo === "libero" ? "senza filtri" : "locale") + " è scaricato E acceso: in «IA sul telefono» tocca «Usa» sul modello"];
+    try { for (const m of L) { try { if (m.id !== (ls("loc_grande_mod") || "") || !P.grande) await scegli(m.id); ls("loc_grande", "1"); ULT = { ruolo: m.ruolo, id: m.id, d: Date.now() }; const t = await genera(domanda, sistema); if (t) return { testo: t, id: m.id, nome: nomeMod(m.id), ruolo: m.ruolo, saltati: SALTATI.map((x) => nomeMod(x.id) + " (" + x.motivo + ")") }; } catch (e) { const mm = String((e && e.message) || e); if (mm === "FERMATO") return null; SALTATI.push({ id: m.id, motivo: "non è partito: " + mm.slice(0, 160) }); /* prossimo modello */ } } }
     finally { window._motFisso = false; }
+    window._locMotivi = SALTATI.map((x) => nomeMod(x.id) + " (" + x.motivo + ")"); // v393: perché nessun modello ha risposto (lo legge la chat)
     return null;
   }
   // 🔁 cambia modello: libera la memoria del vecchio, il nuovo si prepara alla prossima domanda (o subito con «Usa»)
