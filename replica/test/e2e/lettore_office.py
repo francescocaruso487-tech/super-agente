@@ -40,6 +40,14 @@ with sync_playwright() as p:
     ok(pg.evaluate("""async()=>{const W='<w:document><w:body><w:p><w:r><w:t>Testo del solaio da vedere</w:t></w:r></w:p></w:body></w:document>';
       const b=await Backup.creaZip([{nome:"word/document.xml",testo:W}]); const ok=await LettoreOffice.mostra(b,'vedi.docx'); await new Promise(r=>setTimeout(r,600));
       return ok&&document.querySelector('#lo-ov [data-lo-c]').innerText.includes('Testo del solaio da vedere')}"""), "«Apri» su un Word mostra il testo invece dell'errore")
+    ok(pg.evaluate("""async()=>{await new Promise(r=>{const s=document.createElement('script');s.src='vendor/xlsx-0.18.5/xlsx.full.min.js';s.onload=r;document.head.appendChild(s)});
+      const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Voce','Importo'],['Demolizione',1200]]),'Computo');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Altro'],['Secondo foglio']]),'Note');
+      const ok=await LettoreOffice.mostra(new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]),'c.xlsx'); await new Promise(r=>setTimeout(r,700));
+      const o=document.querySelector('#lo-ov'); const t1=o.querySelectorAll('table td').length; o.querySelector('[data-lo-f="1"]').click();
+      return ok&&t1===4&&o.querySelectorAll('[data-lo-f]').length===2&&o.querySelector('table').innerText.includes('Secondo foglio')}"""), "Excel: tabella vera con un tasto per foglio")
+    ok(pg.evaluate("""async()=>{const W='<w:document xmlns:w="x"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Titolo uno</w:t></w:r></w:p><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>grassetto</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Cella A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Cella B</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>';
+      const ok=await LettoreOffice.mostra(await Backup.creaZip([{nome:"word/document.xml",testo:W}]),'w.docx'); await new Promise(r=>setTimeout(r,600)); const o=document.querySelector('#lo-ov .lo-w');
+      return ok&&!!o.querySelector('h2')&&!!o.querySelector('b')&&o.querySelectorAll('table td').length===2}"""), "Word: titolo, grassetto e tabella come nell'originale")
     ok(pg.evaluate("document.querySelector('#bib-file')===null || document.querySelector('#bib-file').accept.includes('.docx')"), "il selettore dei file accetta Word")
     ok(not errs, "nessun errore " + str(errs[:2])); b.close()
 raise SystemExit(1 if KO else 0)

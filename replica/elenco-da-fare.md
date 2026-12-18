@@ -465,3 +465,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ### v403 (18/12) — Correzione dalla prova di Francesco
 - Prova 1 sul telefono: Excel caricato, «Apri» diceva «Non riesco a mostrare questo file». Ora Word/Excel/PowerPoint/RTF/EPUB si aprono mostrando il testo letto, pagina per pagina (`LettoreOffice.mostra`). Prova nuova in `lettore_office.py`.
+
+### v404 (18/12) — Lettore leggero (scelta di Francesco)
+- FATTO: «Apri» su Excel mostra una tabella vera con un tasto per foglio (500 righe, 40 colonne); su Word titoli, grassetto, corsivo, elenchi e tabelle; PowerPoint/ODT/RTF/EPUB a testo. Niente LibreOffice nel browser (oltre 100 MB, lento sul telefono). Immagini dei documenti non mostrate.

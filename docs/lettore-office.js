@@ -71,19 +71,61 @@
   }
   // 👁 v403: Word, Excel, PowerPoint ecc. non si possono «disegnare» come un PDF: si mostra il testo letto, pagina per pagina
   const escH = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Excel: vera tabella, un tasto per foglio (al massimo 500 righe e 40 colonne per foglio, le altre si leggono con l'audio o aprendo l'originale)
+  function tabella(righe) {
+    const R = righe.slice(0, 500), n = Math.min(40, Math.max(0, ...R.map((r) => r.length)));
+    return `<div class="lo-sc"><table class="lo-t"><tbody>${R.map((r) => `<tr>${Array.from({ length: n }, (_, i) => `<td>${escH(r[i] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${righe.length > 500 ? `<p class="ass-nota">Mostro le prime 500 righe su ${righe.length}.</p>` : ""}`;
+  }
+  // Word: titoli, grassetto, corsivo, elenchi e tabelle dal file originale
+  function docxHtml(xml) {
+    const d = new DOMParser().parseFromString(xml, "application/xml"), W = (el, n) => Array.from(el.children).filter((c) => c.localName === n);
+    const par = (p) => {
+      const st = ((W(W(p, "pPr")[0] || p, "pStyle")[0] || {}).getAttribute && W(W(p, "pPr")[0] || p, "pStyle")[0].getAttribute("w:val")) || "";
+      let h = ""; p.querySelectorAll("r").forEach((r) => {
+        const t = Array.from(r.children).map((c) => c.localName === "t" ? escH(c.textContent) : c.localName === "tab" ? "&emsp;" : c.localName === "br" ? "<br>" : "").join(""); if (!t) return;
+        const pr = W(r, "rPr")[0], b = pr && W(pr, "b")[0] && W(pr, "b")[0].getAttribute("w:val") !== "0", i = pr && W(pr, "i")[0] && W(pr, "i")[0].getAttribute("w:val") !== "0";
+        h += (b ? "<b>" : "") + (i ? "<i>" : "") + t + (i ? "</i>" : "") + (b ? "</b>" : "");
+      });
+      if (!h.trim()) return "";
+      const m = /^(?:Heading|Titolo)\s*(\d)/i.exec(st), liv = m ? Math.min(4, +m[1] + 1) : /^Title|^Titolo$/i.test(st) ? 2 : 0, el = W(p, "pPr")[0] && W(W(p, "pPr")[0], "numPr")[0];
+      return liv ? `<h${liv}>${h}</h${liv}>` : el ? `<p>• ${h}</p>` : `<p>${h}</p>`;
+    };
+    const corpo = d.querySelector("body"); if (!corpo) return "";
+    return Array.from(corpo.children).map((c) => {
+      if (c.localName === "p") return par(c);
+      if (c.localName === "tbl") return `<div class="lo-sc"><table class="lo-t"><tbody>${W(c, "tr").map((r) => `<tr>${W(r, "tc").map((tc) => `<td>${W(tc, "p").map(par).join("") || ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      return "";
+    }).join("");
+  }
   async function mostra(blob, nome) {
     const file = new File([blob], nome || "documento", { type: blob.type || "" });
     if (!sa(file)) return false;
+    const e = (EST.exec(file.name) || [])[1].toLowerCase();
     let o = document.getElementById("lo-ov"); if (o) o.remove();
-    o = document.createElement("div"); o.id = "lo-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Testo del documento");
-    o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>${escH(nome || "Documento")}</b><button class="mini" data-lo-x aria-label="Chiudi">✕</button></div><p class="ass-nota" data-lo-m>Leggo il documento…</p><div data-lo-c></div></div>`;
+    o = document.createElement("div"); o.id = "lo-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Documento");
+    o.innerHTML = `<style>#lo-ov .lo-sc{overflow:auto;max-width:100%}#lo-ov .lo-t{border-collapse:collapse;font-size:13px}#lo-ov .lo-t td{border:1px solid rgba(128,128,128,.4);padding:5px 8px;vertical-align:top;white-space:pre-wrap;min-width:55px}#lo-ov .lo-w h2,#lo-ov .lo-w h3,#lo-ov .lo-w h4,#lo-ov .lo-w h5{margin:13px 0 5px}#lo-ov .lo-w p{margin:5px 0;text-align:left}</style>
+      <div class="sk-box"><div class="sk-top"><b>${escH(nome || "Documento")}</b><button class="mini" data-lo-x aria-label="Chiudi">✕</button></div><p class="ass-nota" data-lo-m>Leggo il documento…</p><div class="ass-fr-l" data-lo-tab></div><div data-lo-c></div></div>`;
     document.body.appendChild(o); document.body.style.overflow = "hidden";
-    o.addEventListener("click", (e) => { if (e.target.closest("[data-lo-x]")) { o.remove(); document.body.style.overflow = ""; } });
+    const C = o.querySelector("[data-lo-c]"), M = o.querySelector("[data-lo-m]"), TB = o.querySelector("[data-lo-tab]");
+    o.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-lo-x]")) { o.remove(); document.body.style.overflow = ""; return; }
+      const f = ev.target.closest("[data-lo-f]"); if (f && o._fogli) { const i = +f.dataset.loF; C.innerHTML = o._fogli[i].h; TB.querySelectorAll("button").forEach((x, k) => x.classList.toggle("on", k === i)); }
+    });
     try {
-      const pag = await leggi(file, () => {});
-      o.querySelector("[data-lo-m]").textContent = "Questo è il testo letto dal documento (tabelle e immagini non si vedono; per l'originale usa ⬇️ o un'altra app).";
-      o.querySelector("[data-lo-c]").innerHTML = pag.map((t, i) => `<div class="bib-r"><b>${pag.length > 1 ? "Pagina " + (i + 1) : ""}</b><p style="white-space:pre-wrap">${escH(t)}</p></div>`).join("") || "<p class=\"ass-nota\">Nessun testo trovato.</p>";
-    } catch (e) { o.querySelector("[data-lo-m]").textContent = "Non riesco a leggere questo file: " + (e.message || e); }
+      if (e === "xlsx" || e === "xls" || e === "ods") {
+        const X = await caricaXlsx(), wb = X.read(new Uint8Array(await file.arrayBuffer()), { type: "array" });
+        o._fogli = wb.SheetNames.map((n) => ({ n, h: tabella(X.utils.sheet_to_json(wb.Sheets[n], { header: 1, blankrows: false, defval: "" })) }));
+        TB.innerHTML = o._fogli.length > 1 ? o._fogli.map((f, i) => `<button class="chip${i ? "" : " on"}" data-lo-f="${i}">${escH(f.n)}</button>`).join("") : "";
+        M.textContent = "Tabella del documento (celle con i valori calcolati). Pizzica o scorri per vedere le colonne a destra."; C.innerHTML = o._fogli.length ? o._fogli[0].h : "<p class=\"ass-nota\">Nessun dato.</p>";
+      } else if (e === "docx" && window.Backup && window.Backup.leggiZip && await (async () => { const z = await window.Backup.leggiZip(file); o._h = docxHtml((await z.testo("word/document.xml")) || ""); return !!o._h; })()) {
+        const h = o._h;
+        M.textContent = "Documento Word: titoli, grassetto, corsivo e tabelle. Le immagini non si vedono (per l'originale usa ⬇️ o un'altra app)."; C.innerHTML = `<div class="lo-w">${h || "<p class=\"ass-nota\">Nessun testo trovato.</p>"}</div>`;
+      } else {
+        const pag = await leggi(file, () => {});
+        M.textContent = "Questo è il testo letto dal documento (le immagini non si vedono; per l'originale usa ⬇️ o un'altra app).";
+        C.innerHTML = pag.map((t, i) => `<div class="bib-r"><b>${pag.length > 1 ? (e === "pptx" ? "Diapositiva " : "Pagina ") + (i + 1) : ""}</b><p style="white-space:pre-wrap">${escH(t)}</p></div>`).join("") || "<p class=\"ass-nota\">Nessun testo trovato.</p>";
+      }
+    } catch (er) { M.textContent = "Non riesco a leggere questo file: " + (er.message || er); }
     return true;
   }
   window.LettoreOffice = { sa, leggi, mostra, scheda, ESTENSIONI: ".docx,.pptx,.xlsx,.xls,.ods,.odt,.odp,.rtf,.epub", _rtf: rtfTesto, _docx: docxTesto };

@@ -1504,3 +1504,6 @@ Controllo accessibilità con axe-core: nomi ai campi dei pannelli nuovi, settori
 
 ## v403 — 18/12/2026 — Apri su Word ed Excel nella Biblioteca mostra il testo
 Dalla prova sul telefono: il tasto Apri su un file Excel/Word dava errore perché il visore sa solo PDF e foto. Ora mostra il testo letto pagina per pagina. Revisione separata saltata.
+
+## v404 — 18/12/2026 — Excel e Word si aprono come tabella e documento
+Lettore leggero: Excel a tabella con un tasto per foglio, Word con titoli, grassetto, elenchi e tabelle. Scelta di Francesco al posto di LibreOffice nel browser. Revisione separata saltata.
