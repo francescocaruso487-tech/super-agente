@@ -1241,6 +1241,7 @@ async function cercaWeb(k, q, ms) {
   return [];
 }
 // IA gratuite in ordine (Gemini per ultima); «evita» = la stessa IA non controlla se stessa
+const GUASTI = {}; // v401: memoria dei guasti — una IA che ha dato 429/5xx/tempo scaduto riposa 3 minuti (se riposano tutte, si riprovano tutte)
 const MODC = {}; // v224: elenco dei modelli tenuto 6 ore (niente richieste in più a ogni giro)
 async function modelli(url, key, pref, riserva) {
   const ck = url + "|" + String(key || "").slice(-6); if (MODC[ck] && Date.now() - MODC[ck].t < 6 * 36e5) return MODC[ck].l;
@@ -1274,9 +1275,17 @@ async function chiedi(k, msgs, evita, presto) {
   const err = [], t0 = Date.now();
   // con l'app appena chiusa c'è poco tempo: prima le IA più veloci (Groq, Cohere)
   if (presto) { const rk = (x) => { const i = ["groq", "cloudflare", "cohere", "requesty"].indexOf(x[0]); return i < 0 ? 9 : i; }; F.sort((a, b) => rk(a) - rk(b)); }
+  const conChiave = F.filter(([id, , key]) => id !== evita && key !== undefined && key !== null && (key !== "" || id === "kilo"));
+  const riposo = (id) => conChiave.some(([x]) => !(GUASTI[x] > Date.now())) && GUASTI[id] > Date.now();
+  const guasto = (id) => { GUASTI[id] = Date.now() + 180000; };
+  let saltate = 0;
+  for (const passo of [0, 1]) {
+  if (passo === 1 && !saltate) break; // seconda mano: se nessuna ha risposto, si riprovano anche quelle a riposo
   for (const [id, url, key, mods] of F) {
     if (presto && Date.now() - t0 > presto) break;
+    if (passo === 1 && !(GUASTI[id] > Date.now())) continue;
     if (id === evita || (key === undefined || key === null) || (key === "" && id !== "kilo")) continue;
+    if (passo === 0 && riposo(id)) { saltate++; err.push(id + " riposa"); continue; }
     for (const m of (await mods()).slice(0, 2)) {
       if (id === "cloudflare") {
         try { const testo = testoCF(await AIB.run(m, { messages: msgs, max_tokens: 2500, temperature: 0.4 })); if (testo) return { testo, mod: id + " · " + m.replace(/^@cf\//, ""), forn: id }; err.push(id + " vuota"); }
@@ -1285,12 +1294,13 @@ async function chiedi(k, msgs, evita, presto) {
       }
       try {
         const r = await fetch(url + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ model: m, messages: msgs, temperature: 0.4, max_tokens: 2500 }), signal: AbortSignal.timeout(presto ? presto : 90000) });
-        if (!r.ok) { err.push(id + " " + r.status); if (r.status === 401 || r.status === 403) break; continue; }
+        if (!r.ok) { err.push(id + " " + r.status); if (r.status === 429 || r.status >= 500) guasto(id); if (r.status === 401 || r.status === 403) break; continue; }
         const t = (((await r.json()).choices || [])[0] || {}).message || {}; const testo = String(t.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
         if (testo && testo.length < 700 && /(more than your balance|insufficient (balance|funds|credit|quota)|top[- ]?up|out of credits?|credits? (are )?(required|exhausted)|payment required|exceeded your (current )?quota|rate limit (exceeded|reached)|this request needs about|enter\.pollinations|pollen balance)/i.test(testo)) { err.push(id + " saldo/quota"); break; } // v389: un errore di saldo scritto come risposta non è una risposta
-        if (testo) return { testo, mod: id + " · " + m, forn: id };
-      } catch (e) { err.push(id + " " + (e.name || "errore")); }
+        if (testo) { delete GUASTI[id]; return { testo, mod: id + " · " + m, forn: id }; }
+      } catch (e) { err.push(id + " " + (e.name || "errore")); if (/Timeout|Abort/i.test(String(e.name))) guasto(id); }
     }
+  }
   }
   if (k.key && evita !== "google") {
     try {

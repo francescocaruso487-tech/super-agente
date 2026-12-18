@@ -1495,3 +1495,6 @@ Nel Giro sopralluoghi nuovo tasto «Calcola su strada qui»: ordina le tappe con
 
 ## v400 — 18/12/2026 — Word, Excel, PowerPoint e RTF letti nella Biblioteca + chiave percorsi con link diretti
 Lettore proprio di Word, Excel, PowerPoint, OpenDocument, RTF ed EPUB nella Biblioteca con scheda automatica (titolo, ente, data); nel pannello Fonti e file della mappa passaggi, link diretti per creare la chiave OpenRouteService e tasto Prova la chiave. Revisione separata saltata per risparmiare richieste.
+
+## v401 — 18/12/2026 — Nuovi tecnici, scheda di ogni risposta, guasti delle IA, appunti veloci
+Tre nuovi tecnici (controllore delle prove, coordinatore dei tempi, revisore computi e disegni); scheda Come è nata questa risposta; il Worker ricorda le IA che hanno dato errore e le lascia riposare 3 minuti; consumi per tecnico e per pratica; Appunti veloci fissabili. Il Worker cambia: PONTE_CODICE aggiornato. Revisione separata saltata per risparmiare richieste.

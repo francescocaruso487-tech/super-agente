@@ -22,6 +22,7 @@
     if (H) { const T = H.leggi("home_sc", null); if (Array.isArray(T)) { const tutte = (window.HOME && window.HOME.scorciatoieTutte) ? window.HOME.scorciatoieTutte() : []; tutte.filter((x) => !T.includes(x[0])).forEach((x) => L.push({ id: "c:" + x[0], gruppo: "Scorciatoie spente", nome: x[2], nota: "spenta", rimetti: () => { H.scrivi("home_sc", [...new Set(T.concat(x[0]))]); H.disegna(); } })); } }
     if (window.ImparareArchivio) window.ImparareArchivio.lista().forEach((x, i) => L.push({ id: "i:" + i, gruppo: "Da imparare: archiviate", nome: x.t, nota: x.motivo, ico: "🗃️", rimetti: () => window.ImparareArchivio.rimetti(window.ImparareArchivio.lista().indexOf(x)) }));
     if (window.PraticaNote) window.PraticaNote.tolte().forEach((x) => L.push({ id: "n:" + x.id, gruppo: "Note interne tolte", nome: String(x.t).slice(0, 60), nota: "nota di una pratica", ico: "📝", rimetti: () => window.PraticaNote.rimetti(x.id) }));
+    if (window.AppuntiVeloci) window.AppuntiVeloci.tolte().forEach((x) => L.push({ id: "av:" + x.id, gruppo: "Appunti veloci tolti", nome: String(x.t).slice(0, 60), nota: "appunto veloce", ico: "⚡", rimetti: () => window.AppuntiVeloci.rimetti(x.id) }));
     if (window.MappaGis) window.MappaGis.tolte().forEach((x) => L.push({ id: x.id, gruppo: "Fonti e file della mappa", nome: x.nome, nota: x.nota, ico: "🗂️", rimetti: x.rimetti }));
     return L;
   }

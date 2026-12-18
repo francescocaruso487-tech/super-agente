@@ -454,3 +454,7 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - FATTO: lettore proprio (`docs/lettore-office.js`) per Word, PowerPoint (una pagina per diapositiva), OpenDocument, Excel, RTF, EPUB nella Biblioteca; scheda automatica (titolo, ente, data) mostrata nell'elenco. Prova `lettore_office.py`.
 - FATTO: nel pannello «Fonti e file» della mappa i passaggi numerati, i link diretti per creare la chiave OpenRouteService e il tasto «Prova la chiave».
 - NON FATTO (motivo): anydoc (su npm solo programmi nativi, nessun WASM) sostituito dal lettore nostro; «Pronto per partire» (offline) e «Ascolta il punto della pratica» restano da fare.
+
+### v401 (18/12) — Blocchi 5 e 6 (IA e tecnici, interfaccia)
+- FATTO: 3 nuovi tecnici (Controllore delle prove, Coordinatore dei tempi, Revisore di computi e disegni) con fonti e icone; scheda «Come è nata questa risposta» (chi, dove, tempo, web, ricontrollo); memoria dei guasti nel Worker (IA con 429/5xx/tempo scaduto riposa 3 min, se nessuna risponde si riprovano tutte; prova `worker/salute_ia.mjs`); consumi per tecnico e per pratica (dalle risposte salvate); Appunti veloci (`appunti-veloci.js`, salvataggio automatico, fissati in cima, spostabili in pratica, Tolti).
+- NON FATTO: catalogo gratuito al posto del modello fisso Requesty (non verificabile dal container); Home come centro di comando (la Home a riquadri esiste già, nessun cambio senza vederla sul telefono); azioni sul testo selezionato (da verificare).

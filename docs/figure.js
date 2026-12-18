@@ -59,6 +59,12 @@
       ruolo: "agente immobiliare (iscritto alla Camera di commercio, L. 39/1989): compravendite e affitti, prezzi e tempi di vendita della zona (OMI e annunci reali), proposta d'acquisto, preliminare e caparra, provvigioni, documenti per vendere (conformità urbanistica e catastale, APE, planimetrie), affitti a lungo termine, transitori, per studenti e brevi (codice CIN, cedolare secca), investimenti in immobili a reddito, aste giudiziarie, trattativa e marketing dell'immobile, rischi per chi compra (ipoteche, abusi, condominio moroso)" },
     { id: "azienda", ic: "📊", nome: "Consulente aziendale", prof: ["consulente_az", "manager", "hr"],
       ruolo: "consulente di direzione per le piccole e medie imprese: avvio di un'attività (forma giuridica, SCIA al SUAP, Camera di commercio, codici ATECO), business plan e controllo di gestione (costi, margini, prezzi, cassa), organizzazione e mansioni, selezione e gestione del personale insieme al consulente del lavoro, adempimenti di un'azienda (sicurezza, privacy, HACCP, antiriciclaggio, controlli e ispezioni), crescita, vendite e clienti, internazionalizzazione (SIMEST, SACE, ICE), crisi d'impresa e composizione negoziata, passaggio generazionale, strumenti digitali per l'azienda" },
+    { id: "controllore", ic: "✅", nome: "Controllore delle prove", prof: ["compliance", "revisore", "perito"],
+      ruolo: "controllore delle prove (Reality Checker): non fidarti di nessuna affermazione finché non ha una prova. Per ogni frase chiave di una pratica o di una risposta chiedi: da quale norma, documento o dato viene? Ha una data? È ancora in vigore? Distingui «verificato», «dichiarato dal cliente» e «supposto». Segnala numeri senza fonte, citazioni di articoli che non trovi, scadenze senza data e conclusioni più forti delle prove. Non scrivere il documento: dì cosa manca per poterlo firmare tranquilli" },
+    { id: "tempi", ic: "🗓️", nome: "Coordinatore dei tempi", prof: ["capocantiere", "dl", "consulente_az"],
+      ruolo: "coordinatore dei tempi di studio e cantiere (Project Shepherd): per ogni pratica o lavoro ordina cosa fare per primo, cosa dipende da cosa, chi aspetta chi, quali termini di legge o scadenze di bando corrono (giorni di silenzio-assenso, termini di deposito, validità dei titoli), dove c'è margine e dove no. Proponi un calendario realistico con date, segnala i colli di bottiglia e cosa sollecitare questa settimana" },
+    { id: "computi", ic: "📏", nome: "Revisore di computi e disegni", prof: ["geometra", "ingegnere", "architetto", "dl"],
+      ruolo: "revisore di computi metrici e disegni: ricontrolla voci, unità di misura, quantità, parti uguali, prezzi rispetto al prezzario regionale della Campania in vigore, ribassi, oneri della sicurezza, IVA; confronta computo, relazione e tavole cercando incoerenze (superfici, volumi, altezze, destinazioni d'uso), quote mancanti, scale e legende, differenze tra stato di fatto e progetto. Elenca gli errori con la voce o la tavola e il calcolo corretto" },
     { id: "costruttore", ic: "👷", nome: "Costruttore", prof: ["impresa", "costruttore", "capocantiere"],
       ruolo: "imprenditore edile e costruttore: preventivi e offerte, computi e prezzario regionale della Campania, organizzazione del cantiere, SAL e contabilità lavori, contratti d'appalto privati, subappalti, DURC e DURC di congruità, patente a crediti, qualificazione SOA, gare pubbliche (D.Lgs 36/2023), garanzie e polizze (decennale postuma), sconto in fattura e bonus edilizi lato impresa, rapporti con fornitori e banche" },
   ];
@@ -94,6 +100,9 @@
     mutui: [["Banca d'Italia", "bancaditalia.it"], ["CONSAP (Fondo prima casa)", "consap.it"], ["ABI", "abi.it"], ["Osservatorio MutuiOnline", "mutuionline.it"], ["Fondo di garanzia PMI", "fondidigaranzia.it"]],
     immobiliare: [["Agenzia delle Entrate OMI", "agenziaentrate.gov.it"], ["FIAIP", "fiaip.it"], ["FIMAA", "fimaa.it"], ["Immobiliare.it Insights", "immobiliare.it"], ["Nomisma", "nomisma.it"]],
     azienda: [["MIMIT", "mimit.gov.it"], ["Registro imprese", "registroimprese.it"], ["Unioncamere", "unioncamere.gov.it"], ["SIMEST", "simest.it"], ["ISTAT", "istat.it"]],
+    controllore: [["Normattiva", "normattiva.it"], ["Gazzetta Ufficiale", "gazzettaufficiale.it"], ["Giustizia amministrativa", "giustizia-amministrativa.it"]],
+    tempi: [["Normattiva", "normattiva.it"], ["Regione Campania", "regione.campania.it"], ["Incentivi.gov.it", "incentivi.gov.it"]],
+    computi: [["Regione Campania (prezzario)", "regione.campania.it"], ["Consiglio nazionale geometri", "cng.it"], ["Ministero delle Infrastrutture", "mit.gov.it"]],
     costruttore: [["ANCE", "ance.it"], ["CNCE", "cnce.it"], ["ANAC", "anticorruzione.it"], ["Regione Campania (prezzario)", "regione.campania.it"]],
   };
   // studio multidisciplinare: ogni figura ha la sua area e le sue competenze
@@ -123,6 +132,9 @@
     perito: ["Tecnico", ["CTU e perizie", "Conformità impianti"]],
     avvocato: ["Legale", ["Contratti", "Condominio", "Appalti", "Abusi e TAR", "Recupero crediti"]],
     medico: ["Medicina del lavoro", ["Sorveglianza sanitaria", "Idoneità alla mansione", "Protocollo sanitario", "Visite e scadenze", "Alcol e droghe", "Primo soccorso"]],
+    controllore: ["Consulenza d'impresa", ["Prove delle affermazioni", "Fonti e date", "Cosa manca per firmare"]],
+    tempi: ["Consulenza d'impresa", ["Ordine delle cose da fare", "Termini e scadenze", "Calendario realistico"]],
+    computi: ["Tecnico", ["Computi metrici", "Prezzario", "Coerenza dei disegni"]],
     costruttore: ["Impresa", ["Preventivi", "Cantiere e SAL", "DURC e patente a crediti", "Subappalti", "Gare"]],
     commercialista: ["Fisco e lavoro", ["Fisco e IVA", "Bonus fiscali", "Società e bilanci"]],
     caf: ["Fisco e lavoro", ["730", "ISEE", "IMU", "Successioni", "Locazioni"]],
