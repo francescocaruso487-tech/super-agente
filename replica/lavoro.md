@@ -1555,3 +1555,6 @@ Difesa dai testi trappola estesa a Biblioteca e Worker; permessi per singolo tec
 
 ## v420 — 18/12/2026 — Tetto di spazio IA e assistenti.js più leggero
 Tetto di spazio per i modelli IA (Gestore IA, Locale.controllaTetto, prova tetto_spazio.py); il codice del ponte (150 kB) esce da assistenti.js in ponte-codice.js e si carica solo al tasto «copia il codice»; controlli_base aggiornato. Suite completa 240/240. Revisione separata saltata.
+
+## v421 — 18/12/2026 — Ora legale verificata, barra sicura, assistenti.js più leggero
+Prova ora_legale.mjs; la barra universale non esegue cancellare/inviare/pagare (azioni_barra.py); prova controllo_invio.py riscritta; novita-operative.js fuori da assistenti.js. Prove mirate 27/27. Revisione separata saltata.

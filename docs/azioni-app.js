@@ -34,6 +34,9 @@
     if ((m = q.match(/^(apri|vai a|vai alla|vai al|mostrami|fammi vedere)\s+(il |la |lo |le |i |l )?(.+)$/)) && F()) {
       const t = m[3]; const f = funzione(t); if (f && norm(f.nome).split(" ").some((w) => w.length > 3 && t.includes(w))) { F().apri(f.id); return { azione: "apri", ok: true }; }
     }
+    // v421: cose delicate (cancellare, inviare, pagare) NON si fanno dalla barra: si apre la funzione e si conferma lì
+    if (/\b(cancella|svuota|elimina|invia|manda|spedisci|paga|pagare|bonifico|firma|deposita|protocolla)\b/.test(q) && /\b(pratica|pratiche|cliente|clienti|documento|documenti|backup|registro|fattura|preventivo|pec|mail|email|messaggio|relazione|cila|scia)\b/.test(q))
+      return { azione: "rischio", ok: false, msg: "Questa cosa è delicata: non la faccio dalla barra. Aprila nella sua schermata e conferma lì." };
     return null;
   }
   window.AzioniApp = { prova, modello: null };
