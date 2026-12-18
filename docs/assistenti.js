@@ -687,6 +687,8 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       notaMotore = `ℹ️ _${mo === "libero" ? "Nessun modello senza restrizioni ha risposto" : "Nessun modello locale ha risposto"} (oppure la richiesta ha allegati): ho usato Internet.${(window._locMotivi || []).length ? " Motivo: " + window._locMotivi.join("; ") + "." : ""} Controlla i modelli in «IA sul telefono»._\n\n`;
     }
     try { const r0 = await rispondiGemini(domanda, opz); if (notaMotore && r0 && typeof r0.testo === "string") r0.testo = notaMotore + r0.testo; return r0; } catch (e) {
+      // v394: senza rete anche Internet fallisce («abort»/«TEMPO»): l'errore deve dire anche perché non ha risposto il modello del telefono
+      if (notaMotore && e && e.message !== "ANNULLATO" && (window._locMotivi || []).length) { try { e.message += " · Il modello del telefono non ha risposto: " + window._locMotivi.join("; "); } catch (x) { /* messaggio non modificabile */ } }
       const grande = !!(window.Locale && Locale.pronta && Locale.pronta());
       if (e.message === "ANNULLATO" || opz.sistema || !window.Locale || !(Locale.attivo("chat") || grande)) throw e;
       passo(grande ? `Nessuna IA online risponde: risponde l'IA sul telefono (${Locale.nomeMod(Locale.scelto())})…` : "Gemini non raggiungibile: risponde il modello sul telefono…");
