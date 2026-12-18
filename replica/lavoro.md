@@ -1477,3 +1477,6 @@ v393: segnalazione di Francesco: né i modelli locali né quelli senza restrizio
 
 ## v394 — 18/12/2026 — Errore «abort» senza rete: ora dice perché il modello del telefono non ha risposto
 v394: segnalazione di Francesco: con Internet partono subito le IA online, senza rete errore «abort». Causa: se il modello locale falliva e poi anche Internet falliva (senza rete), l errore mostrato era solo quello di Internet e il motivo del modello locale andava perso. Ora `rispondi` aggiunge al messaggio d errore il motivo di `window._locMotivi`. Resta da capire con quale modalità del tasto Motore IA (🌐/📱/🔓) lo provava (di base è Internet: i modelli locali partono solo con 📱 o 🔓). Prove: controlli_base.
+
+## v395 — 18/12/2026 — «Errore abort» dei modelli senza filtri: meno memoria
+v395: «errore abort» = il motore WebAssembly (wllama) si ferma da solo, di solito per memoria finita (nel telefono non c è multi-thread e il contesto era 4096). Ora contesto 2048 e n_batch 256; se il motore si ferma si ricrea con 1024; se si ferma mentre risponde, il motore si butta e si ricarica una volta; se non parte l errore dice «motore fermato (memoria del telefono?)». Causa vera sul telefono non confermabile dal container (ipotesi). Prove: motore_ia, gara_locale, gestore_ia, diagnosi, controlli_base, guardia_web.

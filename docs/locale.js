@@ -70,12 +70,19 @@
   function libWllama() { if (!WLL) WLL = import(new URL("vendor/wllama/index.min.js", location.href).href).catch((e) => { WLL = null; throw e; }); return WLL; }
   async function preparaGguf(id, onStato) {
     const x = CAT.find((y) => y.id === id); if (!x || !x.repo) throw new Error("modello sconosciuto");
-    const { Wllama } = await libWllama(), wl = new Wllama({ default: new URL("vendor/wllama/wllama.wasm", location.href).href });
+    const { Wllama } = await libWllama(), nuovo = () => new Wllama({ default: new URL("vendor/wllama/wllama.wasm", location.href).href });
+    let wl = nuovo();
     // v393: se il file è già nella memoria dell'app si carica da lì SENZA chiedere nulla a Hugging Face (prima loadModelFromHF cercava l'elenco dei file online: senza rete il modello non partiva mai)
-    let url = ""; try { const rp = x.repo.toLowerCase(); for (const k of await wl.cacheManager.list()) { const u = String((k.metadata || {}).originalURL || ""); if (u.toLowerCase().includes("/" + rp + "/") && /\.gguf/i.test(u) && /q4_k_m/i.test(u)) { url = u; break; } } } catch (e) { url = ""; }
-    const opz = { n_ctx: 4096, progressCallback: ({ loaded, total }) => { stato.grande = total && loaded < total ? `Scarico… ${Math.round((loaded / total) * 100)}%` : "Avvio…"; onStato && onStato(stato.grande); } };
-    if (url) await wl.loadModelFromUrl(url, opz); else
-    await wl.loadModelFromHF({ repo: x.repo, quant: "Q4_K_M" }, { n_ctx: 4096, progressCallback: ({ loaded, total }) => { stato.grande = total && loaded < total ? `Scarico… ${Math.round((loaded / total) * 100)}%` : "Avvio…"; onStato && onStato(stato.grande); } });
+    const cercaUrl = async () => { try { const rp = x.repo.toLowerCase(); for (const k of await wl.cacheManager.list()) { const u = String((k.metadata || {}).originalURL || ""); if (u.toLowerCase().includes("/" + rp + "/") && /\.gguf/i.test(u) && /q4_k_m/i.test(u)) return u; } } catch (e) { /* niente in cache */ } return ""; };
+    const prog = ({ loaded, total }) => { stato.grande = total && loaded < total ? `Scarico… ${Math.round((loaded / total) * 100)}%` : "Avvio…"; onStato && onStato(stato.grande); };
+    // v394: «errore abort» = il motore WebAssembly si è fermato (memoria finita): con 4096 parole di contesto un modello da 2 miliardi chiede troppa memoria al telefono.
+    // Si parte con 2048 e, se il motore si ferma, si ricrea con 1024 (un motore fermato non si può riusare).
+    let ultimo = null;
+    for (const ctx of [2048, 1024]) {
+      try { const u = await cercaUrl(); if (u) await wl.loadModelFromUrl(u, { n_ctx: ctx, n_batch: 256, progressCallback: prog }); else await wl.loadModelFromHF({ repo: x.repo, quant: "Q4_K_M" }, { n_ctx: ctx, n_batch: 256, progressCallback: prog }); ultimo = null; break; }
+      catch (e) { ultimo = e; try { await wl.exit(); } catch (x2) { /* già fermo */ } wl = nuovo(); if (!/abort|memory|RuntimeError|exit\(/i.test(String((e && e.message) || e) + (e && e.name))) break; }
+    }
+    if (ultimo) throw new Error("motore fermato (memoria del telefono?): " + String(ultimo.message || ultimo).slice(0, 160));
     const ok = gok(); if (!ok.includes(id)) { ok.push(id); ls(GOK, JSON.stringify(ok)); }
     const eng = { _gguf: true, unload: () => wl.exit(), chat: { completions: { create: async (o) => {
       const par = { messages: o.messages, max_tokens: o.max_tokens || 700, temperature: o.temperature == null ? 0.4 : o.temperature, top_k: 40, top_p: 0.9 };
@@ -173,7 +180,7 @@
         const args = { messages: [{ role: "system", content: (sistema || "Sei un tecnico di uno studio italiano.") + " Rispondi in italiano semplice e concreto. Se non sei sicuro dillo chiaramente: non inventare norme, articoli o numeri." }, { role: "user", content: domanda.slice(0, 6000) }], max_tokens: 900, temperature: 0.3, extra_body: { enable_thinking: false } };
         let r; // v380: se il motore era stato scaricato dalla memoria («Model not loaded»), si butta e si ricarica una volta da solo
         try { r = await conLimite(e, e.chat.completions.create(args)); }
-        catch (e1) { if (!RE_ISTANZA.test(String((e1 && e1.message) || e1))) throw e1; dimenticaMotore(); e = await prepara("grande"); tocca(); r = await conLimite(e, e.chat.completions.create(args)); }
+        catch (e1) { if (!RE_ISTANZA.test(String((e1 && e1.message) || e1)) && !(eSF(CARICATO) && /abort/i.test(String((e1 && e1.message) || e1) + (e1 && e1.name)))) throw e1; dimenticaMotore(); e = await prepara("grande"); tocca(); r = await conLimite(e, e.chat.completions.create(args)); }
         const t = String((((r.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); if (t) return eSF(CARICATO) ? t + AVV_SF : t;
       } catch (e) { if (RE_ISTANZA.test(String((e && e.message) || e))) dimenticaMotore(); if (!attivo("chat")) throw e; }
     }
