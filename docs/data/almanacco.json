@@ -1,5 +1,5 @@
 {
-"aggiornato": "2026-12-17T23:37:43+00:00",
+"aggiornato": "2026-12-18T00:27:46+00:00",
 "luogo": "Caserta",
 "giorni": {
 "2026-12-18": {
@@ -7749,7 +7749,12 @@
 ],
 "link": "https://it.wiktionary.org/wiki/andare_in_rovina"
 },
-"comune": null,
+"comune": {
+"nome": "Ussita",
+"descr": "comune italiano",
+"testo": "Ussita è un comune italiano di 322 abitanti della provincia di Macerata.",
+"link": "https://it.wikipedia.org/wiki/Ussita"
+},
 "latino": {
 "latino": "Amor arma ministrat.",
 "traduzione": "L'amore procura le armi [agli amanti perché possano essere grati alla persona amata].",
@@ -7771,7 +7776,94 @@
 "v": 2,
 "link": "https://it.wiktionary.org/wiki/gluten"
 },
-"vangelo": null
+"vangelo": {
+"v": 3,
+"letture": [
+{
+"tipo": "Prima lettura",
+"titolo": "Ci è stato dato un figlio.",
+"introduzione": "Dal libro del profeta Isaìa",
+"riferimento": "Is 9,1-6",
+"link_testo": "https://www.bibbiaedu.it/CEI2008/at/Is/9/?sel=9,1-6"
+},
+{
+"tipo": "Salmo responsoriale",
+"riferimento": "Sal 95 (96)",
+"ritornello": "Oggi è nato per noi il Salvatore."
+},
+{
+"tipo": "Seconda lettura",
+"titolo": "È apparsa la grazia di Dio per tutti gli uomini.",
+"introduzione": "Dalla lettera di san Paolo apostolo a Tito",
+"riferimento": "Tt 2,11-14",
+"link_testo": "https://www.bibbiaedu.it/CEI2008/nt/Tt/2/?sel=2,11-14"
+}
+],
+"giorno": "NATALE DEL SIGNORE (MESSA DEL GIORNO) - SOLENNITÀ",
+"riferimento": "Lc 2,1-14",
+"evangelista": "Luca",
+"titolo": "Oggi è nato per voi il Salvatore.",
+"link_testo": "https://www.bibbiaedu.it/CEI2008/nt/Lc/2/?sel=2,1-14",
+"link_liturgia": "https://www.chiesacattolica.it/liturgia-del-giorno/?data-liturgia=20261225",
+"riveduta": [
+[
+1,
+"Or in que’ di avvenne che un decreto uscì da parte di Cesare Augusto, che si facesse un censimento di tutto l’impero."
+],
+[
+2,
+"Questo censimento fu il primo fatto mentre Quirinio governava la Siria."
+],
+[
+3,
+"E tutti andavano a farsi registrare, ciascuno alla sua città."
+],
+[
+4,
+"Or anche Giuseppe salì di Galilea, dalla città di Nazaret, in Giudea, alla città di Davide, chiamata Betleem, perché era della casa e famiglia di Davide,"
+],
+[
+5,
+"a farsi registrare con Maria sua sposa, che era incinta."
+],
+[
+6,
+"E avvenne che, mentre eran quivi, si compié per lei il tempo del parto;"
+],
+[
+7,
+"ed ella diè alla luce il suo figliuolo primogenito, e lo fasciò, e lo pose a giacere in una mangiatoia, perché non v’era posto per loro nell’albergo."
+],
+[
+8,
+"Or in quella medesima contrada v’eran de’ pastori che stavano ne’ campi e facean di notte la guardia al loro gregge."
+],
+[
+9,
+"E un angelo del Signore si presentò ad essi e la gloria del Signore risplendé intorno a loro, e temettero di gran timore."
+],
+[
+10,
+"E l’angelo disse loro: Non temete, perché ecco, vi reco il buon annunzio di una grande allegrezza che tutto il popolo avrà:"
+],
+[
+11,
+"Oggi, nella città di Davide, v’è nato un Salvatore, che è Cristo, il Signore."
+],
+[
+12,
+"E questo vi servirà di segno: troverete un bambino fasciato e coricato in una mangiatoia."
+],
+[
+13,
+"E ad un tratto vi fu con l’angelo una moltitudine dell’esercito celeste, che lodava Iddio e diceva:"
+],
+[
+14,
+"Gloria a Dio ne’ luoghi altissimi, pace in terra fra gli uomini ch’Egli gradisce!"
+]
+]
+}
 }
 },
 "prossime": [
