@@ -462,3 +462,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 ### v402 (18/12) — Blocco 7 Qualità (parte fatta)
 - FATTO: controllo accessibilità con axe-core sui pannelli nuovi e sulle schermate principali: nomi mancanti ai campi (note, appunti, file della mappa), gruppo dei settori senza ruolo sbagliato, contrasto dei testi piccoli sui riquadri tinti; prova `casi_limite.py` (testi lunghi con emoji, doppio tocco, tastiera, due schede); prova `altro_hub` aggiornata a 50 righe.
 - NON FATTO (da decidere con Francesco): Home più leggera (serve vederla sul telefono), riscrivere le 7 vecchie prove, Graphify, mappa dei percorsi con conteggio dei tocchi, ora legale.
+
+### v403 (18/12) — Correzione dalla prova di Francesco
+- Prova 1 sul telefono: Excel caricato, «Apri» diceva «Non riesco a mostrare questo file». Ora Word/Excel/PowerPoint/RTF/EPUB si aprono mostrando il testo letto, pagina per pagina (`LettoreOffice.mostra`). Prova nuova in `lettore_office.py`.

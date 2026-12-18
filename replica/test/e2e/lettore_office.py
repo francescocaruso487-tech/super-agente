@@ -37,6 +37,9 @@ with sync_playwright() as p:
       const W='<w:document><w:body><w:p><w:r><w:t>'+t+'</w:t></w:r></w:p></w:body></w:document>';
       const f=new File([await Backup.creaZip([{nome:"word/document.xml",testo:W}])],'solaio.docx');
       const d=await BIBLIO.aggiungi(f,false,{}); const r=await BIBLIO.cerca('latero-cemento carichi',{n:3,riservati:true}); return !!d&&r.length>0&&r[0].nome==='solaio'}"""), "Word caricato in Biblioteca e ritrovato con la ricerca")
+    ok(pg.evaluate("""async()=>{const W='<w:document><w:body><w:p><w:r><w:t>Testo del solaio da vedere</w:t></w:r></w:p></w:body></w:document>';
+      const b=await Backup.creaZip([{nome:"word/document.xml",testo:W}]); const ok=await LettoreOffice.mostra(b,'vedi.docx'); await new Promise(r=>setTimeout(r,600));
+      return ok&&document.querySelector('#lo-ov [data-lo-c]').innerText.includes('Testo del solaio da vedere')}"""), "«Apri» su un Word mostra il testo invece dell'errore")
     ok(pg.evaluate("document.querySelector('#bib-file')===null || document.querySelector('#bib-file').accept.includes('.docx')"), "il selettore dei file accetta Word")
     ok(not errs, "nessun errore " + str(errs[:2])); b.close()
 raise SystemExit(1 if KO else 0)

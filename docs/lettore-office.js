@@ -69,5 +69,22 @@
     if (m2) data = `${m2[3]}-${String(MESI.indexOf(m2[2].toLowerCase()) + 1).padStart(2, "0")}-${m2[1].padStart(2, "0")}`; else if (m1) data = `${m1[3]}-${m1[2].padStart(2, "0")}-${m1[1].padStart(2, "0")}`;
     return { titolo, ente, data };
   }
-  window.LettoreOffice = { sa, leggi, scheda, ESTENSIONI: ".docx,.pptx,.xlsx,.xls,.ods,.odt,.odp,.rtf,.epub", _rtf: rtfTesto, _docx: docxTesto };
+  // 👁 v403: Word, Excel, PowerPoint ecc. non si possono «disegnare» come un PDF: si mostra il testo letto, pagina per pagina
+  const escH = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function mostra(blob, nome) {
+    const file = new File([blob], nome || "documento", { type: blob.type || "" });
+    if (!sa(file)) return false;
+    let o = document.getElementById("lo-ov"); if (o) o.remove();
+    o = document.createElement("div"); o.id = "lo-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Testo del documento");
+    o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>${escH(nome || "Documento")}</b><button class="mini" data-lo-x aria-label="Chiudi">✕</button></div><p class="ass-nota" data-lo-m>Leggo il documento…</p><div data-lo-c></div></div>`;
+    document.body.appendChild(o); document.body.style.overflow = "hidden";
+    o.addEventListener("click", (e) => { if (e.target.closest("[data-lo-x]")) { o.remove(); document.body.style.overflow = ""; } });
+    try {
+      const pag = await leggi(file, () => {});
+      o.querySelector("[data-lo-m]").textContent = "Questo è il testo letto dal documento (tabelle e immagini non si vedono; per l'originale usa ⬇️ o un'altra app).";
+      o.querySelector("[data-lo-c]").innerHTML = pag.map((t, i) => `<div class="bib-r"><b>${pag.length > 1 ? "Pagina " + (i + 1) : ""}</b><p style="white-space:pre-wrap">${escH(t)}</p></div>`).join("") || "<p class=\"ass-nota\">Nessun testo trovato.</p>";
+    } catch (e) { o.querySelector("[data-lo-m]").textContent = "Non riesco a leggere questo file: " + (e.message || e); }
+    return true;
+  }
+  window.LettoreOffice = { sa, leggi, mostra, scheda, ESTENSIONI: ".docx,.pptx,.xlsx,.xls,.ods,.odt,.odp,.rtf,.epub", _rtf: rtfTesto, _docx: docxTesto };
 })();

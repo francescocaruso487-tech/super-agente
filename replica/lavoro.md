@@ -1501,3 +1501,6 @@ Tre nuovi tecnici (controllore delle prove, coordinatore dei tempi, revisore com
 
 ## v402 — 18/12/2026 — Accessibilità e casi limite
 Controllo accessibilità con axe-core: nomi ai campi dei pannelli nuovi, settori come gruppo, contrasto dei testi piccoli; prova dei casi limite (testi lunghi con emoji, doppio tocco, tastiera, due schede); prova altro_hub aggiornata a 50 righe. Revisione separata saltata per risparmiare richieste.
+
+## v403 — 18/12/2026 — Apri su Word ed Excel nella Biblioteca mostra il testo
+Dalla prova sul telefono: il tasto Apri su un file Excel/Word dava errore perché il visore sa solo PDF e foto. Ora mostra il testo letto pagina per pagina. Revisione separata saltata.

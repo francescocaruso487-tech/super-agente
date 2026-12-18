@@ -312,7 +312,7 @@
     if (!b("#bib-ov")) return;
     if (b("[data-bib-x]")) { chiudi(); return; }
     const vv = b("[data-bib-voce]"); if (vv) { const d = S.docs.find((x) => x.id === vv.dataset.bibVoce); if (d && window.Lettura) window.Lettura.avvia(d.id, d.nome, !!d.riservato); return; }
-    const ap = b("[data-bib-apri]"); if (ap) { const f = await tx(["file"], "readonly", (t) => new Promise((ok) => { const r = t.objectStore("file").get(ap.dataset.bibApri); r.onsuccess = () => ok(r.result); })); const d = S.docs.find((x) => x.id === ap.dataset.bibApri); if (f && f.blob && window.Visore) window.Visore.apri(f.blob, (d && d.nome) || "Documento"); return; }
+    const ap = b("[data-bib-apri]"); if (ap) { const f = await tx(["file"], "readonly", (t) => new Promise((ok) => { const r = t.objectStore("file").get(ap.dataset.bibApri); r.onsuccess = () => ok(r.result); })); const d = S.docs.find((x) => x.id === ap.dataset.bibApri); if (f && f.blob && window.LettoreOffice && await window.LettoreOffice.mostra(f.blob, (d && d.nome) || "Documento")) return; if (f && f.blob && window.Visore) window.Visore.apri(f.blob, (d && d.nome) || "Documento"); return; }
     const dc = b("[data-bib-com]"); if (dc) { const d = S.docs.find((x) => x.id === dc.dataset.bibCom); S.editCom = dc.dataset.bibCom; S.com2 = (d && d.comune) || ""; render(); const i = $("#bib-dcom"); if (i) i.focus(); return; }
     const ds = b("[data-bib-dsalva]"); if (ds) { await etichetta(S.editCom, ($("#bib-dcom") || {}).value, ($("#bib-dtipo") || {}).value); S.editCom = ""; await elenco(); render(); return; }
     const df = b("[data-bib-diff]"); if (df) { const id = df.dataset.bibDiff; S.diff = S.diff && S.diff.id === id ? null : { id, r: await cosaCambia(id) }; render(); return; }
