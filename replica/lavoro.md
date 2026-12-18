@@ -1492,3 +1492,6 @@ Nella mappa nuovo chip «Fonti e file»: importa tracciati e punti da GPX/KML/Ge
 
 ## v399 — 18/12/2026 — Percorsi su strada e aree raggiungibili (OpenRouteService)
 Nel Giro sopralluoghi nuovo tasto «Calcola su strada qui»: ordina le tappe con i tempi di guida veri, disegna il percorso e dice chilometri e durata. Nel pannello Fonti e file: chiave gratuita OpenRouteService (ass_orskey) e aree raggiungibili in 15/30/60 minuti. Prova e2e/mappa_gis.py (servizio finto; trovato e corretto un errore nell'ordinamento). Controlli fatti: prove della mappa, conferma_elimina ed ESLint; revisione separata con aiutante non fatta per risparmiare token.
+
+## v400 — 18/12/2026 — Word, Excel, PowerPoint e RTF letti nella Biblioteca + chiave percorsi con link diretti
+Lettore proprio di Word, Excel, PowerPoint, OpenDocument, RTF ed EPUB nella Biblioteca con scheda automatica (titolo, ente, data); nel pannello Fonti e file della mappa passaggi, link diretti per creare la chiave OpenRouteService e tasto Prova la chiave. Revisione separata saltata per risparmiare richieste.

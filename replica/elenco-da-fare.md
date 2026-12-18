@@ -449,3 +449,8 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 - FATTO v399: **Percorsi su strada** con OpenRouteService (chiave gratuita senza carta, scritta da Francesco nel pannello «Fonti e file», resta sul telefono, `ass_orskey`): nel Giro sopralluoghi nuovo tasto «🛣️ Calcola su strada qui» (ordine con i tempi di guida veri, percorso disegnato, km e durata) e «Aree raggiungibili in 15, 30 e 60 minuti» dal centro della mappa. DA PROVARE sul telefono (il servizio non si raggiunge dal container). Prova nella `e2e/mappa_gis.py` con servizio finto.
 - GIÀ PRESENTE: tavola di inquadramento (v221, immagine nel Faldone); la versione PDF con fonti e limiti resta da fare.
 - NON FATTO e perché: confini ISTAT 2026 (il bot dovrebbe scaricare e leggere il file ufficiale: da fare in Actions, non provabile dal container); analisi del terreno (serve il terreno da 5 m: l'indirizzo del Geoportale va verificato da Francesco o dal telefono).
+
+### v400 (18/12) — Blocco 4 Documenti
+- FATTO: lettore proprio (`docs/lettore-office.js`) per Word, PowerPoint (una pagina per diapositiva), OpenDocument, Excel, RTF, EPUB nella Biblioteca; scheda automatica (titolo, ente, data) mostrata nell'elenco. Prova `lettore_office.py`.
+- FATTO: nel pannello «Fonti e file» della mappa i passaggi numerati, i link diretti per creare la chiave OpenRouteService e il tasto «Prova la chiave».
+- NON FATTO (motivo): anydoc (su npm solo programmi nativi, nessun WASM) sostituito dal lettore nostro; «Pronto per partire» (offline) e «Ascolta il punto della pratica» restano da fare.

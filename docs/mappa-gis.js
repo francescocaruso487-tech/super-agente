@@ -218,7 +218,9 @@
       ${I.map((r) => `<div class="bib-r"><b>${esc(r.nome)}</b> · ${r.n} elementi <button class="mini" data-gis-impvia="${esc(r.id)}">Togli</button></div>`).join("")}
       <p><small class="ass-nota">Esporta quello che vedi sulla mappa:</small></p><div class="ass-vbtn">${Object.keys(FORMATI).map((k) => `<button class="mini" data-gis-exp="${k}">${FORMATI[k][0]}</button>`).join("")}</div>
       <h3 class="bib-h">Percorsi su strada</h3><p class="ass-nota">Il giro dei sopralluoghi si calcola con le strade vere. Serve una chiave gratuita (senza carta) di openrouteservice.org: la scrivi qui e resta sul telefono.</p>
-      <input class="ass-in" type="password" autocomplete="off" data-gis-ors placeholder="Chiave OpenRouteService" value="${esc(localStorage.getItem(KO) || "")}">
+      <ol class="ass-nota"><li>Tocca «Crea l'account gratis» e registrati (nome, email, password: niente carta).</li><li>Tocca «Prendi la chiave»: nella pagina crea un token (chiamalo «Super Agente») e copialo.</li><li>Incollalo qui sotto e tocca «Prova la chiave».</li></ol>
+      <div class="ass-vbtn"><a class="mini ass-si" href="https://openrouteservice.org/dev/#/signup" target="_blank" rel="noopener">Crea l'account gratis</a><a class="mini ass-si" href="https://openrouteservice.org/dev/#/home" target="_blank" rel="noopener">Prendi la chiave</a></div>
+      <input class="ass-in" type="password" autocomplete="off" data-gis-ors placeholder="Chiave OpenRouteService" value="${esc(localStorage.getItem(KO) || "")}"><div class="ass-vbtn"><button class="mini" data-gis-orsprova>Prova la chiave</button></div>
       <div class="ass-vbtn"><button class="mini" data-gis-iso>Aree raggiungibili in 15, 30 e 60 minuti dal centro della mappa</button><button class="mini" data-gis-routepuli>Togli percorso e aree</button></div>
       <h3 class="bib-h">Fonti WMS e WFS</h3><p class="ass-nota">Incolla l'indirizzo di un servizio (per esempio la carta tecnica regionale) e scegli gli strati. Le fonti suggerite sono da provare sul telefono.</p>
       <input class="ass-in" type="url" data-gis-url placeholder="https://…" value="${esc(S.url)}"><div class="ass-vbtn"><button class="mini ass-si" data-gis-leggi${S.occ ? " disabled" : ""}>${S.occ ? "Leggo…" : "Leggi gli strati"}</button></div>
@@ -236,6 +238,7 @@
     const iv = b("[data-gis-impvia]"); if (iv) { togliImp(iv.dataset.gisImpvia); S.msg = "File tolto dalla mappa: lo ritrovi in «Tolti»."; render(); return; }
     const fv = b("[data-gis-fvia]"); if (fv) { togliFonte(fv.dataset.gisFvia); S.msg = "Fonte tolta: la ritrovi in «Tolti»."; render(); return; }
     const pr = b("[data-gis-preset]"); if (pr) { S.url = PRESET[+pr.dataset.gisPreset].url; render(); return; }
+    if (b("[data-gis-orsprova]")) { S.msg = "Provo la chiave…"; render(); ors("/v2/directions/driving-car/geojson", { coordinates: [[14.33, 41.07], [14.335, 41.07]] }).then(() => { S.msg = "La chiave funziona."; }).catch((x) => { S.msg = x.message; }).finally(() => { render(); }); return; }
     if (b("[data-gis-iso]")) { const c = M ? ol.proj.toLonLat(M.getView().getCenter()) : null; if (!c) return; S.msg = "Calcolo le aree…"; render(); isocrone(c[1], c[0]).then(() => { S.msg = "Verde 15 minuti, giallo 30, rosso 60 (in auto)."; }).catch((x) => { S.msg = x.message; }).finally(() => { render(); }); return; }
     if (b("[data-gis-routepuli]")) { puliscRoute(); S.msg = "Percorso e aree tolti dalla mappa."; render(); return; }
     if (b("[data-gis-leggi]")) { const u = $("[data-gis-url]"); S.url = u ? u.value : S.url; leggiUrl(S.url); }

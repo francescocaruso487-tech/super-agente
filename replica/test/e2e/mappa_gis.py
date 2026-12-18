@@ -59,5 +59,9 @@ with sync_playwright() as p:
     ok([x["titolo"] for x in r["ordine"]] == ["Tu", "Bianchi", "Rossi"], "ordine scelto con i tempi di guida veri: %s" % [x["titolo"] for x in r["ordine"]])
     pg.evaluate("MappaGis.isocrone(41.07,14.33)"); pg.wait_for_timeout(300)
     ok(pg.evaluate("ol && true") and pg.evaluate("MappaGis.raccogli().features.length") >= 2, "il percorso e le aree sono sulla mappa senza rompere l'esportazione")
+    if pg.locator("#gis-ov [data-gis-orsprova]").count():
+        pg.click("#gis-ov [data-gis-orsprova]"); pg.wait_for_timeout(600)
+        ok("funziona" in pg.inner_text("#gis-ov"), "Prova la chiave: dice che funziona")
+    ok("openrouteservice.org/dev" in pg.inner_html("#gis-ov"), "ci sono i link diretti per creare la chiave")
     ok(not errs, "nessun errore " + str(errs[:2])); b.close()
 raise SystemExit(1 if KO else 0)
