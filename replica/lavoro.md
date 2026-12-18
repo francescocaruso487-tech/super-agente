@@ -1531,3 +1531,6 @@ Dopo la vista classica ora c'è il tasto per tornare agli strumenti senza riavvi
 
 ## v412 — 18/12/2026 — Mappa: grafica pannello tecnico
 Bozza C scelta da Francesco: tema scuro verde acido per la mappa, barra coordinate e UTM dal vivo, fogli e interruttori nello stesso stile. Prove mappa verdi. Revisione separata saltata.
+
+## v413 — 18/12/2026 — Mappa: Com'era si spegne davvero
+Gli strumenti di Com'era restavano dopo lo spegnimento: l'attributo hidden era annullato dal CSS. Regola #mappa-sheet [hidden]. Prova mappa_interruttori.py estesa. Revisione separata saltata.

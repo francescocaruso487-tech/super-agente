@@ -495,3 +495,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ## v412 — Mappa: grafica «pannello tecnico» (bozza C scelta da Francesco 18/12)
 - FATTO: scuro con verde acido, barra coordinate/UTM in alto che segue la mappa, barra in basso a lettere tecniche, icone rapide quadrate, fogli e interruttori nello stesso stile. Solo stile della mappa; da estendere al resto dell'app solo se lo vuole.
+
+## v413 — Mappa: «Com'era» si spegne davvero
+- FIX: gli strumenti degli anni restavano visibili dopo lo spegnimento (la regola grafica copriva l'attributo «nascosto»). Regola generale per la mappa + prova in mappa_interruttori.py.

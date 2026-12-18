@@ -19,8 +19,10 @@ with sync_playwright() as p:
         i = chip(k)
         pg.locator(f"#mu-ov [data-mu-sw=\"{k}\"]").click(); pg.wait_for_timeout(250)
         ok(chip(k) != i and sw(k) == chip(k), f"{k}: cambia stato")
+        if k == "anni": ok(pg.evaluate("(()=>{const e=document.querySelector('#mp-anni');return !!e&&e.offsetParent!==null})()"), "anni: gli strumenti di «Com'era» compaiono")
         pg.locator(f"#mu-ov [data-mu-sw=\"{k}\"]").click(); pg.wait_for_timeout(250)
         ok(chip(k) == i and sw(k) == i, f"{k}: torna come prima")
+        if k == "anni": ok(pg.evaluate("(()=>{const e=document.querySelector('#mp-anni');return !e||e.offsetParent===null})()"), "anni: spenti, gli strumenti di «Com'era» spariscono davvero")
     pg.click("[data-mu-x]")
     # vista classica e ritorno
     pg.click("[data-mu-b=attrezzi]"); pg.click("[data-mu-ui]"); pg.wait_for_timeout(300)

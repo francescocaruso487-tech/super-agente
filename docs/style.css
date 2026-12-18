@@ -2003,3 +2003,5 @@ html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:
 #mu-ov input[type=range]{accent-color:#a3e635}
 #mu-ov .chip{background:#0f172a;color:#94a3b8;border:1px solid #334155;border-radius:8px;min-height:44px;padding:0 16px}
 #mu-ov .chip.on{background:rgba(163,230,53,.14);color:#a3e635;border-color:#a3e635}
+/* v413 un elemento con «hidden» deve sparire davvero (es. gli anni di «Com'era» restavano dopo lo spegnimento) */
+#mappa-sheet [hidden]{display:none!important}
