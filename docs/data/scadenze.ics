@@ -3,528 +3,570 @@ VERSION:2.0
 PRODID:-//Rassegna//Scadenze//IT
 X-WR-CALNAME:Scadenze dalle notizie
 BEGIN:VEVENT
+UID:07810fa474a3b651-20261218@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20261218
+SUMMARY:⏰ Sanzioni alla Russia le novit del XXII pacchetto UE e i controlli per le imprese
+DESCRIPTION:dal 18/12/2026 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17583-sanzioni-alla-russia-le-novita-del-xxii-pacchetto-ue-e-i-controlli-per-le-imprese.html
+END:VEVENT
+BEGIN:VEVENT
 UID:4e9305b1a67d6870-20261221@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261221
 SUMMARY:⏰ AVVISO AGLI UTENTI - NUOVE MODALITÃ DI PRESENTAZIONE DELLE PRATICHE RELATIVE ALLE ACQUE SOTTERRANEE E SUPERFICIALI
 DESCRIPTION:a decorrere dal 21/12/2026 – Provincia di Caserta (PTCP, strade, edilizia scolastica) https://www.provincia.caserta.it/novita/avvisi/novita_243.html
 END:VEVENT
 BEGIN:VEVENT
-UID:845df0bb4b0fe973-20261221@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20261221
-SUMMARY:⏰ A Europalab la Camera di Commercio rilancia Improve Your Skills con 22 nuovi tirocini
-DESCRIPTION:dal 21/12/2026 – ANSA: fisco, pensioni e lavoro https://www.ansa.it/sito/notizie/economia/unioncamere/2026/12/17/a-europalab-la-camera-di-commercio-rilancia-improve-your-skills-con-22-nuovi-tirocini_6ddb6c16-f48b-40fc-a178-b574358b88ac.html
-END:VEVENT
-BEGIN:VEVENT
 UID:3245c4401ecc756c-20261222@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261222
 SUMMARY:⏰ Appalti di logistica e trasferimento merci vale sempre il regime solidale del trasporto
 DESCRIPTION:entro il 22/12/2026 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4943-appalti-logistica-regole-autotrasporto-sempre-prevalenti.html
 END:VEVENT
 BEGIN:VEVENT
 UID:d8a0e20527b4e7d6-20261224@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261224
 SUMMARY:⏰ Comune di Vicenza  sei opportunità di lavoro tra concorsi  mobilità e interpello
 DESCRIPTION:entro il 24/12/2026 – Città di Vicenza https://www.comune.vicenza.it/openpa/object/20598
 END:VEVENT
 BEGIN:VEVENT
 UID:d8a0e20527b4e7d6-20261228@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261228
 SUMMARY:⏰ Comune di Vicenza  sei opportunità di lavoro tra concorsi  mobilità e interpello
 DESCRIPTION:fino al 28/12/2026 – Città di Vicenza https://www.comune.vicenza.it/openpa/object/20598
 END:VEVENT
 BEGIN:VEVENT
+UID:1945ca2a64503ce7-20261231@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ Bonus patente per l’autotrasporto 2026: al via le domande
+DESCRIPTION:fino al 31/12/2026 – Informazione Fiscale https://www.informazionefiscale.it/bonus-patente-autotrasporto-2026-domanda-scadenza-mit
+END:VEVENT
+BEGIN:VEVENT
+UID:c2c93e8a8f5b7ab5-20261231@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ Riforma della disabilità: prime istruzioni operative per il 2027
+DESCRIPTION:fino al 31/12/2026 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.12.riforma-della-disabilit-prime-istruzioni-operative-per-il-2027.html
+END:VEVENT
+BEGIN:VEVENT
+UID:48cb8211a3f6ecec-20261231@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20261231
+SUMMARY:⏰ Disabilità  dal 1° gennaio 2027 riforma a regime in tutta Italia
+DESCRIPTION:entro il 31/12/2026 – Consulenti del Lavoro https://www.consulentidellavoro.it/home/storico-articoli/20096-disabilita-dal-1-gennaio-2027-riforma-a-regime-in-tutta-italia
+END:VEVENT
+BEGIN:VEVENT
 UID:7e7ce27aec981544-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Cinque per mille 2026 adempimenti per le ex ONLUS entro il 31 dicembre
 DESCRIPTION:scadenza del 31/12/2026 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4954-cinque-per-mille-2026-adempimenti-per-le-ex-onlus-entro-il-31-dicembre.html
 END:VEVENT
 BEGIN:VEVENT
 UID:84d52981e91bfde9-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Bonus casa in condominio: non serve più pagare tutto entro il 2026
 DESCRIPTION:entro il 31/12/2026 – La Legge per Tutti https://www.laleggepertutti.it/859627_bonus-casa-in-condominio-non-serve-piu-pagare-tutto-entro-il-2026
 END:VEVENT
 BEGIN:VEVENT
 UID:62fdace15c4da2bf-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Pompe di calore: spetta l’ecobonus anche nel 2027?
 DESCRIPTION:fino al 31/12/2026 – La Legge per Tutti https://www.laleggepertutti.it/859095_pompe-di-calore-spetta-lecobonus-anche-nel-2027
 END:VEVENT
 BEGIN:VEVENT
 UID:1adb28fe5fb7ffc9-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ ZES unica 2026  ipotesi di proroga per gli investimenti e nuovi termini per le comunicazioni integrative
 DESCRIPTION:dal 31/12/2026 – Fiscal Focus https://www.fiscal-focus.it/informa/informa-piu/imprese/zes-unica-2026-ipotesi-di-proroga-per-gli-investimenti-e-nuovi-termini-per-le-comunicazioni-integrative,3,191310
 END:VEVENT
 BEGIN:VEVENT
 UID:355b1bb0990e42e9-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Avviso per nuovi elenchi di idonei alla nomina di direttore amministrativo  sanitario e dei ...
 DESCRIPTION:fino al 31/12/2026 – Regione Toscana https://www.regione.toscana.it/-/avviso-per-nuovi-elenchi-di-idonei-alla-nomina-di-direttore-amministrativo-sanitario-e-dei-servizi-sociali-2026
 END:VEVENT
 BEGIN:VEVENT
 UID:b8edc8c10d29052b-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Autotrasporto  dal 17 dicembre torna il bonus patente fino a 2.500 euro
 DESCRIPTION:fino al 31/12/2026 – Ministero Infrastrutture (MIT) https://www.mit.gov.it/index.php/comunicazione/news/autotrasporto-dal-17-dicembre-torna-il-bonus-patente-fino-2500-euro
 END:VEVENT
 BEGIN:VEVENT
-UID:a5352a3c1c411944-20261231@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20261231
-SUMMARY:⏰ Iperammortamento 2026 gli adempimenti di fine anno per gestire il vantaggio fiscale
-DESCRIPTION:entro il 31/12/2026 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17575-iperammortamento-2026-gli-adempimenti-di-fine-anno-per-gestire-il-vantaggio-fiscale.html
-END:VEVENT
-BEGIN:VEVENT
 UID:97b5d93adfcc6f75-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Proroga del termine di presentazione di manifestazioni di interesse per la nomina dell'Organismo per la parità
 DESCRIPTION:entro il 31/12/2026 – Camera e Senato (disegni di legge) https://comunicazione.camera.it/archivio-prima-pagina/19-64959
 END:VEVENT
 BEGIN:VEVENT
 UID:9a3580b5a721735b-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Aiuti di Stato: dall’UE arriva il nuovo regolamento generale di esenzione per categoria
 DESCRIPTION:fino al 31/12/2026 – Informazione Fiscale https://www.informazionefiscale.it/Aiuti-di-Stato-ue-regolamento-generale-esenzione-categoria-gber
 END:VEVENT
 BEGIN:VEVENT
 UID:c135c81eacf92c5d-20261231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20261231
 SUMMARY:⏰ Ore 09:06 - Iperammortamento  nove mesi in più per gli investimenti agevolabili
 DESCRIPTION:entro il 31/12/2026 – Fiscal Focus https://www.fiscal-focus.it/news-24/ore-09-06-iperammortamento-nove-mesi-in-piu-per-gli-investimenti-agevolabili,3,191395
 END:VEVENT
 BEGIN:VEVENT
-UID:1945ca2a64503ce7-20261231@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20261231
-SUMMARY:⏰ Bonus patente per l’autotrasporto 2026: al via le domande
-DESCRIPTION:fino al 31/12/2026 – Informazione Fiscale https://www.informazionefiscale.it/bonus-patente-autotrasporto-2026-domanda-scadenza-mit
+UID:3740dd5222e80561-20270101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Nuovo concorso Agenzia Entrate 2027 per 400 funzionari guida e FAQ
+DESCRIPTION:dal 01/01/2027 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17582-nuovo-concorso-agenzia-entrate-2027-per-400-funzionari-guida-e-faq.html
 END:VEVENT
 BEGIN:VEVENT
-UID:1d86d64ada7b6ed3-20261231@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20261231
-SUMMARY:⏰ Bonus patente autotrasporto 2026: dal 17 dicembre domande per ottenere fino a 2.500 euro
-DESCRIPTION:entro il 31/12/2026 – Teknoring https://www.ipsoa.it/documents/quotidiano/2026/12/17/bonus-patente-autotrasporto-2026-17-dicembre-domande-ottenere-2-500-euro
+UID:e90a7625316745f0-20270101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Provincia autonoma Trento: riduzione contributo ordinario per il 2027
+DESCRIPTION:dal 01/01/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.12.provincia-autonoma-trento-riduzione-contributo-ordinario-per-il-2027.html
 END:VEVENT
 BEGIN:VEVENT
 UID:39d1765717280407-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Rottamazione quinquies dei tributi locali: dal 16 ottobre al 15 dicembre 2026 puoi presentare la domanda
 DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-714-rottamazione_quinquies_tributi_locali_domande_16_ottobre_15_dicembre_2026
 END:VEVENT
 BEGIN:VEVENT
 UID:d2202d21203db657-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ 730 non più presentabile: cosa fare ora con il modello Redditi 2026
 DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-712-730_scaduto_modello_redditi_2026_scadenza_2_novembre
 END:VEVENT
 BEGIN:VEVENT
 UID:247bac083c6dc73a-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ 730 2026: 730 2026: ultimi giorni per presentarlo  obblighi e vantaggi rispetto al Modello Redditi
 DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-711-730_2026_scadenza_30_settembre_vantaggi
 END:VEVENT
 BEGIN:VEVENT
+UID:9ad411246cc1c66a-20270101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Dichiarazioni 2027 online le bozze di 730 Redditi CU e 770
+DESCRIPTION:dal 01/01/2027 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4961-dichiarazioni-2027-online-le-bozze-di-730-redditi-cu-e-770.html
+END:VEVENT
+BEGIN:VEVENT
+UID:c2c93e8a8f5b7ab5-20270101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Riforma della disabilità: prime istruzioni operative per il 2027
+DESCRIPTION:dal 01/01/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.12.riforma-della-disabilit-prime-istruzioni-operative-per-il-2027.html
+END:VEVENT
+BEGIN:VEVENT
+UID:48cb8211a3f6ecec-20270101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270101
+SUMMARY:⏰ Disabilità  dal 1° gennaio 2027 riforma a regime in tutta Italia
+DESCRIPTION:dal 01/01/2027 – Consulenti del Lavoro https://www.consulentidellavoro.it/home/storico-articoli/20096-disabilita-dal-1-gennaio-2027-riforma-a-regime-in-tutta-italia
+END:VEVENT
+BEGIN:VEVENT
 UID:ea884f43c8e2a0c7-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Codice tributario: sul testo la parola passa a professionisti  imprese  università
 DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/codice-tributario-testo-novita-normativa-fiscale-consultazione
 END:VEVENT
 BEGIN:VEVENT
-UID:a3fd5ddb760a5377-20270101@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ Cedolare secca  la semplificazione che non c’è nella Manovra 2027: cosa cambia davvero sulla raccomandata
-DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/cedolare-secca-manovra-2027-raccomandata-cosa-cambia
-END:VEVENT
-BEGIN:VEVENT
 UID:8b284a6a4af9c463-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Il costo della seconda opportunità: contributo unificato e imposta di registro nell’esdebitazione. Luigi Benigno Leggi.
 DESCRIPTION:dal 01/01/2027 – Crisi d'impresa e curatori https://www.ilcaso.it/articolo/2452?Il-costo-della-seconda-opportunit%C3%A0%3A-contributo-unificato-e-imposta-di-registro-nell%E2%80%99esdebitazione
 END:VEVENT
 BEGIN:VEVENT
 UID:84d52981e91bfde9-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Bonus casa in condominio: non serve più pagare tutto entro il 2026
 DESCRIPTION:dal 01/01/2027 – La Legge per Tutti https://www.laleggepertutti.it/859627_bonus-casa-in-condominio-non-serve-piu-pagare-tutto-entro-il-2026
 END:VEVENT
 BEGIN:VEVENT
 UID:84fa9b6f78d0e49e-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Pompe di calore e geotermia verso il reinserimento nell’ecobonus
 DESCRIPTION:dal 01/01/2027 – Edilportale https://www.edilportale.com/news/2026/12/normativa/pompe-di-calore-e-geotermia-verso-il-reinserimento-nell-ecobonus_113310_15.html
 END:VEVENT
 BEGIN:VEVENT
 UID:f61258e236f01aeb-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Il tasso d’interesse raddoppia: ravvedimento operoso più caro
 DESCRIPTION:dal 01/01/2027 – ItaliaOggi: fisco e lavoro https://www.italiaoggi.it/diritto-e-fisco/fisco/il-tasso-dinteresse-raddoppia-ravvedimento-operoso-piu-caro-j5f4k98b
 END:VEVENT
 BEGIN:VEVENT
 UID:87aafa2d37075b67-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Sezioni stralcio delle Conservatorie  nuove aperture in Campania e Veneto
 DESCRIPTION:dal 01/01/2027 – Fisco Oggi (rivista Agenzia Entrate) https://www.fiscooggi.it/portale/-/sezioni-stralcio-delle-conservatorie-nuove-aperture-in-campania-e-veneto
 END:VEVENT
 BEGIN:VEVENT
 UID:97b5d93adfcc6f75-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Proroga del termine di presentazione di manifestazioni di interesse per la nomina dell'Organismo per la parità
 DESCRIPTION:a partire dal 01/01/2027 – Camera e Senato (disegni di legge) https://comunicazione.camera.it/archivio-prima-pagina/19-64959
 END:VEVENT
 BEGIN:VEVENT
 UID:ebd4215a6550bbd8-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ AGENZIA DELLE ENTRATE-RISCOSSIONE Cartella di pagamento Disponibile online la guida alla cartella di pagamento: un valido supporto per comprendere le 
 DESCRIPTION:dal 01/01/2027 – Agenzia Entrate-Riscossione https://www.agenziaentrateriscossione.gov.it/it/la-guida-alla-cartella-di-pagamento/
 END:VEVENT
 BEGIN:VEVENT
 UID:e81a1a97731a6c79-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ IMU: mercoledì 16 dicembre la scadenza per il saldo 2026
 DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-717-imu_16_dicembre_la_scadenza_per_il_saldo_2026
 END:VEVENT
 BEGIN:VEVENT
 UID:9a3580b5a721735b-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Aiuti di Stato: dall’UE arriva il nuovo regolamento generale di esenzione per categoria
 DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/Aiuti-di-Stato-ue-regolamento-generale-esenzione-categoria-gber
 END:VEVENT
 BEGIN:VEVENT
 UID:ddfe24e42b67bbc0-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Via alla campagna RED 2026  va presentato entro il 1 marzo 2027
 DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-716-via_alla_campagna_red_2026_va_presentato_entro_il_1_marzo_2027
 END:VEVENT
 BEGIN:VEVENT
 UID:f9e87e6712f996a6-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Chiusa la campagna 730 2026  oltre 2.5 milioni di pratiche elaborate al Caf CISL
 DESCRIPTION:dal 01/01/2027 – CAF CISL https://www.cafcisl.it/it-schede-713-chiusa_la_campagna_730_2026_oltre_2_5_milioni_di_pratiche_elaborate_al_caf_cisl
 END:VEVENT
 BEGIN:VEVENT
 UID:61cd1dc55be2ff3e-20270101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:⏰ Dossier Iva  nuove regole per l'era digitale. Le novità in vigore dal 2027 16 dicembre 2026
 DESCRIPTION:dal 01/01/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/iva-nuove-regole-per-l-era-digitale.-le-novit%C3%A0-in-vigore-dal-2027
 END:VEVENT
 BEGIN:VEVENT
-UID:f73b5d914729b52f-20270101@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:⏰ IMU 2026  sanzione al minimo per chi paga entro il 30 dicembre: come funziona il ravvedimento sprint
-DESCRIPTION:dal 01/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/imu-2026-sanzione-ravvedimento-sprint-scadenza
+UID:07810fa474a3b651-20270107@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270107
+SUMMARY:⏰ Sanzioni alla Russia le novit del XXII pacchetto UE e i controlli per le imprese
+DESCRIPTION:dal 07/01/2027 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17583-sanzioni-alla-russia-le-novita-del-xxii-pacchetto-ue-e-i-controlli-per-le-imprese.html
 END:VEVENT
 BEGIN:VEVENT
 UID:aaac7ddeb15b21ae-20270115@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270115
 SUMMARY:⏰ Enti locali  100 milioni per la progettazione di opere pubbliche  richieste a gennaio
 DESCRIPTION:entro il 15/01/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/enti-locali-e-pa/enti-locali-100-milioni-per-la-progettazione-di-opere-pubbliche-richieste-a-gennaio-vkdim0sj
 END:VEVENT
 BEGIN:VEVENT
 UID:e9ebfaabd9576222-20270127@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270127
 SUMMARY:⏰ Le migliori carte prepagate senza conto corrente del 2027
 DESCRIPTION:entro il 27/01/2027 – Agenda Digitale e Wired Italia https://www.agendadigitale.eu/cittadinanza-digitale/pagamenti-digitali/le-migliori-carte-prepagate-senza-conto-corrente/
 END:VEVENT
 BEGIN:VEVENT
 UID:d8a0e20527b4e7d6-20270129@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270129
 SUMMARY:⏰ Comune di Vicenza  sei opportunità di lavoro tra concorsi  mobilità e interpello
 DESCRIPTION:a partire dal 29/01/2027 – Città di Vicenza https://www.comune.vicenza.it/openpa/object/20598
 END:VEVENT
 BEGIN:VEVENT
+UID:07810fa474a3b651-20270130@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:⏰ Sanzioni alla Russia le novit del XXII pacchetto UE e i controlli per le imprese
+DESCRIPTION:dal 30/01/2027 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17583-sanzioni-alla-russia-le-novita-del-xxii-pacchetto-ue-e-i-controlli-per-le-imprese.html
+END:VEVENT
+BEGIN:VEVENT
 UID:b19817c61005bfee-20270130@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270130
 SUMMARY:⏰ Assicurazioni  stop a riscatti delle polizze vita e ai bonus ai manager coi conti in rosso
 DESCRIPTION:dal 30/01/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/diritto-e-impresa/assicurazioni-stop-a-riscatti-delle-polizze-vita-e-ai-bonus-ai-manager-coi-conti-in-rosso-dor7iu88
 END:VEVENT
 BEGIN:VEVENT
+UID:ff32b99daff87662-20270131@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270131
+SUMMARY:⏰ Milleproroghe 2027  carta d’identità cartacea e multe: tutte le novità in arrivo
+DESCRIPTION:dal 31/01/2027 – QuiFinanza https://quifinanza.it/info-utili/milleproroghe-2027-carta-identita-cartacea-multe/1028546/
+END:VEVENT
+BEGIN:VEVENT
 UID:ea884f43c8e2a0c7-20270131@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:⏰ Codice tributario: sul testo la parola passa a professionisti  imprese  università
 DESCRIPTION:fino al 31/01/2027 – Informazione Fiscale https://www.informazionefiscale.it/codice-tributario-testo-novita-normativa-fiscale-consultazione
 END:VEVENT
 BEGIN:VEVENT
 UID:597dbdb8bf9c1d06-20270131@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:⏰ Nuovo codice tributario  in consultazione fino al 31 gennaio
 DESCRIPTION:entro il 31/01/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/nuovo-codice-tributario-in-consultazione-fino-al-31-gennaio
 END:VEVENT
 BEGIN:VEVENT
 UID:670468ac75c35e8a-20270205@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270205
 SUMMARY:⏰ Pagamento pensioni in Brasile: cambio gestore da marzo 2027
 DESCRIPTION:entro il 05/02/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.pagamento-pensioni-in-brasile-cambio-gestore-da-marzo-2027.html
 END:VEVENT
 BEGIN:VEVENT
 UID:bc13a7aaf00c1c24-20270228@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270228
 SUMMARY:⏰ Rottamazione-quinquies degli enti  domande entro il 15 dicembre
 DESCRIPTION:entro il 28/02/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-degli-enti-domande-entro-il-15-dicembre
 END:VEVENT
 BEGIN:VEVENT
 UID:075f48b0a0d6143f-20270228@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270228
 SUMMARY:⏰ Al via la Rottamazione quinquies enti  sul sito di AdeR tutti i servizi
 DESCRIPTION:entro il 28/02/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-enti-al-via-sul-sito-di-ader-tutti-i-servizi
 END:VEVENT
 BEGIN:VEVENT
 UID:c7b1a2a0f6744180-20270228@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270228
 SUMMARY:⏰ Rottamazione-quinquies entrate locali: l’elenco degli enti che hanno aderito
 DESCRIPTION:entro il 28/02/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-entrate-locali-l-elenco-degli-enti-che-hanno-aderito
 END:VEVENT
 BEGIN:VEVENT
 UID:670468ac75c35e8a-20270301@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270301
 SUMMARY:⏰ Pagamento pensioni in Brasile: cambio gestore da marzo 2027
 DESCRIPTION:a partire dal 01/03/2027 – INPS: ISEE, pensioni e prestazioni https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.11.pagamento-pensioni-in-brasile-cambio-gestore-da-marzo-2027.html
 END:VEVENT
 BEGIN:VEVENT
 UID:ddfe24e42b67bbc0-20270301@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270301
 SUMMARY:⏰ Via alla campagna RED 2026  va presentato entro il 1 marzo 2027
 DESCRIPTION:entro il 01/03/2027 – CAF CISL https://www.cafcisl.it/it-schede-716-via_alla_campagna_red_2026_va_presentato_entro_il_1_marzo_2027
 END:VEVENT
 BEGIN:VEVENT
 UID:e9ebfaabd9576222-20270315@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270315
 SUMMARY:⏰ Le migliori carte prepagate senza conto corrente del 2027
 DESCRIPTION:fino al 15/03/2027 – Agenda Digitale e Wired Italia https://www.agendadigitale.eu/cittadinanza-digitale/pagamenti-digitali/le-migliori-carte-prepagate-senza-conto-corrente/
 END:VEVENT
 BEGIN:VEVENT
+UID:07810fa474a3b651-20270319@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270319
+SUMMARY:⏰ Sanzioni alla Russia le novit del XXII pacchetto UE e i controlli per le imprese
+DESCRIPTION:fino al 19/03/2027 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17583-sanzioni-alla-russia-le-novita-del-xxii-pacchetto-ue-e-i-controlli-per-le-imprese.html
+END:VEVENT
+BEGIN:VEVENT
 UID:39d1765717280407-20270331@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270331
 SUMMARY:⏰ Rottamazione quinquies dei tributi locali: dal 16 ottobre al 15 dicembre 2026 puoi presentare la domanda
 DESCRIPTION:entro il 31/03/2027 – CAF CISL https://www.cafcisl.it/it-schede-714-rottamazione_quinquies_tributi_locali_domande_16_ottobre_15_dicembre_2026
 END:VEVENT
 BEGIN:VEVENT
 UID:bc13a7aaf00c1c24-20270331@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270331
 SUMMARY:⏰ Rottamazione-quinquies degli enti  domande entro il 15 dicembre
 DESCRIPTION:entro il 31/03/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-degli-enti-domande-entro-il-15-dicembre
 END:VEVENT
 BEGIN:VEVENT
 UID:075f48b0a0d6143f-20270331@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270331
 SUMMARY:⏰ Al via la Rottamazione quinquies enti  sul sito di AdeR tutti i servizi
 DESCRIPTION:entro il 31/03/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-enti-al-via-sul-sito-di-ader-tutti-i-servizi
 END:VEVENT
 BEGIN:VEVENT
 UID:c7b1a2a0f6744180-20270331@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270331
 SUMMARY:⏰ Rottamazione-quinquies entrate locali: l’elenco degli enti che hanno aderito
 DESCRIPTION:entro il 31/03/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/rottamazione-quinquies-entrate-locali-l-elenco-degli-enti-che-hanno-aderito
 END:VEVENT
 BEGIN:VEVENT
+UID:1bc04bc565f700f5-20270401@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270401
+SUMMARY:⏰ Il giurista d'impresa tra innovazione digitale e intelligenza artificiale
+DESCRIPTION:dal 01/04/2027 – Teknoring https://formazione.ipsoa.it:443/corsoonline/737661/master-online-il-giurista-d-impresa-nell-era-digitale?utm_source=ipsoa.it&utm_medium=referral&utm_campaign=shoplist formazione
+END:VEVENT
+BEGIN:VEVENT
+UID:4b506743de1cd3d8-20270406@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20270406
+SUMMARY:⏰ Ai per controller: trasformare i dati in decisioni
+DESCRIPTION:dal 06/04/2027 – Teknoring https://formazione.ipsoa.it:443/corsoonline/812710/ai-per-controller-trasformare-i-dati-in-decisioni?utm_source=ipsoa.it&utm_medium=referral&utm_campaign=shoplist formazione
+END:VEVENT
+BEGIN:VEVENT
 UID:01aec310c0ea604b-20270415@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270415
 SUMMARY:⏰ Transizione 5.0  al via le domande per le imprese escluse
 DESCRIPTION:fino al 15/04/2027 – Consulenti del Lavoro https://www.consulentidellavoro.it/home/storico-articoli/20094-transizione-5-0-al-via-le-domande-per-le-imprese-escluse
 END:VEVENT
 BEGIN:VEVENT
-UID:9c0367fc4058505a-20270415@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20270415
-SUMMARY:⏰ Transizione 5.0  al via le richieste di erogazione del contributo per le imprese escluse dal credito d’imposta
-DESCRIPTION:entro il 15/04/2027 – Fiscal Focus https://www.fiscal-focus.it/informa/informa-piu/imprese/transizione-5-0-al-via-le-richieste-di-erogazione-del-contributo-per-le-imprese-escluse-dal-credito-d-imposta,3,191305
-END:VEVENT
-BEGIN:VEVENT
 UID:4949683ddcb98735-20270423@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270423
 SUMMARY:⏰ L'IA custodisce il sapere  la formazione lo governa: il seminario di Palermo
 DESCRIPTION:entro il 23/04/2027 – Collegio Geometri Caserta https://www.cng.it/web/guest/dettaglionotizie/-/asset_publisher/5xXCrPteqBpy/content/l-ia-custodisce-il-sapere-la-formazione-lo-governa-il-seminario-di-palermo?p_r_p_assetEntryId=1028702&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_5xXCrPteqBpy_type=content&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_5xXCrPteqBpy_urlTitle=l-ia-custodisce-il-sapere-la-formazione-lo-governa-il-seminario-di-palermo&_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_5xXCrPteqBpy_redirect=https%3A%2F%2Fwww.cng.it%2Fweb%2Fguest%2Fhomepage%3Fp_p_id%3Dcom_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_5xXCrPteqBpy%26p_p_lifecycle%3D0%26p_p_state%3Dnormal%26p_p_mode%3Dview%26p_r_p_assetEntryId%3D1028702%26_com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_5xXCrPteqBpy_cur%3D0%26p_r_p_resetCur%3Dfalse
 END:VEVENT
 BEGIN:VEVENT
 UID:56476086c77d15af-20270609@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20270609
 SUMMARY:⏰ Il Senato approva la legge di delegazione europea. Dal bugiardino elettronico al lavoro forzato  tutte le novità
 DESCRIPTION:dal 09/06/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/lavoro-e-previdenza/il-senato-approva-la-legge-di-delegazione-europea-dal-bugiardino-elettronico-al-lavoro-forzato-tutte-le-novita-f2unyyal
 END:VEVENT
 BEGIN:VEVENT
-UID:8a66a306f8d14933-20270701@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20270701
-SUMMARY:⏰ Rifiuti di plastica: pubblicato il regolamento sui criteri per la cessazione della qualifica di rifiuto
-DESCRIPTION:dal 01/07/2027 – Teknoring https://www.ipsoa.it/documents/quotidiano/2026/12/17/rifiuti-plastica-pubblicato-regolamento-criteri-cessazione-qualifica-rifiuto
-END:VEVENT
-BEGIN:VEVENT
-UID:840c6aac84756e7c-20270701@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20270701
-SUMMARY:⏰ Singapore ridisegna il Fisco e accelera sull’innovazione
-DESCRIPTION:a partire dal 01/07/2027 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/singapore-ridisegna-il-fisco-e-accelera-sull-innovazione
-END:VEVENT
-BEGIN:VEVENT
 UID:acec7a41c2278fd8-20271110@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20271110
 SUMMARY:⏰ Regione Lazio: aperto il bando «Giovani Attività Professionali 2026»
 DESCRIPTION:fino al 10/11/2027 – Periti Agrari https://www.peritiagrari.it/area-comunicazione/notizie-dai-territoriali/1436-regione-lazio-aperto-il-bando-«giovani-attività-professionali-2026».html
 END:VEVENT
 BEGIN:VEVENT
 UID:56476086c77d15af-20271214@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20271214
 SUMMARY:⏰ Il Senato approva la legge di delegazione europea. Dal bugiardino elettronico al lavoro forzato  tutte le novità
 DESCRIPTION:dal 14/12/2027 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/lavoro-e-previdenza/il-senato-approva-la-legge-di-delegazione-europea-dal-bugiardino-elettronico-al-lavoro-forzato-tutte-le-novita-f2unyyal
 END:VEVENT
 BEGIN:VEVENT
+UID:ff32b99daff87662-20271231@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20271231
+SUMMARY:⏰ Milleproroghe 2027  carta d’identità cartacea e multe: tutte le novità in arrivo
+DESCRIPTION:fino al 31/12/2027 – QuiFinanza https://quifinanza.it/info-utili/milleproroghe-2027-carta-identita-cartacea-multe/1028546/
+END:VEVENT
+BEGIN:VEVENT
+UID:ff32b99daff87662-20280101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20280101
+SUMMARY:⏰ Milleproroghe 2027  carta d’identità cartacea e multe: tutte le novità in arrivo
+DESCRIPTION:dal 01/01/2028 – QuiFinanza https://quifinanza.it/info-utili/milleproroghe-2027-carta-identita-cartacea-multe/1028546/
+END:VEVENT
+BEGIN:VEVENT
 UID:36623f81bbbe5fb9-20280101@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280101
 SUMMARY:⏰ Imprese ritenuta sui pagamenti verso il 3 cosa prevede la Manovra 2027 la Manovra 2027
 DESCRIPTION:dal 01/01/2028 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4949-imprese-ritenuta-sui-pagamenti-verso-il-3-cosa-prevede-la-manovra-2027.html
 END:VEVENT
 BEGIN:VEVENT
-UID:9af8c80f2a78000f-20280101@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20280101
-SUMMARY:⏰ Partite IVA ritenuta B2B al 3 dal 2032 con la Manovra 2027
-DESCRIPTION:dal 01/01/2028 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4949-partite-iva-ritenuta-b2b-al-3-dal-2032-con-la-manovra-2027.html
-END:VEVENT
-BEGIN:VEVENT
 UID:a8eefa1c866197b9-20280319@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280319
 SUMMARY:⏰ Controlli sui lavoratori e tutela del patrimonio aziendale: regole  limiti e strumenti operativi
 DESCRIPTION:fino al 19/03/2028 – Euroconference News https://www.euroconference.it/centro_studi_lavoro_e_previdenza/controlli_sui_lavoratori_e_tutela_del_patrimonio_aziendale_regole_limiti_e_strumenti_operativi
 END:VEVENT
 BEGIN:VEVENT
 UID:af3dc4e7191b99e4-20280319@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280319
 SUMMARY:⏰ Regolarità contributiva e verifica della congruità della manodopera in edilizia
 DESCRIPTION:fino al 19/03/2028 – Euroconference News https://www.euroconference.it/centro_studi_lavoro_e_previdenza/regolarita_contributiva_e_verifica_della_congruita_della_manodopera_in_edilizia
 END:VEVENT
 BEGIN:VEVENT
 UID:56476086c77d15af-20280601@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280601
 SUMMARY:⏰ Il Senato approva la legge di delegazione europea. Dal bugiardino elettronico al lavoro forzato  tutte le novità
 DESCRIPTION:entro il 01/06/2028 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/lavoro-e-previdenza/il-senato-approva-la-legge-di-delegazione-europea-dal-bugiardino-elettronico-al-lavoro-forzato-tutte-le-novita-f2unyyal
 END:VEVENT
 BEGIN:VEVENT
 UID:61cd1dc55be2ff3e-20280630@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280630
 SUMMARY:⏰ Dossier Iva  nuove regole per l'era digitale. Le novità in vigore dal 2027 16 dicembre 2026
 DESCRIPTION:fino al 30/06/2028 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/iva-nuove-regole-per-l-era-digitale.-le-novit%C3%A0-in-vigore-dal-2027
 END:VEVENT
 BEGIN:VEVENT
 UID:ce355d67f7197024-20280930@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280930
 SUMMARY:⏰ Iperammortamento  allo studio la proroga degli investimenti agevolabili al 30 giugno 2029
 DESCRIPTION:dal 30/09/2028 – Fiscal Focus https://www.fiscal-focus.it/informa/informa-piu/imprese/iperammortamento-allo-studio-la-proroga-degli-investimenti-agevolabili-al-30-giugno-2029,3,191369
 END:VEVENT
 BEGIN:VEVENT
 UID:c135c81eacf92c5d-20280930@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280930
 SUMMARY:⏰ Ore 09:06 - Iperammortamento  nove mesi in più per gli investimenti agevolabili
 DESCRIPTION:dal 30/09/2028 – Fiscal Focus https://www.fiscal-focus.it/news-24/ore-09-06-iperammortamento-nove-mesi-in-piu-per-gli-investimenti-agevolabili,3,191395
 END:VEVENT
 BEGIN:VEVENT
 UID:b0e9c87f4a5fa554-20280930@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20280930
 SUMMARY:⏰ Iperammortamento fino al 2029 proposta in legge di bilancio 2027
 DESCRIPTION:dal 30/09/2028 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4944-iperammortamento-fino-al-2029-proposta-in-legge-di-bilancio-2027.html
 END:VEVENT
 BEGIN:VEVENT
 UID:b0e9c87f4a5fa554-20281001@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20281001
 SUMMARY:⏰ Iperammortamento fino al 2029 proposta in legge di bilancio 2027
 DESCRIPTION:dal 01/10/2028 – Fisco e Tasse https://www.fiscoetasse.com/new-rassegna-stampa/4944-iperammortamento-fino-al-2029-proposta-in-legge-di-bilancio-2027.html
 END:VEVENT
 BEGIN:VEVENT
-UID:a5352a3c1c411944-20281115@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20281115
-SUMMARY:⏰ Iperammortamento 2026 gli adempimenti di fine anno per gestire il vantaggio fiscale
-DESCRIPTION:termine ultimo del 15/11/2028 – Fisco e Tasse https://www.fiscoetasse.com/approfondimenti/17575-iperammortamento-2026-gli-adempimenti-di-fine-anno-per-gestire-il-vantaggio-fiscale.html
-END:VEVENT
-BEGIN:VEVENT
-UID:8a66a306f8d14933-20290101@rassegna
-DTSTAMP:20261218T113321Z
-DTSTART;VALUE=DATE:20290101
-SUMMARY:⏰ Rifiuti di plastica: pubblicato il regolamento sui criteri per la cessazione della qualifica di rifiuto
-DESCRIPTION:entro il 01/01/2029 – Teknoring https://www.ipsoa.it/documents/quotidiano/2026/12/17/rifiuti-plastica-pubblicato-regolamento-criteri-cessazione-qualifica-rifiuto
-END:VEVENT
-BEGIN:VEVENT
 UID:61cd1dc55be2ff3e-20290630@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20290630
 SUMMARY:⏰ Dossier Iva  nuove regole per l'era digitale. Le novità in vigore dal 2027 16 dicembre 2026
 DESCRIPTION:dal 30/06/2029 – Fisco Oggi (rivista del Fisco) https://www.fiscooggi.it/portale/-/iva-nuove-regole-per-l-era-digitale.-le-novit%C3%A0-in-vigore-dal-2027
 END:VEVENT
 BEGIN:VEVENT
 UID:e9ebfaabd9576222-20301231@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20301231
 SUMMARY:⏰ Le migliori carte prepagate senza conto corrente del 2027
 DESCRIPTION:fino al 31/12/2030 – Agenda Digitale e Wired Italia https://www.agendadigitale.eu/cittadinanza-digitale/pagamenti-digitali/le-migliori-carte-prepagate-senza-conto-corrente/
 END:VEVENT
 BEGIN:VEVENT
 UID:56476086c77d15af-20311224@rassegna
-DTSTAMP:20261218T113321Z
+DTSTAMP:20261218T165344Z
 DTSTART;VALUE=DATE:20311224
 SUMMARY:⏰ Il Senato approva la legge di delegazione europea. Dal bugiardino elettronico al lavoro forzato  tutte le novità
 DESCRIPTION:dal 24/12/2031 – ItaliaOggi (fisco e casa) https://www.italiaoggi.it/diritto-e-fisco/lavoro-e-previdenza/il-senato-approva-la-legge-di-delegazione-europea-dal-bugiardino-elettronico-al-lavoro-forzato-tutte-le-novita-f2unyyal
+END:VEVENT
+BEGIN:VEVENT
+UID:eaa639046f28b05b-20320101@rassegna
+DTSTAMP:20261218T165344Z
+DTSTART;VALUE=DATE:20320101
+SUMMARY:⏰ TFR: verso nuove soglie per il versamento al fondo tesoreria INPS
+DESCRIPTION:dal 01/01/2032 – Informazione Fiscale https://www.informazionefiscale.it/TFR-fondo-tesoreria-INPS-novita-legge-bilancio-2027
 END:VEVENT
 END:VCALENDAR
