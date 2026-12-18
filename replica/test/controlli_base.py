@@ -26,7 +26,8 @@ for f in shell:
     if f in ("./",): continue
     ok((D / f).exists(), f"SHELL: {f} esiste")
 a = (D / "assistenti.js").read_text(encoding="utf-8"); w = (R / "replica" / "ponte-cloudflare.js").read_text(encoding="utf-8")
-ok(json.dumps(w, ensure_ascii=False) in a, "PONTE_CODICE in assistenti.js uguale a replica/ponte-cloudflare.js")
+pc = (D / "ponte-codice.js").read_text(encoding="utf-8")
+ok(json.dumps(w, ensure_ascii=False) in pc, "PONTE_CODICE in ponte-codice.js uguale a replica/ponte-cloudflare.js")
 for py in sorted((R / "scripts").glob("*.py")):
     try: py_compile.compile(str(py), doraise=True); bene = True
     except py_compile.PyCompileError as e: bene = False; print("   ", str(e)[:300])

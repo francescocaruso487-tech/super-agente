@@ -5,6 +5,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  document.addEventListener("change", (e) => { const t = e.target.closest && e.target.closest("[data-gi-tetto]"); if (t && window.Locale) { window.Locale.impostaTetto(t.value); if (window.Registro) window.Registro.annota("tetto", "Tetto di spazio per i modelli IA: " + (+t.value ? t.value + " GB" : "nessuno")); } });
   const S = { dentro: {}, spazio: null, bat: null, m: {}, conferma: "", msg: "", caricato: false };
   const gb = (mb) => (mb / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 }) + " GB";
   const L = () => window.Locale;
@@ -60,6 +61,7 @@
       <p class="ass-nota">${l.webgpu() ? "✅ Questo telefono può farle girare." : "⚠️ Questo browser non supporta ancora la scheda grafica per le IA: i modelli grandi non partono."}
         ${S.bat ? ` Batteria ${S.bat.livello}%${S.bat.carica ? " (in carica)" : ""}.` : ""}${sp && sp.quota ? ` L'app occupa ${(sp.usato / 1073741824).toLocaleString("it-IT", { maximumFractionDigits: 1 })} GB su ${Math.round(sp.quota / 1073741824)} GB disponibili${sp.fisso ? ", dati protetti" : ""}.` : ""}</p>
       ${sp && sp.det ? `<p class="ass-nota">📦 <b>Dove va lo spazio:</b> ${[["indexedDB", "documenti, pratiche e Biblioteca"], ["caches", "mappe, voci e file dell'app"], ["serviceWorkerRegistrations", "motore dell'app"], ["fileSystem", "modelli e voci"]].filter(([k]) => sp.det[k] > 1048576).map(([k, n]) => `${n}: ${(sp.det[k] / 1048576).toLocaleString("it-IT", { maximumFractionDigits: 0 })} MB`).join(" · ") || "poco, meno di 1 MB per voce"}</p>` : ""}
+      <label class="ass-campo"><small>💾 Spazio massimo per i modelli IA sul telefono</small><select class="ass-in" data-gi-tetto aria-label="Spazio massimo per i modelli IA">${[[0, "Nessun tetto"], [4, "4 GB"], [8, "8 GB"], [12, "12 GB"], [20, "20 GB"], [40, "40 GB"]].map(([g, n]) => `<option value="${g}"${(l.tetto ? l.tetto() : 0) === g ? " selected" : ""}>${n}</option>`).join("")}</select><small class="ass-nota">Se un modello nuovo farebbe superare il tetto, non lo scarico e ti dico cosa togliere.</small></label>
       ${window.VocePiper && window.VocePiper.installata() ? `<div class="ass-az"><button class="mini" data-gi-piperrim>Rimuovi la voce migliore (libera ~60 MB)</button></div>` : ""}
       <label class="ass-chk"><input type="checkbox" data-gi-scheda${localStorage.getItem("ass_scheda") === "1" ? " checked" : ""}> Risposte a scheda fissa (breve · norma · rischi · prossimo passo · non verificato) nella chat con le IA gratuite</label>
       ${window.NativoApk && window.NativoApk.nativo ? `<div class="ass-az" style="flex-direction:column;align-items:stretch"><small class="ass-nota">📲 App Android: versione nativa <b>${esc(localStorage.getItem("apk_mio") || "?")}</b>${localStorage.getItem("apk_ult") ? ` · ultima pubblicata <b>${esc(localStorage.getItem("apk_ult"))}</b>` : ""}. Le novità dell'app arrivano da sole; l'APK nuovo serve solo per le parti native.</small><div class="ass-az"><button class="mini on" data-gi-apk>🔄 Controlla se c'è un nuovo APK</button>${window.NativoApk.nuovoApk() ? `<button class="mini" data-gi-apkscarica>⬇️ Scarica il guscio ${esc(String(window.NativoApk.nuovoApk().n))}</button>` : ""}</div></div>` : ""}
@@ -115,7 +117,7 @@
         const avv = [wifi === false || c.saveData ? "⚠️ Non sei sul Wi-Fi: userai i dati del telefono." : wifi ? "Sei sul Wi-Fi." : "Meglio con il Wi-Fi.", libero != null ? (libero < x.mb * 1.2 ? `⚠️ Spazio libero stimato ${Math.round(libero)} MB: potrebbe non bastare.` : `Spazio libero stimato: ${gb(libero)}.`) : "", S.bat && !S.bat.carica && S.bat.livello < 30 ? `⚠️ Batteria al ${S.bat.livello}%: collega il caricatore.` : ""].filter(Boolean).join("\n");
         if (!(await window.Popup.conferma({ icona: "⬇️", titolo: `Scaricare ${x.nome}?`, testo: `Pesa circa ${gb(x.mb)}. Resta nel telefono e funziona anche senza rete.\n${avv}`, ok: "Scarica e usa" }))) return;
       }
-      try { await l.scegli(id); localStorage.setItem("loc_grande", "1"); S.m[id] = S.dentro[id] ? "Metto in uso…" : "Scarico il modello (può volerci qualche minuto)…"; render();
+      try { await l.controllaTetto(id); await l.scegli(id); localStorage.setItem("loc_grande", "1"); S.m[id] = S.dentro[id] ? "Metto in uso…" : "Scarico il modello (può volerci qualche minuto)…"; render();
         const t = setInterval(render, 1500);
         try { await l.prepara("grande", (st) => { S.m[id] = st; }); l.attiva(id, true); l.segnaVersione(id); S.m[id] = "✅ Scaricato e attivo"; nota(`IA sul telefono: scaricato e attivo ${x ? x.nome : id}`); } finally { clearInterval(t); }
       } catch (err) { S.m[id] = "⚠️ " + (err && err.message ? err.message : err); }

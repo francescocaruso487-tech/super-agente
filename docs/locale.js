@@ -92,7 +92,16 @@
     } } } };
     ls("loc_grande_mod", id); CARICATO = id; return eng;
   }
+  // v420: tetto di spazio per i modelli sul telefono (0 = nessun tetto). Un modello già scaricato non conta come «nuovo».
+  const tettoGB = () => +ls("loc_tetto_gb") || 0;
+  async function controllaTetto(id) {
+    const t = tettoGB(); if (!t) return; const x = CAT.find((y) => y.id === id) || {}; if (!x.mb || x.nano) return;
+    const dentro = await inMemoria(); if (dentro[id]) return;
+    const usati = CAT.reduce((n, y) => n + (dentro[y.id] && !y.nano ? y.mb || 0 : 0), 0);
+    if (usati + x.mb > t * 1024) throw new Error(`il tetto di spazio (${t} GB) non basta: i modelli sul telefono occupano già ${(usati / 1024).toFixed(1)} GB e questo ne chiede ${(x.mb / 1024).toFixed(1)}. Alza il tetto o togli un modello nel Gestore IA.`);
+  }
   async function preparaGrande(onStato) {
+    await controllaTetto(FORZ || scelto());
     { const ids = FORZ || scelto(); if (eSF(ids)) { const e = await preparaGguf(ids, onStato); return e; } }
     { const ids = FORZ || scelto(); if (eNano(ids)) return preparaNano(onStato); }
     if (!haWebGPU()) throw new Error("questo browser non ha WebGPU (serve Chrome aggiornato)");
@@ -322,7 +331,7 @@
     const ce = await caches.has("webllm/model");
     if (!ce) { ls("loc_mancanti", JSON.stringify(segnati)); if (window.Popup && Popup.toast) Popup.toast("Il telefono ha tolto " + segnati.length + " modello/i locale/i: vai in Gestore IA per riscaricarli (non lo faccio da solo)."); } else ls("loc_mancanti", "[]");
   } catch (e) { /* ok */ } }, 20000);
-  window.Locale = { ferma, memoriaCaricata, tocca, _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
+  window.Locale = { tetto: tettoGB, impostaTetto: (g) => ls("loc_tetto_gb", String(Math.max(0, +g || 0))), controllaTetto, ferma, memoriaCaricata, tocca, _motoreFinto: (eng, id) => { P.grande = eng; CARICATO = id; ls("loc_grande_mod", id); }, M, prepara, attivo, vettoriBiblio, webgpu: haWebGPU, pronta: () => attivo("grande") && (haWebGPU() || eNano(scelto())), abbina, genera, sim: (k) => SIM[k] || null, stato: (chi) => stato[chi] || (attivo(chi) ? "✅ Scaricato" : ""),
     cat: CAT, attivi, eAttivo, attiva, versNuova, segnaVersione, candidati, sceltaPerCompito, generaModo, ruoloDi: ruolo, scelto: () => ls("loc_grande_mod") || scelto() || M.grande.id, nomeMod, scegli, inMemoria, elimina, provaVelocita, banco, spazio, tieni, batteria, puoLavorare,
     staffetta: { ruoli: RUOLI, ruolo, attiva: staffAttiva, imposta: (v) => ls("loc_staff", v ? "1" : "0"), ultimo: () => ULT, caricato: () => CARICATO } };
 })();

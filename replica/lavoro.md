@@ -1552,3 +1552,6 @@ Nuovo pronto.js: controllo offline (app, mappe, IA, voce, Biblioteca, backup, sp
 
 ## v419 — 18/12/2026 — Sicurezza: testi trappola, permessi dei tecnici, audit librerie
 Difesa dai testi trappola estesa a Biblioteca e Worker; permessi per singolo tecnico nel Registro (colleghi, lavoro da solo, bozze); audit settimanale delle librerie (scripts/audit_librerie.py + workflow) con esito nel Registro. Prove permessi_difesa.py, difesa_ponte.mjs. Revisione separata saltata.
+
+## v420 — 18/12/2026 — Tetto di spazio IA e assistenti.js più leggero
+Tetto di spazio per i modelli IA (Gestore IA, Locale.controllaTetto, prova tetto_spazio.py); il codice del ponte (150 kB) esce da assistenti.js in ponte-codice.js e si carica solo al tasto «copia il codice»; controlli_base aggiornato. Suite completa 240/240. Revisione separata saltata.
