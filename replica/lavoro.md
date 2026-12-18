@@ -1498,3 +1498,6 @@ Lettore proprio di Word, Excel, PowerPoint, OpenDocument, RTF ed EPUB nella Bibl
 
 ## v401 — 18/12/2026 — Nuovi tecnici, scheda di ogni risposta, guasti delle IA, appunti veloci
 Tre nuovi tecnici (controllore delle prove, coordinatore dei tempi, revisore computi e disegni); scheda Come è nata questa risposta; il Worker ricorda le IA che hanno dato errore e le lascia riposare 3 minuti; consumi per tecnico e per pratica; Appunti veloci fissabili. Il Worker cambia: PONTE_CODICE aggiornato. Revisione separata saltata per risparmiare richieste.
+
+## v402 — 18/12/2026 — Accessibilità e casi limite
+Controllo accessibilità con axe-core: nomi ai campi dei pannelli nuovi, settori come gruppo, contrasto dei testi piccoli; prova dei casi limite (testi lunghi con emoji, doppio tocco, tastiera, due schede); prova altro_hub aggiornata a 50 righe. Revisione separata saltata per risparmiare richieste.

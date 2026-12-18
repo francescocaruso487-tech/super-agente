@@ -1932,3 +1932,6 @@ html:not(.ed-on) .hm-barra-wd,html:not(.ed-on) #btn-qui,html:not(.ed-on) [data-h
 #btn-ed .ed-pt{position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--muted,#999);opacity:.6}
 #btn-ed.on .ed-pt{background:var(--accent,#2f6fed);opacity:1}
 #btn-ed.on::before{background:color-mix(in srgb,var(--accent,#2f6fed) 22%,transparent);opacity:1}
+
+/* v401 contrasto: testi piccoli sui riquadri tinti un po' più scuri (WCAG AA 4.5:1) */
+html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:color-mix(in srgb,currentColor 72%,#000)}

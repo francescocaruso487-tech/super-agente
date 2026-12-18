@@ -458,3 +458,7 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 ### v401 (18/12) — Blocchi 5 e 6 (IA e tecnici, interfaccia)
 - FATTO: 3 nuovi tecnici (Controllore delle prove, Coordinatore dei tempi, Revisore di computi e disegni) con fonti e icone; scheda «Come è nata questa risposta» (chi, dove, tempo, web, ricontrollo); memoria dei guasti nel Worker (IA con 429/5xx/tempo scaduto riposa 3 min, se nessuna risponde si riprovano tutte; prova `worker/salute_ia.mjs`); consumi per tecnico e per pratica (dalle risposte salvate); Appunti veloci (`appunti-veloci.js`, salvataggio automatico, fissati in cima, spostabili in pratica, Tolti).
 - NON FATTO: catalogo gratuito al posto del modello fisso Requesty (non verificabile dal container); Home come centro di comando (la Home a riquadri esiste già, nessun cambio senza vederla sul telefono); azioni sul testo selezionato (da verificare).
+
+### v402 (18/12) — Blocco 7 Qualità (parte fatta)
+- FATTO: controllo accessibilità con axe-core sui pannelli nuovi e sulle schermate principali: nomi mancanti ai campi (note, appunti, file della mappa), gruppo dei settori senza ruolo sbagliato, contrasto dei testi piccoli sui riquadri tinti; prova `casi_limite.py` (testi lunghi con emoji, doppio tocco, tastiera, due schede); prova `altro_hub` aggiornata a 50 righe.
+- NON FATTO (da decidere con Francesco): Home più leggera (serve vederla sul telefono), riscrivere le 7 vecchie prove, Graphify, mappa dei percorsi con conteggio dei tocchi, ora legale.

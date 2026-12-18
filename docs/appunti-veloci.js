@@ -33,9 +33,9 @@
     const P = window.praticheTutte ? window.praticheTutte() : [];
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>Appunti veloci</b><button class="mini" data-av-x aria-label="Chiudi">✕</button></div>
       ${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}
-      <div class="bib-r"><textarea class="ass-in" rows="3" data-av-t placeholder="Scrivi o detta: si salva da solo, anche se chiudi">${esc(bozza())}</textarea><div class="ass-vbtn"><button class="mini ass-si" data-av-add>Salva l'appunto</button></div></div>
+      <div class="bib-r"><textarea class="ass-in" rows="3" data-av-t aria-label="Testo dell'appunto" placeholder="Scrivi o detta: si salva da solo, anche se chiudi">${esc(bozza())}</textarea><div class="ass-vbtn"><button class="mini ass-si" data-av-add>Salva l'appunto</button></div></div>
       ${ordinati().map((a) => `<div class="bib-r"><b>${a.fis ? "📌 " : ""}${new Date(a.d).toLocaleDateString("it-IT")}</b><p>${esc(a.t)}</p>
-        ${S.sposta === a.id ? `<select class="ass-in" data-av-pid><option value="">— scegli la pratica —</option>${P.map((p) => `<option value="${esc(p.id)}">${esc(p.titolo)}</option>`).join("")}</select>` : ""}
+        ${S.sposta === a.id ? `<select class="ass-in" data-av-pid aria-label="Pratica"><option value="">— scegli la pratica —</option>${P.map((p) => `<option value="${esc(p.id)}">${esc(p.titolo)}</option>`).join("")}</select>` : ""}
         <p><button class="mini" data-av-fis="${esc(a.id)}">${a.fis ? "Non fissare" : "Fissa in cima"}</button> <button class="mini" data-av-sp="${esc(a.id)}">Metti in una pratica</button> <button class="mini" data-av-via="${esc(a.id)}" aria-label="Togli l'appunto">Togli</button></p></div>`).join("") || `<p class="ass-nota">Nessun appunto.</p>`}</div>`;
   }
   function apri() { let o = $("#av-ov"); if (!o) { o = document.createElement("div"); o.id = "av-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Appunti veloci"); document.body.appendChild(o); } document.body.style.overflow = "hidden"; S.msg = ""; S.sposta = ""; render(); }

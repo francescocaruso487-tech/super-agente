@@ -58,18 +58,18 @@
   function render() {
     const o = $("#pn-ov"); if (!o) return;
     const P = pr(), L = note().filter((n) => !n.off && (!S.pid || n.pid === S.pid) && (!S.fil || (n.et || []).includes(S.fil)));
-    const sel = `<select class="ass-in" data-pn-pid><option value="">— tutte le pratiche —</option>${P.map((p) => `<option value="${esc(p.id)}"${S.pid === p.id ? " selected" : ""}>${esc(p.titolo)}</option>`).join("")}</select>`;
+    const sel = `<select class="ass-in" data-pn-pid aria-label="Pratica"><option value="">— tutte le pratiche —</option>${P.map((p) => `<option value="${esc(p.id)}"${S.pid === p.id ? " selected" : ""}>${esc(p.titolo)}</option>`).join("")}</select>`;
     let corpo;
     if (S.tab === "note") {
-      corpo = `<div class="bib-r"><b>Nuova nota</b>${sel}<textarea class="ass-in" rows="3" data-pn-t placeholder="Cosa devi ricordare (resta solo sul tuo telefono)">${esc(S.nuova.t)}</textarea>
+      corpo = `<div class="bib-r"><b>Nuova nota</b>${sel}<textarea class="ass-in" rows="3" data-pn-t aria-label="Testo della nota" placeholder="Cosa devi ricordare (resta solo sul tuo telefono)">${esc(S.nuova.t)}</textarea>
         <div class="ass-fr-l">${chips(S.nuova.et, "data-pn-etn")}</div><button class="mini ass-si" data-pn-add>Aggiungi la nota</button></div>
         <div class="ass-fr-l"><button class="chip${S.fil ? "" : " on"}" data-pn-fil="">Tutte</button>${ET.map((e) => `<button class="chip${S.fil === e ? " on" : ""}" data-pn-fil="${esc(e)}">${esc(e)} (${aperte(e).length})</button>`).join("")}</div>
         ${L.map((n) => `<div class="bib-r"><b>${n.ok ? "✓ " : ""}${esc(nomeP(n.pid))}</b> · ${new Date(n.d).toLocaleDateString("it-IT")}<p>${esc(n.t)}</p>
           <small class="ass-nota">${(n.et || []).map(esc).join(" · ")}</small><p><button class="mini" data-pn-ok="${esc(n.id)}">${n.ok ? "Riapri" : "Fatto"}</button> <button class="mini" data-pn-via="${esc(n.id)}" aria-label="Togli la nota">Togli</button></p></div>`).join("") || `<p class="ass-nota">Nessuna nota qui.</p>`}`;
     } else {
       const v = S.v || (S.v = { pid: S.pid, data: oggi(), part: "", odg: "", dec: "", az: "" }), V = verbali().filter((x) => !S.pid || x.pid === S.pid).slice(0, 8);
-      corpo = `<div class="bib-r"><b>Nuovo verbale</b><select class="ass-in" data-pn-vpid><option value="">— scegli la pratica —</option>${P.map((p) => `<option value="${esc(p.id)}"${v.pid === p.id ? " selected" : ""}>${esc(p.titolo)}</option>`).join("")}</select>
-        <input class="ass-in" type="date" data-pn-v="data" value="${esc(v.data)}"><input class="ass-in" data-pn-v="part" placeholder="Presenti" value="${esc(v.part)}"><input class="ass-in" data-pn-v="odg" placeholder="Ordine del giorno" value="${esc(v.odg)}">
+      corpo = `<div class="bib-r"><b>Nuovo verbale</b><select class="ass-in" data-pn-vpid aria-label="Pratica del verbale"><option value="">— scegli la pratica —</option>${P.map((p) => `<option value="${esc(p.id)}"${v.pid === p.id ? " selected" : ""}>${esc(p.titolo)}</option>`).join("")}</select>
+        <input class="ass-in" type="date" data-pn-v="data" aria-label="Data della riunione" value="${esc(v.data)}"><input class="ass-in" data-pn-v="part" placeholder="Presenti" value="${esc(v.part)}"><input class="ass-in" data-pn-v="odg" placeholder="Ordine del giorno" value="${esc(v.odg)}">
         <textarea class="ass-in" rows="3" data-pn-v="dec" placeholder="Decisioni prese">${esc(v.dec)}</textarea><textarea class="ass-in" rows="4" data-pn-v="az" placeholder="Chi fa cosa, una riga per azione (es. Rossi porta la firma entro venerdì)">${esc(v.az)}</textarea>
         <div class="ass-vbtn"><button class="mini ass-si" data-pn-vsalva>Salva nella pratica</button> <button class="mini" data-pn-vcopia>Copia il testo</button></div>
         <p class="ass-nota">Le decisioni entrano tra i fatti della pratica e ogni riga di «chi fa cosa» diventa un compito.</p></div>

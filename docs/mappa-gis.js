@@ -214,7 +214,7 @@
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>Fonti e file della mappa</b><button class="mini" data-gis-x aria-label="Chiudi">✕</button></div>
       ${S.msg ? `<p class="ass-nota">${esc(S.msg)}</p>` : ""}
       <h3 class="bib-h">File</h3><p class="ass-nota">Importa un file GPX, KML, GeoJSON o CSV (con colonne lat e lon). Resta sul telefono.</p>
-      <input class="ass-in" type="file" accept=".gpx,.kml,.geojson,.json,.csv" data-gis-file>
+      <input class="ass-in" type="file" accept=".gpx,.kml,.geojson,.json,.csv" data-gis-file aria-label="Scegli un file da importare">
       ${I.map((r) => `<div class="bib-r"><b>${esc(r.nome)}</b> · ${r.n} elementi <button class="mini" data-gis-impvia="${esc(r.id)}">Togli</button></div>`).join("")}
       <p><small class="ass-nota">Esporta quello che vedi sulla mappa:</small></p><div class="ass-vbtn">${Object.keys(FORMATI).map((k) => `<button class="mini" data-gis-exp="${k}">${FORMATI[k][0]}</button>`).join("")}</div>
       <h3 class="bib-h">Percorsi su strada</h3><p class="ass-nota">Il giro dei sopralluoghi si calcola con le strade vere. Serve una chiave gratuita (senza carta) di openrouteservice.org: la scrivi qui e resta sul telefono.</p>
