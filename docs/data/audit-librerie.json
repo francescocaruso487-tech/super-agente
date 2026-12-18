@@ -1,0 +1,126 @@
+{
+ "data": "2026-12-18T21:27:41Z",
+ "errore": "",
+ "pdf_senza_difesa": [],
+ "librerie": [
+  {
+   "nota": "La falla nota (PDF costruito ad arte) si evita con isEvalSupported:false: controllato qui sotto in ogni punto dove l'app apre un PDF.",
+   "nome": "PDF.js (lettura PDF)",
+   "npm": "pdfjs-dist",
+   "versione": "3.11.174",
+   "ultima": "6.5.438",
+   "vulnerabilita": [
+    {
+     "titolo": "PDF.js vulnerable to arbitrary JavaScript execution upon opening a malicious PDF",
+     "gravita": "high",
+     "versioni": "<=4.1.392",
+     "link": "https://github.com/advisories/GHSA-wgrm-67xf-hhpq"
+    }
+   ],
+   "indietro": true
+  },
+  {
+   "nota": "",
+   "nome": "pdf-lib (PDF)",
+   "npm": "pdf-lib",
+   "versione": "1.17.1",
+   "ultima": "1.17.1",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "OpenLayers (mappa)",
+   "npm": "ol",
+   "versione": "10.11.0",
+   "ultima": "10.11.0",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "proj4 (coordinate)",
+   "npm": "proj4",
+   "versione": "2.23.0",
+   "ultima": "2.23.0",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Le correzioni (0.19.3 e successive) esistono solo sul sito di SheetJS, non su npm. Rischio solo con un file Excel costruito ad arte: i file si leggono sul telefono e non vanno online.",
+   "nome": "SheetJS (Excel)",
+   "npm": "xlsx",
+   "versione": "0.18.5",
+   "ultima": "0.18.5",
+   "vulnerabilita": [
+    {
+     "titolo": "Prototype Pollution in sheetJS",
+     "gravita": "high",
+     "versioni": "<0.19.3",
+     "link": "https://github.com/advisories/GHSA-4r6h-8v6p-xvw6"
+    },
+    {
+     "titolo": "SheetJS Regular Expression Denial of Service (ReDoS)",
+     "gravita": "high",
+     "versioni": "<0.20.2",
+     "link": "https://github.com/advisories/GHSA-5pgg-2g8v-p4x9"
+    }
+   ],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "ONNX Runtime (voce Piper)",
+   "npm": "onnxruntime-web",
+   "versione": "1.18.0",
+   "ultima": "1.31.1",
+   "vulnerabilita": [],
+   "indietro": true
+  },
+  {
+   "nota": "",
+   "nome": "transformers.js (IA sul telefono)",
+   "npm": "@huggingface/transformers",
+   "versione": "4.3.2",
+   "ultima": "4.3.2",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "web-llm (IA sul telefono)",
+   "npm": "@mlc-ai/web-llm",
+   "versione": "0.2.89",
+   "ultima": "0.2.89",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "wllama (IA sul telefono)",
+   "npm": "@wllama/wllama",
+   "versione": "4.0.0",
+   "ultima": "4.1.0",
+   "vulnerabilita": [],
+   "indietro": true
+  },
+  {
+   "nota": "",
+   "nome": "Tesseract (lettura scansioni)",
+   "npm": "tesseract.js",
+   "versione": null,
+   "ultima": "7.0.0",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "web-ifc (modelli BIM)",
+   "npm": "web-ifc",
+   "versione": "0.0.81",
+   "ultima": "0.0.81",
+   "vulnerabilita": [],
+   "indietro": false
+  }
+ ]
+}
