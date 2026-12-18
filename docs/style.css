@@ -1975,3 +1975,4 @@ html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:
 /* v410 skill grafica da telefono: bersagli da toccare di almeno 44 px */
 #ma-ov .mini,#ma-ov .ass-in,#ma-ov select,#mu-ov .mu-t{min-height:44px}
 #ma-ov .mu-r{min-height:44px}
+#mu-torna{min-height:44px;margin:8px 13px}

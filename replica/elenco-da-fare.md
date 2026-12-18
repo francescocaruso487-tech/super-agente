@@ -489,3 +489,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 ## v410 — Mappa tappa 2 (attrezzi)
 - FATTO: bussola (ruota la mappa / nord in alto), unità di misura (m², are, ettari, acri, unità locale scelta da lui per il tomolo), coordinate (decimali, gradi, UTM, vai al punto, copia), condividi la misura, mappa Terreno e nomi dei luoghi sulla foto aerea, strati catasto Acque e Strade; tasti da 44 px (skill grafica da telefono). Prova mappa_attrezzi.py.
 - NON POSSIBILE: punti fiduciali (il servizio del catasto non ha quello strato). «Tavola per la perizia» resta la Tavola di inquadramento già esistente (esportare l'immagine dal catasto è bloccato dal browser).
+
+## v411 — Mappa: ritorno alla vista a strumenti
+- FATTO: dopo «com'era» (vista classica) compare «Torna alla vista a strumenti» senza riavviare l'app. Prova mappa_interruttori.py: ogni interruttore si accende e si spegne davvero.

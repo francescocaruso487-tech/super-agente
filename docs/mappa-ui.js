@@ -85,7 +85,7 @@
   let tPress = 0, lungo = false;
   function monta(el) {
     if (!el || $("#mu-bar")) return;
-    if (classica()) return;
+    if (classica()) { if (!$("#mu-torna")) { const t = document.createElement("button"); t.id = "mu-torna"; t.className = "mini"; t.setAttribute("data-mu-torna", ""); t.textContent = "Torna alla vista a strumenti"; const top = el.querySelector(".mp-top"); if (top && top.nextSibling) el.insertBefore(t, top.nextSibling); else el.appendChild(t); } return; }
     el.classList.add("mu");
     const bar = document.createElement("div"); bar.id = "mu-bar"; bar.className = "mu-bar";
     bar.innerHTML = [["strati", "Strati"], ["attrezzi", "Attrezzi"], ["qui", "Dove sono"], ["misura", "Misura"]].map(([k, n]) => `<button class="mu-b" data-mu-b="${k}" aria-label="${n}">${svg(k)}<span>${n}</span></button>`).join("");
@@ -104,6 +104,7 @@
     const sx = b("[data-mu-st]"); if (sx) { const k = sx.dataset.muSt, r = rapidi().slice(); const i = r.indexOf(k); if (i < 0) r.push(k); else r.splice(i, 1); W("mappa_rapidi", r); ridisegna(); striscia(); return; }
     const bb = b("[data-mu-b]");
     if (bb) { const k = bb.dataset.muB; if (k === "strati" || k === "attrezzi") { if (S.aperto === k) chiudi(); else apri(k); } else { chiudi(); const c = $(`#mappa-sheet [data-mp="${k}"]`); if (c) c.click(); } return; }
+    if (b("[data-mu-torna]")) { W("mappa_ui", "nuova"); const t = $("#mu-torna"); if (t) t.remove(); monta($("#mappa-sheet")); return; }
     if (!b("#mu-ov")) return;
     if (b("[data-mu-x]") || e.target.id === "mu-ov") { chiudi(); return; }
     const bs = b("[data-mu-base]"); if (bs) { W("mappa_base", bs.dataset.muBase); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); ridisegna(); return; }
@@ -113,7 +114,7 @@
     if (b("[data-mu-reset]")) { reset(); setTimeout(() => { ridisegna(); striscia(); }, 80); return; }
     const fn = b("[data-mu-fn]"); if (fn) { chiudi(); const A = window.MappaAttrezzi; if (A && A[fn.dataset.muFn]) A[fn.dataset.muFn](); return; }
     const az = b("[data-mu-az]"); if (az) { chiudi(); const c = $(`#mappa-sheet [data-mp="${az.dataset.muAz}"]`); if (c) c.click(); return; }
-    if (b("[data-mu-ui]")) { W("mappa_ui", "classica"); chiudi(); const m = $("#mappa-sheet"); if (m) m.classList.remove("mu"); const bar = $("#mu-bar"); if (bar) bar.remove(); const sp = $("#mu-strip"); if (sp) sp.remove(); }
+    if (b("[data-mu-ui]")) { W("mappa_ui", "classica"); chiudi(); const m = $("#mappa-sheet"); if (m) m.classList.remove("mu"); const bar = $("#mu-bar"); if (bar) bar.remove(); const sp = $("#mu-strip"); if (sp) sp.remove(); monta($("#mappa-sheet")); }
   });
   document.addEventListener("input", (e) => {
     const r = e.target.closest && e.target.closest("[data-mu-opa]"); if (!r) return;
