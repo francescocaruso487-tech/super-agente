@@ -177,6 +177,37 @@
     });
   }
 
+  // ---------- percorsi su strada (OpenRouteService, chiave gratuita senza carta, tenuta sul telefono) ----------
+  const ORS = "https://api.openrouteservice.org", KO = "ass_orskey";
+  async function ors(path, corpo) {
+    const k = localStorage.getItem(KO) || ""; if (!k) { const e = new Error("serve la chiave gratuita di OpenRouteService: scrivila nel pannello «Fonti e file»"); e.manca = true; throw e; }
+    let r; try { r = await fetch(ORS + path, { method: "POST", headers: { Authorization: k, "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); } catch (x) { throw new Error("OpenRouteService non si raggiunge (rete o blocco del browser)"); }
+    if (r.status === 401 || r.status === 403) throw new Error("la chiave di OpenRouteService non è valida"); if (r.status === 429) throw new Error("hai finito le richieste gratuite di oggi (limite del servizio)");
+    if (!r.ok) throw new Error("OpenRouteService non risponde (" + r.status + ")"); return r.json();
+  }
+  const stratoRoute = (nome, z, stile) => { if (!livelli[nome]) { const lay = new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: z, style: stile }); M.addLayer(lay); livelli[nome] = { lay, tipo: "calc", nome }; } return livelli[nome].lay.getSource(); };
+  const min = (s) => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`; };
+  // ordine con i tempi di guida veri: parte dal primo punto (la tua posizione) e va sempre alla tappa più vicina in minuti
+  function ordinaPerTempi(D) { const n = D.length, usato = [1], ord = [0]; while (ord.length < n) { const c = ord[ord.length - 1]; let b = -1; for (let j = 0; j < n; j++) if (!usato[j] && (b < 0 || D[c][j] < D[c][b])) b = j; usato[b] = 1; ord.push(b); } return ord; }
+  async function percorso(punti, opz = {}) {
+    if (!M) throw new Error("apri prima la mappa"); let P = punti.filter((p) => p && p.la != null && p.lo != null); if (P.length < 2) throw new Error("servono almeno due punti");
+    if (P.length > 12) throw new Error("massimo 12 tappe alla volta");
+    if (opz.ottimizza && P.length > 2) { const m = await ors("/v2/matrix/driving-car", { locations: P.map((p) => [+p.lo, +p.la]), metrics: ["duration"] }); P = ordinaPerTempi(m.durations).map((i) => P[i]); }
+    const d = await ors("/v2/directions/driving-car/geojson", { coordinates: P.map((p) => [+p.lo, +p.la]) }), f = (d.features || [])[0]; if (!f) throw new Error("non ho trovato un percorso");
+    const src = stratoRoute("percorso", 13, new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#2563eb", width: 5 }) })); src.clear();
+    const ft = new ol.format.GeoJSON().readFeature(f, { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" }); ft.set("nome", "Percorso su strada"); src.addFeature(ft);
+    M.getView().fit(src.getExtent(), { padding: [60, 60, 60, 60], maxZoom: 17, duration: 300 });
+    const s = f.properties.summary || {}; return { km: Math.round((s.distance || 0) / 100) / 10, durata: min(s.duration || 0), ordine: P };
+  }
+  async function isocrone(la, lo, minuti = [15, 30, 60]) {
+    if (!M) throw new Error("apri prima la mappa");
+    const d = await ors("/v2/isochrones/driving-car", { locations: [[+lo, +la]], range: minuti.map((x) => x * 60) });
+    const src = stratoRoute("isocrone", 5, (f) => { const v = (f.get("value") || 0) / 60; return new ol.style.Style({ stroke: new ol.style.Stroke({ color: v <= 15 ? "#16a34a" : v <= 30 ? "#ca8a04" : "#dc2626", width: 2 }), fill: new ol.style.Fill({ color: v <= 15 ? "rgba(22,163,74,.12)" : v <= 30 ? "rgba(202,138,4,.10)" : "rgba(220,38,38,.08)" }) }); }); src.clear();
+    src.addFeatures(new ol.format.GeoJSON().readFeatures(d, { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" }).sort((a, b) => b.get("value") - a.get("value")));
+    M.getView().fit(src.getExtent(), { padding: [40, 40, 40, 40], maxZoom: 14, duration: 300 }); return minuti;
+  }
+  const puliscRoute = () => { ["percorso", "isocrone"].forEach((k) => { if (livelli[k]) { M && M.removeLayer(livelli[k].lay); delete livelli[k]; } }); };
+
   // ---------- schermata ----------
   function render() {
     const o = $("#gis-ov"); if (!o) return; const I = importati().filter((r) => !r.off), F = fonti().filter((f) => !f.off);
@@ -186,6 +217,9 @@
       <input class="ass-in" type="file" accept=".gpx,.kml,.geojson,.json,.csv" data-gis-file>
       ${I.map((r) => `<div class="bib-r"><b>${esc(r.nome)}</b> · ${r.n} elementi <button class="mini" data-gis-impvia="${esc(r.id)}">Togli</button></div>`).join("")}
       <p><small class="ass-nota">Esporta quello che vedi sulla mappa:</small></p><div class="ass-vbtn">${Object.keys(FORMATI).map((k) => `<button class="mini" data-gis-exp="${k}">${FORMATI[k][0]}</button>`).join("")}</div>
+      <h3 class="bib-h">Percorsi su strada</h3><p class="ass-nota">Il giro dei sopralluoghi si calcola con le strade vere. Serve una chiave gratuita (senza carta) di openrouteservice.org: la scrivi qui e resta sul telefono.</p>
+      <input class="ass-in" type="password" autocomplete="off" data-gis-ors placeholder="Chiave OpenRouteService" value="${esc(localStorage.getItem(KO) || "")}">
+      <div class="ass-vbtn"><button class="mini" data-gis-iso>Aree raggiungibili in 15, 30 e 60 minuti dal centro della mappa</button><button class="mini" data-gis-routepuli>Togli percorso e aree</button></div>
       <h3 class="bib-h">Fonti WMS e WFS</h3><p class="ass-nota">Incolla l'indirizzo di un servizio (per esempio la carta tecnica regionale) e scegli gli strati. Le fonti suggerite sono da provare sul telefono.</p>
       <input class="ass-in" type="url" data-gis-url placeholder="https://…" value="${esc(S.url)}"><div class="ass-vbtn"><button class="mini ass-si" data-gis-leggi${S.occ ? " disabled" : ""}>${S.occ ? "Leggo…" : "Leggi gli strati"}</button></div>
       <div class="ass-fr-l">${PRESET.map((p, i) => `<button class="chip" data-gis-preset="${i}">${esc(p.nome)}</button>`).join("")}</div>
@@ -202,6 +236,8 @@
     const iv = b("[data-gis-impvia]"); if (iv) { togliImp(iv.dataset.gisImpvia); S.msg = "File tolto dalla mappa: lo ritrovi in «Tolti»."; render(); return; }
     const fv = b("[data-gis-fvia]"); if (fv) { togliFonte(fv.dataset.gisFvia); S.msg = "Fonte tolta: la ritrovi in «Tolti»."; render(); return; }
     const pr = b("[data-gis-preset]"); if (pr) { S.url = PRESET[+pr.dataset.gisPreset].url; render(); return; }
+    if (b("[data-gis-iso]")) { const c = M ? ol.proj.toLonLat(M.getView().getCenter()) : null; if (!c) return; S.msg = "Calcolo le aree…"; render(); isocrone(c[1], c[0]).then(() => { S.msg = "Verde 15 minuti, giallo 30, rosso 60 (in auto)."; }).catch((x) => { S.msg = x.message; }).finally(() => { render(); }); return; }
+    if (b("[data-gis-routepuli]")) { puliscRoute(); S.msg = "Percorso e aree tolti dalla mappa."; render(); return; }
     if (b("[data-gis-leggi]")) { const u = $("[data-gis-url]"); S.url = u ? u.value : S.url; leggiUrl(S.url); }
   });
   document.addEventListener("change", async (e) => {
@@ -209,6 +245,9 @@
     if (e.target.matches("[data-gis-file]")) { const f = e.target.files && e.target.files[0]; if (!f) return; try { const r = importa(f.name, await f.text()); S.msg = `«${r.nome}» importato: ${r.n} elementi.`; } catch (x) { S.msg = x.message || String(x); } render(); return; }
     if (e.target.matches("[data-gis-att]")) { impostaAttivo(e.target.dataset.gisAtt, e.target.dataset.n, e.target.checked ? 0.8 : 0); }
   });
-  document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("#gis-ov [data-gis-url]")) S.url = e.target.value; });
-  window.MappaGis = { apri, chiudi, applica, tolte, importa, leggiFile, daGPX, daKML, daCSV, aGPX, aKML, aCSV, leggiCapabilities, leggiServizio, aggiungiFonte, impostaAttivo, importati, fonti, raccogli, scarica, PRESET };
+  document.addEventListener("input", (e) => {
+    if (!e.target.matches) return; if (e.target.matches("#gis-ov [data-gis-url]")) S.url = e.target.value;
+    if (e.target.matches("#gis-ov [data-gis-ors]")) { try { localStorage.setItem(KO, e.target.value.trim()); } catch (x) { /* pieno */ } }
+  });
+  window.MappaGis = { apri, chiudi, applica, tolte, importa, leggiFile, daGPX, daKML, daCSV, aGPX, aKML, aCSV, leggiCapabilities, leggiServizio, aggiungiFonte, impostaAttivo, importati, fonti, raccogli, scarica, PRESET, percorso, isocrone, ordinaPerTempi, puliscRoute };
 })();

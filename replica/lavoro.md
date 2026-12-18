@@ -1489,3 +1489,6 @@ Nuova voce in Altro → Pratiche e clienti: «Note e verbali». Note interne per
 
 ## v398 — 18/12/2026 — Mappa: fonti e file (GPX, KML, GeoJSON, CSV, WMS, WFS)
 Nella mappa nuovo chip «Fonti e file»: importa tracciati e punti da GPX/KML/GeoJSON/CSV, esporta ciò che c'è sulla mappa, gestore di fonti WMS/WFS (incolli l'indirizzo, scegli gli strati, tocchi una forma per area e perimetro). Preset catasto Agenzia delle Entrate da provare sul telefono. File e fonti tolti restano in Tolti. Chiavi: map_imp, map_fonti. Prova e2e/mappa_gis.py. Controlli fatti: prove automatiche (13 della mappa, conferma_elimina, tolti, offline) ed ESLint; revisione separata con aiutante non fatta per risparmiare token.
+
+## v399 — 18/12/2026 — Percorsi su strada e aree raggiungibili (OpenRouteService)
+Nel Giro sopralluoghi nuovo tasto «Calcola su strada qui»: ordina le tappe con i tempi di guida veri, disegna il percorso e dice chilometri e durata. Nel pannello Fonti e file: chiave gratuita OpenRouteService (ass_orskey) e aree raggiungibili in 15/30/60 minuti. Prova e2e/mappa_gis.py (servizio finto; trovato e corretto un errore nell'ordinamento). Controlli fatti: prove della mappa, conferma_elimina ed ESLint; revisione separata con aiutante non fatta per risparmiare token.
