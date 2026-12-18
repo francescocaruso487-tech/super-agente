@@ -31,6 +31,12 @@ with sync_playwright() as p:
     ok(c[0]["tipo"] == "WMS" and [l["nome"] for l in c[0]["layers"]] == ["ctr5k", "dtm5"], "WMS: elenco strati letto")
     ok(c[1]["tipo"] == "WFS" and c[1]["layers"][0]["nome"] == "CP:CadastralParcel", "WFS: elenco strati letto")
     ok("https" in pg.evaluate("async()=>{try{await MappaGis.leggiServizio('http://x.it');return 'no'}catch(e){return e.message}}"), "indirizzo senza https rifiutato")
+    # servizio che blocca il browser: si legge dal ponte
+    ctx.route("https://chiuso.test/**", lambda r: r.abort())
+    ctx.route("https://ponte.test/**", lambda r: r.fulfill(status=200, content_type="text/xml", body=WMS, headers={"Access-Control-Allow-Origin": "*"}) if "/geo?u=" in r.request.url and "chiuso.test" in r.request.url else r.continue_())
+    pg.evaluate("localStorage.setItem('ass_ponte', JSON.stringify('https://ponte.test'))")
+    ok(pg.evaluate("async()=>{try{const x=await MappaGis.leggiServizio('https://chiuso.test/ows');return x.layers.length}catch(e){return e.message}}") == 2, "servizio bloccato dal browser: si legge dal ponte Cloudflare")
+    pg.evaluate("localStorage.removeItem('ass_ponte')")
     pg.evaluate("Mappa.apri({})"); pg.wait_for_selector("#mp-map canvas", timeout=15000); pg.wait_for_timeout(500)
     pg.click("[data-mp=altri]"); pg.click("[data-mp=gis]"); pg.wait_for_selector("#gis-ov [data-gis-file]")
     pg.set_input_files("[data-gis-file]", files=[{"name": "giro.gpx", "mimeType": "application/gpx+xml", "buffer": GPX.encode()}]); pg.wait_for_timeout(500)

@@ -474,3 +474,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ### v406 (18/12) — Percorsi: nuovo indirizzo di OpenRouteService
 - Prova 2 di Francesco: «non si raggiunge». Dal forum del servizio: dal maggio 2026 usa api.heigit.org/openrouteservice (con problemi di CORS risolti il 19/5). Ora l'app prova prima il nuovo indirizzo, poi il vecchio, e ricorda quello che funziona (`ass_orshost`). Se continua a non rispondere, serve un passaggio dal Worker (CORS non verificabile dal container).
+
+### v407 (18/12) — Catasto dell'Agenzia delle Entrate dal ponte
+- Prova 3 di Francesco: il servizio WMS/WFS del catasto non si lascia leggere dal browser. Ora, se la lettura diretta fallisce, l'app passa dal ponte Cloudflare (`/geo?u=`); il Worker accetta anche wms/wfs.cartografia.agenziaentrate.gov.it (solo GET). Le immagini del catasto sulla mappa si caricano dal servizio direttamente (da provare sul telefono).

@@ -103,12 +103,15 @@
     }
     throw new Error("non è un servizio WMS o WFS");
   }
+  // 🌉 v407: i servizi che non permettono la lettura dal browser (es. catasto dell'Agenzia delle Entrate) si leggono passando dal ponte Cloudflare (/geo)
+  const ponteUrl = () => { try { let u = String(JSON.parse(localStorage.getItem("ass_ponte") || '""') || "").trim().replace(/\/+$/, ""); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u; return u; } catch (e) { return ""; } };
+  async function vai(url) { try { return await fetch(url); } catch (e) { const pt = ponteUrl(); if (!(e instanceof TypeError) || !pt) throw e; return fetch(pt + "/geo?u=" + encodeURIComponent(url)); } }
   const sep = (u) => u + (u.includes("?") ? (/[?&]$/.test(u) ? "" : "&") : "?");
   async function leggiServizio(url) {
     url = String(url || "").trim(); if (!/^https:\/\//i.test(url)) throw new Error("serve un indirizzo che inizia con https://");
     const base = url.split("?")[0];
     for (const t of ["WMS", "WFS"]) {
-      try { const r = await fetch(`${sep(base)}service=${t}&request=GetCapabilities`); if (!r.ok) continue; const c = leggiCapabilities(await r.text()); if (c.layers.length) return { url: base, ...c }; } catch (e) { if (e instanceof TypeError) { const er = new Error("il servizio non si lascia leggere dal telefono (blocco del browser)"); er.cors = true; throw er; } }
+      try { const r = await vai(`${sep(base)}service=${t}&request=GetCapabilities`); if (!r.ok) continue; const c = leggiCapabilities(await r.text()); if (c.layers.length) return { url: base, ...c }; } catch (e) { if (e instanceof TypeError) { const er = new Error("il servizio non si lascia leggere dal telefono (blocco del browser) e il ponte Cloudflare non è collegato o non risponde"); er.cors = true; throw er; } }
     }
     throw new Error("non ho trovato strati: controlla l'indirizzo");
   }
@@ -123,7 +126,7 @@
     if (f.tipo === "WMS") lay = new ol.layer.Image({ source: new ol.source.ImageWMS({ url: f.url, params: { LAYERS: nome, VERSION: "1.3.0", FORMAT: "image/png", TRANSPARENT: true }, ratio: 1, crossOrigin: "anonymous" }), zIndex: 6, opacity: op });
     else {
       const src = new ol.source.Vector({ strategy: ol.loadingstrategy.bbox, loader: async function (ext, res, proj) {
-        try { const r = await fetch(`${sep(f.url)}service=WFS&version=2.0.0&request=GetFeature&typeNames=${encodeURIComponent(nome)}&srsName=EPSG:3857&count=400&bbox=${ext.join(",")},EPSG:3857`), t = await r.text();
+        try { const r = await vai(`${sep(f.url)}service=WFS&version=2.0.0&request=GetFeature&typeNames=${encodeURIComponent(nome)}&srsName=EPSG:3857&count=400&bbox=${ext.join(",")},EPSG:3857`), t = await r.text();
           const ft = t.trim().startsWith("{") ? new ol.format.GeoJSON().readFeatures(t, { featureProjection: proj }) : new ol.format.WFS().readFeatures(t, { featureProjection: proj, dataProjection: "EPSG:3857" }); this.addFeatures(ft);
         } catch (e) { this.removeLoadedExtent(ext); } } });
       lay = new ol.layer.Vector({ source: src, zIndex: 7, opacity: op, minZoom: 15, style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#0f766e", width: 2 }), fill: new ol.style.Fill({ color: "rgba(15,118,110,.10)" }) }) });

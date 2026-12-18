@@ -1513,3 +1513,6 @@ Causa vera: il nome del documento non ha estensione e il lettore non riconosceva
 
 ## v406 — 18/12/2026 — Percorsi su strada: nuovo indirizzo del servizio
 OpenRouteService è passato a api.heigit.org: l'app prova il nuovo indirizzo e poi il vecchio e ricorda quello che funziona. Revisione separata saltata.
+
+## v407 — 18/12/2026 — Catasto dell'Agenzia delle Entrate letto dal ponte
+Se un servizio WMS/WFS non si lascia leggere dal browser l'app passa dal ponte Cloudflare; il Worker ammette il catasto dell'Agenzia delle Entrate. PONTE_CODICE aggiornato. Revisione separata saltata.

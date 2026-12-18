@@ -126,7 +126,7 @@ async function aeree(req, u, h) {
 // risposte GET in cache 1 giorno. Niente dati dei clienti: passano solo coordinate e domande cartografiche.
 // v227: anche la verifica della partita IVA, che il telefono non può chiamare da solo: VIES (Commissione europea), SOLO il suo
 // indirizzo REST, solo GET e senza memoria (la risposta deve essere di oggi).
-const GEO = /^(sinacloud\.isprambiente\.it|api\.open-meteo\.com|overpass-api\.de|overpass\.private\.coffee|re\.jrc\.ec\.europa\.eu|sitap\.cultura\.gov\.it|sitap\.beniculturali\.it|geomaps\.regione\.campania\.it|carto\.cs\.ingv\.it)$/;
+const GEO = /^(sinacloud\.isprambiente\.it|api\.open-meteo\.com|overpass-api\.de|overpass\.private\.coffee|re\.jrc\.ec\.europa\.eu|sitap\.cultura\.gov\.it|sitap\.beniculturali\.it|geomaps\.regione\.campania\.it|carto\.cs\.ingv\.it|wms\.cartografia\.agenziaentrate\.gov\.it|wfs\.cartografia\.agenziaentrate\.gov\.it)$/; // v407: catasto dell'Agenzia delle Entrate (WMS/WFS pubblici)
 const GEO_VIA = (t) => GEO.test(t.hostname) || (t.hostname === "ec.europa.eu" && t.pathname.startsWith("/taxation_customs/vies/rest-api/ms/"));
 async function geo(req, u, h) {
   let t; try { t = new URL(u.searchParams.get("u") || ""); } catch (e) { return json({ errore: "indirizzo non valido" }, h, 400); }
