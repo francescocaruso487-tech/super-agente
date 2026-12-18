@@ -1965,3 +1965,13 @@ html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:
 .mu-st{flex:0 0 auto;width:34px;height:34px;border:0;background:transparent;color:inherit;font-size:21px;padding:0}
 .mu-st.on{color:#e0a100}
 .mu-r>span{flex:1;min-width:0}
+/* v410 attrezzi della mappa: bussola e testi */
+.ma-bu{display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 0}
+.ma-dial{width:144px;height:144px;border-radius:50%;border:3px solid var(--line,#999);position:relative;display:flex;align-items:flex-start;justify-content:center}
+.ma-dial i{font-style:normal;font-weight:700;color:#dc2626;margin-top:3px}
+.ma-dial::after{content:"";position:absolute;left:50%;top:21px;bottom:21px;width:2px;background:var(--line,#999);transform:translateX(-50%)}
+.ma-gr{font-size:calc(21px*var(--ts,1))}
+.ma-pre{white-space:pre-wrap;text-align:left;font:inherit;font-size:calc(13px*var(--ts,1));max-height:34vh;overflow:auto;margin:0 0 8px}
+/* v410 skill grafica da telefono: bersagli da toccare di almeno 44 px */
+#ma-ov .mini,#ma-ov .ass-in,#ma-ov select,#mu-ov .mu-t{min-height:44px}
+#ma-ov .mu-r{min-height:44px}

@@ -485,3 +485,7 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ### v409 (18/12) — Mappa tappa 1b: striscia di icone (idea di Francesco, fotocamera Samsung)
 - FATTO: sotto la ricerca una fila di icone tonde (catasto, fabbricati, foto aerea, rischi, confini, carburanti): un tocco accende/spegne, pressione lunga apre il foglio Strati con la trasparenza; nel foglio una stellina per scegliere quali icone stanno nella striscia (`mappa_rapidi`, fino a 8). Prova in `mappa_ui.py`.
+
+## v410 — Mappa tappa 2 (attrezzi)
+- FATTO: bussola (ruota la mappa / nord in alto), unità di misura (m², are, ettari, acri, unità locale scelta da lui per il tomolo), coordinate (decimali, gradi, UTM, vai al punto, copia), condividi la misura, mappa Terreno e nomi dei luoghi sulla foto aerea, strati catasto Acque e Strade; tasti da 44 px (skill grafica da telefono). Prova mappa_attrezzi.py.
+- NON POSSIBILE: punti fiduciali (il servizio del catasto non ha quello strato). «Tavola per la perizia» resta la Tavola di inquadramento già esistente (esportare l'immagine dal catasto è bloccato dal browser).

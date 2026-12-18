@@ -1522,3 +1522,6 @@ Prima tappa del restyling della mappa: barra in basso, foglio Strati centrato co
 
 ## v409 — 18/12/2026 — Mappa: striscia di icone stile fotocamera
 Fila di icone tonde sopra la mappa: tocco accende e spegne lo strato, pressione lunga apre le impostazioni, stellina per scegliere quali stanno in fila. Idea di Francesco. Revisione separata saltata.
+
+## v410 — 18/12/2026 — Mappa tappa 2: bussola, unità, coordinate, condividi, terreno
+Nuovo mappa-attrezzi.js: bussola, unità di misura con unità locale, coordinate (decimali/gradi/UTM), condividi la misura, mappa Terreno e nomi sulla foto aerea; strati Acque e Strade; tasti da 44 px. Prova mappa_attrezzi.py. Revisione separata saltata per risparmiare richieste.

@@ -152,7 +152,7 @@
   }
 
   // ---------- disegno ----------
-  const STRATI = { part: ["CP.CadastralParcel"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"] };
+  const STRATI = { part: ["CP.CadastralParcel"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"], acque: ["acque"], strade: ["strade"] }; // v410: anche acque e strade del catasto (livelli del servizio WMS dell'Agenzia delle Entrate)
   const NUMERI = ["codice_plla", "simbolo_graffa"]; // v408: numero e graffa della particella si accendono a parte (impostazione «mappa_num», di base accesi)
   function aggiornaWms() {
     if (!map) return;
@@ -626,7 +626,7 @@
     el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
     el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
       <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["anni", "🕰️ Com'era"]].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button><button class="chip${ls.get("mappa_altri", false) ? " on" : ""}" data-mp="altri">🗂️ Strati e attrezzi</button>
-        <div class="mp-altri"${ls.get("mappa_altri", false) ? "" : " hidden"}>${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["confini", "🧭 Confini dei Comuni"], ["carb", "⛽ Carburanti"], ["ricar", "🔌 Colonnine"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="cammina">👣 Rilievo camminando</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}<button class="chip" data-mp="offline">📥 Zona senza internet</button><button class="chip" data-mp="gis">🗂️ Fonti e file</button></div></div>
+        <div class="mp-altri"${ls.get("mappa_altri", false) ? "" : " hidden"}>${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["acque", "Acque (catasto)"], ["strade", "Strade (catasto)"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["confini", "🧭 Confini dei Comuni"], ["carb", "⛽ Carburanti"], ["ricar", "🔌 Colonnine"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="cammina">👣 Rilievo camminando</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}<button class="chip" data-mp="offline">📥 Zona senza internet</button><button class="chip" data-mp="gis">🗂️ Fonti e file</button></div></div>
       <div id="mp-anni" class="mp-anni" hidden></div>
       <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
@@ -643,7 +643,7 @@
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
     avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti(); disegnaTerritorio();
     el.addEventListener("click", clic);
-    window.MappaStrati = { map: () => map, aggiorna: aggiornaWms, applica: applicaStrati, G };
+    window.MappaStrati = { map: () => map, aggiorna: aggiornaWms, applica: applicaStrati, G, strato: (k) => !!strati[k], misuraDati: () => { const P = mis ? mis.pts.slice() : []; let lin = 0; for (let i = 1; i < P.length; i++) lin += misure([P[i - 1], P[i]]).per / 2; const m = P.length >= 3 ? misure(P) : null; return { pts: P, lin, area: m ? m.area : 0, per: m ? m.per : 0 }; } };
     if (window.MappaUI) window.MappaUI.monta(el);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
