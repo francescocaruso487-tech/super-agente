@@ -98,7 +98,7 @@
     }).join("");
   }
   async function mostra(blob, nome) {
-    const file = new File([blob], nome || "documento", { type: blob.type || "" });
+    const file = new File([blob], (blob.name && EST.test(blob.name)) ? blob.name : (nome || "documento"), { type: blob.type || "" }); // il nome del documento in Biblioteca non ha l'estensione: si usa quello del file
     if (!sa(file)) return false;
     const e = (EST.exec(file.name) || [])[1].toLowerCase();
     let o = document.getElementById("lo-ov"); if (o) o.remove();

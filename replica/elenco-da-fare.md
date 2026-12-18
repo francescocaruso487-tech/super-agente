@@ -468,3 +468,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ### v404 (18/12) — Lettore leggero (scelta di Francesco)
 - FATTO: «Apri» su Excel mostra una tabella vera con un tasto per foglio (500 righe, 40 colonne); su Word titoli, grassetto, corsivo, elenchi e tabelle; PowerPoint/ODT/RTF/EPUB a testo. Niente LibreOffice nel browser (oltre 100 MB, lento sul telefono). Immagini dei documenti non mostrate.
+
+### v405 (18/12) — Causa vera dell'errore «Apri» su Excel
+- Il nome del documento in Biblioteca non ha l'estensione, quindi il lettore non riconosceva il file e passava al visore (errore). Ora usa il nome del file originale. Prova nuova che clicca davvero «Apri» dalla Biblioteca (prima la prova chiamava la funzione a mano e non vedeva il guasto).

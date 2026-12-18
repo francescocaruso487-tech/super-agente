@@ -48,6 +48,8 @@ with sync_playwright() as p:
     ok(pg.evaluate("""async()=>{const W='<w:document xmlns:w="x"><w:body><w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Titolo uno</w:t></w:r></w:p><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>grassetto</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>Cella A</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Cella B</w:t></w:r></w:p></w:tc></w:tr></w:tbl></w:body></w:document>';
       const ok=await LettoreOffice.mostra(await Backup.creaZip([{nome:"word/document.xml",testo:W}]),'w.docx'); await new Promise(r=>setTimeout(r,600)); const o=document.querySelector('#lo-ov .lo-w');
       return ok&&!!o.querySelector('h2')&&!!o.querySelector('b')&&o.querySelectorAll('table td').length===2}"""), "Word: titolo, grassetto e tabella come nell'originale")
+    pg.evaluate("window.vaiTab('altro')"); pg.evaluate("BIBLIO.apri()"); pg.wait_for_timeout(1000); pg.locator("[data-bib-apri]").first.click(); pg.wait_for_timeout(1200)
+    ok(pg.locator("#lo-ov").count() == 1 and pg.locator(".vis-o").count() == 0, "dal tasto «Apri» della Biblioteca si apre il lettore (non il visore con l'errore)")
     ok(pg.evaluate("document.querySelector('#bib-file')===null || document.querySelector('#bib-file').accept.includes('.docx')"), "il selettore dei file accetta Word")
     ok(not errs, "nessun errore " + str(errs[:2])); b.close()
 raise SystemExit(1 if KO else 0)

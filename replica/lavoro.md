@@ -1507,3 +1507,6 @@ Dalla prova sul telefono: il tasto Apri su un file Excel/Word dava errore perch�
 
 ## v404 — 18/12/2026 — Excel e Word si aprono come tabella e documento
 Lettore leggero: Excel a tabella con un tasto per foglio, Word con titoli, grassetto, elenchi e tabelle. Scelta di Francesco al posto di LibreOffice nel browser. Revisione separata saltata.
+
+## v405 — 18/12/2026 — Apri su Excel e Word funziona dalla Biblioteca
+Causa vera: il nome del documento non ha estensione e il lettore non riconosceva il file. Ora usa il nome del file originale. Prova che clicca davvero Apri. Revisione separata saltata.
