@@ -2005,3 +2005,23 @@ html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:
 #mu-ov .chip.on{background:rgba(163,230,53,.14);color:#a3e635;border-color:#a3e635}
 /* v413 un elemento con «hidden» deve sparire davvero (es. gli anni di «Com'era» restavano dopo lo spegnimento) */
 #mappa-sheet [hidden]{display:none!important}
+/* v414 gesti, animazioni (solo transform/opacità), scheda a tre altezze, tema giorno */
+@keyframes mu-su{from{transform:translateY(21px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mu-pop{50%{transform:scale(1.14)}}
+.mu-box{animation:mu-su .21s ease-out}
+#mappa-sheet.mu .mu-q.on{animation:mu-pop .21s ease-out}
+@media (prefers-reduced-motion:reduce){.mu-box,#mappa-sheet.mu .mu-q.on{animation:none}}
+#mappa-sheet #mp-info.alto{max-height:80vh}
+.mp-info-bar{touch-action:none;cursor:grab}
+.mg-lista{display:grid;gap:8px}
+.mu-t.on{border-color:#a3e635;background:rgba(163,230,53,.14)}
+.mg-gd .mu-g p{margin:0;font-size:calc(13px*var(--ts,1));color:#94a3b8}
+#mg-ov .mu-box,#mg-ov .mini{--acc:#a3e635}
+#mappa-sheet.mu.mu-giorno{--bg:#f8fafc;--card:#fff;--line:#cbd5e1;--acc:#3f6212;color:#0f172a;background:#eef2f7}
+#mappa-sheet.mu.mu-giorno .mu-hud{background:rgba(255,255,255,.92);border-color:#cbd5e1;border-left-color:#3f6212;color:#3f6212}
+#mappa-sheet.mu.mu-giorno .mu-hud span:last-child{color:#334155}
+#mappa-sheet.mu.mu-giorno .mu-bar{background:#f8fafc;border-top-color:#cbd5e1}
+#mappa-sheet.mu.mu-giorno .mu-b{color:#475569}
+#mappa-sheet.mu.mu-giorno .mu-b:active{color:#3f6212;border-top-color:#3f6212}
+#mappa-sheet.mu.mu-giorno .mu-q{background:#fff;border-color:#cbd5e1;color:#475569}
+#mappa-sheet.mu.mu-giorno .mu-q.on{background:rgba(63,98,18,.12);border-color:#3f6212;color:#3f6212}

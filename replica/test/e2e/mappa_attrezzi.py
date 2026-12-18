@@ -19,7 +19,7 @@ with sync_playwright() as p:
     u = pg.evaluate(f"{A}.utm(41.07, 14.33)")
     ok(u["zona"] == 33 and u["banda"] == "N" and 440000 < u["est"] < 460000 and 4540000 < u["nord"] < 4560000, f"UTM fuso 33N plausibile {u}")
     pg.click("[data-mu-b=attrezzi]"); pg.wait_for_selector("#mu-ov [data-mu-fn]")
-    ok(pg.locator("#mu-ov [data-mu-fn]").count() == 4, "4 attrezzi nuovi nel foglio")
+    ok(pg.locator("#mu-ov [data-mu-fn]").count() >= 4, "almeno 4 attrezzi nuovi nel foglio")
     pg.click("[data-mu-fn=unita]"); pg.wait_for_selector("#ma-ov")
     pg.fill('[data-ma-v="a"]', "1"); pg.select_option('[data-ma-u="a"]', "2"); pg.wait_for_timeout(200)
     t = pg.inner_text("[data-ma-ra]")

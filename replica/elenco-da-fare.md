@@ -498,3 +498,7 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ## v413 — Mappa: «Com'era» si spegne davvero
 - FIX: gli strumenti degli anni restavano visibili dopo lo spegnimento (la regola grafica copriva l'attributo «nascosto»). Regola generale per la mappa + prova in mappa_interruttori.py.
+
+## v414 — Mappa: gesti e regole (Francesco 18/12: «stabiliamo regole comportamentali»)
+- FATTO: tocco lungo sulla mappa a scelta (menu / scheda / misura / Google Maps / copia), ricerca con coordinate, volo morbido, scheda a tre altezze (trascina la barra), tema giorno/notte automatico, vibrazione leggera, guida «Come si usa», animazioni solo con transform/opacità (rispettano «riduci movimento»). Prova mappa_gesti.py.
+- DA FARE (stesso ordine): barre a modo mio, riquadri dati, profili di mappa, colore/aspetto, luoghi preferiti; strumenti raggio, distanza e direzione, sole, nota vocale, traccia GPS; PRG di Caserta.

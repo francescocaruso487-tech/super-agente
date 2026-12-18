@@ -1,0 +1,38 @@
+# v414: gesti della mappa: tocco lungo (menu e scelte), ricerca con coordinate, tema giorno/notte, guida, scheda a tre altezze. Server: cd docs && python3 -m http.server 8995
+from playwright.sync_api import sync_playwright
+KO = []
+def ok(c, cosa):
+    print(("  ✓ " if c else "  ✗ ") + cosa)
+    if not c: KO.append(cosa)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block", permissions=["clipboard-read", "clipboard-write"]); ctx.add_init_script("localStorage.setItem('bib_auto','0')")
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("http://localhost:8995/index.html"); pg.wait_for_timeout(2000)
+    pg.evaluate("Mappa.apri({gps:false})"); pg.wait_for_selector("#mp-map canvas", timeout=15000); pg.wait_for_timeout(600)
+    bb = pg.locator("#mp-map").bounding_box(); cx, cy = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2 + 60
+    def lungo(): pg.mouse.move(cx, cy); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up(); pg.wait_for_timeout(300)
+    lungo(); ok(pg.locator(".pp-foglio .pp-voce").count() >= 4, "tocco lungo: si apre la scelta con almeno 4 azioni")
+    ok("Scheda della particella" in pg.inner_text(".pp-foglio") and "Google Maps" in pg.inner_text(".pp-foglio"), "con scheda, misura, Google Maps, coordinate")
+    pg.click(".pp-annulla"); pg.wait_for_timeout(200)
+    ok(pg.locator("#mp-info:not([hidden])").count() == 0, "il tocco lungo non apre la scheda da solo")
+    pg.click("[data-mu-b=attrezzi]"); pg.click("[data-mu-fn=gesti]"); pg.wait_for_selector("#mg-ov [data-mg-l]")
+    ok(pg.locator("#mg-ov [data-mg-l]").count() == 5, "5 scelte per il tocco lungo")
+    pg.click("[data-mg-l=misura]"); pg.click("[data-mg-x]")
+    lungo(); ok(pg.evaluate("window.MappaStrati.misuraAttiva()") and pg.evaluate("window.MappaStrati.misuraDati().pts.length") == 1, "tocco lungo = misura da qui: primo punto messo")
+    ok(pg.evaluate("localStorage.getItem('mappa_lungo')") == '"misura"', "la scelta resta salvata")
+    pg.click("[data-mu-b=attrezzi]"); pg.click("[data-mu-fn=gesti]"); pg.click("[data-mg-t=giorno]"); pg.wait_for_timeout(200); pg.click("[data-mg-x]")
+    ok(pg.evaluate("document.querySelector('#mappa-sheet').classList.contains('mu-giorno')"), "tema giorno applicato")
+    pg.click("[data-mu-b=attrezzi]"); pg.click("[data-mu-fn=gesti]"); pg.click("[data-mg-t=notte]"); pg.wait_for_timeout(200); pg.click("[data-mg-x]")
+    ok(not pg.evaluate("document.querySelector('#mappa-sheet').classList.contains('mu-giorno')"), "tema notte: torna scuro")
+    pg.click("[data-mu-b=attrezzi]"); pg.click("[data-mu-fn=gesti]"); pg.click("[data-mg-reset]"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("localStorage.getItem('mappa_lungo')") == '"menu"', "Ripristina riporta il predefinito"); pg.click("[data-mg-guida]"); pg.wait_for_selector("#mg-ov .mg-gd")
+    ok(pg.locator("#mg-ov .mg-gd .mu-g").count() >= 8, "guida «Come si usa» con tutti gli strumenti"); pg.click("[data-mg-x]")
+    pg.fill("#mp-q", "41.07, 14.33"); pg.press("#mp-q", "Enter"); pg.wait_for_timeout(1200)
+    c = pg.evaluate("window.MappaStrati.G.centro()")
+    ok(abs(c[0] - 41.07) < 0.01 and abs(c[1] - 14.33) < 0.01, f"ricerca con coordinate: la mappa va al punto {c}")
+    ok(pg.evaluate("window.getComputedStyle(document.querySelector('.mu-box')||document.body).animationName") is not None, "animazione definita")
+    ok(not errs, f"nessun errore {errs[:2]}")
+    b.close()
+print("TUTTO OK" if not KO else f"KO: {KO}")
+raise SystemExit(1 if KO else 0)

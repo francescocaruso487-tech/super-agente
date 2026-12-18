@@ -59,7 +59,7 @@
     }).join("") + `<div class="mu-g"><button class="mini" data-mu-reset>Resetta la mappa</button><small class="ass-nota">Spegne tutti gli strati, rimette trasparenze e numeri come all'inizio e riporta il nord in alto.</small></div>`;
   }
   function corpoAttrezzi() {
-    const nuovi = (window.MappaAttrezzi ? window.MappaAttrezzi.ATTREZZI : []).map(([k, n, d]) => `<button class="mu-t" data-mu-fn="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("");
+    const nuovi = [...(window.MappaAttrezzi ? window.MappaAttrezzi.ATTREZZI : []), ...(window.MappaGesti ? window.MappaGesti.ATTREZZI : [])].map(([k, n, d]) => `<button class="mu-t" data-mu-fn="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("");
     const P = ATTREZZI.filter(([k]) => $(`#mappa-sheet [data-mp="${k}"]`)).map(([k, n, d]) => `<button class="mu-t" data-mu-az="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("") + nuovi;
     const at = $("#mappa-sheet .mp-attr");
     return `<div class="mu-g mu-gr">${P}</div><div class="mu-g"><b>Da dove arrivano i dati</b><small class="ass-nota">${at ? esc(at.textContent) : ""}</small></div>
@@ -96,7 +96,7 @@
     el.insertBefore(hud, st);
     aggiornaHud(); const m = mappa0(); if (m) m.on("moveend", () => { if (!document.hidden) aggiornaHud(); });
     striscia();
-    applicaTutteOpa();
+    applicaTutteOpa(); if (window.MappaGesti) window.MappaGesti.tema();
   }
   const mappa0 = () => { const a = api(); return a && a.map ? a.map() : null; };
   function aggiornaHud() {
@@ -109,7 +109,7 @@
   ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => document.addEventListener(ev, () => clearTimeout(tPress), true));
   document.addEventListener("click", (e) => {
     const b = (s) => e.target.closest && e.target.closest(s);
-    const qq = b("[data-mu-q]"); if (qq) { if (lungo) { lungo = false; return; } interruttore(qq.dataset.muQ); setTimeout(striscia, 80); return; }
+    const qq = b("[data-mu-q]"); if (qq) { if (window.MappaGesti && !lungo) window.MappaGesti.vibra(8); if (lungo) { lungo = false; return; } interruttore(qq.dataset.muQ); setTimeout(striscia, 80); return; }
     const sx = b("[data-mu-st]"); if (sx) { const k = sx.dataset.muSt, r = rapidi().slice(); const i = r.indexOf(k); if (i < 0) r.push(k); else r.splice(i, 1); W("mappa_rapidi", r); ridisegna(); striscia(); return; }
     const bb = b("[data-mu-b]");
     if (bb) { const k = bb.dataset.muB; if (k === "strati" || k === "attrezzi") { if (S.aperto === k) chiudi(); else apri(k); } else { chiudi(); const c = $(`#mappa-sheet [data-mp="${k}"]`); if (c) c.click(); } return; }
@@ -118,10 +118,10 @@
     if (b("[data-mu-x]") || e.target.id === "mu-ov") { chiudi(); return; }
     const bs = b("[data-mu-base]"); if (bs) { W("mappa_base", bs.dataset.muBase); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); ridisegna(); return; }
     if (b("[data-mu-nomi]")) { W("mappa_nomi", !J("mappa_nomi", false)); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); ridisegna(); return; }
-    const sw = b("[data-mu-sw]"); if (sw) { interruttore(sw.dataset.muSw); setTimeout(() => { ridisegna(); striscia(); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); }, 60); return; }
+    const sw = b("[data-mu-sw]"); if (sw) { if (window.MappaGesti) window.MappaGesti.vibra(8); interruttore(sw.dataset.muSw); setTimeout(() => { ridisegna(); striscia(); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); }, 60); return; }
     if (b("[data-mu-num]")) { W("mappa_num", !J("mappa_num", true)); const a = api(); if (a && a.aggiorna) a.aggiorna(); ridisegna(); return; }
     if (b("[data-mu-reset]")) { reset(); setTimeout(() => { ridisegna(); striscia(); }, 80); return; }
-    const fn = b("[data-mu-fn]"); if (fn) { chiudi(); const A = window.MappaAttrezzi; if (A && A[fn.dataset.muFn]) A[fn.dataset.muFn](); return; }
+    const fn = b("[data-mu-fn]"); if (fn) { chiudi(); const A = window.MappaAttrezzi, Gs = window.MappaGesti; if (A && A[fn.dataset.muFn]) A[fn.dataset.muFn](); else if (Gs && Gs[fn.dataset.muFn]) Gs[fn.dataset.muFn](); return; }
     const az = b("[data-mu-az]"); if (az) { chiudi(); const c = $(`#mappa-sheet [data-mp="${az.dataset.muAz}"]`); if (c) c.click(); return; }
     if (b("[data-mu-ui]")) { W("mappa_ui", "classica"); chiudi(); const m = $("#mappa-sheet"); if (m) m.classList.remove("mu"); const bar = $("#mu-bar"); if (bar) bar.remove(); const sp = $("#mu-strip"); if (sp) sp.remove(); monta($("#mappa-sheet")); }
   });

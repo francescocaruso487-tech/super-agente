@@ -1534,3 +1534,6 @@ Bozza C scelta da Francesco: tema scuro verde acido per la mappa, barra coordina
 
 ## v413 — 18/12/2026 — Mappa: Com'era si spegne davvero
 Gli strumenti di Com'era restavano dopo lo spegnimento: l'attributo hidden era annullato dal CSS. Regola #mappa-sheet [hidden]. Prova mappa_interruttori.py estesa. Revisione separata saltata.
+
+## v414 — 18/12/2026 — Mappa: gesti, tocco lungo, tema giorno/notte, guida
+Nuovo mappa-gesti.js: tocco lungo a scelta, scheda a tre altezze, giorno/notte, vibrazione, guida Come si usa; ricerca con coordinate e volo morbido. Prova mappa_gesti.py. Revisione separata saltata.

@@ -203,6 +203,8 @@
 
   // ---------- pannello informazioni ----------
   // pannello in basso: si chiude con ✕ (o col tasto indietro), si riduce con ▾ e si riduce da solo quando sposti la mappa
+  // volo morbido verso un punto (rispetta «riduci movimento»)
+  function vola(la, lo, z) { if (!map) return; const v = map.getView(), ridotto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; if (ridotto) return G.vai(la, lo, z); v.animate({ center: G.da(la, lo), zoom: z != null ? z : v.getZoom(), duration: 700 }); }
   function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
   function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
   function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; G.pulisci("conf"); G.pulisci("ombra"); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
@@ -296,6 +298,7 @@
   function msg(t) { const el = $("#mp-msg"); if (el) { el.textContent = t || ""; el.hidden = !t; } }
   async function cerca(testo) {
     testo = String(testo || "").trim(); if (!testo) return;
+    if (/^[\d\s.,;°'"′″NSEWOnsewo+-]+$/.test(testo) && /[.,°]/.test(testo) && window.MappaAttrezzi) { const co = window.MappaAttrezzi.leggiCoordinate(testo); if (co) { msg(""); vola(co[0], co[1], 18); tocco(co[0], co[1]); return; } }
     msg("⏳ Cerco…");
     const r = leggi(testo);
     let c = await comuneNelTesto(r.n);
@@ -325,7 +328,7 @@
     }
     const g = await geocodifica(testo);
     if (!g) { msg("Non trovo questo indirizzo. Prova con via, numero e comune."); return; }
-    msg(""); G.vai(g.la, g.lo, 18); tocco(g.la, g.lo);
+    msg(""); vola(g.la, g.lo, 18); tocco(g.la, g.lo);
   }
   async function tocco(la, lo) {
     const c = await comuneInPunto(la, lo); if (!c) { mostra({ la, lo }); return; }
@@ -639,11 +642,11 @@
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
     aggiornaWms(); applicaStrati(); if (window.MappaGis) window.MappaGis.applica(map, G);
     map.on("moveend", aggiornaWms);
-    map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
+    map.on("singleclick", (e) => { if (window.MappaGesti && window.MappaGesti.bloccato()) return; const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
     avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti(); disegnaTerritorio();
     el.addEventListener("click", clic);
-    window.MappaStrati = { map: () => map, aggiorna: aggiornaWms, applica: applicaStrati, G, strato: (k) => !!strati[k], misuraDati: () => { const P = mis ? mis.pts.slice() : []; let lin = 0; for (let i = 1; i < P.length; i++) lin += misure([P[i - 1], P[i]]).per / 2; const m = P.length >= 3 ? misure(P) : null; return { pts: P, lin, area: m ? m.area : 0, per: m ? m.per : 0 }; } };
+    window.MappaStrati = { tocco, puntoMisura: (la, lo) => { if (mis) puntoMisura(la, lo); }, misuraAttiva: () => !!mis, vola, map: () => map, aggiorna: aggiornaWms, applica: applicaStrati, G, strato: (k) => !!strati[k], misuraDati: () => { const P = mis ? mis.pts.slice() : []; let lin = 0; for (let i = 1; i < P.length; i++) lin += misure([P[i - 1], P[i]]).per / 2; const m = P.length >= 3 ? misure(P) : null; return { pts: P, lin, area: m ? m.area : 0, per: m ? m.per : 0 }; } };
     if (window.MappaUI) window.MappaUI.monta(el);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
