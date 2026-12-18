@@ -492,3 +492,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ## v411 — Mappa: ritorno alla vista a strumenti
 - FATTO: dopo «com'era» (vista classica) compare «Torna alla vista a strumenti» senza riavviare l'app. Prova mappa_interruttori.py: ogni interruttore si accende e si spegne davvero.
+
+## v412 — Mappa: grafica «pannello tecnico» (bozza C scelta da Francesco 18/12)
+- FATTO: scuro con verde acido, barra coordinate/UTM in alto che segue la mappa, barra in basso a lettere tecniche, icone rapide quadrate, fogli e interruttori nello stesso stile. Solo stile della mappa; da estendere al resto dell'app solo se lo vuole.

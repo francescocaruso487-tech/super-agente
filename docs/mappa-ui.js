@@ -92,8 +92,17 @@
     const at = el.querySelector(".mp-attr"); if (at) el.insertBefore(bar, at); else el.appendChild(bar);
     const st = document.createElement("div"); st.id = "mu-strip"; st.className = "mu-strip"; st.setAttribute("role", "toolbar"); st.setAttribute("aria-label", "Strati rapidi");
     const top = el.querySelector(".mp-top"); if (top && top.nextSibling) el.insertBefore(st, top.nextSibling); else el.appendChild(st);
+    const hud = document.createElement("div"); hud.id = "mu-hud"; hud.className = "mu-hud"; hud.setAttribute("aria-live", "off");
+    el.insertBefore(hud, st);
+    aggiornaHud(); const m = mappa0(); if (m) m.on("moveend", () => { if (!document.hidden) aggiornaHud(); });
     striscia();
     applicaTutteOpa();
+  }
+  const mappa0 = () => { const a = api(); return a && a.map ? a.map() : null; };
+  function aggiornaHud() {
+    const h = $("#mu-hud"), a = api(); if (!h || !a || !a.G || !mappa0()) return;
+    const c = a.G.centro(); if (!c) return; const A = window.MappaAttrezzi, u = A ? A.utm(c[0], c[1]) : null;
+    h.innerHTML = `<span>${Math.abs(c[0]).toFixed(4)} ${c[0] < 0 ? "S" : "N"}  ${Math.abs(c[1]).toFixed(4)} ${c[1] < 0 ? "O" : "E"}</span>` + (u ? `<span>UTM ${u.zona}${u.banda} ${u.est}</span>` : "");
   }
   // tocco = accende/spegne; pressione lunga = apre il foglio Strati (con la trasparenza)
   document.addEventListener("pointerdown", (e) => { const q = e.target.closest && e.target.closest("[data-mu-q]"); if (!q) return; lungo = false; clearTimeout(tPress); tPress = setTimeout(() => { lungo = true; apri("strati"); }, 550); });

@@ -1528,3 +1528,6 @@ Nuovo mappa-attrezzi.js: bussola, unità di misura con unità locale, coordinate
 
 ## v411 — 18/12/2026 — Mappa: tasto per tornare alla vista a strumenti
 Dopo la vista classica ora c'è il tasto per tornare agli strumenti senza riavviare. Prova mappa_interruttori.py (12 interruttori on/off). Revisione separata saltata.
+
+## v412 — 18/12/2026 — Mappa: grafica pannello tecnico
+Bozza C scelta da Francesco: tema scuro verde acido per la mappa, barra coordinate e UTM dal vivo, fogli e interruttori nello stesso stile. Prove mappa verdi. Revisione separata saltata.

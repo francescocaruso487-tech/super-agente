@@ -1976,3 +1976,30 @@ html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:
 #ma-ov .mini,#ma-ov .ass-in,#ma-ov select,#mu-ov .mu-t{min-height:44px}
 #ma-ov .mu-r{min-height:44px}
 #mu-torna{min-height:44px;margin:8px 13px}
+/* v412 grafica «pannello tecnico» (bozza C scelta da Francesco 18/12): scuro, verde acido, numeri a carattere tecnico. Niente transition su colori. */
+#mappa-sheet.mu,#mu-ov,#ma-ov{--bg:#0b1220;--card:#0f172a;--line:#334155;--acc:#a3e635;--tec:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e2e8f0}
+#mappa-sheet.mu{background:#060b16}
+.mu-hud{display:flex;justify-content:space-between;gap:13px;margin:8px 13px 0;padding:10px 13px;border:1px solid #334155;border-left:3px solid #a3e635;background:rgba(6,11,22,.9);color:#a3e635;font:13px/1.3 var(--tec,monospace);flex:0 0 auto}
+.mu-hud span:last-child{color:#cbd5e1}
+#mappa-sheet.mu .mu-bar{background:#0b1220;border-top:1px solid #334155;gap:0;padding:0 0 max(0px,var(--sab,env(safe-area-inset-bottom,0px)))}
+#mappa-sheet.mu .mu-b{border:0;border-top:2px solid transparent;border-radius:0;background:none;color:#94a3b8;font-family:var(--tec,monospace);font-size:calc(12px*var(--ts,1));text-transform:uppercase;letter-spacing:.04em}
+#mappa-sheet.mu .mu-b:active{color:#a3e635;border-top-color:#a3e635}
+#mappa-sheet.mu .mu-q{border-radius:8px;background:#0f172a;border-color:#334155;color:#94a3b8;width:44px;height:44px}
+#mappa-sheet.mu .mu-q.on{background:rgba(163,230,53,.14);border-color:#a3e635;color:#a3e635}
+.mu-box{background:#0b1220;border:1px solid #334155;border-radius:8px;color:#e2e8f0}
+.mu-top b{font-family:var(--tec,monospace);text-transform:uppercase;letter-spacing:.04em;color:#a3e635}
+.mu-g{border-top-color:#334155}
+.mu-g>b{font-family:var(--tec,monospace);font-size:calc(12px*var(--ts,1));text-transform:uppercase;color:#94a3b8;letter-spacing:.06em}
+.mu-t{border-radius:8px;border-color:#334155;background:#0f172a;border-left:3px solid #a3e635}
+.mu-sw{border-radius:8px;background:#0f172a;border-color:#334155}
+.mu-sw::after{border-radius:5px}
+.mu-sw.on{background:rgba(163,230,53,.18);border-color:#a3e635}
+.mu-sw.on::after{background:#a3e635}
+#mu-ov .mini,#ma-ov .mini{border-radius:8px}
+#mu-ov .ass-si,#ma-ov .ass-si{background:#a3e635;color:#0b1220;border-color:#a3e635}
+.ma-dial{border-color:#a3e635}.ma-gr{font-family:var(--tec,monospace);color:#a3e635}
+.ma-pre{font-family:var(--tec,monospace)}
+#mu-torna{border-radius:8px}
+#mu-ov input[type=range]{accent-color:#a3e635}
+#mu-ov .chip{background:#0f172a;color:#94a3b8;border:1px solid #334155;border-radius:8px;min-height:44px;padding:0 16px}
+#mu-ov .chip.on{background:rgba(163,230,53,.14);color:#a3e635;border-color:#a3e635}
