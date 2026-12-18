@@ -1558,3 +1558,6 @@ Tetto di spazio per i modelli IA (Gestore IA, Locale.controllaTetto, prova tetto
 
 ## v421 — 18/12/2026 — Ora legale verificata, barra sicura, assistenti.js più leggero
 Prova ora_legale.mjs; la barra universale non esegue cancellare/inviare/pagare (azioni_barra.py); prova controllo_invio.py riscritta; novita-operative.js fuori da assistenti.js. Prove mirate 27/27. Revisione separata saltata.
+
+## v422 — 18/12/2026 — Fogli non più tagliati a destra
+v422: corretta l'impaginazione dei fogli (Radar dei repo, Fonti e file della mappa e le altre righe .bib-r): le righe vanno a capo e il foglio non si allarga più oltre lo schermo. Nuova prova fogli_larghezza.py. Revisione separata non fatta (solo stile).
