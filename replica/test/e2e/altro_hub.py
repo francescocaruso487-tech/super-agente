@@ -1,4 +1,4 @@
-"""v273 — Altro a indice: tutte le 48 voci restano raggiungibili, ricerca, area, recenti. Server: cd docs && python3 -m http.server 8931"""
+"""v273 — Altro a indice: tutte le 50 voci restano raggiungibili, ricerca, area, recenti. Server: cd docs && python3 -m http.server 8931"""
 from playwright.sync_api import sync_playwright
 import sys
 with sync_playwright() as pw:
@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     err = []; p.on("pageerror", lambda e: err.append(str(e)))
     p.goto("http://localhost:8931/"); p.wait_for_timeout(1200); p.evaluate("window.vaiTab('altro')")
     n = p.evaluate("document.querySelectorAll('#tab-altro .ui-riga').length"); assert n == 50, n
-    tot = p.evaluate("window.Altro.aree.reduce((s,a)=>s+a.n,0)"); assert tot == 48, tot
+    tot = p.evaluate("window.Altro.aree.reduce((s,a)=>s+a.n,0)"); assert tot == 50, tot
     assert p.locator(".al-tile").count() == 9
     p.click("[data-area=cantiere]"); assert p.locator("#altro-g .ui-riga").count() == 4
     p.click("[data-cantiere]"); p.wait_for_timeout(500)
