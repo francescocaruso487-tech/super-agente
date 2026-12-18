@@ -1486,3 +1486,6 @@ v396: Francesco ha provato SmolLM2 1.7B senza filtri offline: ora risponde (nien
 
 ## v397 — 18/12/2026 — Note interne e verbali di riunione
 Nuova voce in Altro → Pratiche e clienti: «Note e verbali». Note interne per pratica con etichette (da richiamare, manca la firma, attendo il cliente, urgente), segnate come fatte o tolte (restano in Tolti). Verbale di riunione: le decisioni entrano tra i fatti della pratica e ogni riga «chi fa cosa» diventa un compito. Chiavi: ass_note_int, ass_verbali. Prova e2e/pratica_note.py. Controlli fatti: prove automatiche (conferma_elimina, funzioni, tolti, niente_doppioni, ricette, indietro) ed ESLint; revisione separata con aiutante non fatta per risparmiare token.
+
+## v398 — 18/12/2026 — Mappa: fonti e file (GPX, KML, GeoJSON, CSV, WMS, WFS)
+Nella mappa nuovo chip «Fonti e file»: importa tracciati e punti da GPX/KML/GeoJSON/CSV, esporta ciò che c'è sulla mappa, gestore di fonti WMS/WFS (incolli l'indirizzo, scegli gli strati, tocchi una forma per area e perimetro). Preset catasto Agenzia delle Entrate da provare sul telefono. File e fonti tolti restano in Tolti. Chiavi: map_imp, map_fonti. Prova e2e/mappa_gis.py. Controlli fatti: prove automatiche (13 della mappa, conferma_elimina, tolti, offline) ed ESLint; revisione separata con aiutante non fatta per risparmiare token.

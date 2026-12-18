@@ -625,7 +625,7 @@
     el = document.createElement("div"); el.id = "mappa-sheet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Mappa catastale");
     el.innerHTML = `<div class="mp-top"><button class="mini" data-mp="chiudi" aria-label="Chiudi la mappa">✕</button><input id="mp-q" type="search" enterkeyhint="search" placeholder="Via e comune, oppure «Marcianise foglio 5 particella 1009»" autocomplete="off"><button class="mini" data-mp="mic" aria-label="Detta">🎙️</button><button class="mini" data-mp="vai" aria-label="Cerca">🔎</button></div>
       <div class="mp-strati"><button class="chip" data-mp="qui">📍 Dove sono</button>${[["sat", "🛰️ Satellite"], ["anni", "🕰️ Com'era"]].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="misura">📏 Misura</button><button class="chip${ls.get("mappa_altri", false) ? " on" : ""}" data-mp="altri">🗂️ Strati e attrezzi</button>
-        <div class="mp-altri"${ls.get("mappa_altri", false) ? "" : " hidden"}>${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["confini", "🧭 Confini dei Comuni"], ["carb", "⛽ Carburanti"], ["ricar", "🔌 Colonnine"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="cammina">👣 Rilievo camminando</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}<button class="chip" data-mp="offline">📥 Zona senza internet</button></div></div>
+        <div class="mp-altri"${ls.get("mappa_altri", false) ? "" : " hidden"}>${[["part", "Particelle"], ["fabb", "Fabbricati"], ["fogli", "Fogli"], ["omi", "Zone OMI"], ["rischio", "⚠️ Frane e alluvioni"], ["confini", "🧭 Confini dei Comuni"], ["carb", "⛽ Carburanti"], ["ricar", "🔌 Colonnine"], ...(opz.pratiche ? [["prat", "📁 Pratiche"]] : []), ...(opz.foto && opz.foto.length ? [["foto", "📷 Foto"]] : [])].map(([k, n]) => `<button class="chip${strati[k] ? " on" : ""}" data-mp-strato="${k}">${n}</button>`).join("")}<button class="chip" data-mp="cammina">👣 Rilievo camminando</button>${opz.pratiche && opz.pratiche.length ? `<button class="chip" data-mp="giro">🚗 Giro sopralluoghi</button>` : ""}<button class="chip" data-mp="offline">📥 Zona senza internet</button><button class="chip" data-mp="gis">🗂️ Fonti e file</button></div></div>
       <div id="mp-anni" class="mp-anni" hidden></div>
       <div id="mp-leg" class="mp-leg" hidden><small>⚠️ Aree a pericolo di frana (PAI) e di alluvione (ISPRA). Tocca un punto per leggere il livello: P1 basso … P4 molto elevato.</small></div>
       <div id="mp-map"></div><div id="mp-avviso" class="mp-avviso"></div><div id="mp-msg" class="mp-msg" hidden></div><div id="mp-info" class="mp-info" hidden></div>
@@ -636,7 +636,7 @@
     map = new ol.Map({ target: "mp-map", layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
       view: new ol.View({ center: ol.proj.fromLonLat([12.5, 41.9]), zoom: 6, maxZoom: 21, constrainRotation: false, enableRotation: true }),
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
-    aggiornaWms(); applicaStrati();
+    aggiornaWms(); applicaStrati(); if (window.MappaGis) window.MappaGis.applica(map, G);
     map.on("moveend", aggiornaWms);
     map.on("singleclick", (e) => { const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
@@ -903,6 +903,7 @@
       try { const r = await Geo.profilo(mis.pts.slice()); if (el) el.innerHTML = svgProfilo(r); b.textContent = "⛰️ Rifai il profilo"; } catch (x) { b.textContent = x.ponte ? "Serve il ponte Cloudflare (pannello 🔑)" : "Quote non disponibili: riprova"; } b.disabled = false; return; }
     if (az === "giro") { mostraGiro(); return; }
     if (az === "altri") { const g = $(".mp-altri"), on = g.hidden; g.hidden = !on; b.classList.toggle("on", on); ls.put("mappa_altri", on); return; }
+    if (az === "gis") { if (window.MappaGis) window.MappaGis.apri(); return; }
     if (az === "offline") { salvaOffline(b); return; }
     if (az === "cantiere-apri" || az === "cantiere-tempo") { const id = b.dataset.id; chiudi(); ctx.cantiere(id, { tempo: az === "cantiere-tempo" }); return; }
     if (az === "tavola" && ctx.faldone && ultimo && ultimo.P && ultimo.P.length) { const I = ultimo; b.textContent = "⏳ Preparo la tavola…"; b.disabled = true;
