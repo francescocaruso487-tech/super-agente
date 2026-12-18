@@ -502,3 +502,7 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 ## v414 — Mappa: gesti e regole (Francesco 18/12: «stabiliamo regole comportamentali»)
 - FATTO: tocco lungo sulla mappa a scelta (menu / scheda / misura / Google Maps / copia), ricerca con coordinate, volo morbido, scheda a tre altezze (trascina la barra), tema giorno/notte automatico, vibrazione leggera, guida «Come si usa», animazioni solo con transform/opacità (rispettano «riduci movimento»). Prova mappa_gesti.py.
 - DA FARE (stesso ordine): barre a modo mio, riquadri dati, profili di mappa, colore/aspetto, luoghi preferiti; strumenti raggio, distanza e direzione, sole, nota vocale, traccia GPS; PRG di Caserta.
+
+## v415 — La mia mappa (barra, riquadri, profili, colore, luoghi)
+- FATTO: mappa-mia.js: barra in basso a scelta (fino a 5 voci, ordine), icone rapide in alto/destra/sinistra, riquadri dati (coordinate, UTM, scala, direzione, misura), colore accento, tasti grandi, Applica/Annulla/Ripristina; profili Sopralluogo/Perizia/Catasto/Rischi + i miei; luoghi preferiti con nome/cartella/colore (anche dal tocco lungo); profili e luoghi tolti in «Tolti». Prova mappa_mia.py.
+- DA FARE: raggio, distanza e direzione, percorso del sole, nota vocale sul punto, traccia GPS salvata; scarica PRG di Caserta nella Biblioteca (da provare dal telefono).

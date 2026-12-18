@@ -24,6 +24,7 @@
     if (window.PraticaNote) window.PraticaNote.tolte().forEach((x) => L.push({ id: "n:" + x.id, gruppo: "Note interne tolte", nome: String(x.t).slice(0, 60), nota: "nota di una pratica", ico: "📝", rimetti: () => window.PraticaNote.rimetti(x.id) }));
     if (window.AppuntiVeloci) window.AppuntiVeloci.tolte().forEach((x) => L.push({ id: "av:" + x.id, gruppo: "Appunti veloci tolti", nome: String(x.t).slice(0, 60), nota: "appunto veloce", ico: "⚡", rimetti: () => window.AppuntiVeloci.rimetti(x.id) }));
     if (window.MappaGis) window.MappaGis.tolte().forEach((x) => L.push({ id: x.id, gruppo: "Fonti e file della mappa", nome: x.nome, nota: x.nota, ico: "🗂️", rimetti: x.rimetti }));
+    if (window.MappaMia) window.MappaMia.tolte().forEach((x) => L.push(x));
     return L;
   }
   const rimetti = (id) => { const x = lista().find((y) => y.id === id); if (!x) return false; x.rimetti(); return true; };

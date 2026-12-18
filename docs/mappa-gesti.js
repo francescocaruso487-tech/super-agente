@@ -7,7 +7,7 @@
   const W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* memoria piena */ } };
   const api = () => window.MappaStrati || null;
   const vibra = (ms = 8) => { if (J("mappa_vibra", true) && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* niente */ } } };
-  const LUNGO = [["menu", "Mi chiede cosa fare", "Si apre un elenco: scheda, misura, Google Maps, coordinate"], ["scheda", "Apre la scheda", "Come un tocco normale, ma senza sbagliare"], ["misura", "Parte la misura da qui", "Il primo punto è dove tieni premuto"], ["google", "Apre Google Maps", "Punto e indicazioni nell'app delle mappe"], ["copia", "Copia le coordinate", "Decimali, pronte da incollare"]];
+  const LUNGO = [["menu", "Mi chiede cosa fare", "Si apre un elenco: scheda, misura, Google Maps, coordinate"], ["scheda", "Apre la scheda", "Come un tocco normale, ma senza sbagliare"], ["misura", "Parte la misura da qui", "Il primo punto è dove tieni premuto"], ["google", "Apre Google Maps", "Punto e indicazioni nell'app delle mappe"], ["copia", "Copia le coordinate", "Decimali, pronte da incollare"], ["luogo", "Salva come mio luogo", "Nome, cartella e colore"]];
 
   // ---------- tocco lungo sulla mappa (600 ms, fermo) ----------
   let tm = 0, p0 = null, partito = false, tLungo = 0;
@@ -32,7 +32,7 @@
     const pt = puntoDa(xy); if (!pt) return; vibra(14);
     const modo = J("mappa_lungo", "menu"); if (modo !== "menu") return esegui(modo, pt);
     if (!window.Popup) return esegui("scheda", pt);
-    const sc = await window.Popup.scelta({ titolo: `Qui · ${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}`, voci: [{ id: "scheda", nome: "Scheda della particella", nota: "vincoli, confinanti, capacità" }, { id: "misura", nome: "Misura da qui", nota: "il primo punto è questo" }, { id: "google", nome: "Apri in Google Maps", nota: "punto e indicazioni" }, { id: "copia", nome: "Copia le coordinate", nota: "decimali" }] });
+    const sc = await window.Popup.scelta({ titolo: `Qui · ${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}`, voci: [{ id: "scheda", nome: "Scheda della particella", nota: "vincoli, confinanti, capacità" }, { id: "misura", nome: "Misura da qui", nota: "il primo punto è questo" }, { id: "google", nome: "Apri in Google Maps", nota: "punto e indicazioni" }, { id: "copia", nome: "Copia le coordinate", nota: "decimali" }, { id: "luogo", nome: "Salva come mio luogo", nota: "con nome e cartella" }] });
     if (sc) esegui(sc, pt);
   }
   function esegui(k, pt) {
@@ -40,6 +40,7 @@
     if (k === "scheda") a.tocco(pt[0], pt[1]);
     if (k === "misura") { if (!a.misuraAttiva()) { const c = $('#mappa-sheet [data-mp="misura"]'); if (c) c.click(); } a.puntoMisura(pt[0], pt[1]); }
     if (k === "google") window.open(`https://www.google.com/maps?q=${pt[0]},${pt[1]}`, "_blank", "noopener");
+    if (k === "luogo" && window.MappaMia) window.MappaMia.salvaLuogo(pt[0], pt[1]);
     if (k === "copia") { try { navigator.clipboard.writeText(`${pt[0].toFixed(6)}, ${pt[1].toFixed(6)}`); if (window.Popup) window.Popup.toast("Coordinate copiate"); } catch (e) { /* senza appunti */ } }
   }
 

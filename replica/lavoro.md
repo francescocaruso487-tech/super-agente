@@ -1537,3 +1537,6 @@ Gli strumenti di Com'era restavano dopo lo spegnimento: l'attributo hidden era a
 
 ## v414 — 18/12/2026 — Mappa: gesti, tocco lungo, tema giorno/notte, guida
 Nuovo mappa-gesti.js: tocco lungo a scelta, scheda a tre altezze, giorno/notte, vibrazione, guida Come si usa; ricerca con coordinate e volo morbido. Prova mappa_gesti.py. Revisione separata saltata.
+
+## v415 — 18/12/2026 — La mia mappa: barra, riquadri, profili, colore, luoghi
+Nuovo mappa-mia.js: barra in basso a scelta, icone rapide in alto/lati, riquadri dati, colore, tasti grandi con Applica/Annulla/Ripristina; profili di mappa; luoghi preferiti; Tolti. Prova mappa_mia.py. Revisione separata saltata.
