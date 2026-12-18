@@ -1546,3 +1546,6 @@ Nuovo mappa-strumenti.js con 5 strumenti; fix: conferme popup sopra ai fogli del
 
 ## v417 — 18/12/2026 — Catasto e geometra nella mappa
 Nuovo mappa-catasto.js: Disegna (Draw/Modify/Snap di OpenLayers), coordinate da geometra con proj4 (Gauss-Boaga, UTM ETRF89/ED50, MGRS), scarico particelle dell'area da WFS (GeoJSON/KML/CSV), riferimento catastale in chiaro, Portami lì (anche tocco lungo). Prova mappa_catasto.py. Revisione separata saltata.
+
+## v418 — 18/12/2026 — Pronto per partire e Ascolta il punto
+Nuovo pronto.js: controllo offline (app, mappe, IA, voce, Biblioteca, backup, spazio) con «Prepara l'app»; «Ascolta il punto» legge la pratica con la voce del telefono. Prova pronto.py, altro_hub a 51 righe. Revisione separata saltata.
