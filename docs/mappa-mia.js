@@ -7,7 +7,7 @@
   const W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* memoria piena */ } };
   const api = () => window.MappaStrati || null;
   const ID = () => Math.random().toString(36).slice(2, 9);
-  const VOCI = { strati: "Strati", attrezzi: "Attrezzi", qui: "Dove sono", misura: "Misura", gesti: "Gesti", guida: "Guida", bussola: "Bussola", unita: "Unità", coordinate: "Coordinate", condividi: "Condividi", luoghi: "Luoghi", profili: "Profili", personalizza: "Mia mappa" };
+  const VOCI = { strati: "Strati", attrezzi: "Attrezzi", qui: "Dove sono", misura: "Misura", gesti: "Gesti", guida: "Guida", bussola: "Bussola", unita: "Unità", coordinate: "Coordinate", condividi: "Condividi", luoghi: "Luoghi", profili: "Profili", personalizza: "Mia mappa", raggio: "Raggio", direzione: "Direzione", sole: "Sole", notaVoce: "Nota vocale", traccia: "Traccia" };
   const BARRA0 = ["strati", "attrezzi", "qui", "misura"], HUD0 = { coord: true, utm: true, scala: false, dir: false, misura: false };
   const CHIAVI = ["mappa_barra", "mappa_striscia_pos", "mappa_hud", "mappa_acc", "mappa_grandi", "mappa_tema", "mappa_lungo", "mappa_vibra"];
   const COLORI = [["#a3e635", "Verde acido"], ["#22d3ee", "Azzurro"], ["#fb923c", "Arancio"], ["#f472b6", "Rosa"], ["#facc15", "Giallo"]];

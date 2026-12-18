@@ -1540,3 +1540,6 @@ Nuovo mappa-gesti.js: tocco lungo a scelta, scheda a tre altezze, giorno/notte, 
 
 ## v415 — 18/12/2026 — La mia mappa: barra, riquadri, profili, colore, luoghi
 Nuovo mappa-mia.js: barra in basso a scelta, icone rapide in alto/lati, riquadri dati, colore, tasti grandi con Applica/Annulla/Ripristina; profili di mappa; luoghi preferiti; Tolti. Prova mappa_mia.py. Revisione separata saltata.
+
+## v416 — 18/12/2026 — Mappa: raggio, direzione, sole, nota vocale, traccia GPS
+Nuovo mappa-strumenti.js con 5 strumenti; fix: conferme popup sopra ai fogli della mappa. Prova mappa_strumenti.py. Revisione separata saltata.

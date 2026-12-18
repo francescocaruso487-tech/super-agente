@@ -506,3 +506,7 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 ## v415 — La mia mappa (barra, riquadri, profili, colore, luoghi)
 - FATTO: mappa-mia.js: barra in basso a scelta (fino a 5 voci, ordine), icone rapide in alto/destra/sinistra, riquadri dati (coordinate, UTM, scala, direzione, misura), colore accento, tasti grandi, Applica/Annulla/Ripristina; profili Sopralluogo/Perizia/Catasto/Rischi + i miei; luoghi preferiti con nome/cartella/colore (anche dal tocco lungo); profili e luoghi tolti in «Tolti». Prova mappa_mia.py.
 - DA FARE: raggio, distanza e direzione, percorso del sole, nota vocale sul punto, traccia GPS salvata; scarica PRG di Caserta nella Biblioteca (da provare dal telefono).
+
+## v416 — Mappa: strumenti da professionista
+- FATTO: raggio da un punto, distanza e direzione (rilevamento), percorso del sole (alba, tramonto, altezza/azimut per ora), nota vocale sul punto (dettatura del telefono), traccia GPS salvata con GPX; tolti in «Tolti». FIX: le conferme di popup.js stavano sotto i fogli della mappa (z-index). Prova mappa_strumenti.py.
+- NON FATTO: scaricare il PRG/PUC di Caserta: sit.comune.caserta.it e comune.caserta.it non sono raggiungibili dal container; da fare dal telefono (scaricare il PDF e metterlo in Biblioteca come PUC/Caserta).

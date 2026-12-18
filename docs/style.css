@@ -2033,3 +2033,9 @@ html:not(.sc) .po-gg>span:first-child,html:not(.sc) button[data-po] small{color:
 html.mu-grandi #mappa-sheet.mu .mu-q{width:55px;height:55px}
 html.mu-grandi #mappa-sheet.mu .mu-b{min-height:68px}
 #mm-ov .mini{min-height:44px}
+/* v416 strumenti da professionista */
+#ms-ov .mini,#ms-ov .ass-in,#ms-ov .chip{min-height:44px}
+#ms-ov textarea.ass-in{width:100%;box-sizing:border-box;margin-bottom:8px}
+#ms-ov .mu-r b{font-family:var(--tec,monospace);color:var(--mu-acc,#a3e635);font-size:calc(13px*var(--ts,1))}
+/* v416 conferme e fogli di popup.js sempre sopra ai fogli della mappa (prima restavano nascosti sotto) */
+.pp-ov{z-index:200000}

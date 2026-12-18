@@ -90,6 +90,11 @@
     ["Bussola", "Ruota la mappa nella direzione in cui guardi; «Nord in alto» la raddrizza."],
     ["Unità di misura", "Converte m², are, ettari, acri; l'unità locale la scrivi tu (tomolo)."],
     ["Coordinate", "Scrivi un punto (decimali o gradi) nella ricerca o nel foglio Coordinate."],
+    ["Raggio da un punto", "Scegli 5, 10, 50 m… e si disegna il cerchio attorno al centro; «Togli il cerchio» lo cancella."],
+    ["Distanza e direzione", "Dopo una misura con due o più punti, ti dà metri e gradi tra un punto e l'altro."],
+    ["Percorso del sole", "Alba, tramonto, altezza e direzione del sole per ora, oggi e ai solstizi."],
+    ["Nota vocale", "Detti la nota: resta legata al punto e la ritrovi tra «I miei luoghi»."],
+    ["Traccia GPS", "Inizia a registrare, cammina, ferma: la traccia si salva e si manda in GPX."],
   ];
   function guida() { carta("Come si usa la mappa", `<div class="mg-gd">${GUIDA.map(([a, b]) => `<div class="mu-g"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("")}</div>`); }
   document.addEventListener("click", (e) => { if (e.target.closest && (e.target.closest("[data-mg-x]") || e.target.id === "mg-ov")) chiudi(); }, true);
