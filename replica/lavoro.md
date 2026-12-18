@@ -1543,3 +1543,6 @@ Nuovo mappa-mia.js: barra in basso a scelta, icone rapide in alto/lati, riquadri
 
 ## v416 — 18/12/2026 — Mappa: raggio, direzione, sole, nota vocale, traccia GPS
 Nuovo mappa-strumenti.js con 5 strumenti; fix: conferme popup sopra ai fogli della mappa. Prova mappa_strumenti.py. Revisione separata saltata.
+
+## v417 — 18/12/2026 — Catasto e geometra nella mappa
+Nuovo mappa-catasto.js: Disegna (Draw/Modify/Snap di OpenLayers), coordinate da geometra con proj4 (Gauss-Boaga, UTM ETRF89/ED50, MGRS), scarico particelle dell'area da WFS (GeoJSON/KML/CSV), riferimento catastale in chiaro, Portami lì (anche tocco lungo). Prova mappa_catasto.py. Revisione separata saltata.

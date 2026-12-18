@@ -642,7 +642,7 @@
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
     aggiornaWms(); applicaStrati(); if (window.MappaGis) window.MappaGis.applica(map, G);
     map.on("moveend", aggiornaWms);
-    map.on("singleclick", (e) => { if (window.MappaGesti && window.MappaGesti.bloccato()) return; const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
+    map.on("singleclick", (e) => { if (window.MappaGesti && window.MappaGesti.bloccato()) return; if (window.MappaCatasto && window.MappaCatasto.attivo()) return; const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
     avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti(); disegnaTerritorio();
     el.addEventListener("click", clic);

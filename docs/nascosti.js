@@ -26,6 +26,7 @@
     if (window.MappaGis) window.MappaGis.tolte().forEach((x) => L.push({ id: x.id, gruppo: "Fonti e file della mappa", nome: x.nome, nota: x.nota, ico: "🗂️", rimetti: x.rimetti }));
     if (window.MappaMia) window.MappaMia.tolte().forEach((x) => L.push(x));
     if (window.MappaStrumenti) window.MappaStrumenti.tolte().forEach((x) => L.push(x));
+    if (window.MappaCatasto) window.MappaCatasto.tolte().forEach((x) => L.push(x));
     return L;
   }
   const rimetti = (id) => { const x = lista().find((y) => y.id === id); if (!x) return false; x.rimetti(); return true; };

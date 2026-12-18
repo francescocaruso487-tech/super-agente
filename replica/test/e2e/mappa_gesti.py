@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.click(".pp-annulla"); pg.wait_for_timeout(200)
     ok(pg.locator("#mp-info:not([hidden])").count() == 0, "il tocco lungo non apre la scheda da solo")
     pg.click("[data-mu-b=attrezzi]"); pg.click("[data-mu-fn=gesti]"); pg.wait_for_selector("#mg-ov [data-mg-l]")
-    ok(pg.locator("#mg-ov [data-mg-l]").count() == 6, "6 scelte per il tocco lungo")
+    ok(pg.locator("#mg-ov [data-mg-l]").count() == 7, "7 scelte per il tocco lungo")
     pg.click("[data-mg-l=misura]"); pg.click("[data-mg-x]")
     lungo(); ok(pg.evaluate("window.MappaStrati.misuraAttiva()") and pg.evaluate("window.MappaStrati.misuraDati().pts.length") == 1, "tocco lungo = misura da qui: primo punto messo")
     ok(pg.evaluate("localStorage.getItem('mappa_lungo')") == '"misura"', "la scelta resta salvata")
