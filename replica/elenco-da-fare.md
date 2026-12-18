@@ -471,3 +471,6 @@ Licenza **MIT**. App Flutter (Android/iOS/Web) con chat locale GGUF via llama.cp
 
 ### v405 (18/12) — Causa vera dell'errore «Apri» su Excel
 - Il nome del documento in Biblioteca non ha l'estensione, quindi il lettore non riconosceva il file e passava al visore (errore). Ora usa il nome del file originale. Prova nuova che clicca davvero «Apri» dalla Biblioteca (prima la prova chiamava la funzione a mano e non vedeva il guasto).
+
+### v406 (18/12) — Percorsi: nuovo indirizzo di OpenRouteService
+- Prova 2 di Francesco: «non si raggiunge». Dal forum del servizio: dal maggio 2026 usa api.heigit.org/openrouteservice (con problemi di CORS risolti il 19/5). Ora l'app prova prima il nuovo indirizzo, poi il vecchio, e ricorda quello che funziona (`ass_orshost`). Se continua a non rispondere, serve un passaggio dal Worker (CORS non verificabile dal container).

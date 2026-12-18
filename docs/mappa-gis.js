@@ -178,10 +178,12 @@
   }
 
   // ---------- percorsi su strada (OpenRouteService, chiave gratuita senza carta, tenuta sul telefono) ----------
-  const ORS = "https://api.openrouteservice.org", KO = "ass_orskey";
+  const ORS_H = ["https://api.heigit.org/openrouteservice", "https://api.openrouteservice.org"], KO = "ass_orskey"; // v406: il servizio è passato a api.heigit.org (maggio 2026): si prova il nuovo indirizzo e poi il vecchio
   async function ors(path, corpo) {
     const k = localStorage.getItem(KO) || ""; if (!k) { const e = new Error("serve la chiave gratuita di OpenRouteService: scrivila nel pannello «Fonti e file»"); e.manca = true; throw e; }
-    let r; try { r = await fetch(ORS + path, { method: "POST", headers: { Authorization: k, "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); } catch (x) { throw new Error("OpenRouteService non si raggiunge (rete o blocco del browser)"); }
+    let r, ultimo = "", pref = localStorage.getItem("ass_orshost"); const H = pref && ORS_H.includes(pref) ? [pref, ...ORS_H.filter((h) => h !== pref)] : ORS_H;
+    for (const h of H) { try { r = await fetch(h + path, { method: "POST", headers: { Authorization: k, "Content-Type": "application/json" }, body: JSON.stringify(corpo) }); try { localStorage.setItem("ass_orshost", h); } catch (e) { /* memoria piena */ } break; } catch (x) { ultimo = h.replace("https://", ""); r = null; } }
+    if (!r) throw new Error("OpenRouteService non si raggiunge dal telefono (provati api.heigit.org e api.openrouteservice.org): o la rete lo blocca o il servizio non accetta le chiamate dal browser");
     if (r.status === 401 || r.status === 403) throw new Error("la chiave di OpenRouteService non è valida"); if (r.status === 429) throw new Error("hai finito le richieste gratuite di oggi (limite del servizio)");
     if (!r.ok) throw new Error("OpenRouteService non risponde (" + r.status + ")"); return r.json();
   }

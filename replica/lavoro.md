@@ -1510,3 +1510,6 @@ Lettore leggero: Excel a tabella con un tasto per foglio, Word con titoli, grass
 
 ## v405 — 18/12/2026 — Apri su Excel e Word funziona dalla Biblioteca
 Causa vera: il nome del documento non ha estensione e il lettore non riconosceva il file. Ora usa il nome del file originale. Prova che clicca davvero Apri. Revisione separata saltata.
+
+## v406 — 18/12/2026 — Percorsi su strada: nuovo indirizzo del servizio
+OpenRouteService è passato a api.heigit.org: l'app prova il nuovo indirizzo e poi il vecchio e ricorda quello che funziona. Revisione separata saltata.

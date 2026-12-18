@@ -51,10 +51,12 @@ with sync_playwright() as p:
         elif "isochrones" in u: route.fulfill(status=200, content_type="application/json", body=json.dumps({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"value": v}, "geometry": {"type": "Polygon", "coordinates": [[[14.3, 41.0], [14.3 + v / 20000, 41.0], [14.3 + v / 20000, 41.0 + v / 20000], [14.3, 41.0]]]}} for v in (900, 1800, 3600)]}))
         else: route.fulfill(status=200, content_type="application/json", body=json.dumps({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"summary": {"distance": 42300, "duration": 3900}}, "geometry": {"type": "LineString", "coordinates": [[14.33, 41.07], [14.34, 41.08], [14.35, 41.09]]}}]}))
     ctx.route("https://api.openrouteservice.org/**", ors)
+    ctx.route("https://api.heigit.org/**", lambda route: route.abort())  # il nuovo indirizzo non risponde: deve ripiegare sul vecchio
     P = [{"la": 41.07, "lo": 14.33, "titolo": "Tu"}, {"la": 41.08, "lo": 14.34, "titolo": "Rossi"}, {"la": 41.09, "lo": 14.35, "titolo": "Bianchi"}]
     ok(pg.evaluate("async(P)=>{try{await MappaGis.percorso(P);return 'no'}catch(e){return e.manca?'manca':e.message}}", P) == "manca", "senza chiave dice di inserirla")
     pg.evaluate("localStorage.setItem('ass_orskey','prova')")
     r = pg.evaluate("(P)=>MappaGis.percorso(P,{ottimizza:true})", P)
+    ok(pg.evaluate("localStorage.getItem('ass_orshost')") == "https://api.openrouteservice.org", "se un indirizzo non risponde prova l'altro e ricorda quello che funziona")
     ok(r["km"] == 42.3 and r["durata"] == "1 h 05 min", "percorso: chilometri e durata letti: %s" % r)
     ok([x["titolo"] for x in r["ordine"]] == ["Tu", "Bianchi", "Rossi"], "ordine scelto con i tempi di guida veri: %s" % [x["titolo"] for x in r["ordine"]])
     pg.evaluate("MappaGis.isocrone(41.07,14.33)"); pg.wait_for_timeout(300)
