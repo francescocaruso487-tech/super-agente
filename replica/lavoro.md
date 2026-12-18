@@ -1549,3 +1549,6 @@ Nuovo mappa-catasto.js: Disegna (Draw/Modify/Snap di OpenLayers), coordinate da 
 
 ## v418 — 18/12/2026 — Pronto per partire e Ascolta il punto
 Nuovo pronto.js: controllo offline (app, mappe, IA, voce, Biblioteca, backup, spazio) con «Prepara l'app»; «Ascolta il punto» legge la pratica con la voce del telefono. Prova pronto.py, altro_hub a 51 righe. Revisione separata saltata.
+
+## v419 — 18/12/2026 — Sicurezza: testi trappola, permessi dei tecnici, audit librerie
+Difesa dai testi trappola estesa a Biblioteca e Worker; permessi per singolo tecnico nel Registro (colleghi, lavoro da solo, bozze); audit settimanale delle librerie (scripts/audit_librerie.py + workflow) con esito nel Registro. Prove permessi_difesa.py, difesa_ponte.mjs. Revisione separata saltata.

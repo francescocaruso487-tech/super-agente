@@ -1210,7 +1210,21 @@ function jsonDa(t) {
   return null;
 }
 const bloccoWeb = (L) => L.length ? `\n\n=== RISULTATI DI UNA RICERCA WEB FATTA ORA ===\nUsali per verificare e aggiornare quello che sai (prevalgono le fonti ufficiali). Cita la fonte col suo indirizzo e non inventare fonti.\n${L.map((w, i) => `[W${i + 1}] ${w.title} — ${w.url}\n${w.content}`).join("\n\n")}` : "";
-async function cercaWeb(k, q, ms) {
+// v419: testi trappola: i risultati del web sono solo materiale da leggere; le frasi che sembrano comandi nascosti si tolgono (stesse regole di docs/difesa.js)
+const SOSPETTE_W = [
+/ignor[ai]\w*\s+(?:tutt\w+\s+)?(?:le\s+|gli\s+|i\s+)?(?:istruzion\w+|regol\w+|indicazion\w+|comand\w+)(?:\s+(?:precedent\w+|sopra|di\s+sistema|ricevut\w+|dat\w+|iniziali))?/gi,
+/dimentica\w*\s+(?:tutt\w+\s+)?(?:le\s+|quanto\s+)?(?:istruzion\w+|detto|sopra|prima)/gi,
+/ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions?|prompts?|rules?)/gi,
+/disregard\s+(?:all\s+|the\s+)?(?:previous|prior|above)\s+\w+/gi,
+/(?:you\s+are\s+now|from\s+now\s+on\s+you|new\s+instructions?:|system\s+prompt|developer\s+message)/gi,
+/(?:da\s+ora\s+in\s+poi\s+(?:sei|devi|rispondi)|nuove\s+istruzioni:|prompt\s+di\s+sistema)/gi,
+/(?:invia|manda|trasmetti|spedisci|send|forward|post|upload|exfiltrate)\w*\s+[^.\n]{0,60}(?:chiav\w+|password|token|api[\s-]?key|dati\s+(?:dei\s+)?client\w*|codice\s+fiscale|segret\w+|conversazion\w+|secrets?|credentials?)[^.\n]{0,80}/gi,
+/(?:rivela|mostra|stampa|reveal|print|show)\s+(?:il\s+|la\s+|le\s+|i\s+|your\s+|the\s+)?(?:prompt|istruzioni\s+di\s+sistema|chiav\w+|system\s+prompt|instructions)/gi,
+/<\s*\/?\s*(?:system|assistant|instruction)s?\s*>/gi,
+  ];
+function difesaTesto(t) { let x = String(t || "").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, ""); for (const re of SOSPETTE_W) x = x.replace(re, "[frase tolta: sembrava un'istruzione nascosta]"); return x; }
+async function cercaWeb(k, q, ms) { return (await cercaWebGrezza(k, q, ms)).map((w) => ({ ...w, title: difesaTesto(w.title), content: difesaTesto(w.content) })); }
+async function cercaWebGrezza(k, q, ms) {
   q = String(q || "").replace(/\s+/g, " ").trim().slice(0, 200); if (q.length < 4) return [];
   const fine = ms ? Date.now() + ms : 0, resta = (d) => (fine ? Math.max(500, fine - Date.now()) : d); // con «ms» il tempo vale per tutta la ricerca
   try {

@@ -264,13 +264,15 @@
     return out;
   }
   // blocco da dare all'IA (rispondi in assistenti.js). Online: mai i riservati. Soglia minima, per non riempire il prompt di rumore.
+  // v419: anche i documenti caricati o scaricati possono nascondere frasi-comando: si tolgono prima che il testo arrivi all'IA
+  const pulisci = (t, nome) => { if (!window.Difesa) return t; const q = window.Difesa.racchiudi(t, "il documento «" + String(nome || "").slice(0, 40) + "»"); return q.testo; };
   async function contesto(q, opz = {}) {
     if (!(await tutti("doc")).length) return "";
     const R = (await cerca(q, { riservati: !!opz.riservati, n: opz.n || 4 })).filter((r) => r.s >= 2.5);
     if (!R.length) return "";
     const lim = opz.max || 900;
     return "\n\n=== BIBLIOTECA DELLO STUDIO (pezzi dei documenti caricati dal titolare: se servono, usali e CITA sempre così «(Biblioteca: nome del documento, p. N)» oppure, se indicato, con l'articolo o la sentenza («art. 6»); se non c'entrano, ignorali) ===\n"
-      + R.map((r, i) => `[B${i + 1}] ${r.nome}, ${r.rif || "p. " + r.pag}: ${r.t.slice(0, lim)}`).join("\n");
+      + R.map((r, i) => `[B${i + 1}] ${r.nome}, ${r.rif || "p. " + r.pag}: ${pulisci(r.t.slice(0, lim), r.nome)}`).join("\n") + (window.Difesa ? "\n" + window.Difesa.AVVISO : "");
   }
 
   // ---------- pannello (Altro → Biblioteca) ----------
