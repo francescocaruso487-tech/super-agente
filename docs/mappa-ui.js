@@ -27,6 +27,12 @@
   const nomeChip = (k) => { const c = chip(k); return c ? c.textContent.trim().replace(/^[^\p{L}\p{N}]+/u, "") : k; };
   const opa = () => Object.assign({}, OPA0, J("mappa_opa", {}));
   const IC = { strati: '<path d="M12 4l8 4.5-8 4.5-8-4.5zM4 12.5l8 4.5 8-4.5M4 16.5l8 4.5 8-4.5"/>', attrezzi: '<path d="M14.5 6.5a4 4 0 0 0 4.8 5L21 13.2l-2.8 2.8L9 20 4 15l7.5-9.2z"/>', qui: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>', misura: '<path d="M3 16.5L16.5 3 21 7.5 7.5 21zM7 13l2 2M10 10l2 2M13 7l2 2"/>' };
+  const ICS = { part: 'M4 4h16v16H4zM4 12h16M12 4v16', fabb: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', fogli: 'M4 6l8-3 8 3v12l-8 3-8-3zM12 3v18', omi: 'M3 12V4h8l10 10-8 8zM7.5 8h.01', sat: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    anni: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', rischio: 'M12 3l10 18H2zM12 10v5M12 18h.01', confini: 'M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2zM9 3v16M15 5v16', carb: 'M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9h2a2 2 0 0 1 2 2v6a1 1 0 0 0 2 0V8l-3-3', ricar: 'M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3',
+    prat: 'M3 6h6l2 2h10v11H3z', foto: 'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' };
+  const RAPIDI0 = ["sat", "part", "fabb", "rischio", "confini", "carb"];
+  const rapidi = () => { const r = J("mappa_rapidi", null); return Array.isArray(r) ? r : RAPIDI0; };
+  const icona = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICS[k] || ICS.part}"/></svg>`;
   const svg = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
   function applicaOpa(k, v) {
@@ -39,7 +45,7 @@
     const c = chip(k); if (!c) return; c.click();
     if (k === "anni") return; // la barra degli anni si apre da sola
   }
-  function riga(k) { const on = acceso(k); return `<div class="mu-r"><span>${esc(nomeChip(k))}</span><button class="mu-sw${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(nomeChip(k))}" data-mu-sw="${k}"></button></div>`; }
+  function riga(k) { const on = acceso(k), st = rapidi().includes(k); return `<div class="mu-r"><span>${esc(nomeChip(k))}</span><button class="mu-st${st ? " on" : ""}" data-mu-st="${k}" aria-pressed="${st}" aria-label="Metti ${esc(nomeChip(k))} nella striscia in alto">${st ? "★" : "☆"}</button><button class="mu-sw${on ? " on" : ""}" role="switch" aria-checked="${on}" aria-label="${esc(nomeChip(k))}" data-mu-sw="${k}"></button></div>`; }
   function corpoStrati() {
     const o = opa(), num = J("mappa_num", true);
     return GRUPPI.map((g) => {
@@ -66,6 +72,11 @@
     W("mappa_opa", {}); W("mappa_num", true); applicaTutteOpa(); const a = api(); if (a && a.aggiorna) a.aggiorna();
     const m = a && a.map && a.map(); if (m) m.getView().setRotation(0);
   }
+  function striscia() {
+    const b = $("#mu-strip"); if (!b) return;
+    b.innerHTML = rapidi().filter(chip).slice(0, 8).map((k) => `<button class="mu-q${acceso(k) ? " on" : ""}" data-mu-q="${k}" aria-pressed="${acceso(k)}" aria-label="${esc(nomeChip(k))}" title="${esc(nomeChip(k))}">${icona(k)}</button>`).join("");
+  }
+  let tPress = 0, lungo = false;
   function monta(el) {
     if (!el || $("#mu-bar")) return;
     if (classica()) return;
@@ -73,19 +84,27 @@
     const bar = document.createElement("div"); bar.id = "mu-bar"; bar.className = "mu-bar";
     bar.innerHTML = [["strati", "Strati"], ["attrezzi", "Attrezzi"], ["qui", "Dove sono"], ["misura", "Misura"]].map(([k, n]) => `<button class="mu-b" data-mu-b="${k}" aria-label="${n}">${svg(k)}<span>${n}</span></button>`).join("");
     const at = el.querySelector(".mp-attr"); if (at) el.insertBefore(bar, at); else el.appendChild(bar);
+    const st = document.createElement("div"); st.id = "mu-strip"; st.className = "mu-strip"; st.setAttribute("role", "toolbar"); st.setAttribute("aria-label", "Strati rapidi");
+    const top = el.querySelector(".mp-top"); if (top && top.nextSibling) el.insertBefore(st, top.nextSibling); else el.appendChild(st);
+    striscia();
     applicaTutteOpa();
   }
+  // tocco = accende/spegne; pressione lunga = apre il foglio Strati (con la trasparenza)
+  document.addEventListener("pointerdown", (e) => { const q = e.target.closest && e.target.closest("[data-mu-q]"); if (!q) return; lungo = false; clearTimeout(tPress); tPress = setTimeout(() => { lungo = true; apri("strati"); }, 550); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => document.addEventListener(ev, () => clearTimeout(tPress), true));
   document.addEventListener("click", (e) => {
     const b = (s) => e.target.closest && e.target.closest(s);
+    const qq = b("[data-mu-q]"); if (qq) { if (lungo) { lungo = false; return; } interruttore(qq.dataset.muQ); setTimeout(striscia, 80); return; }
+    const sx = b("[data-mu-st]"); if (sx) { const k = sx.dataset.muSt, r = rapidi().slice(); const i = r.indexOf(k); if (i < 0) r.push(k); else r.splice(i, 1); W("mappa_rapidi", r); ridisegna(); striscia(); return; }
     const bb = b("[data-mu-b]");
     if (bb) { const k = bb.dataset.muB; if (k === "strati" || k === "attrezzi") { if (S.aperto === k) chiudi(); else apri(k); } else { chiudi(); const c = $(`#mappa-sheet [data-mp="${k}"]`); if (c) c.click(); } return; }
     if (!b("#mu-ov")) return;
     if (b("[data-mu-x]") || e.target.id === "mu-ov") { chiudi(); return; }
-    const sw = b("[data-mu-sw]"); if (sw) { interruttore(sw.dataset.muSw); setTimeout(ridisegna, 60); return; }
+    const sw = b("[data-mu-sw]"); if (sw) { interruttore(sw.dataset.muSw); setTimeout(() => { ridisegna(); striscia(); }, 60); return; }
     if (b("[data-mu-num]")) { W("mappa_num", !J("mappa_num", true)); const a = api(); if (a && a.aggiorna) a.aggiorna(); ridisegna(); return; }
-    if (b("[data-mu-reset]")) { reset(); setTimeout(ridisegna, 80); return; }
+    if (b("[data-mu-reset]")) { reset(); setTimeout(() => { ridisegna(); striscia(); }, 80); return; }
     const az = b("[data-mu-az]"); if (az) { chiudi(); const c = $(`#mappa-sheet [data-mp="${az.dataset.muAz}"]`); if (c) c.click(); return; }
-    if (b("[data-mu-ui]")) { W("mappa_ui", "classica"); chiudi(); const m = $("#mappa-sheet"); if (m) m.classList.remove("mu"); const bar = $("#mu-bar"); if (bar) bar.remove(); }
+    if (b("[data-mu-ui]")) { W("mappa_ui", "classica"); chiudi(); const m = $("#mappa-sheet"); if (m) m.classList.remove("mu"); const bar = $("#mu-bar"); if (bar) bar.remove(); const sp = $("#mu-strip"); if (sp) sp.remove(); }
   });
   document.addEventListener("input", (e) => {
     const r = e.target.closest && e.target.closest("[data-mu-opa]"); if (!r) return;

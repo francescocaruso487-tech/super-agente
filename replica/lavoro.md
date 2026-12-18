@@ -1519,3 +1519,6 @@ Se un servizio WMS/WFS non si lascia leggere dal browser l'app passa dal ponte C
 
 ## v408 — 18/12/2026 — Mappa a strumenti: barra in basso, strati a gruppi, trasparenza e reset
 Prima tappa del restyling della mappa: barra in basso, foglio Strati centrato con gruppi, interruttori, trasparenza, numero particella a parte, Resetta la mappa, foglio Attrezzi con le fonti. I vecchi tasti restano nascosti e si torna a prima dal foglio Attrezzi. Revisione separata saltata.
+
+## v409 — 18/12/2026 — Mappa: striscia di icone stile fotocamera
+Fila di icone tonde sopra la mappa: tocco accende e spegne lo strato, pressione lunga apre le impostazioni, stellina per scegliere quali stanno in fila. Idea di Francesco. Revisione separata saltata.
