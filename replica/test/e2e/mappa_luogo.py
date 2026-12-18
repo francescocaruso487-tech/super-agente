@@ -22,7 +22,7 @@ def rt2(route):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
     ctx=b.new_context(viewport={"width":412,"height":915},service_workers="block",accept_downloads=True,geolocation={"latitude":41.0311,"longitude":14.2953,"accuracy":8},permissions=["geolocation"])
-    ctx.add_init_script(INIT); ctx.route("**/*",rt2)
+    ctx.add_init_script("localStorage.setItem('mappa_ui','\"classica\"');" + INIT); ctx.route("**/*",rt2)
     pg=ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto("http://localhost:8792/"); pg.wait_for_timeout(1500); ev=pg.evaluate
     def c(s): ev(f"document.querySelector('{s}').click()"); pg.wait_for_timeout(400)

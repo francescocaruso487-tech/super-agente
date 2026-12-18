@@ -1,0 +1,37 @@
+# v408: mappa a strumenti: barra in basso, strati a gruppi con interruttori e trasparenza, attrezzi, reset, ritorno alla vista classica. Server: cd docs && python3 -m http.server 8991
+from playwright.sync_api import sync_playwright
+KO = []
+def ok(c, cosa):
+    print(("  ✓ " if c else "  ✗ ") + cosa)
+    if not c: KO.append(cosa)
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block", permissions=[]); ctx.add_init_script("localStorage.setItem('bib_auto','0')")
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("http://localhost:8991/index.html"); pg.wait_for_timeout(2000)
+    pg.evaluate("Mappa.apri({gps:false})"); pg.wait_for_selector("#mp-map canvas", timeout=15000); pg.wait_for_timeout(600)
+    ok(pg.locator("#mu-bar .mu-b").count() == 4, "barra in basso con 4 scelte")
+    ok(not pg.locator("#mappa-sheet .mp-strati").is_visible() and not pg.locator("#mappa-sheet .mp-attr").is_visible(), "i tre righi di tasti e le fonti sotto la mappa non occupano più lo schermo")
+    pg.click("[data-mu-b=strati]"); pg.wait_for_selector("#mu-ov .mu-g")
+    ok(pg.locator("#mu-ov .mu-g").count() >= 4, "strati a gruppi")
+    box = pg.locator("#mu-ov .mu-box").bounding_box(); cx = box["x"] + box["width"] / 2
+    ok(abs(cx - 206) < 8, "il foglio è centrato")
+    sw = pg.locator("[data-mu-sw=fogli]"); prima = sw.get_attribute("aria-checked")
+    sw.click(); pg.wait_for_timeout(300)
+    ok(pg.locator("[data-mu-sw=fogli]").get_attribute("aria-checked") != prima, "l'interruttore accende/spegne lo strato")
+    ok(pg.evaluate("document.querySelector('#mappa-sheet [data-mp-strato=fogli]').classList.contains('on')") == (prima != "true"), "e lo strato sulla mappa cambia davvero")
+    pg.locator("[data-mu-opa=cat]").fill("40"); pg.wait_for_timeout(200)
+    ok(abs(pg.evaluate("MappaStrati.map().getLayers().getArray().find(l=>l.getZIndex()===5).getOpacity()") - 0.4) < 0.02, "la trasparenza del catasto cambia il livello")
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('mappa_opa')).cat") == 0.4, "e viene ricordata")
+    pg.click("[data-mu-num]"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("localStorage.getItem('mappa_num')") == "false" and "codice_plla" not in pg.evaluate("MappaStrati.map().getLayers().getArray().find(l=>l.getZIndex()===5).getSource().getParams().LAYERS"), "il numero di particella si spegne da solo")
+    pg.click("[data-mu-reset]"); pg.wait_for_timeout(400)
+    ok(pg.evaluate("document.querySelectorAll('#mappa-sheet [data-mp-strato].on').length") == 0 and pg.evaluate("localStorage.getItem('mappa_num')") == "true", "«Resetta la mappa» spegne gli strati e rimette numeri e trasparenze")
+    pg.click("[data-mu-x]"); pg.click("[data-mu-b=attrezzi]"); pg.wait_for_selector("#mu-ov [data-mu-az]")
+    ok(pg.locator("[data-mu-az]").count() >= 4, "attrezzi: misura, rilievo, zona senza internet, fonti e file")
+    pg.click("[data-mu-az=gis]"); pg.wait_for_selector("#gis-ov", timeout=5000)
+    ok(pg.locator("#mu-ov").count() == 0, "toccando un attrezzo il foglio si chiude e si apre lo strumento")
+    pg.evaluate("MappaGis.chiudi && MappaGis.chiudi()")
+    ok(pg.evaluate("Funzioni.regole()") == [], "regole dell'ecosistema rispettate")
+    ok(not errs, "nessun errore " + str(errs[:2])); b.close()
+raise SystemExit(1 if KO else 0)

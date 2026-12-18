@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ctx.route("https://tile.openstreetmap.org/**", lambda r: r.fulfill(body=PNG, content_type="image/png"))
     ctx.route("https://server.arcgisonline.com/**", lambda r: r.fulfill(body=PNG, content_type="image/png"))
     ctx.route("https://wms.cartografia.agenziaentrate.gov.it/**", lambda r: r.fulfill(body=PNG, content_type="image/png"))
-    ctx.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;" + BASE + "}")
+    ctx.add_init_script("localStorage.setItem('mappa_ui','\"classica\"');" + "if(!sessionStorage.x){sessionStorage.x=1;" + BASE + "}")
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8796/"); pg.wait_for_timeout(2500)
     def clic(s):

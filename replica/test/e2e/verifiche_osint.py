@@ -45,7 +45,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block")
     for pat in ["**/data/appalti.json*", "https://ponte.test/**", "https://api.gleif.org/**", "https://s3-us-west-2.amazonaws.com/**", "https://wayback.maptiles.arcgis.com/**", "https://meta.test/**"]: ctx.route(pat, rotta)
-    ctx.add_init_script(INIT)
+    ctx.add_init_script("localStorage.setItem('mappa_ui','\"classica\"');" + INIT)
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://localhost:8827/"); pg.wait_for_timeout(1500); ev = pg.evaluate
     controlla("partita IVA: cifra di controllo giusta e sbagliata", ev("VERIFICHE.pivaOk('00488410010') && !VERIFICHE.pivaOk('00488410011')"))

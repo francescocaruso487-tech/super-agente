@@ -152,15 +152,16 @@
   }
 
   // ---------- disegno ----------
-  const STRATI = { part: ["CP.CadastralParcel", "codice_plla", "simbolo_graffa"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"] };
+  const STRATI = { part: ["CP.CadastralParcel"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"] };
+  const NUMERI = ["codice_plla", "simbolo_graffa"]; // v408: numero e graffa della particella si accendono a parte (impostazione «mappa_num», di base accesi)
   function aggiornaWms() {
     if (!map) return;
     const z = G.zoom(), av = $("#mp-avviso");
     if (av) av.textContent = z < ZMIN - 0.01 ? "Avvicinati per vedere le particelle" : "";
-    const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]);
+    const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]); if (strati.part && ls.get("mappa_num", true)) L.push(...NUMERI);
     if (!img) {
       if (!ol.proj.get("EPSG:4258")) { const p = new ol.proj.Projection({ code: "EPSG:4258", units: "degrees", axisOrientation: "neu", extent: [-180, -90, 180, 90], global: true }); ol.proj.addProjection(p); ol.proj.addEquivalentProjections([ol.proj.get("EPSG:4326"), p]); ol.proj.addCoordinateTransforms(p, ol.proj.get("EPSG:3857"), (c) => ol.proj.fromLonLat(c), (c) => ol.proj.toLonLat(c)); }
-      img = new ol.layer.Image({ minZoom: ZMIN - 0.01, opacity: 0.9, zIndex: 5, className: "mp-wms",
+      img = new ol.layer.Image({ minZoom: ZMIN - 0.01, opacity: (ls.get("mappa_opa", {}).cat ?? 0.9), zIndex: 5, className: "mp-wms",
         source: new ol.source.ImageWMS({ url: WMS, projection: "EPSG:4258", ratio: 1, serverType: "mapserver", params: { LAYERS: L.join(","), FORMAT: "image/png", TRANSPARENT: true, VERSION: "1.3.0", STYLES: "" } }) });
       map.addLayer(img);
     } else img.getSource().updateParams({ LAYERS: L.join(",") });
@@ -169,9 +170,9 @@
   // 🛰️ foto aerea e ⚠️ pericolosità frane/alluvioni: strati accesi e spenti dai bottoni
   function applicaStrati() {
     if (!map) return;
-    if (!satL) { satL = new ol.layer.Tile({ zIndex: 1, preload: 1, source: new ol.source.XYZ({ url: SAT, maxZoom: 19, attributions: [] }) }); map.addLayer(satL); }
+    if (!satL) { satL = new ol.layer.Tile({ zIndex: 1, preload: 1, opacity: (ls.get("mappa_opa", {}).sat ?? 1), source: new ol.source.XYZ({ url: SAT, maxZoom: 19, attributions: [] }) }); map.addLayer(satL); }
     satL.setVisible(!!strati.sat);
-    if (!risL.length) risL = Object.values(RISCHIO).map((u) => { const l = new ol.layer.Image({ zIndex: 4, opacity: 0.55, source: new ol.source.ImageArcGISRest({ url: u, ratio: 1, params: { FORMAT: "png32", TRANSPARENT: true } }) }); map.addLayer(l); return l; });
+    if (!risL.length) risL = Object.values(RISCHIO).map((u) => { const l = new ol.layer.Image({ zIndex: 4, opacity: (ls.get("mappa_opa", {}).ris ?? 0.55), source: new ol.source.ImageArcGISRest({ url: u, ratio: 1, params: { FORMAT: "png32", TRANSPARENT: true } }) }); map.addLayer(l); return l; });
     risL.forEach((l) => l.setVisible(!!strati.rischio));
     const leg = $("#mp-leg"); if (leg) leg.hidden = !strati.rischio;
     if (G.S.prat) G.S.prat.setVisible(!!strati.prat);
@@ -642,6 +643,8 @@
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
     avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti(); disegnaTerritorio();
     el.addEventListener("click", clic);
+    window.MappaStrati = { map: () => map, aggiorna: aggiornaWms, applica: applicaStrati, G };
+    if (window.MappaUI) window.MappaUI.monta(el);
     $("#mp-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); cerca(e.target.value); } });
     const im = opz.imm || {};
     if (opz.cerca) { $("#mp-q").value = opz.cerca; cerca(opz.cerca); }

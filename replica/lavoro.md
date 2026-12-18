@@ -1516,3 +1516,6 @@ OpenRouteService è passato a api.heigit.org: l'app prova il nuovo indirizzo e p
 
 ## v407 — 18/12/2026 — Catasto dell'Agenzia delle Entrate letto dal ponte
 Se un servizio WMS/WFS non si lascia leggere dal browser l'app passa dal ponte Cloudflare; il Worker ammette il catasto dell'Agenzia delle Entrate. PONTE_CODICE aggiornato. Revisione separata saltata.
+
+## v408 — 18/12/2026 — Mappa a strumenti: barra in basso, strati a gruppi, trasparenza e reset
+Prima tappa del restyling della mappa: barra in basso, foglio Strati centrato con gruppi, interruttori, trasparenza, numero particella a parte, Resetta la mappa, foglio Attrezzi con le fonti. I vecchi tasti restano nascosti e si torna a prima dal foglio Attrezzi. Revisione separata saltata.
