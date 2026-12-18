@@ -536,3 +536,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v422 (19/12) — impaginazione dei fogli
 | Fogli (Radar dei repo, Fonti e file della mappa e tutti quelli con righe `.bib-r`) tagliati a destra | FATTO v422 | Causa: la regola «OS» faceva di ogni `.bib-r` una riga flex senza a capo; testo, link e caselle diventavano elementi affiancati e allargavano tutto il foglio. Ora le righe vanno a capo, i fogli non scorrono mai in orizzontale. Prova `fogli_larghezza.py` |
+
+## v423 (19/12) — Ufficio H24 che tornava rosso
+| «Ufficio sempre acceso» tornava rosso dopo poche volte | FATTO v423 (da provare sul telefono) | Cause: (1) il giro orario del Worker passava per una catena in cui un solo passo guasto (chatInSospeso) saltava tutto il resto, e l'ora del giro non veniva segnata; ora c'è un «battito» scritto subito e il passo ha il suo catch; (2) l'app giudicava «acceso» con l'orologio di adesso su una copia vecchia dello stato: ora misura al momento dell'ultimo controllo e rilegge lo stato dal ponte aprendo la scheda. Il Worker va ripubblicato (workflow «Aggiorna il ponte»). Prova `worker/battito_ufficio.py`→`.mjs` |

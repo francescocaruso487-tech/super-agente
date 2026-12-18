@@ -4206,7 +4206,13 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
   const h24On = () => !!ponte() && get("ass_h24", "si") === "si";
   const h24Pw = () => { let x = get("ass_h24_pw", ""); if (!x) { const a = new Uint8Array(24); crypto.getRandomValues(a); x = [...a].map((b) => b.toString(16).padStart(2, "0")).join(""); put("ass_h24_pw", x); } return x; };
   const h24Stato = () => get("ass_h24_stato", {});
-  const h24Attivo = () => { const s = h24Stato(); return h24On() && s.ultimo && Date.now() - s.ultimo < 3 * 36e5; };
+  // v422: «acceso» si misura al momento in cui l'app ha guardato l'ufficio (visto), non adesso: prima, a telefono fermo da 3 ore, la copia in memoria invecchiava e il semaforo diventava rosso anche se il Cron lavorava
+  const h24Attivo = () => { const s = h24Stato(); return !!(h24On() && s.ultimo && Math.min(Date.now(), s.visto || Date.now()) - s.ultimo < 3 * 36e5); };
+  // v422: rilegge lo stato vero dal ponte (al più ogni 5 minuti) e ritocca il semaforo senza ridisegnare la pagina
+  function h24Rinfresca() {
+    const s = h24Stato(); if (!h24On() || !ponte() || A.h24Rinf || Date.now() - (s.visto || 0) < 5 * 6e4) return; A.h24Rinf = 1;
+    h24Chiama("risultati").then(() => { const b = $("#ass-h24-badge"), c = $("#ass-h24-card"), att = Date.now() - (h24Stato().ultimo || 0) < 3 * 36e5; if (b) { b.className = att ? "ass-ok" : "ass-manca"; b.textContent = att ? "✅ Al lavoro" : "❌ Non ancora acceso"; } if (c) c.classList.toggle("on", att); }).catch(() => {}).finally(() => { A.h24Rinf = 0; });
+  }
   async function h24Chiama(az, corpo) {
     const r = await fetch(ponte() + "/studio/" + az, { method: corpo ? "POST" : "GET", headers: { "x-studio": h24Pw(), ...(corpo ? { "Content-Type": "application/json" } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined });
     const d = await r.json().catch(() => ({}));
@@ -4390,8 +4396,8 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
     sc(); h24Ritira().catch(() => {});
   }
   function schedaUfficio() {
-    const s = h24Stato(), att = h24Attivo();
-    return `<div class="ass-kcard${att ? " on" : ""}"><div class="ass-khead"><b>🏢 Ufficio sempre acceso (H24)</b>${att ? '<b class="ass-ok">✅ Al lavoro</b>' : '<b class="ass-manca">❌ Non ancora acceso</b>'}</div>
+    h24Rinfresca(); const s = h24Stato(), att = h24Attivo();
+    return `<div class="ass-kcard${att ? " on" : ""}" id="ass-h24-card"><div class="ass-khead"><b>🏢 Ufficio sempre acceso (H24)</b>${att ? '<b class="ass-ok" id="ass-h24-badge">✅ Al lavoro</b>' : '<b class="ass-manca" id="ass-h24-badge">❌ Non ancora acceso</b>'}</div>
         <small class="ass-nota">Usa lo stesso ponte. Ogni ora un tecnico ripensa a una pratica aperta (ricerca web, persona di casa con un altro mestiere, doppio controllo) e se trova una soluzione migliore ti arriva subito la notifica, anche col telefono spento. Su Cloudflare va solo una copia delle pratiche aperte SENZA nomi dei clienti, protetta da una password che crea l'app.${s.ultimo ? ` Ultimo giro: ${new Date(s.ultimo).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${s.inStudio ? " · " + s.inStudio + " pratiche in studio" : ""}${s.errore ? " · ⚠️ " + esc(s.errore) : ""}.` : ""}</small>
         ${att && get("ass_cf_ok", null) === false ? `<p class="ass-nota">🆕 <b>Novità v200:</b> il tuo Worker può usare gratis i modelli IA di Cloudflare (Gemma 4, GLM, Nemotron). Ricopia il codice del ponte (passo 1) e aggiungi l'associazione <b>Workers AI</b> chiamata <b>AI</b> (passo 4).</p>` : ""}
         ${att && !get("ass_h24_chatok", false) ? `<p class="ass-nota">🆕 <b>Novità v198:</b> se chiudi l'app mentre un tecnico ti risponde, la risposta la finisce l'ufficio e ti arriva la notifica. Per accenderla: <b>📋 Copia il codice del ponte</b>, incollalo nel Worker su Cloudflare al posto del vecchio e tocca <b>Deploy</b>.</p>` : ""}

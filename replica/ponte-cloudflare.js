@@ -47,7 +47,8 @@ export default {
     // 📚 v226: lo studio dei settori ha un giro tutto suo nel Cron dei 5 minuti (dalla mezz'ora in poi, così non si somma all'amico di fiducia
     // nelle 50 richieste per giro di Cloudflare); senza il Cron dei 5 minuti chiude il giro dell'ora
     if (leggero) ctx.waitUntil(scrivi(env, "cron5", Date.now()).catch(() => {}));
-    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? (new Date().getUTCMinutes() >= 30 ? studioH24(env).catch(() => {}) : amiciH24(env).catch(() => {})) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env)).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})).then(() => missioniH24(env).catch(() => {})).then(async () => (Date.now() - (await leggi(env, "cron5", 0)) > 15 * 60000 ? studioH24(env).catch(() => {}) : null)))); },
+    else ctx.waitUntil(scrivi(env, "battito", Date.now()).catch(() => {})); // v422: l'ora del Cron si segna subito, anche se un passo prima del giro si ferma o si blocca
+    ctx.waitUntil(promemoriaTg(env).catch(() => {}).then(() => seraTg(env).catch(() => {})).then(() => leggero ? (new Date().getUTCMinutes() >= 30 ? studioH24(env).catch(() => {}) : amiciH24(env).catch(() => {})) : buongiornoTg(env).catch(() => {}).then(() => chatInSospeso(env).catch(() => {})).then(() => smistatore(env).catch(() => {})).then(() => normeH24(env).catch(() => {})).then(() => lavora(env)).catch(() => {}).then(() => cervelliH24(env).catch(() => {})).then(() => amiciH24(env).catch(() => {})).then(() => missioniH24(env).catch(() => {})).then(async () => (Date.now() - (await leggi(env, "cron5", 0)) > 15 * 60000 ? studioH24(env).catch(() => {}) : null)))); },
   // v218: con il Cron dei 5 minuti l'amico di fiducia lavora in un giro tutto suo (più richieste libere); senza, chiude il giro dell'ora
 };
 
@@ -231,8 +232,8 @@ async function studio(req, env, ctx, azione, h) {
     if (n === tot - 1) await env.STUDIO.put("bk_" + c, JSON.stringify({ tot }), { expirationTtl: 3600 });
     return json({ ok: true }, h);
   }
-  if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await leggi(env, "stato", {}) }, h); }
-  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), missioni: await leggi(env, "miss_ris", []), missioniSt: await leggi(env, "miss_st", {}), studioSet: await leggi(env, "studio_ris", []), studioSetSt: await studioStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await leggi(env, "stato", {}), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
+  if (azione === "sync") { await scrivi(env, "dati", await req.json()); return json({ ok: true, stato: await statoUfficio(env) }, h); }
+  if (azione === "risultati") return json({ ok: true, risultati: await leggi(env, "risultati", []), amici: await leggi(env, "amici_ris", []), amiciSt: await amiciStato(env), missioni: await leggi(env, "miss_ris", []), missioniSt: await leggi(env, "miss_st", {}), studioSet: await leggi(env, "studio_ris", []), studioSetSt: await studioStato(env), chat: await leggi(env, "chatris", []), attesa: (await leggi(env, "chat", [])).map((x) => x.id), stato: await statoUfficio(env), telegram: await leggi(env, "tg_in", []), cliIn: await leggi(env, "cli_in", []), tgDec: await leggi(env, "tg_dec", []), tg: await tgStato(env), ...(await smistPerApp(env)) }, h);
   if (azione === "presi") {
     const { ids = [] } = await req.json(), R = await leggi(env, "risultati", []), C = await leggi(env, "chatris", []), Q = await leggi(env, "chat", []);
     if (R.some((x) => ids.includes(x.id))) await scrivi(env, "risultati", R.filter((x) => !ids.includes(x.id)));
@@ -1024,6 +1025,7 @@ async function cervelliH24(env) {
     await scrivi(env, "cervelli", C3);
   }
 }
+async function statoUfficio(env) { const st = await leggi(env, "stato", {}), b = await leggi(env, "battito", 0); return Object.assign({}, st, { ultimo: Math.max(st.ultimo || 0, b || 0), giroPieno: st.ultimo || 0 }); }
 async function lavora(env) {
   const d = await leggi(env, "dati", null), st = await leggi(env, "stato", {}), ora = Date.now();
   st.fatte = st.fatte || {}; st.ultimo = ora; st.giri = (st.giri || 0) + 1;

@@ -1561,3 +1561,6 @@ Prova ora_legale.mjs; la barra universale non esegue cancellare/inviare/pagare (
 
 ## v422 — 18/12/2026 — Fogli non più tagliati a destra
 v422: corretta l'impaginazione dei fogli (Radar dei repo, Fonti e file della mappa e le altre righe .bib-r): le righe vanno a capo e il foglio non si allarga più oltre lo schermo. Nuova prova fogli_larghezza.py. Revisione separata non fatta (solo stile).
+
+## v423 — 18/12/2026 — Ufficio H24 non torna più rosso da solo
+v423: l'Ufficio sempre acceso tornava rosso: il Worker ora segna subito il battito del Cron orario e un passo guasto non salta più il giro; l'app misura lo stato quando l'ha guardato e lo rilegge dal ponte aprendo la scheda. PONTE_CODICE rigenerato. Prova battito_ufficio.mjs. Revisione separata non fatta.
