@@ -11,7 +11,7 @@
     "data-ass-stvia": ["la carta intestata", ""], "data-ass-locvia": ["il modello scaricato", ""], "data-ass-condvia": ["la condivisione", ""],
     "data-ass-clivia": ["il cliente", ""], "data-ass-tgtogli": ["il collegamento Telegram", ""],
     "data-sm-canc": ["la schermata", "tolti"], "data-sop-del": ["questo sopralluogo", ""], "data-scan-via": ["questa scansione", ""], "data-rm-del": ["questa riga del registro", ""],
-    "data-rm-pdel": ["questa pratica del registro", ""], "data-ric-via": ["la ricetta", ""], "data-rg-del": ["la regola", ""], "data-off-del": ["la zona scaricata", ""],
+    "data-rm-pdel": ["questa pratica del registro", ""], "data-ric-via": ["la ricetta", ""], "data-pn-via": ["la nota", "tolti"], "data-rg-del": ["la regola", ""], "data-off-del": ["la zona scaricata", ""],
     "data-mis-del": ["la missione", ""], "data-inc-del": ["l'incarico", ""], "data-gi-via": ["la chiave", ""], "data-fm-via": ["questa voce", ""], "data-cf-delr": ["la riga", ""],
     "data-cf-delc": ["la colonna", ""], "data-cn-via": ["questa voce del cantiere", ""], "data-bib-via": ["il documento della biblioteca", ""], "data-mod-del": ["il modello", ""],
     "data-hm-wsdel": ["il layout", ""], "data-cst-v": ["tutto il cestino", ""], "data-mon-noti-azz": ["il registro delle notifiche", ""],

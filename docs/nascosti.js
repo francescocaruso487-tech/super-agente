@@ -21,6 +21,7 @@
     if (window.Schermate) window.Schermate.cestino().forEach((s) => L.push({ id: "s:" + s.id, gruppo: "Schermate mie eliminate", nome: s.nome, nota: (s.blocchi || []).length + " componenti", rimetti: () => window.Schermate.rimetti(s.id) }));
     if (H) { const T = H.leggi("home_sc", null); if (Array.isArray(T)) { const tutte = (window.HOME && window.HOME.scorciatoieTutte) ? window.HOME.scorciatoieTutte() : []; tutte.filter((x) => !T.includes(x[0])).forEach((x) => L.push({ id: "c:" + x[0], gruppo: "Scorciatoie spente", nome: x[2], nota: "spenta", rimetti: () => { H.scrivi("home_sc", [...new Set(T.concat(x[0]))]); H.disegna(); } })); } }
     if (window.ImparareArchivio) window.ImparareArchivio.lista().forEach((x, i) => L.push({ id: "i:" + i, gruppo: "Da imparare: archiviate", nome: x.t, nota: x.motivo, ico: "🗃️", rimetti: () => window.ImparareArchivio.rimetti(window.ImparareArchivio.lista().indexOf(x)) }));
+    if (window.PraticaNote) window.PraticaNote.tolte().forEach((x) => L.push({ id: "n:" + x.id, gruppo: "Note interne tolte", nome: String(x.t).slice(0, 60), nota: "nota di una pratica", ico: "📝", rimetti: () => window.PraticaNote.rimetti(x.id) }));
     return L;
   }
   const rimetti = (id) => { const x = lista().find((y) => y.id === id); if (!x) return false; x.rimetti(); return true; };
