@@ -613,3 +613,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v446 (19/12) — assistenti.js più leggero, pezzi 7-8
 - FATTO: `ass-buongiorno.js` (buongiorno dello studio, clienti dormienti, amico di fiducia, firma col dito, cache, dizionario dettatura), `ass-studio-giorno.js` (mappa catastale della pratica, studio quotidiano, studio del settore). Prove amico_fiducia, buongiorno_firma_schede, studio_automatico, studio_settore, studio_titolare_serale verdi.
+
+## v447 (19/12) — assistenti.js più leggero, pezzi 9-10
+- FATTO: `ass-faldone.js` (faldone, carta intestata, PDF per i portali, moduli ufficiali), `ass-competenze.js` (competenze apprese, chiamata a Gemini, testo formattato). assistenti.js da 4890 a 4212 righe. Prove competenze, errore_camuffato, imparate_chat, pdf_coda, pdf_impaginato, indagini_geologo, chat_regole verdi.

@@ -1633,3 +1633,6 @@ La prova guardia_web.py cercava le funzioni solo in assistenti.js: ora legge anc
 
 ## v446 — 18/12/2026 — assistenti.js più leggero: buongiorno, amico di fiducia, studio quotidiano
 Staccati ass-buongiorno.js e ass-studio-giorno.js. Nulla cambia per l'utente. Prove mirate verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).
+
+## v447 — 18/12/2026 — assistenti.js più leggero: faldone e chiamata alle IA
+Staccati ass-faldone.js e ass-competenze.js (compresa la chiamata a Gemini). Nulla cambia per l'utente. Prove mirate verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).
