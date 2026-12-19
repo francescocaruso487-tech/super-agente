@@ -1591,3 +1591,6 @@ Staccati in ass-modelli.js i modelli guidati e il computo (analisi, offerte, SAL
 
 ## v432 — 18/12/2026 — Misure del PDF dirette nel computo + zoom col pizzico
 Misura sul PDF: tasto Manda al computo (scegli la pratica) e zoom con due dita. Prova misura_pdf.py. Senza revisione-separata (piccola modifica provata).
+
+## v433 — 18/12/2026 — Catalogo gratuito: Requesty usa solo modelli a prezzo zero
+Requesty (app e Worker) usa solo modelli a prezzo zero dall'elenco ufficiale, con ripiego sul modello fisso gratuito. Prova catalogo_gratis.mjs. Senza revisione-separata.

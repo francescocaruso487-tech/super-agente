@@ -573,3 +573,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v432 (19/12) — Misure dirette nel computo + zoom col pizzico
 - FATTO: «Misura sul PDF» ha «➡️ Manda al computo» (scegli la pratica; le righe vanno nel capitolo «Misure sul PDF», conteggi in «cad»); zoom con due dita sulla tavola (i tasti − ＋ restano). Prova misura_pdf.py estesa.
+
+## v433 (19/12) — Catalogo gratuito al posto di Requesty fisso
+- FATTO: su Requesty (app e Worker) entrano solo i modelli che l'elenco ufficiale dà a prezzo zero (o `:free`); senza prezzo scritto resta il modello fisso già noto gratis. Il Worker rilegge l'elenco ogni 6 ore. Prova worker/catalogo_gratis.mjs. Non verificabile dal container: router.requesty.ai è bloccato, quindi i nomi dei campi del prezzo sono da vedere sul vero elenco.

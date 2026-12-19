@@ -1271,6 +1271,21 @@ async function modelliOnline(url, key, pref, riserva) {
     const L = ids.filter((x) => pt(x) < 99).sort((a, b) => pt(a) - pt(b)); return L.length ? L.slice(0, 2) : riserva;
   } catch (e) { return riserva; }
 }
+// v433 catalogo gratuito: solo modelli che l'elenco ufficiale dà a prezzo zero (o :free); altrimenti resta il modello fisso già noto come gratuito
+const GRC = {};
+async function gratisRouter(url, key, riserva) {
+  const ck = url + "|" + String(key || "").slice(-6); if (GRC[ck] && Date.now() - GRC[ck].t < 6 * 36e5) return GRC[ck].l;
+  let l = riserva;
+  try {
+    const r = await fetch(url + "/models", { headers: key ? { Authorization: "Bearer " + key } : {}, signal: AbortSignal.timeout(15000) });
+    if (r.ok) {
+      const gratis = (m) => { if (/:free$/.test(m.id || "")) return true; const pr = m.pricing || m.price || {}, v = [m.input_price, m.output_price, pr.prompt, pr.completion, pr.input, pr.output].filter((x) => x !== undefined && x !== null && x !== ""); return v.length >= 2 && v.every((x) => Number(x) === 0); };
+      const ids = ((await r.json()).data || []).filter((m) => m && m.id && gratis(m) && !/embed|whisper|rerank|guard|safety|vl\b|-vl|vision|tts|audio|image|coder/i.test(m.id)).map((m) => m.id);
+      const lista = [...riserva.filter((m) => ids.includes(m)), ...ids.filter((m) => !riserva.includes(m))].slice(0, 3); if (lista.length) l = lista;
+    }
+  } catch (e) { /* resta la riserva */ }
+  GRC[ck] = { t: Date.now(), l }; return l;
+}
 // v424: tutte le IA dell'ufficio rispondono solo in italiano (le fonti straniere si traducono)
 function linguaIt(msgs) {
   const R = "\n\nLINGUA: rispondi SEMPRE e SOLO in italiano. Se le fonti o le pagine sono in un'altra lingua, traduci in italiano ciò che riporti; lascia nella lingua originale solo nomi propri, sigle e titoli di norme straniere.";
@@ -1283,7 +1298,7 @@ async function chiedi(k, msgs, evita, presto) {
   msgs = linguaIt(msgs);
   const F = [
     ["openrouter", "https://openrouter.ai/api/v1", k.okey, async () => ["openrouter/free", ...(k.omod ? [k.omod] : [])]],
-    ["requesty", "https://router.requesty.ai/v1", k.rkey, async () => ["google/gemma-4-31b-it"]],
+    ["requesty", "https://router.requesty.ai/v1", k.rkey, () => gratisRouter("https://router.requesty.ai/v1", k.rkey, ["google/gemma-4-31b-it"])],
     ["groq", "https://api.groq.com/openai/v1", k.gkey, () => modelli("https://api.groq.com/openai/v1", k.gkey, [/gpt-oss-120b/, /llama-3\.3-70b/, /qwen/, /llama-4/], ["openai/gpt-oss-120b"])],
     ["kilo", "https://api.kilo.ai/api/gateway", k.kkey || "", async () => ["kilo-auto/free"]],
     ["nvidia", "https://integrate.api.nvidia.com/v1", k.nkey, () => modelli("https://integrate.api.nvidia.com/v1", k.nkey, [/deepseek-v4-pro/, /kimi-k3/, /deepseek-v4/, /kimi-k2/, /nemotron-3/], ["deepseek-ai/deepseek-v4-pro", "nvidia/nemotron-3.5-super-vl-120b-a12b"])], // v224: DeepSeek V4 e Kimi K3 gratis

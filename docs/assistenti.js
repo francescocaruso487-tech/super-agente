@@ -31,7 +31,7 @@
   // Kilo risponde anche SENZA chiave (con la chiave gratuita hanno limiti più larghi).
   const EXTRA = [
     { id: "kilo", nome: "Kilo", url: "https://api.kilo.ai/api/gateway", k: "kkey", libera: true, online: (m) => /:free$|^kilo-auto\/free$/.test(m), mod: ["kilo-auto/free", "nvidia/nemotron-3-ultra-550b-a55b:free", "openrouter/free"], ic: "🟡", lim: "gratis senza chiave (sceglie da solo un modello libero)", link: "https://app.kilo.ai/profile", d: "funziona anche senza chiave: sceglie da solo un modello gratuito" },
-    { id: "requesty", nome: "Requesty", url: "https://router.requesty.ai/v1", k: "rkey", mod: ["google/gemma-4-31b-it", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"], ic: "🔴", lim: "circa 200 al giorno", link: "https://app.requesty.ai/api-keys", d: "circa 200 richieste gratis al giorno (Gemma, Nemotron)" },
+    { id: "requesty", nome: "Requesty", url: "https://router.requesty.ai/v1", k: "rkey", online: gratisVerificato, mod: ["google/gemma-4-31b-it", "nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b"], ic: "🔴", lim: "circa 200 al giorno", link: "https://app.requesty.ai/api-keys", d: "circa 200 richieste gratis al giorno: usa solo i modelli che risultano a prezzo zero (catalogo gratuito)" },
     // 💪 v224: NVIDIA ora ha gratis anche DeepSeek V4 e Kimi K3 (tra i più forti): l'elenco si legge online, questi davanti
     { id: "nvidia", nome: "NVIDIA", url: "https://integrate.api.nvidia.com/v1", k: "nkey", online: (m) => /deepseek-v4|kimi-k[23]|nemotron-3|qwen3\.[5-9]|glm-5/i.test(m), mod: ["deepseek-ai/deepseek-v4-pro", "moonshotai/kimi-k3", "deepseek-ai/deepseek-v4-flash", "nvidia/nemotron-3.5-super-vl-120b-a12b"], ic: "🟩", lim: "circa 40 al minuto", link: "https://build.nvidia.com/settings/api-keys", d: "DeepSeek V4, Kimi K3 e Nemotron gratis (circa 40 al minuto)" },
     // 🌱 v224: Pollinations, chiave gratuita senza carta (quella «pk_» è fatta per le app nel browser); i modelli gratuiti si leggono online
@@ -40,6 +40,12 @@
   ];
   // elenco dei modelli gratuiti letto online (Kilo e OVHcloud lo pubblicano senza chiave), un giorno in memoria; i preferiti restano davanti
   // ⚡ elenco modelli che non risponde: non si riprova a ogni messaggio (prima ogni domanda poteva aspettare 15 s per fornitore prima di partire)
+  // v433 catalogo gratuito: un modello di un router entra solo se l'elenco ufficiale dice che costa zero (prezzo 0 o :free); senza prezzo scritto non si fida
+  function gratisVerificato(id, m) {
+    if (/:free$/.test(id)) return true;
+    const pr = (m && (m.pricing || m.price)) || {}, v = [m && m.input_price, m && m.output_price, pr.prompt, pr.completion, pr.input, pr.output].filter((x) => x !== undefined && x !== null && x !== "");
+    return v.length >= 2 && v.every((x) => Number(x) === 0);
+  }
   const modKO = {}; const modFallito = (id) => modKO[id] && Date.now() - modKO[id] < 30 * 6e4;
   async function modelliEx(x) {
     if (!x.online) return x.mod;
@@ -47,7 +53,7 @@
     if (modFallito(x.id)) return x.mod;
     try {
       const kk = (x.k ? get(K[x.k], "") : "") || x.anon || "", r = await conTempo(x.url + "/models", kk ? { headers: { Authorization: "Bearer " + kk } } : {}, 15000); if (!r.ok) throw new Error();
-      const ids = ((await r.json()).data || []).map((m) => m.id).filter((m) => m && x.online(m) && !/embed|whisper|rerank|guard|safety|vl\b|-vl|vision|tts|audio|image|coder|\b[1-7]b\b/i.test(m));
+      const ids = ((await r.json()).data || []).filter((m) => m && m.id && x.online(m.id, m)).map((m) => m.id).filter((m) => m && !/embed|whisper|rerank|guard|safety|vl\b|-vl|vision|tts|audio|image|coder|\b[1-7]b\b/i.test(m));
       const lista = [...x.mod.filter((m) => ids.includes(m)), ...ids.filter((m) => !x.mod.includes(m))].slice(0, 8);
       if (!lista.length) throw new Error(); put("ass_mod_" + x.id, { t: Date.now(), lista }); return lista;
     } catch (e) { modKO[x.id] = Date.now(); return x.mod; }

@@ -14,7 +14,7 @@
     { g: "IA online", id: "cohere", n: "Cohere", f: "IA gratuita di riserva, funziona dal telefono.", k: "ass_ckey", alt: "Groq, OpenRouter" },
     { g: "IA online", id: "zai", n: "Z.ai (GLM)", f: "IA di riserva; passa dal ponte Cloudflare.", k: "ass_zkey", ponte: true, alt: "Cohere, Groq" },
     { g: "IA online", id: "kilo", n: "Kilo", f: "IA gratuita (gruppo EXTRA); passa dal ponte.", k: "ass_kkey", ponte: true, libera: true, alt: "Requesty, SEA-LION" },
-    { g: "IA online", id: "requesty", n: "Requesty", f: "Router gratuito (gruppo EXTRA).", k: "ass_rkey", alt: "Kilo, SEA-LION" },
+    { g: "IA online", id: "requesty", n: "Requesty", f: "Router (gruppo EXTRA): usa solo modelli che l'elenco ufficiale dà a prezzo zero.", k: "ass_rkey", alt: "Kilo, SEA-LION" },
     { g: "IA online", id: "nvidia", n: "NVIDIA", f: "Modelli gratuiti (gruppo EXTRA); passa dal ponte.", k: "ass_nkey", ponte: true, alt: "Requesty, SEA-LION" },
     { g: "IA online", id: "sealion", n: "SEA-LION", f: "IA gratuita (gruppo EXTRA).", k: "ass_lkey", alt: "Requesty, Kilo" },
     { g: "Ricerca web", id: "tavily", n: "Tavily", f: "Ricerca web gratuita per i lavori automatici (fonti [W1]).", k: "ass_tkey", alt: "Jina, poi Gemini con web" },
