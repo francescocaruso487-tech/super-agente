@@ -1570,3 +1570,6 @@ v424: verifica completa della lingua. Nuovo italiano.js: errori di browser e ser
 
 ## v425 — 18/12/2026 — Librerie aggiornate: PDF.js, voce e IA sul telefono
 v425: PDF.js 6.5 (modulo, via import; la falla vecchia non c'è più), ONNX Runtime 1.31 per la voce Piper (solo WebAssembly), wllama 4.1. Nuova prova librerie_nuove.py (PDF vero letto, modello ONNX eseguito). Prove sui PDF, voce, Biblioteca, modelli locali verdi. Revisione separata non fatta.
+
+## v426 — 18/12/2026 — Grafica per S25 Ultra e Copia tutte le repo
+v426: note e caselle non si spezzano più (Incarichi e altri pannelli); i layout griglia, magazine e colonne non escono più dallo schermo a 412 px; Radar con pulsante unico «Copia tutte le repo per Claude» (max 40, con i filtri). Nuove prove layout_s25.py e radar_copia_tutte.py; suite 249/250 (prestazioni_biblioteca ballerina, uguale prima). Revisione separata non fatta.

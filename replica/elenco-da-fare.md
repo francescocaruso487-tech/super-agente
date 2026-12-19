@@ -546,3 +546,9 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v425 (19/12) — Librerie aggiornate
 | PDF.js 3.11 → 6.5.438, ONNX Runtime 1.18 → 1.31.1, wllama 4.0 → 4.1.0 | FATTO v425 (da provare sul telefono) | PDF.js: versione «legacy» a modulo (`pdf.min.mjs`, `import()`), con `wasm/` per le immagini JPX/JBIG2; la falla alta della 3.x non c'è più. ORT: solo WebAssembly (`ort.min.js` = ort.wasm.min.js + `ort-wasm-simd-threaded.*`), provato con un modello piccolo; la voce vera di Piper non si può provare da qui (le voci stanno su Hugging Face, bloccato): se non parte ripiega da sola sulla voce del telefono. wllama: stesso formato, 4.1.0. Non toccato: ORT dentro transformers.js (versione sua, aggiornata solo con transformers). Audit: 0 librerie indietro, restano 2 avvisi di SheetJS (correzione solo sul loro sito). Prova `librerie_nuove.py` |
+
+## v426 (19/12) — Grafica per S25 Ultra e «Copia tutte le repo»
+| Note e caselle spezzate (es. «Fai ricontrollare ogni risposta…» in Incarichi) | FATTO v426 | Causa: `.ass-nota` era un elemento «inline» con riquadro: a capo il riquadro si spezzava. Ora blocco (le caselle con testo sono una riga con la casella fissa a sinistra) |
+| Layout preimpostati troppo larghi per 412 px (griglia, magazine, colonne in Home/Notizie/Cerca) | FATTO v426 | Colonne `minmax(0,1fr)`, contenuto che va a capo, scorciatoie e chip che si dispongono. Prova nuova `layout_s25.py`: 5 schermate × 7 layout, 51 voci di Altro, pratica con dati, tutte le sezioni dello Studio a 412 px |
+| Radar: un solo pulsante «Copia tutte le repo per Claude» | FATTO v426 | Mette in un testo le repo viste con i filtri (max 40) con un invito a valutarle con la skill nuova-idea-app. Prova `radar_copia_tutte.py` |
+| Nota prove | | `prestazioni_biblioteca.py` è ballerina anche prima di v426 (1 volta su 4 dà ~200 ms contro 150): non è una regressione |

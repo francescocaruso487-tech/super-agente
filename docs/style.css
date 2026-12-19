@@ -2050,3 +2050,25 @@ html.mu-grandi #mappa-sheet.mu .mu-b{min-height:68px}
 .sk-ov .ass-comp>*,.sk-ov .bib-doc>*{min-width:0}
 .sk-ov img,.sk-ov table,.sk-ov pre{max-width:100%}
 .sk-ov pre{overflow-x:auto}
+
+/* v426 pannelli: le note (label, small, span con la classe .ass-nota) erano «inline» con riquadro, bordo e margini: andando a capo il riquadro si spezzava e il testo usciva dal bordo. Ora sono blocchi; la casella con testo è una riga con la casella fissa a sinistra */
+.sk-ov .ass-nota{display:block;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+.sk-ov label.ass-nota{display:flex;align-items:flex-start;gap:var(--sp3,10px)}
+.sk-ov label.ass-nota>input[type=checkbox],.sk-ov label.ass-nota>input[type=radio]{flex:none;margin-top:1px}
+.sk-ov small.ass-nota,.sk-ov span.ass-nota{display:block}
+/* v426 layout alternativi su telefono da 412 px (S25 Ultra): le colonne 1fr si allargavano al contenuto più largo e la schermata usciva dallo schermo; ora le colonne sono minmax(0,1fr) e il contenuto va a capo */
+body[data-lay="griglia"][data-tab="home"] #home-box,body[data-lay="griglia"][data-tab="altro"] .ui-gruppo,body[data-lay="griglia"][data-tab="novita"] #lista-novita,body[data-lay="griglia"][data-tab="archivio"] #lista-archivio,body[data-lay="magazine"][data-tab="home"] #home-box,body[data-lay="magazine"][data-tab="novita"] #lista-novita,body[data-lay="magazine"][data-tab="archivio"] #lista-archivio,body[data-lay="magazine"][data-tab="altro"] .ui-gruppo{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-lay] #home-box>*,body[data-lay] #lista-novita>*,body[data-lay] #lista-archivio>*,body[data-lay] .ui-gruppo>*{min-width:0;max-width:100%;box-sizing:border-box}
+body[data-lay="griglia"] #lista-novita .card,body[data-lay="griglia"] #lista-archivio .card,body[data-lay="magazine"] #lista-novita .card,body[data-lay="magazine"] #lista-archivio .card,body[data-lay="colonne"] #lista-novita .card,body[data-lay="colonne"] #lista-archivio .card{overflow:hidden;overflow-wrap:anywhere}
+body[data-lay="griglia"] .card .riga,body[data-lay="magazine"] .card .riga,body[data-lay="colonne"] .card .riga,body[data-lay="griglia"] .card .piede,body[data-lay="magazine"] .card .piede,body[data-lay="colonne"] .card .piede{flex-wrap:wrap;min-width:0}
+body[data-lay="griglia"] .hm-prof-in,body[data-lay="magazine"] .hm-prof-in{flex-wrap:wrap}
+body[data-lay="colonne"] #home-box>*,body[data-lay="colonne"] #lista-novita>*,body[data-lay="colonne"] #lista-archivio>*{overflow:hidden;overflow-wrap:anywhere}
+small.ass-nota,label.ass-nota{display:block;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+label.ass-nota{display:flex;align-items:flex-start;gap:var(--sp3,10px)}
+label.ass-nota>input[type=checkbox],label.ass-nota>input[type=radio]{flex:none;margin-top:1px}
+body[data-lay] .hm-fn{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:var(--sp2,8px)}
+body[data-lay] .hm-w .chip,body[data-lay] .hm-es .chip{white-space:normal;max-width:100%;text-align:left;height:auto;min-height:34px}
+body[data-lay] .hm-es{flex-wrap:wrap;overflow-x:visible}
+body[data-lay] .grp-head{min-width:0}body[data-lay] .grp-head .sez-titolo{flex:1 1 0;min-width:0;overflow-wrap:anywhere}body[data-lay] .grp-head .freccia,body[data-lay] .grp-head .sez-meta{flex:none}
+body[data-lay] .cmd-az{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}body[data-lay] .cmd-az>*{min-width:0}
+body[data-lay] .hm-sc{min-width:0;max-width:100%;overflow-wrap:anywhere}
