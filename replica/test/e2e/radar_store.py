@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     n = nomi(); assert n == ["acme/uno", "acme/quattro"], n
     apri("acme/uno"); assert "più di 90 giorni" in p.inner_text("#radar-det-ov"); p.click("#radar-det-ov [data-radar-det-x]")
     # 7 inseriti + aggiornamenti
-    p.click("[data-radar-sez=inseriti]"); p.wait_for_timeout(200); t = p.inner_text("#radar-ov"); assert "Misura sul PDF" in t and "In arrivo" in t, "manca «In arrivo»"
+    p.click("[data-radar-sez=inseriti]"); p.wait_for_timeout(200); t = p.inner_text("#radar-ov"); assert "Misura sul PDF" in t and "Presa solo una parte" in t, "manca «Misura sul PDF» tra gli inseriti"
     assert "PDF.js" in t and "6.5.0 → 7.0.0" in t, t[:800]; p.click("[data-radar-ins=pdfjs]"); p.wait_for_timeout(250); assert "salto di versione grande" in p.inner_text("#radar-det-ov")
     assert "Aggiornamento di sicurezza" in t, "manca l'avviso di sicurezza (SheetJS)"
     assert "2 aggiornamenti disponibili" in t, t[:400]
