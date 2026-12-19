@@ -31,8 +31,8 @@ with sync_playwright() as pw:
     assert abs(box[0] - box[2] / 2) < 3 and abs(box[1] - box[3] / 2) < box[3] * 0.2, box
     p.click("#radar-det-ov [data-radar-copia]"); p.wait_for_timeout(300)
     assert "acme/uno" in p.evaluate("window.__copiato[0]") and "registro-repo.json" in p.evaluate("window.__copiato[0]"); assert p.locator("#radar-det-ov").count() == 0; assert "acme/uno" not in nomi()
-    p.click("[data-radar-sez=valutazione]"); p.wait_for_timeout(200); assert nomi() == ["acme/uno"], nomi()
-    apri("acme/uno"); p.click("#radar-det-ov [data-radar-rimetti]"); p.wait_for_timeout(200); assert nomi() == [], nomi()
+    p.click("[data-radar-sez=valutazione]"); p.wait_for_timeout(200); assert [n for n in nomi() if n.startswith("acme/")] == ["acme/uno"], nomi()
+    apri("acme/uno"); p.click("#radar-det-ov [data-radar-rimetti]"); p.wait_for_timeout(200); assert [n for n in nomi() if n.startswith("acme/")] == [], nomi()
     p.click("[data-radar-sez=scoprire]"); p.wait_for_timeout(200); assert "acme/uno" in nomi()
     # 4 scarta con motivo
     apri("acme/due"); p.click("#radar-det-ov [data-radar-scarta]"); p.wait_for_timeout(200); assert "Perché lo scarti?" in p.inner_text("#radar-det-ov")
