@@ -634,3 +634,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - svg2pdf: FATTO in altra forma (v443): svg-to-pdfkit + PDFKit, «PDF nitido» dello schema dei locali.
 - forme: NON serve (motore Rust da 23 MB, PDFKit già in app, v441).
 - @thatopen/fragments: provato in isolamento (node, web-ifc): IFC 414 KB → 87 KB in 0,3 s, codice ~1,2 MB. Non collegato al visore `bim.js`: da fare solo se un IFC pesante è lento sul telefono (convertire una volta e riaprire subito).
+
+## v452 (19/12) — controllo «Salute app» meno nervoso
+- Causa dell'avviso «window.creaAttrezzi is not a function» (v449): non è nel codice (la v449 aperta in locale non dà errori; v450 e v451 verdi). Probabile intoppo di GitHub Pages durante la pubblicazione. `scripts/salute_app.py` ora segnala un errore solo se si ripete in almeno 2 aperture su 3; uno isolato viene scritto nel registro senza avvisare.

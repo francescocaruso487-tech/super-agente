@@ -1648,3 +1648,6 @@ Staccati ass-ufficio-h24, ass-prezzario, ass-controlli, ass-istruzioni-frasi, as
 
 ## v451 — 18/12/2026 — registro: prova di fragments per gli IFC pesanti
 Aggiornato il registro del Radar con la prova isolata di @thatopen/fragments (IFC convertito, tempi e peso). Nessun cambio al codice dell'app.
+
+## v452 — 18/12/2026 — Salute app: errore segnalato solo se si ripete
+Il controllo «Salute app» segnala un errore solo se si ripete in almeno 2 aperture su 3: un intoppo passeggero di GitHub Pages durante la pubblicazione (come l'avviso creaAttrezzi della v449, non riproducibile) non manda più notifiche. Errori veri e ripetuti restano segnalati. Senza revisione-separata.

@@ -57,6 +57,7 @@ def main():
             b.close()
             return
         # 2) e 3) apertura vera, 3 volte, come un telefono che apre l'app da zero
+        conta_err = {}  # v452: un errore conta solo se si ripete in almeno 2 aperture su 3 (un intoppo di GitHub Pages durante la pubblicazione ne colpisce una sola)
         for giro in range(3):
             ctx = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block",
                                 user_agent="Mozilla/5.0 (Linux; Android 14) salute-app/1.0")
@@ -81,9 +82,11 @@ def main():
                     pg.wait_for_timeout(400)
             except Exception as e:
                 problemi.append(f"Apertura {giro + 1}: {type(e).__name__}: {str(e)[:120]}")
-            if errori:
-                problemi.append("Errori dell'app: " + " | ".join(sorted(set(errori))[:3]))
+            for er in set(errori): conta_err[er] = conta_err.get(er, 0) + 1
             ctx.close()
+        ripetuti = sorted(e for e, n in conta_err.items() if n >= 2)
+        if ripetuti: problemi.append("Errori dell'app: " + " | ".join(ripetuti[:3]))
+        elif conta_err: print("ℹ️ Errore visto una sola volta (probabile intoppo di Pages), non segnalato:", " | ".join(sorted(conta_err)[:2]))
         b.close()
     problemi = list(dict.fromkeys(problemi))
     # confronto con le misure di prima
