@@ -1,7 +1,7 @@
 /* Riunione a voce, richieste di ingresso dei colleghi, colloquio guidato, accoglienza e titolo da progetto
    Pezzo staccato da assistenti.js: riceve dall'Assistente solo ciò che usa (ctx) e restituisce ciò che serve al resto. */
 window.AssColloquio = (ctx) => {
-  const { FIGURE, STOP, get, put, A, haIA, PR, salvaLista, msgsDi, pratica, CL, salvaClienti, cliente, passo, rispondi, jsonDa, MOD, datiMod, completezza, aggiorna, titoloAnon, invia, V, leggi, vocAuto, zitto, vaiUltimo, MESI, maschera } = ctx;
+  const { FIGURE, STOP, get, put, A, haIA, PR, salvaLista, msgsDi, pratica, CL, salvaClienti, cliente, passo, rispondi, jsonDa, MOD, datiMod, completezza, aggiorna, titoloAnon, invia, leggi, vocAuto, zitto, vaiUltimo, MESI, maschera } = ctx;
   // ---------- riunione a voce ----------
   // ---------- RICHIESTE DI INGRESSO: ogni collega chiede il permesso prima di parlare ----------
   // i colleghi entrano da soli (impostazione predefinita): parlano uno dopo l'altro come in una riunione vera
@@ -142,7 +142,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (c.attiva && c.coda.length) {
       const d = c.coda[0]; M.push({ r: "a", fig: d.fig, t: "❓ " + d.q, dom: true, d: Date.now() }); put("ass_p_" + pid, M); aggiorna(); vaiUltimo();
       if (vocAuto()) leggi(d.q, pid + ":" + (M.length - 1), d.fig);
-      const i = $("#ass-in"); if (i && !V.on) i.focus();
+      const i = $("#ass-in"); if (i && !ctx.V.on) i.focus();
       return;
     }
     if (c.attiva && c.solo) { const mid = c.solo; c.attiva = false; delete c.solo; salvaLista(); if (MOD()[mid]) chiediIngresso(pid, { tipo: "doc", modo: "chat", fig: (MOD()[mid].per || [])[0] || p.fig, mid }, `📄 ${nomeFig((MOD()[mid].per || [])[0] || p.fig)}: «Abbiamo finito le domande per ${MOD()[mid].nome} (compilato ${completezza(p, mid) || "0%"}). Lo preparo?»`); return; }

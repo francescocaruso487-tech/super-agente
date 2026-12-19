@@ -1,7 +1,7 @@
 /* Sentinella per pratica, parcella suggerita, verifica delle norme citate e opportunità
    Pezzo staccato da assistenti.js: riceve dall'Assistente solo ciò che usa (ctx) e restituisce ciò che serve al resto. */
 window.AssParcellaNorme = (ctx) => {
-  const { FIGURE, K, get, put, A, haIA, PR, salvaLista, msgsDi, pratica, compila, oggi, parole, normQ, modelli, chiama, rispondi, jsonOk, MOD, aggiorna, pagellaTecnici, capoStato, capoGiro, bloccoSolleciti, dubbia, ymd, problema, risolto, doppioControllo, LIVELLI, livelloDa, CRITERI_LIVELLO, notificaLivello, scadeEntro, invia, maschera, quandoLibero, nomeFig } = ctx;
+  const { FIGURE, K, get, put, A, haIA, PR, salvaLista, msgsDi, pratica, compila, oggi, parole, normQ, modelli, chiama, rispondi, jsonOk, MOD, aggiorna, pagellaTecnici, capoStato, capoGiro, bloccoSolleciti, dubbia, ymd, problema, risolto, doppioControllo, livelloDa, notificaLivello, scadeEntro, invia, maschera, quandoLibero, nomeFig } = ctx;
   // ---------- 🛰️ SENTINELLA PER PRATICA (v203): le novità degli albi dei Comuni vanno alle pratiche con l'immobile in quel Comune.
   // Se la riga nomina la via, il foglio o la particella dell'immobile diventa un compito «da controllare» con la riga come prova.
   function abbinaSentinelle(D) {
@@ -201,7 +201,7 @@ Verifica con la ricerca web il testo ufficiale (Gazzetta, Normattiva, ente che l
   // 📣 SMISTAMENTO AUTOMATICO: ogni giorno gli assistenti leggono le novità e decidono da soli quali toccano le pratiche
   // (in corso e archiviate); il tecnico competente scrive in chat, verificando sul web, e arriva una notifica. L'utente non decide nulla.
   // istruzioni della segreteria che smista: le stesse per l'app e per lo SMISTATORE del Worker (v207)
-  const sisSmist = () => `Sei la segreteria tecnica di uno studio multidisciplinare in provincia di Caserta. Ogni mattina leggi le novità e decidi, PRATICA PER PRATICA, quali la riguardano davvero: una norma o un bando che cambia un parametro, un limite, un importo, una scadenza, un documento o la procedura di quella pratica, oppure un'opportunità concreta per quel cliente (bonus, contributo, sanatoria, semplificazione). Per le pratiche ARCHIVIATE segnala solo ciò che tocca il lavoro già fatto o apre un seguito utile al cliente. Scarta tutto ciò che è generico, pubblicitario, di altre regioni senza effetto in Campania, o che ha solo parole in comune. Nel dubbio scarta. Per ogni collegamento scegli anche il LIVELLO: ${CRITERI_LIVELLO}.
+  const sisSmist = () => `Sei la segreteria tecnica di uno studio multidisciplinare in provincia di Caserta. Ogni mattina leggi le novità e decidi, PRATICA PER PRATICA, quali la riguardano davvero: una norma o un bando che cambia un parametro, un limite, un importo, una scadenza, un documento o la procedura di quella pratica, oppure un'opportunità concreta per quel cliente (bonus, contributo, sanatoria, semplificazione). Per le pratiche ARCHIVIATE segnala solo ciò che tocca il lavoro già fatto o apre un seguito utile al cliente. Scarta tutto ciò che è generico, pubblicitario, di altre regioni senza effetto in Campania, o che ha solo parole in comune. Nel dubbio scarta. Per ogni collegamento scegli anche il LIVELLO: ${ctx.CRITERI_LIVELLO}.
 Rispondi SOLO con righe nel formato: Pnumero | Nnumero | urgente|attenzione|info | perché la riguarda in una frase concreta. Al massimo 2 righe per pratica e 8 in tutto. Se niente riguarda le pratiche scrivi NESSUNA.`;
   async function smistamento(forza) {
     const oggi = new Date().toISOString().slice(0, 10), st = get("ass_smist", {});
@@ -216,10 +216,10 @@ Rispondi SOLO con righe nel formato: Pnumero | Nnumero | urgente|attenzione|info
     const hit = [];
     String(r.testo || "").split("\n").forEach((riga) => { const m = /^\s*[-*•]?\s*P(\d+)\s*\|\s*N(\d+)\s*\|\s*(?:\**(urgente|attenzione|info\w*)\**\s*\|\s*)?(.+)$/i.exec(riga); if (!m) return; const p = P[+m[1] - 1], n = N[+m[2] - 1]; if (p && n && hit.filter((h) => h.p === p).length < 2) hit.push({ p, n, liv: livelloDa(m[3]) || "attenzione", perche: m[4].replace(/\*\*/g, "").slice(0, 300) }); });
     put("ass_smist", { giorno: oggi, lette: [...(st.lette || []), ...N.map((n) => n.id)].slice(-400), ultimi: hit.map((h) => ({ pid: h.p.id, nid: h.n.id, perche: h.perche, liv: h.liv })) });
-    hit.sort((a, b) => LIVELLI[b.liv][2] - LIVELLI[a.liv][2]).slice(0, 8).forEach((h) => avvisoAuto(h.p, h.n, h.perche, h.liv));
+    hit.sort((a, b) => ctx.LIVELLI[b.liv][2] - ctx.LIVELLI[a.liv][2]).slice(0, 8).forEach((h) => avvisoAuto(h.p, h.n, h.perche, h.liv));
   }
   function avvisoAuto(p, n, perche, liv) {
-    liv = LIVELLI[liv] ? liv : "attenzione";
+    liv = ctx.LIVELLI[liv] ? liv : "attenzione";
     p.opp = p.opp || {}; if ((p.opp.avvisati || []).includes(n.id)) return;
     p.opp.avvisati = [...(p.opp.avvisati || []), n.id].slice(-100); p.nuoviAvvisi = (p.nuoviAvvisi || 0) + 1; salvaLista();
     const an = (state.anteprime || {})[n.id] || {}, fig = figPerNotizia(p, n), arch = p.stato !== "aperta", quando = String(n.pubblicata || n.visto || "").slice(0, 10), oggi = new Date().toISOString().slice(0, 10);

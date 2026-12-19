@@ -1,7 +1,7 @@
 /* Cervelli: traguardi, dopo la pratica, documenti, capo dei tecnici
    Pezzo staccato da assistenti.js: riceve dall'Assistente solo ciò che usa (ctx) e restituisce ciò che serve al resto. */
 window.AssCervelli = (ctx) => {
-  const { FIGURE, get, put, A, haIA, PR, salvaLista, msgsDi, pratica, cliente, compila, fidDi, rispondi, aggiorna, titoloDoc, normeCitate, registroNorme, kNorma, oppPer, avvisoNovita, smistamento, VT_TIPI, titoloAnon, vantaggiGiorno, dubbia, dIt, cambiateDopo, cervelloNorme, istrDate, COMUNI_VOCI, comuniDaSeguire, applicaComune, cervelloComuni, istrComune, FASE_RUOLI, respFase, istrFase, applicaCkn, cervelloChecklist, applicaStrat, cervelloStratega, istrStrat, istrCkn, estraiObiettivo, istrObiettivoPratica, domandaFunz, funzServe, applicaFunz, cervelloFunzionario, istrFunz, serveParere, FASI, faseDi, h24On, h24Attivo, ymd, problema, invia, maschera, quandoLibero, nomeFig } = ctx;
+  const { FIGURE, get, put, A, haIA, PR, salvaLista, msgsDi, pratica, cliente, compila, fidDi, rispondi, aggiorna, titoloDoc, normeCitate, registroNorme, kNorma, oppPer, avvisoNovita, smistamento, VT_TIPI, titoloAnon, vantaggiGiorno, dubbia, dIt, cambiateDopo, cervelloNorme, istrDate, COMUNI_VOCI, comuniDaSeguire, applicaComune, cervelloComuni, istrComune, FASE_RUOLI, respFase, istrFase, applicaCkn, cervelloChecklist, applicaStrat, cervelloStratega, istrStrat, istrCkn, estraiObiettivo, istrObiettivoPratica, domandaFunz, funzServe, applicaFunz, cervelloFunzionario, istrFunz, serveParere, faseDi, h24On, h24Attivo, ymd, problema, invia, maschera, quandoLibero, nomeFig } = ctx;
   // ---------- 🏆 TRAGUARDI MISURATI (v209, dal post di Rieseberg: obiettivi precisi e difficili rendono più di «fai del tuo meglio»).
   // Si contano da soli dai dati dell'app; il titolare sceglie il traguardo. I tecnici li leggono nelle istruzioni.
   const TRAG = [
@@ -84,7 +84,7 @@ window.AssCervelli = (ctx) => {
     const out = [], RG = registroNorme();
     PR.filter((x) => x.stato === "aperta" && !x.corso).forEach((p) => {
       if (p.docFase && !p.docFase.fatto && !p.docFase.no && p.docFase.fase === faseDi(p)) { const f = p.docFase.fase, R = FASE_RUOLI[f] || { cosa: [] };
-        out.push({ p, k: "fase", tit: `Bozza per la fase «${(FASI.find((x) => x[0] === f) || [, f])[1]}»`, chi: respFase(p), testo: `📝 La pratica è passata alla fase «${(FASI.find((x) => x[0] === f) || [, f])[1]}» e il responsabile sei tu. Compiti della fase: ${R.cosa.join("; ")}.\nPrepara la bozza del primo documento che serve in questa fase, con le norme giuste e i dati del fascicolo. Se mancano dati, evidenzia i campi da completare e scrivi cosa chiedere e a chi. Se in questa fase non serve nessun documento, scrivi solo il prossimo passo concreto.` }); }
+        out.push({ p, k: "fase", tit: `Bozza per la fase «${(ctx.FASI.find((x) => x[0] === f) || [, f])[1]}»`, chi: respFase(p), testo: `📝 La pratica è passata alla fase «${(ctx.FASI.find((x) => x[0] === f) || [, f])[1]}» e il responsabile sei tu. Compiti della fase: ${R.cosa.join("; ")}.\nPrepara la bozza del primo documento che serve in questa fase, con le norme giuste e i dati del fascicolo. Se mancano dati, evidenzia i campi da completare e scrivi cosa chiedere e a chi. Se in questa fase non serve nessun documento, scrivi solo il prossimo passo concreto.` }); }
       if (!RG) return;
       const M = msgsDi(p.id);
       for (let i = M.length - 1; i >= 0; i--) { const m = M[i]; if (!m.doc || m.st !== "inviato" || m.autoAgg) continue;

@@ -1,7 +1,7 @@
 /* Cache risposte, dizionario dettatura, lingue, orari al cliente, fammi studiare
    Pezzo staccato da assistenti.js: riceve dall'Assistente solo ciò che usa (ctx) e restituisce ciò che serve al resto. */
 window.AssCacheOrari = (ctx) => {
-  const { K, get, put, A, PR, salvaLista, STRUMENTI, AZIONI, cliente, tecnico, normQ, chiama, rispondi, jsonOk, MOD, aggiorna, NON_DOC, checklistDoc, V, modelloTTS, domaniNove, pulisciAudio } = ctx;
+  const { K, get, put, A, PR, salvaLista, STRUMENTI, AZIONI, cliente, tecnico, normQ, chiama, rispondi, jsonOk, MOD, aggiorna, NON_DOC, checklistDoc, modelloTTS, domaniNove, pulisciAudio } = ctx;
   // ---------- ♻️ CACHE delle risposte (riassunti video, "cosa cambia"): una domanda già fatta non si ripaga ----------
   function cacheGet(k) { const C = get("ass_cache", {}), x = C[k]; return x && Date.now() - x.d < 60 * 864e5 ? x : null; }
   function cachePut(k, t) { const C = get("ass_cache", {}); C[k] = { t: String(t).slice(0, 8000), d: Date.now() }; const L = Object.entries(C).sort((a, b) => b[1].d - a[1].d).slice(0, 25); put("ass_cache", Object.fromEntries(L)); }
@@ -69,7 +69,7 @@ window.AssCacheOrari = (ctx) => {
         const part = (((d.candidates || [])[0] || {}).content || {}).parts || [], dato = part.find((x) => x.inlineData || x.inline_data) || {}, inl = dato.inlineData || dato.inline_data;
         if (inl && inl.data) { const rate = +((/rate=(\d+)/.exec(inl.mimeType || inl.mime_type || "") || [0, 24000])[1]), bin = atob(inl.data), n = bin.length >> 1, f = new Float32Array(n);
           for (let q = 0; q < n; q++) { let x = bin.charCodeAt(2 * q) | (bin.charCodeAt(2 * q + 1) << 8); if (x >= 32768) x -= 65536; f[q] = x / 32768; }
-          const pf = pulisciAudio(f, rate), ctx = (V.ctx = V.ctx || new (window.AudioContext || window.webkitAudioContext)()), buf = ctx.createBuffer(1, pf.length, rate); buf.getChannelData(0).set(pf); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); return; }
+          const pf = pulisciAudio(f, rate), ctx = (ctx.V.ctx = ctx.V.ctx || new (window.AudioContext || window.webkitAudioContext)()), buf = ctx.createBuffer(1, pf.length, rate); buf.getChannelData(0).set(pf); const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); return; }
       } catch (e) { if (e.stato === 429 || e.stato === 403 || e.stato === 404 || e.stato === 400) put("ass_tts_skip", e.stato === 429 ? domaniNove() : Date.now() + 864e5); }
     }
     if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(S.tr); u.lang = lg[2]; const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-").toLowerCase().startsWith(lg[0])); if (v) u.voice = v; else A.sq.err = `Il telefono non ha una voce in ${lg[1]}: la lettura potrebbe non essere corretta. Puoi aggiungerla nelle impostazioni di sintesi vocale.`; u.rate = 0.9; speechSynthesis.speak(u); aggiorna(); }

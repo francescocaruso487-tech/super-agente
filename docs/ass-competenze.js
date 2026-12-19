@@ -1,7 +1,7 @@
 /* Competenze apprese, chiamata a Gemini, testo formattato
    Pezzo staccato da assistenti.js: riceve dall'Assistente solo ciò che usa (ctx) e restituisce ciò che serve al resto. */
 window.AssCompetenze = (ctx) => {
-  const { FIGURE, K, get, put, A, API, OR, GQ, SN, CO, ZA, omniURL, EXTRA, modKO, modFallito, modelliEx, libere, chiaviDi, bid, voto, punteggioPer, settoreCorrente, usaExtra, riserve, haCercaWeb, figura, msgsDi, pratica, istrNuove, istrAnagrafica, oggi, cerca, contesto, istrStudio, aPagamento, azzeraSez, aggiorna, LIMITI, ICONA, contaUso, normeRecenti, titolare, istrObiettivi, maschera, finoStrati, cercaStoria } = ctx;
+  const { FIGURE, K, get, put, A, API, OR, GQ, SN, CO, ZA, omniURL, EXTRA, modKO, modFallito, modelliEx, libere, chiaviDi, bid, voto, punteggioPer, settoreCorrente, usaExtra, riserve, haCercaWeb, figura, msgsDi, pratica, istrNuove, istrAnagrafica, oggi, cerca, contesto, istrStudio, aPagamento, azzeraSez, aggiorna, contaUso, normeRecenti, titolare, istrObiettivi, maschera, finoStrati, cercaStoria } = ctx;
   // ---------- competenze apprese: novità operative verificate (portali, app, procedure) ----------
   const NOVITA_OPERATIVE = window.NOVITA_OPERATIVE || []; // v421: i dati stanno in novita-operative.js (caricato prima)
   const novitaPer = (f) => NOVITA_OPERATIVE.filter((x) => x.per.includes(f.id));
@@ -247,12 +247,12 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
       let stato = chiave ? "chiave" : libera ? "libera" : senza ? (extra.on ? "pronta" : "assente") : "assente";
       const sk = get("ass_skip", {}), mot = get("ass_motivo", {})[id]; if (mot && stato !== "assente" && sk[id] > Date.now()) stato = "saldo"; // v389: saldo/crediti finiti → il Gestore lo dice
       out.push({ nome, ic, k, id, on: stato !== "assente", stato, oggi: uso(nome), lim: lim || "" }); };
-    voce("OpenRouter", ICONA.OpenRouter, "okey", "openrouter", LIMITI.OpenRouter);
+    voce("OpenRouter", ctx.ICONA.OpenRouter, "okey", "openrouter", ctx.LIMITI.OpenRouter);
     EXTRA.forEach((x) => voce(x.nome, x.ic || "🔑", x.k, x.id, x.lim, { libera: !!(x.libera && libere() && !(x.k && get(K[x.k], ""))) }));
-    voce("Cloudflare", ICONA.Cloudflare, null, "cloudflare", LIMITI.Cloudflare, { senzaChiave: true, on: !!ponte() });
-    voce("Groq", ICONA.Groq, "gkey", "groq", LIMITI.Groq); voce("Z.ai", ICONA["Z.ai"], "zkey", "zai", LIMITI["Z.ai"]); voce("Cohere", ICONA.Cohere, "ckey", "cohere", LIMITI.Cohere);
-    out.push({ nome: "OmniRoute", ic: "🔀", k: "wurl", id: "omniroute", on: !!omniURL(), stato: omniURL() ? "chiave" : "assente", oggi: uso("OmniRoute"), lim: LIMITI.OmniRoute || "" });
-    voce("Google (Gemini)", ICONA.Google, "key", "google", LIMITI.Google); out[out.length - 1].oggi = uso("Google");
+    voce("Cloudflare", ctx.ICONA.Cloudflare, null, "cloudflare", ctx.LIMITI.Cloudflare, { senzaChiave: true, on: !!ponte() });
+    voce("Groq", ctx.ICONA.Groq, "gkey", "groq", ctx.LIMITI.Groq); voce("Z.ai", ctx.ICONA["Z.ai"], "zkey", "zai", ctx.LIMITI["Z.ai"]); voce("Cohere", ctx.ICONA.Cohere, "ckey", "cohere", ctx.LIMITI.Cohere);
+    out.push({ nome: "OmniRoute", ic: "🔀", k: "wurl", id: "omniroute", on: !!omniURL(), stato: omniURL() ? "chiave" : "assente", oggi: uso("OmniRoute"), lim: ctx.LIMITI.OmniRoute || "" });
+    voce("Google (Gemini)", ctx.ICONA.Google, "key", "google", ctx.LIMITI.Google); out[out.length - 1].oggi = uso("Google");
     return out;
   };
   // v374: il tasto «Chiave» del Gestore porta al campo di QUELLA IA nel pannello delle chiavi

@@ -1,7 +1,7 @@
 /* Telegram dello studio: pannello, ritiro dei messaggi e dei file, promemoria
    Pezzo staccato da assistenti.js: riceve dall'Assistente solo ciò che usa (ctx) e restituisce ciò che serve al resto. */
 window.AssTelegram = (ctx) => {
-  const { get, put, A, nuovoId, PR, salvaLista, pratica, tx, addDoc, delDoc, caricaDocs, cliente, tecnico, ponte, smista, aggiorna, checklistDoc, titoloAnon, dIt, FASI, faseDi, h24On, h24Pw, h24Chiama, h24Sync, h24Ritira, h24Giro, h24Affida, riprendiSospesi, problema, annota, ricordaRichiesta, leggiFaldoneUno, exifInfo } = ctx;
+  const { get, put, A, nuovoId, PR, salvaLista, pratica, tx, addDoc, delDoc, caricaDocs, cliente, tecnico, ponte, smista, aggiorna, checklistDoc, titoloAnon, dIt, faseDi, h24On, h24Pw, h24Chiama, h24Sync, h24Ritira, h24Giro, h24Affida, riprendiSospesi, problema, annota, ricordaRichiesta, leggiFaldoneUno, exifInfo } = ctx;
   // ---------- ✈️ TELEGRAM (v202): parli con lo studio anche con l'app chiusa (passa dal Worker, serve l'ufficio collegato) ----------
   function pannelloTelegram() {
     const t = get("ass_tg", null);
@@ -170,7 +170,7 @@ window.AssTelegram = (ctx) => {
   // recapiti dello studio. Si aggiorna da sola a ogni sincronizzazione; i file del cliente entrano nel Faldone e notifica sul canale Studio.
   const PASSO_CLI = { nuova: "Stiamo raccogliendo i dati e i documenti per partire.", corso: "Stiamo preparando la pratica.", cliente: "Aspettiamo da lei i documenti qui sotto: appena arrivano andiamo avanti.", inviata: "La pratica è stata presentata: aspettiamo la risposta dell'ente.", chiusa: "La pratica è conclusa. Grazie per la fiducia!" };
   function datiCliente(p) {
-    const f = faseDi(p), i = Math.max(0, FASI.findIndex((x) => x[0] === f)), t = tecnico();
+    const f = faseDi(p), i = Math.max(0, ctx.FASI.findIndex((x) => x[0] === f)), t = tecnico();
     const manca = A.docs[p.id] ? checklistDoc(p).filter((c) => c.st === "manca").map((c) => c.t).slice(0, 15) : ((p.cli || {}).manca || []);
     return { titolo: titoloAnon(p).replace(/\{\{[^}]+\}\}|\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim() || "La sua pratica", fasi: ["Nuova", "In corso", "Aspettiamo lei", "Presentata", "Conclusa"], fase: i, manca, passo: PASSO_CLI[f] || "", msg: (p.cli || {}).msg || "",
       studio: { nome: [t.titolo, t.nome].filter(Boolean).join(" ") || "Lo studio tecnico", tel: t.tel || "", email: t.email || "" } };

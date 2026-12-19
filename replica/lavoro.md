@@ -1639,3 +1639,6 @@ Staccati ass-faldone.js e ass-competenze.js (compresa la chiamata a Gemini). Nul
 
 ## v448 — 18/12/2026 — assistenti.js più leggero: cervelli, bacheca, compensi, cache
 Staccati ass-cache-orari.js, ass-bacheca.js, ass-cervelli.js e ass-pratica-calcoli.js. Nulla cambia per l'utente. Corretto l'ordine di lettura di correggiDettatura. Prove mirate verdi (bacheca_verifiche già rossa prima, per un tasto vecchio). Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).
+
+## v449 — 18/12/2026 — assistenti.js più leggero: barra della chat e cervelli; corretti elenchi fissi
+Staccati ass-barra-chat.js e ass-cervelli2.js. Corretto un difetto dei pezzi precedenti: alcuni elenchi fissi passavano come funzioni e rompevano l'invio in chat; ora si leggono al momento dell'uso. Prove mirate verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).
