@@ -32,7 +32,7 @@
     const pt = puntoDa(xy); if (!pt) return; vibra(14);
     const modo = J("mappa_lungo", "menu"); if (modo !== "menu") return esegui(modo, pt);
     if (!window.Popup) return esegui("scheda", pt);
-    const sc = await window.Popup.scelta({ titolo: `Qui · ${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}`, voci: [{ id: "scheda", nome: "Scheda della particella", nota: "vincoli, confinanti, capacità" }, { id: "misura", nome: "Misura da qui", nota: "il primo punto è questo" }, { id: "google", nome: "Apri in Google Maps", nota: "punto e indicazioni" }, { id: "portami", nome: "Portami qui", nota: "navigazione Google Maps o Waze" }, { id: "copia", nome: "Copia le coordinate", nota: "decimali" }, { id: "luogo", nome: "Salva come mio luogo", nota: "con nome e cartella" }] });
+    const sc = await window.Popup.scelta({ titolo: `Qui · ${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}`, voci: [{ id: "scheda", nome: "Scheda della particella", nota: "vincoli, confinanti, capacità" }, { id: "misura", nome: "Misura da qui", nota: "il primo punto è questo" }, { id: "google", nome: "Apri in Google Maps", nota: "punto e indicazioni" }, { id: "portami", nome: "Portami qui", nota: "navigazione Google Maps o Waze" }, { id: "copia", nome: "Copia le coordinate", nota: "decimali" }, { id: "luogo", nome: "Salva come mio luogo", nota: "con nome e cartella" }, { id: "profilo", nome: "Profilo di mappa: " + (window.MappaMia && window.MappaMia.nomeAttivo() || "nessuno"), nota: "cambia profilo o torna a com'era prima" }] });
     if (sc) esegui(sc, pt);
   }
   function esegui(k, pt) {
@@ -41,6 +41,7 @@
     if (k === "misura") { if (!a.misuraAttiva()) { const c = $('#mappa-sheet [data-mp="misura"]'); if (c) c.click(); } a.puntoMisura(pt[0], pt[1]); }
     if (k === "google") window.open(`https://www.google.com/maps?q=${pt[0]},${pt[1]}`, "_blank", "noopener");
     if (k === "portami" && window.MappaCatasto) window.MappaCatasto.portami(pt[0], pt[1]);
+    if (k === "profilo" && window.MappaMia) window.MappaMia.profili();
     if (k === "luogo" && window.MappaMia) window.MappaMia.salvaLuogo(pt[0], pt[1]);
     if (k === "copia") { try { navigator.clipboard.writeText(`${pt[0].toFixed(6)}, ${pt[1].toFixed(6)}`); if (window.Popup) window.Popup.toast("Coordinate copiate"); } catch (e) { /* senza appunti */ } }
   }
@@ -84,7 +85,7 @@
     ["Tocco su un tasto o un interruttore", "Accende o spegne. Spento, sparisce davvero (anche gli strumenti che aveva aperto)."],
     ["Tocco lungo su un'icona rapida", "Apre le impostazioni di quello strato (trasparenza, stella) senza accenderlo."],
     ["Tocco sulla mappa", "Scheda della particella: vincoli, confinanti, capacità del lotto."],
-    ["Tocco lungo sulla mappa", "Fa quello che hai scelto in «Gesti e aspetto» (di base ti chiede cosa fare)."],
+    ["Tocco lungo sulla mappa", "Fa quello che hai scelto in «Gesti e aspetto» (di base ti chiede cosa fare: scheda, misura, strada, coordinate, luogo e profilo di mappa)."],
     ["Due dita", "Ingrandisci e ruota la mappa. Doppio tocco: ti avvicini."],
     ["Trascina la barra della scheda", "Su: più alta. Giù: più bassa, poi ridotta."],
     ["Misura", "Tocchi i punti uno dopo l'altro; da tre punti in su hai anche area e perimetro. «Condividi la misura» la manda per messaggio."],

@@ -1654,3 +1654,6 @@ Il controllo «Salute app» segnala un errore solo se si ripete in almeno 2 aper
 
 ## v453 — 18/12/2026 — mappa: profili chiari e particella che si deseleziona
 Profili di mappa: si vede quale è attivo, dopo la scelta si può tornare subito a prima, voci «Torna a com'era prima» e «Mappa predefinita», riquadro Profilo in La mia mappa. Indietro e ✕ tolgono anche la particella evidenziata. Prove mappa_mia, mappa_pannello, mappa_gesti, mappa_ui verdi. Senza revisione-separata.
+
+## v454 — 18/12/2026 — mappa: cambio profilo nel tocco lungo
+Il tocco lungo sulla mappa ha la scelta «Profilo di mappa» con il nome del profilo attivo, da cui si cambia o si torna a prima (scelta di Francesco). Prove mappa_gesti, mappa_mia, mappa_ui verdi. Senza revisione-separata.

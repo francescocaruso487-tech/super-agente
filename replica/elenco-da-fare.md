@@ -643,3 +643,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - Causa 1: un profilo di mappa cambiava in silenzio strati, barra dei comandi, riquadri e tipo di mappa (giorno/notte), senza dire quale era attivo né come tornare. Ora: elenco con «attivo: …», domanda «Lo tieni?» dopo la scelta (No = torna subito a prima), voci «Torna a com'era prima» e «Mappa predefinita», e in «La mia mappa» un riquadro «Profilo di mappa» con Cambia e Torna a prima. «Ripristina il predefinito» toglie anche profilo e tipo di mappa.
 - Causa 2: «Indietro» e ✕ chiudevano il pannello ma lasciavano evidenziata la particella (strato «sel») e il punto in memoria. Ora `Mappa.deseleziona()` toglie evidenziazione, confini, ombre, zone OMI; Indietro: pannello → selezione → chiude la mappa.
 - Prove: mappa_mia (profili), mappa_pannello (deselezione).
+
+## v454 (19/12 sera) — cambio profilo di mappa nel tocco lungo
+- Scelta di Francesco (20:40): niente tasto fisso; il cambio profilo sta tra le scelte del tocco lungo sulla mappa («Profilo di mappa: <attivo|nessuno>» → elenco con «Torna a com'era prima» e «Mappa predefinita»). Resta anche in «La mia mappa» e in Attrezzi → Profili. Prova mappa_gesti.

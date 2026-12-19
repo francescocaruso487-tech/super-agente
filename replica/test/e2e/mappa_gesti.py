@@ -13,6 +13,7 @@ with sync_playwright() as p:
     bb = pg.locator("#mp-map").bounding_box(); cx, cy = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2 + 60
     def lungo(): pg.mouse.move(cx, cy); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up(); pg.wait_for_timeout(300)
     lungo(); ok(pg.locator(".pp-foglio .pp-voce").count() >= 4, "tocco lungo: si apre la scelta con almeno 4 azioni")
+    ok("Profilo di mappa: nessuno" in pg.inner_text(".pp-foglio"), "tocco lungo: c'è «Profilo di mappa» con il nome di quello attivo")
     ok("Scheda della particella" in pg.inner_text(".pp-foglio") and "Google Maps" in pg.inner_text(".pp-foglio"), "con scheda, misura, Google Maps, coordinate")
     pg.click(".pp-annulla"); pg.wait_for_timeout(200)
     ok(pg.locator("#mp-info:not([hidden])").count() == 0, "il tocco lungo non apre la scheda da solo")

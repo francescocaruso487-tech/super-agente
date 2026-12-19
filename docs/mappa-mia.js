@@ -148,6 +148,6 @@
     return [...tolti().map((p) => ({ id: "mp:" + p.id, gruppo: "Profili di mappa tolti", nome: p.nome, nota: "profilo di mappa", ico: "🗺️", rimetti: () => { W("mappa_profili_tolti", tolti().filter((x) => x.id !== p.id)); const L = miei(); L.push(p); W("mappa_profili", L); } })),
       ...luoghiTolti().map((l) => ({ id: "ml:" + l.id, gruppo: "Luoghi della mappa tolti", nome: l.nome, nota: l.cartella || "luogo", ico: "📍", rimetti: () => { W("mappa_luoghi_tolti", luoghiTolti().filter((x) => x.id !== l.id)); const L = luoghi(); L.push(l); W("mappa_luoghi", L); disegnaLuoghi(); } }))];
   }
-  window.MappaMia = { personalizza: foglio, profili, luoghi: luoghiFoglio, salvaLuogo, disegnaLuoghi, tolte, stile, barra, VOCI, HUD0, BARRA0, applicaProfilo, tutti, ATTREZZI: [["personalizza", "La mia mappa", "barra, riquadri, colori, tasti grandi"], ["profili", "Profili di mappa", "Sopralluogo, Perizia, Catasto, Rischi e i tuoi"], ["luoghi", "I miei luoghi", "segnaposto con nome, cartella e colore"]] };
+  window.MappaMia = { nomeAttivo, tornaPrima, personalizza: foglio, profili, luoghi: luoghiFoglio, salvaLuogo, disegnaLuoghi, tolte, stile, barra, VOCI, HUD0, BARRA0, applicaProfilo, tutti, ATTREZZI: [["personalizza", "La mia mappa", "barra, riquadri, colori, tasti grandi"], ["profili", "Profili di mappa", "Sopralluogo, Perizia, Catasto, Rischi e i tuoi"], ["luoghi", "I miei luoghi", "segnaposto con nome, cartella e colore"]] };
   setTimeout(() => { stile(); disegnaLuoghi(); }, 0);
 })();
