@@ -2108,3 +2108,7 @@ a.mini{display:inline-flex;align-items:center;text-decoration:none}
 .mis-w{position:relative;width:100%}.mis-w canvas{display:block;width:100%;height:auto;background:#fff}
 .mis-sv{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
 .mis-voce{align-items:center}.mis-voce .rd-tx{flex:1}
+/* v434 bollettino sentinelle */
+.sen-bol{border:1px solid var(--bordo,#ddd);border-radius:13px;padding:13px;margin:8px 0}
+.sen-bol summary{font-weight:600}.sen-bol summary small{font-weight:400;opacity:.7;margin-left:8px}
+.sen-bl{margin:8px 0 0;padding-left:21px;display:flex;flex-direction:column;gap:5px}

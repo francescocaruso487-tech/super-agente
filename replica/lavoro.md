@@ -1594,3 +1594,6 @@ Misura sul PDF: tasto Manda al computo (scegli la pratica) e zoom con due dita. 
 
 ## v433 — 18/12/2026 — Catalogo gratuito: Requesty usa solo modelli a prezzo zero
 Requesty (app e Worker) usa solo modelli a prezzo zero dall'elenco ufficiale, con ripiego sul modello fisso gratuito. Prova catalogo_gratis.mjs. Senza revisione-separata.
+
+## v434 — 18/12/2026 — Timbro «verificato il…» sulle fonti e bollettino delle sentinelle
+Timbro con data sulle fonti web (chat e Vantaggi) e bollettino settimanale nelle Sentinelle; Wayback e foto GPS già presenti dalla v333. Prova bollettino_fonti.py. Senza revisione-separata.

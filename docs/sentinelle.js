@@ -25,6 +25,16 @@
       });
     }
   }
+  // v434 bollettino dei cambi di fonte: negli ultimi 7 giorni quali enti hanno cambiato pagina e quali pagine non rispondono
+  function bollettino(D) {
+    const lim = Date.now() - 7 * 864e5, C = (D.cambi || []).filter((c) => Date.parse(c.d) >= lim), P = D.pagine || {};
+    const per = {}; C.forEach((c) => { const k = c.snome || "Altro"; (per[k] = per[k] || { ic: c.sic || "", n: 0, pag: new Set() }); per[k].n += c.n || (c.righe || []).length || 1; per[k].pag.add(c.pnome); });
+    const rotte = Object.values(P).filter((p) => p && p.ok === false);
+    const righe = Object.entries(per).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<li>${esc(v.ic)} <b>${esc(k)}</b>: ${v.n} ${v.n === 1 ? "novità" : "novità"} su ${v.pag.size} ${v.pag.size === 1 ? "pagina" : "pagine"}</li>`).join("");
+    return `<details class="sen-bol" open><summary>📰 Bollettino della settimana <small>${C.length} ${C.length === 1 ? "cambio" : "cambi"} · ${rotte.length} ${rotte.length === 1 ? "pagina non risponde" : "pagine non rispondono"}</small></summary>
+      ${righe ? `<ul class="sen-bl">${righe}</ul>` : `<p class="ass-nota">Negli ultimi 7 giorni nessuna pagina controllata è cambiata.</p>`}
+      ${rotte.length ? `<p class="ass-nota">⚠️ Non rispondono: ${rotte.slice(0, 6).map((p) => esc(p.nome)).join("; ")}${rotte.length > 6 ? "…" : ""}. Può essere un blocco del sito o un indirizzo cambiato.</p>` : ""}</details>`;
+  }
   function render() {
     const o = $("#sen-ov"); if (!o) return;
     const D = S.D;
@@ -35,6 +45,7 @@
     const okTot = Object.values(P).filter((p) => p.ok).length;
     o.innerHTML = `<div class="sk-box"><div class="sk-top"><b>🛰️ Sentinelle</b><button class="mini" data-sen-x aria-label="Chiudi">✕</button></div>
       <p class="ass-nota">${SE.length} sentinelle guardano ${Object.keys(P).length} pagine di enti che non mandano notizie (albi pretori, modulistica, bandi, portali). Ultimo giro ${quando(D.aggiornato)}: rispondono ${okTot} pagine. Le novità arrivano sul canale 📰 Notizie e i tecnici le abbinano alle pratiche.</p>
+      ${bollettino(D)}
       <div class="ass-vbtn">${chip("tutte", "Tutte")}${SE.map((s) => chip(s.id, s.ic + " " + s.nome)).join("")}</div>
       ${cambi.length ? cambi.map((c) => `<div class="sen-c"><div class="sen-h"><b>${esc(c.sic)} ${esc(c.pnome)}</b><small>${quando(c.d)}${c.n > (c.righe || []).length ? ` · ${c.n} righe nuove` : ""}</small></div>
         ${(c.righe || []).map((r) => r.u && /^https?:\/\//.test(r.u) ? `<a class="sen-r" href="${esc(r.u)}" target="_blank" rel="noopener">${/\.pdf(\?|$)/i.test(r.u) ? "📄" : "🔗"} ${esc(r.t)}</a>` : `<div class="sen-r">• ${esc(r.t)}</div>`).join("")}

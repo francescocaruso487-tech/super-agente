@@ -112,7 +112,7 @@ Priorità: A alta · M media · B bassa. Ultimo aggiornamento: v268 + piano gene
 | Repo 9/12 (memoria `super-agente-repo-dicembre`) | 14 idee: tavolo d'investimento a 4 voci, ogni cifra con fonte e data, schede di calcolo (mutui, affitto), profilo di rischio + avvertenze, registro consigli sigillato, umore notizie per settore, contatore ai tecnici, istruzioni corte/lunghe per IA, corsia veloce/approfondita, chiarimenti prima della consulenza, «verifica prima di dire fatto», ricette (fatto v237), regole superpowers nel CLAUDE.md (fatto v210), Supabase (sconsigliato) | SUPERATA dalla riga sotto (12/12) | Le scelte di Francesco sono state registrate il 12/12. Avvertenza sempre valida: niente raccomandazioni personalizzate su titoli |
 | ↳ Repo 9/12, scelte di Francesco il 12/12 | Idee 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 FATTE in v268 (finanza.js, umore.js, regia.js, calcoli2.js, Telegram); 13 già in v210. 5, 12 (già v237) e 14 non scelte. Resta: regole finanza anche nel Worker H24 fuori da Telegram | FATTO v268 | B | 12/12 |
 | OSINT 9/12 | NON SCELTE da Francesco: non si fanno |
-| OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | IDEA | Riproporre |
+| OSINT 9/12 | Non scelte: 5 prova datata (Wayback Save), 8 controllo foto (EXIF, togli GPS), 9 timbro «verificata il…» sulle fonti, 10 bollettino cambi di fonti | FATTO | 5 e 8 già in v333 (Verifiche: prova datata e foto pulita); 9 timbro in v434; 10 bollettino in v434 |
 | LangChain 9/12 | 7 idee: diario dei passi, ripartenza dal punto, «aspetta il titolare», lista compiti, esami settimanali, sotto-incarichi corti, risposte a scheda fissa | PARZIALE (verificato 12/12) | Fatte: «aspetta il titolare» e lista compiti (v267), ripartenza dal punto nel Worker (v213, `cervelli_tappa`), registro v236 e diario errori v232 al posto del diario dei passi. Da fare: esami settimanali, sotto-incarichi corti, risposte a scheda fissa |
 | Motore IA 9/12, terza ondata | NON SCELTE finora: non si fanno senza un suo via |
 | Settori 9/12 | Fonti RSS di settore: CHIUSA (riga 43); altri mestieri (HR, marketing): SCARTATI finché Francesco non li chiede | IDEA | |
@@ -576,3 +576,7 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v433 (19/12) — Catalogo gratuito al posto di Requesty fisso
 - FATTO: su Requesty (app e Worker) entrano solo i modelli che l'elenco ufficiale dà a prezzo zero (o `:free`); senza prezzo scritto resta il modello fisso già noto gratis. Il Worker rilegge l'elenco ogni 6 ore. Prova worker/catalogo_gratis.mjs. Non verificabile dal container: router.requesty.ai è bloccato, quindi i nomi dei campi del prezzo sono da vedere sul vero elenco.
+
+## v434 (19/12) — Idee OSINT non scelte
+- Wayback (prova datata) e controllo foto con GPS ESISTEVANO già dalla v333 (Altro → Verifiche e controlli): nessun doppione.
+- FATTO: timbro «verificato il gg/mm/aaaa» sulle fonti web nella chat e nei Vantaggi; «📰 Bollettino della settimana» in cima alle Sentinelle (cambi per ente negli ultimi 7 giorni + pagine che non rispondono). Prova bollettino_fonti.py.
