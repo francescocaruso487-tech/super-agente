@@ -1576,3 +1576,6 @@ v426: note e caselle non si spezzano più (Incarichi e altri pannelli); i layout
 
 ## v427 — 18/12/2026 — Radar come uno store
 Radar con 4 sezioni (Da scoprire, In valutazione, Inseriti, Scartati), niente doppioni, scarti con motivo e ripescaggio a regole, registro dei repo inseriti (docs/registro-repo.json letto anche dal bot), aggiornamenti disponibili con avviso di sicurezza e «Copia aggiornamenti per Claude», scartati anche in «Tolti». Prova radar_store.py. Revisione separata saltata.
+
+## v428 — 18/12/2026 — Radar a vetrina e registro automatico
+Radar rifatto come negozio di app (riquadri, ricerca, schede, finestra di dettaglio), registro dei repo con scartate/valutate/inserite/in arrivo letto dall'app, giro del bot giornaliero con «nuovo» = ultimi 7 giorni, repo scartati insieme a Claude. Prove adeguate. Revisione separata saltata.

@@ -556,3 +556,7 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 ## v427 (19/12) — Radar come uno store
 - FATTO: Radar a 4 sezioni (Da scoprire · In valutazione · Inseriti · Scartati), una chiave e uno stato per repo, niente doppioni; «Copia» e «Copia tutte» spostano in valutazione (torna a «Da scoprire» dopo 30 giorni); «Scarta» con motivo (torna solo se «Rimandato» da 90 giorni o licenza ora libera); registro `docs/registro-repo.json` (17 voci, lo scrivo io a ogni integrazione; il bot `radar.py` lo legge); aggiornamenti = registro + audit librerie, avviso di sicurezza, «Copia aggiornamenti per Claude» (mai aggiornamenti automatici); scartati anche in «Tolti» (`RadarRepo.tolte`). Prova `radar_store.py`.
 - DA FARE (mio, a ogni integrazione): aggiornare `docs/registro-repo.json`.
+
+## v428 (19/12) — Radar a vetrina e registro automatico
+- FATTO: Radar rifatto come negozio di app (riquadri-contatori, ricerca, «Scelti per te», finestra di dettaglio al centro con anello «utile per te», filtri dietro un tasto, descrizioni inglesi non mostrate tali e quali); `docs/registro-repo.json` con `scartate`/`valutate`/`voci` (inserita|parziale)/`in_arrivo`: lo aggiorno io a ogni valutazione e l'app lo mostra da sola (regola scritta in CLAUDE.md e nella skill nuova-idea-app); giro del bot GIORNALIERO (05:41 UTC), «nuovo» = visto da meno di 7 giorni (`prima` in radar.json). Prove adeguate: radar_store, radar_voti, radar_copia_tutte, vicende_radar.
+- IN CORSO: «Misura sul PDF» (idea da opentakeoff) → v429.

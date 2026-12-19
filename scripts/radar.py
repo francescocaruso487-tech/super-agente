@@ -300,6 +300,9 @@ def main():
         except Exception:
             vecchio = {}
     visti = set(vecchio.get("visti", []))
+    # v428: il giro è giornaliero, quindi «nuovo» = visto per la prima volta negli ultimi 7 giorni (non solo dall'ultimo giro)
+    oggi = datetime.now(timezone.utc).date()
+    prima = dict(vecchio.get("prima", {}))
     trovati, errori, spenti = {}, 0, set()
     for area, qs in AREE.items():
         for q in qs:
@@ -312,7 +315,7 @@ def main():
                         chiave = (fonte + ":" + nome) if fonte != "GitHub" else nome
                         if not nome or nome.lower() in USATI or it["licenza"] == "?":
                             continue  # senza licenza non si può usare (spesso sono pagine civetta)
-                        x = trovati.setdefault(chiave, dict(it, libera=it["licenza"] in LIBERE, aree=[], nuovo=chiave not in visti and bool(visti)))
+                        x = trovati.setdefault(chiave, dict(it, libera=it["licenza"] in LIBERE, aree=[], nuovo=False))
                         if area not in x["aree"]:
                             x["aree"].append(area)
                 except Exception as e:  # una ricerca o una piattaforma che sbaglia non ferma il giro
@@ -330,9 +333,17 @@ def main():
         v["voto"] = round(0.65 * v["utile"] + 0.35 * v["salute"])  # conta di più l'utilità per l'app che la popolarità
         v["classe"] = classe(v)
         v["tec"] = scheda_tecnica(v)
+    for chiave_, x in trovati.items():
+        if chiave_ not in visti and visti:
+            prima.setdefault(chiave_, oggi.isoformat())
+        try:
+            x["nuovo"] = (oggi - datetime.fromisoformat(prima[chiave_]).date()).days <= 7 if chiave_ in prima else False
+        except Exception:
+            x["nuovo"] = False
+    prima = {k: d for k, d in prima.items() if k in trovati}
     voci = sorted(trovati.values(), key=lambda x: (-(x["voto"] + (5 if x["nuovo"] else 0)), -x["stelle"]))
     out = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "errori": errori, "voci": voci, "consigliati": [v["nome"] for v in voci if v["voto"] >= 60 and v["libera"]][:8], "usati": aggiornamenti_usati(token),
-           "visti": sorted(visti | set(trovati))[-3000:]}
+           "visti": sorted(visti | set(trovati))[-3000:], "prima": prima}
     FILE.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"Radar: {len(voci)} repo, {sum(1 for v in voci if v['nuovo'])} nuovi, {errori} ricerche fallite")
     return 0

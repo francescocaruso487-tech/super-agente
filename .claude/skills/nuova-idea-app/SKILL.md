@@ -12,3 +12,4 @@ description: Valuta un repo, una skill o un'idea per l'app Super Agente e trasfo
 5. Per ogni proposta scrivi **cosa cambia nella giornata di Francesco** (non come funziona), cosa deve fare lui (se qualcosa) e se è gratis.
 6. Porta 3-6 proposte numerate con una raccomandazione e chiedi quali applicare. Dopo il sì: implementa, prova, pubblica con `pubblica-versione`.
 7. Salva in memoria cosa è stato valutato, scelto o scartato e perché.
+8. **Aggiorna `docs/registro-repo.json`** (scartate / valutate / voci / in_arrivo) a fine valutazione e pubblica: l'app mostra l'esito da sola nel Radar.
