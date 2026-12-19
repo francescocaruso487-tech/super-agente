@@ -527,7 +527,7 @@ Dai link GIS/catasto di Francesco, 5 voci scelte: ✏️ Disegna (strumenti di O
 - Android (nowinandroid, compose-samples, architecture-samples, kotlin-android-template, KMP-App-Template, hossain-khan template, awesome-compose/jetpack): modelli per scrivere app Android NATIVE in Kotlin. L'app è una PWA con guscio Capacitor: riscriverla in Kotlin = cambio di piattaforma, già escluso. Utili solo come riferimento se si fa un modulo nativo (es. widget). SCARTATI.
 - localsend (AirDrop libero, Dart/Flutter), scrcpy (specchio del telefono sul PC): servono programmi su PC/telefono, non una pagina web. SCARTATI (scrcpy utile a Francesco solo per provare l'app dal PC).
 - sculta (modellatore 3D in Rust, GPL-3), RustGIS (GIS desktop in Rust): programmi da PC, GPL. SCARTATI. GeoLibre già scartato il 18/12.
-- hire-your-mck (skill Claude per slide stile consulenza, MIT): è una skill per Claude Code, non per l'app. Si può installare come skill se Francesco vuole presentazioni per clienti. IDEA, non scelta.
+- hire-your-mck (skill Claude per slide stile consulenza, MIT): INSTALLATA il 19/12 su richiesta di Francesco in `.claude/skills/hire-your-mck` (note in NOTE-FRANCESCO.md).
 - Aleph (immagini satellitari, terreno, edifici e streetview per un'IA, MIT, Python): idea per un «rapporto di zona con terreno ed edifici 3D»; gira su server Python. Solo IDEA (già abbiamo rapporto di zona, terreno e catasto).
 
 ## v421 (18/12 notte) — «Da fare io» chiusa
