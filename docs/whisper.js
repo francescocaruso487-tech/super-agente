@@ -45,7 +45,7 @@
       });
       S.pipe = p; S.stato = "Pronto: funziona anche senza rete"; S.prog = 100; try { localStorage.setItem("dett_pronto", m); } catch (e) {} avvisa();
       return p;
-    })().catch((e) => { S.carica = null; S.chi = ""; S.stato = "Errore: " + (e && e.message ? e.message : e); avvisa(); throw e; });
+    })().catch((e) => { S.carica = null; S.chi = ""; S.stato = "Errore: " + (window.Italiano ? Italiano.traduci(String(e && e.message ? e.message : e)) : String(e && e.message ? e.message : e)); avvisa(); throw e; });
     return S.carica;
   }
 

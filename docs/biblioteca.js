@@ -146,7 +146,7 @@
     if (localStorage.getItem("bib_auto") === "0") return;
     const d = +localStorage.getItem("bib_auto_d") || 0; if (Date.now() - d < AUTO_G) return;
     if (S.autoInCorso) return; S.autoInCorso = true;
-    try { await riempiAuto(); await elenco(); } catch (e) { S.errore = "Riempimento automatico: " + (e.message || e); } finally { S.autoInCorso = false; }
+    try { await riempiAuto(); await elenco(); } catch (e) { S.errore = "Riempimento automatico: " + (window.Italiano ? Italiano.traduci(String(e.message || e)) : String(e.message || e)); } finally { S.autoInCorso = false; }
     render();
   }
   // 🏛️ v235 archivio dei piani per Comune: ogni documento può avere il Comune (uno dei 550 della Campania) e il tipo (PUC, PUA, RUEC...)
@@ -304,7 +304,7 @@
     if (opz && opz.comune) { S.com = opz.comune; S.tipo = opz.tipo || "PUC"; }
     nomiComuni().then(() => render());
     let o = $("#bib-ov"); if (!o) { o = document.createElement("div"); o.id = "bib-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Biblioteca dello studio"); document.body.appendChild(o); }
-    document.body.style.overflow = "hidden"; S.errore = ""; render(); try { await elenco(); } catch (e) { S.errore = "Archivio del telefono non disponibile: " + (e.message || e); } render(); autoSeServe();
+    document.body.style.overflow = "hidden"; S.errore = ""; render(); try { await elenco(); } catch (e) { S.errore = "Archivio del telefono non disponibile: " + (window.Italiano ? Italiano.traduci(String(e.message || e)) : String(e.message || e)); } render(); autoSeServe();
   }
   function chiudi() { const o = $("#bib-ov"); if (!o) return false; o.remove(); document.body.style.overflow = ""; return true; }
 

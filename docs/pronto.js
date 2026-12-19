@@ -35,7 +35,7 @@
       for (const f of L) { if (!navigator.onLine) throw new Error("internet non c'è"); try { const r = await fetch(new URL(f, base), { cache: "reload" }); if (r.ok) n++; } catch (e) { /* uno non va: gli altri sì */ } }
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) { const g = await navigator.serviceWorker.getRegistration(); if (g) g.update().catch(() => {}); }
       S.msg = `✅ Controllati ${n} file dell'app su ${L.length}.`;
-    } catch (e) { S.msg = "Non riesco: " + (e.message || e) + "."; }
+    } catch (e) { S.msg = "Non riesco: " + (window.Italiano ? Italiano.traduci(String(e.message || e)) : String(e.message || e)) + "."; }
     S.busy = false; await controlla(); render();
   }
 

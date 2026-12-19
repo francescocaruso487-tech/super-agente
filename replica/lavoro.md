@@ -1564,3 +1564,6 @@ v422: corretta l'impaginazione dei fogli (Radar dei repo, Fonti e file della map
 
 ## v423 — 18/12/2026 — Ufficio H24 non torna più rosso da solo
 v423: l'Ufficio sempre acceso tornava rosso: il Worker ora segna subito il battito del Cron orario e un passo guasto non salta più il giro; l'app misura lo stato quando l'ha guardato e lo rilegge dal ponte aprendo la scheda. PONTE_CODICE rigenerato. Prova battito_ufficio.mjs. Revisione separata non fatta.
+
+## v424 — 18/12/2026 — Tutto in italiano: errori, IA e anteprime
+v424: verifica completa della lingua. Nuovo italiano.js: errori di browser e servizi (rete, limiti, chiavi, timeout) mostrati in italiano in tutta l'app; regola «rispondi solo in italiano, traduci le fonti» a tutte le IA (anche nel Worker); anteprime in inglese non mostrate; errori delle sentinelle in italiano. PONTE_CODICE rigenerato. Prova tutto_italiano.py; suite completa 246/246. Revisione separata non fatta.

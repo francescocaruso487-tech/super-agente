@@ -20,6 +20,7 @@
     }
   };
   const A = { acc: true, fig: get(K.fig, "geometra"), chat: get(K.chat, {}), bozza: "", attesa: false, errore: "", impost: false };
+  { let _er = ""; Object.defineProperty(A, "errore", { get: () => _er, set: (v) => { _er = window.Italiano && typeof v === "string" ? Italiano.traduci(v) : v; }, enumerable: true, configurable: true }); } // v424: ogni errore mostrato è in italiano
   const API = "https://generativelanguage.googleapis.com/v1beta";
   // IA di riserva quando Google finisce le richieste gratuite: OpenRouter (modelli :free) e Groq
   const OR = "https://openrouter.ai/api/v1", GQ = "https://api.groq.com/openai/v1", SN = "https://api.sambanova.ai/v1", CO = "https://api.cohere.ai/compatibility/v1", ZA = "https://api.z.ai/api/paas/v4";
@@ -616,16 +617,17 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const c = new AbortController(); A.ctrl = c; A.ctrls.add(c);
     const t = setTimeout(() => c.abort(), ms);
     if (segnale) { if (segnale.aborted) c.abort(); else segnale.addEventListener("abort", () => c.abort()); }
-    return fetch(url, { ...opz, signal: c.signal }).catch((e) => { const x = new Error(e.name === "AbortError" ? (A.annullato ? "ANNULLATO" : "TEMPO") : e.message); x.stato = e.name === "AbortError" && !A.annullato ? 408 : 0; throw x; }).finally(() => { clearTimeout(t); A.ctrls.delete(c); });
+    return fetch(url, { ...opz, signal: c.signal }).catch((e) => { const x = new Error(e.name === "AbortError" ? (A.annullato ? "ANNULLATO" : "TEMPO") : (window.Italiano ? Italiano.traduci(e.message) : e.message)); x.stato = e.name === "AbortError" && !A.annullato ? 408 : 0; throw x; }).finally(() => { clearTimeout(t); A.ctrls.delete(c); });
   };
   const passo = (t) => { A.passo = t; aggiorna(); };
   async function chiama(key, modello, corpo) {
+    if (window.Italiano && corpo && corpo.systemInstruction) corpo.systemInstruction = { parts: [{ text: Italiano.conLingua(((corpo.systemInstruction.parts || []).map((x) => x.text || "").join(""))) }] };
     const opz = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) };
     let r = await conTempo(`${API}/models/${modello}:generateContent?key=${encodeURIComponent(key)}`, opz, 90000);
     if (r.status === 401) r = await conTempo(`${API}/models/${modello}:generateContent`, { ...opz, headers: { ...opz.headers, "x-goog-api-key": key } }, 90000);
     const d = await r.json().catch(() => ({}));
     contaUso(modello, r.status, (d.usageMetadata || {}).totalTokenCount, "Google");
-    if (!r.ok) { const e = new Error((d.error && d.error.message) || "Errore " + r.status); e.stato = r.status; throw e; }
+    if (!r.ok) { const e = new Error(window.Italiano ? Italiano.traduci((d.error && d.error.message) || "Errore " + r.status) : ((d.error && d.error.message) || "Errore " + r.status)); e.stato = r.status; throw e; }
     return d;
   }
   // se Gemini non risponde (niente rete, quota finita, niente chiave) e c'è il modello locale, risponde il telefono
@@ -821,7 +823,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
   function formatoOAI(base) {
     const tx = (parts) => (parts || []).map((p) => p.text || "").filter(Boolean).join("\n");
     const allegati = base.contents.some((c) => (c.parts || []).some((p) => p.inline_data || p.inlineData));
-    const msgs = [], sys = tx((base.systemInstruction || {}).parts);
+    const msgs = [], sys = window.Italiano ? Italiano.conLingua(tx((base.systemInstruction || {}).parts)) : tx((base.systemInstruction || {}).parts);
     if (sys) msgs.push({ role: "system", content: sys });
     for (const c of base.contents) { const t = tx(c.parts); if (t) msgs.push({ role: c.role === "model" ? "assistant" : "user", content: t }); }
     // 📷 per le IA che vedono le immagini (Cloudflare Gemma 4): stesse domande con le foto allegate; i PDF restano fuori
@@ -964,7 +966,7 @@ ${novitaPer(f).length ? "=== NOVITÀ OPERATIVE VERIFICATE (competenze apprese da
     const d = await r.json().catch(() => ({}));
     contaUso(modello, r.status, (d.usage || {}).total_tokens, { [OR]: "OpenRouter", [GQ]: "Groq", [SN]: "SambaNova", [CO]: "Cohere", [ZA]: "Z.ai", [cfURL() || "-"]: "Cloudflare" }[url] || (url === omniURL() ? "OmniRoute" : (EXTRA.find((x) => x.url === url) || {}).nome || ""));
     const err = d.error || (((d.choices || [])[0] || {}).error);
-    if (!r.ok || err) { const em = err && (err.message || err); const e = new Error(typeof em === "string" ? em : "Errore " + r.status); e.stato = r.ok ? +((err || {}).code) || 500 : r.status; throw e; }
+    if (!r.ok || err) { const em = err && (err.message || err); const e = new Error(window.Italiano ? Italiano.traduci(typeof em === "string" ? em : "Errore " + r.status) : (typeof em === "string" ? em : "Errore " + r.status)); e.stato = r.ok ? +((err || {}).code) || 500 : r.status; throw e; }
     const tx = ((((d.choices || [])[0] || {}).message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
     // v389: certi fornitori rispondono 200 con un messaggio di errore al posto della risposta (saldo, crediti, quota): non è mai una risposta, si tratta come errore e parte l'IA dopo
     if (tx.length < 700 && RX_ERRIA.test(tx)) { const e = new Error("risposta di errore del fornitore"); e.stato = /balance|credit|top.?up|payment|billing|pollen|needs about|saldo|crediti/i.test(tx) ? 402 : 429; throw e; }
@@ -3345,7 +3347,7 @@ Rispondi SOLO con un array JSON (senza testo prima o dopo), da 0 a 10 voci, le p
     } catch (e) {
       if (manuale) A.vtErr = e.message === "CHIAVE" ? "Serve una chiave IA (tocca 🔑)." : "Non sono riuscito a cercare adesso: riprova tra poco.";
       // v208: senza rete o con l'IA lenta non si segna subito il problema: si riprova da soli (appena torna la rete, o tra 3 minuti), al massimo 2 volte
-      else if (tentativo < 2 && e.message !== "ANNULLATO" && (e.stato === 408 || /Failed to fetch|NetworkError|TEMPO|Load failed/i.test(e.message || "") || navigator.onLine === false)) riprovaVantaggi(pid, tentativo + 1);
+      else if (tentativo < 2 && e.message !== "ANNULLATO" && (e.stato === 408 || /Failed to fetch|NetworkError|TEMPO|Load failed|Nessuna connessione o servizio/i.test(e.message || "") || navigator.onLine === false)) riprovaVantaggi(pid, tentativo + 1);
       else problema("Scheda Vantaggi di una pratica", e);
       return false;
     }
@@ -5173,7 +5175,7 @@ ${ap.length ? "Già appreso in questo percorso: " + ap.map((x) => x.t).join("; "
   // prima, se un lavoro automatico falliva (avvisi, vantaggi, giardiniere…), non se ne accorgeva nessuno: ora resta scritto e lo vedi nel contatore
   function problema(dove, e) {
     if (e && e.message === "ANNULLATO") return;
-    const msg = !e ? "" : e.stato === 429 ? "limite gratuito delle IA raggiunto" : e.message === "CHIAVE" ? "manca una chiave IA valida" : /Failed to fetch|NetworkError|TEMPO/i.test(e.message || "") ? "nessuna connessione o IA lenta" : String(e.message || e).slice(0, 140);
+    const msg = !e ? "" : e.stato === 429 ? "limite gratuito delle IA raggiunto" : e.message === "CHIAVE" ? "manca una chiave IA valida" : /Failed to fetch|NetworkError|TEMPO|Nessuna connessione o servizio/i.test(e.message || "") ? "nessuna connessione o IA lenta" : (window.Italiano ? Italiano.traduci(String(e.message || e)) : String(e.message || e)).slice(0, 140);
     put("ass_problemi", [{ d: Date.now(), dove, msg }, ...get("ass_problemi", [])].slice(0, 30));
   }
   // v208: quando un lavoro automatico poi riesce, il suo vecchio avviso sparisce da solo
@@ -5393,7 +5395,7 @@ Tipo di documento: ${info.nome || "documento"}.${info.punto ? `\nRIVEDI DAL PUNT
         e.message === "ANNULLATO" ? "" :
         e.message === "TEMPO" ? "Google non ha risposto in tempo. Riprova (a volte il servizio gratuito è lento)." :
         e.stato === 429 ? (riserve() ? "Limite gratuito raggiunto su Google e anche sulle IA di riserva: riprova tra qualche minuto (o domani)." : "Hai raggiunto il limite gratuito di Google per ora: riprova tra qualche minuto (o domani). Per non restare a piedi aggiungi un'IA di riserva (OpenRouter o Groq) dalle impostazioni ⚙️.") :
-        /Failed to fetch|NetworkError/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : /nessuna risposta/i.test(e.message) ? "In questo momento nessuna IA ha risposto (limiti gratuiti o rete)." : "Errore: " + e.message;
+        /Failed to fetch|NetworkError|Nessuna connessione o servizio/i.test(e.message) ? "Nessuna connessione: riprova quando sei online." : /nessuna risposta/i.test(e.message) ? "In questo momento nessuna IA ha risposto (limiti gratuiti o rete)." : "Errore: " + e.message;
       if (A.errore && uMsg && e.message !== "ANNULLATO") A.errore += " Il tuo messaggio è salvato nella pratica: tocca 🔁 Riprova sotto il messaggio quando vuoi.";
       if (e.message === "CHIAVE") A.impost = true;
     }

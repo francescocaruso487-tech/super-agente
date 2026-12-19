@@ -30,6 +30,17 @@ MAX_RUN = 140
 BUDGET_S = 240
 
 
+_EN_P = set("the and for with your you are this that from not has have will can its their about more new says said after over into than which also".split())
+_IT_P = set("il lo la le gli un una di del della dei che per con non sono è e in su da al alla questo questa nel nella tra fra ma se più come anche".split())
+
+
+def _italiano(t):
+    w = re.findall(r"[a-zàèéìòù']+", t.lower())
+    if len(w) < 4:
+        return True
+    return sum(x in _EN_P for x in w) <= sum(x in _IT_P for x in w)
+
+
 def txt(s, n=420):
     s = re.sub(r"\s+", " ", html.unescape(s or "")).strip()
     return s if len(s) <= n else s[: n - 1].rsplit(" ", 1)[0] + "…"
@@ -118,7 +129,7 @@ def leggi(item):
             if len(t_) >= 120 and t_[:40] not in d:
                 d = txt((d + " " + t_).strip(), 520)
                 break
-    if len(d) >= 50:
+    if len(d) >= 50 and _italiano(d):  # v424: l'app è solo in italiano: anteprime in inglese scartate
         out["desc"] = d
     im = meta(soup, "og:image", "twitter:image", "og:image:url")
     if im:

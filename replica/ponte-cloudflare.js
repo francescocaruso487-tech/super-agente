@@ -1271,7 +1271,16 @@ async function modelliOnline(url, key, pref, riserva) {
     const L = ids.filter((x) => pt(x) < 99).sort((a, b) => pt(a) - pt(b)); return L.length ? L.slice(0, 2) : riserva;
   } catch (e) { return riserva; }
 }
+// v424: tutte le IA dell'ufficio rispondono solo in italiano (le fonti straniere si traducono)
+function linguaIt(msgs) {
+  const R = "\n\nLINGUA: rispondi SEMPRE e SOLO in italiano. Se le fonti o le pagine sono in un'altra lingua, traduci in italiano ciò che riporti; lascia nella lingua originale solo nomi propri, sigle e titoli di norme straniere.";
+  const m = (msgs || []).slice(), i = m.findIndex((x) => x.role === "system");
+  if (i >= 0 && typeof m[i].content === "string") { if (!/SOLO in italiano/.test(m[i].content)) m[i] = { ...m[i], content: m[i].content + R }; }
+  else if (i < 0) m.unshift({ role: "system", content: R.trim() });
+  return m;
+}
 async function chiedi(k, msgs, evita, presto) {
+  msgs = linguaIt(msgs);
   const F = [
     ["openrouter", "https://openrouter.ai/api/v1", k.okey, async () => ["openrouter/free", ...(k.omod ? [k.omod] : [])]],
     ["requesty", "https://router.requesty.ai/v1", k.rkey, async () => ["google/gemma-4-31b-it"]],

@@ -58,7 +58,7 @@
       if (k === "loc") { const ok = await locale("prova", "🔔 Prova Super Agente", ["Se vedi questa notifica, i canali dell'app funzionano."]); st.msg = ok ? "Notifica dell'app inviata." : "Non partita: controlla il permesso di notifica o gli orari silenziosi."; }
       else if (k === "tg") { await window.h24Chiama("tgprova", {}); scrivi("prova", "telegram", "Prova Telegram"); st.msg = "Messaggio di prova mandato su Telegram."; }
       else { if (!st.ntfyTopic) throw new Error("canale Studio non configurato"); const r = await fetch("https://ntfy.sh/", { method: "POST", body: JSON.stringify({ topic: st.ntfyTopic, title: "🔔 Prova Super Agente", message: "Prova del canale ntfy (riserva).", priority: 3 }) }); if (!r.ok) throw new Error("ntfy ha risposto " + r.status); scrivi("prova", "ntfy", "Prova ntfy"); st.msg = "Messaggio di prova mandato su ntfy."; }
-    } catch (e) { st.msg = "Prova non riuscita: " + String((e && e.message) || e).slice(0, 120); }
+    } catch (e) { st.msg = "Prova non riuscita: " + (window.Italiano ? Italiano.traduci(String((e && e.message) || e)) : String((e && e.message) || e)).slice(0, 120); }
     render();
   }
   document.addEventListener("click", (e) => {

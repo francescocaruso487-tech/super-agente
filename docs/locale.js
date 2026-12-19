@@ -128,7 +128,7 @@
         if (x && x.status === "progress" && x.file) { f[x.file] = [x.loaded || 0, x.total || 0]; const v = Object.values(f), l = v.reduce((a, b) => a + b[0], 0), t = v.reduce((a, b) => a + b[1], 0); stato[chi] = `Scarico… ${t ? Math.round((l / t) * 100) : 0}%`; onStato && onStato(stato[chi]); }
       } });
       P[chi] = p; ls("loc_" + chi, "1"); stato[chi] = "✅ Pronto, anche offline"; onStato && onStato(stato[chi]); return p;
-    })().catch((e) => { C[chi] = null; stato[chi] = "⚠️ " + (e && e.message ? e.message : e); onStato && onStato(stato[chi]); throw e; });
+    })().catch((e) => { C[chi] = null; stato[chi] = "⚠️ " + (window.Italiano ? Italiano.traduci(String(e && e.message ? e.message : e)) : String(e && e.message ? e.message : e)); onStato && onStato(stato[chi]); throw e; });
     return C[chi];
   }
   const attivo = (chi) => ls("loc_" + chi) === "1";

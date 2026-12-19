@@ -109,6 +109,23 @@ SENTINELLE = [
 RUMORE = re.compile(r"cookie|privacy policy|javascript|accedi|login|cerca nel sito|vai al contenuto|copyright|tutti i diritti|seguici|newsletter|^\W*$|visite|aggiornat[oa] (il|alle)|\b\d{1,2}:\d{2}\b|meteo|°C", re.I)
 
 
+def err_it(e):
+    """Messaggio d'errore sempre in italiano (le librerie scrivono in inglese)."""
+    t = str(e)
+    for rx, it in (
+        (r"timed? ?out|Read timed out|ConnectTimeout", "il sito non risponde in tempo"),
+        (r"Max retries exceeded|NameResolution|Name or service not known|getaddrinfo|Failed to establish|Connection refused|ConnectionError|HTTPSConnectionPool|HTTPConnectionPool", "il sito non è raggiungibile"),
+        (r"certificate|SSL|CERTIFICATE_VERIFY", "certificato del sito non valido"),
+        (r"\b403\b|Forbidden", "il sito blocca la lettura automatica (403)"),
+        (r"\b404\b|Not Found", "pagina non trovata (404)"),
+        (r"\b429\b|Too Many", "troppe richieste, il sito rallenta (429)"),
+        (r"\b5\d\d\b|Server Error|Bad Gateway|Unavailable", "il sito ha un guasto (errore del server)"),
+        (r"Redirect|redirect", "troppi reindirizzamenti"),
+    ):
+        if re.search(rx, t, re.I):
+            return it
+    return t[:140] if not re.search(r"\b(the|and|for|with|error|failed|invalid|not|from|object|has no)\b", t, re.I) else "errore di lettura della pagina"
+
 def leggi(p, d):
     try:
         with open(p, encoding="utf-8") as f:
@@ -291,7 +308,7 @@ def main():
                             break
                         err = "pagina fatta in JavaScript: anche col browser non si legge"
                     except Exception as e:
-                        err, vero = str(e)[:140], u
+                        err, vero = err_it(e), u
                     R = []
                 if len(R) < 5:
                     raise ValueError(err or "pagina vuota")
@@ -320,7 +337,7 @@ def main():
                 info["ok"] = True
                 info["righe"] = len(R)
             except Exception as e:
-                info["err"] = str(e)[:140]
+                info["err"] = err_it(e)
                 st.pop("dove", None) if "non trovato" in info["err"] else None
             stato["pagine"][pid] = st
             pagine[pid] = info

@@ -105,8 +105,8 @@
       V.pronto = true;
     } catch (e) {
       if (!V || V.o !== o) return;
-      car.innerHTML = `⚠️ Non riesco ad aprire il modello: ${esc(e.message || e)}<br><small>Servono file IFC (2x3 o 4). Se il file è molto grande, il telefono potrebbe non farcela.</small>`;
-      V.errore = String(e.message || e);
+      car.innerHTML = `⚠️ Non riesco ad aprire il modello: ${esc((window.Italiano ? Italiano.traduci(String(e.message || e)) : String(e.message || e)))}<br><small>Servono file IFC (2x3 o 4). Se il file è molto grande, il telefono potrebbe non farcela.</small>`;
+      V.errore = (window.Italiano ? Italiano.traduci(String(e.message || e)) : String(e.message || e));
     }
   }
   function taglia(y, testo) {

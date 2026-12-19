@@ -409,7 +409,7 @@ function renderFonti() {
     out += gruppo.map((f) => `<div class="fonte tap" ${reg(`<h2 class="pop-t">${esc(f.nome)}</h2><div class="pop-box">${pRiga("Stato", esc(ETICHETTE_STATO[f.stato] || f.stato))}${pRiga("Articoli letti", f.letti)}${pRiga("Ultima novità", f.ultimo_nuovo ? fa(new Date(f.ultimo_nuovo)) : "mai")}${pRiga("Tipo", esc(ETICHETTE_TIPO[f.tipo] || f.tipo || ""))}</div>${f.errore ? `<p class="pop-p mute">Problema rilevato: ${esc(f.errore)}</p>` : ""}${f.nota ? `<p class="pop-p">${esc(f.nota)}</p>` : ""}<div class="pop-az">${pBtn(f.home, "Apri il sito ↗")}</div>`)}><span class="dot ${f.stato}"></span><div>
       <b>${esc(f.nome)}</b>
       <div class="m">${ETICHETTE_STATO[f.stato] || f.stato} · letti ${f.letti} · ultima novità: ${f.ultimo_nuovo ? fa(new Date(f.ultimo_nuovo)) : "mai"}</div>
-      ${f.errore ? `<div class="m err">${esc(f.errore)}${f.falliti_di_fila > 3 ? ` (da ${f.falliti_di_fila} controlli)` : ""}</div>` : ""}
+      ${f.errore ? `<div class="m err">${esc(window.Italiano ? Italiano.traduci(f.errore) : f.errore)}${f.falliti_di_fila > 3 ? ` (da ${f.falliti_di_fila} controlli)` : ""}</div>` : ""}
       ${f.nota ? `<div class="m">${esc(f.nota)}</div>` : ""}</div></div>`).join("");
   }
   $("#lista-fonti").innerHTML = out;
@@ -758,7 +758,7 @@ const vicendaDi = (n) => (VIC.get(n.id) || []).map((id) => state.news.find((x) =
 function apriNews(n) {
   const stella = state.stelle.has(n.id), an = (state.anteprime || {})[n.id] || {}, v = verifica(n);
   const badge = (n.luogo ? `<span class="badge luogo">📍 ${esc(n.luogo)}</span>` : "") + n.aree.map((x) => `<span class="badge" style="--c:${colore(x)}">${esc(nome(x))}</span>`).join("");
-  const s1 = dec(n.sintesi || "").trim(), s2 = dec(an.desc || "").trim();
+  const s1 = dec(n.sintesi || "").trim(), s2 = window.Italiano && Italiano.sembraInglese(dec(an.desc || "")) ? "" : dec(an.desc || "").trim(); // v424: anteprime in inglese non si mostrano
   const breve = s2.length > s1.length + 20 || (s2 && !s1) ? s2 : s1;
   const chips = [an.parole ? `⏱ ${Math.max(1, Math.round(an.parole / 200))} min di lettura` : "", an.autore ? `✍️ ${an.autore}` : "", an.sezione ? `🗂 ${an.sezione}` : "", ...(an.norme || []).slice(0, 3).map((k) => `⚖️ ${k}`), ...(an.scad || []).slice(0, 2).map((x) => `⏰ ${x.c} ${x.d.split("-").reverse().join("/")}`), ...(an.euro || []).slice(0, 2).map((x) => `💶 ${x}`)].filter(Boolean);
   const d = dataDi(n), quando = d.toLocaleString("it-IT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -961,7 +961,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "423"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "424"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {
