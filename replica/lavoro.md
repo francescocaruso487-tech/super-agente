@@ -1624,3 +1624,6 @@ Letti i due elenchi di IA gratuite: aggiunte CLōD e Vaaya (senza carta, con chi
 
 ## v443 — 18/12/2026 — Schema in PDF nitido (svg-to-pdfkit) e voci tenute d'occhio
 Disegni vettoriali nei PDF con svg-to-pdfkit; schema dei locali in PDF nitido; forme scartata, fragments da provare solo se serve. Prova pdf_impaginato.py. Senza revisione-separata.
+
+## v444 — 18/12/2026 — assistenti.js più leggero: colloquio, IA di riserva, parcella e norme
+Staccati ass-colloquio.js, ass-riserve.js e ass-parcella-norme.js. Nulla cambia per l'utente. Prove mirate verdi; prova completa a fine lavoro. Senza revisione-separata (spostamento meccanico controllato da ESLint).

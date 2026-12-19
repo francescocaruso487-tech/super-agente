@@ -607,3 +607,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v443 (19/12) — Voci tenute d'occhio
 - svg2pdf: al suo posto `svg-to-pdfkit` (MIT) dentro lo stesso pacchetto di PDFKit; blocco `{svg}` in PdfDoc e tasto «📄 PDF nitido» sullo schema dei locali. forme: scartata (PDFKit basta; 23 MB di motore). @thatopen/fragments: resta «da provare» solo se un IFC pesante è lento (31 MB, non provabile dal container).
+
+## v444 (19/12) — assistenti.js più leggero, pezzi 4-6
+- FATTO: `ass-colloquio.js` (riunione a voce, ingressi, colloquio guidato, accoglienza, titolo), `ass-riserve.js` (OpenRouter, Groq e altre IA di riserva), `ass-parcella-norme.js` (sentinella per pratica, parcella, verifica norme, opportunità). Il trucco che riassegnava `oppPer` da fuori ora è un parametro di `avvisoNovita`. Prove ass_pezzi, riunione, titolo, openrouter, norme, novita verdi.
