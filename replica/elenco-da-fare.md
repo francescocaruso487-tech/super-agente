@@ -570,3 +570,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v431 (19/12) — assistenti.js più leggero, pezzo 1
 - FATTO: modelli guidati, computo metrico, analisi prezzi, offerte e SAL staccati in `docs/ass-modelli.js` (`window.AssModelli`); assistenti.js da 7054 a 6796 righe. Prova `ass_pezzi.py`. Prossimi pezzi: lettore/voce, colloquio/riunione, Telegram.
+
+## v432 (19/12) — Misure dirette nel computo + zoom col pizzico
+- FATTO: «Misura sul PDF» ha «➡️ Manda al computo» (scegli la pratica; le righe vanno nel capitolo «Misure sul PDF», conteggi in «cad»); zoom con due dita sulla tavola (i tasti − ＋ restano). Prova misura_pdf.py estesa.

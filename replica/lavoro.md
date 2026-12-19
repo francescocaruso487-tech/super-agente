@@ -1588,3 +1588,6 @@ Registro dei repo aggiornato con archiso e archimap (scartati, server o computer
 
 ## v431 — 18/12/2026 — assistenti.js più leggero: modelli e computo
 Staccati in ass-modelli.js i modelli guidati e il computo (analisi, offerte, SAL). Nulla cambia per l'utente. Prova ass_pezzi.py e 15 prove vicine verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint).
+
+## v432 — 18/12/2026 — Misure del PDF dirette nel computo + zoom col pizzico
+Misura sul PDF: tasto Manda al computo (scegli la pratica) e zoom con due dita. Prova misura_pdf.py. Senza revisione-separata (piccola modifica provata).

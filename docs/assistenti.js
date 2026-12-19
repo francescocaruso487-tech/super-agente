@@ -1698,6 +1698,9 @@ ${`      <details class="ass-vimp${A.evid === "omniroute" && Date.now() < (A.evi
   // dalle notizie allo Studio: la domanda arriva al professionista giusto, pronta da inviare
   // 🕸️ per la mappa dei collegamenti (rete.js): apre una pratica nello Studio
   window.FIGURE_STUDIO = FIGURE.map((f) => ({ id: f.id, ic: f.ic, nome: f.nome }));
+  // v432: la «Misura sul PDF» manda le sue misure al computo di una pratica
+  window.assPratichePerComputo = () => PR.filter((p) => p.stato !== "chiusa" && !p.cestino).map((p) => ({ id: p.id, titolo: p.titolo }));
+  window.assAggiungiAlComputo = (pid, righe) => { const p = pratica(pid); if (!p || !righe || !righe.length) return 0; const d = datiMod(p, "computo"); d.voci = d.voci || []; righe.forEach((r) => d.voci.push(r)); salvaLista(); aggiorna(); return righe.length; };
   window.apriPraticaStudio = (pid, tab) => { const p = pratica(pid); if (!p) return; azzeraSez(); A.aperta = p.id; A.fig = p.fig; put(K.fig, A.fig); A.ptab = tab || "chat"; A.scorri = true; if (window.vaiTab) window.vaiTab("studio"); aggiorna(); window.scrollTo(0, 0); };
   window.chiediAlloStudio = (id) => {
     const n = ((typeof state !== "undefined" && state.news) || []).find((x) => x.id === id); if (!n) return;

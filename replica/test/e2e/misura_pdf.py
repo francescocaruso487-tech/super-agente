@@ -17,7 +17,9 @@ def pdf(pagine):
 d = tempfile.mkdtemp(); f = os.path.join(d, "tavola.pdf"); open(f, "wb").write(pdf(2))
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get("PW_CHROMIUM") or None, args=["--no-sandbox"])
-    c = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); p = c.new_page(); err = []; p.on("pageerror", lambda e: err.append(str(e)))
+    c = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block")
+    c.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('ass_pratiche',JSON.stringify([{id:'p1',fig:'geometra',team:[],titolo:'Rossi – Bagno',note:'',stato:'aperta',prio:1,creata:1,agg:1,n:0,ult:''}]));}")
+    p = c.new_page(); err = []; p.on("pageerror", lambda e: err.append(str(e)))
     p.goto("http://localhost:8980/"); p.wait_for_timeout(1500)
     p.evaluate("window.__copiato=[]; Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{window.__copiato.push(t)}},configurable:true}); localStorage.removeItem('mis_doc'); localStorage.removeItem('mis_tolte'); document.querySelector('[data-misura]').click()"); p.wait_for_timeout(500)
     p.set_input_files("#mis-file", f); p.wait_for_selector("#mis-cv", timeout=15000); p.wait_for_function("document.getElementById('mis-cv').width>500", timeout=15000)
@@ -41,6 +43,16 @@ with sync_playwright() as pw:
     assert len(v) == 3 and abs(num(v[0]) - 4) < 0.15 and abs(num(v[1]) - 4) < 0.25 and num(v[2]) == 3, v
     assert p.evaluate("(()=>{const c=document.getElementById('mis-cv'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=4)if(d[i]<128)return true;return false})()"), "la tavola non resta disegnata dopo i tocchi"
     # il testo per il computo
+    # pizzico con due dita: lo zoom cresce
+    z0 = p.evaluate("document.getElementById('mis-w').style.width")
+    p.evaluate("""()=>{const st=document.getElementById('mis-stage'),r=st.getBoundingClientRect(),mk=(x,y,i)=>new Touch({identifier:i,target:st,clientX:x,clientY:y}),cx=r.left+r.width/2,cy=r.top+50;
+      const ev=(t,a)=>st.dispatchEvent(new TouchEvent(t,{touches:a,bubbles:true,cancelable:true}));
+      ev('touchstart',[mk(cx-20,cy,1),mk(cx+20,cy,2)]);ev('touchmove',[mk(cx-60,cy,1),mk(cx+60,cy,2)]);ev('touchend',[])}""")
+    z1 = p.evaluate("document.getElementById('mis-w').style.width"); assert float(z1.rstrip('%')) > float(z0.rstrip('%')), (z0, z1)
+    # manda al computo della pratica
+    p.select_option("#mis-pr", "p1"); p.click("[data-mis-manda]"); p.wait_for_timeout(300)
+    vc = p.evaluate("JSON.parse(localStorage.getItem('ass_pratiche'))[0].moduli.computo.voci")
+    assert len(vc) == 3 and vc[0]["cap"] == "Misure sul PDF" and any(x["um"] == "cad" and x["q"] == "3" for x in vc), vc
     p.click("[data-mis-copia]"); p.wait_for_timeout(200); t = p.evaluate("window.__copiato[0]"); assert "Descrizione; Pagina; Unità; Quantità" in t and "m²" in t and "pz; 3" in t, t
     # pagina 2: senza scala la misura chiede la scala
     p.click("[data-mis-pag='1']"); p.wait_for_timeout(800); assert "pagina 2 di 2" in p.inner_text("#mis-top")

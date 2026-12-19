@@ -80,9 +80,17 @@
       ${S.pts.length ? `<div class="ass-vbtn"><button class="mini ass-si" data-mis-fine>✔ Fine</button><button class="mini" data-mis-annulla>↩️ Annulla l'ultimo punto</button></div>` : ""}`;
   }
   const basso = (d) => `<h4 class="rd-h">Misure <small>${d.voci.length}</small></h4><div class="rd-meta">${totaliHtml()}</div><div id="mis-lista">${lista()}</div>
-      ${d.voci.length ? `<div class="ass-vbtn"><button class="mini ass-si" data-mis-copia>📋 Copia per il computo</button></div>` : ""}`;
+      ${d.voci.length ? `<div class="ass-vbtn"><button class="mini ass-si" data-mis-copia>📋 Copia per il computo</button></div>${pratichePerComputo()}` : ""}`;
   const scalaHtml = () => `<div class="rd-filtri"><p class="ass-nota">${S.scalaPunti.length === 2 ? "Quanto misura davvero la distanza che hai toccato?" : "Oppure, se il PDF è in scala e non è stato ridotto in stampa, scegli la scala del disegno:"}</p>
     ${S.scalaPunti.length === 2 ? `<div class="rd-cerca"><input type="text" inputmode="decimal" id="mis-reale" placeholder="Distanza reale in metri, es. 4,5" aria-label="Distanza reale in metri" autocomplete="off"><button class="mini ass-si" data-mis-imposta>Imposta</button></div>` : `<div class="ass-vbtn">${[50, 100, 200, 500].map((x) => `<button class="chip" data-mis-rapporto="${x}">1:${x}</button>`).join("")}</div>`}</div>`;
+  function pratichePerComputo() {
+    const L = typeof window.assPratichePerComputo === "function" ? window.assPratichePerComputo() : [];
+    if (!L.length) return `<p class="ass-nota">Per mandare le misure dritte nel computo serve almeno una pratica nello Studio.</p>`;
+    return `<div class="rd-cerca"><select id="mis-pr" aria-label="Pratica a cui mandare le misure">${L.map((p) => `<option value="${esc(p.id)}">${esc(p.titolo || "Pratica")}</option>`).join("")}</select><button class="mini ass-si" data-mis-manda>➡️ Manda al computo</button></div>`;
+  }
+  function righeComputo() {
+    const d = D(); return d.voci.map((v) => { const mm = (d.scala[v.pag] || {}).mpp; const q = v.t === "conta" ? v.pts.length : mm ? valore(v, mm) : null; return q == null ? null : { descr: v.nome + " (da «" + d.nome + "», p. " + v.pag + ")", um: v.t === "conta" ? "cad" : TIPI[v.t].un, q: String(Math.round(q * 100) / 100).replace(".", ","), cap: "Misure sul PDF" }; }).filter(Boolean);
+  }
   function aggiornaBarra() { sovra(); zoomaApplica(); }
   // ——— documento ———
   async function apriFile(f) {
@@ -122,6 +130,12 @@
     const d = D(), R = d.voci.map((v) => { const mm = (d.scala[v.pag] || {}).mpp; return { v, val: v.t === "conta" ? v.pts.length : mm ? valore(v, mm) : null }; }).filter((x) => x.val != null);
     return `Misure da «${d.nome}» (indicative, prese col dito sul PDF) per il computo:\n\nDescrizione; Pagina; Unità; Quantità\n` + R.map((x) => `${x.v.nome}; ${x.v.pag}; ${TIPI[x.v.t].un}; ${IT(x.val)}`).join("\n");
   }
+  // zoom col pizzico (due dita) sulla tavola; i tasti − e ＋ restano
+  let pz = null;
+  const dd = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  document.addEventListener("touchstart", (e) => { if (e.touches.length === 2 && e.target.closest && e.target.closest("#mis-stage")) pz = { d0: dd(e.touches), z0: S.zoom }; }, { passive: true });
+  document.addEventListener("touchmove", (e) => { if (!pz || e.touches.length !== 2) return; e.preventDefault(); S.zoom = Math.max(1, Math.min(5, pz.z0 * dd(e.touches) / pz.d0)); zoomaApplica(); }, { passive: false });
+  document.addEventListener("touchend", (e) => { if (e.touches.length < 2) pz = null; }, { passive: true });
   // ——— apertura ———
   function apri() {
     let o = $("#mis-ov"); if (!o) { o = document.createElement("div"); o.id = "mis-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Misura sul PDF"); document.body.appendChild(o); }
@@ -148,6 +162,7 @@
       if (!ok) return;
       d.voci.splice(+tg.dataset.misTogli, 1); salva(d); const T = leggiTolte(); T.push({ chiave: S.chiave, doc: d.nome, voce: v, d: Date.now() }); try { localStorage.setItem("mis_tolte", JSON.stringify(T.slice(-40))); } catch (x) { /* spazio */ } render(); return;
     }
+    if (b("[data-mis-manda]")) { const sel = $("#mis-pr"), R = righeComputo(); const n = sel && R.length && typeof window.assAggiungiAlComputo === "function" ? window.assAggiungiAlComputo(sel.value, R) : 0; S.msg = n ? "Mandate " + n + " misure al computo della pratica: le trovi in Studio → pratica → Modelli → Computo." : "Niente da mandare: imposta prima la scala."; render(); return; }
     if (b("[data-mis-copia]")) { try { await navigator.clipboard.writeText(testoComputo()); S.msg = "Copiato: incollalo nel computo o nella chat."; } catch (x) { S.msg = "Non riesco a copiare da solo."; } render(); return; }
   });
   document.addEventListener("change", (e) => { if (e.target.id === "mis-file" && e.target.files && e.target.files[0]) { apriFile(e.target.files[0]); e.target.value = ""; } });

@@ -2104,7 +2104,7 @@ body[data-lay] .hm-sc{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .rd-az{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rd-motivi{display:flex;flex-wrap:wrap;gap:8px}.rd-dom{font-weight:600}
 a.mini{display:inline-flex;align-items:center;text-decoration:none}
 /* v429 — Misura sul PDF */
-.mis-stage{max-height:55vh;overflow:auto;border-radius:var(--r-m);border:1px solid var(--vetro-bordo,#0002);background:#fff;overscroll-behavior:contain}
+.mis-stage{max-height:55vh;overflow:auto;border-radius:var(--r-m);border:1px solid var(--vetro-bordo,#0002);background:#fff;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .mis-w{position:relative;width:100%}.mis-w canvas{display:block;width:100%;height:auto;background:#fff}
 .mis-sv{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
 .mis-voce{align-items:center}.mis-voce .rd-tx{flex:1}
