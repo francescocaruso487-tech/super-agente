@@ -1627,3 +1627,6 @@ Disegni vettoriali nei PDF con svg-to-pdfkit; schema dei locali in PDF nitido; f
 
 ## v444 — 18/12/2026 — assistenti.js più leggero: colloquio, IA di riserva, parcella e norme
 Staccati ass-colloquio.js, ass-riserve.js e ass-parcella-norme.js. Nulla cambia per l'utente. Prove mirate verdi; prova completa a fine lavoro. Senza revisione-separata (spostamento meccanico controllato da ESLint).
+
+## v445 — 18/12/2026 — guardia del web legge anche i pezzi staccati
+La prova guardia_web.py cercava le funzioni solo in assistenti.js: ora legge anche i pezzi ass-*.js. La verifica sul web resta obbligatoria in tutti i lavori automatici (era un falso rosso della v444). Senza revisione-separata.

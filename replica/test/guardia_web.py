@@ -1,7 +1,9 @@
 # Test contro le ricadute (idea «ai-regression-testing» di ECC): la ricerca web nei lavori automatici NON deve mai sparire.
 # Nasce dall'errore della v173, che l'aveva tolta per risparmiare Gemini. Si lancia senza browser: python3 replica/test/guardia_web.py
 import re, sys, pathlib
-JS = (pathlib.Path(__file__).resolve().parents[2] / "docs" / "assistenti.js").read_text(encoding="utf-8")
+DOCS = pathlib.Path(__file__).resolve().parents[2] / "docs"
+# assistenti.js è spezzato in pezzi ass-*.js: la guardia legge tutti (le funzioni cambiano file, non regole)
+JS = "\n".join(f.read_text(encoding="utf-8") for f in [DOCS / "assistenti.js"] + sorted(DOCS.glob("ass-*.js")))
 def corpo(nome):
     m = re.search(r"\n  (?:async )?function " + re.escape(nome) + r"\(", JS)
     if not m: return ""
