@@ -1642,3 +1642,6 @@ Staccati ass-cache-orari.js, ass-bacheca.js, ass-cervelli.js e ass-pratica-calco
 
 ## v449 — 18/12/2026 — assistenti.js più leggero: barra della chat e cervelli; corretti elenchi fissi
 Staccati ass-barra-chat.js e ass-cervelli2.js. Corretto un difetto dei pezzi precedenti: alcuni elenchi fissi passavano come funzioni e rompevano l'invio in chat; ora si leggono al momento dell'uso. Prove mirate verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).
+
+## v450 — 18/12/2026 — assistenti.js ridotto al nucleo: ufficio H24, controlli, cervello
+Staccati ass-ufficio-h24, ass-prezzario, ass-controlli, ass-istruzioni-frasi, ass-cervello-pallini. assistenti.js da 7054 a 1524 righe. Prova completa 257/257 verde. Senza revisione-separata (spostamento meccanico controllato da prove, ESLint e guardia web).

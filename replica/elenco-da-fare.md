@@ -624,3 +624,8 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 ## v449 (19/12) — assistenti.js più leggero, pezzi 15-16 + correzione
 - FATTO: `ass-barra-chat.js` (barra messaggi, verbalizzante, nuove competenze, salvataggio di riserva, faldone che si legge), `ass-cervelli2.js` (cervello dei Comuni, delle fasi, delle checklist, stratega).
 - CORRETTO: nei pezzi v444-v448 alcuni elenchi fissi (FASI, LIVELLI, CRITERI_LIVELLO, ICONA, LIMITI) e lo stato della voce (V) venivano passati come «funzioni a chiamata» (errore `FASI.find is not a function` nell'invio in chat). Ora si leggono con un accessore pigro (`get NOME()` in assistenti.js, `ctx.NOME` nel pezzo). Script /tmp/lazy.cjs. REGOLA per i pezzi futuri: mai avvolgere dati, solo funzioni. Prove chat_regole_semplici, chat_veloce_sospesi, bacheca_verifiche (ora verde) ripassate.
+
+## v450 (19/12) — assistenti.js ridotto al nucleo (fine dello spezzamento)
+- FATTO: `ass-ufficio-h24.js`, `ass-prezzario.js`, `ass-controlli.js` (controllo prima di inviare, registro lavori falliti, doppio controllo, avvisi a tre livelli, revisione), `ass-istruzioni-frasi.js` (istruzioni, tempo, conflitti, ricerca unica, frasi, capo, solleciti, anti-bufala, norme con data, bacheca), `ass-cervello-pallini.js` (cervello dello studio, pallini di stato). assistenti.js: da 7054 a 1524 righe (nucleo: archivio, anagrafiche, interfaccia, click). Due `let` condivise (`ultimaQ`, `TUTTI_DOCS`) ora stanno in `A._ultimaQ`, `A._tuttiDocs`.
+- PROVA COMPLETA: 257/257 verdi (anche le due instabili, questa volta).
+- RIMASTO nel nucleo di proposito: archivio pratiche e anagrafiche (stato condiviso da tutto), interfaccia e gestione dei tocchi.
