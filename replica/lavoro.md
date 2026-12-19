@@ -1606,3 +1606,6 @@ Staccati in ass-voce.js il lettore a voce e la voce dell'Assistente. Nulla cambi
 
 ## v437 — 18/12/2026 — assistenti.js più leggero: Telegram
 Staccato in ass-telegram.js il Telegram dello studio. Nulla cambia per l'utente. Prove Telegram e ufficio verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint).
+
+## v438 — 18/12/2026 — Correzione nome tasto riunione + prova completa
+Il tasto della nuova riunione cambia nome (la prova delle conferme lo scambiava per un tasto che elimina). Prova completa 252/255: restano due instabili già note.

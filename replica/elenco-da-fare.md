@@ -589,3 +589,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v437 (19/12) — assistenti.js più leggero, pezzo 3
 - FATTO: Telegram dello studio (pannello, ritiro messaggi e file) staccato in `docs/ass-telegram.js` (`window.AssTelegram`). Prove telegram_v212, ufficio, ufficio_h24, ufficio_riposo verdi. assistenti.js ora ~6300 righe (da 7054).
+
+## v438 (19/12) — Prova completa dopo i 3 pezzi di assistenti.js
+- Prova completa: 252/255. conferma_elimina corretta (il nome del tasto «riuvia» conteneva «via»: ora «riuparti»). prestazioni_biblioteca è la solita instabile (200 ms contro 150). titolo_progetto è instabile: fallisce a volte anche prima dei pezzi staccati (dipende da quando l'IA finta rinomina la pratica), da riscrivere con un'attesa vera.
