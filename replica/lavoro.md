@@ -1630,3 +1630,6 @@ Staccati ass-colloquio.js, ass-riserve.js e ass-parcella-norme.js. Nulla cambia 
 
 ## v445 — 18/12/2026 — guardia del web legge anche i pezzi staccati
 La prova guardia_web.py cercava le funzioni solo in assistenti.js: ora legge anche i pezzi ass-*.js. La verifica sul web resta obbligatoria in tutti i lavori automatici (era un falso rosso della v444). Senza revisione-separata.
+
+## v446 — 18/12/2026 — assistenti.js più leggero: buongiorno, amico di fiducia, studio quotidiano
+Staccati ass-buongiorno.js e ass-studio-giorno.js. Nulla cambia per l'utente. Prove mirate verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).

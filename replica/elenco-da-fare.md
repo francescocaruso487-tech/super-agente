@@ -610,3 +610,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v444 (19/12) — assistenti.js più leggero, pezzi 4-6
 - FATTO: `ass-colloquio.js` (riunione a voce, ingressi, colloquio guidato, accoglienza, titolo), `ass-riserve.js` (OpenRouter, Groq e altre IA di riserva), `ass-parcella-norme.js` (sentinella per pratica, parcella, verifica norme, opportunità). Il trucco che riassegnava `oppPer` da fuori ora è un parametro di `avvisoNovita`. Prove ass_pezzi, riunione, titolo, openrouter, norme, novita verdi.
+
+## v446 (19/12) — assistenti.js più leggero, pezzi 7-8
+- FATTO: `ass-buongiorno.js` (buongiorno dello studio, clienti dormienti, amico di fiducia, firma col dito, cache, dizionario dettatura), `ass-studio-giorno.js` (mappa catastale della pratica, studio quotidiano, studio del settore). Prove amico_fiducia, buongiorno_firma_schede, studio_automatico, studio_settore, studio_titolare_serale verdi.
