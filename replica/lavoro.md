@@ -1615,3 +1615,6 @@ Registro aggiornato: 30 scartati con motivo e 10 valutati in attesa del via di F
 
 ## v440 — 18/12/2026 — Dettatura nativa Android (nuovo APK)
 Dettatura nativa nell'APK tramite plugin Capgo, con SpeechRecognition di ripiego per tutta l'app. Prova dettatura_nativa.py con plugin finto. Senza revisione-separata.
+
+## v441 — 18/12/2026 — PDF impaginati con PDFKit (preventivi, computo, documenti)
+Tasto PDF accanto a Word: documenti, computo e preventivi con carta intestata e numero di pagina (PDFKit, MIT, caricato solo quando serve). Prova pdf_impaginato.py. Senza revisione-separata.

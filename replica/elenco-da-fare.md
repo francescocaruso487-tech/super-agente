@@ -598,3 +598,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v440 (19/12) — Dettatura nativa Android
 - FATTO: nell'APK nasce un riconoscimento vocale vero (plugin @capgo/capacitor-speech-recognition, MPL-2.0) che si presenta come `SpeechRecognition`: chat, Home, mappa e sopralluogo dettano senza altre modifiche. Serve il NUOVO APK (workflow apk.yml parte da solo: aggiunge anche il permesso «queries» per Android 11+). Nel browser/PWA cambia nulla. Prova dettatura_nativa.py (plugin finto). Da provare sul telefono dopo aver installato il nuovo APK.
+
+## v441 (19/12) — PDF impaginati con PDFKit
+- FATTO: `docs/pdf-doc.js` (`PdfDoc.crea/scarica`) + PDFKit 0.21 (MIT) impacchettato in `docs/vendor/pdfkit/pdfkit.min.js` (si carica solo quando serve). Tasto «⬇️ PDF» accanto a Word nei documenti della chat e del Faldone, nel computo (con riepilogo) e nei preventivi (corrente e salvati); carta intestata `ass_stile`, «Pagina X di Y». Prova pdf_impaginato.py. Il pacchetto si rigenera con esbuild (entry: PDFDocument + registerStdFonts Helvetica, define import.meta.url).

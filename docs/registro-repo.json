@@ -195,6 +195,28 @@
    "repo": "kentucky-ai/opentakeoff",
    "licenza": "AGPL-3.0 (solo idea)",
    "da": "v429"
+  },
+  {
+   "id": "pdfkit",
+   "nome": "PDF impaginati (PDFKit)",
+   "uso": "Documenti, computo e preventivi in PDF con carta intestata e numero di pagina (tasto PDF accanto a Word)",
+   "tipo": "codice",
+   "stato": "inserita",
+   "repo": "foliojs/pdfkit",
+   "npm": "pdfkit",
+   "licenza": "MIT",
+   "da": "v441"
+  },
+  {
+   "id": "dettatura-nativa",
+   "nome": "Dettatura nativa Android",
+   "uso": "Nell'app Android la dettatura usa il riconoscimento vocale vero del telefono (serve il nuovo APK)",
+   "tipo": "codice",
+   "stato": "inserita",
+   "repo": "@capgo/capacitor-speech-recognition",
+   "npm": "@capgo/capacitor-speech-recognition",
+   "licenza": "MPL-2.0",
+   "da": "v440"
   }
  ],
  "scartate": [
@@ -441,27 +463,9 @@
    "da": "2026-12-19"
   },
   {
-   "repo": "foliojs/pdfkit",
-   "giudizio": "Da provare",
-   "nota": "Crea PDF belli (testo, tabelle) senza server. Oggi si usa pdf-lib, più spartano: pdfkit servirebbe per relazioni e preventivi con impaginazione curata.",
-   "da": "2026-12-19"
-  },
-  {
-   "repo": "pdfkit",
-   "giudizio": "Da provare",
-   "nota": "Stesso pacchetto di foliojs/pdfkit (versione npm).",
-   "da": "2026-12-19"
-  },
-  {
    "repo": "@thatopen/fragments",
    "giudizio": "Da provare",
    "nota": "Formato veloce per modelli BIM grandi: utile solo se gli IFC pesanti si aprono lenti sul telefono.",
-   "da": "2026-12-19"
-  },
-  {
-   "repo": "@capgo/capacitor-speech-recognition",
-   "giudizio": "Da provare",
-   "nota": "Dettatura nativa nel guscio Android (più stabile del browser). Serve un nuovo APK. Licenza MPL-2.0 ok.",
    "da": "2026-12-19"
   },
   {

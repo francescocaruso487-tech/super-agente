@@ -259,7 +259,7 @@ window.AssModelli = (ctx) => {
         <div><span>Altre somme € <input class="ass-mini-in" inputmode="decimal" data-cq="altre" value="${esc((d.qe || {}).altre ?? "")}"></span><span data-t="qe_altre">${euro(T.qe.altre)}</span></div>
         <div><span>B) Somme a disposizione</span><b data-t="qe_B">${euro(T.qe.B)}</b></div>
         <div class="ass-totale"><span>TOTALE A+B</span><b data-t="qe_tot">${euro(T.qe.tot)}</b></div></div></details>
-      <div class="ass-az"><button class="mini" data-cexp="xls">⬇️ Excel</button><button class="mini" data-cexp="doc">⬇️ Word</button><button class="mini" data-cexp="ep">⬇️ Elenco prezzi</button><button class="mini" data-cexp="rdo">⬇️ Richiesta di offerta</button><button class="mini" data-ass-disc>📄 Disciplinare tecnico (IA)</button></div>
+      <div class="ass-az"><button class="mini" data-cexp="xls">⬇️ Excel</button><button class="mini" data-cexp="doc">⬇️ Word</button><button class="mini" data-cexp="pdf">⬇️ PDF</button><button class="mini" data-cexp="ep">⬇️ Elenco prezzi</button><button class="mini" data-cexp="rdo">⬇️ Richiesta di offerta</button><button class="mini" data-ass-disc>📄 Disciplinare tecnico (IA)</button></div>
       ${bloccoPrezzario()}`;
   }
   return { MOD, numIt, euro, n2, datiMod, valore, campiMod, completezza, risolviMod, datiPerIA, renderModulo, salvaCampoMod, salvaListaPresto, UM, datiComputo, quantita, totaliComputo, calcAnalisi, htmlQuadroComparativo, htmlSal, proponiAnalisi };

@@ -1408,8 +1408,21 @@ ${`      <details class="ass-vimp${A.evid === "omniroute" && Date.now() < (A.evi
     const d = datiComputo(p), T = totaliComputo(d), q = d.qe || {}, r = (l, x, b) => `<tr><td${b ? ' style="font-weight:bold"' : ""}>${l}</td><td style="text-align:right${b ? ";font-weight:bold" : ""}">${n2(x)}</td></tr>`;
     return `<h3>QUADRO ECONOMICO</h3><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:10pt">${r("A.1 Lavori", T.lav)}${r("A.2 Oneri della sicurezza", T.sic)}${r("A) Totale lavori", T.imp, 1)}${r(`B.1 Imprevisti (${q.impr ?? 5}%)`, T.qe.impr)}${r(`B.2 Spese tecniche (${q.tec ?? 10}%)`, T.qe.tec)}${r(`B.3 Cassa previdenza (${q.cassa ?? 4}%)`, T.qe.cassa)}${r(`B.4 IVA sui lavori (${d.iva}%)`, T.iva)}${r(`B.5 IVA su spese tecniche (${q.ivatec ?? 22}%)`, T.qe.ivaTec)}${T.qe.altre ? r("B.6 Altre somme", T.qe.altre) : ""}${r("B) Totale somme a disposizione", T.qe.B, 1)}${r("TOTALE A+B", T.qe.tot, 1)}</table>${T.mo ? `<p>Incidenza della manodopera: € ${n2(T.mo)} (${n2(T.moPerc)}% dei lavori).</p>` : ""}`;
   }
+  async function computoPdf(p) {
+    const S = segnaposto(p.id), v = (k) => S[k][0] || "", d = datiComputo(p), T = totaliComputo(d), B = [{ titolo: "COMPUTO METRICO ESTIMATIVO" }];
+    B.push({ p: `**Committente:** ${v("CLIENTE.INTESTAZIONE") || ""}\nLavori: ${p.titolo}${v("IMMOBILE.INDIRIZZO") || v("IMMOBILE.COMUNE") ? "\nImmobile: " + [v("IMMOBILE.INDIRIZZO"), v("IMMOBILE.COMUNE")].filter(Boolean).join(", ") : ""}\nData: ${new Date().toLocaleDateString("it-IT")}` });
+    const caps = [...new Set(d.voci.map((x) => x.cap || "Senza capitolo"))];
+    caps.forEach((c) => {
+      B.push({ h: c });
+      B.push({ tab: [["N.", "Descrizione", "U.M.", "Quantità", "Prezzo €", "Importo €"], ...d.voci.map((x, i) => [x, i]).filter(([x]) => (x.cap || "Senza capitolo") === c).map(([x, i]) => [String(i + 1), (x.cod ? x.cod + " – " : "") + (x.descr || ""), x.um || "", n2(quantita(x)), n2(numIt(x.pu)), n2(quantita(x) * numIt(x.pu))]), ["", "Totale capitolo", "", "", "", n2(T.caps[c] || 0)]], pesi: [0.6, 5, 0.9, 1.3, 1.3, 1.6] });
+    });
+    B.push({ h: "Riepilogo" }); B.push({ tab: [["Voce", "Importo €"], ["Importo lavori", n2(T.lav)], ["Oneri sicurezza", n2(T.sic)], ["Totale imponibile", n2(T.imp)], [`IVA ${d.iva}%`, n2(T.iva)], ["TOTALE", n2(T.tot)]], pesi: [4, 1.5] });
+    B.push({ p: `Il tecnico\n${v("TECNICO.NOME")}${v("TECNICO.ALBO") ? "\n" + v("TECNICO.ALBO") : ""}` });
+    return window.PdfDoc.crea(B, { titolo: "Computo – " + p.titolo });
+  }
   function esportaComputo(tipo) {
     const p = pratica(A.aperta); if (!p) return;
+    if (tipo === "pdf") { computoPdf(p).then((b) => { window.PdfDoc.scarica(b, `Computo - ${nomeFile(p.titolo)} - ${new Date().toISOString().slice(0, 10)}.pdf`); window.__ultimoPdf = b; }).catch((e) => { A.errore = window.Italiano ? window.Italiano.traduci(e.message || e) : String(e.message || e); aggiorna(); }); return; }
     const titoli = { ep: "ELENCO PREZZI UNITARI", rdo: "RICHIESTA DI OFFERTA" };
     const S = segnaposto(p.id), v = (k) => S[k][0] || "";
     const testa = `<h2>${titoli[tipo] || "COMPUTO METRICO ESTIMATIVO"}</h2><p><b>Committente:</b> ${esc(v("CLIENTE.INTESTAZIONE") || "")}<br><b>Lavori:</b> ${esc(p.titolo)}${v("IMMOBILE.INDIRIZZO") || v("IMMOBILE.COMUNE") ? `<br><b>Immobile:</b> ${esc([v("IMMOBILE.INDIRIZZO"), v("IMMOBILE.COMUNE")].filter(Boolean).join(", "))}${v("IMMOBILE.CATASTO") ? " – " + esc(v("IMMOBILE.CATASTO")) : ""}` : ""}<br><b>Data:</b> ${new Date().toLocaleDateString("it-IT")}</p>`;
@@ -2125,7 +2138,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
   function cardDoc(m, i, p, fm) {
     return `<div class="ass-a ass-doccard" data-mi="${i}"><div class="ass-chi">${fm.ic} ${esc(fm.nome)}</div><p>📄 Ho preparato <b>${esc(titoloDoc(m).replace(/^\S+\s/, ""))}</b>. È nel 📁 Faldone: lì lo leggi, lo modifichi, lo scarichi o lo elimini.</p>${m.nota ? `<div class="ass-docnota">📝 ${md(m.nota, { news: [], atti: [], bandi: [] })}</div>` : ""}${(m.calc || []).map((k) => `<div class="ass-calcres"><div class="ass-calcres-t">${k.ic || "🧮"} ${esc(k.nome)} <small>calcolato dal telefono</small></div>${k.html}</div>`).join("")}
       ${superato(p, m) ? `<div class="ass-drift">⚠️ <b>I dati della pratica sono cambiati dopo questo documento.</b>${m.mid || m.az || m.sw ? ` <button class="mini ass-si" data-ass-rigen="${i}">🔄 Rigenera</button>` : ""}</div>` : ""}
-      <div class="ass-piede"><small>${STATI_DOC[m.st || "bozza"]}</small><span><button class="mini ass-si" data-ass-apridoc="${i}">📁 Apri l'elaborato</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-pesce="${i}" title="Revisione a mente fresca">🐟</button></span></div></div>`;
+      <div class="ass-piede"><small>${STATI_DOC[m.st || "bozza"]}</small><span><button class="mini ass-si" data-ass-apridoc="${i}">📁 Apri l'elaborato</button> <button class="mini" data-ass-word="${i}">⬇️ Word</button> <button class="mini" data-ass-pdfdoc="${i}">⬇️ PDF</button> <button class="mini" data-ass-pesce="${i}" title="Revisione a mente fresca">🐟</button></span></div></div>`;
   }
   // confronto tra due versioni, frase per frase
   function confronta(a, b) {
@@ -2294,7 +2307,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
       <small class="ass-nota">PDF e foto vengono letti dall'assistente a ogni domanda (max 15 MB). I file dei software restano nel faldone e nello ZIP. 📝 accanto a un modulo PDF compilabile del Comune (CILA, SCIA, agibilità…) lo riempie con i dati della pratica.</small>${A.modStato && D.some((x) => x.id === A.modStato.id) ? `<p class="ass-nota ass-modstato">${esc(A.modStato.t)}</p>` : ""}</details>`;
     h += `<details class="ass-fsez" open><summary>📄 Preparati dallo Studio <small>${P.length}</small></summary>${A.coda.map((j, k) => j.pid === p.id ? `<div class="ass-doc ass-prod ass-incorso"><span><b>🕒 ${esc(j.titolo)}</b><small>in coda</small></span><button class="mini" data-ass-codax="${k}" aria-label="Togli dalla coda">✕</button></div>` : "").join("")}${A.attesa && A.inPratica === p.id && A.docInCorso ? `<div class="ass-doc ass-prod ass-incorso"><span><b>⏳ ${esc(A.docInCorso)}</b><small>${esc(A.passo || "in preparazione…")}</small></span></div>` : ""}${P.map((x) => { const fm = FIGURE.find((y) => y.id === x.m.fig) || {}; return `<div class="ass-doc ass-prod"><span><b>${esc(titoloDoc(x.m))}</b><small>${fm.ic || ""} ${esc(fm.nome || "")}${x.d ? " · " + dataB(x.d) : ""}${x.m.firmato ? " · ✍️ firmato da " + esc(x.m.firmato.chi.join(", ")) : ""}${superato(p, x.m) ? " · ⚠️ da aggiornare" : ""}</small>
         <select class="ass-fsel" data-docst="${x.i}" aria-label="Stato">${Object.entries(STATI_DOC).map(([k, v]) => `<option value="${k}"${(x.m.st || "bozza") === k ? " selected" : ""}>${v}</option>`).join("")}</select></span>
-        <span class="ass-fbtn"><button class="mini" data-ass-apridoc="${x.i}" aria-label="Apri">👁</button><button class="mini" data-ass-word="${x.i}" aria-label="Scarica Word">⬇️</button><button class="mini" data-ass-pesce="${x.i}" title="Revisione a mente fresca">🐟</button><button class="mini" data-ass-fdoc="${x.i}" title="Fai firmare col dito">✍️</button>${superato(p, x.m) && (x.m.mid || x.m.az || x.m.sw) ? `<button class="mini" data-ass-rigen="${x.i}" title="Rigenera">🔄</button>` : ""}</span></div>`; }).join("") || `<p class="ass-nota">Ancora nessuno. Li prepari da 🧾 Modelli, con gli strumenti o qui sotto con i software.</p>`}</details>`;
+        <span class="ass-fbtn"><button class="mini" data-ass-apridoc="${x.i}" aria-label="Apri">👁</button><button class="mini" data-ass-word="${x.i}" aria-label="Scarica Word">⬇️</button><button class="mini" data-ass-pdfdoc="${x.i}" aria-label="Scarica PDF">📄</button><button class="mini" data-ass-pesce="${x.i}" title="Revisione a mente fresca">🐟</button><button class="mini" data-ass-fdoc="${x.i}" title="Fai firmare col dito">✍️</button>${superato(p, x.m) && (x.m.mid || x.m.az || x.m.sw) ? `<button class="mini" data-ass-rigen="${x.i}" title="Rigenera">🔄</button>` : ""}</span></div>`; }).join("") || `<p class="ass-nota">Ancora nessuno. Li prepari da 🧾 Modelli, con gli strumenti o qui sotto con i software.</p>`}</details>`;
     h += `<details class="ass-fsez"${P.length ? "" : " open"}><summary>🧰 Prepara come con i software dello Studio</summary>
       <label class="ass-campo"><small>Software</small><select id="ass-swsel">${squadra(p).map((id) => { const f = FIGURE.find((y) => y.id === id); return `<optgroup label="${esc(f.ic + " " + f.nome)}">${sw.filter((x) => x.fig === id).map((x) => `<option value="${esc(x.fig + "|" + x.sw)}">${esc(x.sw)}</option>`).join("")}</optgroup>`; }).join("")}</select></label>
       <label class="ass-campo"><small>Cosa ti serve</small><input id="ass-swcosa" type="text" placeholder="es. computo dei lavori del bagno, POS del cantiere, legge 10" autocomplete="off"></label>
@@ -5658,6 +5671,12 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     window.__ultimoDocx = blob;
   }
+  // v441 PDF impaginato (PDFKit, pdf-doc.js): gli stessi blocchi del Word, con carta intestata e «Pagina X di Y»
+  async function scaricaPdfDoc(testo, titolo) {
+    const p = pratica(A.aperta) || { titolo: "documento" };
+    try { const blob = await window.PdfDoc.crea(mdBlocchi(testo), { titolo: titolo || p.titolo }); window.PdfDoc.scarica(blob, `${nomeFile(titolo || p.titolo)} - ${new Date().toISOString().slice(0, 10)}.pdf`); window.__ultimoPdf = blob; }
+    catch (e) { A.errore = window.Italiano ? window.Italiano.traduci(e.message || e) : String(e.message || e); aggiorna(); }
+  }
   const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
   async function riunione(testo) {
     testo = (testo || "").trim(); const pid = A.aperta, p = pratica(pid);
@@ -6197,6 +6216,8 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (az) { A.azApert = false; invia(($("#ass-in") || {}).value, { azione: az.dataset.assAz }); return; }
     const dd = t.closest("[data-ass-docdel]");
     if (dd) { delDoc(dd.dataset.assDocdel).then(() => caricaDocs(A.aperta)); return; }
+    const pdd = t.closest("[data-ass-pdfdoc]");
+    if (pdd) { const m = msgs()[+pdd.dataset.assPdfdoc]; if (m) scaricaPdfDoc(compila(m.t, A.aperta, m.mid), eDoc(m) ? titoloDoc(m).replace(/^\S+\s/, "") : ""); return; }
     const wd = t.closest("[data-ass-word]");
     if (wd) { const m = msgs()[+wd.dataset.assWord]; if (m) scaricaWord(compila(m.t, A.aperta, m.mid), eDoc(m) ? titoloDoc(m).replace(/^\S+\s/, "") : ""); return; }
     if (t.closest("[data-ass-salva]")) {

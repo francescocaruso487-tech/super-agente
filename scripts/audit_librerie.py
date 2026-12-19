@@ -19,6 +19,7 @@ def leggi(percorso, rx):
 LIBRERIE = [
     ("PDF.js (lettura PDF)", "pdfjs-dist", lambda: leggi("pdf/pdf.min.mjs", r"pdfjsVersion = (\d+\.\d+\.\d+)")),
     ("pdf-lib (PDF)", "pdf-lib", lambda: "1.17.1"),
+    ("PDFKit (PDF impaginati)", "pdfkit", lambda: "0.21.0"),
     ("OpenLayers (mappa)", "ol", lambda: leggi("ol/ol.js", r'"(10\.\d+\.\d+)"')),
     ("proj4 (coordinate)", "proj4", lambda: leggi("proj4/proj4.js", r'"(2\.\d+\.\d+)"')),
     ("SheetJS (Excel)", "xlsx", lambda: "0.18.5"),

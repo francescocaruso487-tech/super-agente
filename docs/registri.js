@@ -77,6 +77,16 @@
     const imp = righe.reduce((a, x) => a + x.tot, 0), sc = (imp * n(sconto)) / 100, base = imp - sc, i = (base * n(iva)) / 100;
     return { righe, mancanti, imponibile: imp, sconto: sc, base, iva: i, totale: base + i };
   }
+  // v441 preventivo in PDF impaginato (pdf-doc.js)
+  async function preventivoPdf(testo, iva, sconto, cliente) {
+    const c = calcolaPreventivo(testo, iva, sconto); if (!c.righe.length) throw new Error("scrivi almeno una voce con un prezzo, o mettila prima nel listino");
+    const f = (x) => (x || 0).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const B = [{ titolo: "PREVENTIVO" }, { p: `${cliente ? "Per: " + cliente + "\n" : ""}Data: ${new Date().toLocaleDateString("it-IT")}` },
+      { tab: [["Voce", "U.M.", "Quantità", "Prezzo €", "Importo €"], ...c.righe.map((r) => [r.voce, r.u || "", f(r.q), f(r.p), f(r.tot)])], pesi: [5, 0.9, 1.2, 1.3, 1.5] },
+      { tab: [["Riepilogo", "€"], ["Imponibile", f(c.imponibile)], ...(c.sconto ? [["Sconto", "-" + f(c.sconto)]] : []), [`IVA ${iva}%`, f(c.iva)], ["TOTALE", f(c.totale)]], pesi: [4, 1.5] },
+      { p: "Preventivo valido 30 giorni dalla data di emissione, salvo diverso accordo.", i: true, size: 9 }];
+    const blob = await window.PdfDoc.crea(B, { titolo: "Preventivo" }); window.PdfDoc.scarica(blob, `Preventivo${cliente ? " - " + cliente.replace(/[^\w àèéìòù-]/gi, "") : ""} - ${new Date().toISOString().slice(0, 10)}.pdf`); window.__ultimoPdf = blob;
+  }
   function salvaPreventivo(testo, nota) {
     const c = calcolaPreventivo(testo, S.iva ?? 22, S.sconto ?? 0); if (!c.righe.length) throw new Error("scrivi almeno una voce con un prezzo, o mettila prima nel listino");
     const O = tutti(); O.prev = [{ id: "q" + Date.now().toString(36), pid: S.pid, creata: Date.now(), stato: "Bozza", cliente: String(nota || "").slice(0, 80), testo: String(testo).slice(0, 3000), tot: c.totale, iva: n(S.iva ?? 22), sconto: n(S.sconto ?? 0) }, ...(O.prev || [])].slice(0, 300); W("ass_reg_mest", O);
@@ -96,9 +106,9 @@
         <div class="bib-meta"><input class="ass-in" data-rm-iva type="number" value="${n(S.iva ?? 22)}" placeholder="IVA %"><input class="ass-in" data-rm-sc type="number" value="${n(S.sconto ?? 0)}" placeholder="Sconto %"></div><input class="ass-in" data-rm-cl placeholder="Per chi è (facoltativo)" value="${esc(S.pcl || "")}">
         ${c.righe.map((x) => `<div class="bib-r"><b>${esc(x.voce)}</b><br><small class="ass-nota">${x.q.toLocaleString("it-IT")}${x.u ? " " + esc(x.u) : ""} × ${eu(x.p)} = ${eu(x.tot)}</small></div>`).join("")}
         ${c.mancanti.length ? `<p class="ass-nota">Senza prezzo (mettile nel listino o scrivi il prezzo): ${c.mancanti.map(esc).join(", ")}</p>` : ""}
-        ${c.righe.length ? `<p>Imponibile ${eu(c.imponibile)}${c.sconto ? " · sconto −" + eu(c.sconto) : ""} · IVA ${eu(c.iva)} · <b>Totale ${eu(c.totale)}</b></p><button class="mini ass-si" data-rm-spv>Salva il preventivo</button>` : ""}
+        ${c.righe.length ? `<p>Imponibile ${eu(c.imponibile)}${c.sconto ? " · sconto −" + eu(c.sconto) : ""} · IVA ${eu(c.iva)} · <b>Totale ${eu(c.totale)}</b></p><button class="mini ass-si" data-rm-spv>Salva il preventivo</button> <button class="mini" data-rm-ppdf>⬇️ PDF</button>` : ""}
         <details><summary>📋 Listino prezzi (${listino().length} voci)</summary><textarea class="ass-in" rows="5" data-rm-lis placeholder="Posa pavimento; mq; 45&#10;Punto luce; cad; 60">${esc(listino().map((x) => [x.v, x.u, x.p].filter((y, i) => i !== 1 || y).join("; ")).join("\n"))}</textarea><button class="mini" data-rm-slis>Salva il listino</button></details>
-        <h3 class="bib-h">Preventivi salvati</h3>${PV.map((x) => `<div class="bib-r"><b>${esc(x.cliente || nomePr(x.pid) || "Preventivo")}</b> · ${eu(x.tot)}<br><small class="ass-nota">${new Date(x.creata).toLocaleDateString("it-IT")} · ${esc(x.stato)} <button class="mini" data-rm-pst="${x.id}">${x.stato === "Bozza" ? "Segna inviato" : x.stato === "Inviato" ? "Segna accettato" : "Rimetti in bozza"}</button> <button class="mini" data-rm-pdel="${x.id}">Elimina</button></small></div>`).join("") || `<p class="ass-nota">Nessun preventivo salvato.</p>`}`;
+        <h3 class="bib-h">Preventivi salvati</h3>${PV.map((x) => `<div class="bib-r"><b>${esc(x.cliente || nomePr(x.pid) || "Preventivo")}</b> · ${eu(x.tot)}<br><small class="ass-nota">${new Date(x.creata).toLocaleDateString("it-IT")} · ${esc(x.stato)} <button class="mini" data-rm-pst="${x.id}">${x.stato === "Bozza" ? "Segna inviato" : x.stato === "Inviato" ? "Segna accettato" : "Rimetti in bozza"}</button> <button class="mini" data-rm-ppdfs="${x.id}">⬇️ PDF</button> <button class="mini" data-rm-pdel="${x.id}">Elimina</button></small></div>`).join("") || `<p class="ass-nota">Nessun preventivo salvato.</p>`}`;
     } else {
       const L = lista(tab).filter((e) => !S.pid || e.pid === S.pid);
       const CA = tab === "auto" ? consumiAuto() : null;
@@ -128,6 +138,8 @@
     if (b("[data-rm-spv]")) { prova(() => { salvaPreventivo(S.ptesto, S.pcl); S.ptesto = ""; return "Preventivo salvato."; }); return; }
     if (b("[data-rm-slis]")) { prova(() => { const L = leggiListino(($("[data-rm-lis]") || {}).value); W("ass_listino", L); return `Listino salvato: ${L.length} voci.`; }); return; }
     if ((t = b("[data-rm-pst]"))) { const O = tutti(); (O.prev || []).forEach((x) => { if (x.id === t.dataset.rmPst) x.stato = x.stato === "Bozza" ? "Inviato" : x.stato === "Inviato" ? "Accettato" : "Bozza"; }); W("ass_reg_mest", O); render(); return; }
+    if (b("[data-rm-ppdf]")) { preventivoPdf(S.ptesto || "", S.iva ?? 22, S.sconto ?? 0, S.pcl || "").catch((e) => { S.msg = window.Italiano ? window.Italiano.traduci(e.message || e) : (e.message || String(e)); render(); }); return; }
+    if ((t = b("[data-rm-ppdfs]"))) { const x = (tutti().prev || []).find((q) => q.id === t.dataset.rmPpdfs); if (x) preventivoPdf(x.testo, x.iva, x.sconto, x.cliente || "").catch((e) => { S.msg = window.Italiano ? window.Italiano.traduci(e.message || e) : (e.message || String(e)); render(); }); return; }
     if ((t = b("[data-rm-pdel]"))) { const O = tutti(); O.prev = (O.prev || []).filter((x) => x.id !== t.dataset.rmPdel); W("ass_reg_mest", O); render(); }
   });
   document.addEventListener("change", (e) => {
