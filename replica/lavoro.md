@@ -1612,3 +1612,6 @@ Il tasto della nuova riunione cambia nome (la prova delle conferme lo scambiava 
 
 ## v439 — 18/12/2026 — Radar: 40 repo valutati
 Registro aggiornato: 30 scartati con motivo e 10 valutati in attesa del via di Francesco. Nulla integrato.
+
+## v440 — 18/12/2026 — Dettatura nativa Android (nuovo APK)
+Dettatura nativa nell'APK tramite plugin Capgo, con SpeechRecognition di ripiego per tutta l'app. Prova dettatura_nativa.py con plugin finto. Senza revisione-separata.

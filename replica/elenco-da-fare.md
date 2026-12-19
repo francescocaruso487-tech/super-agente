@@ -595,3 +595,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v439 (19/12) — 40 repo valutati (registro aggiornato)
 - 30 scartati (già nell'app, server/computer, dati dei clienti, a pagamento, non serve) e 10 «valutati» in attesa del via: pdfkit, @thatopen/fragments, capgo speech-recognition (nuovo APK), fizzdoc, officeparser, svg2pdf, forme, due elenchi di IA gratuite. Nulla integrato.
+
+## v440 (19/12) — Dettatura nativa Android
+- FATTO: nell'APK nasce un riconoscimento vocale vero (plugin @capgo/capacitor-speech-recognition, MPL-2.0) che si presenta come `SpeechRecognition`: chat, Home, mappa e sopralluogo dettano senza altre modifiche. Serve il NUOVO APK (workflow apk.yml parte da solo: aggiunge anche il permesso «queries» per Android 11+). Nel browser/PWA cambia nulla. Prova dettatura_nativa.py (plugin finto). Da provare sul telefono dopo aver installato il nuovo APK.

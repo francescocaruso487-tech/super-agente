@@ -19,6 +19,36 @@
   window.NativoApk = { nativo, plugin, salva, disponibile: (n) => !!plugin(n) };
   if (!nativo) return;
 
+  // 🎙️ v440 dettatura nativa: la WebView di Android non ha il riconoscimento vocale del browser. Se l'APK ha il plugin nativo,
+  // si crea qui un «SpeechRecognition» che lo usa, e tutta l'app (chat, Home, mappa, sopralluogo) detta senza altre modifiche.
+  try {
+    const SRp = plugin("SpeechRecognition");
+    if (SRp && !window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      class SRNativo {
+        constructor() { this.lang = "it-IT"; this.continuous = false; this.interimResults = true; this.onresult = this.onerror = this.onend = this.onstart = null; this._att = false; this._h = []; }
+        _ev(n, e) { try { if (typeof this[n] === "function") this[n](e); } catch (x) { /* un errore del gestore non ferma la dettatura */ } }
+        _ris(txt, fin) { const r = [{ transcript: txt, confidence: 0.9 }]; r.isFinal = fin; return { resultIndex: 0, results: [r] }; }
+        async start() {
+          if (this._att) return; this._att = true; const self = this;
+          try {
+            let p = await SRp.checkPermissions(); if (!p || p.speechRecognition !== "granted") p = await SRp.requestPermissions();
+            if (!p || p.speechRecognition !== "granted") { this._ev("onerror", { error: "not-allowed" }); this._fine(); return; }
+            this._h.push(await SRp.addListener("partialResults", (e) => { const t = (e && (e.accumulatedText || (e.matches || [])[0])) || ""; if (t && self.interimResults) self._ev("onresult", self._ris(t, false)); }));
+            this._h.push(await SRp.addListener("error", (e) => { self._ev("onerror", { error: /no.?match|no.?speech|timeout/i.test(String(e && e.message || e)) ? "no-speech" : "network" }); }));
+            this._ev("onstart", {});
+            const r = await SRp.start({ language: this.lang || "it-IT", maxResults: 1, partialResults: true, popup: false, addPunctuation: true });
+            const t = ((r && r.matches) || [])[0]; if (t) this._ev("onresult", this._ris(t, true));
+          } catch (e) { this._ev("onerror", { error: /permission|denied/i.test(String(e && e.message)) ? "not-allowed" : "no-speech" }); }
+          this._fine();
+        }
+        async _fine() { this._att = false; for (const h of this._h) { try { await h.remove(); } catch (e) { /* già tolto */ } } this._h = []; this._ev("onend", {}); }
+        stop() { try { SRp.stop(); } catch (e) { /* già fermo */ } }
+        abort() { try { SRp.forceStop ? SRp.forceStop({}) : SRp.stop(); } catch (e) { /* già fermo */ } }
+      }
+      window.SpeechRecognition = SRNativo; window.webkitSpeechRecognition = SRNativo; window.NativoApk.dettaturaNativa = true;
+    }
+  } catch (e) { /* senza il pezzo nativo resta la dettatura del browser o Whisper */ }
+
   // 📤 v309: «Condividi → Super Agente» anche nell'APK (WhatsApp, Gmail, Galleria, File…): i file arrivano dal plugin come copie nella cache,
   // si mettono nella stessa cache «condivisi» della PWA e si apre la schermata che li propone per la pratica giusta
   async function suCondiviso(ev) {

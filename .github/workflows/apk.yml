@@ -32,6 +32,9 @@ jobs:
           s = open(p, encoding="utf-8").read()
           perm = ["INTERNET", "ACCESS_NETWORK_STATE", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS", "CAMERA", "POST_NOTIFICATIONS", "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "VIBRATE", "WAKE_LOCK"]
           add = "".join(f'    <uses-permission android:name="android.permission.{x}" />\n' for x in perm if f"android.permission.{x}\"" not in s)
+          # v440: dalla versione 11 di Android l'app deve dichiarare che vuole vedere il servizio di riconoscimento vocale (dettatura nativa)
+          if "android.speech.RecognitionService" not in s:
+              add += '    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n'
           s = s.replace("</manifest>", add + "</manifest>")
           open(p, "w", encoding="utf-8").write(s)
           print(s)
