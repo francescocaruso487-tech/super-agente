@@ -1582,3 +1582,6 @@ Radar rifatto come negozio di app (riquadri, ricerca, schede, finestra di dettag
 
 ## v429 — 18/12/2026 — Misura sul PDF
 Nuova funzione Misura sul PDF (Altro → Documenti): scala, lunghezze, aree, conteggi sul dito, misure salvate, copia per il computo, togli con conferma e Tolti. Radar: Misura sul PDF da in arrivo a inserita. Prova misura_pdf.py. Revisione separata saltata.
+
+## v430 — 18/12/2026 — Radar: archiso e archimap scartati
+Registro dei repo aggiornato con archiso e archimap (scartati, server o computer). Revisione separata saltata.

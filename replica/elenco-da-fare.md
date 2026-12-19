@@ -564,3 +564,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 ## v429 (19/12) — Misura sul PDF
 - FATTO: Altro → Documenti → «Misura sul PDF» (`docs/misura-pdf.js`): carichi PDF o foto, scala con due punti o 1:50/100/200/500, misuri lunghezza, area, conteggio col dito; misure salvate per documento, «Copia per il computo», togli con conferma e in «Tolti». Prova `misura_pdf.py`. Registro: «Misura sul PDF» passa da in_arrivo a voci (parziale, solo idea di opentakeoff).
 - DA FARE (se Francesco vuole): invio diretto delle misure al computo dell'app (oggi si copia e si incolla); pizzico con due dita sulla tavola (oggi tasti −/＋).
+
+## v430 (19/12) — Radar: archiso e archimap scartati
+- archlinux/archiso (GPL, dischi di avvio Linux su computer) e streletskiy/archimap (Apache, server per edifici OSM): scartati, motivo «Serve un server o un computer». Idea da tenere in fondo: strato «edifici per anno/stile» da OSM (Overpass c'è già in geo.js), ma in Italia i dati sono quasi vuoti.

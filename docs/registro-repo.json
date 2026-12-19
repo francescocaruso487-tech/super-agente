@@ -233,6 +233,18 @@
    "motivo": "Serve un server o un computer",
    "nota": "Programma da computer con licenza GPL; l'analisi dei prezzi è già coperta dal computo.",
    "da": "2026-12-19"
+  },
+  {
+   "repo": "archlinux/archiso",
+   "motivo": "Serve un server o un computer",
+   "nota": "Costruisce dischi di avvio di Linux per computer: non c'entra con l'app né col tuo lavoro.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "streletskiy/archimap",
+   "motivo": "Serve un server o un computer",
+   "nota": "Piattaforma da installare su un server per filtrare gli edifici di OpenStreetMap. Idea da tenere: edifici per anno/stile dalla mappa aperta, ma in Italia questi dati sono quasi vuoti.",
+   "da": "2026-12-19"
   }
  ],
  "valutate": [],
