@@ -560,3 +560,7 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 ## v428 (19/12) — Radar a vetrina e registro automatico
 - FATTO: Radar rifatto come negozio di app (riquadri-contatori, ricerca, «Scelti per te», finestra di dettaglio al centro con anello «utile per te», filtri dietro un tasto, descrizioni inglesi non mostrate tali e quali); `docs/registro-repo.json` con `scartate`/`valutate`/`voci` (inserita|parziale)/`in_arrivo`: lo aggiorno io a ogni valutazione e l'app lo mostra da sola (regola scritta in CLAUDE.md e nella skill nuova-idea-app); giro del bot GIORNALIERO (05:41 UTC), «nuovo» = visto da meno di 7 giorni (`prima` in radar.json). Prove adeguate: radar_store, radar_voti, radar_copia_tutte, vicende_radar.
 - IN CORSO: «Misura sul PDF» (idea da opentakeoff) → v429.
+
+## v429 (19/12) — Misura sul PDF
+- FATTO: Altro → Documenti → «Misura sul PDF» (`docs/misura-pdf.js`): carichi PDF o foto, scala con due punti o 1:50/100/200/500, misuri lunghezza, area, conteggio col dito; misure salvate per documento, «Copia per il computo», togli con conferma e in «Tolti». Prova `misura_pdf.py`. Registro: «Misura sul PDF» passa da in_arrivo a voci (parziale, solo idea di opentakeoff).
+- DA FARE (se Francesco vuole): invio diretto delle misure al computo dell'app (oggi si copia e si incolla); pizzico con due dita sulla tavola (oggi tasti −/＋).

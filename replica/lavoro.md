@@ -1579,3 +1579,6 @@ Radar con 4 sezioni (Da scoprire, In valutazione, Inseriti, Scartati), niente do
 
 ## v428 — 18/12/2026 — Radar a vetrina e registro automatico
 Radar rifatto come negozio di app (riquadri, ricerca, schede, finestra di dettaglio), registro dei repo con scartate/valutate/inserite/in arrivo letto dall'app, giro del bot giornaliero con «nuovo» = ultimi 7 giorni, repo scartati insieme a Claude. Prove adeguate. Revisione separata saltata.
+
+## v429 — 18/12/2026 — Misura sul PDF
+Nuova funzione Misura sul PDF (Altro → Documenti): scala, lunghezze, aree, conteggi sul dito, misure salvate, copia per il computo, togli con conferma e Tolti. Radar: Misura sul PDF da in arrivo a inserita. Prova misura_pdf.py. Revisione separata saltata.

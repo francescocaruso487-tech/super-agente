@@ -184,6 +184,17 @@
    "licenza": "dati pubblici",
    "da": "v233",
    "stato": "inserita"
+  },
+  {
+   "id": "misura-pdf",
+   "nome": "Misura sul PDF",
+   "uso": "Carichi una tavola, imposti la scala e misuri lunghezze, aree e conteggi col dito (Altro → Documenti)",
+   "tipo": "idea",
+   "stato": "parziale",
+   "parte": "Solo l'idea di misurare le quantità sui disegni (da opentakeoff); codice scritto da zero, con PDF.js già nell'app",
+   "repo": "kentucky-ai/opentakeoff",
+   "licenza": "AGPL-3.0 (solo idea)",
+   "da": "v429"
   }
  ],
  "scartate": [
@@ -225,13 +236,5 @@
   }
  ],
  "valutate": [],
- "in_arrivo": [
-  {
-   "id": "misura-pdf",
-   "nome": "Misura sul PDF",
-   "uso": "Carichi una tavola, imposti la scala e misuri lunghezze e aree: il risultato va nel computo.",
-   "fonte": "Idea da Kentucky-ai/opentakeoff",
-   "da": "2026-12-19"
-  }
- ]
+ "in_arrivo": []
 }

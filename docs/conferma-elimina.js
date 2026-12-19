@@ -4,7 +4,7 @@
 (() => {
   // attributo → [cosa, dove va a finire]
   const ELIMINA = {
-    "data-ass-del": ["la pratica", ""], "data-ass-clidel": ["il cliente", ""], "data-ass-cdel": ["questo elemento", ""], "data-cdel": ["questa voce", ""],
+    "data-ass-del": ["la pratica", ""], "data-mis-togli": ["questa misura", ""], "data-ass-clidel": ["il cliente", ""], "data-ass-cdel": ["questo elemento", ""], "data-cdel": ["questa voce", ""],
     "data-cardel": ["questa voce", ""], "data-codel": ["questa voce", ""], "data-saldel": ["questa voce", ""], "data-mtdel": ["questa riga", ""], "data-compdel": ["questo compito", ""],
     "data-ass-docdel": ["il documento", ""], "data-ass-deldoc": ["il documento", ""], "data-ass-dizdel": ["questa voce del dizionario", ""], "data-ass-verdel": ["questa versione", ""],
     "data-ass-frdel": ["questo elemento", ""], "data-ass-fotodel": ["la foto", ""], "data-ass-rilcanc": ["il rilievo", ""], "data-ass-togliris": ["questa risposta", ""],
