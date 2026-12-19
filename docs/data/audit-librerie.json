@@ -1,23 +1,16 @@
 {
- "data": "2026-12-18T21:27:41Z",
+ "data": "2026-12-19T10:02:37Z",
  "errore": "",
  "pdf_senza_difesa": [],
  "librerie": [
   {
-   "nota": "La falla nota (PDF costruito ad arte) si evita con isEvalSupported:false: controllato qui sotto in ogni punto dove l'app apre un PDF.",
+   "nota": "Dalla v425 PDF.js è alla 6.x (la falla della 3.x non c'è più); isEvalSupported:false resta in ogni punto dove l'app apre un PDF, per prudenza.",
    "nome": "PDF.js (lettura PDF)",
    "npm": "pdfjs-dist",
-   "versione": "3.11.174",
+   "versione": "6.5.438",
    "ultima": "6.5.438",
-   "vulnerabilita": [
-    {
-     "titolo": "PDF.js vulnerable to arbitrary JavaScript execution upon opening a malicious PDF",
-     "gravita": "high",
-     "versioni": "<=4.1.392",
-     "link": "https://github.com/advisories/GHSA-wgrm-67xf-hhpq"
-    }
-   ],
-   "indietro": true
+   "vulnerabilita": [],
+   "indietro": false
   },
   {
    "nota": "",
@@ -72,10 +65,10 @@
    "nota": "",
    "nome": "ONNX Runtime (voce Piper)",
    "npm": "onnxruntime-web",
-   "versione": "1.18.0",
+   "versione": "1.31.1",
    "ultima": "1.31.1",
    "vulnerabilita": [],
-   "indietro": true
+   "indietro": false
   },
   {
    "nota": "",
@@ -99,10 +92,10 @@
    "nota": "",
    "nome": "wllama (IA sul telefono)",
    "npm": "@wllama/wllama",
-   "versione": "4.0.0",
+   "versione": "4.1.0",
    "ultima": "4.1.0",
    "vulnerabilita": [],
-   "indietro": true
+   "indietro": false
   },
   {
    "nota": "",
