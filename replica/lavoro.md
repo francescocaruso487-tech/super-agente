@@ -1600,3 +1600,6 @@ Timbro con data sulle fonti web (chat e Vantaggi) e bollettino settimanale nelle
 
 ## v435 — 18/12/2026 — Nuova chat che parte con la riunione
 Studio: tasto Nuova chat in riunione (crea la pratica e avvia subito la riunione dei colleghi). Prova nuova_riunione.py. Senza revisione-separata.
+
+## v436 — 18/12/2026 — assistenti.js più leggero: voce e lettore
+Staccati in ass-voce.js il lettore a voce e la voce dell'Assistente. Nulla cambia per l'utente. Prove della voce e della chat verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint).

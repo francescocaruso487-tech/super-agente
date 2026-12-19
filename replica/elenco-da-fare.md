@@ -583,3 +583,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v435 (19/12) — Nuova chat che parte con la riunione
 - FATTO: nello Studio, «🤝 Nuova chat in riunione»: scrivi il problema, nasce una pratica «Riunione: …» e il coordinatore chiama subito i colleghi giusti (poi sintesi). Indietro chiude il campo. Prova nuova_riunione.py.
+
+## v436 (19/12) — assistenti.js più leggero, pezzo 2
+- FATTO: lettore a voce e voce dell'Assistente staccati in `docs/ass-voce.js` (`window.AssVoce`, ~245 righe). Prove lettore_turni, lettura_voce, voce_piper, audio_pulito, chat_regole_semplici verdi.
