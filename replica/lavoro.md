@@ -1621,3 +1621,6 @@ Tasto PDF accanto a Word: documenti, computo e preventivi con carta intestata e 
 
 ## v442 — 18/12/2026 — Nuove IA gratuite: CLōD e Vaaya (dagli elenchi)
 Letti i due elenchi di IA gratuite: aggiunte CLōD e Vaaya (senza carta, con chiave) in app e Worker; le altre scartate per carta, telefono o documento. Prove catalogo e Worker verdi. Senza revisione-separata.
+
+## v443 — 18/12/2026 — Schema in PDF nitido (svg-to-pdfkit) e voci tenute d'occhio
+Disegni vettoriali nei PDF con svg-to-pdfkit; schema dei locali in PDF nitido; forme scartata, fragments da provare solo se serve. Prova pdf_impaginato.py. Senza revisione-separata.

@@ -5649,7 +5649,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
   setTimeout(() => { if (!window.Leggera()) leggiFaldoneUno(); }, 45000); setInterval(() => { if (!document.hidden && !window.Leggera()) leggiFaldoneUno(); }, 120000);
   window._leggiFaldone = leggiFaldoneUno;
   // ---------- ATTREZZI DI CANTIERE (modulo attrezzi.js) ----------
-  const { schemaNelFaldone, apriSegna, chiudiSegna, difettiFoto, schemaSVG, aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
+  const { schemaPdf, schemaNelFaldone, apriSegna, chiudiSegna, difettiFoto, schemaSVG, aggiungiFotoSopr, apriFirma, calcolaRilievo, caricaPdfjs, caricaTesseract, chiudiFirma, consegnaDocx, creaDocx, exifInfo, intestaDocx, leggiDocumento, leggiPDF, micT, ocrBlob, parseRilievo, posizioneTelefono, prepOCR, renderAttrezzi, righeRilievo, rimpicciolisci, salvaCampo, salvaOCR, testoPDF, tiffInfo, totRilievo, verbaleInBella, verbaleSopralluogo, zipStore, sopr, urlDoc, f2r, CATN } = window.creaAttrezzi({ A, V, $, esc, pratica, cliente, salvaLista, salvaListaPresto, aggiorna, addDoc, caricaDocs, nuovoId, estraiDati, annota, rispondi, compila });
   // testo in markdown -> blocchi per il Word vero (.docx) con la carta intestata dello Studio
   function mdBlocchi(testo) {
     const R = String(testo || "").replace(/\s?\[[NAB]\d+\]/g, "").split(/\r?\n/), B = []; let tab = null, primo = true;
@@ -6035,6 +6035,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     const sgm = t.closest("[data-ass-segna]"); if (sgm) { apriSegna(sgm.dataset.assSegna); return; }
     if (t.closest("[data-ass-schizzo]") && window.ATTREZZI_S) { window.ATTREZZI_S.nuovoSchizzo(); return; }
     const dft = t.closest("[data-ass-difetti]"); if (dft) { difettiFoto(dft.dataset.assDifetti); return; }
+    if (t.closest("[data-ass-schemapdf]")) { schemaPdf().catch((e) => { A.errore = window.Italiano ? window.Italiano.traduci(e.message || e) : String(e.message || e); aggiorna(); }); return; }
     const sch = t.closest("[data-ass-schema]"); if (sch) { schemaNelFaldone(sch.dataset.assSchema === "1").then(() => { sch.textContent = sch.dataset.assSchema === "1" ? "Scaricata ✓" : "Nel Faldone ✓"; }); return; }
     const dco = t.closest("[data-ass-dococr]"); if (dco) { const d = (A.docs[A.aperta] || []).find((x) => x.id === dco.dataset.assDococr); if (d) { A.ptab = "attrezzi"; A.ocrDa = d.id; leggiDocumento(d.blob); setTimeout(() => { const el = $("#ass-ocr-stato"); if (el) el.scrollIntoView({ block: "center" }); }, 100); } return; }
     const fbt = t.closest("[data-ass-firma]"); if (fbt) { apriFirma(fbt.dataset.assFirma); return; }

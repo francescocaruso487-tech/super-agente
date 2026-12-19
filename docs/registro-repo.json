@@ -228,6 +228,17 @@
    "repo": "mnfst/awesome-free-llm-apis",
    "licenza": "CC0-1.0",
    "da": "v442"
+  },
+  {
+   "id": "svg-pdf",
+   "nome": "Disegni vettoriali nei PDF (svg-to-pdfkit)",
+   "uso": "Lo schema dei locali si scarica in PDF nitido, ingrandibile senza sgranare",
+   "tipo": "codice",
+   "stato": "inserita",
+   "repo": "svg-to-pdfkit",
+   "npm": "svg-to-pdfkit",
+   "licenza": "MIT",
+   "da": "v443"
   }
  ],
  "scartate": [
@@ -458,6 +469,18 @@
    "motivo": "Non serve",
    "nota": "Voce in inglese con volto animato; l'app usa Piper in italiano.",
    "da": "2026-12-19"
+  },
+  {
+   "repo": "danmolitor/forme",
+   "motivo": "C'è già nell'app",
+   "nota": "PDF da pagina web con motore in Rust (23 MB): con PDFKit (v441) non serve.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "yWorks/svg2pdf.js",
+   "motivo": "C'è già nell'app",
+   "nota": "Richiedeva jsPDF; si usa svg-to-pdfkit (MIT, piccolo) insieme a PDFKit: schema dei locali in PDF nitido (v443).",
+   "da": "2026-12-19"
   }
  ],
  "valutate": [
@@ -476,19 +499,7 @@
   {
    "repo": "@thatopen/fragments",
    "giudizio": "Da provare",
-   "nota": "Formato veloce per modelli BIM grandi: utile solo se gli IFC pesanti si aprono lenti sul telefono.",
-   "da": "2026-12-19"
-  },
-  {
-   "repo": "yWorks/svg2pdf.js",
-   "giudizio": "Idea",
-   "nota": "Trasforma un disegno in PDF vettoriale: servirebbe per la tavola cartografica da stampare; richiede jsPDF.",
-   "da": "2026-12-19"
-  },
-  {
-   "repo": "danmolitor/forme",
-   "giudizio": "Idea",
-   "nota": "Fa PDF da HTML senza browser (Rust compilato per il web). Interessante per relazioni; ancora giovane, provare isolato.",
+   "nota": "Pesa 31 MB e il visore BIM attuale funziona: si prova solo se un IFC pesante risulta lento sul telefono. Nessuna prova possibile dal container.",
    "da": "2026-12-19"
   }
  ],

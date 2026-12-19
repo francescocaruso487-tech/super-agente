@@ -42,6 +42,12 @@
             doc.fillColor("#111").text(pulisci(c), x + 4, y + 4, { width: W[ci] - 8, align: num ? "right" : "left" }); x += W[ci];
           }); doc.y = y + alt; doc.x = M;
         }); doc.moveDown(0.8);
+      } else if (b.svg) {
+        // disegno vettoriale (svg-to-pdfkit, MIT): resta nitido a qualsiasi ingrandimento; larghezza e altezza dalla viewBox
+        try {
+          const vb = /viewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/.exec(b.svg), w0 = vb ? +vb[1] : 600, h0 = vb ? +vb[2] : 400, k = Math.min(L / w0, 520 / h0), hh = h0 * k;
+          posto(hh + 10); window.SVGtoPDF(doc, b.svg, M, doc.y, { width: w0 * k, height: hh, assumePt: true, preserveAspectRatio: "xMinYMin meet" }); doc.y += hh + 8; doc.x = M;
+        } catch (e) { /* disegno non leggibile: si salta */ }
       } else if (b.img) {
         try { posto(180); doc.image(typeof b.img === "string" ? u8(b.img) : b.img, M, doc.y, { fit: [L, 220] }); doc.moveDown(0.5); if (b.didascalia) doc.font("Helvetica-Oblique").fontSize(9).text(pulisci(b.didascalia), { align: "center" }); doc.moveDown(0.5); } catch (e) { /* immagine non leggibile */ }
       }

@@ -18,6 +18,8 @@ with sync_playwright() as p:
       const bl=await PdfDoc.crea(B,{titolo:'Prova'});const t=new TextDecoder('latin1').decode(new Uint8Array(await bl.arrayBuffer()));return {n:bl.size,testa:t.slice(0,5),pagine:(t.match(/\\/Type \\/Page\\b/g)||[]).length}}""")
     ok(info["testa"] == "%PDF-" and info["n"] > 3000, f"nasce un PDF vero: {info}")
     ok(info["pagine"] >= 2, f"il documento lungo va su più pagine ({info['pagine']})")
+    sv = pg.evaluate("""async()=>{const bl=await PdfDoc.crea([{titolo:'Schema'},{svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100"><rect x="10" y="10" width="180" height="80" fill="none" stroke="#000" stroke-width="2"/><text x="20" y="50" font-size="14">Cucina 4,2 x 3,1</text></svg>'}]);const u=new Uint8Array(await bl.arrayBuffer());return {n:bl.size,testa:String.fromCharCode(...u.slice(0,5))}}""")
+    ok(sv["testa"] == "%PDF-" and sv["n"] > 1500, f"disegno vettoriale nel PDF: {sv}")
     pg.evaluate("window.vaiTab('studio'); window.apriPraticaStudio('p1','modelli')"); pg.wait_for_timeout(600)
     pg.evaluate("document.querySelector('[data-ass-mod=\"computo\"]').click()"); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('[data-cexp=\"pdf\"]').click()"); pg.wait_for_function("window.__ultimoPdf", timeout=15000)

@@ -604,3 +604,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v442 (19/12) — Elenchi di IA gratuite letti e verificati
 - Letti mnfst/awesome-free-llm-apis (20 fornitori) e nejib1/Free-LLM (83 fornitori). Già nell'app: Gemini, Groq, OpenRouter, Cloudflare, Cohere, Z.ai, NVIDIA, Kilo, Pollinations, Requesty, SEA-LION. AGGIUNTE (EXTRA, serve la chiave): CLōD (50 richieste/giorno, senza carta) e Vaaya (200 mila token/giorno, senza carta, account GitHub di 90+ giorni), anche nel Worker. NON aggiunte: con carta (Aion, AxForge, Cerebras, Nous, IBM), con telefono (Gonka, Hyperbolic, NVIDIA già c'è), con documento (ModelScope, SiliconFlow), prova a tempo (Regolo.ai italiana: 30 giorni, 1M token/giorno: da riprendere se vuoi un fornitore italiano), Inpherio (modelli piccolissimi), Runcrate (quota settimanale, GitHub 30+ giorni). Non verificabile dal container: tutti questi host sono bloccati; i nomi dei modelli sono quelli degli elenchi.
+
+## v443 (19/12) — Voci tenute d'occhio
+- svg2pdf: al suo posto `svg-to-pdfkit` (MIT) dentro lo stesso pacchetto di PDFKit; blocco `{svg}` in PdfDoc e tasto «📄 PDF nitido» sullo schema dei locali. forme: scartata (PDFKit basta; 23 MB di motore). @thatopen/fragments: resta «da provare» solo se un IFC pesante è lento (31 MB, non provabile dal container).
