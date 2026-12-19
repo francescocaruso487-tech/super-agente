@@ -580,3 +580,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 ## v434 (19/12) — Idee OSINT non scelte
 - Wayback (prova datata) e controllo foto con GPS ESISTEVANO già dalla v333 (Altro → Verifiche e controlli): nessun doppione.
 - FATTO: timbro «verificato il gg/mm/aaaa» sulle fonti web nella chat e nei Vantaggi; «📰 Bollettino della settimana» in cima alle Sentinelle (cambi per ente negli ultimi 7 giorni + pagine che non rispondono). Prova bollettino_fonti.py.
+
+## v435 (19/12) — Nuova chat che parte con la riunione
+- FATTO: nello Studio, «🤝 Nuova chat in riunione»: scrivi il problema, nasce una pratica «Riunione: …» e il coordinatore chiama subito i colleghi giusti (poi sintesi). Indietro chiude il campo. Prova nuova_riunione.py.

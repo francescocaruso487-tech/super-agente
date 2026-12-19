@@ -1597,3 +1597,6 @@ Requesty (app e Worker) usa solo modelli a prezzo zero dall'elenco ufficiale, co
 
 ## v434 — 18/12/2026 — Timbro «verificato il…» sulle fonti e bollettino delle sentinelle
 Timbro con data sulle fonti web (chat e Vantaggi) e bollettino settimanale nelle Sentinelle; Wayback e foto GPS già presenti dalla v333. Prova bollettino_fonti.py. Senza revisione-separata.
+
+## v435 — 18/12/2026 — Nuova chat che parte con la riunione
+Studio: tasto Nuova chat in riunione (crea la pratica e avvia subito la riunione dei colleghi). Prova nuova_riunione.py. Senza revisione-separata.
