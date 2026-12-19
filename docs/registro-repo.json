@@ -217,6 +217,17 @@
    "npm": "@capgo/capacitor-speech-recognition",
    "licenza": "MPL-2.0",
    "da": "v440"
+  },
+  {
+   "id": "ia-gratuite-elenchi",
+   "nome": "Nuove IA gratuite (CLōD e Vaaya)",
+   "uso": "Dagli elenchi di IA gratuite: aggiunte CLōD (50 richieste al giorno) e Vaaya (200 mila token al giorno), senza carta; compaiono tra le IA EXTRA appena incolli la chiave",
+   "tipo": "dati",
+   "stato": "parziale",
+   "parte": "Solo le IA gratuite senza carta e senza telefono; le altre (carta, telefono, documento d'identità, server cinesi) sono lasciate fuori",
+   "repo": "mnfst/awesome-free-llm-apis",
+   "licenza": "CC0-1.0",
+   "da": "v442"
   }
  ],
  "scartate": [
@@ -478,18 +489,6 @@
    "repo": "danmolitor/forme",
    "giudizio": "Idea",
    "nota": "Fa PDF da HTML senza browser (Rust compilato per il web). Interessante per relazioni; ancora giovane, provare isolato.",
-   "da": "2026-12-19"
-  },
-  {
-   "repo": "mnfst/awesome-free-llm-apis",
-   "giudizio": "Idea",
-   "nota": "Elenco di IA con piano gratuito: fonte per trovare nuove voci del catalogo gratuito. Si legge e si verifica a mano, nulla da installare.",
-   "da": "2026-12-19"
-  },
-  {
-   "repo": "nejib1/Free-LLM",
-   "giudizio": "Idea",
-   "nota": "Come sopra: elenco di IA gratuite da verificare una per una.",
    "da": "2026-12-19"
   }
  ],

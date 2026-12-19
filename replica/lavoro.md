@@ -1618,3 +1618,6 @@ Dettatura nativa nell'APK tramite plugin Capgo, con SpeechRecognition di ripiego
 
 ## v441 — 18/12/2026 — PDF impaginati con PDFKit (preventivi, computo, documenti)
 Tasto PDF accanto a Word: documenti, computo e preventivi con carta intestata e numero di pagina (PDFKit, MIT, caricato solo quando serve). Prova pdf_impaginato.py. Senza revisione-separata.
+
+## v442 — 18/12/2026 — Nuove IA gratuite: CLōD e Vaaya (dagli elenchi)
+Letti i due elenchi di IA gratuite: aggiunte CLōD e Vaaya (senza carta, con chiave) in app e Worker; le altre scartate per carta, telefono o documento. Prove catalogo e Worker verdi. Senza revisione-separata.

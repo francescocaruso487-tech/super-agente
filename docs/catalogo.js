@@ -16,6 +16,8 @@
     { g: "IA online", id: "kilo", n: "Kilo", f: "IA gratuita (gruppo EXTRA); passa dal ponte.", k: "ass_kkey", ponte: true, libera: true, alt: "Requesty, SEA-LION" },
     { g: "IA online", id: "requesty", n: "Requesty", f: "Router (gruppo EXTRA): usa solo modelli che l'elenco ufficiale dà a prezzo zero.", k: "ass_rkey", alt: "Kilo, SEA-LION" },
     { g: "IA online", id: "nvidia", n: "NVIDIA", f: "Modelli gratuiti (gruppo EXTRA); passa dal ponte.", k: "ass_nkey", ponte: true, alt: "Requesty, SEA-LION" },
+    { g: "IA online", id: "clod", n: "CLōD", f: "IA gratuita senza carta (gruppo EXTRA), 50 richieste al giorno.", k: "ass_clkey", alt: "Vaaya, Kilo" },
+    { g: "IA online", id: "vaaya", n: "Vaaya", f: "IA gratuita senza carta (gruppo EXTRA), 200 mila token al giorno.", k: "ass_vakey", alt: "CLōD, Kilo" },
     { g: "IA online", id: "sealion", n: "SEA-LION", f: "IA gratuita (gruppo EXTRA).", k: "ass_lkey", alt: "Requesty, Kilo" },
     { g: "Ricerca web", id: "tavily", n: "Tavily", f: "Ricerca web gratuita per i lavori automatici (fonti [W1]).", k: "ass_tkey", alt: "Jina, poi Gemini con web" },
     { g: "Ricerca web", id: "jina", n: "Jina", f: "Lettura e ricerca web di riserva.", k: "ass_jkey", alt: "Tavily, poi Gemini con web" },

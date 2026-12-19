@@ -1305,6 +1305,8 @@ async function chiedi(k, msgs, evita, presto) {
     ["pollinations", "https://gen.pollinations.ai/v1", k.pokey, () => modelli("https://gen.pollinations.ai/v1", k.pokey, [/kimi/, /glm/, /deepseek/, /mistral/], ["mistral"])], // v224
     ["zai", "https://api.z.ai/api/paas/v4", k.zkey, async () => ["glm-4.7-flash"]],
     ["cohere", "https://api.cohere.ai/compatibility/v1", k.ckey, async () => ["command-a-03-2025"]],
+    ["clod", "https://api.clod.io/v1", k.clkey, async () => ["clod/gemma-4-31b-it"]],
+    ["vaaya", "https://vaaya.ai/api/llm/v1", k.vakey, () => gratisRouter("https://vaaya.ai/api/llm/v1", k.vakey, ["openai/gpt-oss-120b:free"])],
     ["sealion", "https://api.sea-lion.ai/v1", k.lkey, async () => ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT"]],
   ];
   // ☁️ IA di Cloudflare (associazione AI): gratis dentro l'account, subito dopo OpenRouter

@@ -7,7 +7,7 @@
   if (window.MODELLI) ["pos", "pimus", "scavi", "demolizioni", "duvri", "computo"].forEach((k) => { const m = window.MODELLI[k]; if (m && m.per && !m.per.includes("costruttore")) m.per.push("costruttore"); });
   if (window.CALCOLI) window.CALCOLI.CALC.forEach((c) => { if (["iva", "interessi", "combinazioni", "trave", "costoaz"].includes(c.id) && !c.per.includes("costruttore")) c.per.push("costruttore"); });
   const STOP = new Set("il lo la i gli le un uno una di a da in con su per tra fra e o ma se che chi cui non come cosa quale quali quanto quando dove perché perche è sono ho hai ha abbiamo mi ti ci vi si del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col questo questa questi queste quello quella devo posso serve servono fare faccio può puo deve io tu lui lei noi voi loro mio mia suo sua più piu anche ancora già gia ogni tutto tutti tutte".split(" "));
-  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", wurl: "ass_wurl", wkey: "ass_wkey", wmod: "ass_wmod", kkey: "ass_kkey", rkey: "ass_rkey", nkey: "ass_nkey", lkey: "ass_lkey", mkey: "ass_mkey", tkey: "ass_tkey", jkey: "ass_jkey", pokey: "ass_pokey", xkey: "ass_xkey", fkey: "ass_fkey" };
+  const K = { key: "ass_key", chat: "ass_chat", fig: "ass_fig", mod: "ass_modello", okey: "ass_okey", gkey: "ass_gkey", skey: "ass_skey", ckey: "ass_ckey", zkey: "ass_zkey", wurl: "ass_wurl", wkey: "ass_wkey", wmod: "ass_wmod", kkey: "ass_kkey", rkey: "ass_rkey", nkey: "ass_nkey", lkey: "ass_lkey", mkey: "ass_mkey", tkey: "ass_tkey", jkey: "ass_jkey", pokey: "ass_pokey", xkey: "ass_xkey", fkey: "ass_fkey", clkey: "ass_clkey", vakey: "ass_vakey" };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
   // salvataggio: se la memoria dell'app è piena non perdiamo dati in silenzio
   const put = (k, v) => {
@@ -36,6 +36,8 @@
     { id: "nvidia", nome: "NVIDIA", url: "https://integrate.api.nvidia.com/v1", k: "nkey", online: (m) => /deepseek-v4|kimi-k[23]|nemotron-3|qwen3\.[5-9]|glm-5/i.test(m), mod: ["deepseek-ai/deepseek-v4-pro", "moonshotai/kimi-k3", "deepseek-ai/deepseek-v4-flash", "nvidia/nemotron-3.5-super-vl-120b-a12b"], ic: "🟩", lim: "circa 40 al minuto", link: "https://build.nvidia.com/settings/api-keys", d: "DeepSeek V4, Kimi K3 e Nemotron gratis (circa 40 al minuto)" },
     // 🌱 v224: Pollinations, chiave gratuita senza carta (quella «pk_» è fatta per le app nel browser); i modelli gratuiti si leggono online
     { id: "pollinations", nome: "Pollinations", url: "https://gen.pollinations.ai/v1", k: "pokey", online: (m) => !/openai|gpt|gemini|grok|claude|midijourney|audio|roblox|evil|unity|search|image/i.test(m), mod: ["kimi", "glm", "deepseek", "mistral"], ic: "🌱", lim: "gratis con limite giornaliero (pollen)", link: "https://enter.pollinations.ai", d: "Kimi, GLM, DeepSeek e Mistral gratis, chiave senza carta" },
+    { id: "clod", nome: "CLōD", url: "https://api.clod.io/v1", k: "clkey", mod: ["clod/gemma-4-31b-it", "clod/qwen3p5-9b", "clod/trinity-mini"], ic: "🍁", lim: "50 richieste al giorno", link: "https://clod.io", d: "Gemma 4 e Qwen gratis, chiave senza carta (50 richieste al giorno)" },
+    { id: "vaaya", nome: "Vaaya", url: "https://vaaya.ai/api/llm/v1", k: "vakey", online: gratisVerificato, mod: ["openai/gpt-oss-120b:free", "deepseek/deepseek-v4-flash:free", "google/gemma-4-26b-a4b-it:free"], ic: "🌊", lim: "200 mila token al giorno", link: "https://vaaya.ai", d: "GPT-OSS 120B, DeepSeek e Gemma gratis, senza carta (serve un account GitHub di almeno 90 giorni)" },
     { id: "sealion", nome: "SEA-LION", url: "https://api.sea-lion.ai/v1", k: "lkey", mod: ["aisingapore/Qwen-SEA-LION-v4.5-27B-IT", "aisingapore/Llama-SEA-LION-v3.5-70B-R"], ic: "🦁", lim: "gratis con limite per minuto", link: "https://playground.sea-lion.ai/key-manager", d: "Qwen e Llama gratis (progetto pubblico di Singapore)" },
   ];
   // elenco dei modelli gratuiti letto online (Kilo e OVHcloud lo pubblicano senza chiave), un giorno in memoria; i preferiti restano davanti
@@ -2368,7 +2370,7 @@ Se per rispondere o per preparare un documento serve qualcosa che MANCA, dillo c
     const chiave = { ...Object.fromEntries(EXTRA.map((x) => [x.nome, usaExtra(x)])), OmniRoute: omniURL(), Google: get(K.key, ""), OpenRouter: get(K.okey, ""), Groq: get(K.gkey, ""), SambaNova: get(K.skey, ""), Cohere: get(K.ckey, ""), "Z.ai": get(K.zkey, ""), Tavily: get(K.tkey, ""), Exa: get(K.xkey, ""), Firecrawl: get(K.fkey, ""), Jina: get(K.jkey, "") };
     const st = storiaUso(), oggi = oggiK(), sett = somma(st, inizioSettimana(), oggi), mStor = somma(st, oggi.slice(0, 7) + "-01", oggi);
     const cella = (x) => `<span><b>${x[0]}</b><small>${nTok(x[1])} tok</small></span>`;
-    const forn = [...(omniURL() ? ["OmniRoute"] : []), "OpenRouter", "Kilo", "Requesty", "NVIDIA", "Pollinations", "SEA-LION", "Cloudflare", "Groq", "Z.ai", "Cohere", "Tavily", "Exa", "Firecrawl", "Jina", "Google"];
+    const forn = [...(omniURL() ? ["OmniRoute"] : []), "OpenRouter", "Kilo", "Requesty", "NVIDIA", "Pollinations", "CLōD", "Vaaya", "SEA-LION", "Cloudflare", "Groq", "Z.ai", "Cohere", "Tavily", "Exa", "Firecrawl", "Jina", "Google"];
     const righe = `<div class="ass-usot"><div class="ass-usoh"><span></span><span>Oggi</span><span>Settimana</span><span>Mese</span></div>` + forn.map((fo) => { const f = (u.f || {})[fo] || { n: 0, t: 0, q: 0 }, m = mese[fo] || { n: 0, t: 0 }, w = sett[fo] || [0, 0], mm = mStor[fo] || [0, 0];
       const mx = [Math.max(m.n, mm[0]), Math.max(m.t, mm[1])];
       return `<div class="ass-usor"><span><b>${ICONA[fo]} ${fo}</b>${chiave[fo] ? "" : `<small class="ass-manca">${fo === "OmniRoute" ? "non impostato" : "senza chiave"}</small>`}${f.q ? `<small class="ass-uso-warn">⚠️ limite ${f.q}×</small>` : ""}</span>${cella([f.n, f.t])}${cella([Math.max(w[0], f.n), Math.max(w[1], f.t)])}${cella(mx)}</div>`; }).join("") + `</div>
@@ -3994,7 +3996,7 @@ ${sera.studio ? `\n📚 **Ho studiato:** ${sera.studio}\n` : ""}${sera.casa ? `\
     const P = PR.filter((p) => p.stato === "aperta" && !p.corso && (msgsDi(p.id).length || (p.fatti || []).length)).sort((a, b) => (a.prio || 2) - (b.prio || 2)).slice(0, 40).map((p) => {
       const x = preparaSera(p); return { id: p.id, fig: p.fig, figNome: x.f.nome, titolo: titoloAnon(p), domanda: x.domanda, sistema: x.sistema, queryWeb: x.queryWeb, seraD: (p.sera || {}).d || 0, prio: p.prio || 2 };
     });
-    const chiavi = {}; ["key", "okey", "gkey", "ckey", "zkey", "kkey", "rkey", "nkey", "lkey", "tkey", "jkey", "pokey", "xkey", "fkey"].forEach((k) => { chiavi[k] = get(K[k], ""); }); chiavi.omod = get("ass_omod", "");
+    const chiavi = {}; ["key", "okey", "gkey", "ckey", "zkey", "kkey", "rkey", "nkey", "lkey", "tkey", "jkey", "pokey", "xkey", "fkey", "clkey", "vakey"].forEach((k) => { chiavi[k] = get(K[k], ""); }); chiavi.omod = get("ass_omod", "");
     if (!libere()) { chiavi.kkey = chiavi.kkey || null; }
     const ntfy = get("ass_avvisi", "si") === "si" && (!window.Notifiche || window.Notifiche.cfg().ntfy) ? await fetch("data/catasto/config.json").then((x) => x.json()).then((c) => c.topic_avvisi || "").catch(() => "") : "";
     // ☀️ v203: agenda anonima per il Buongiorno su Telegram (scadenze dei prossimi giorni, urgenze del capo, pratiche ferme)
@@ -6280,7 +6282,7 @@ Rispondi SOLO con JSON valido: {"risposta":"...","modelli":["..."],"domande":[{"
     if (t.closest("[data-ass-oragg]")) { e.preventDefault(); const i = $("#ass-orinfo"); if (i) i.textContent = "⏳ Leggo l'elenco aggiornato…"; modelliOR(true).then((c) => { riempiOR(); if (i) i.textContent = `Elenco aggiornato: ${c.tutti.length} modelli gratuiti disponibili oggi.`; }).catch(() => { if (i) i.textContent = "Non riesco a leggere l'elenco adesso: riprova tra poco."; }); return; }
     if (t.closest("[data-ass-chiudimp]")) { A.okChiavi = ""; A.impost = false; A.errore = ""; aggiorna(); return; }
     if (t.closest("[data-ass-togliris]")) {
-      [K.wurl, K.wkey, K.wmod, K.kkey, K.rkey, K.nkey, K.lkey, K.okey, K.gkey, K.skey, K.ckey, K.zkey, K.tkey, K.jkey, K.xkey, K.fkey, K.pokey].forEach((k) => localStorage.removeItem(k)); if (!haIA()) A.impost = true; aggiorna(); return;
+      [K.wurl, K.wkey, K.wmod, K.kkey, K.rkey, K.nkey, K.lkey, K.okey, K.gkey, K.skey, K.ckey, K.zkey, K.tkey, K.jkey, K.xkey, K.fkey, K.pokey, K.clkey, K.vakey].forEach((k) => localStorage.removeItem(k)); if (!haIA()) A.impost = true; aggiorna(); return;
     }
     const pl = t.closest("[data-ass-parla]");
     if (pl) { A.fig = pl.dataset.assParla; put(K.fig, A.fig); aggiorna(); const i = $("#ass-in"); if (i) i.focus(); return; }
