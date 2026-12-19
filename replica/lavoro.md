@@ -1636,3 +1636,6 @@ Staccati ass-buongiorno.js e ass-studio-giorno.js. Nulla cambia per l'utente. Pr
 
 ## v447 — 18/12/2026 — assistenti.js più leggero: faldone e chiamata alle IA
 Staccati ass-faldone.js e ass-competenze.js (compresa la chiamata a Gemini). Nulla cambia per l'utente. Prove mirate verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).
+
+## v448 — 18/12/2026 — assistenti.js più leggero: cervelli, bacheca, compensi, cache
+Staccati ass-cache-orari.js, ass-bacheca.js, ass-cervelli.js e ass-pratica-calcoli.js. Nulla cambia per l'utente. Corretto l'ordine di lettura di correggiDettatura. Prove mirate verdi (bacheca_verifiche già rossa prima, per un tasto vecchio). Senza revisione-separata (spostamento meccanico controllato da ESLint e guardia web).

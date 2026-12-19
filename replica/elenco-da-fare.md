@@ -616,3 +616,7 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v447 (19/12) — assistenti.js più leggero, pezzi 9-10
 - FATTO: `ass-faldone.js` (faldone, carta intestata, PDF per i portali, moduli ufficiali), `ass-competenze.js` (competenze apprese, chiamata a Gemini, testo formattato). assistenti.js da 4890 a 4212 righe. Prove competenze, errore_camuffato, imparate_chat, pdf_coda, pdf_impaginato, indagini_geologo, chat_regole verdi.
+
+## v448 (19/12) — assistenti.js più leggero, pezzi 11-14
+- FATTO: `ass-cache-orari.js` (cache risposte, dizionario dettatura, lingue, orari, fammi studiare), `ass-bacheca.js` (verifiche in sospeso, cronoprogramma, collegamenti), `ass-cervelli.js` (traguardi, dopo la pratica, documenti, capo dei tecnici), `ass-pratica-calcoli.js` (compensi, calcoli in chat, scadenze, richiesta documenti). assistenti.js a ~3140 righe. Un nome esportato da un pezzo successivo (`correggiDettatura`) veniva letto troppo presto: ora è passato come funzione «a chiamata» (script /tmp/fixtdz.cjs: regola da ricordare quando si staccano pezzi).
+- NOTA: `bacheca_verifiche.py` fallisce già prima (ultimo passo cerca `[data-ass-punto]` che non c'è più): da aggiornare.
