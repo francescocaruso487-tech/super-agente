@@ -499,7 +499,7 @@
   {
    "repo": "@thatopen/fragments",
    "giudizio": "Da provare",
-   "nota": "Pesa 31 MB e il visore BIM attuale funziona: si prova solo se un IFC pesante risulta lento sul telefono. Nessuna prova possibile dal container.",
+   "nota": "Provato in isolamento il 19/12: converte l'IFC di esempio (414 KB) in 87 KB in 0,3 secondi; il codice vero pesa circa 1,2 MB (i 31 MB del pacchetto sono quasi tutti file di servizio). Non è collegato al visore: serve un IFC pesante dal telefono per vedere se conviene (idea: convertire una volta e riaprire all'istante).",
    "da": "2026-12-19"
   }
  ],

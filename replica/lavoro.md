@@ -1645,3 +1645,6 @@ Staccati ass-barra-chat.js e ass-cervelli2.js. Corretto un difetto dei pezzi pre
 
 ## v450 — 18/12/2026 — assistenti.js ridotto al nucleo: ufficio H24, controlli, cervello
 Staccati ass-ufficio-h24, ass-prezzario, ass-controlli, ass-istruzioni-frasi, ass-cervello-pallini. assistenti.js da 7054 a 1524 righe. Prova completa 257/257 verde. Senza revisione-separata (spostamento meccanico controllato da prove, ESLint e guardia web).
+
+## v451 — 18/12/2026 — registro: prova di fragments per gli IFC pesanti
+Aggiornato il registro del Radar con la prova isolata di @thatopen/fragments (IFC convertito, tempi e peso). Nessun cambio al codice dell'app.

@@ -629,3 +629,8 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - FATTO: `ass-ufficio-h24.js`, `ass-prezzario.js`, `ass-controlli.js` (controllo prima di inviare, registro lavori falliti, doppio controllo, avvisi a tre livelli, revisione), `ass-istruzioni-frasi.js` (istruzioni, tempo, conflitti, ricerca unica, frasi, capo, solleciti, anti-bufala, norme con data, bacheca), `ass-cervello-pallini.js` (cervello dello studio, pallini di stato). assistenti.js: da 7054 a 1524 righe (nucleo: archivio, anagrafiche, interfaccia, click). Due `let` condivise (`ultimaQ`, `TUTTI_DOCS`) ora stanno in `A._ultimaQ`, `A._tuttiDocs`.
 - PROVA COMPLETA: 257/257 verdi (anche le due instabili, questa volta).
 - RIMASTO nel nucleo di proposito: archivio pratiche e anagrafiche (stato condiviso da tutto), interfaccia e gestione dei tocchi.
+
+## 19/12 sera — voci tenute d'occhio (svg2pdf, forme, @thatopen/fragments)
+- svg2pdf: FATTO in altra forma (v443): svg-to-pdfkit + PDFKit, «PDF nitido» dello schema dei locali.
+- forme: NON serve (motore Rust da 23 MB, PDFKit già in app, v441).
+- @thatopen/fragments: provato in isolamento (node, web-ifc): IFC 414 KB → 87 KB in 0,3 s, codice ~1,2 MB. Non collegato al visore `bim.js`: da fare solo se un IFC pesante è lento sul telefono (convertire una volta e riaprire subito).
