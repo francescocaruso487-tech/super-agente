@@ -592,3 +592,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v438 (19/12) — Prova completa dopo i 3 pezzi di assistenti.js
 - Prova completa: 252/255. conferma_elimina corretta (il nome del tasto «riuvia» conteneva «via»: ora «riuparti»). prestazioni_biblioteca è la solita instabile (200 ms contro 150). titolo_progetto è instabile: fallisce a volte anche prima dei pezzi staccati (dipende da quando l'IA finta rinomina la pratica), da riscrivere con un'attesa vera.
+
+## v439 (19/12) — 40 repo valutati (registro aggiornato)
+- 30 scartati (già nell'app, server/computer, dati dei clienti, a pagamento, non serve) e 10 «valutati» in attesa del via: pdfkit, @thatopen/fragments, capgo speech-recognition (nuovo APK), fizzdoc, officeparser, svg2pdf, forme, due elenchi di IA gratuite. Nulla integrato.

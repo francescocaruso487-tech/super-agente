@@ -1609,3 +1609,6 @@ Staccato in ass-telegram.js il Telegram dello studio. Nulla cambia per l'utente.
 
 ## v438 — 18/12/2026 — Correzione nome tasto riunione + prova completa
 Il tasto della nuova riunione cambia nome (la prova delle conferme lo scambiava per un tasto che elimina). Prova completa 252/255: restano due instabili già note.
+
+## v439 — 18/12/2026 — Radar: 40 repo valutati
+Registro aggiornato: 30 scartati con motivo e 10 valutati in attesa del via di Francesco. Nulla integrato.

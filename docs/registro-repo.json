@@ -245,8 +245,249 @@
    "motivo": "Serve un server o un computer",
    "nota": "Piattaforma da installare su un server per filtrare gli edifici di OpenStreetMap. Idea da tenere: edifici per anno/stile dalla mappa aperta, ma in Italia questi dati sono quasi vuoti.",
    "da": "2026-12-19"
+  },
+  {
+   "repo": "ccoreilly/vosk-browser",
+   "motivo": "C'è già nell'app",
+   "nota": "La dettatura c'è già (Whisper e voce del telefono, in italiano); i modelli Vosk italiani pesano e sono meno precisi.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "orionsheep/wordlink",
+   "motivo": "Non serve",
+   "nota": "Impara vocaboli con un modello da 1,5 miliardi di parametri: non serve allo studio.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "Shishir435/ollama-client",
+   "motivo": "Serve un server o un computer",
+   "nota": "Estensione di Chrome che parla con Ollama sul computer.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "marswangyang/personal-ai-memory",
+   "motivo": "Non serve",
+   "nota": "Estensione di Chrome che copia le conversazioni di ChatGPT e simili. La memoria a strati dell'app esiste già (v210).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "ainoya/chrome-extension-web-transcriptor-ai",
+   "motivo": "Non serve",
+   "nota": "Estensione di Chrome: sul telefono non gira.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@remotion/openai-whisper",
+   "motivo": "Serve un server o un computer",
+   "nota": "Pensato per montare video con Remotion su computer.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "expo-speech-recognition",
+   "motivo": "Non serve",
+   "nota": "Per app React Native/Expo; la tua è una web app con guscio Android.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "expo-speech",
+   "motivo": "Non serve",
+   "nota": "Per app React Native/Expo; la voce del telefono si usa già dal browser.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@google-cloud/speech",
+   "motivo": "A pagamento o con carta",
+   "nota": "Servizio Google a consumo, serve account di fatturazione.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "SimplePDF/simplepdf-embed",
+   "motivo": "Dati dei clienti",
+   "nota": "Il PDF verrebbe aperto in un servizio esterno: i documenti dei clienti uscirebbero dal telefono.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "react-pdf",
+   "motivo": "Non serve",
+   "nota": "Per app React; PDF.js è già nell'app.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "unpdf",
+   "motivo": "C'è già nell'app",
+   "nota": "Legge i PDF come PDF.js, che c'è già (aggiornato alla 6.5).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "SuperMap/iClient-JavaScript",
+   "motivo": "C'è già nell'app",
+   "nota": "Libreria GIS cinese: OpenLayers c'è già e basta.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@loaders.gl/tiles",
+   "motivo": "Non serve",
+   "nota": "Serve ai modelli 3D in stile Cesium, già scartato da te.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "openlayers/ol-cesium",
+   "motivo": "C'è già nell'app",
+   "nota": "Cesium già scartato da te il 18/12.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "JamesLMilner/terra-draw",
+   "motivo": "C'è già nell'app",
+   "nota": "Il disegno su mappa è fatto con gli attrezzi di OpenLayers (v417).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "jammaru/sakutto",
+   "motivo": "Non serve",
+   "nota": "Estensione di Chrome per tradurre pagine con un modello locale: la traduzione è già dentro l'app.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "PensiveFei/dsh-voice-scribe",
+   "motivo": "Non serve",
+   "nota": "Dettatura per Chrome su computer: c'è già la dettatura nell'app.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "baseline-browser-mapping",
+   "motivo": "Non serve",
+   "nota": "Strumento per sviluppatori, non porta nulla all'app.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "firebase",
+   "motivo": "Dati dei clienti",
+   "nota": "Servizio Google nel cloud: i dati dei clienti uscirebbero dal telefono e serve un progetto Google.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@firebase/crashlytics",
+   "motivo": "Dati dei clienti",
+   "nota": "Manda a Google i rapporti d'errore; già c'è il diario errori in Home.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "livekit-client",
+   "motivo": "Serve un server o un computer",
+   "nota": "Videochiamate: serve un server LiveKit.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@formatjs/intl-listformat",
+   "motivo": "C'è già nell'app",
+   "nota": "Il telefono lo sa già fare (Intl.ListFormat).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "highants/PLaMo_Translate_EX",
+   "motivo": "Non serve",
+   "nota": "Traduzione giapponese-inglese.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "structocr",
+   "motivo": "A pagamento o con carta",
+   "nota": "Servizio a chiave a pagamento; i documenti d'identità andrebbero su un server esterno.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@dokicasa/sdk",
+   "motivo": "Dati dei clienti",
+   "nota": "Servizio commerciale di visure e ispezioni: foglio e particella dei clienti andrebbero a un servizio esterno, probabilmente a pagamento.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "strelov1/freehire",
+   "motivo": "Non serve",
+   "nota": "Motore di ricerca di lavoro per programmatori.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "ThisIs-Developer/Markdown-Viewer",
+   "motivo": "Non serve",
+   "nota": "Editor Markdown: non serve (le note e i verbali hanno già il loro editor).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "web-ifc",
+   "motivo": "C'è già nell'app",
+   "nota": "Già dentro come thatopen/engine_web-ifc (visore BIM).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "met4citizen/HeadTTS",
+   "motivo": "Non serve",
+   "nota": "Voce in inglese con volto animato; l'app usa Piper in italiano.",
+   "da": "2026-12-19"
   }
  ],
- "valutate": [],
+ "valutate": [
+  {
+   "repo": "kingrishabdugar/fizzdoc",
+   "giudizio": "Idea",
+   "nota": "96 strumenti che girano nel browser (PDF, foto tessera, sfondo, QR). Molti esistono già (unisci PDF, scanner, OCR). Idea utile: foto tessera/documento e QR; si scrive da zero se serve.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "officeparser",
+   "giudizio": "Idea",
+   "nota": "Legge Word, Excel, PowerPoint, ODT, RTF: il lettore Word/Excel c'è già (v400). Si cambierebbe solo se i file strani non si aprono.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "foliojs/pdfkit",
+   "giudizio": "Da provare",
+   "nota": "Crea PDF belli (testo, tabelle) senza server. Oggi si usa pdf-lib, più spartano: pdfkit servirebbe per relazioni e preventivi con impaginazione curata.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "pdfkit",
+   "giudizio": "Da provare",
+   "nota": "Stesso pacchetto di foliojs/pdfkit (versione npm).",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@thatopen/fragments",
+   "giudizio": "Da provare",
+   "nota": "Formato veloce per modelli BIM grandi: utile solo se gli IFC pesanti si aprono lenti sul telefono.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "@capgo/capacitor-speech-recognition",
+   "giudizio": "Da provare",
+   "nota": "Dettatura nativa nel guscio Android (più stabile del browser). Serve un nuovo APK. Licenza MPL-2.0 ok.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "yWorks/svg2pdf.js",
+   "giudizio": "Idea",
+   "nota": "Trasforma un disegno in PDF vettoriale: servirebbe per la tavola cartografica da stampare; richiede jsPDF.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "danmolitor/forme",
+   "giudizio": "Idea",
+   "nota": "Fa PDF da HTML senza browser (Rust compilato per il web). Interessante per relazioni; ancora giovane, provare isolato.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "mnfst/awesome-free-llm-apis",
+   "giudizio": "Idea",
+   "nota": "Elenco di IA con piano gratuito: fonte per trovare nuove voci del catalogo gratuito. Si legge e si verifica a mano, nulla da installare.",
+   "da": "2026-12-19"
+  },
+  {
+   "repo": "nejib1/Free-LLM",
+   "giudizio": "Idea",
+   "nota": "Come sopra: elenco di IA gratuite da verificare una per una.",
+   "da": "2026-12-19"
+  }
+ ],
  "in_arrivo": []
 }
