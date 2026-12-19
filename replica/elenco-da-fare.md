@@ -586,3 +586,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v436 (19/12) — assistenti.js più leggero, pezzo 2
 - FATTO: lettore a voce e voce dell'Assistente staccati in `docs/ass-voce.js` (`window.AssVoce`, ~245 righe). Prove lettore_turni, lettura_voce, voce_piper, audio_pulito, chat_regole_semplici verdi.
+
+## v437 (19/12) — assistenti.js più leggero, pezzo 3
+- FATTO: Telegram dello studio (pannello, ritiro messaggi e file) staccato in `docs/ass-telegram.js` (`window.AssTelegram`). Prove telegram_v212, ufficio, ufficio_h24, ufficio_riposo verdi. assistenti.js ora ~6300 righe (da 7054).

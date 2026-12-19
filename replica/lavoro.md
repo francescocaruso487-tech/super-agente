@@ -1603,3 +1603,6 @@ Studio: tasto Nuova chat in riunione (crea la pratica e avvia subito la riunione
 
 ## v436 — 18/12/2026 — assistenti.js più leggero: voce e lettore
 Staccati in ass-voce.js il lettore a voce e la voce dell'Assistente. Nulla cambia per l'utente. Prove della voce e della chat verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint).
+
+## v437 — 18/12/2026 — assistenti.js più leggero: Telegram
+Staccato in ass-telegram.js il Telegram dello studio. Nulla cambia per l'utente. Prove Telegram e ufficio verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint).
