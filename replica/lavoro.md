@@ -1651,3 +1651,6 @@ Aggiornato il registro del Radar con la prova isolata di @thatopen/fragments (IF
 
 ## v452 — 18/12/2026 — Salute app: errore segnalato solo se si ripete
 Il controllo «Salute app» segnala un errore solo se si ripete in almeno 2 aperture su 3: un intoppo passeggero di GitHub Pages durante la pubblicazione (come l'avviso creaAttrezzi della v449, non riproducibile) non manda più notifiche. Errori veri e ripetuti restano segnalati. Senza revisione-separata.
+
+## v453 — 18/12/2026 — mappa: profili chiari e particella che si deseleziona
+Profili di mappa: si vede quale è attivo, dopo la scelta si può tornare subito a prima, voci «Torna a com'era prima» e «Mappa predefinita», riquadro Profilo in La mia mappa. Indietro e ✕ tolgono anche la particella evidenziata. Prove mappa_mia, mappa_pannello, mappa_gesti, mappa_ui verdi. Senza revisione-separata.

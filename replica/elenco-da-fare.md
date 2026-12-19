@@ -637,3 +637,9 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v452 (19/12) — controllo «Salute app» meno nervoso
 - Causa dell'avviso «window.creaAttrezzi is not a function» (v449): non è nel codice (la v449 aperta in locale non dà errori; v450 e v451 verdi). Probabile intoppo di GitHub Pages durante la pubblicazione. `scripts/salute_app.py` ora segnala un errore solo se si ripete in almeno 2 aperture su 3; uno isolato viene scritto nel registro senza avvisare.
+
+## v453 (19/12 sera) — mappa: profili chiari e selezione che si toglie
+- Francesco (20:30): «ho cambiato tipo di mappa, non capisco il profilo, non vedo più gli stessi comandi» + «la particella resta selezionata anche tornando indietro».
+- Causa 1: un profilo di mappa cambiava in silenzio strati, barra dei comandi, riquadri e tipo di mappa (giorno/notte), senza dire quale era attivo né come tornare. Ora: elenco con «attivo: …», domanda «Lo tieni?» dopo la scelta (No = torna subito a prima), voci «Torna a com'era prima» e «Mappa predefinita», e in «La mia mappa» un riquadro «Profilo di mappa» con Cambia e Torna a prima. «Ripristina il predefinito» toglie anche profilo e tipo di mappa.
+- Causa 2: «Indietro» e ✕ chiudevano il pannello ma lasciavano evidenziata la particella (strato «sel») e il punto in memoria. Ora `Mappa.deseleziona()` toglie evidenziazione, confini, ombre, zone OMI; Indietro: pannello → selezione → chiude la mappa.
+- Prove: mappa_mia (profili), mappa_pannello (deselezione).

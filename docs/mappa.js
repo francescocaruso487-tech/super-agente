@@ -207,7 +207,9 @@
   function vola(la, lo, z) { if (!map) return; const v = map.getView(), ridotto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; if (ridotto) return G.vai(la, lo, z); v.animate({ center: G.da(la, lo), zoom: z != null ? z : v.getZoom(), duration: 700 }); }
   function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
   function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
-  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; G.pulisci("conf"); G.pulisci("ombra"); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
+  // v453: «Indietro» e ✕ tolgono ANCHE la particella evidenziata (prima restava selezionata fino alla chiusura della mappa)
+  function deseleziona() { const c = !!(sel || ultimo); G.pulisci("sel"); G.pulisci("conf"); G.pulisci("ombra"); G.pulisci("omi"); sel = null; ultimo = null; omiL = null; return c; }
+  function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; deseleziona(); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
   // le «date vere» valgono solo per il punto dove sono state cercate: cambiando punto (o chiudendo la mappa) si tolgono
   function scordaDateVere() { DV.L = null; DV.punto = null; if (AN.anni) AN.anni = AN.anni.filter((x) => !x.vera); if (AN.scelto && AN.scelto.startsWith("dv")) { AN.scelto = ""; if (map) mettiAnno(); } }
   // 🏛️ v235 piani del Comune (PUC, PRG, RUEC…) caricati nella Biblioteca dello studio: si vedono toccando un punto del Comune
@@ -1005,8 +1007,8 @@
   }
 
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
-  MP.indietro = () => chiudiInfo() || chiudi();
-  Object.assign(MP, { particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
+  MP.indietro = () => chiudiInfo() || deseleziona() || chiudi();
+  Object.assign(MP, { deseleziona, particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
   MP.zoneOffline = { elenco: zoneOff, conf: OFFC, setConf: (c) => ls.put("mappa_off_conf", Object.assign(OFFC(), c)), togli: togliZonaOff, urls: urlsZona };
   MP._map = () => map; MP._schedaTer = schedaTer; // per le prove automatiche
   window.Mappa = MP;

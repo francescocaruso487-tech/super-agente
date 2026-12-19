@@ -9,7 +9,7 @@
   const ID = () => Math.random().toString(36).slice(2, 9);
   const VOCI = { strati: "Strati", attrezzi: "Attrezzi", qui: "Dove sono", misura: "Misura", gesti: "Gesti", guida: "Guida", bussola: "Bussola", unita: "Unità", coordinate: "Coordinate", condividi: "Condividi", luoghi: "Luoghi", profili: "Profili", personalizza: "Mia mappa", raggio: "Raggio", direzione: "Direzione", sole: "Sole", notaVoce: "Nota vocale", traccia: "Traccia", scarica: "Particelle", riferimento: "Rif. catastale", coordGeometra: "Geometra", disegna: "Disegna", portami: "Portami lì" };
   const BARRA0 = ["strati", "attrezzi", "qui", "misura"], HUD0 = { coord: true, utm: true, scala: false, dir: false, misura: false };
-  const CHIAVI = ["mappa_barra", "mappa_striscia_pos", "mappa_hud", "mappa_acc", "mappa_grandi", "mappa_tema", "mappa_lungo", "mappa_vibra"];
+  const CHIAVI = ["mappa_barra", "mappa_striscia_pos", "mappa_hud", "mappa_acc", "mappa_grandi", "mappa_tema", "mappa_lungo", "mappa_vibra", "mappa_profilo"];
   const COLORI = [["#a3e635", "Verde acido"], ["#22d3ee", "Azzurro"], ["#fb923c", "Arancio"], ["#f472b6", "Rosa"], ["#facc15", "Giallo"]];
   const barra = () => { const b = J("mappa_barra", BARRA0); return Array.isArray(b) && b.length ? b.filter((k) => VOCI[k]).slice(0, 5) : BARRA0; };
 
@@ -27,6 +27,7 @@
     const bar = barra(), hud = Object.assign({}, HUD0, J("mappa_hud", {})), pos = J("mappa_striscia_pos", "alto"), acc = J("mappa_acc", "#a3e635");
     chiudi(); const o = document.createElement("div"); o.id = "mm-ov"; o.className = "mu-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "La mia mappa");
     o.innerHTML = `<div class="mu-box"><div class="mu-top"><b>La mia mappa</b></div>
+      <div class="mu-g"><b>Profilo di mappa</b><div class="mu-r"><span>Attivo: <b>${esc(nomeAttivo() || "nessuno")}</b></span><button class="mini" data-mm-prof>Cambia</button>${nomeAttivo() ? '<button class="mini" data-mm-prima>Torna a prima</button>' : ""}</div><small class="ass-nota">Un profilo cambia insieme strati, barra dei comandi, riquadri in alto e tipo di mappa (giorno/notte).</small></div>
       <div class="mu-g"><b>Barra in basso (fino a 5)</b>${bar.map((k, i) => `<div class="mu-r"><span>${esc(VOCI[k])}</span><button class="mini" data-mm-su="${i}" aria-label="Sposta ${esc(VOCI[k])} prima"${i ? "" : " disabled"}>↑</button><button class="mini" data-mm-giu="${i}" aria-label="Sposta ${esc(VOCI[k])} dopo"${i < bar.length - 1 ? "" : " disabled"}>↓</button><button class="mini" data-mm-lev="${i}" aria-label="Togli ${esc(VOCI[k])} dalla barra"${bar.length > 2 ? "" : " disabled"}>Togli</button></div>`).join("")}
         ${bar.length < 5 ? `<div class="ass-fr-l" role="group" aria-label="Aggiungi alla barra">${Object.keys(VOCI).filter((k) => !bar.includes(k)).map((k) => `<button class="chip" data-mm-add="${k}">＋ ${esc(VOCI[k])}</button>`).join("")}</div>` : `<small class="ass-nota">La barra è piena: togli una voce per aggiungerne un'altra.</small>`}</div>
       <div class="mu-g"><b>Icone rapide</b><div class="ass-fr-l" role="group" aria-label="Posizione delle icone rapide">${[["alto", "In alto"], ["destra", "A destra"], ["sinistra", "A sinistra"]].map(([k, n]) => `<button class="chip${pos === k ? " on" : ""}" data-mm-pos="${k}">${n}</button>`).join("")}</div></div>
@@ -46,6 +47,7 @@
     let fatto = true;
     if (b("[data-mm-ok]")) return chiudiFoglio(true);
     if (b("[data-mm-no]")) return chiudiFoglio(false);
+    if (b("[data-mm-prof]")) { profili().then(() => { if ($("#mm-ov")) { const keep = snap; foglio(); snap = keep; } }); return; }
     if (b("[data-mm-su]")) { const i = +b("[data-mm-su]").dataset.mmSu; [bar[i - 1], bar[i]] = [bar[i], bar[i - 1]]; W("mappa_barra", bar); }
     else if (b("[data-mm-giu]")) { const i = +b("[data-mm-giu]").dataset.mmGiu; [bar[i + 1], bar[i]] = [bar[i], bar[i + 1]]; W("mappa_barra", bar); }
     else if (b("[data-mm-lev]")) { bar.splice(+b("[data-mm-lev]").dataset.mmLev, 1); W("mappa_barra", bar); }
@@ -54,7 +56,8 @@
     else if (b("[data-mm-hud]")) { const h = Object.assign({}, HUD0, J("mappa_hud", {})), k = b("[data-mm-hud]").dataset.mmHud; h[k] = !h[k]; W("mappa_hud", h); }
     else if (b("[data-mm-col]")) W("mappa_acc", b("[data-mm-col]").dataset.mmCol);
     else if (b("[data-mm-grandi]")) W("mappa_grandi", !J("mappa_grandi", false));
-    else if (b("[data-mm-rip]")) { ["mappa_barra", "mappa_striscia_pos", "mappa_hud", "mappa_acc", "mappa_grandi"].forEach((k) => localStorage.removeItem(k)); }
+    else if (b("[data-mm-prima]")) tornaPrima();
+    else if (b("[data-mm-rip]")) { ["mappa_barra", "mappa_striscia_pos", "mappa_hud", "mappa_acc", "mappa_grandi", "mappa_tema", "mappa_profilo", "mappa_prima_profilo"].forEach((k) => localStorage.removeItem(k)); }
     else fatto = false;
     if (fatto) { rifai(); const keep = snap; foglio(); snap = keep; }
   }, true);
@@ -68,12 +71,27 @@
   ];
   const miei = () => J("mappa_profili", []), tolti = () => J("mappa_profili_tolti", []), luoghiTolti = () => J("mappa_luoghi_tolti", []);
   const tutti = () => [...BASE_PROFILI, ...miei()];
+  const stratiOn = () => [...document.querySelectorAll("#mappa-sheet [data-mp-strato].on")].map((c) => c.dataset.mpStrato);
+  function impostaStrati(lista) { document.querySelectorAll("#mappa-sheet [data-mp-strato]").forEach((c) => { const vuole = lista.includes(c.dataset.mpStrato); if (c.classList.contains("on") !== vuole) c.click(); }); }
+  const nomeAttivo = () => { const id = J("mappa_profilo", ""); const p = id && tutti().find((x) => x.id === id); return p ? p.nome : ""; };
+  const PROF_CHIAVI = ["mappa_hud", "mappa_barra", "mappa_tema", "mappa_profilo"];
   function applicaProfilo(p) {
     const a = api(); if (!a) return;
-    document.querySelectorAll("#mappa-sheet [data-mp-strato]").forEach((c) => { const k = c.dataset.mpStrato, vuole = (p.strati || []).includes(k); if (c.classList.contains("on") !== vuole) c.click(); });
+    // v453: si ricorda com'era la mappa PRIMA del primo profilo, per poter tornare indietro con un tocco
+    if (!J("mappa_prima_profilo", null)) { const f = {}; PROF_CHIAVI.forEach((k) => { f[k] = localStorage.getItem(k); }); W("mappa_prima_profilo", { chiavi: f, strati: stratiOn() }); }
+    impostaStrati(p.strati || []);
     W("mappa_hud", p.hud); W("mappa_barra", p.barra); if (p.tema) W("mappa_tema", p.tema); W("mappa_profilo", p.id);
-    setTimeout(() => { rifai(); if (window.MappaUI && window.MappaUI.aggiorna) window.MappaUI.aggiorna(); }, 120);
+    setTimeout(() => { rifai(); if (window.MappaUI && window.MappaUI.aggiorna) window.MappaUI.aggiorna(); if (window.MappaGesti) window.MappaGesti.tema(); }, 120);
   }
+  // torna a com'era la mappa prima dei profili (se non c'è memoria: impostazioni di fabbrica, strati di base)
+  function tornaPrima() {
+    const m = J("mappa_prima_profilo", null);
+    if (m) { PROF_CHIAVI.forEach((k) => { if (m.chiavi[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, m.chiavi[k]); }); impostaStrati(m.strati || []); }
+    else { PROF_CHIAVI.forEach((k) => localStorage.removeItem(k)); }
+    localStorage.removeItem("mappa_prima_profilo");
+    setTimeout(() => { rifai(); if (window.MappaUI && window.MappaUI.aggiorna) window.MappaUI.aggiorna(); if (window.MappaGesti) window.MappaGesti.tema(); }, 120);
+  }
+  function predefinito() { PROF_CHIAVI.forEach((k) => localStorage.removeItem(k)); localStorage.removeItem("mappa_prima_profilo"); impostaStrati(["part", "fabb", "omi", "prat", "foto"]); setTimeout(() => { rifai(); if (window.MappaUI && window.MappaUI.aggiorna) window.MappaUI.aggiorna(); if (window.MappaGesti) window.MappaGesti.tema(); }, 120); }
   function salvaProfilo(nome) {
     const strati = [...document.querySelectorAll("#mappa-sheet [data-mp-strato].on")].map((c) => c.dataset.mpStrato);
     const p = { id: "u_" + ID(), nome: String(nome).slice(0, 30), strati, hud: Object.assign({}, HUD0, J("mappa_hud", {})), barra: barra(), tema: J("mappa_tema", "auto") };
@@ -81,11 +99,22 @@
   }
   async function profili() {
     const P = window.Popup; if (!P) return;
-    const att = J("mappa_profilo", ""), voci = [...tutti().map((p) => ({ id: p.id, nome: p.nome + (att === p.id ? " ✓" : ""), nota: `${(p.strati || []).length} strati` })), { id: "nuovo", nome: "Salva come nuovo profilo", nota: "ricorda strati, riquadri e barra di adesso" }, ...(miei().length ? [{ id: "togli", nome: "Togli un mio profilo", nota: "resta in «Tolti»" }] : [])];
-    const s = await P.scelta({ titolo: "Profili di mappa", voci }); if (!s) return;
+    const att = J("mappa_profilo", ""), nom = nomeAttivo();
+    const voci = [...tutti().map((p) => ({ id: p.id, nome: p.nome + (att === p.id ? " ✓ (attivo)" : ""), nota: `${(p.strati || []).length} strati · barra: ${(p.barra || []).map((k) => VOCI[k] || k).join(", ")}` })),
+      ...(att ? [{ id: "prima", nome: "↩️ Torna a com'era prima", nota: "ripristina strati, barra, riquadri e tipo di mappa di prima del profilo" }] : []),
+      { id: "predef", nome: "🏠 Mappa predefinita", nota: "nessun profilo: barra, riquadri e tipo di mappa di fabbrica" },
+      { id: "nuovo", nome: "Salva come nuovo profilo", nota: "ricorda strati, riquadri e barra di adesso" }, ...(miei().length ? [{ id: "togli", nome: "Togli un mio profilo", nota: "resta in «Tolti»" }] : [])];
+    const s = await P.scelta({ titolo: nom ? "Profili di mappa · attivo: " + nom : "Profili di mappa · nessuno attivo", voci }); if (!s) return;
+    if (s === "prima") { tornaPrima(); P.toast("Mappa come prima"); return; }
+    if (s === "predef") { predefinito(); P.toast("Mappa predefinita"); return; }
     if (s === "nuovo") { const n = await P.testo({ titolo: "Nome del profilo", segnaposto: "es. Cantiere Marcianise", max: 30 }); if (n) { salvaProfilo(n); P.toast("Profilo salvato"); } return; }
     if (s === "togli") { const v = await P.scelta({ titolo: "Quale profilo togli?", voci: miei().map((p) => ({ id: p.id, nome: p.nome })) }); if (v) { const L = miei(), x = L.find((p) => p.id === v); if (x && await P.conferma({ titolo: "Togliere il profilo?", testo: x.nome + " finisce in «Tolti»: lo rimetti quando vuoi.", ok: "Sì, toglilo" })) { W("mappa_profili", L.filter((p) => p.id !== v)); const T = tolti(); T.push(x); W("mappa_profili_tolti", T); } } return; }
-    const p = tutti().find((x) => x.id === s); if (p) { applicaProfilo(p); P.toast("Profilo «" + p.nome + "» attivo"); }
+    const p = tutti().find((x) => x.id === s); if (p) {
+      applicaProfilo(p);
+      // v453: un profilo cambia strati, barra dei comandi, riquadri e tipo di mappa (giorno/notte): si chiede se tenerlo, con ritorno immediato
+      const tieni = await P.conferma({ titolo: "Profilo «" + p.nome + "» attivo", testo: "Ha cambiato gli strati, la barra dei comandi, i riquadri in alto e il tipo di mappa (giorno/notte). Lo tieni?", ok: "Sì, tienilo", annulla: "No, torna a prima" });
+      if (!tieni) { tornaPrima(); P.toast("Mappa come prima"); } else P.toast("Profilo «" + p.nome + "» attivo. Per cambiarlo: La mia mappa → Profilo");
+    }
   }
 
   // ---------- luoghi preferiti ----------

@@ -20,6 +20,7 @@ with sync_playwright() as p:
     r=ev("(()=>{const m=document.querySelector('#mp-map').getBoundingClientRect();return [m.x+m.width/2,m.y+m.height/2]})()")
     pg.mouse.move(r[0],r[1]); pg.mouse.down(); pg.mouse.move(r[0]+60,r[1]+40,steps=6); pg.mouse.up(); pg.wait_for_timeout(400); print("trascino la mappa:", vis())
     ev("history.back()"); pg.wait_for_timeout(600); print("indietro 1:", vis(), "| mappa aperta:", ev("!!document.querySelector('#mappa-sheet')"))
+    print("dopo indietro 1 non resta nessuna particella selezionata:", ev("!Mappa.deseleziona()"))
     ev("history.back()"); pg.wait_for_timeout(600); print("indietro 2: mappa aperta:", ev("!!document.querySelector('#mappa-sheet')"))
     c('[data-ass-mappa]'); pg.wait_for_timeout(2000); c('[data-mp=misura].chip'); print("misura:", vis()); c('[data-mp=chiudi-info]'); print("✕ in misura:", vis(), "| misura spenta:", ev("!document.querySelector('[data-mp=misura].chip').classList.contains('on')"))
     pg.screenshot(path="/tmp/pannello.png")
