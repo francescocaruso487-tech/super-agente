@@ -41,6 +41,10 @@ with sync_playwright() as p:
     c('[data-ass-mappa]'); pg.wait_for_timeout(2500)
     v=ev("Mappa._vista()"); print("studio → GPS:", info()[:60], "| zoom", v and v["z"])
     print("segue:", ev("document.querySelector('[data-mp=qui].chip').classList.contains('on')"))
+    n0=ev("Mappa._io()")
+    ev("(()=>{const e=new Event('deviceorientationabsolute');e.alpha=270;e.absolute=true;window.dispatchEvent(e)})()"); pg.wait_for_timeout(400)
+    n1=ev("Mappa._io()"); print("cono di direzione:", n0, "→", n1, "elementi sul puntino")
+    assert n1==n0+1, "dopo la bussola compare il cono accanto al puntino"
     print("rischio:", ev("document.querySelector('#mp-ris')?.innerText"))
     print("chips:", ev("[...document.querySelectorAll('.mp-strati .chip')].map(x=>x.innerText).join(' | ')"))
     c('[data-mp-strato=sat]'); c('[data-mp-strato=rischio]'); pg.wait_for_timeout(1200)

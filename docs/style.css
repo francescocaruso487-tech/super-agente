@@ -2112,3 +2112,6 @@ a.mini{display:inline-flex;align-items:center;text-decoration:none}
 .sen-bol{border:1px solid var(--bordo,#ddd);border-radius:13px;padding:13px;margin:8px 0}
 .sen-bol summary{font-weight:600}.sen-bol summary small{font-weight:400;opacity:.7;margin-left:8px}
 .sen-bl{margin:8px 0 0;padding-left:21px;display:flex;flex-direction:column;gap:5px}
+
+/* v455 mappa: avviso di caricamento del catasto */
+.mp-avviso.errore{background:rgba(153,27,27,.92)}

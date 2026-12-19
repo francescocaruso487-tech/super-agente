@@ -13,7 +13,7 @@
   const ZMIN = 16; // sotto questo zoom il catasto non si chiede (immagine troppo grande)
   const MP = { aperta: false };
   let mis = null; // 📏 misura: { pts: [[la, lo]], layer }
-  let gpsW = null, io = null, segui = false, attesaGps = null, satL = null, risL = [];
+  let dirG = null, dirT = 0, dirOn = false, gpsW = null, io = null, segui = false, attesaGps = null, satL = null, risL = [];
   // 🕰️ foto aeree storiche (v202): Esri Wayback (2014 → oggi, una per anno) + Geoportale Nazionale 1988-2012 (via il ponte)
   const WAYBACK = "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json";
   const PCN = [["2012", "ortofoto_colore_12", "colori"], ["2006", "ortofoto_colore_06", "colori"], ["2000", "ortofoto_colore_00", "colori"], ["1994", "ortofoto_bn_94", "bianco e nero"], ["1988", "ortofoto_bn_88", "bianco e nero"]];
@@ -157,12 +157,17 @@
   function aggiornaWms() {
     if (!map) return;
     const z = G.zoom(), av = $("#mp-avviso");
-    if (av) av.textContent = z < ZMIN - 0.01 ? "Avvicinati per vedere le particelle" : "";
+    if (av && (z < ZMIN - 0.01 || !/^(⏳|Il servizio)/.test(av.textContent))) { av.classList.remove("errore"); av.textContent = z < ZMIN - 0.01 ? "Avvicinati per vedere le particelle" : ""; }
     const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]); if (strati.part && ls.get("mappa_num", true)) L.push(...NUMERI);
     if (!img) {
       if (!ol.proj.get("EPSG:4258")) { const p = new ol.proj.Projection({ code: "EPSG:4258", units: "degrees", axisOrientation: "neu", extent: [-180, -90, 180, 90], global: true }); ol.proj.addProjection(p); ol.proj.addEquivalentProjections([ol.proj.get("EPSG:4326"), p]); ol.proj.addCoordinateTransforms(p, ol.proj.get("EPSG:3857"), (c) => ol.proj.fromLonLat(c), (c) => ol.proj.toLonLat(c)); }
       img = new ol.layer.Image({ minZoom: ZMIN - 0.01, opacity: (ls.get("mappa_opa", {}).cat ?? 0.9), zIndex: 5, className: "mp-wms",
         source: new ol.source.ImageWMS({ url: WMS, projection: "EPSG:4258", ratio: 1, serverType: "mapserver", params: { LAYERS: L.join(","), FORMAT: "image/png", TRANSPARENT: true, VERSION: "1.3.0", STYLES: "" } }) });
+      // v455: indicatore di caricamento e di errore sul catasto (prima non si capiva se stava caricando o se il servizio non rispondeva)
+      let inCorso = 0; const src = img.getSource(), av2 = () => $("#mp-avviso");
+      src.on("imageloadstart", () => { inCorso++; const a = av2(); if (a && G.zoom() >= ZMIN - 0.01) { a.classList.remove("errore"); a.textContent = "⏳ Carico il catasto dell'Agenzia delle Entrate…"; } });
+      src.on("imageloadend", () => { inCorso = Math.max(0, inCorso - 1); const a = av2(); if (a && !inCorso && /^⏳ Carico il catasto/.test(a.textContent)) a.textContent = ""; });
+      src.on("imageloaderror", () => { inCorso = Math.max(0, inCorso - 1); const a = av2(); if (a) { a.classList.add("errore"); a.textContent = "Il servizio del catasto non risponde o è lento: riprova tra poco (muovi un poco la mappa)."; } });
       map.addLayer(img);
     } else img.getSource().updateParams({ LAYERS: L.join(",") });
     img.setVisible(L.length > 0);
@@ -639,7 +644,7 @@
     document.body.appendChild(el); MP.aperta = true;
     try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
     G.S = {}; img = null; satL = null; risL = []; io = null; segui = false; stoL = null; AN.scelto = ""; AN.conf = false;
-    map = new ol.Map({ target: "mp-map", layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
+    map = new ol.Map({ target: "mp-map", pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) /* v455: sul S25 (schermo 3,4×) l'immagine del catasto era di oltre 3 milioni di punti: ora un quarto, molto più veloce */, layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
       view: new ol.View({ center: ol.proj.fromLonLat([12.5, 41.9]), zoom: 6, maxZoom: 21, constrainRotation: false, enableRotation: true }),
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
     aggiornaWms(); applicaStrati(); if (window.MappaGis) window.MappaGis.applica(map, G);
@@ -665,6 +670,7 @@
   // senza luogo) la mappa parte da qui; se il GPS non risponde resta l'ultimo punto guardato
   function avviaGps() {
     if (!navigator.geolocation || gpsW != null) return;
+    avviaDir(); if (map && !map._dirRes) { map._dirRes = true; map.getView().on("change:resolution", () => { if (dirG != null && io) disegnaIo(); }); }
     gpsW = navigator.geolocation.watchPosition((p) => {
       io = { la: p.coords.latitude, lo: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0), t: Date.now() }; disegnaIo(); if (cam && !cam.fermo) passoCam();
       if (attesaGps) { const prima = attesaGps; attesaGps = null; clearTimeout(prima.timer); msg(""); G.vai(io.la, io.lo, Math.max(18, G.zoom())); tocco(io.la, io.lo); if (ctx.cantiere) setTimeout(arrivoCantiere, 1500); }
@@ -672,7 +678,16 @@
     }, (e) => { if (attesaGps) { clearTimeout(attesaGps.timer); const u = attesaGps.ultimo; attesaGps = null; segui = false; chipQui(); msg((e && e.code === 1 ? "Il permesso della posizione è negato: abilitalo nelle impostazioni del browser." : "Posizione non disponibile.") + (u ? " Ti mostro l'ultimo punto guardato." : "")); } },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   }
-  function fermaGps() { if (gpsW != null && navigator.geolocation) navigator.geolocation.clearWatch(gpsW); gpsW = null; io = null; segui = false; if (attesaGps) clearTimeout(attesaGps.timer); attesaGps = null; }
+  // 🧭 v455: cono di direzione (dove guarda il telefono, dalla bussola) accanto al puntino «dove sono»
+  function gestoreDir(e) {
+    let g = null; if (typeof e.webkitCompassHeading === "number") g = e.webkitCompassHeading; else if (e.alpha != null && (e.absolute || e.type === "deviceorientationabsolute")) g = (360 - e.alpha) % 360;
+    if (g == null || !io || !map) return; const adesso = Date.now(); if (adesso - dirT < 120) return;
+    if (dirG != null) { const d = ((g - dirG + 540) % 360) - 180; if (Math.abs(d) < 2) return; g = (dirG + d * 0.5 + 360) % 360; } // piccola media per non tremare
+    dirG = g; dirT = adesso; disegnaIo();
+  }
+  function avviaDir() { if (dirOn) return; dirOn = true; window.addEventListener("deviceorientationabsolute", gestoreDir, true); window.addEventListener("deviceorientation", gestoreDir, true); }
+  function fermaDir() { dirOn = false; dirG = null; window.removeEventListener("deviceorientationabsolute", gestoreDir, true); window.removeEventListener("deviceorientation", gestoreDir, true); }
+  function fermaGps() { fermaDir(); if (gpsW != null && navigator.geolocation) navigator.geolocation.clearWatch(gpsW); gpsW = null; io = null; segui = false; if (attesaGps) clearTimeout(attesaGps.timer); attesaGps = null; }
   function chipQui() { const c = $("[data-mp=qui].chip"); if (c) c.classList.toggle("on", segui); }
   function disegnaIo() {
     if (!map || !io) return; G.pulisci("io"); const src = G.strato("io", 40).getSource(), c = G.da(io.la, io.lo);
@@ -680,6 +695,13 @@
     cerchio.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: "rgba(37,99,235,.12)" }), stroke: new ol.style.Stroke({ color: "rgba(37,99,235,.5)", width: 1 }) }));
     const pt = new ol.Feature(new ol.geom.Point(c)); pt.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 8, fill: new ol.style.Fill({ color: "#2563eb" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }) }) }));
     src.addFeatures([cerchio, pt]);
+    if (dirG != null) { // cono largo 60°, lungo circa 90 punti dello schermo (si adatta allo zoom)
+      const res = map.getView().getResolution() || 1, r = 90 * res, a0 = dirG - 30, pts = [c];
+      for (let k = 0; k <= 12; k++) { const a = (a0 + k * 5) * Math.PI / 180; pts.push([c[0] + Math.sin(a) * r, c[1] + Math.cos(a) * r]); }
+      pts.push(c); const cono = new ol.Feature(new ol.geom.Polygon([pts]));
+      cono.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: "rgba(37,99,235,.28)" }), stroke: new ol.style.Stroke({ color: "rgba(37,99,235,.7)", width: 1 }) })); src.addFeature(cono);
+      src.removeFeature(pt); src.addFeature(pt); // il puntino resta sopra il cono
+    }
   }
   function dovSono(ultimoVisto) {
     if (!navigator.geolocation) return msg("Il telefono non dà la posizione.");
@@ -1008,7 +1030,7 @@
 
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
   MP.indietro = () => chiudiInfo() || deseleziona() || chiudi();
-  Object.assign(MP, { deseleziona, particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
+  Object.assign(MP, { _io: () => (G.S.io ? G.S.io.getSource().getFeatures().length : 0), deseleziona, particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
   MP.zoneOffline = { elenco: zoneOff, conf: OFFC, setConf: (c) => ls.put("mappa_off_conf", Object.assign(OFFC(), c)), togli: togliZonaOff, urls: urlsZona };
   MP._map = () => map; MP._schedaTer = schedaTer; // per le prove automatiche
   window.Mappa = MP;

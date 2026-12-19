@@ -646,3 +646,9 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v454 (19/12 sera) — cambio profilo di mappa nel tocco lungo
 - Scelta di Francesco (20:40): niente tasto fisso; il cambio profilo sta tra le scelte del tocco lungo sulla mappa («Profilo di mappa: <attivo|nessuno>» → elenco con «Torna a com'era prima» e «Mappa predefinita»). Resta anche in «La mia mappa» e in Attrezzi → Profili. Prova mappa_gesti.
+
+## v455 (19/12 sera) — mappa: catasto più veloce e cono di direzione
+- Francesco (20:51): catasto lento e strati non utilizzabili uno alla volta; vuole il cono di orientamento.
+- Causa probabile della lentezza (non verificabile dal container, host AdE bloccato): sul S25 lo schermo è 3,4× e l'immagine del catasto veniva chiesta a oltre 3 milioni di punti a ogni spostamento. Ora la mappa usa al massimo 1,5× (circa un quarto dei punti), con connessione anticipata al servizio (`preconnect`), e un avviso «⏳ Carico il catasto…» / «Il servizio del catasto non risponde» (rosso) invece del silenzio.
+- NON risolto/da sapere: il servizio AdE ha solo particelle, fabbricati, fogli, acque e strade (niente livello dei subalterni: si vedono in visura/elaborato planimetrico). Se un singolo strato (es. solo fogli) resta vuoto, può essere un limite di scala del servizio: da vedere dal telefono. Un passaggio a tasselli (TileWMS) richiede di sapere se il servizio accetta EPSG:3857: non verificato.
+- Cono di direzione: in «Dove sono» la bussola del telefono disegna un cono di 60° accanto al puntino blu (si adatta allo zoom, media per non tremare). Prova mappa_gps.
