@@ -1,0 +1,22 @@
+{
+  "_nota": "Registro dei repo già dentro l'app (fatto a mano da Claude a ogni integrazione). Il Radar lo legge: i repo qui dentro compaiono come «Inseriti», mai tra i nuovi. tipo: codice = libreria nell'app; idea = presa solo l'idea o le regole; dati = fonte di dati. npm = pacchetto con cui si controlla la versione (docs/data/audit-librerie.json).",
+  "voci": [
+    {"id": "pdfjs", "nome": "PDF.js", "uso": "Legge i PDF (Biblioteca, scanner, visore)", "tipo": "codice", "repo": "mozilla/pdf.js", "npm": "pdfjs-dist", "licenza": "Apache-2.0", "da": "v425"},
+    {"id": "pdf-lib", "nome": "pdf-lib", "uso": "Crea e unisce PDF", "tipo": "codice", "repo": "hopding/pdf-lib", "npm": "pdf-lib", "licenza": "MIT", "da": "v200"},
+    {"id": "openlayers", "nome": "OpenLayers", "uso": "Mappa, disegno e catasto", "tipo": "codice", "repo": "openlayers/openlayers", "npm": "ol", "licenza": "BSD-2-Clause", "da": "v217"},
+    {"id": "proj4", "nome": "proj4js", "uso": "Coordinate da geometra (Gauss-Boaga, UTM)", "tipo": "codice", "repo": "proj4js/proj4js", "npm": "proj4", "licenza": "MIT", "da": "v417"},
+    {"id": "sheetjs", "nome": "SheetJS", "uso": "Legge e scrive Excel", "tipo": "codice", "repo": "sheetjs/sheetjs", "npm": "xlsx", "licenza": "Apache-2.0", "da": "v279"},
+    {"id": "onnxruntime", "nome": "ONNX Runtime Web", "uso": "Motore della voce italiana offline (Piper)", "tipo": "codice", "repo": "microsoft/onnxruntime", "npm": "onnxruntime-web", "licenza": "MIT", "da": "v299"},
+    {"id": "vits-web", "nome": "vits-web e piper-wasm", "uso": "Voce italiana offline (Piper)", "tipo": "codice", "repo": "diffusionstudio/vits-web", "licenza": "MIT", "da": "v299"},
+    {"id": "transformers", "nome": "transformers.js", "uso": "IA sul telefono (modelli piccoli, dettatura, abbinamenti)", "tipo": "codice", "repo": "huggingface/transformers.js", "npm": "@huggingface/transformers", "licenza": "Apache-2.0", "da": "v230"},
+    {"id": "web-llm", "nome": "web-llm", "uso": "IA sul telefono con WebGPU", "tipo": "codice", "repo": "mlc-ai/web-llm", "npm": "@mlc-ai/web-llm", "licenza": "Apache-2.0", "da": "v229"},
+    {"id": "wllama", "nome": "wllama", "uso": "Modelli GGUF sul telefono (senza filtri)", "tipo": "codice", "repo": "ngxson/wllama", "npm": "@wllama/wllama", "licenza": "MIT", "da": "v298"},
+    {"id": "tesseract", "nome": "Tesseract.js", "uso": "Legge il testo delle scansioni (OCR)", "tipo": "codice", "repo": "naptha/tesseract.js", "npm": "tesseract.js", "licenza": "Apache-2.0", "da": "v230"},
+    {"id": "web-ifc", "nome": "web-ifc e That Open", "uso": "Visore dei modelli BIM (IFC)", "tipo": "codice", "repo": "thatopen/engine_web-ifc", "npm": "web-ifc", "licenza": "MPL-2.0", "da": "v250"},
+    {"id": "obscura", "nome": "obscura", "uso": "Browser per le sentinelle e «Leggi questa pagina» (mai la versione stealth)", "tipo": "codice", "repo": "h4ad/obscura", "licenza": "MIT", "da": "v210"},
+    {"id": "unslop", "nome": "unslop", "uso": "Regole di grafica (icone a linee, pesi, spaziature)", "tipo": "idea", "repo": "heydamir/unslop", "licenza": "CC-BY-4.0", "da": "v179"},
+    {"id": "impeccable", "nome": "impeccable", "uso": "Controllo automatico della grafica", "tipo": "idea", "repo": "pbakaus/impeccable", "licenza": "Apache-2.0", "da": "v199"},
+    {"id": "emil-skills", "nome": "emilkowalski/skills", "uso": "Regole di animazione e finitura", "tipo": "idea", "repo": "emilkowalski/skills", "licenza": "MIT", "da": "v199"},
+    {"id": "italia-corpus", "nome": "italia-corpus", "uso": "Testi delle norme (TUE, 42/2004, 152/2006, 36/2023, 81/2008)", "tipo": "dati", "repo": "ahmeabd/italia-corpus", "licenza": "dati pubblici", "da": "v233"}
+  ]
+}

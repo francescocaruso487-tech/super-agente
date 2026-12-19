@@ -552,3 +552,7 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 | Layout preimpostati troppo larghi per 412 px (griglia, magazine, colonne in Home/Notizie/Cerca) | FATTO v426 | Colonne `minmax(0,1fr)`, contenuto che va a capo, scorciatoie e chip che si dispongono. Prova nuova `layout_s25.py`: 5 schermate × 7 layout, 51 voci di Altro, pratica con dati, tutte le sezioni dello Studio a 412 px |
 | Radar: un solo pulsante «Copia tutte le repo per Claude» | FATTO v426 | Mette in un testo le repo viste con i filtri (max 40) con un invito a valutarle con la skill nuova-idea-app. Prova `radar_copia_tutte.py` |
 | Nota prove | | `prestazioni_biblioteca.py` è ballerina anche prima di v426 (1 volta su 4 dà ~200 ms contro 150): non è una regressione |
+
+## v427 (19/12) — Radar come uno store
+- FATTO: Radar a 4 sezioni (Da scoprire · In valutazione · Inseriti · Scartati), una chiave e uno stato per repo, niente doppioni; «Copia» e «Copia tutte» spostano in valutazione (torna a «Da scoprire» dopo 30 giorni); «Scarta» con motivo (torna solo se «Rimandato» da 90 giorni o licenza ora libera); registro `docs/registro-repo.json` (17 voci, lo scrivo io a ogni integrazione; il bot `radar.py` lo legge); aggiornamenti = registro + audit librerie, avviso di sicurezza, «Copia aggiornamenti per Claude» (mai aggiornamenti automatici); scartati anche in «Tolti» (`RadarRepo.tolte`). Prova `radar_store.py`.
+- DA FARE (mio, a ogni integrazione): aggiornare `docs/registro-repo.json`.

@@ -1573,3 +1573,6 @@ v425: PDF.js 6.5 (modulo, via import; la falla vecchia non c'è più), ONNX Runt
 
 ## v426 — 18/12/2026 — Grafica per S25 Ultra e Copia tutte le repo
 v426: note e caselle non si spezzano più (Incarichi e altri pannelli); i layout griglia, magazine e colonne non escono più dallo schermo a 412 px; Radar con pulsante unico «Copia tutte le repo per Claude» (max 40, con i filtri). Nuove prove layout_s25.py e radar_copia_tutte.py; suite 249/250 (prestazioni_biblioteca ballerina, uguale prima). Revisione separata non fatta.
+
+## v427 — 18/12/2026 — Radar come uno store
+Radar con 4 sezioni (Da scoprire, In valutazione, Inseriti, Scartati), niente doppioni, scarti con motivo e ripescaggio a regole, registro dei repo inseriti (docs/registro-repo.json letto anche dal bot), aggiornamenti disponibili con avviso di sicurezza e «Copia aggiornamenti per Claude», scartati anche in «Tolti». Prova radar_store.py. Revisione separata saltata.

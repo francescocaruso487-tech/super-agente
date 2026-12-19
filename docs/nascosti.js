@@ -27,6 +27,7 @@
     if (window.MappaMia) window.MappaMia.tolte().forEach((x) => L.push(x));
     if (window.MappaStrumenti) window.MappaStrumenti.tolte().forEach((x) => L.push(x));
     if (window.MappaCatasto) window.MappaCatasto.tolte().forEach((x) => L.push(x));
+    if (window.RadarRepo) window.RadarRepo.tolte().forEach((x) => L.push(x));
     return L;
   }
   const rimetti = (id) => { const x = lista().find((y) => y.id === id); if (!x) return false; x.rimetti(); return true; };

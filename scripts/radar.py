@@ -26,9 +26,21 @@ DATA = Path(__file__).resolve().parent.parent / "docs" / "data"
 FILE = DATA / "radar.json"
 API = "https://api.github.com/search/repositories"
 LIBERE = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "Unlicense", "0BSD", "CC0-1.0", "Zlib"}
-# già dentro l'app: non serve segnalarli
-USATI = {"mlc-ai/web-llm", "huggingface/transformers.js", "mozilla/pdf.js", "naptha/tesseract.js", "hopding/pdf-lib", "openlayers/openlayers",
-         "thatopen/engine_web-ifc", "thatopen/engine_components", "sheetjs/sheetjs", "xenova/transformers.js", "h4ad/obscura"}
+# già dentro l'app: non serve segnalarli. Dal v427 l'elenco sta in docs/registro-repo.json (lo scrive Claude a ogni integrazione)
+USATI_BASE = {"thatopen/engine_components", "xenova/transformers.js"}  # nomi vecchi/alternativi
+
+
+def _usati():
+    try:
+        reg = json.loads((DATA.parent / "registro-repo.json").read_text(encoding="utf-8"))
+        r = {str(e.get("repo", "")).lower() for e in reg.get("voci", []) if e.get("repo")}
+    except Exception as e:
+        print(f"⚠️ registro-repo.json non letto: {e}", file=sys.stderr)
+        r = set()
+    return r | USATI_BASE
+
+
+USATI = _usati()
 AREE = {
     "IA sul telefono": ["webgpu llm", "transformers.js", "web-llm", "wllama", "llm webgpu inference"],
     "PDF, documenti e ricerca": ["pdf javascript browser", "ocr browser javascript", "document scanner javascript", "rag browser local", "pdf table extraction"],
