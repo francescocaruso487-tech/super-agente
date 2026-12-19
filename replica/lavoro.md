@@ -1585,3 +1585,6 @@ Nuova funzione Misura sul PDF (Altro → Documenti): scala, lunghezze, aree, con
 
 ## v430 — 18/12/2026 — Radar: archiso e archimap scartati
 Registro dei repo aggiornato con archiso e archimap (scartati, server o computer). Revisione separata saltata.
+
+## v431 — 18/12/2026 — assistenti.js più leggero: modelli e computo
+Staccati in ass-modelli.js i modelli guidati e il computo (analisi, offerte, SAL). Nulla cambia per l'utente. Prova ass_pezzi.py e 15 prove vicine verdi. Senza revisione-separata (spostamento meccanico controllato da ESLint).

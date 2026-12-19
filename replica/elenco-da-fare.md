@@ -567,3 +567,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v430 (19/12) — Radar: archiso e archimap scartati
 - archlinux/archiso (GPL, dischi di avvio Linux su computer) e streletskiy/archimap (Apache, server per edifici OSM): scartati, motivo «Serve un server o un computer». Idea da tenere in fondo: strato «edifici per anno/stile» da OSM (Overpass c'è già in geo.js), ma in Italia i dati sono quasi vuoti.
+
+## v431 (19/12) — assistenti.js più leggero, pezzo 1
+- FATTO: modelli guidati, computo metrico, analisi prezzi, offerte e SAL staccati in `docs/ass-modelli.js` (`window.AssModelli`); assistenti.js da 7054 a 6796 righe. Prova `ass_pezzi.py`. Prossimi pezzi: lettore/voce, colloquio/riunione, Telegram.
