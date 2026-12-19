@@ -17,7 +17,7 @@ def leggi(percorso, rx):
 
 # (nome da mostrare, pacchetto npm, versione letta dal file o scritta nei LEGGIMI/NOTICE del vendor)
 LIBRERIE = [
-    ("PDF.js (lettura PDF)", "pdfjs-dist", lambda: leggi("pdf/pdf.min.js", r'version="(\d+\.\d+\.\d+)"')),
+    ("PDF.js (lettura PDF)", "pdfjs-dist", lambda: leggi("pdf/pdf.min.mjs", r"pdfjsVersion = (\d+\.\d+\.\d+)")),
     ("pdf-lib (PDF)", "pdf-lib", lambda: "1.17.1"),
     ("OpenLayers (mappa)", "ol", lambda: leggi("ol/ol.js", r'"(10\.\d+\.\d+)"')),
     ("proj4 (coordinate)", "proj4", lambda: leggi("proj4/proj4.js", r'"(2\.\d+\.\d+)"')),
@@ -41,7 +41,7 @@ def aperture_pdf_senza_difesa():
     return brutte
 
 NOTE = {
-    "pdfjs-dist": "La falla nota (PDF costruito ad arte) si evita con isEvalSupported:false: controllato qui sotto in ogni punto dove l'app apre un PDF.",
+    "pdfjs-dist": "Dalla v425 PDF.js è alla 6.x (la falla della 3.x non c'è più); isEvalSupported:false resta in ogni punto dove l'app apre un PDF, per prudenza.",
     "xlsx": "Le correzioni (0.19.3 e successive) esistono solo sul sito di SheetJS, non su npm. Rischio solo con un file Excel costruito ad arte: i file si leggono sul telefono e non vanno online.",
 }
 

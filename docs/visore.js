@@ -8,7 +8,8 @@
   const PDF_DIR = () => new URL("vendor/pdf/", location.href).href;
   function caricaPdfjs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = PDF_DIR() + "pdf.min.js"; s.onload = () => { const L = window.pdfjsLib; if (!L) return ko(new Error("rete")); L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.js"; ok(L); }; s.onerror = () => ko(new Error("rete")); document.head.appendChild(s); });
+    // v425: PDF.js 6.x è un modulo (.mjs): si carica con import(); versione «legacy» per i telefoni meno recenti
+    return (window.__pdfjsP = window.__pdfjsP || import(PDF_DIR() + "pdf.min.mjs").then((L) => { L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.mjs"; window.pdfjsLib = L; return L; }).catch(() => { window.__pdfjsP = null; throw new Error("rete"); }));
   }
   function stile() {
     if (document.getElementById("vis-css")) return;
@@ -133,7 +134,7 @@
     msg("Apro il PDF…");
     try {
       const L = await caricaPdfjs(), data = new Uint8Array(await (blob || await (await fetch(src)).blob()).arrayBuffer());
-      const doc = await L.getDocument({ data, isEvalSupported: false }).promise; if (V !== io) return;
+      const doc = await L.getDocument({ data, wasmUrl: PDF_DIR() + "wasm/", isEvalSupported: false }).promise; if (V !== io) return;
       V.pdf = doc; V.coda = Promise.resolve(); const N = Math.min(doc.numPages, PAG_MAX);
       V.larg = Math.min(2000, Math.round(V.W * Math.min(2, window.devicePixelRatio || 1) * 1.5));
       for (let n = 1; n <= N; n++) { // riquadri della misura giusta, ancora vuoti

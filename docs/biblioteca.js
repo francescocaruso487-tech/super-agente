@@ -45,7 +45,7 @@
   // ---------- lettura dei file ----------
   const PDF_DIR = () => new URL("vendor/pdf/", location.href).href, OCR_DIR = () => new URL("vendor/ocr/", location.href).href;
   const script = (src, nome) => window[nome] ? Promise.resolve(window[nome]) : new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = () => (window[nome] ? ok(window[nome]) : ko(new Error("libreria non caricata"))); s.onerror = () => ko(new Error("libreria non raggiungibile")); document.head.appendChild(s); });
-  async function pdfjs() { const L = await script(PDF_DIR() + "pdf.min.js", "pdfjsLib"); L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.js"; return L; }
+  async function pdfjs() { if (window.pdfjsLib) return window.pdfjsLib; const L = await (window.__pdfjsP = window.__pdfjsP || import(PDF_DIR() + "pdf.min.mjs").catch((e) => { window.__pdfjsP = null; throw e; })); L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.mjs"; window.pdfjsLib = L; return L; } // v425: PDF.js 6.x è un modulo
   function testoPagina(tc) {
     let out = "", y = null;
     tc.items.forEach((it) => { const yy = it.transform ? Math.round(it.transform[5]) : y; if (y !== null && Math.abs(yy - y) > 3) out += "\n"; else if (out && !/\s$/.test(out) && it.str && !/^\s/.test(it.str)) out += " "; out += it.str || ""; y = yy; });
@@ -53,7 +53,7 @@
   }
   // pagine scansionate: un solo lettore Tesseract per tutto il documento, max 60 pagine
   async function leggiPDF(file, stato) {
-    const L = await pdfjs(), doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, disableFontFace: true }).promise;
+    const L = await pdfjs(), doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), wasmUrl: PDF_DIR() + "wasm/", isEvalSupported: false, disableFontFace: true }).promise;
     const pag = []; let ocrW = null, ocrN = 0;
     try {
       for (let n = 1; n <= doc.numPages; n++) {

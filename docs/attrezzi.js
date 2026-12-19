@@ -176,7 +176,8 @@ window.creaAttrezzi = function (S) {
   const PDF_DIR = () => new URL("vendor/pdf/", location.href).href;
   function caricaPdfjs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = PDF_DIR() + "pdf.min.js"; s.onload = () => { const L = window.pdfjsLib; if (!L) return ko(new Error("rete")); L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.js"; ok(L); }; s.onerror = () => ko(new Error("rete")); document.head.appendChild(s); });
+    // v425: PDF.js 6.x è un modulo (.mjs): si carica con import(); versione «legacy» per i telefoni meno recenti
+    return (window.__pdfjsP = window.__pdfjsP || import(PDF_DIR() + "pdf.min.mjs").then((L) => { L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.mjs"; window.pdfjsLib = L; return L; }).catch(() => { window.__pdfjsP = null; throw new Error("rete"); }));
   }
   async function testoPDF(doc) {
     let out = "";
@@ -188,7 +189,7 @@ window.creaAttrezzi = function (S) {
   async function leggiPDF(file, pid) {
     A.ocr = { stato: "Apro il PDF…", pid }; aggiorna();
     try {
-      const L = await caricaPdfjs(), doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, disableFontFace: true }).promise;
+      const L = await caricaPdfjs(), doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), wasmUrl: PDF_DIR() + "wasm/", isEvalSupported: false, disableFontFace: true }).promise;
       let testo = await testoPDF(doc);
       if (testo.replace(/\s/g, "").length < 40) {
         A.ocr.stato = "Il PDF è una scansione: leggo la prima pagina…"; aggiorna();
@@ -237,7 +238,7 @@ window.creaAttrezzi = function (S) {
   // 📂 v203: testo di un documento del Faldone, letto sul telefono (PDF: testo vero, se è una scansione la prima pagina con l'OCR)
   async function testoDi(blob, mime) {
     if (/pdf/.test(mime || "")) {
-      const L = await caricaPdfjs(), doc = await L.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false, disableFontFace: true }).promise;
+      const L = await caricaPdfjs(), doc = await L.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), wasmUrl: PDF_DIR() + "wasm/", isEvalSupported: false, disableFontFace: true }).promise;
       let t = await testoPDF(doc);
       if (t.replace(/\s/g, "").length < 40) { const pg = await doc.getPage(1), vp = pg.getViewport({ scale: 2 }), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; t = await ocrBlob(await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9))); }
       return t;

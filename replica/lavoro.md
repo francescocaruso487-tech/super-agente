@@ -1567,3 +1567,6 @@ v423: l'Ufficio sempre acceso tornava rosso: il Worker ora segna subito il batti
 
 ## v424 — 18/12/2026 — Tutto in italiano: errori, IA e anteprime
 v424: verifica completa della lingua. Nuovo italiano.js: errori di browser e servizi (rete, limiti, chiavi, timeout) mostrati in italiano in tutta l'app; regola «rispondi solo in italiano, traduci le fonti» a tutte le IA (anche nel Worker); anteprime in inglese non mostrate; errori delle sentinelle in italiano. PONTE_CODICE rigenerato. Prova tutto_italiano.py; suite completa 246/246. Revisione separata non fatta.
+
+## v425 — 18/12/2026 — Librerie aggiornate: PDF.js, voce e IA sul telefono
+v425: PDF.js 6.5 (modulo, via import; la falla vecchia non c'è più), ONNX Runtime 1.31 per la voce Piper (solo WebAssembly), wllama 4.1. Nuova prova librerie_nuove.py (PDF vero letto, modello ONNX eseguito). Prove sui PDF, voce, Biblioteca, modelli locali verdi. Revisione separata non fatta.
