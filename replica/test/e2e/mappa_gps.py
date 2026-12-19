@@ -45,6 +45,8 @@ with sync_playwright() as p:
     ev("(()=>{const e=new Event('deviceorientationabsolute');e.alpha=270;e.absolute=true;window.dispatchEvent(e)})()"); pg.wait_for_timeout(400)
     n1=ev("Mappa._io()"); print("cono di direzione:", n0, "→", n1, "elementi sul puntino")
     assert n1==n0+1, "dopo la bussola compare il cono accanto al puntino"
+    ev("localStorage.setItem('mappa_cono','false');Mappa.ridisegnaIo()"); pg.wait_for_timeout(200); assert ev("Mappa._io()")==n0, "con «cono» spento resta solo il puntino"
+    ev("localStorage.removeItem('mappa_cono');Mappa.ridisegnaIo()"); pg.wait_for_timeout(200); assert ev("Mappa._io()")==n0+1, "riacceso torna il cono"; print("cono acceso/spento: ok")
     print("rischio:", ev("document.querySelector('#mp-ris')?.innerText"))
     print("chips:", ev("[...document.querySelectorAll('.mp-strati .chip')].map(x=>x.innerText).join(' | ')"))
     c('[data-mp-strato=sat]'); c('[data-mp-strato=rischio]'); pg.wait_for_timeout(1200)

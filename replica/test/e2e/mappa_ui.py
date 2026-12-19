@@ -22,6 +22,9 @@ with sync_playwright() as p:
     pg.click("[data-mu-x]")
     pg.click("[data-mu-b=strati]"); pg.wait_for_selector("#mu-ov .mu-g")
     ok(pg.locator("#mu-ov .mu-g").count() >= 4, "strati a gruppi")
+    ok(pg.locator("#mu-ov [data-mu-cono]").count() == 1, "negli Strati c'è sempre l'interruttore «Cono di direzione»")
+    pg.click("[data-mu-cono]"); pg.wait_for_timeout(200); ok(pg.evaluate("localStorage.getItem('mappa_cono')") == "false", "e si ricorda da spento")
+    pg.click("[data-mu-cono]"); pg.wait_for_timeout(200); ok(pg.evaluate("localStorage.getItem('mappa_cono')") == "true", "e da acceso")
     box = pg.locator("#mu-ov .mu-box").bounding_box(); cx = box["x"] + box["width"] / 2
     ok(abs(cx - 206) < 8, "il foglio è centrato")
     sw = pg.locator("[data-mu-sw=fogli]"); prima = sw.get_attribute("aria-checked")

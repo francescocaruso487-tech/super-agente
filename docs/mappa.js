@@ -695,7 +695,7 @@
     cerchio.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: "rgba(37,99,235,.12)" }), stroke: new ol.style.Stroke({ color: "rgba(37,99,235,.5)", width: 1 }) }));
     const pt = new ol.Feature(new ol.geom.Point(c)); pt.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 8, fill: new ol.style.Fill({ color: "#2563eb" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }) }) }));
     src.addFeatures([cerchio, pt]);
-    if (dirG != null) { // cono largo 60°, lungo circa 90 punti dello schermo (si adatta allo zoom)
+    if (dirG != null && ls.get("mappa_cono", true)) { // cono largo 60°, lungo circa 90 punti dello schermo (si adatta allo zoom)
       const res = map.getView().getResolution() || 1, r = 90 * res, a0 = dirG - 30, pts = [c];
       for (let k = 0; k <= 12; k++) { const a = (a0 + k * 5) * Math.PI / 180; pts.push([c[0] + Math.sin(a) * r, c[1] + Math.cos(a) * r]); }
       pts.push(c); const cono = new ol.Feature(new ol.geom.Polygon([pts]));
@@ -1030,7 +1030,7 @@
 
   // tasto indietro del telefono: prima chiude il pannello delle informazioni, poi la mappa
   MP.indietro = () => chiudiInfo() || deseleziona() || chiudi();
-  Object.assign(MP, { _io: () => (G.S.io ? G.S.io.getSource().getFeatures().length : 0), deseleziona, particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
+  Object.assign(MP, { ridisegnaIo: () => disegnaIo(), _io: () => (G.S.io ? G.S.io.getSource().getFeatures().length : 0), deseleziona, particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
   MP.zoneOffline = { elenco: zoneOff, conf: OFFC, setConf: (c) => ls.put("mappa_off_conf", Object.assign(OFFC(), c)), togli: togliZonaOff, urls: urlsZona };
   MP._map = () => map; MP._schedaTer = schedaTer; // per le prove automatiche
   window.Mappa = MP;

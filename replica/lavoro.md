@@ -1660,3 +1660,6 @@ Il tocco lungo sulla mappa ha la scelta «Profilo di mappa» con il nome del pro
 
 ## v455 — 18/12/2026 — mappa: catasto più leggero e cono di direzione
 Mappa a risoluzione massima 1,5× (catasto di un quarto dei punti), connessione anticipata all'Agenzia delle Entrate, avviso di caricamento/errore del catasto, cono di direzione dalla bussola accanto a «Dove sono». Prove mappa_gps, mappa, mappa_ui verdi. Senza revisione-separata.
+
+## v456 — 18/12/2026 — mappa: cono di direzione acceso e spento dagli Strati
+Interruttore «Cono di direzione» sempre presente negli Strati (gruppo Dove sono), ricordato tra le aperture. Prove mappa_gps e mappa_ui verdi. Senza revisione-separata.

@@ -652,3 +652,6 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - Causa probabile della lentezza (non verificabile dal container, host AdE bloccato): sul S25 lo schermo è 3,4× e l'immagine del catasto veniva chiesta a oltre 3 milioni di punti a ogni spostamento. Ora la mappa usa al massimo 1,5× (circa un quarto dei punti), con connessione anticipata al servizio (`preconnect`), e un avviso «⏳ Carico il catasto…» / «Il servizio del catasto non risponde» (rosso) invece del silenzio.
 - NON risolto/da sapere: il servizio AdE ha solo particelle, fabbricati, fogli, acque e strade (niente livello dei subalterni: si vedono in visura/elaborato planimetrico). Se un singolo strato (es. solo fogli) resta vuoto, può essere un limite di scala del servizio: da vedere dal telefono. Un passaggio a tasselli (TileWMS) richiede di sapere se il servizio accetta EPSG:3857: non verificato.
 - Cono di direzione: in «Dove sono» la bussola del telefono disegna un cono di 60° accanto al puntino blu (si adatta allo zoom, media per non tremare). Prova mappa_gps.
+
+## v456 (19/12 sera) — cono di direzione acceso/spento dagli Strati
+- Scelta di Francesco (21:27): il cono si attiva e disattiva dal pannello «Strati» (gruppo «Dove sono», sempre presente, acceso di base, ricordato in `mappa_cono`; «Resetta la mappa» lo riaccende). Prove mappa_ui, mappa_gps.

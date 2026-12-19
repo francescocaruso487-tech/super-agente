@@ -56,7 +56,7 @@
     return GRUPPI.map((g) => {
       const K = g.k.filter(chip); if (!K.length) return "";
       return `<div class="mu-g"><b>${esc(g.n)}</b>${g.id === "base" ? baseHtml() : ""}${K.map(riga).join("")}${g.num ? `<div class="mu-r"><span>Numero e graffa della particella</span><button class="mu-sw${num ? " on" : ""}" role="switch" aria-checked="${num}" aria-label="Numero della particella" data-mu-num></button></div>` : ""}${g.opa ? `<label class="mu-op">${esc(g.opaN)} <input type="range" min="10" max="100" step="5" value="${Math.round(o[g.opa] * 100)}" data-mu-opa="${g.opa}" aria-label="${esc(g.opaN)}"><output>${Math.round(o[g.opa] * 100)}%</output></label>` : ""}</div>`;
-    }).join("") + `<div class="mu-g"><button class="mini" data-mu-reset>Resetta la mappa</button><small class="ass-nota">Spegne tutti gli strati, rimette trasparenze e numeri come all'inizio e riporta il nord in alto.</small></div>`;
+    }).join("") + `<div class="mu-g"><b>Dove sono</b><div class="mu-r"><span>Cono di direzione (dove guarda il telefono)</span><button class="mu-sw${J("mappa_cono", true) ? " on" : ""}" role="switch" aria-checked="${J("mappa_cono", true)}" aria-label="Cono di direzione" data-mu-cono></button></div></div><div class="mu-g"><button class="mini" data-mu-reset>Resetta la mappa</button><small class="ass-nota">Spegne tutti gli strati, rimette trasparenze e numeri come all'inizio e riporta il nord in alto.</small></div>`;
   }
   function corpoAttrezzi() {
     const nuovi = [...(window.MappaAttrezzi ? window.MappaAttrezzi.ATTREZZI : []), ...(window.MappaGesti ? window.MappaGesti.ATTREZZI : []), ...(window.MappaMia ? window.MappaMia.ATTREZZI : []), ...(window.MappaStrumenti ? window.MappaStrumenti.ATTREZZI : []), ...(window.MappaCatasto ? window.MappaCatasto.ATTREZZI : [])].map(([k, n, d]) => `<button class="mu-t" data-mu-fn="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("");
@@ -75,7 +75,7 @@
   function ridisegna() { const c = $("#mu-ov [data-mu-c]"); if (c) c.innerHTML = S.aperto === "strati" ? corpoStrati() : corpoAttrezzi(); }
   function reset() {
     document.querySelectorAll("#mappa-sheet [data-mp-strato].on").forEach((c) => c.click());
-    W("mappa_opa", {}); W("mappa_num", true); W("mappa_base", "osm"); W("mappa_nomi", false); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); applicaTutteOpa(); const a = api(); if (a && a.aggiorna) a.aggiorna();
+    W("mappa_opa", {}); W("mappa_cono", true); W("mappa_num", true); W("mappa_base", "osm"); W("mappa_nomi", false); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); applicaTutteOpa(); const a = api(); if (a && a.aggiorna) a.aggiorna();
     const m = a && a.map && a.map(); if (m) m.getView().setRotation(0);
   }
   function striscia() {
@@ -133,6 +133,7 @@
     if (!b("#mu-ov")) return;
     if (b("[data-mu-x]") || e.target.id === "mu-ov") { chiudi(); return; }
     const bs = b("[data-mu-base]"); if (bs) { W("mappa_base", bs.dataset.muBase); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); ridisegna(); return; }
+    if (b("[data-mu-cono]")) { W("mappa_cono", !J("mappa_cono", true)); if (window.Mappa && window.Mappa.ridisegnaIo) window.Mappa.ridisegnaIo(); ridisegna(); return; }
     if (b("[data-mu-nomi]")) { W("mappa_nomi", !J("mappa_nomi", false)); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); ridisegna(); return; }
     const sw = b("[data-mu-sw]"); if (sw) { if (window.MappaGesti) window.MappaGesti.vibra(8); interruttore(sw.dataset.muSw); setTimeout(() => { ridisegna(); striscia(); if (window.MappaAttrezzi) window.MappaAttrezzi.base(); }, 60); return; }
     if (b("[data-mu-num]")) { W("mappa_num", !J("mappa_num", true)); const a = api(); if (a && a.aggiorna) a.aggiorna(); ridisegna(); return; }
