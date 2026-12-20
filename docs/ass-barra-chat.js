@@ -133,6 +133,22 @@ window.AssBarraChat = (ctx) => {
     t = t.replace(/\bIT\s?\d{2}\s?[A-Z]\s?(?:\d\s?){10}(?:[0-9A-Z]\s?){12}\b/g, "[IBAN]").replace(/[\w.+-]+@[\w-]+\.[a-z]{2,6}/gi, "[email]").replace(/(?:\+?39\s?)?3\d{2}[\s.]?\d{3}[\s.]?\d{3,4}/g, "[telefono]");
     return t;
   }
+  // v457 («Guarda questa schermata»): maschera pensata per un testo che non appartiene a una sola pratica:
+  // prima la maschera di sempre, poi OGNI cliente della rubrica (nome, parole del nome, CF, telefono, email, indirizzo) e gli indirizzi degli immobili delle pratiche
+  window.assMascheraTutto = (testo) => {
+    let t = maschera(testo, null);
+    const sost = (val, seg) => { const v = String(val || "").trim(); if (v.length > 3) t = t.split(v).join(seg); };
+    const fresco = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }; // le liste in memoria possono essere vecchie (eliminazioni): si rileggono
+    const clienti = [...fresco("ass_clienti"), ...(CL || [])], pratiche = [...fresco("ass_pratiche"), ...(PR || [])];
+    clienti.forEach((c) => {
+      sost(c.nome, "[cliente]"); sost(c.cf, "[codice fiscale]"); sost(c.tel, "[telefono]"); sost(c.email, "[email]"); sost(c.indirizzo, "[indirizzo]");
+      String(c.nome || "").split(/\s+/).filter((w) => w.length > 2).forEach((w) => { t = t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "giu"), "[nome]"); });
+    });
+    pratiche.forEach((p) => sost(((p || {}).imm || {}).indirizzo, "[indirizzo]"));
+    return t.replace(/\b(?:via|viale|piazza|corso|largo|vico|strada|contrada|c\.da|loc\.)\s+[A-Za-zÀ-ÿ'.\s]{2,40}?,?\s*(?:n\.?\s*)?\d{1,4}[a-z]?\b/gi, "[indirizzo]")
+      .replace(/(?<!\d)0\d{1,3}[\s./-]?\d{5,8}(?!\d)/g, "[telefono]")
+      .replace(/\b[A-Za-z0-9_-]{32,}\b/g, "[chiave]");
+  };
   // ---------- nuove competenze da imparare (app, software, portali, procedure) ----------
   const RE_NUOVO = /\b(nuov[aoie]|lanciat[aoie]|disponibile|al via|arriva|debutta|online)\s.{0,50}?(app|applicazione|software|piattaforma|portale|servizio (?:online|telematico)|procedura telematica|modulistica|funzionalità|versione)(?![a-z])|\b(app|software|piattaforma|portale)\s.{0,30}?(nuov[aoie]|aggiornat[aoie])(?![a-z])/i;
   const IMPARATE = ["f73d788d939dd61a", "a09b29089c2e39d2", "47c4f87a8c24cd6d", "5e6a29cfb059391c", "c06fd3d3cf8b0803", "ccbeb7e4c7adbff9", "2749beaffe2517fb", "65f910a5d6e371f5", "1bd15b038e48bba7", "a1913dfcac4daa8f", "26a4a917d1a1dda2"];

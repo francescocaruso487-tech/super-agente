@@ -18,7 +18,7 @@
     "data-ui=calcoli": "calcoli calcolatori imu iva mutuo detrazioni", "data-famiglia": "famiglia persona scadenze spese viaggi", "data-finprof": "finanza investimenti risparmio profilo", "data-ui=gare": "gare appalti bandi",
     "data-regole": "regole se allora avvisi automatici", "data-missioni": "missioni obiettivi", "data-incarichi": "incarichi tecnici squadra orchestra", "data-registro": "registro attività diario",
     "data-gestoreia": "ia telefono modelli locali gemma qwen scarica", "data-notifiche": "notifiche telegram avvisi silenzio", "data-monitor": "monitor batteria memoria", "data-diagnosi": "diagnosi problemi salute app", "data-catalogo": "catalogo strumenti chiavi", "data-radar": "radar repo novità tecnologie",
-    "data-umore": "umore notizie mercato", "data-aspetto": "aspetto tema colori grafica icone", "data-ui=backup": "backup copia sicurezza", "data-cassaforte": "cassaforte chiavi cifrate"
+    "data-guarda": "guarda schermata occhio leggi cosa vedo spiega questa pagina chiedi al tecnico voce parlare microfono joyride", "data-umore": "umore notizie mercato", "data-aspetto": "aspetto tema colori grafica icone", "data-ui=backup": "backup copia sicurezza", "data-cassaforte": "cassaforte chiavi cifrate"
   };
   const TAB = [["home", "Home", "la tua giornata, i widget"], ["novita", "Notizie", "rassegna e novità normative"], ["studio", "Studio", "pratiche, clienti e tecnici"], ["archivio", "Cerca", "cerca in tutta l'app"], ["altro", "Altro", "tutte le funzioni per area"]];
   const icoTab = { home: "home", novita: "newspaper", studio: "briefcase", archivio: "search", altro: "layout-grid" };

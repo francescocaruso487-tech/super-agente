@@ -17,6 +17,7 @@
     ["layout", () => { if (!$("#ly-ov")) return false; if (window.Layout) window.Layout.chiudi(false); else $("#ly-ov").remove(); return true; }],
     ["schermate", () => { if (!$("#sm-ov")) return false; if (window.Schermate && window.Schermate.chiudi) window.Schermate.chiudi(false); if ($("#sm-ov")) $("#sm-ov").remove(); return true; }],
     ["personalizza", () => { if (!$("#asp-ov")) return false; if (window.Aspetto) window.Aspetto.chiudi(); else $("#asp-ov").remove(); return true; }],
+    ["guarda", () => { if (!$("#guarda-ov")) return false; if (window.Guarda) window.Guarda.chiudi(); else $("#guarda-ov").remove(); return true; }],
     ["notifiche", () => { if (!$("#nt-ov")) return false; if (window.Notifiche && window.Notifiche.chiudi) window.Notifiche.chiudi(); if ($("#nt-ov")) $("#nt-ov").remove(); return true; }],
   ];
   // pannelli nuovi con id «…-ov» non elencati sopra (e non già gestiti da app.js come .sk-ov): si chiudono col loro tasto ✕ oppure si tolgono

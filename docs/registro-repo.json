@@ -2,6 +2,17 @@
  "_nota": "Registro delle repo gestite insieme a Claude (lo scrive Claude a ogni valutazione: l'app lo legge da sola, niente da ricopiare). voci = già nell'app (stato inserita|parziale; tipo codice|idea|dati; npm = pacchetto per controllare la versione in docs/data/audit-librerie.json). scartate = decise insieme in chat (non tornano più tra le nuove). valutate = lette da Claude, in attesa di una scelta. in_arrivo = idee approvate da fare.",
  "voci": [
   {
+   "id": "joyride",
+   "nome": "Guarda questa schermata (da Joyride)",
+   "uso": "Un tasto rotondo su ogni schermata: il tecnico legge il testo che hai davanti (nomi e dati dei clienti coperti) e ti risponde, anche a voce con la pressione lunga",
+   "tipo": "idea",
+   "stato": "parziale",
+   "parte": "Solo l'idea di un assistente che guarda lo schermo e ascolta; nessun codice copiato, niente OpenAI, niente app a parte",
+   "repo": "fundotinc/joyride",
+   "licenza": "MIT",
+   "da": "v457"
+  },
+  {
    "id": "pdfjs",
    "nome": "PDF.js",
    "uso": "Legge i PDF (Biblioteca, scanner, visore)",

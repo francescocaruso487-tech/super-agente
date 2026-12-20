@@ -655,3 +655,8 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## v456 (19/12 sera) — cono di direzione acceso/spento dagli Strati
 - Scelta di Francesco (21:27): il cono si attiva e disattiva dal pannello «Strati» (gruppo «Dove sono», sempre presente, acceso di base, ricordato in `mappa_cono`; «Resetta la mappa» lo riaccende). Prove mappa_ui, mappa_gps.
+
+## v457 (20/12) — Guarda questa schermata (idea da Joyride)
+- FATTO v457: tasto rotondo + pannello `docs/guarda.js`; legge il testo della schermata (dati personali coperti prima dell'invio), risponde con le IA di sempre, pressione lunga = domanda a voce e risposta letta. Prova `e2e/guarda.py`. Fonte: fundotinc/joyride (solo idea, MIT).
+- DA FARE (se Francesco vuole): leggere anche mappe e foto della schermata (servirebbe un'IA che vede le immagini, con volti e nomi da coprire); widget Home e collegamenti per la funzione; guida a voce passo-passo su un procedimento (stile «Joy») come passo successivo.
+- Scartato: installare Joyride o usare account ChatGPT (manda schermo e microfono a OpenAI: contro la regola 4).
