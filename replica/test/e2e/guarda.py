@@ -5,7 +5,7 @@ CL = [{"id": "c1", "tipo": "privato", "nome": "Mario Rossi", "cf": "RSSMRA80A01F
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get("PW_CHROMIUM") or None, args=["--no-sandbox"])
     c = b.new_context(viewport={"width": 412, "height": 915}, service_workers="block"); err = []
-    c.add_init_script("localStorage.setItem('bib_auto','0'); localStorage.setItem('ass_clienti', %s);" % json.dumps(json.dumps(CL)))
+    c.add_init_script("localStorage.setItem('bib_auto','0'); localStorage.setItem('guarda_mani','0'); localStorage.setItem('ass_clienti', %s);" % json.dumps(json.dumps(CL)))
     p = c.new_page(); p.on("pageerror", lambda e: err.append(str(e)))
     p.goto("http://localhost:8957/"); p.wait_for_timeout(1800)
     # IA, voce e microfono finti: la voce finta avvisa inizio e fine come un telefono vero; il microfono finto si pilota dalla prova

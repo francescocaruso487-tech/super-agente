@@ -2138,3 +2138,5 @@ body.gd-aperto #gd-fab{display:none}
 #gd-bolla small{display:block;color:var(--mute);margin-bottom:5px}
 #gd-bolla .gd-b-t{white-space:pre-wrap;font-size:calc(16px*var(--ts,1))}
 #gd-bolla .gd-b-a{margin-top:5px;color:var(--mute)}
+#guarda-ov .gd-reg{margin:8px 0;padding-left:21px;font-size:calc(13px*var(--ts,1));color:var(--mute)}
+#gd-bolla{pointer-events:none}

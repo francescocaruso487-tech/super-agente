@@ -16,6 +16,7 @@
   const S = { prev: "home", cat: null, domanda: "", risposta: "", err: "", stato: "", rec: null, parla: false, tok: 0, tokV: 0, tokA: 0, attivo: false, sr: null, sil: 0, b: null, avviso: "" };
   const fabOn = () => lg("guarda_fab", "1") !== "0";
   const vocOn = () => lg("guarda_voce", "1") !== "0";
+  const maniOn = () => lg("guarda_mani", "1") !== "0";
   // ---- ricordo l'ultima schermata «vera» (non Altro), per poterci tornare dalla riga di Altro ----
   const tabOra = () => document.body.dataset.tab || "home";
   const nota = () => { const t = tabOra(); if (t !== "altro") S.prev = t; };
@@ -42,6 +43,10 @@
     const q = (cat ? `Sto guardando una schermata dell'app dello studio («${cat.nome}»). Ecco il testo che compare, con i dati personali già sostituiti da segnaposto:\n"""\n${cat.sicuro}\n"""\n` : "") +
       (dom || "Spiegami cosa sto guardando e dimmi cosa devo controllare o fare adesso.") +
       `\nRispondi in italiano semplice e breve (${corto ? "al massimo 5 frasi, parlato, senza elenchi né simboli" : "al massimo 8 righe, niente tabelle"}). Se serve qualcosa che si vede solo nelle immagini o nelle mappe, dimmelo.`;
+    return chiamaIA(q);
+  }
+  async function chiamaIA(q) {
+    if (typeof window.assRispondi !== "function") throw new Error("Lo Studio non è ancora pronto: aspetta un attimo e riprova.");
     let riservato = false; try { riservato = JSON.parse(lg("ass_riservato", "false")) === true; } catch (e) { /* valore strano: non riservato */ }
     const r = await window.assRispondi(q, riservato ? { senzaStoria: true, chatD: true } : { senzaStoria: true }); // «riservato» = risponde solo l'IA del telefono, niente online
     return String((r && r.testo) || r || "").trim() || "Nessuna risposta: riprova tra poco.";
@@ -121,12 +126,13 @@
   function segnaFab() { const b = $("#gd-fab"); if (!b) return; b.classList.toggle("gd-on", S.attivo); b.setAttribute("aria-pressed", S.attivo ? "true" : "false"); }
   function fermaAscolto() { const r = S.sr; S.sr = null; if (r) { r.onend = null; r.onresult = null; r.onerror = null; try { r.abort ? r.abort() : r.stop(); } catch (e) { /* già fermo */ } } }
   function spegni(msg) {
-    S.attivo = false; S.tokA++; fermaAscolto(); ferma(); segnaFab();
+    S.attivo = false; S.tokA++; fermaAscolto(); ferma(); segnaFab(); if (window.GuardaMani) window.GuardaMani.azzera();
     if (msg) { const m = { fase: "", testo: msg, avviso: "" }; S.b = m; bollaDisegna(); setTimeout(() => { if (!S.attivo && S.b === m) { S.b = null; bollaDisegna(); } }, 5000); } else { S.b = null; bollaDisegna(); }
   }
   function attiva() {
     if (!SR()) { apri(); S.err = "Il microfono per parlare non è disponibile qui: scrivi la domanda nel riquadro."; ridisegna(); return; }
     if ($("#guarda-ov")) chiudi();
+    if (window.GuardaMani) window.GuardaMani.azzera();
     S.attivo = true; S.sil = 0; S.ultima = ""; segnaFab(); ascoltaTurno();
   }
   function ascoltaTurno() {
@@ -151,8 +157,10 @@
     try {
       const cat = catturaTesto(); cat.sicuro = maschera(cat.testo); const dom = maschera(t);
       if (cat.sicuro == null || dom == null) throw new Error("Non riesco a coprire i dati personali, quindi non invio niente");
-      const testo = await domandaIA(dom, cat, true); if (tk !== S.tokA || !S.attivo) return;
-      S.ultima = ""; const leggibile = testo.replace(/^_?ℹ️.*$/gm, "").replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim();
+      let testo, leggibile;
+      if (maniOn() && window.GuardaMani) { const r = await window.GuardaMani.turno(t, dom, cat, chiamaIA); testo = r.parla; leggibile = (r.testo || r.parla).replace(/\*\*/g, "").trim(); }
+      else { testo = await domandaIA(dom, cat, true); leggibile = testo.replace(/^_?ℹ️.*$/gm, "").replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim(); }
+      if (tk !== S.tokA || !S.attivo) return; S.ultima = "";
       S.ultima = leggibile; if (vocOn()) { mostra("Rispondo a voce", leggibile); await parlaTesto(testo); if (tk !== S.tokA || !S.attivo) return; mostra("", leggibile, S.avviso); } else mostra("", leggibile);
       setTimeout(() => { if (tk === S.tokA && S.attivo) ascoltaTurno(); }, 500);
     } catch (e) { if (tk !== S.tokA || !S.attivo) return; spegni(/dati personali/.test(String(e && e.message)) ? e.message + "." : messaggioErrore(e)); }
@@ -168,6 +176,10 @@
     let o = $("#guarda-ov"); if (!o) { o = document.createElement("div"); o.id = "guarda-ov"; o.className = "sk-ov"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Guarda questa schermata"); document.body.appendChild(o); }
     document.body.classList.add("gd-aperto"); ridisegna();
   }
+  function registroHtml() {
+    const R = window.GuardaMani ? window.GuardaMani.registro().slice(-8).reverse() : []; if (!R.length) return "";
+    return `<details class="gd-det"><summary>Cosa ha fatto il tecnico (${R.length})</summary><ul class="gd-reg">${R.map((x) => `<li>${esc(new Date(x.d).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }))} · ${esc(x.t)}</li>`).join("")}</ul>${window.GuardaMani.annullabili() ? `<button class="mini" data-gd-annulla>Annulla l'ultima cosa</button>` : ""}</details>`;
+  }
   function ridisegna() {
     const o = $("#guarda-ov"); if (!o) return; const c = S.cat;
     const ascolta = !!S.rec, occupato = S.stato === "pensa" || S.stato === "trascrivo";
@@ -180,7 +192,8 @@
       ${ascolta ? `<p class="gd-sc">Ti ascolto… parla e poi tocca «Ho finito».</p>` : ""}${S.err ? `<p class="gd-err">${esc(S.err)}</p>` : ""}${S.avviso ? `<p class="gd-err">${esc(S.avviso)}</p>` : ""}
       ${S.risposta ? `<div class="gd-ris"><div class="gd-testo">${esc(S.risposta.replace(/^_?ℹ️.*$/gm, "").replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim())}</div><div class="gd-az"><button class="mini" data-gd-leggi>${S.parla ? "Ferma la voce" : "Leggi a voce"}</button><button class="mini" data-gd-copia>Copia</button></div></div>` : ""}
       ${c && c.sicuro != null ? `<details class="gd-det"><summary>Cosa viene inviato</summary><pre>${esc(c.sicuro)}</pre></details>` : ""}
-      <div class="gd-imp"><label><input type="checkbox" data-gd-opt="voce"${vocOn() ? " checked" : ""}> Il tecnico risponde a voce</label><label><input type="checkbox" data-gd-opt="fab"${fabOn() ? " checked" : ""}> Tasto rotondo su ogni schermata</label></div></div>`;
+      ${registroHtml()}
+      <div class="gd-imp"><label><input type="checkbox" data-gd-opt="voce"${vocOn() ? " checked" : ""}> Il tecnico risponde a voce</label><label><input type="checkbox" data-gd-opt="mani"${maniOn() ? " checked" : ""}> Il tecnico può usare l'app al posto mio (le cose delicate le chiede a voce)</label><label><input type="checkbox" data-gd-opt="fab"${fabOn() ? " checked" : ""}> Tasto rotondo su ogni schermata</label></div></div>`;
     if (ascolta) { const q = $("#gd-q"); if (q) q.blur(); }
   }
   // ---- 7) tasto rotondo: tocco = accende/spegne il tecnico; pressione lunga = impostazioni ----
@@ -206,17 +219,18 @@
     if (t.closest("[data-gd-parla]")) { parla(); return; }
     if (t.closest("[data-gd-chiedi]")) { chiedi(); return; }
     if (t.closest("[data-gd-leggi]")) { if (S.parla) { ferma(); ridisegna(); } else leggi(); return; }
+    if (t.closest("[data-gd-annulla]")) { window.GuardaMani.annulla().then((m) => { S.err = m; ridisegna(); }); return; }
     if (t.closest("[data-gd-copia]")) { try { navigator.clipboard.writeText(S.risposta); S.err = ""; } catch (x) { S.err = "Non riesco a copiare: seleziona il testo a mano."; } ridisegna(); return; }
     if (t.closest("[data-gd-prima]")) { chiudi(); if (window.vaiTab) window.vaiTab(S.prev); setTimeout(() => apri(), 450); return; }
   });
   document.addEventListener("input", (e) => { if (e.target && e.target.id === "gd-q") S.domanda = e.target.value; });
   document.addEventListener("change", (e) => {
     const o = e.target && e.target.dataset && e.target.dataset.gdOpt; if (!o) return;
-    if (o === "voce") sc("guarda_voce", e.target.checked ? "1" : "0"); if (o === "fab") { sc("guarda_fab", e.target.checked ? "1" : "0"); fab(); }
+    if (o === "mani") sc("guarda_mani", e.target.checked ? "1" : "0"); if (o === "voce") sc("guarda_voce", e.target.checked ? "1" : "0"); if (o === "fab") { sc("guarda_fab", e.target.checked ? "1" : "0"); fab(); }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#guarda-ov")) chiudi(); });
   // a pagina nascosta il microfono non resta acceso
   document.addEventListener("visibilitychange", () => { if (document.hidden && S.attivo) spegni(); });
-  window.Guarda = { apri, chiudi, attiva, spegni, cattura: catturaTesto, maschera, stato: () => ({ ...S, rec: !!S.rec, sr: !!S.sr }), fab };
+  window.Guarda = { elemento: elementoSchermata, apri, chiudi, attiva, spegni, cattura: catturaTesto, maschera, stato: () => ({ ...S, rec: !!S.rec, sr: !!S.sr }), fab };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fab); else fab();
 })();

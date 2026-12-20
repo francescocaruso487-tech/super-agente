@@ -660,3 +660,7 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - FATTO v457: tasto rotondo + pannello `docs/guarda.js`; legge il testo della schermata (dati personali coperti prima dell'invio), risponde con le IA di sempre, pressione lunga = domanda a voce e risposta letta. Prova `e2e/guarda.py`. Fonte: fundotinc/joyride (solo idea, MIT).
 - DA FARE (se Francesco vuole): leggere anche mappe e foto della schermata (servirebbe un'IA che vede le immagini, con volti e nomi da coprire); widget Home e collegamenti per la funzione; guida a voce passo-passo su un procedimento (stile «Joy») come passo successivo.
 - Scartato: installare Joyride o usare account ChatGPT (manda schermo e microfono a OpenAI: contro la regola 4).
+
+## v459 (20/12) — il tecnico usa l'app a voce
+- FATTO v459: `docs/guarda-mani.js`: comandi a voce (scorrere, schede, funzioni, interruttori, menu, numeri), conferma a voce per le cose delicate (e la conferma dell'app non si salta), registro con annulla. Prova `e2e/guarda_mani.py`.
+- DA FARE (se Francesco vuole): scrivere nei campi di testo a dettatura anche dentro le pratiche (oggi chiede conferma); comandi per più passi lunghi con rileggere la schermata a ogni passo; usarlo anche con la tastiera (barra scritta) e non solo a voce.
