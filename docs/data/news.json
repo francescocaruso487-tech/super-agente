@@ -1,7 +1,27 @@
 {
- "aggiornato": "2026-12-20T01:50:19Z",
+ "aggiornato": "2026-12-20T02:07:22Z",
  "tassonomia": "14",
  "notizie": [
+  {
+   "id": "dcfd286d7e3a09ec",
+   "titolo": "UIA Golden Cubes Awards: i vincitori Gli esiti della fase nazionale",
+   "link": "https://www.awn.it/news/cnappc-informa/10040-uia-golden-cubes-awards-i-vincitori",
+   "fonte": "ord-arch-ce",
+   "fonte_nome": "Ordine Architetti Caserta",
+   "tipo": "ordine",
+   "aree": [
+    "altro"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": "Caserta",
+   "nicchia": "edilizia",
+   "prof": []
+  },
   {
    "id": "d6909c99371c4b60",
    "titolo": "UIA: Call for Projects Atlante degli ambienti di apprendimento Le candidature entro il 15 aprile",
@@ -15,7 +35,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": "Caserta",
@@ -35,7 +55,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": "Caserta",
@@ -55,7 +75,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "energia.prestazioni"
@@ -82,7 +102,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "hr.hr"
@@ -109,7 +129,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prevenzione.igiene",
@@ -142,7 +162,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "sicurezza.normativa",
@@ -173,7 +193,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "norme.uni"
@@ -198,7 +218,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -228,7 +248,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "casa_fisco.compravendita",
@@ -261,7 +281,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese_fisco.riscossione"
@@ -291,7 +311,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "dichiarazioni.730"
@@ -318,7 +338,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "dichiarazioni.730"
@@ -345,7 +365,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese_fisco.contabilita"
@@ -375,7 +395,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "formazione_cultura.scuola"
@@ -406,7 +426,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "bonus.bilancio"
@@ -437,7 +457,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese_fisco.forfettario"
@@ -466,7 +486,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -490,7 +510,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -515,7 +535,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "norme.ue"
@@ -544,7 +564,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "trasporti.logistica"
@@ -573,7 +593,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "management.finanza"
@@ -600,7 +620,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -620,7 +640,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -640,7 +660,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -660,7 +680,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -680,7 +700,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -701,7 +721,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -724,7 +744,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "economia_pol.manovra"
@@ -747,7 +767,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "economia_pol.manovra"
@@ -770,7 +790,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.istituzioni"
@@ -793,7 +813,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -816,7 +836,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -838,7 +858,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -860,7 +880,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -881,7 +901,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti",
@@ -905,7 +925,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -928,7 +948,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -951,7 +971,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "territorio.regioni"
@@ -974,7 +994,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "governo.quirinale",
@@ -998,7 +1018,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.elezioni"
@@ -1020,7 +1040,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "governo.quirinale"
@@ -1043,7 +1063,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1065,7 +1085,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1086,7 +1106,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1109,7 +1129,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti",
@@ -1133,7 +1153,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1156,7 +1176,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti",
@@ -1180,7 +1200,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1202,7 +1222,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1223,7 +1243,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1245,7 +1265,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1266,7 +1286,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1289,7 +1309,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1312,7 +1332,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti",
@@ -1336,7 +1356,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1359,7 +1379,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1382,7 +1402,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.istituzioni"
@@ -1404,7 +1424,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "governo.quirinale"
@@ -1427,7 +1447,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1450,7 +1470,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.istituzioni"
@@ -1472,7 +1492,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1492,7 +1512,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1513,7 +1533,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "governo.governo",
@@ -1537,7 +1557,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1560,7 +1580,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1583,7 +1603,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.economia_ue"
@@ -1605,7 +1625,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1626,7 +1646,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1649,7 +1669,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.economia_ue"
@@ -1672,7 +1692,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1695,7 +1715,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1718,7 +1738,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1741,7 +1761,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.elezioni"
@@ -1764,7 +1784,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1787,7 +1807,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1810,7 +1830,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1832,7 +1852,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1852,7 +1872,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1872,7 +1892,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1892,7 +1912,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1913,7 +1933,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.economia_ue"
@@ -1936,7 +1956,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -1958,7 +1978,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1979,7 +1999,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "offerte_auto.noleggio"
@@ -2002,7 +2022,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli",
@@ -2026,7 +2046,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2047,7 +2067,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "sicurezza_auto.richiami",
@@ -2071,7 +2091,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -2094,7 +2114,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2118,7 +2138,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2142,7 +2162,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2166,7 +2186,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "normativa_auto.zone"
@@ -2189,7 +2209,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "offerte_auto.sconti"
@@ -2211,7 +2231,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -2233,7 +2253,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -2255,7 +2275,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2276,7 +2296,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "mercato_auto.prezzi"
@@ -2299,7 +2319,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "tecnica_auto.motori",
@@ -2322,7 +2342,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2345,7 +2365,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli",
@@ -2369,7 +2389,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "tecnica_auto.motori",
@@ -2393,7 +2413,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "elettriche.ibride"
@@ -2416,7 +2436,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "sicurezza_auto.richiami"
@@ -2438,7 +2458,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2460,7 +2480,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "normativa_auto.codice"
@@ -2483,7 +2503,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "elettriche.incentivi"
@@ -2507,7 +2527,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "elettriche.ev"
@@ -2529,7 +2549,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2550,7 +2570,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.guide",
@@ -2574,7 +2594,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "elettriche.ev"
@@ -2596,7 +2616,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2619,7 +2639,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove",
@@ -2643,7 +2663,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove",
@@ -2667,7 +2687,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove",
@@ -2691,7 +2711,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.guide",
@@ -2715,7 +2735,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -2738,7 +2758,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2762,7 +2782,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -2785,7 +2805,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove",
@@ -2809,7 +2829,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove",
@@ -2833,7 +2853,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2857,7 +2877,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "tecnica_auto.motori",
@@ -2880,7 +2900,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -2902,7 +2922,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2922,7 +2942,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2945,7 +2965,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "incentivi_auto.bonus"
@@ -2968,7 +2988,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2991,7 +3011,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -3014,7 +3034,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "elettriche.ibride"
@@ -3037,7 +3057,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "tecnica_auto.motori",
@@ -3060,7 +3080,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -3083,7 +3103,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "normativa_auto.codice"
@@ -3105,7 +3125,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -3126,7 +3146,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -3150,7 +3170,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -3171,7 +3191,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "elettriche.ev"
@@ -3193,7 +3213,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -3214,7 +3234,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "tecnica_auto.motori"
@@ -3236,7 +3256,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -3258,34 +3278,10 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "2fc588659f20ef90",
-   "titolo": "Crossover 1000, la comparativa! Episodio 1 di 3: Kawasaki Versys 1100 o Yamaha Tracer 9 GT? [VIDEO]",
-   "link": "https://www.moto.it/premium/crossover-1000-la-comparativa-episodio-1-di-3-kawasaki-versys-1100-o-yamaha-tracer-9-gt-video.html",
-   "fonte": "a-moto",
-   "fonte_nome": "Moto e scooter (Moto.it, Motociclismo)",
-   "tipo": "stampa",
-   "aree": [
-    "moto",
-    "prove"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
-   "metodo": "scraping",
-   "sotto": [
-    "moto.novita",
-    "prove.prove"
    ],
    "luogo": null,
    "nicchia": "auto",
@@ -3304,7 +3300,51 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "2fc588659f20ef90",
+   "titolo": "Crossover 1000, la comparativa! Episodio 1 di 3: Kawasaki Versys 1100 o Yamaha Tracer 9 GT? [VIDEO]",
+   "link": "https://www.moto.it/premium/crossover-1000-la-comparativa-episodio-1-di-3-kawasaki-versys-1100-o-yamaha-tracer-9-gt-video.html",
+   "fonte": "a-moto",
+   "fonte_nome": "Moto e scooter (Moto.it, Motociclismo)",
+   "tipo": "stampa",
+   "aree": [
+    "moto",
+    "prove"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "scraping",
+   "sotto": [
+    "moto.novita",
+    "prove.prove"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "6fbef22eacbe47de",
+   "titolo": "Addio a Maurizio Mazzoni, l’enciclopedia vivente delle corse",
+   "link": "https://www.moto.it/news/maurizio-mazzoni-ci-ha-lasciato.html",
+   "fonte": "a-moto",
+   "fonte_nome": "Moto e scooter (Moto.it, Motociclismo)",
+   "tipo": "stampa",
+   "aree": [
+    "moto"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -3325,7 +3365,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp",
@@ -3349,7 +3389,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3372,7 +3412,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli",
@@ -3396,7 +3436,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -3419,7 +3459,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -3442,7 +3482,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -3465,7 +3505,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "normativa_auto.codice"
@@ -3487,7 +3527,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3509,7 +3549,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3531,7 +3571,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3553,7 +3593,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3575,7 +3615,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3598,7 +3638,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita",
@@ -3621,7 +3661,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -3644,7 +3684,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -3667,7 +3707,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -3690,7 +3730,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -3711,7 +3751,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -3733,7 +3773,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -3755,7 +3795,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -3777,7 +3817,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -3800,7 +3840,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -3823,7 +3863,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -3847,7 +3887,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -3869,7 +3909,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.altri"
@@ -3891,7 +3931,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.altri"
@@ -3913,7 +3953,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -3935,7 +3975,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -3958,7 +3998,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli",
@@ -3981,7 +4021,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -4004,7 +4044,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -4028,7 +4068,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -4051,7 +4091,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -4074,7 +4114,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp",
@@ -4097,7 +4137,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -4105,37 +4145,24 @@
    "prof": []
   },
   {
-   "id": "292a06b7b61a59a8",
-   "titolo": "Radon: sul sito dell’Iss una Faq con i principali dubbi, dall’effetto sulla salute a quando misurarne i livelli",
-   "link": "https://www.iss.it/-/radon26",
-   "fonte": "iss-prev",
-   "fonte_nome": "Istituto Superiore di Sanità: ambiente e salute",
-   "tipo": "ente",
+   "id": "907b7212c16c4f03",
+   "titolo": "Ballando con le stelle, vince la coppia Noemi Bocchi-Giovanni Pernice. Dopo l’infortunio il trionfo",
+   "link": "https://www.repubblica.it/spettacoli/tv-radio/2026/12/20/news/noemi_bocchi_vinto_ballando_con_le_stelle_infortunio-425812017/",
+   "fonte": "t-repubblica-tech",
+   "fonte_nome": "Repubblica Tecnologia",
+   "tipo": "stampa",
    "aree": [
-    "sicurezza",
-    "prevenzione"
+    "ai"
    ],
-   "normativa": true,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-20T01:50:19Z",
-   "metodo": "scraping",
-   "sotto": [
-    "sicurezza.specifici",
-    "prevenzione.rischi"
-   ],
+   "normativa": false,
+   "sintesi": "Serata lunghissima, seconda Aurora Ramazzotti. Critiche a Mariotto che avrebbe penalizzato Guerritore",
+   "pubblicata": "2026-12-20T01:32:58Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "rss",
+   "sotto": [],
    "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "cse",
-    "rspp",
-    "geometra",
-    "ingegnere",
-    "architetto",
-    "capocantiere",
-    "consulente_lavoro",
-    "chimico"
-   ]
+   "nicchia": "tech",
+   "prof": []
   },
   {
    "id": "c5619f82fad9938d",
@@ -4149,9 +4176,9 @@
     "smartphone"
    ],
    "normativa": false,
-   "sintesi": "Gli Apple AirPods Max 2 sono alcune delle cuffie più costose sul mercato e per molte persone valgono ogni centesimo.",
+   "sintesi": "Gli Apple AirPods Max 2 sono tra le cuffie più costose sul mercato e per molte persone valgono ogni centesimo.",
    "pubblicata": "2026-12-20T01:31:02Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4172,7 +4199,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": "2026-12-20T01:30:00Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "scraping",
    "sotto": [
     "comunicazione.design"
@@ -5122,6 +5149,38 @@
    "prof": []
   },
   {
+   "id": "34ac81ef3039352f",
+   "titolo": "Concorsi per laureati in Biotecnologie Industriali (LM-08) - Bandi e guide sulla partecipazione e la preparazione",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQZE40aVprZV9NUUZBelB4aDNIZ3BrZVZVQTdZOTRIN0ROanJjZmhybzlBaE5YSUI0dzFNTkk4NEhYNVJwcTJqYTZmbWJ1dDVSTDRXbV85QmtpOTFfSHBOMVkxem8zMmwwWGhIdGJ0MXIydHg5VFBpcGx2S0dnUUdMN1ExX1NkY1lsV1dB?oc=5",
+   "fonte": "pr-salute",
+   "fonte_nome": "Ministero della Salute, AIFA e ISS",
+   "tipo": "ufficiale",
+   "aree": [
+    "formazione_cultura",
+    "sanita"
+   ],
+   "normativa": true,
+   "sintesi": "Concorsi per laureati in Biotecnologie Industriali (LM-08) - Bandi e guide sulla partecipazione e la preparazione Concorsando.it",
+   "pubblicata": "2026-12-20T01:08:55Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "formazione_cultura.scuola"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "medico",
+    "odontoiatra",
+    "farmacista",
+    "psicologo",
+    "fisioterapista",
+    "infermiere",
+    "dietista",
+    "veterinario"
+   ]
+  },
+  {
    "id": "13a3d07983c2f4c4",
    "titolo": "Ballando con le Stelle, Noemi Bocchi e Giovanni Pernice vincono la 21esima edizione",
    "link": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNU1BQX3c5b01FUzlMeVlJdFBoMFNxR0ZJZExGMWN4OUg0NDlFWk9GdGhJWEJ4WVlMVHVzZkRySFRpWVFCbDJuaDdXdFFtMXFZSW1rY2xISV9DWDRuQXNQOWgySjRxbkswUldfRWdNYXEyWWJ6dGVtV0F2OFRGUXhrUC1QVGFEVEZabVgxV1pYZy02akFGakl3MGRPRjhmVE80MFA5aWdmX1JPMWpuVjFuY0VWWERZTTNVWEJoRUhMN3hTMFZQVE43UHhieF9LZ2dsZ0RZanNxdUlCcnhUaUdscjVuckpOMzFwNVpjYmFfcDlpVHPSAfgBQVVfeXFMTzdlamZvLXY1VjlmMDZrUENTdUJFVGFxV2dwbXh0ZTdZQV8zTjl6cVh0LVpfYlg3ai1Rb3NJcTVUYzl0Y2UzY28zaTg5WTk4Q0wwLUJwZGt5U0VRMVRFZUZXTG4yejRGYjBoX2xhUVlTaDYxQ211YXlVUFdJLXg5Zk5xMVVfbnQ4ZGtDbTRoeTRNeEg0Vm1xX1B6LXY2czNKaGdBc1k2N2tUYXFjZG9GbXFUZG1LS2FlQ3pkRVlxbmU1dnhJS2tGMUNFY3lRSnRaakxIUHNlSXJNTElTZG05cF9qLTBCVTE5elN2bnlKSVZJazhRVEZNbUg?oc=5",
@@ -5134,7 +5193,7 @@
    "normativa": false,
    "sintesi": "Ballando con le Stelle, Noemi Bocchi e Giovanni Pernice vincono la 21esima edizione RaiNews",
    "pubblicata": "2026-12-20T01:08:00Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -5867,6 +5926,30 @@
    ]
   },
   {
+   "id": "f287bf8fd5bcd2b9",
+   "titolo": "MG MGB Usata prezzo e caratteristiche tecniche - Auto Usate",
+   "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE9VMGxRU2lYV0plLVJVYUlyMFRIUlVDbWFlRkhtWkRLWm5zRU8tN1NDdXZSMWNES2MzaWFILUk1dlVmMFdZSzBRVzBvZU5yaEJqeW9zNElrMDAyTmp4LTBYcXR3S0dnRVdvTjRQb29CQk8zUQ?oc=5",
+   "fonte": "a-quattroruote",
+   "fonte_nome": "Quattroruote",
+   "tipo": "stampa",
+   "aree": [
+    "novita_auto",
+    "mercato_auto"
+   ],
+   "normativa": false,
+   "sintesi": "MG MGB Usata prezzo e caratteristiche tecniche - Auto Usate Quattroruote",
+   "pubblicata": "2026-12-20T00:55:15Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "novita_auto.marchi",
+    "mercato_auto.prezzi"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
    "id": "1600581c53de131c",
    "titolo": "Corso datore di lavoro : Accordi Stato-Regioni 2025: promuovere la sicurezza attraverso la formazione e il coinvolgimento Nuovo accordo stato regioni 2025 nuovi codici ateco corso parte base generale haccp prima seconda Corsi alimentaristi per Datori di L",
    "link": "https://news.google.com/rss/articles/CBMi0wJBVV95cUxPeV9rdkwwczBJc2dGNHBuUGpKdW1tY2NxZ0FIYnZoZDB2V1dTZDRmOXMzRnZVNXBmSFRCSTdqTzFnd3hITEhYRFpXaG1RbjJJQ0wwU0xyeWVBR3puYTM1MXU0UWRNck13V2V2OHEzc0tKVHVMR3ZxUlVnSzB1eG1pRk43NEhISTVPM0NEcWpNQktPQ0NjVDdsQWEtVS13Ym1uT3FkVndrN3dVb3RvSDBGbl9WNFB6aVE0c2dWSEJvWi1UNWNaQkhNdy1MV1FvU1dCZy1yS09KRjcxVVA3c281TVN0SzBjVEx0UWZiMmNpc2NtenAwU09ITUVnR3Vud2JjQnRSQk10a05wZ3FES3hyc2pEY01jb1E5ZHdxNS1CbG56dWZUWDFRTk1jVEJkRGZ6ZHdUMFp6TmViMWMxblJHUUNKdGlGSzFTd1dKZ3paNC01bG8?oc=5",
@@ -5916,7 +5999,7 @@
    "normativa": false,
    "sintesi": "Finale Ballando. quarta sfida: Il Tango di Aurora Ramazzotti e Nikita Perotti RaiNews",
    "pubblicata": "2026-12-20T00:40:00Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -6306,6 +6389,98 @@
    "visto": "2026-12-20T01:00:50Z",
    "metodo": "gnews",
    "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "8181c57f7f8fce30",
+   "titolo": "Mastella: “Trattative infinite pure nella prima Repubblica. Ma noi eravamo più bravi”",
+   "link": "https://www.repubblica.it/politica/2026/12/20/news/mastela_trattative_schlein_conte_intervista-425811503/?rss",
+   "fonte": "p-repubblica",
+   "fonte_nome": "la Repubblica Politica",
+   "tipo": "stampa",
+   "aree": [
+    "partiti",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "L’ex ministro centrista ricorda le dispute politiche tra Dc e Psi. “Volevamo sciogliere i nodi. Oggi non vedo la stessa volontà”",
+   "pubblicata": "2026-12-20T00:00:00Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "partiti.elezioni",
+    "governo.governo"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "abcfdc91d8c943a6",
+   "titolo": "Sconto sui libri digitali, l’intesa FdI-Berlusconi varrà solo alle superiori",
+   "link": "https://www.repubblica.it/politica/2026/12/20/news/libri_digitali_intesa_fdi_berlusconi_superiori-425811342/?rss",
+   "fonte": "p-repubblica",
+   "fonte_nome": "la Repubblica Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "La norma sarà inserita nel Milleproroghe o in cdm o in aula. Elementari escluse, per le medie valuterà una commissione tecnica",
+   "pubblicata": "2026-12-20T00:00:00Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "governo.parlamento"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "22888c61220849d7",
+   "titolo": "Pressing di Schlein su Conte, si tratta sulla formula pro-Kiev",
+   "link": "https://www.repubblica.it/politica/2026/12/20/news/pressing_schlein_conte_formula_kiev-425811796/?rss",
+   "fonte": "p-repubblica",
+   "fonte_nome": "la Repubblica Politica",
+   "tipo": "stampa",
+   "aree": [
+    "partiti",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Il leader del M5S accetta solo un generico “sostegno”. Per la segretaria dem serve la “protezione dei civili”. Nel Pd timore per i sondaggi",
+   "pubblicata": "2026-12-20T00:00:00Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "partiti.partiti"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "acc57a36a33870c7",
+   "titolo": "Cpr in Ruanda, mossa di Roma: “Pronta missione sul campo”",
+   "link": "https://www.repubblica.it/politica/2026/12/20/news/cpr_ruanda_roma_pronta_missione-425811608/?rss",
+   "fonte": "p-repubblica",
+   "fonte_nome": "la Repubblica Politica",
+   "tipo": "stampa",
+   "aree": [
+    "esteri",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "“L’obiettivo è aprire i complessi entro il 2027 a Kigali e nel sud del Paese usando strutture già destinate ai rifugiati in arrivo dalla Libia”",
+   "pubblicata": "2026-12-20T00:00:00Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "esteri.esteri"
+   ],
    "luogo": null,
    "nicchia": "politica",
    "prof": []
@@ -13916,7 +14091,7 @@
    "normativa": false,
    "sintesi": "DACIA Duster 2ª serie Usata prezzo e caratteristiche tecniche - Auto Usate Quattroruote",
    "pubblicata": "2026-12-19T19:04:19Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [
     "novita_auto.marchi",
@@ -15064,7 +15239,7 @@
    "normativa": false,
    "sintesi": "Render, ecco come funziona il flussometro che frena la Ducati in Superbike Corsedimoto",
    "pubblicata": "2026-12-19T18:30:00Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [
     "motorsport.moto_gp",
@@ -27547,6 +27722,30 @@
    "sotto": [],
    "luogo": null,
    "nicchia": "tech",
+   "prof": []
+  },
+  {
+   "id": "02ef3360896ed086",
+   "titolo": "MG: \"Alziamo il livello ma non i prezzi. E il valore residuo...\"",
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5aYXNYcVFMQU9OYVBhVEZWeVlBU3lYT0ZPUzZuRUlRWHJiRVBmdmFJOVlrUlUyVXNkbHZBdEtubS04OVpqdWtVVWp4VUVteWVudk94UjJacllqZFlFWkxrQ3IxTlAxWkU3V1JlazZJRzdZWVV2?oc=5",
+   "fonte": "a-usato",
+   "fonte_nome": "Auto usate e prezzi",
+   "tipo": "stampa",
+   "aree": [
+    "novita_auto",
+    "mercato_auto"
+   ],
+   "normativa": false,
+   "sintesi": "MG: \"Alziamo il livello ma non i prezzi. E il valore residuo...\" Motor1.com Italia",
+   "pubblicata": "2026-12-19T14:15:09Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "novita_auto.marchi",
+    "mercato_auto.prezzi"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
    "prof": []
   },
   {
@@ -54487,35 +54686,6 @@
    "prof": []
   },
   {
-   "id": "d688d6860e9a42cc",
-   "titolo": "Bonus 300 euro direttamente sul cedolino della pensione: chi può averlo (e perché l'Inps può chiedere indietro dei soldi)",
-   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOb3BidXBWTXFIcE44aG1qajJtbzN6S1lkQnNZRHNZYVNYd2liUkNMMzZGREp2ZTdaZTQ5MnczaEdWbFdlbm9WVk5MSkhVcDlWRXJSSzFtYkVIUVZJbjQ0cXZLV1FObUQ3dFlRS0p0b3o0Nk52RkczMThJWW02QmVKN05nQWdicV9rczVLQTNoeHA?oc=5",
-   "fonte": "f-inps-circ",
-   "fonte_nome": "INPS: circolari e messaggi",
-   "tipo": "ufficiale",
-   "aree": [
-    "pensioni",
-    "lavoro"
-   ],
-   "normativa": true,
-   "sintesi": "Bonus 300 euro direttamente sul cedolino della pensione: chi può averlo (e perché l'Inps può chiedere indietro dei soldi) Il Gazzettino",
-   "pubblicata": "2026-12-19T07:35:58Z",
-   "visto": "2026-12-19T08:00:59Z",
-   "metodo": "gnews",
-   "sotto": [
-    "pensioni.pensioni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "consulente_lavoro",
-    "commercialista",
-    "tributarista",
-    "hr",
-    "formatore"
-   ]
-  },
-  {
    "id": "7258175581e85e9b",
    "titolo": "QUESTO NATALE REGALA O REGALATI L'ABBONAMENTO ANNUALE A TUTTOBICI",
    "link": "https://www.tuttobiciweb.it/article/2026/12/19/1733419029/abbonamento-annuale-tuttobici",
@@ -62563,6 +62733,36 @@
    "prof": []
   },
   {
+   "id": "d1f4b7f5862f28ad",
+   "titolo": "Bonus 300 euro direttamente sul cedolino della pensione: chi può averlo (e perché l'Inps può chiedere indietro dei soldi)",
+   "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPMUJ1TG9DUVk1QWFSU01Lalh6dEszczlobDFyY1lRTExvY1l0UXlWLXd5RlVhWmVpSVNNTG9iWl9tR3lzTER0ZmRqMXBjRG5sUEp1SnRrbGtncGRtVXNtWTVsQXE1ZTdGOVVzN2lhQ09vOHlsUmZ1TmhaR1dvSGhMeGg3TEVLdlVEZkgxY290b0Npc20taHp4clVxdXZkb01DbUVuR2M4M3FrVTAzXzJ3MGN3dW9ucGFVekI5blNVaTZXaGhyZHpQZ1F3UmE0REpBWGZlT0ZMeTNDR1FfS0x0bGVxT19RRV9QV3fSAe8BQVVfeXFMTlNwVktJWUNxRjJxejI3bDdRZUFtMWh4RWdFRC1CbFNqVndJSWZ5b2YyWWY5dFhpcHdfOTA5a1VoUGVzSEs5WHRXRjdVaVlHakpMVU9scUtPZXhHRkZyQkR5WElEV3NrNlNEc1VLT0ZPd3FMZHBPNExKRW9ZY1ktN1Q2ekIycXlyTHFBZlUwWUNMdlAyaFcySWFrNXdEWTByZVhGemk2cXdyNFFVcFpqcDFmVXlpcG56WTZiUHNsOHliWFhrTXN1SkhQd3hHa1JER21kVjNZMF9FeGxnSHE2OWk3Q0FaMUgtdWFaYWNXWWM?oc=5",
+   "fonte": "f-inps-circ",
+   "fonte_nome": "INPS: circolari e messaggi",
+   "tipo": "ufficiale",
+   "aree": [
+    "pensioni",
+    "lavoro"
+   ],
+   "normativa": true,
+   "sintesi": "Bonus 300 euro direttamente sul cedolino della pensione: chi può averlo (e perché l'Inps può chiedere indietro dei soldi) Il Messaggero",
+   "pubblicata": "2026-12-19T06:38:31Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "pensioni.pensioni"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "consulente_lavoro",
+    "commercialista",
+    "tributarista",
+    "hr",
+    "formatore"
+   ],
+   "altre_fonti": []
+  },
+  {
    "id": "24e982a6a7bcd37b",
    "titolo": "Tre navi colpite da droni in Romania: l’attacco in acque territoriali. Si alzano i caccia della Nato",
    "link": "https://www.dire.it/19-12-2026/1301005-tre-navi-colpite-da-droni-in-romania-lattacco-in-acque-territoriali-si-alzano-i-caccia-della-nato/",
@@ -62701,6 +62901,29 @@
     "compliance",
     "finanziario"
    ]
+  },
+  {
+   "id": "e6c33cdfd39d16dc",
+   "titolo": "Dove sono gli Autovelox spenti in Italia",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPckV0YjNGal9OOURVT3ZGR1pSdVh0dXI1TXhHMkk5RjZFaG9QS25uTi1VQ3FqdjZJbGFGb2NSWXc1djFuUjVoQlZkcTVQZk9JWU92UVNqWW45OUhhRVBtcHR0cW5KWXdPNm9fMXl2S2d1LW9vbUNfYzRMVnU3RlNwTk9B?oc=5",
+   "fonte": "a-usato",
+   "fonte_nome": "Auto usate e prezzi",
+   "tipo": "stampa",
+   "aree": [
+    "normativa_auto",
+    "mercato_auto"
+   ],
+   "normativa": false,
+   "sintesi": "Dove sono gli Autovelox spenti in Italia Motor1.com Italia",
+   "pubblicata": "2026-12-19T06:34:34Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "normativa_auto.codice"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
   },
   {
    "id": "b0893cf4ea6b0eea",
@@ -63047,7 +63270,7 @@
    "normativa": false,
    "sintesi": "L'hypercar da Le Mans omologata per la strada fatta in Italia [VIDEO] Motor1.com Italia",
    "pubblicata": "2026-12-19T06:25:26Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [
     "motorsport.altri"
@@ -63619,7 +63842,7 @@
    "normativa": false,
    "sintesi": "Debutta un nuovo SUV con forme da fuoristrada Motor1.com Italia",
    "pubblicata": "2026-12-19T06:10:05Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -68273,7 +68496,7 @@
    "normativa": false,
    "sintesi": "GPS Perugia: quanti sono in graduatoria e fin dove sono arrivate le nomine News Istruzione",
    "pubblicata": "2026-12-19T06:00:00Z",
-   "visto": "2026-12-20T01:50:19Z",
+   "visto": "2026-12-20T02:07:22Z",
    "metodo": "gnews",
    "sotto": [
     "formazione_cultura.scuola"
@@ -104064,6 +104287,34 @@
    "luogo": null,
    "nicchia": "politica",
    "prof": []
+  },
+  {
+   "id": "a1c709dd97ea1dbd",
+   "titolo": "Scooter adventure 2027: le migliori novità in arrivo",
+   "link": "https://www.motorbox.com/moto/video/scooter-adventure-le-migliori-novita-in-arrivo-nel-2027-in-video",
+   "fonte": "a-motorbox",
+   "fonte_nome": "Motorbox",
+   "tipo": "stampa",
+   "aree": [
+    "novita_auto",
+    "prove",
+    "moto"
+   ],
+   "normativa": false,
+   "sintesi": "Nel 2022, presentando i nuovi scooter in arrivo, ci chiedevamo se la strada aperta dall'Honda X-ADV fosse davvero quella giusta per tutti.",
+   "pubblicata": "2026-12-18T17:00:00Z",
+   "visto": "2026-12-20T02:07:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "novita_auto.modelli",
+    "prove.guide"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": [],
+   "altre_fonti": [
+    "Scooter e 125"
+   ]
   },
   {
    "id": "53795d14e20f8591",
@@ -142302,227 +142553,6 @@
    "metodo": "scraping",
    "sotto": [
     "mercato_auto.immatricolazioni"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "6d1d7e9135fb4478",
-   "titolo": "Renault 5 2025 AD Very good Active Driver Assist",
-   "link": "https://www.euroncap.com/assessments/renault/5/a025/",
-   "fonte": "a-euroncap",
-   "fonte_nome": "Euro NCAP",
-   "tipo": "ente",
-   "aree": [
-    "novita_auto",
-    "sicurezza_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "novita_auto.marchi"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "4d9bc032721bb7cc",
-   "titolo": "MAZDA CX-80 2025 AD Good Cruising & Traffic Support",
-   "link": "https://www.euroncap.com/assessments/mazda/cx-80/a027/",
-   "fonte": "a-euroncap",
-   "fonte_nome": "Euro NCAP",
-   "tipo": "ente",
-   "aree": [
-    "novita_auto",
-    "sicurezza_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "novita_auto.marchi"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "c531c1a5db354548",
-   "titolo": "Bozza Milleproroghe, stop anche nel 2027 all'aumento delle multe stradali",
-   "link": "https://www.ansa.it/canale_motori/notizie/istituzioni/2026/12/18/bozza-milleproroghe-stop-anche-nel-2027-allaumento-delle-multe-stradali_f30722ba-466d-4acc-82f7-efdfc3343039.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "normativa_auto",
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "normativa_auto.codice"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "8eeda47996b911e1",
-   "titolo": "Salta la riunione dei 27 ambasciatori in Ue su auto e 'Made in Ue'",
-   "link": "https://www.ansa.it/canale_motori/notizie/istituzioni/2026/12/18/salta-la-riunione-dei-27-ambasciatori-in-ue-su-auto-e-made-in-ue_4fff602d-c82a-4473-aa37-92292a7f5446.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "805b562a03623bb4",
-   "titolo": "UNRAE Unione Nazionale Rappresentanti Autoveicoli Esteri",
-   "link": "https://www.ansa.it/canale_motori/notizie/in_collaborazione/unrae.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "mercato_auto",
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "mercato_auto.immatricolazioni"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "7783029a970e9621",
-   "titolo": "ANFIA Associazione Nazionale Filiera Industria Automobilistica",
-   "link": "https://www.ansa.it/canale_motori/notizie/in_collaborazione/anfia.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "mercato_auto",
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "mercato_auto.industria"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "b0960660cfa6bc38",
-   "titolo": "Formula SAE Italy 2027, a settembre torna la sfida tra gli studenti di ingegneria",
-   "link": "https://www.ansa.it/canale_motori/notizie/mondo_motori/2026/12/18/formula-sae-italy-2027-a-settembre-torna-la-sfida-tra-gli-studenti_6a4ce153-3c6d-4b2e-afa6-c25a7743eba2.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "9271515d86c135f6",
-   "titolo": "Gruppo ibrido Horse Powetrain F20, seconda chance per le auto elettriche",
-   "link": "https://www.ansa.it/canale_motori/notizie/industria_analisi/2026/12/18/gruppo-ibrido-horse-powetrain-f20-seconda-chance-per-le-auto-elettriche_af834e78-274f-4990-ae89-c7a69abd7aff.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "elettriche",
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "elettriche.ev"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "264683c40882332d",
-   "titolo": "Smog, la Regione torna a respirare, da domani torna il bollino verde",
-   "link": "https://www.ansa.it/canale_motori/notizie/mondo_motori/2026/12/18/smog-la-regione-torna-a-respirare-da-domani-torna-il-bollino-verde_d1a12dd0-7a54-4335-b8d0-48e7c8bbe0f6.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "00357be30f3d9c7b",
-   "titolo": "Ducati celebra a Bologna i trionfi del 2026 con Márquez e Bulega protagonisti",
-   "link": "https://www.ansa.it/ansacom/notizie/canale_motori/ducati-2/2026/12/16/ducati-celebra-a-bologna-i-trionfi-del-2026-con-marquez-e-bulega-protagonisti_75d69db0-b2b7-4136-84b3-ff6788fe0326.html",
-   "fonte": "a-ansa",
-   "fonte_nome": "ANSA Motori",
-   "tipo": "stampa",
-   "aree": [
-    "moto",
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-18T12:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "moto.novita"
    ],
    "luogo": null,
    "nicchia": "auto",
