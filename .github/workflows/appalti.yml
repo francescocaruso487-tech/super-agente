@@ -28,5 +28,9 @@ jobs:
           [ -f docs/data/appalti.json ] || exit 0
           git add docs/data/appalti.json
           git diff --cached --quiet || git commit -m "Aggiornamento appalti ANAC"
-          git pull --rebase -X theirs origin main
-          git push
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs origin main && git push && break
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          git diff --quiet origin/main HEAD -- docs/data/appalti.json || { echo "push non riuscito"; exit 1; }
