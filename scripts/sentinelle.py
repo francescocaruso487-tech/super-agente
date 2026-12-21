@@ -45,9 +45,9 @@ SENTINELLE = [
         ("prov-albo", "Provincia di Caserta · albo", "https://www.provincia.caserta.it/", r"albo\s*pretorio|albo on.?line", EDILE),
     ]),
     ("comuni", "Comuni della zona", "📍", [
-        (f"albo-{c.split('.')[2]}", f"{n} · albo pretorio", f"https://{c}/", r"albo\s*pretorio|albo on.?line", EDILE)
+        (f"albo-{c.split('.')[2].replace('-', '')}", f"{n} · albo pretorio", f"https://{c}/", r"albo\s*pretorio|albo on.?line", EDILE)
         for n, c in [("Marcianise", "www.comune.marcianise.ce.it"), ("Maddaloni", "www.comune.maddaloni.ce.it"), ("San Nicola la Strada", "www.comune.sannicolalastrada.ce.it"),
-                     ("Santa Maria Capua Vetere", "www.comune.santamariacapuavetere.ce.it"), ("Capua", "www.comune.capua.ce.it"), ("Aversa", "www.comune.aversa.ce.it"),
+                     ("Santa Maria Capua Vetere", "www.comune.santa-maria-capua-vetere.ce.it"), ("Capua", "www.comune.capua.ce.it"), ("Aversa", "www.comune.aversa.ce.it"),
                      ("Casagiove", "www.comune.casagiove.ce.it"), ("Recale", "www.comune.recale.ce.it"), ("San Marco Evangelista", "www.comune.sanmarcoevangelista.ce.it"),
                      ("Caserta · Castel Morrone", "www.comune.castelmorrone.ce.it"), ("San Prisco", "www.comune.sanprisco.ce.it"), ("Curti", "www.comune.curti.ce.it")]
     ]),
@@ -117,6 +117,7 @@ def err_it(e):
         (r"Max retries exceeded|NameResolution|Name or service not known|getaddrinfo|Failed to establish|Connection refused|ConnectionError|HTTPSConnectionPool|HTTPConnectionPool", "il sito non è raggiungibile"),
         (r"certificate|SSL|CERTIFICATE_VERIFY", "certificato del sito non valido"),
         (r"\b403\b|Forbidden", "il sito blocca la lettura automatica (403)"),
+        (r"\b428\b", "il sito blocca i robot (pagina di verifica): non aggiriamo il blocco"),
         (r"\b404\b|Not Found", "pagina non trovata (404)"),
         (r"\b429\b|Too Many", "troppe richieste, il sito rallenta (429)"),
         (r"\b5\d\d\b|Server Error|Bad Gateway|Unavailable", "il sito ha un guasto (errore del server)"),
@@ -220,17 +221,30 @@ def scarica(url, s):
     return r.url, r.text
 
 
-def righe(url, html):
-    """Testo visibile a righe + link (testo — indirizzo), senza menu, piè di pagina e rumore."""
+def righe(url, html, moduli=False):
+    """Testo visibile a righe + link (testo — indirizzo), senza menu, piè di pagina e rumore.
+    Con «moduli» legge anche dentro i moduli e le righe delle tabelle: molti albi pretori mettono l'elenco degli atti lì (v460)."""
     so = BeautifulSoup(html, "lxml")
-    for t in so(["script", "style", "noscript", "svg", "form", "iframe"]):
+    for t in so(["script", "style", "noscript", "svg", "iframe"] + ([] if moduli else ["form"])):
         t.decompose()
     for t in so.select("nav, footer, header, [role=navigation], .cookie, #cookie, .menu, .breadcrumb"):
         t.decompose()
     out, visti = [], set()
+    if moduli:
+        for t in so(["select", "option", "button", "label"]):
+            t.decompose()
+        for tr in so.find_all("tr"):
+            if tr.find("table"):
+                continue
+            tx = " ".join(tr.get_text(" ", strip=True).split())
+            if tr.find("td") and 25 <= len(tx) <= 900 and not re.search(r"cookie|privacy policy|accedi|login", tx, re.I) and ("R", tx) not in visti:
+                visti.add(("R", tx))
+                out.append({"t": tx[:300]})
     for a in so.find_all("a", href=True):
         tx = " ".join(a.get_text(" ", strip=True).split())
-        h = urljoin(url, a["href"])
+        h = re.sub(r";jsessionid=[^?#]*", "", urljoin(url, a["href"]))
+        if len(tx) < 12 and re.search(r"\.pdf$", urlparse(h).path, re.I):  # il BURC mette i bollettini dietro un'immagine: si usa il nome del file
+            tx = "Documento " + urlparse(h).path.rsplit("/", 1)[-1]
         if len(tx) < 12 or h.startswith(("javascript:", "mailto:", "tel:")) or RUMORE.search(tx):
             continue
         k = ("L", tx[:200], h)
@@ -244,6 +258,33 @@ def righe(url, html):
             visti.add(("T", l))
             out.append({"t": l})
     return out
+
+
+def leggi_pagina(cand, s):
+    """Prova gli indirizzi alternativi dello stesso ente e tiene il primo che si legge: (righe, errore, indirizzo, html, col browser)."""
+    err, vero = "", cand[0]
+    for u in cand:
+        try:
+            vero, html = scarica(u, s)
+            R = righe(vero, html)
+            if len(R) < 5 and not SFIDA.search(html[:20000]):
+                R = righe(vero, html, moduli=True)
+            if len(R) >= 5:
+                return R, "", vero, html, False
+            # la pagina risponde ma il testo lo scrive JavaScript: la apre il browser (solo se NON ci ha bloccato).
+            # Una «sfida» anti-robot (Just a moment, captcha…) è un blocco: non la si fa risolvere al browser.
+            if SFIDA.search(html[:20000]):
+                raise ValueError("il sito blocca i robot (pagina di verifica): non aggiriamo il blocco")
+            vero, html = scarica_js(vero)
+            R = righe(vero, html)
+            if len(R) < 5:
+                R = righe(vero, html, moduli=True)
+            if len(R) >= 5:
+                return R, "", vero, html, True
+            err = "pagina fatta in JavaScript: anche col browser non si legge"
+        except Exception as e:  # noqa: BLE001
+            err, vero = err_it(e), u
+    return [], err, vero, "", False
 
 
 def impronta(x):
@@ -270,7 +311,7 @@ def main():
     s.headers.update(UA)
     stato = leggi(STATO, {"pagine": {}})
     vecchio = leggi(OUT, {"cambi": [], "pagine": {}})
-    ora = dt.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    ora = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     cambi = vecchio.get("cambi", [])
     pagine = {}
     nuovi_tot = []
@@ -283,40 +324,36 @@ def main():
                 if segui and not dove:
                     base_url, h0 = scarica(url[0] if isinstance(url, list) else url, s)
                     dove = trova_link(base_url, h0, segui)
-                    if not dove:
-                        raise ValueError("link non trovato nella home")
-                    st["dove"], st["dove_d"] = dove, time.time()
+                    if dove:
+                        st["dove"], st["dove_d"] = dove, time.time()
                 cand = [dove] if dove else (url if isinstance(url, list) else [url])
                 if st.get("buono") in cand:
                     cand = [st["buono"]] + [c for c in cand if c != st["buono"]]
-                R, err, vero = [], "", cand[0]
-                for u in cand:  # indirizzi alternativi dello stesso ente: si tiene il primo che risponde
-                    try:
-                        vero, html = scarica(u, s)
-                        R = righe(vero, html)
-                        if len(R) >= 5:
-                            info.pop("js", None)
-                            break
-                        # la pagina risponde ma il testo lo scrive JavaScript: la apre il browser (solo se NON ci ha bloccato).
-                        # Una «sfida» anti-robot (Just a moment, captcha…) è un blocco: non la si fa risolvere al browser.
-                        if SFIDA.search(html[:20000]):
-                            raise ValueError("il sito blocca i robot (pagina di verifica): non aggiriamo il blocco")
-                        vero, html = scarica_js(vero)
-                        R = righe(vero, html)
-                        if len(R) >= 5:
-                            info["js"] = True
-                            break
-                        err = "pagina fatta in JavaScript: anche col browser non si legge"
-                    except Exception as e:
-                        err, vero = err_it(e), u
-                    R = []
+                if segui and not dove:
+                    R, err, vero, html, js = [], "link non trovato nella home", cand[0], "", False
+                else:
+                    R, err, vero, html, js = leggi_pagina(cand, s)
+                # v460: se l'albo di un Comune della zona blocca i robot, non risponde o non si trova, si tengono d'occhio le novità
+                # della home dello stesso Comune: il blocco non si aggira, si legge un'altra pagina pubblica e lo si dice.
+                # Solo per loro: Caserta e la Provincia hanno già la propria home tra le pagine controllate (sarebbero avvisi doppi).
+                ripiego = ""
+                if len(R) < 5 and pid.startswith("albo-"):
+                    R2, _, vero2, html2, js2 = leggi_pagina(url if isinstance(url, list) else [url], s)
+                    if len(R2) >= 5:
+                        ripiego, (R, vero, html, js) = err or "pagina vuota", (R2, vero2, html2, js2)
+                if js:
+                    info["js"] = True
                 if len(R) < 5:
                     raise ValueError(err or "pagina vuota")
                 if not dove:
                     st["buono"] = vero
                 info["url"] = vero
                 imp = {impronta(x): x for x in R}
-                prima = set(st.get("imp", []))
+                # se si è passati dall'albo alla home (o viceversa) il confronto non ha senso: nuova base, nessun avviso
+                prima = set(st.get("imp", [])) if bool(st.get("ripiego")) == bool(ripiego) else set()
+                st["ripiego"] = bool(ripiego)
+                if ripiego:
+                    info["nota"] = f"{ripiego}: intanto seguo le novità della home"
                 if prima:
                     nuove = [x for k, x in imp.items() if k not in prima and re.search(filtro, x["t"], re.I)]
                     if nuove and len(nuove) <= 60:
@@ -342,7 +379,7 @@ def main():
             stato["pagine"][pid] = st
             pagine[pid] = info
             time.sleep(0.8)
-    lim = (dt.datetime.utcnow() - dt.timedelta(days=60)).isoformat()
+    lim = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
     cambi = [c for c in cambi if c["d"] >= lim][-400:]
     pulisci_foto(cambi)
     S = [{"id": sid, "nome": snome, "ic": sic, "pagine": [p[0] for p in L]} for sid, snome, sic, L in SENTINELLE]

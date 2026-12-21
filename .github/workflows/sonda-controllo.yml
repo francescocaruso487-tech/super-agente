@@ -2,9 +2,9 @@ name: Sonda del controllo (una tantum)
 on:
   push:
     branches: ["claude/project-thread-terds8"]
-    paths: [".github/workflows/sonda-controllo.yml", "scripts/sonda_controllo.py"]
+    paths: [".github/workflows/sonda-controllo.yml", "scripts/sonda_controllo.py", "scripts/sentinelle.py"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   sonda:
     runs-on: ubuntu-latest
@@ -21,13 +21,22 @@ jobs:
         with:
           path: /tmp/niente
           key: niente-${{ github.run_id }}
-      - run: pip install -q requests beautifulsoup4 lxml
-      - run: cd scripts && python sonda_controllo.py | tee /tmp/esito.txt
-      - uses: actions/upload-artifact@v7
-        with:
-          name: esito
-          path: /tmp/esito.txt
-      - uses: actions/download-artifact@v8
-        with:
-          name: esito
-          path: /tmp/giu
+      - run: pip install -q requests beautifulsoup4 lxml pillow
+      - continue-on-error: true
+        run: |
+          mkdir -p "$HOME/obscura"; curl -sSfL https://github.com/h4ckf0r0day/obscura/releases/latest/download/obscura-x86_64-linux.tar.gz -o /tmp/o.tgz
+          tar xzf /tmp/o.tgz -C "$HOME/obscura"; echo "OBSCURA=$(find "$HOME/obscura" -type f -name obscura | head -1)" >> "$GITHUB_ENV"
+      - name: Sonda
+        run: |
+          (python scripts/sentinelle.py > /tmp/sent.txt 2>&1; true) &
+          (cd scripts && timeout 150 python sonda_controllo.py)
+          wait; echo "@@SENT"; cat /tmp/sent.txt
+          python -c "import json;d=json.load(open('docs/data/sentinelle.json'));[print(k,p['ok'],p.get('righe'),p.get('js'),p.get('nota',''),p['err'],p['url']) for k,p in d['pagine'].items() if k.startswith(('albo','burc','ce-','prov','cslp'))]"
+          git checkout docs/data; git clean -fdq docs/data
+      - name: SheetJS dal sito ufficiale
+        run: |
+          mkdir -p /tmp/x && cd /tmp/x && curl -sSfL https://cdn.sheetjs.com/xlsx-latest/package/package.json -o package.json && grep '"version"' package.json
+          V=$(node -p "require('./package.json').version"); curl -sSfL https://cdn.sheetjs.com/xlsx-$V/package/dist/xlsx.full.min.js -o xlsx.full.min.js; curl -sSfL https://cdn.sheetjs.com/xlsx-$V/package/LICENSE -o LICENSE
+          sha256sum *; ls -l; cd "$GITHUB_WORKSPACE"; mkdir -p docs/vendor/xlsx-$V; cp /tmp/x/xlsx.full.min.js /tmp/x/LICENSE docs/vendor/xlsx-$V/
+          git config user.name "super-agente-bot"; git config user.email "super-agente-bot@users.noreply.github.com"
+          git add docs/vendor; git commit -m "SheetJS $V dal sito ufficiale" && git push
