@@ -1,0 +1,33 @@
+name: Sonda del controllo (una tantum)
+on:
+  push:
+    branches: ["claude/project-thread-terds8"]
+    paths: [".github/workflows/sonda-controllo.yml", "scripts/sonda_controllo.py"]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - uses: actions/cache/restore@v5
+        with:
+          path: /tmp/niente
+          key: niente-${{ github.run_id }}
+      - run: pip install -q requests beautifulsoup4 lxml
+      - run: cd scripts && python sonda_controllo.py | tee /tmp/esito.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: esito
+          path: /tmp/esito.txt
+      - uses: actions/download-artifact@v8
+        with:
+          name: esito
+          path: /tmp/giu
