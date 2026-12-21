@@ -1,5 +1,5 @@
 {
- "data": "2026-12-19T10:02:37Z",
+ "data": "2026-12-21T16:53:24Z",
  "errore": "",
  "pdf_senza_difesa": [],
  "librerie": [
@@ -18,6 +18,15 @@
    "npm": "pdf-lib",
    "versione": "1.17.1",
    "ultima": "1.17.1",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "",
+   "nome": "PDFKit (PDF impaginati)",
+   "npm": "pdfkit",
+   "versione": "0.21.0",
+   "ultima": "0.21.0",
    "vulnerabilita": [],
    "indietro": false
   },
