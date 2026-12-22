@@ -14,15 +14,15 @@
   "falliti": 0
  },
  "deputati": {
-  "ok": true,
+  "ok": false,
   "ok_il": "2026-12-22T11:47:18Z",
-  "errore": null,
-  "ultimo_tentativo": "2026-12-22T11:10:32Z",
-  "falliti": 0
+  "errore": "ReadTimeout: HTTPSConnectionPool(host='www.camera.it', port=443): Read timed out. (read timeout=30)",
+  "ultimo_tentativo": "2026-12-22T18:12:28Z",
+  "falliti": 1
  },
  "segretari": {
   "ok": true,
-  "ok_il": "2026-12-22T11:48:29Z",
+  "ok_il": "2026-12-22T18:12:31Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-10T08:55:36Z",
   "falliti": 0
@@ -31,24 +31,24 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2026-12-22T17:44:24Z",
-  "falliti": 413,
+  "ultimo_tentativo": "2026-12-22T18:12:31Z",
+  "falliti": 414,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2026-12-22T17:44:24Z",
-  "falliti": 413,
+  "ultimo_tentativo": "2026-12-22T18:12:29Z",
+  "falliti": 414,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2026-12-22T17:44:24Z",
-  "falliti": 413,
+  "ultimo_tentativo": "2026-12-22T18:12:31Z",
+  "falliti": 414,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "senato": {
