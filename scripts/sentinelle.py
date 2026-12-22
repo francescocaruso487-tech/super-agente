@@ -33,23 +33,25 @@ STATO = os.environ.get("SENTINELLE_STATO", ".sentinelle/stato.json")
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) rassegna-sentinella/1.0", "Accept-Language": "it-IT,it;q=0.9"}
 EDILE = r"ediliz|urbanist|permess|demoli|abus|sanator|condono|ordinanz|lavori|appalt|gara|affidament|avviso|bando|contribut|PUC|variant|oneri|espropri|vincol|SUE|SUAP|catast|agibil|sismic|strade|scuol|manutenz|incaric|progett|piano|regolament|delibera|determina|modul|tariff|IMU|TARI|occupazione suolo|dehors|insegn|cantier|rifiuti|amianto|alloggi|ERP|parchegg"
 TUTTO = r"."
+# albi che la home non collega: indirizzo diretto trovato a mano il 22/12/2026 (si legge al posto del link cercato)
+ALBI = {"sanmarcoevangelista": ["https://sanmarcoevangelista.halleyweb.it/c061104/mc/mc_p_ricerca.php"], "sanprisco": ["https://sanprisco.halleyweb.it/mc/mc_p_ricerca.php"]}
 # id, nome, icona, pagine: (id, nome, url o home, segui (regex testo link) o None, filtro (regex) )
 SENTINELLE = [
     ("comune", "Comune di Caserta", "🏛️", [
         ("ce-home", "Comune di Caserta · novità", "https://www.comune.caserta.it/", None, EDILE),
         ("ce-albo", "Comune di Caserta · albo pretorio", "https://www.comune.caserta.it/", r"albo\s*pretorio|albo on.?line", EDILE),
         ("ce-edilizia", "Comune di Caserta · edilizia e urbanistica", "https://www.comune.caserta.it/", r"edilizia|urbanistica|sportello unico.*edil|\bSUE\b", TUTTO),
-        ("ce-bandi", "Comune di Caserta · bandi e avvisi", "https://www.comune.caserta.it/", r"bandi|avvisi pubblici|gare", TUTTO),
+        ("ce-bandi", "Comune di Caserta · avvisi", "https://www.comune.caserta.it/pagina133704_avvisi.html", None, TUTTO),
         ("ce-trasp", "Comune di Caserta · amministrazione trasparente", "https://www.comune.caserta.it/", r"amministrazione trasparente", EDILE),
         ("prov-home", "Provincia di Caserta · novità", "https://www.provincia.caserta.it/", None, EDILE),
-        ("prov-albo", "Provincia di Caserta · albo", "https://www.provincia.caserta.it/", r"albo\s*pretorio|albo on.?line", EDILE),
+        ("prov-albo", "Provincia di Caserta · bandi di gara", "https://www.provincia.caserta.it/EG0/EGSCHTST45.HBL?ARG=23", None, TUTTO),
     ]),
     ("comuni", "Comuni della zona", "📍", [
-        (f"albo-{c.split('.')[2].replace('-', '')}", f"{n} · albo pretorio", f"https://{c}/", r"albo\s*pretorio|albo on.?line", EDILE)
+        (f"albo-{c.split('.')[2].replace('-', '')}", f"{n} · albo pretorio", [f"https://{c}/"] + ALBI.get(c.split('.')[2], []), r"albo\s*pretorio|albo on.?line", EDILE)
         for n, c in [("Marcianise", "www.comune.marcianise.ce.it"), ("Maddaloni", "www.comune.maddaloni.ce.it"), ("San Nicola la Strada", "www.comune.sannicolalastrada.ce.it"),
                      ("Santa Maria Capua Vetere", "www.comune.santa-maria-capua-vetere.ce.it"), ("Capua", "www.comune.capua.ce.it"), ("Aversa", "www.comune.aversa.ce.it"),
                      ("Casagiove", "www.comune.casagiove.ce.it"), ("Recale", "www.comune.recale.ce.it"), ("San Marco Evangelista", "www.comune.sanmarcoevangelista.ce.it"),
-                     ("Caserta · Castel Morrone", "www.comune.castelmorrone.ce.it"), ("San Prisco", "www.comune.sanprisco.ce.it"), ("Curti", "www.comune.curti.ce.it")]
+                     ("Caserta · Castel Morrone", "www.comune.castelmorrone.ce.it"), ("San Prisco", "www.comune.sanprisco.caserta.it"), ("Curti", "www.comune.curti.ce.it")]
     ]),
     ("regione", "Regione Campania e Genio civile", "🏗️", [
         ("burc", "BURC · ultimo bollettino", "https://burc.regione.campania.it/", None, EDILE),
@@ -57,7 +59,7 @@ SENTINELLE = [
         ("sismica-home", "Portale sismica · novità", "https://portalesismica.regione.campania.it/", None, TUTTO),
         ("reg-territorio", "Regione · governo del territorio", "https://www.regione.campania.it/", r"governo del territorio|urbanistica", TUTTO),
         ("reg-lp", "Regione · lavori pubblici e prezzario", "https://www.regione.campania.it/", r"lavori pubblici|prezzario", TUTTO),
-        ("reg-bandi", "Regione · bandi", "https://www.regione.campania.it/", r"\bbandi\b|avvisi e bandi", TUTTO),
+        ("reg-bandi", "Regione · bandi di gara", "https://pgt.regione.campania.it/portalegare/index.php/bandi", None, TUTTO),
         ("adb", "Autorità di bacino · PAI e avvisi", "https://www.distrettoappenninomeridionale.it/", None, TUTTO),
         ("arpac", "ARPA Campania · novità", "https://www.arpacampania.it/", None, TUTTO),
         ("sabap", "Soprintendenza Caserta e Benevento", ["https://sabapce-bn.cultura.gov.it/", "https://cultura.gov.it/ente/soprintendenza-archeologia-belle-arti-e-paesaggio-per-le-province-di-caserta-e-benevento"], None, TUTTO),
@@ -103,7 +105,7 @@ SENTINELLE = [
         ("sister", "Sister · avvisi", "https://sister.agenziaentrate.gov.it/", None, TUTTO),
         ("iiug", "Impresa in un giorno (SUAP)", "https://www.impresainungiorno.gov.it/", None, TUTTO),
         ("italiasempl", "Italia Semplice · modulistica", ["https://www.italiasemplice.gov.it/", "https://www.funzionepubblica.gov.it/semplificazione/modulistica"], None, TUTTO),
-        ("cslp", "Consiglio superiore lavori pubblici", ["https://cslp.mit.gov.it/", "https://www.mit.gov.it/temi/consiglio-superiore-dei-lavori-pubblici"], None, TUTTO),
+        ("cslp", "Consiglio superiore lavori pubblici", ["https://cslp.mit.gov.it/", "https://www.mit.gov.it/normativa"], None, TUTTO),
     ]),
 ]
 RUMORE = re.compile(r"cookie|privacy policy|javascript|accedi|login|cerca nel sito|vai al contenuto|copyright|tutti i diritti|seguici|newsletter|^\W*$|visite|aggiornat[oa] (il|alle)|\b\d{1,2}:\d{2}\b|meteo|°C", re.I)
@@ -322,8 +324,11 @@ def main():
             try:
                 dove = st.get("dove") if segui and st.get("dove") and st.get("dove_d", 0) > time.time() - 7 * 86400 else None
                 if segui and not dove:
-                    base_url, h0 = scarica(url[0] if isinstance(url, list) else url, s)
-                    dove = trova_link(base_url, h0, segui)
+                    if isinstance(url, list) and len(url) > 1:  # indirizzo diretto già noto
+                        dove = url[1]
+                    else:
+                        base_url, h0 = scarica(url[0] if isinstance(url, list) else url, s)
+                        dove = trova_link(base_url, h0, segui)
                     if dove:
                         st["dove"], st["dove_d"] = dove, time.time()
                 cand = [dove] if dove else (url if isinstance(url, list) else [url])
@@ -338,7 +343,7 @@ def main():
                 # Solo per loro: Caserta e la Provincia hanno già la propria home tra le pagine controllate (sarebbero avvisi doppi).
                 ripiego = ""
                 if len(R) < 5 and pid.startswith("albo-"):
-                    R2, _, vero2, html2, js2 = leggi_pagina(url if isinstance(url, list) else [url], s)
+                    R2, _, vero2, html2, js2 = leggi_pagina(url[:1] if isinstance(url, list) else [url], s)
                     if len(R2) >= 5:
                         ripiego, (R, vero, html, js) = err or "pagina vuota", (R2, vero2, html2, js2)
                 if js:

@@ -4,7 +4,7 @@ on:
     branches: ["claude/project-thread-terds8"]
     paths: [".github/workflows/sonda-controllo.yml", "scripts/sonda_controllo.py", "scripts/sentinelle.py"]
 permissions:
-  contents: write
+  contents: read
 jobs:
   sonda:
     runs-on: ubuntu-latest
@@ -33,10 +33,3 @@ jobs:
           wait; echo "@@SENT"; cat /tmp/sent.txt
           python -c "import json;d=json.load(open('docs/data/sentinelle.json'));[print(k,p['ok'],p.get('righe'),p.get('js'),p.get('nota',''),p['err'],p['url']) for k,p in d['pagine'].items() if k.startswith(('albo','burc','ce-','prov','cslp'))]"
           git checkout docs/data; git clean -fdq docs/data
-      - name: SheetJS dal sito ufficiale
-        run: |
-          mkdir -p /tmp/x && cd /tmp/x && curl -sSfL https://cdn.sheetjs.com/xlsx-latest/package/package.json -o package.json && grep '"version"' package.json
-          V=$(node -p "require('./package.json').version"); curl -sSfL https://cdn.sheetjs.com/xlsx-$V/package/dist/xlsx.full.min.js -o xlsx.full.min.js; curl -sSfL https://cdn.sheetjs.com/xlsx-$V/package/LICENSE -o LICENSE
-          sha256sum *; ls -l; cd "$GITHUB_WORKSPACE"; mkdir -p docs/vendor/xlsx-$V; cp /tmp/x/xlsx.full.min.js /tmp/x/LICENSE docs/vendor/xlsx-$V/
-          git config user.name "super-agente-bot"; git config user.email "super-agente-bot@users.noreply.github.com"
-          git add docs/vendor; git commit -m "SheetJS $V dal sito ufficiale" && git push

@@ -43,7 +43,7 @@
   async function elenco() { S.docs = (await tutti("doc")).sort((a, b) => b.d - a.d); return S.docs; }
 
   // ---------- lettura dei file ----------
-  const PDF_DIR = () => new URL("vendor/pdf/", location.href).href, OCR_DIR = () => new URL("vendor/ocr/", location.href).href;
+  const PDF_DIR = () => new URL("vendor/pdf/", location.href).href, OCR_DIR = () => new URL("vendor/ocr-7.0.0/", location.href).href;
   const script = (src, nome) => window[nome] ? Promise.resolve(window[nome]) : new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = () => (window[nome] ? ok(window[nome]) : ko(new Error("libreria non caricata"))); s.onerror = () => ko(new Error("libreria non raggiungibile")); document.head.appendChild(s); });
   async function pdfjs() { if (window.pdfjsLib) return window.pdfjsLib; const L = await (window.__pdfjsP = window.__pdfjsP || import(PDF_DIR() + "pdf.min.mjs").catch((e) => { window.__pdfjsP = null; throw e; })); L.GlobalWorkerOptions.workerSrc = PDF_DIR() + "pdf.worker.min.mjs"; window.pdfjsLib = L; return L; } // v425: PDF.js 6.x è un modulo
   function testoPagina(tc) {

@@ -5,7 +5,7 @@
    Inoltre `scheda()` compila da sola titolo, ente e data di un documento dalla prima pagina, senza IA. */
 (() => {
   const EST = /\.(docx|pptx|xlsx|xls|ods|odt|odp|rtf|epub)$/i;
-  const XLSX_URL = "vendor/xlsx-0.18.5/xlsx.full.min.js";
+  const XLSX_URL = "vendor/xlsx-0.20.3/xlsx.full.min.js";
   const ENT = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'", "&#39;": "'", "&nbsp;": " " };
   const dec = (s) => String(s).replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/g, (m) => ENT[m] || m).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16)));
   const pulisci = (s) => dec(String(s).replace(/<[^>]+>/g, "")).replace(/[ \t]+/g, " ").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();

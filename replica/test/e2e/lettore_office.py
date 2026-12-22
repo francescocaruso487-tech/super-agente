@@ -12,7 +12,7 @@ JS = """async()=>{
   const O=await z([['content.xml','<office:text><text:h>Titolo ODT</text:h><text:p>Corpo del testo</text:p></office:text>']],'a.odt');
   const E=await z([['OEBPS/c2.xhtml','<html><body><p>Capitolo due</p></body></html>'],['OEBPS/c1.xhtml','<html><body><p>Capitolo uno</p></body></html>']],'l.epub');
   const R=new File(['{\\\\rtf1\\\\ansi{\\\\fonttbl{\\\\f0 Arial;}}\\\\f0 Parere favorevole\\\\par Perch\\\\\\'e8 conforme.}'],'p.rtf');
-  await new Promise(r=>{const s=document.createElement('script');s.src='vendor/xlsx-0.18.5/xlsx.full.min.js';s.onload=r;document.head.appendChild(s)});
+  await new Promise(r=>{const s=document.createElement('script');s.src='vendor/xlsx-0.20.3/xlsx.full.min.js';s.onload=r;document.head.appendChild(s)});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Voce','Importo'],['Demolizione',1200],['Muratura',3400],['Intonaco',800],['Pavimenti',2100]]),'Computo');
   const X=new File([XLSX.write(wb,{type:'array',bookType:'xlsx'})],'computo.xlsx');
   const out={};for(const f of [D,Pp,O,E,R,X]){out[f.name]=await LettoreOffice.leggi(f)}
@@ -40,7 +40,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("""async()=>{const W='<w:document><w:body><w:p><w:r><w:t>Testo del solaio da vedere</w:t></w:r></w:p></w:body></w:document>';
       const b=await Backup.creaZip([{nome:"word/document.xml",testo:W}]); const ok=await LettoreOffice.mostra(b,'vedi.docx'); await new Promise(r=>setTimeout(r,600));
       return ok&&document.querySelector('#lo-ov [data-lo-c]').innerText.includes('Testo del solaio da vedere')}"""), "«Apri» su un Word mostra il testo invece dell'errore")
-    ok(pg.evaluate("""async()=>{await new Promise(r=>{const s=document.createElement('script');s.src='vendor/xlsx-0.18.5/xlsx.full.min.js';s.onload=r;document.head.appendChild(s)});
+    ok(pg.evaluate("""async()=>{await new Promise(r=>{const s=document.createElement('script');s.src='vendor/xlsx-0.20.3/xlsx.full.min.js';s.onload=r;document.head.appendChild(s)});
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Voce','Importo'],['Demolizione',1200]]),'Computo');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Altro'],['Secondo foglio']]),'Note');
       const ok=await LettoreOffice.mostra(new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})]),'c.xlsx'); await new Promise(r=>setTimeout(r,700));
       const o=document.querySelector('#lo-ov'); const t1=o.querySelectorAll('table td').length; o.querySelector('[data-lo-f="1"]').click();

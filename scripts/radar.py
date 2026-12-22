@@ -286,7 +286,10 @@ def aggiornamenti_usati(token):
             if j and j.get("tag_name"):
                 out.append({"nome": nome, "versione": j["tag_name"], "data": str(j.get("published_at", ""))[:10], "url": j.get("html_url", "")})
         except Exception as e:
-            print(f"⚠️ release {nome}: {e}", file=sys.stderr)
+            if "404" in str(e):  # normale: molti progetti non pubblicano «release» (le versioni npm le guarda audit_librerie.py)
+                print(f"  {nome}: nessuna versione pubblicata su GitHub")
+            else:
+                print(f"⚠️ release {nome}: {e}", file=sys.stderr)
         time.sleep(0.5)
     return out
 

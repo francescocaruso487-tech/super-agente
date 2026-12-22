@@ -179,7 +179,46 @@ def _nome_proprio(nome, cognome):
     return norm(f"{nome} {cognome}").title().replace("'S ", "'s ")
 
 
+URL_MINISTRI = "https://www.governo.it/it/ministri-e-sottosegretari"
+
+
+def governo_da_pagina(html):
+    """Presidente, vicepresidenti e ministri dalla pagina ufficiale di Palazzo Chigi (v460: riserva quando i dati aperti della Camera sono fermi).
+    La pagina mette il dicastero in un titolo <h3> senza link e sotto le persone, ognuna con il nome in <h3><a> e il ruolo nel <p>."""
+    soup = BeautifulSoup(html, "lxml")
+    persone, dicastero = [], ""
+    for h in soup.find_all(["h1", "h2", "h3"]):
+        testo = norm(h.get_text(" "))
+        a = h.find("a", href=re.compile(r"/governo/"))
+        if not a:
+            if re.match(r"(minister[oi]|ministr[oaie]|sottosegretari|presidente del consiglio)", testo, re.I):
+                dicastero = testo
+            continue
+        p = h.find_next_sibling("p")
+        ruolo = norm(p.get_text(" ")) if p else ""
+        if re.match(r"vice ?presidente", ruolo, re.I):
+            persone.append({"nome": testo, "ruolo": "Vicepresidente del Consiglio dei ministri"})
+        elif re.match(r"ministr[oa]$", ruolo, re.I) and re.match(r"minist", dicastero, re.I):
+            persone.append({"nome": testo, "ruolo": re.sub(r"^Ministero", "Ministro", dicastero)})
+    t = norm(soup.get_text(" "))
+    m = re.search(r"Presidente del Consiglio dei Ministri ((?:[A-ZÀ-Ý][\w'’]+ ?){2,4}?)(?= [A-ZÀ-Ý][\w'’]+ [A-ZÀ-Ý][\w'’]+ Vice Presidente| Vice)", t)
+    if m:
+        persone.insert(0, {"nome": norm(m.group(1)), "ruolo": "Presidente del Consiglio dei ministri"})
+    return persone
+
+
 def leggi_governo():
+    """Governo in carica: dati aperti della Camera; se sono fermi, la pagina ufficiale del Governo. Stessi controlli per entrambi."""
+    try:
+        return _governo_camera()
+    except Exception as e:  # noqa: BLE001
+        persone = governo_da_pagina(scarica(URL_MINISTRI))
+        if len({x["nome"] for x in persone}) < 18 or not persone[0]["ruolo"].startswith("Presidente del Consiglio"):
+            raise ValueError(f"{e}; e la pagina del Governo non è stata riconosciuta ({len(persone)} nomi)") from e
+        return {"persone": persone, "link": URL_MINISTRI, "fonte": "governo.it"}
+
+
+def _governo_camera():
     """Governo in carica dai dati aperti della Camera: presidente, vicepresidenti, ministri (l'ultimo per ogni dicastero)."""
     g = sparql(f"SELECT ?g WHERE {{ ?g a ocd:governo ; ocd:rif_leg {LEG19} . FILTER NOT EXISTS {{ ?g ocd:endDate ?e }} }}")
     if not g:
@@ -200,7 +239,7 @@ def leggi_governo():
     uniche = {x["nome"] for x in persone}
     if len(uniche) < 18 or not any(re.match(r"presidente del consiglio", x["ruolo"], re.I) for x in persone):
         raise ValueError(f"governo non riconosciuto: {len(uniche)} nomi, ruoli: " + "; ".join(x["ruolo"][:40] for x in persone[:6]))
-    return {"persone": persone, "link": "https://www.governo.it/it/i-ministri"}
+    return {"persone": persone, "link": URL_MINISTRI}
 
 
 def leggi_capigruppo():
@@ -440,12 +479,34 @@ PREFISSI = ("PREFIX ocd: <http://dati.camera.it/ocd/> PREFIX dc: <http://purl.or
             "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#> ")
 
 
+class Manutenzione(Exception):
+    """La Camera ha sospeso i dati aperti e lo scrive nella risposta: non è un guasto, inutile insistere."""
+
+
+_ferma = []  # messaggio di manutenzione già letto in questo giro: le altre domande non ripartono
+
+
+def manutenzione(testo):
+    """«…sospeso per manutenzione. Il servizio sara' riaperto entro il 25 gennaio 2027…» → frase pulita, oppure None."""
+    t = norm(BeautifulSoup(testo or "", "lxml").get_text(" "))
+    if not re.search(r"manutenzione", t, re.I):
+        return None
+    m = re.search(r"entro il (\d{1,2}\D{0,2} \w+ \d{4}|\d{1,2}/\d{1,2}/\d{4})", t, re.I)
+    return "la Camera ha sospeso i dati aperti per manutenzione" + (f"; riapertura annunciata entro il {m.group(1)}" if m else "")
+
+
 def sparql(q):
+    if _ferma:
+        raise Manutenzione(_ferma[0])
     # i dati aperti della Camera ogni tanto rispondono 404/5xx per qualche minuto: si riprova prima di arrendersi
     for tentativo in range(3):
         try:
             r = requests.get(SPARQL_CAMERA, params={"query": PREFISSI + q, "format": "application/sparql-results+json"},
                              headers={"User-Agent": UA, "Accept": "application/sparql-results+json"}, timeout=90)
+            avviso = manutenzione(r.text[:5000]) if r.status_code == 503 else None
+            if avviso:
+                _ferma.append(avviso)
+                raise Manutenzione(avviso)
             r.raise_for_status()
             return r.json()["results"]["bindings"]
         except (requests.RequestException, ValueError):
@@ -469,6 +530,8 @@ def leggi_votazioni():
         righe = sparql(base % 'FILTER(CONTAINS(LCASE(STR(?titolo)), "votazione finale"))')
         if len(righe) < 3:
             righe = sparql(base % "")
+    except Manutenzione:
+        raise
     except Exception:
         try:  # aiuto per correggere il lettore: quali campi esistono davvero?
             campi = sparql("SELECT DISTINCT ?p WHERE { ?v a ocd:votazione ; ?p ?o } LIMIT 40")
@@ -670,9 +733,14 @@ def main():
             dati["aggiornato"] = ora()
             auto[nome] = dati
             s.update({"ok": True, "ok_il": dati["aggiornato"], "errore": None, "falliti": 0})
+            s.pop("manutenzione", None)
             print(f"[ok] {nome}")
+        except Manutenzione as e:
+            s.update({"ok": False, "ultimo_tentativo": ora(), "errore": str(e), "manutenzione": str(e), "falliti": s.get("falliti", 0) + 1})
+            print(f"[in pausa] {nome}: {e}")
         except Exception as e:  # noqa: BLE001  (qualunque errore: si tengono i dati vecchi)
             s.update({"ok": False, "ultimo_tentativo": ora(), "errore": f"{type(e).__name__}: {e}"[:1600], "falliti": s.get("falliti", 0) + 1})
+            s.pop("manutenzione", None)
             print(f"[errore] {nome}: {e}", file=sys.stderr)
     pa.write_text(json.dumps(auto, ensure_ascii=False, indent=1), "utf-8")
     ps.write_text(json.dumps(stato, ensure_ascii=False, indent=1), "utf-8")

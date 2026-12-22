@@ -12,8 +12,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Controlla versioni e vulnerabilità note (registro npm, gratis)
@@ -26,8 +26,9 @@ jobs:
           git add docs/data/audit-librerie.json
           git diff --cached --quiet && exit 0
           git commit -m "Audit delle librerie"
-          for i in 1 2 3; do
-            git pull --rebase -X theirs origin main && git push && break
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
             git rebase --abort 2>/dev/null || true
-            sleep 5
+            sleep $((i * 5))
           done
+          echo "::error::Salvataggio non riuscito dopo 5 prove"; exit 1

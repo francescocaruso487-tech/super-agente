@@ -866,6 +866,7 @@ function renderPolitica() {
     // un errore isolato (sito momentaneamente giù) non merita l'allarme: si avvisa solo dopo 2 tentativi falliti di fila o dati più vecchi di un giorno
     const fresco = au && au.aggiornato && Date.now() - Date.parse(au.aggiornato) < 864e5;
     if (au && au.aggiornato && (st.ok !== false || (fresco && (st.falliti || 1) < 2))) return `<div class="stamp ok">✅ Aggiornato automaticamente ${fa(new Date(au.aggiornato))}${au.fonte ? ` · ${esc(au.fonte)}` : ""}</div>`;
+    if (st.manutenzione && au && au.aggiornato) return `<div class="stamp">⏳ Dati aggiornati ${fa(new Date(au.aggiornato))}: ${esc(st.manutenzione)}</div>`;
     if (au && au.aggiornato) return `<div class="stamp warn">⚠️ Ultima lettura riuscita ${fa(new Date(au.aggiornato))}; l'ultimo tentativo non è andato a buon fine</div>`;
     if (st.errore) return `<div class="stamp warn">⚠️ Lettura automatica non riuscita: dato inserito a mano il ${esc(p.verificato)}</div>`;
     return `<div class="stamp">✋ Dato inserito a mano il ${esc(p.verificato)}</div>`;

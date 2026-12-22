@@ -13,7 +13,21 @@ self.addEventListener("install", (e) => {
 });
 // «dati» = ultima copia delle notizie e degli altri file dei bot: l'app la mostra subito all'apertura e senza rete
 // v372: si cancellano SOLO le copie delle versioni vecchie dell'app (v123…). Tutto il resto (modelli IA locali «webllm/*», mappe, dati, vendor) resta: prima un aggiornamento cancellava i modelli scaricati
+// v460: una libreria aggiornata nella STESSA cartella restava vecchia per sempre sul telefono (la copia salvata vince sulla rete),
+// magari mescolata ai file nuovi. Qui la versione di quelle cartelle: quando cambia si butta la copia vecchia e si riscarica al primo uso.
+// Le cartelle con la versione nel nome (ocr-7.0.0, xlsx-0.20.3, bim-…) non servono: «null» = cartella non più usata, si libera lo spazio.
+const LIBRERIE = { piper: "ort-1.31.1", wllama: "4.1.0", pdf: "6.5.438", ocr: null, "xlsx-0.18.5": null };
+async function rinnovaLibrerie() {
+  const c = await caches.open(VENDOR), chiavi = await c.keys();
+  for (const [nome, ver] of Object.entries(LIBRERIE)) {
+    const segno = new URL("vendor/" + nome + "/__versione", self.registration.scope).href, m = await c.match(segno);
+    if (m && ver && (await m.text()) === ver) continue;
+    await Promise.all(chiavi.filter((r) => r.url.includes("/vendor/" + nome + "/")).map((r) => c.delete(r)));
+    if (ver) await c.put(segno, new Response(ver));
+  }
+}
 self.addEventListener("activate", (e) => {
+  e.waitUntil(rinnovaLibrerie().catch(() => {}));
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^v\d+$/.test(k) && k !== VERSIONE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // 📤 v214: «Condividi → Super Agente» (Web Share Target). Android manda qui i file e i testi condivisi da WhatsApp, Gmail, Galleria…
