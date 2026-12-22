@@ -6,17 +6,17 @@ HTTP/1.1 200 OK
 Access-Control-Allow-Origin: *
 == gn.mase.gov.it: 301 https://gn.mase.gov.it/portale/home
 == wms.mase.gov.it: 000 
-== geoportale.mase.gov.it: 000 
-GETMAP 4326 2012 -> 200 text/xml 692
-GETMAP 3857 2012 -> 200 text/xml 692
+== geoportale.mase.gov.it: 301 https://geoportale.mase.gov.it/portale/home
+GETMAP 4326 2012 -> 200 image/png 196551
+GETMAP 3857 2012 -> 200 image/jpeg 21645
 GETMAP 4326 2006 -> 200 image/png 208085
-GETMAP 3857 2006 -> 200 text/xml 692
+GETMAP 3857 2006 -> 200 image/jpeg 26795
 GETMAP 4326 2000 -> 200 image/png 206556
-GETMAP 3857 2000 -> 200 text/xml 692
+GETMAP 3857 2000 -> 200 image/jpeg 26011
 GETMAP 4326 1994 -> 200 image/png 88059
-GETMAP 3857 1994 -> 200 text/xml 704
+GETMAP 3857 1994 -> 200 image/jpeg 24291
 GETMAP 4326 1988 -> 200 image/png 82918
-GETMAP 3857 1988 -> 200 text/xml 704
+GETMAP 3857 1988 -> 200 image/jpeg 20567
 EPSG:2056 EPSG:21781 EPSG:25832 EPSG:3003 EPSG:3004 EPSG:3035 EPSG:32632 EPSG:32633 EPSG:3857 EPSG:4258 EPSG:4265 EPSG:4326 EPSG:4806 EPSG:900913 
-199 wayback World Imagery (Wayback 2014-02-20) ... World Imagery (Wayback 2026-11-18) https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/3692/{level}/{row}/{col}
+200 wayback World Imagery (Wayback 2014-02-20) ... World Imagery (Wayback 2026-12-17) https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{level}/{row}/{col}
 wayback CORS: Access-Control-Allow-Origin: *
