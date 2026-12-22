@@ -866,6 +866,7 @@ function renderPolitica() {
     // un errore isolato (sito momentaneamente giù) non merita l'allarme: si avvisa solo dopo 2 tentativi falliti di fila o dati più vecchi di un giorno
     const fresco = au && au.aggiornato && Date.now() - Date.parse(au.aggiornato) < 864e5;
     if (au && au.aggiornato && (st.ok !== false || (fresco && (st.falliti || 1) < 2))) return `<div class="stamp ok">✅ Aggiornato automaticamente ${fa(new Date(au.aggiornato))}${au.fonte ? ` · ${esc(au.fonte)}` : ""}</div>`;
+    if (st.manutenzione && au && au.aggiornato) return `<div class="stamp">⏳ Dati aggiornati ${fa(new Date(au.aggiornato))}: ${esc(st.manutenzione)}</div>`;
     if (au && au.aggiornato) return `<div class="stamp warn">⚠️ Ultima lettura riuscita ${fa(new Date(au.aggiornato))}; l'ultimo tentativo non è andato a buon fine</div>`;
     if (st.errore) return `<div class="stamp warn">⚠️ Lettura automatica non riuscita: dato inserito a mano il ${esc(p.verificato)}</div>`;
     return `<div class="stamp">✋ Dato inserito a mano il ${esc(p.verificato)}</div>`;
@@ -881,6 +882,7 @@ function renderPolitica() {
     const noti = {}; [g.premier].concat(p.governo.persone).forEach((x) => { noti[cognome(x.nome)] = x.partito; });
     const lista = A.governo.persone.map((x) => ({ nome: x.nome, ruolo: x.ruolo, partito: noti[cognome(x.nome)] || "" }));
     const pr = lista.find((x) => /presidente del consiglio/i.test(x.ruolo) && !/vice/i.test(x.ruolo));
+    if (A.governo.link) g.link = A.governo.link; // l'indirizzo scritto a mano può cambiare
     if (pr) { g.premier = pr; g.persone = lista.filter((x) => x !== pr); }
   }
   const mg = c.gruppi.filter((x) => x.blocco === "magg").reduce((s, x) => s + x.n, 0), op = c.gruppi.filter((x) => x.blocco === "opp").reduce((s, x) => s + x.n, 0), al = c.totale - mg - op;
@@ -961,7 +963,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "459"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "460"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {

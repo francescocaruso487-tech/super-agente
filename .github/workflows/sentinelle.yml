@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests beautifulsoup4 lxml pillow
@@ -37,7 +37,7 @@ jobs:
           OB=$(find "$HOME/obscura" -type f -name obscura | head -1)
           echo "OBSCURA=$OB" >> "$GITHUB_ENV"
       - name: Ricorda le pagine viste
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .sentinelle
           key: sentinelle-${{ github.run_id }}
@@ -47,12 +47,12 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_CONTENUTI: ${{ vars.NTFY_ATTIVO == '1' && 'acceso' || 'spento' }}
         run: python scripts/sentinelle.py
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v5
         if: always()
         with:
           path: .sentinelle
           key: sentinelle-${{ github.run_id }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sentinelle
           path: |
@@ -67,11 +67,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sentinelle
           path: /tmp/giro
@@ -85,4 +85,9 @@ jobs:
           git add -A docs/data/foto-sentinelle 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Sentinelle: giro"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::Salvataggio non riuscito dopo 5 prove"; exit 1

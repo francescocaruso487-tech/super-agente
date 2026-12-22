@@ -33,23 +33,25 @@ STATO = os.environ.get("SENTINELLE_STATO", ".sentinelle/stato.json")
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) rassegna-sentinella/1.0", "Accept-Language": "it-IT,it;q=0.9"}
 EDILE = r"ediliz|urbanist|permess|demoli|abus|sanator|condono|ordinanz|lavori|appalt|gara|affidament|avviso|bando|contribut|PUC|variant|oneri|espropri|vincol|SUE|SUAP|catast|agibil|sismic|strade|scuol|manutenz|incaric|progett|piano|regolament|delibera|determina|modul|tariff|IMU|TARI|occupazione suolo|dehors|insegn|cantier|rifiuti|amianto|alloggi|ERP|parchegg"
 TUTTO = r"."
+# albi che la home non collega: indirizzo diretto trovato a mano il 22/12/2026 (si legge al posto del link cercato)
+ALBI = {"sanmarcoevangelista": ["https://sanmarcoevangelista.halleyweb.it/c061104/mc/mc_p_ricerca.php"], "sanprisco": ["https://sanprisco.halleyweb.it/mc/mc_p_ricerca.php"]}
 # id, nome, icona, pagine: (id, nome, url o home, segui (regex testo link) o None, filtro (regex) )
 SENTINELLE = [
     ("comune", "Comune di Caserta", "🏛️", [
         ("ce-home", "Comune di Caserta · novità", "https://www.comune.caserta.it/", None, EDILE),
         ("ce-albo", "Comune di Caserta · albo pretorio", "https://www.comune.caserta.it/", r"albo\s*pretorio|albo on.?line", EDILE),
         ("ce-edilizia", "Comune di Caserta · edilizia e urbanistica", "https://www.comune.caserta.it/", r"edilizia|urbanistica|sportello unico.*edil|\bSUE\b", TUTTO),
-        ("ce-bandi", "Comune di Caserta · bandi e avvisi", "https://www.comune.caserta.it/", r"bandi|avvisi pubblici|gare", TUTTO),
+        ("ce-bandi", "Comune di Caserta · avvisi", "https://www.comune.caserta.it/pagina133704_avvisi.html", None, TUTTO),
         ("ce-trasp", "Comune di Caserta · amministrazione trasparente", "https://www.comune.caserta.it/", r"amministrazione trasparente", EDILE),
         ("prov-home", "Provincia di Caserta · novità", "https://www.provincia.caserta.it/", None, EDILE),
-        ("prov-albo", "Provincia di Caserta · albo", "https://www.provincia.caserta.it/", r"albo\s*pretorio|albo on.?line", EDILE),
+        ("prov-albo", "Provincia di Caserta · bandi di gara", "https://www.provincia.caserta.it/EG0/EGSCHTST45.HBL?ARG=23", None, TUTTO),
     ]),
     ("comuni", "Comuni della zona", "📍", [
-        (f"albo-{c.split('.')[2]}", f"{n} · albo pretorio", f"https://{c}/", r"albo\s*pretorio|albo on.?line", EDILE)
+        (f"albo-{c.split('.')[2].replace('-', '')}", f"{n} · albo pretorio", [f"https://{c}/"] + ALBI.get(c.split('.')[2], []), r"albo\s*pretorio|albo on.?line", EDILE)
         for n, c in [("Marcianise", "www.comune.marcianise.ce.it"), ("Maddaloni", "www.comune.maddaloni.ce.it"), ("San Nicola la Strada", "www.comune.sannicolalastrada.ce.it"),
-                     ("Santa Maria Capua Vetere", "www.comune.santamariacapuavetere.ce.it"), ("Capua", "www.comune.capua.ce.it"), ("Aversa", "www.comune.aversa.ce.it"),
+                     ("Santa Maria Capua Vetere", "www.comune.santa-maria-capua-vetere.ce.it"), ("Capua", "www.comune.capua.ce.it"), ("Aversa", "www.comune.aversa.ce.it"),
                      ("Casagiove", "www.comune.casagiove.ce.it"), ("Recale", "www.comune.recale.ce.it"), ("San Marco Evangelista", "www.comune.sanmarcoevangelista.ce.it"),
-                     ("Caserta · Castel Morrone", "www.comune.castelmorrone.ce.it"), ("San Prisco", "www.comune.sanprisco.ce.it"), ("Curti", "www.comune.curti.ce.it")]
+                     ("Caserta · Castel Morrone", "www.comune.castelmorrone.ce.it"), ("San Prisco", "www.comune.sanprisco.caserta.it"), ("Curti", "www.comune.curti.ce.it")]
     ]),
     ("regione", "Regione Campania e Genio civile", "🏗️", [
         ("burc", "BURC · ultimo bollettino", "https://burc.regione.campania.it/", None, EDILE),
@@ -57,7 +59,7 @@ SENTINELLE = [
         ("sismica-home", "Portale sismica · novità", "https://portalesismica.regione.campania.it/", None, TUTTO),
         ("reg-territorio", "Regione · governo del territorio", "https://www.regione.campania.it/", r"governo del territorio|urbanistica", TUTTO),
         ("reg-lp", "Regione · lavori pubblici e prezzario", "https://www.regione.campania.it/", r"lavori pubblici|prezzario", TUTTO),
-        ("reg-bandi", "Regione · bandi", "https://www.regione.campania.it/", r"\bbandi\b|avvisi e bandi", TUTTO),
+        ("reg-bandi", "Regione · bandi di gara", "https://pgt.regione.campania.it/portalegare/index.php/bandi", None, TUTTO),
         ("adb", "Autorità di bacino · PAI e avvisi", "https://www.distrettoappenninomeridionale.it/", None, TUTTO),
         ("arpac", "ARPA Campania · novità", "https://www.arpacampania.it/", None, TUTTO),
         ("sabap", "Soprintendenza Caserta e Benevento", ["https://sabapce-bn.cultura.gov.it/", "https://cultura.gov.it/ente/soprintendenza-archeologia-belle-arti-e-paesaggio-per-le-province-di-caserta-e-benevento"], None, TUTTO),
@@ -103,7 +105,7 @@ SENTINELLE = [
         ("sister", "Sister · avvisi", "https://sister.agenziaentrate.gov.it/", None, TUTTO),
         ("iiug", "Impresa in un giorno (SUAP)", "https://www.impresainungiorno.gov.it/", None, TUTTO),
         ("italiasempl", "Italia Semplice · modulistica", ["https://www.italiasemplice.gov.it/", "https://www.funzionepubblica.gov.it/semplificazione/modulistica"], None, TUTTO),
-        ("cslp", "Consiglio superiore lavori pubblici", ["https://cslp.mit.gov.it/", "https://www.mit.gov.it/temi/consiglio-superiore-dei-lavori-pubblici"], None, TUTTO),
+        ("cslp", "Consiglio superiore lavori pubblici", ["https://cslp.mit.gov.it/", "https://www.mit.gov.it/normativa"], None, TUTTO),
     ]),
 ]
 RUMORE = re.compile(r"cookie|privacy policy|javascript|accedi|login|cerca nel sito|vai al contenuto|copyright|tutti i diritti|seguici|newsletter|^\W*$|visite|aggiornat[oa] (il|alle)|\b\d{1,2}:\d{2}\b|meteo|°C", re.I)
@@ -117,6 +119,7 @@ def err_it(e):
         (r"Max retries exceeded|NameResolution|Name or service not known|getaddrinfo|Failed to establish|Connection refused|ConnectionError|HTTPSConnectionPool|HTTPConnectionPool", "il sito non è raggiungibile"),
         (r"certificate|SSL|CERTIFICATE_VERIFY", "certificato del sito non valido"),
         (r"\b403\b|Forbidden", "il sito blocca la lettura automatica (403)"),
+        (r"\b428\b", "il sito blocca i robot (pagina di verifica): non aggiriamo il blocco"),
         (r"\b404\b|Not Found", "pagina non trovata (404)"),
         (r"\b429\b|Too Many", "troppe richieste, il sito rallenta (429)"),
         (r"\b5\d\d\b|Server Error|Bad Gateway|Unavailable", "il sito ha un guasto (errore del server)"),
@@ -220,17 +223,30 @@ def scarica(url, s):
     return r.url, r.text
 
 
-def righe(url, html):
-    """Testo visibile a righe + link (testo — indirizzo), senza menu, piè di pagina e rumore."""
+def righe(url, html, moduli=False):
+    """Testo visibile a righe + link (testo — indirizzo), senza menu, piè di pagina e rumore.
+    Con «moduli» legge anche dentro i moduli e le righe delle tabelle: molti albi pretori mettono l'elenco degli atti lì (v460)."""
     so = BeautifulSoup(html, "lxml")
-    for t in so(["script", "style", "noscript", "svg", "form", "iframe"]):
+    for t in so(["script", "style", "noscript", "svg", "iframe"] + ([] if moduli else ["form"])):
         t.decompose()
     for t in so.select("nav, footer, header, [role=navigation], .cookie, #cookie, .menu, .breadcrumb"):
         t.decompose()
     out, visti = [], set()
+    if moduli:
+        for t in so(["select", "option", "button", "label"]):
+            t.decompose()
+        for tr in so.find_all("tr"):
+            if tr.find("table"):
+                continue
+            tx = " ".join(tr.get_text(" ", strip=True).split())
+            if tr.find("td") and 25 <= len(tx) <= 900 and not re.search(r"cookie|privacy policy|accedi|login", tx, re.I) and ("R", tx) not in visti:
+                visti.add(("R", tx))
+                out.append({"t": tx[:300]})
     for a in so.find_all("a", href=True):
         tx = " ".join(a.get_text(" ", strip=True).split())
-        h = urljoin(url, a["href"])
+        h = re.sub(r";jsessionid=[^?#]*", "", urljoin(url, a["href"]))
+        if len(tx) < 12 and re.search(r"\.pdf$", urlparse(h).path, re.I):  # il BURC mette i bollettini dietro un'immagine: si usa il nome del file
+            tx = "Documento " + urlparse(h).path.rsplit("/", 1)[-1]
         if len(tx) < 12 or h.startswith(("javascript:", "mailto:", "tel:")) or RUMORE.search(tx):
             continue
         k = ("L", tx[:200], h)
@@ -244,6 +260,33 @@ def righe(url, html):
             visti.add(("T", l))
             out.append({"t": l})
     return out
+
+
+def leggi_pagina(cand, s):
+    """Prova gli indirizzi alternativi dello stesso ente e tiene il primo che si legge: (righe, errore, indirizzo, html, col browser)."""
+    err, vero = "", cand[0]
+    for u in cand:
+        try:
+            vero, html = scarica(u, s)
+            R = righe(vero, html)
+            if len(R) < 5 and not SFIDA.search(html[:20000]):
+                R = righe(vero, html, moduli=True)
+            if len(R) >= 5:
+                return R, "", vero, html, False
+            # la pagina risponde ma il testo lo scrive JavaScript: la apre il browser (solo se NON ci ha bloccato).
+            # Una «sfida» anti-robot (Just a moment, captcha…) è un blocco: non la si fa risolvere al browser.
+            if SFIDA.search(html[:20000]):
+                raise ValueError("il sito blocca i robot (pagina di verifica): non aggiriamo il blocco")
+            vero, html = scarica_js(vero)
+            R = righe(vero, html)
+            if len(R) < 5:
+                R = righe(vero, html, moduli=True)
+            if len(R) >= 5:
+                return R, "", vero, html, True
+            err = "pagina fatta in JavaScript: anche col browser non si legge"
+        except Exception as e:  # noqa: BLE001
+            err, vero = err_it(e), u
+    return [], err, vero, "", False
 
 
 def impronta(x):
@@ -270,7 +313,7 @@ def main():
     s.headers.update(UA)
     stato = leggi(STATO, {"pagine": {}})
     vecchio = leggi(OUT, {"cambi": [], "pagine": {}})
-    ora = dt.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    ora = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     cambi = vecchio.get("cambi", [])
     pagine = {}
     nuovi_tot = []
@@ -281,46 +324,45 @@ def main():
             try:
                 dove = st.get("dove") if segui and st.get("dove") and st.get("dove_d", 0) > time.time() - 7 * 86400 else None
                 if segui and not dove:
-                    base_url, h0 = scarica(url[0] if isinstance(url, list) else url, s)
-                    dove = trova_link(base_url, h0, segui)
-                    if not dove:
-                        raise ValueError("link non trovato nella home")
-                    st["dove"], st["dove_d"] = dove, time.time()
+                    if isinstance(url, list) and len(url) > 1:  # indirizzo diretto già noto
+                        dove = url[1]
+                    else:
+                        base_url, h0 = scarica(url[0] if isinstance(url, list) else url, s)
+                        dove = trova_link(base_url, h0, segui)
+                    if dove:
+                        st["dove"], st["dove_d"] = dove, time.time()
                 cand = [dove] if dove else (url if isinstance(url, list) else [url])
                 if st.get("buono") in cand:
                     cand = [st["buono"]] + [c for c in cand if c != st["buono"]]
-                R, err, vero = [], "", cand[0]
-                for u in cand:  # indirizzi alternativi dello stesso ente: si tiene il primo che risponde
-                    try:
-                        vero, html = scarica(u, s)
-                        R = righe(vero, html)
-                        if len(R) >= 5:
-                            info.pop("js", None)
-                            break
-                        # la pagina risponde ma il testo lo scrive JavaScript: la apre il browser (solo se NON ci ha bloccato).
-                        # Una «sfida» anti-robot (Just a moment, captcha…) è un blocco: non la si fa risolvere al browser.
-                        if SFIDA.search(html[:20000]):
-                            raise ValueError("il sito blocca i robot (pagina di verifica): non aggiriamo il blocco")
-                        vero, html = scarica_js(vero)
-                        R = righe(vero, html)
-                        if len(R) >= 5:
-                            info["js"] = True
-                            break
-                        err = "pagina fatta in JavaScript: anche col browser non si legge"
-                    except Exception as e:
-                        err, vero = err_it(e), u
-                    R = []
+                if segui and not dove:
+                    R, err, vero, html, js = [], "link non trovato nella home", cand[0], "", False
+                else:
+                    R, err, vero, html, js = leggi_pagina(cand, s)
+                # v460: se l'albo di un Comune della zona blocca i robot, non risponde o non si trova, si tengono d'occhio le novità
+                # della home dello stesso Comune: il blocco non si aggira, si legge un'altra pagina pubblica e lo si dice.
+                # Solo per loro: Caserta e la Provincia hanno già la propria home tra le pagine controllate (sarebbero avvisi doppi).
+                ripiego = ""
+                if len(R) < 5 and pid.startswith("albo-"):
+                    R2, _, vero2, html2, js2 = leggi_pagina(url[:1] if isinstance(url, list) else [url], s)
+                    if len(R2) >= 5:
+                        ripiego, (R, vero, html, js) = err or "pagina vuota", (R2, vero2, html2, js2)
+                if js:
+                    info["js"] = True
                 if len(R) < 5:
                     raise ValueError(err or "pagina vuota")
                 if not dove:
                     st["buono"] = vero
                 info["url"] = vero
                 imp = {impronta(x): x for x in R}
-                prima = set(st.get("imp", []))
+                # due basi separate: se l'albo salta un giro, al ritorno si confronta con l'ultima lettura dell'albo e non si perde nessun atto
+                base = "imp_home" if ripiego else "imp"
+                prima = set(st.get(base, []))
+                if ripiego:
+                    info["nota"] = f"{ripiego}: intanto seguo le novità della home"
                 if prima:
                     nuove = [x for k, x in imp.items() if k not in prima and re.search(filtro, x["t"], re.I)]
                     if nuove and len(nuove) <= 60:
-                        c = {"id": pid + "-" + ora[:13], "sent": sid, "sic": sic, "snome": snome, "pag": pid, "pnome": pnome, "url": vero, "d": ora,
+                        c = {"id": pid + "-" + ora[:13], "sent": sid, "sic": sic, "snome": snome, "pag": pid, "pnome": pnome + (" (dalla home)" if ripiego else ""), "url": vero, "d": ora,
                              "righe": [{"t": x["t"], **({"u": x["u"]} if x.get("u") else {})} for x in sorted(nuove, key=lambda y: (0 if y.get("u") else 1))[:12]], "n": len(nuove)}
                         c["sha"] = hashlib.sha256(html.encode("utf-8", "ignore")).hexdigest()
                         # niente foto degli albi pretori: contengono nomi di privati e il repo è pubblico (resta l'impronta SHA-256)
@@ -333,7 +375,7 @@ def main():
                         info["ultimo_cambio"] = ora
                     elif len(nuove) > 60:
                         info["nota"] = "pagina rifatta: nuova base"
-                st["imp"] = list(imp.keys())[:1500]
+                st[base] = list(imp.keys())[:1500]
                 info["ok"] = True
                 info["righe"] = len(R)
             except Exception as e:
@@ -342,7 +384,7 @@ def main():
             stato["pagine"][pid] = st
             pagine[pid] = info
             time.sleep(0.8)
-    lim = (dt.datetime.utcnow() - dt.timedelta(days=60)).isoformat()
+    lim = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
     cambi = [c for c in cambi if c["d"] >= lim][-400:]
     pulisci_foto(cambi)
     S = [{"id": sid, "nome": snome, "ic": sic, "pagine": [p[0] for p in L]} for sid, snome, sic, L in SENTINELLE]

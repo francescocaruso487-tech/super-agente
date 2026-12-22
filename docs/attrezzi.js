@@ -145,7 +145,7 @@ window.creaAttrezzi = function (S) {
   }
   // --- lettura di un documento con la fotocamera (OCR sul telefono) ---
   // lettore OCR ospitato dentro l'app (vendor/ocr): niente servizi esterni, funziona anche offline dopo il primo uso
-  const OCR_DIR = () => new URL("vendor/ocr/", location.href).href;
+  const OCR_DIR = () => new URL("vendor/ocr-7.0.0/", location.href).href;
   function caricaTesseract() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = OCR_DIR() + "tesseract.min.js"; s.onload = () => ok(window.Tesseract); s.onerror = () => ko(new Error("rete")); document.head.appendChild(s); });

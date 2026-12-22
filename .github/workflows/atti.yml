@@ -12,8 +12,8 @@ jobs:
   atti:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -30,5 +30,9 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add docs/data
           git diff --cached --quiet || git commit -m "Aggiornamento atti"
-          git pull --rebase -X theirs origin main
-          git push
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::Salvataggio non riuscito dopo 5 prove"; exit 1

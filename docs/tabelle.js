@@ -30,7 +30,7 @@
   const csv = (rows) => "﻿" + rows.map((r) => r.map(cella).join(";")).join("\r\n") + "\r\n";
   // vero file .xlsx (libreria già nell'app, caricata solo quando serve): i numeri diventano numeri, il resto resta testo
   let XL = null;
-  const caricaXlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : XL || (XL = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "vendor/xlsx-0.18.5/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XL = null; no(new Error("lettore non disponibile")); }; document.head.appendChild(sc); }));
+  const caricaXlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : XL || (XL = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "vendor/xlsx-0.20.3/xlsx.full.min.js"; sc.onload = () => ok(window.XLSX); sc.onerror = () => { XL = null; no(new Error("lettore non disponibile")); }; document.head.appendChild(sc); }));
   async function xlsx(rows) {
     const X = await caricaXlsx(), dati = rows.map((r, i) => r.map((c) => { const n = i ? num(c) : null; return n != null ? n : c; })), ws = X.utils.aoa_to_sheet(dati), wb = X.utils.book_new();
     X.utils.book_append_sheet(wb, ws, "Tabella"); return new Blob([X.write(wb, { type: "array", bookType: "xlsx" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -38,7 +38,7 @@
 
   // 📷 v279: tabella da una FOTO. Il testo si legge sul telefono con Tesseract (lo stesso della Biblioteca, funziona senza internet) e le colonne si ricostruiscono dalla
   // posizione delle parole: righe = parole alla stessa altezza, colonne = spazi più larghi di una lettera e mezza. Poi tutto passa dall'anteprima e dai totali, dove correggi tu.
-  const OCR_DIR = () => new URL("vendor/ocr/", location.href).href;
+  const OCR_DIR = () => new URL("vendor/ocr-7.0.0/", location.href).href;
   const script = (src, nome) => window[nome] ? Promise.resolve(window[nome]) : new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = () => (window[nome] ? ok(window[nome]) : ko(new Error("libreria non caricata"))); s.onerror = () => ko(new Error("libreria non trovata")); document.head.appendChild(s); });
   // parole [{text, x0, y0, x1, y1}] → testo con tabulazioni tra le colonne
   function righeDaParole(W) {

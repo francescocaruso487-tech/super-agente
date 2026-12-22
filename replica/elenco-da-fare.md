@@ -664,3 +664,8 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 ## v459 (20/12) — il tecnico usa l'app a voce
 - FATTO v459: `docs/guarda-mani.js`: comandi a voce (scorrere, schede, funzioni, interruttori, menu, numeri), conferma a voce per le cose delicate (e la conferma dell'app non si salta), registro con annulla. Prova `e2e/guarda_mani.py`.
 - DA FARE (se Francesco vuole): scrivere nei campi di testo a dettatura anche dentro le pratiche (oggi chiede conferma); comandi per più passi lunghi con rileggere la schermata a ogni passo; usarlo anche con la tastiera (barra scritta) e non solo a voce.
+
+## v460 (22/12) — controllo completo
+- FATTO v460: librerie offline rinnovate davvero sul telefono, Excel senza falle, lettore scansioni 7, governo da governo.it, albi letti meglio, salvataggi dei robot che riprovano. Dettagli in `replica/lavoro.md`.
+- DA CONTROLLARE dopo il 25/1/2027: riapertura dei dati aperti della Camera (votazioni, proposte, capigruppo fermi al 6/12). Possibile alternativa pubblica: `dati.camera.it/eli-dl-lab` (forma dei dati diversa, da adattare).
+- NON RISOLVIBILE da qui: pagine che bloccano i robot (albo di Caserta, portale sismica, GSE) o non rispondono (Castel Morrone, Casagiove, Vigili del Fuoco): non si aggirano.

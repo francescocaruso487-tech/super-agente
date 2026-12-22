@@ -148,7 +148,7 @@
    "nome": "obscura",
    "uso": "Browser per le sentinelle e «Leggi questa pagina» (mai la versione stealth)",
    "tipo": "codice",
-   "repo": "h4ad/obscura",
+   "repo": "h4ckf0r0day/obscura",
    "licenza": "MIT",
    "da": "v210",
    "stato": "inserita"
@@ -224,7 +224,7 @@
    "uso": "Nell'app Android la dettatura usa il riconoscimento vocale vero del telefono (serve il nuovo APK)",
    "tipo": "codice",
    "stato": "inserita",
-   "repo": "@capgo/capacitor-speech-recognition",
+   "repo": "cap-go/capacitor-speech-recognition",
    "npm": "@capgo/capacitor-speech-recognition",
    "licenza": "MPL-2.0",
    "da": "v440"
@@ -246,7 +246,7 @@
    "uso": "Lo schema dei locali si scarica in PDF nitido, ingrandibile senza sgranare",
    "tipo": "codice",
    "stato": "inserita",
-   "repo": "svg-to-pdfkit",
+   "repo": "alafr/svg-to-pdfkit",
    "npm": "svg-to-pdfkit",
    "licenza": "MIT",
    "da": "v443"

@@ -10,9 +10,14 @@ jobs:
   sonda:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: bash scripts/sonda_aeree.sh
       - run: |
           git config user.name "rassegna-bot"; git config user.email "bot@users.noreply.github.com"
           git add replica/sonde; git commit -m "Sonda foto aeree" || true
-          git pull --rebase -X theirs origin main; git push
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "::error::Salvataggio non riuscito dopo 5 prove"; exit 1

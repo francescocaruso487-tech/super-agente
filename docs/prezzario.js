@@ -5,7 +5,7 @@
    la sentinella «Regione · lavori pubblici e prezzario» se ne accorge e qui compare l'avviso di ricaricarlo.
    Ricerca SENZA IA: parole della descrizione contro le voci del prezzario. */
 (() => {
-  const XLSX_URL = "vendor/xlsx-0.18.5/xlsx.full.min.js", CACHE = "prezzario-dati", CHIAVE = "./prezzario-dati.json";
+  const XLSX_URL = "vendor/xlsx-0.20.3/xlsx.full.min.js", CACHE = "prezzario-dati", CHIAVE = "./prezzario-dati.json";
   let P = null; // { anno, nome, d, voci: [[cod, descr, um, prezzo]] }
   const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ");
   const VUOTE = new Set("della delle dello degli del dei con per una uno nel nella nelle sul sulla sui come compreso compresa compresi ogni tipo opere opera fornitura posa esecuzione mediante eseguito eseguita realizzazione misurato misurata altezza spessore anche".split(" "));
