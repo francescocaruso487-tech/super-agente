@@ -201,9 +201,10 @@ def governo_da_pagina(html):
             continue
         p = h.find_next_sibling("p")
         ruolo = norm(p.get_text(" ")) if p else ""
-        if re.match(r"vice ?presidente", ruolo, re.I):
-            persone.append({"nome": testo, "ruolo": "Vicepresidente del Consiglio dei ministri"})
-        elif re.match(r"ministr[oa]$", ruolo, re.I) and re.match(r"minist", dicastero, re.I):
+        vice = {"nome": testo, "ruolo": "Vicepresidente del Consiglio dei ministri"}
+        if ("/vice-presidente/" in a["href"] or re.match(r"vice ?presidente", ruolo, re.I)) and vice not in persone:
+            persone.append(vice)  # chi è vicepresidente e ministro compare due volte, come nei dati della Camera
+        if re.match(r"ministr[oa]$", ruolo, re.I) and re.match(r"minist", dicastero, re.I):
             persone.append({"nome": testo, "ruolo": re.sub(r"^Ministero", "Ministro", dicastero)})
     return persone
 
