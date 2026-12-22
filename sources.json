@@ -9406,6 +9406,146 @@
       "filtra": true,
       "auto": "pubblica",
       "aggiunta": "2026-12-16"
+    },
+    {
+      "id": "auto-regione-piemonte",
+      "nome": "Regione Piemonte",
+      "tipo": "ente",
+      "home": "https://regione.piemonte.it/",
+      "aree": [
+        "energia"
+      ],
+      "gnews": [
+        "site:regione.piemonte.it",
+        "site:regione.piemonte.it museo",
+        "site:regione.piemonte.it tirocini"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-comune-roma",
+      "nome": "Roma Capitale",
+      "tipo": "ente",
+      "home": "https://comune.roma.it/",
+      "aree": [
+        "energia"
+      ],
+      "gnews": [
+        "site:comune.roma.it",
+        "site:comune.roma.it istituzionale",
+        "site:comune.roma.it municipio"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-live-comune-venezia",
+      "nome": "Comune di Venezia.",
+      "tipo": "ente",
+      "home": "https://live.comune.venezia.it/",
+      "aree": [],
+      "gnews": [
+        "site:live.comune.venezia.it",
+        "site:live.comune.venezia.it dicembre",
+        "site:live.comune.venezia.it natale"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-comune-trento",
+      "nome": "Comune di Trento",
+      "tipo": "ente",
+      "home": "https://comune.trento.it/",
+      "aree": [
+        "digitale",
+        "energia"
+      ],
+      "gnews": [
+        "site:comune.trento.it",
+        "site:comune.trento.it saldo",
+        "site:comune.trento.it novembre"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-cultura-comune-salerno",
+      "nome": "Salerno Cultura",
+      "tipo": "ente",
+      "home": "https://cultura.comune.salerno.it/",
+      "aree": [],
+      "gnews": [
+        "site:cultura.comune.salerno.it",
+        "site:cultura.comune.salerno.it extinguishers"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-comune-messina",
+      "nome": "Città di Messina",
+      "tipo": "ente",
+      "home": "https://comune.messina.it/",
+      "aree": [
+        "energia"
+      ],
+      "gnews": [
+        "site:comune.messina.it",
+        "site:comune.messina.it messina",
+        "site:comune.messina.it jennifer"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-comune-livorno",
+      "nome": "Comune di Livorno",
+      "tipo": "ente",
+      "home": "https://comune.livorno.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.livorno.it",
+        "site:comune.livorno.it natale",
+        "site:comune.livorno.it regola"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-comune-palermo",
+      "nome": "Comune di Palermo",
+      "tipo": "ente",
+      "home": "https://comune.palermo.it/",
+      "aree": [
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.palermo.it",
+        "site:comune.palermo.it domani",
+        "site:comune.palermo.it accensione"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-22"
     }
   ]
 }
