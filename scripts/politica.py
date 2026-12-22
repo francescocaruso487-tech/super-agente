@@ -184,7 +184,8 @@ URL_MINISTRI = "https://www.governo.it/it/ministri-e-sottosegretari"
 
 def governo_da_pagina(html):
     """Presidente, vicepresidenti e ministri dalla pagina ufficiale di Palazzo Chigi (v460: riserva quando i dati aperti della Camera sono fermi).
-    La pagina mette il dicastero in un titolo <h3> senza link e sotto le persone, ognuna con il nome in <h3><a> e il ruolo nel <p>."""
+    La pagina mette il dicastero in un titolo <h3> senza link e sotto le persone, ognuna con il nome in <h3><a> e il ruolo nel <p>;
+    il Presidente ha invece il ruolo in un <h4> sopra il nome."""
     soup = BeautifulSoup(html, "lxml")
     persone, dicastero = [], ""
     for h in soup.find_all(["h1", "h2", "h3"]):
@@ -194,16 +195,16 @@ def governo_da_pagina(html):
             if re.match(r"(minister[oi]|ministr[oaie]|sottosegretari|presidente del consiglio)", testo, re.I):
                 dicastero = testo
             continue
+        sopra = h.find_previous_sibling("h4")
+        if sopra and re.match(r"presidente del consiglio", norm(sopra.get_text(" ")), re.I) and not persone:
+            persone.append({"nome": testo, "ruolo": "Presidente del Consiglio dei ministri"})
+            continue
         p = h.find_next_sibling("p")
         ruolo = norm(p.get_text(" ")) if p else ""
         if re.match(r"vice ?presidente", ruolo, re.I):
             persone.append({"nome": testo, "ruolo": "Vicepresidente del Consiglio dei ministri"})
         elif re.match(r"ministr[oa]$", ruolo, re.I) and re.match(r"minist", dicastero, re.I):
             persone.append({"nome": testo, "ruolo": re.sub(r"^Ministero", "Ministro", dicastero)})
-    t = norm(soup.get_text(" "))
-    m = re.search(r"Presidente del Consiglio dei Ministri ((?:[A-ZÀ-Ý][\w'’]+ ?){2,4}?)(?= [A-ZÀ-Ý][\w'’]+ [A-ZÀ-Ý][\w'’]+ Vice Presidente| Vice)", t)
-    if m:
-        persone.insert(0, {"nome": norm(m.group(1)), "ruolo": "Presidente del Consiglio dei ministri"})
     return persone
 
 

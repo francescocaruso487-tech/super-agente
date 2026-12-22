@@ -882,6 +882,7 @@ function renderPolitica() {
     const noti = {}; [g.premier].concat(p.governo.persone).forEach((x) => { noti[cognome(x.nome)] = x.partito; });
     const lista = A.governo.persone.map((x) => ({ nome: x.nome, ruolo: x.ruolo, partito: noti[cognome(x.nome)] || "" }));
     const pr = lista.find((x) => /presidente del consiglio/i.test(x.ruolo) && !/vice/i.test(x.ruolo));
+    if (A.governo.link) g.link = A.governo.link; // l'indirizzo scritto a mano può cambiare
     if (pr) { g.premier = pr; g.persone = lista.filter((x) => x !== pr); }
   }
   const mg = c.gruppi.filter((x) => x.blocco === "magg").reduce((s, x) => s + x.n, 0), op = c.gruppi.filter((x) => x.blocco === "opp").reduce((s, x) => s + x.n, 0), al = c.totale - mg - op;
@@ -962,7 +963,7 @@ function renderProf() {
 }
 function renderTutto() { renderProf(); renderNovita(); renderArchivio(); renderFonti(); if (window.aggiornaHome && document.body.dataset.tab === "home") window.aggiornaHome(); }
 
-const VERSIONE_APP = "459"; window.VERSIONE_APP = VERSIONE_APP;
+const VERSIONE_APP = "460"; window.VERSIONE_APP = VERSIONE_APP;
 // articoli senza data di pubblicazione (pagine web): se il titolo comincia con una data, usiamo quella
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
 function dataDalTitolo(t) {

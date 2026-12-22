@@ -354,15 +354,15 @@ def main():
                     st["buono"] = vero
                 info["url"] = vero
                 imp = {impronta(x): x for x in R}
-                # se si è passati dall'albo alla home (o viceversa) il confronto non ha senso: nuova base, nessun avviso
-                prima = set(st.get("imp", [])) if bool(st.get("ripiego")) == bool(ripiego) else set()
-                st["ripiego"] = bool(ripiego)
+                # due basi separate: se l'albo salta un giro, al ritorno si confronta con l'ultima lettura dell'albo e non si perde nessun atto
+                base = "imp_home" if ripiego else "imp"
+                prima = set(st.get(base, []))
                 if ripiego:
                     info["nota"] = f"{ripiego}: intanto seguo le novità della home"
                 if prima:
                     nuove = [x for k, x in imp.items() if k not in prima and re.search(filtro, x["t"], re.I)]
                     if nuove and len(nuove) <= 60:
-                        c = {"id": pid + "-" + ora[:13], "sent": sid, "sic": sic, "snome": snome, "pag": pid, "pnome": pnome, "url": vero, "d": ora,
+                        c = {"id": pid + "-" + ora[:13], "sent": sid, "sic": sic, "snome": snome, "pag": pid, "pnome": pnome + (" (dalla home)" if ripiego else ""), "url": vero, "d": ora,
                              "righe": [{"t": x["t"], **({"u": x["u"]} if x.get("u") else {})} for x in sorted(nuove, key=lambda y: (0 if y.get("u") else 1))[:12]], "n": len(nuove)}
                         c["sha"] = hashlib.sha256(html.encode("utf-8", "ignore")).hexdigest()
                         # niente foto degli albi pretori: contengono nomi di privati e il repo è pubblico (resta l'impronta SHA-256)
@@ -375,7 +375,7 @@ def main():
                         info["ultimo_cambio"] = ora
                     elif len(nuove) > 60:
                         info["nota"] = "pagina rifatta: nuova base"
-                st["imp"] = list(imp.keys())[:1500]
+                st[base] = list(imp.keys())[:1500]
                 info["ok"] = True
                 info["righe"] = len(R)
             except Exception as e:
