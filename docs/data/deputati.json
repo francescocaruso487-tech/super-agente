@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-22T11:47:18Z",
+ "aggiornato": "2026-12-22T19:13:26Z",
  "totale": 399,
  "gruppi": [
   {
@@ -410,6 +410,10 @@
      "nome": "Russo Gaetana"
     },
     {
+     "id": "308882",
+     "nome": "Sala Fabrizio"
+    },
+    {
      "id": "308850",
      "nome": "Schiano Di Visconti Michele"
     },
@@ -474,7 +478,7 @@
    "blocco": "magg",
    "colore": "#1e40af",
    "ordine": 120,
-   "n": 116
+   "n": 117
   },
   {
    "gruppo": "Partito Democratico - Italia Democratica e Progressista",
@@ -1543,52 +1547,6 @@
    "n": 9
   },
   {
-   "gruppo": "MISTO",
-   "deputati": [
-    {
-     "id": "301439",
-     "nome": "Cesa Lorenzo"
-    },
-    {
-     "id": "309380",
-     "nome": "D'Amico Luciano"
-    },
-    {
-     "id": "308861",
-     "nome": "Ghirra Francesca"
-    },
-    {
-     "id": "307328",
-     "nome": "Marattin Luigi"
-    },
-    {
-     "id": "308852",
-     "nome": "Patriarca Annarita"
-    },
-    {
-     "id": "308761",
-     "nome": "Pisano Calogero"
-    },
-    {
-     "id": "308882",
-     "nome": "Sala Fabrizio"
-    },
-    {
-     "id": "308929",
-     "nome": "Soumahoro Aboubakar"
-    },
-    {
-     "id": "34580",
-     "nome": "Tabacci Bruno"
-    }
-   ],
-   "sigla": "MISTO",
-   "blocco": "altri",
-   "colore": "#94a3b8",
-   "ordine": 75,
-   "n": 9
-  },
-  {
    "gruppo": "NOI MODERATI (NOI CON L'ITALIA, CORAGGIO ITALIA, UDC E ITALIA AL CENTRO)-MAIE-CENTRO POPOLARE",
    "deputati": [
     {
@@ -1628,6 +1586,48 @@
    "blocco": "magg",
    "colore": "#7dd3fc",
    "ordine": 100,
+   "n": 8
+  },
+  {
+   "gruppo": "MISTO",
+   "deputati": [
+    {
+     "id": "301439",
+     "nome": "Cesa Lorenzo"
+    },
+    {
+     "id": "309380",
+     "nome": "D'Amico Luciano"
+    },
+    {
+     "id": "308861",
+     "nome": "Ghirra Francesca"
+    },
+    {
+     "id": "307328",
+     "nome": "Marattin Luigi"
+    },
+    {
+     "id": "308852",
+     "nome": "Patriarca Annarita"
+    },
+    {
+     "id": "308761",
+     "nome": "Pisano Calogero"
+    },
+    {
+     "id": "308929",
+     "nome": "Soumahoro Aboubakar"
+    },
+    {
+     "id": "34580",
+     "nome": "Tabacci Bruno"
+    }
+   ],
+   "sigla": "MISTO",
+   "blocco": "altri",
+   "colore": "#94a3b8",
+   "ordine": 75,
    "n": 8
   },
   {
@@ -1740,6 +1740,13 @@
   }
  ],
  "variazioni": [
+  {
+   "data": "22/12/2026",
+   "nome": "Sala Fabrizio",
+   "tipo": "passaggio",
+   "da": "MISTO",
+   "a": "Fratelli d'Italia"
+  },
   {
    "data": "02/12/2026",
    "nome": "Locatelli Stefano",
