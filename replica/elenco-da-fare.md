@@ -672,7 +672,9 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 
 ## reverse-api-engineer (23/12) — valutato, in attesa della scelta di Francesco
 - Repo kalil0321/reverse-api-engineer (MIT, letto dal link): programma da computer con Python e un'IA; registra le richieste di un sito e ne scrive il lettore. Non si installa: si usa il metodo durante il lavoro di Claude.
-- IDEA 1: lettori su misura per le pagine degli enti che rispondono ma si leggono male (Marcianise, avvisi ed edilizia di Caserta, Curti, BURC, bandi della Regione): atti con numero, data e oggetto invece di righe di testo. Da verificare sito per sito.
+- IDEA 1: Bollettino della Regione (BURC) letto atto per atto. Provato il 23/12: il PDF del n. 71 (333 pagine, 27 MB) si scarica e il testo si estrae con numero, data e oggetto; oggi la sentinella vede solo che il bollettino è uscito. Il sito è lento: scaricare a pezzi con ripresa.
+- IDEA 1b: togliere i falsi avvisi «Caricamento servizi in corso…» (4 su 131 cambi in sentinelle.json, pagina edilizia di Caserta) e i soli contatori («DETERMINAZIONI (78)», Curti): leggere l'elenco dentro la voce. Curti e Marcianise non provati (host chiusi dal container).
+- Caserta: avvisi e servizi hanno una pagina di verifica anti-robot: non si va oltre.
 - IDEA 2: controllo di tutto ciò che esce dall'app, funzione per funzione, con clienti finti: la prova diventa rossa se esce un dato vero.
 - IDEA 3: allarme «fonte impoverita» quando una pagina risponde ma all'improvviso dà molte meno righe del solito.
 - ESCLUSI: modalità che si nasconde ai siti (stealth) e aggiramento dei blocchi; GSE, portale sismica, albo di Caserta, Sister, servizio interno del prezzario regionale.
