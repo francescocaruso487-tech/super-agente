@@ -512,6 +512,12 @@
    "giudizio": "Da provare",
    "nota": "Provato in isolamento il 19/12: converte l'IFC di esempio (414 KB) in 87 KB in 0,3 secondi; il codice vero pesa circa 1,2 MB (i 31 MB del pacchetto sono quasi tutti file di servizio). Non è collegato al visore: serve un IFC pesante dal telefono per vedere se conviene (idea: convertire una volta e riaprire all'istante).",
    "da": "2026-12-19"
+  },
+  {
+   "repo": "kalil0321/reverse-api-engineer",
+   "giudizio": "Idea",
+   "nota": "Osserva cosa chiede un sito mentre lo si usa e scrive il codice per leggerne i dati. È un programma da computer: non si installa nell'app. Utile il metodo, solo sulle pagine pubbliche che rispondono già ai nostri robot, per avere atti con numero, data e oggetto. Escluse le parti che aggirano i blocchi e i siti con accesso personale.",
+   "da": "2026-12-23"
   }
  ],
  "in_arrivo": []

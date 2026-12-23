@@ -669,3 +669,10 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - FATTO v460: librerie offline rinnovate davvero sul telefono, Excel senza falle, lettore scansioni 7, governo da governo.it, albi letti meglio, salvataggi dei robot che riprovano. Dettagli in `replica/lavoro.md`.
 - DA CONTROLLARE dopo il 25/1/2027: riapertura dei dati aperti della Camera (votazioni, proposte, capigruppo fermi al 6/12). Possibile alternativa pubblica: `dati.camera.it/eli-dl-lab` (forma dei dati diversa, da adattare).
 - NON RISOLVIBILE da qui: pagine che bloccano i robot (albo di Caserta, portale sismica, GSE) o non rispondono (Castel Morrone, Casagiove, Vigili del Fuoco): non si aggirano.
+
+## reverse-api-engineer (23/12) — valutato, in attesa della scelta di Francesco
+- Repo kalil0321/reverse-api-engineer (MIT, letto dal link): programma da computer con Python e un'IA; registra le richieste di un sito e ne scrive il lettore. Non si installa: si usa il metodo durante il lavoro di Claude.
+- IDEA 1: lettori su misura per le pagine degli enti che rispondono ma si leggono male (Marcianise, avvisi ed edilizia di Caserta, Curti, BURC, bandi della Regione): atti con numero, data e oggetto invece di righe di testo. Da verificare sito per sito.
+- IDEA 2: controllo di tutto ciò che esce dall'app, funzione per funzione, con clienti finti: la prova diventa rossa se esce un dato vero.
+- IDEA 3: allarme «fonte impoverita» quando una pagina risponde ma all'improvviso dà molte meno righe del solito.
+- ESCLUSI: modalità che si nasconde ai siti (stealth) e aggiramento dei blocchi; GSE, portale sismica, albo di Caserta, Sister, servizio interno del prezzario regionale.
