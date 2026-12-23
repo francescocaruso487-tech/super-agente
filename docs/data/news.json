@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-23T18:00:50Z",
+ "aggiornato": "2026-12-23T18:15:22Z",
  "tassonomia": "14",
  "notizie": [
   {
@@ -81,6 +81,72 @@
    ]
   },
   {
+   "id": "9feea3703f53438a",
+   "titolo": "Roma, Gualtieri a Villaggio di Natale solidale Casa Vittoria",
+   "link": "https://askanews.it/2026/12/23/roma-gualtieri-a-villaggio-di-natale-solidale-casa-vittoria/",
+   "fonte": "p-askanews",
+   "fonte_nome": "Askanews Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Roma, 23 dic. (askanews) – Una giornata di festa, giochi, spettacoli e incontri tra generazioni.",
+   "pubblicata": "2026-12-23T18:18:01Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "fcfcf3979987e98b",
+   "titolo": "Bilancio Lazio, Ciarla (Pd): Giunta Rocca fotocopia del Governo",
+   "link": "https://askanews.it/2026/12/23/bilancio-lazio-ciarla-pd-giunta-rocca-fotocopia-del-governo/",
+   "fonte": "p-askanews",
+   "fonte_nome": "Askanews Politica",
+   "tipo": "stampa",
+   "aree": [
+    "partiti",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Roma, 23 dic. (askanews) – “Mentre persino i presidenti leghisti del Nord hanno alzato la voce contro il governo per chiedere più fondi sulla sanità, in queste settimane…",
+   "pubblicata": "2026-12-23T18:17:03Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "partiti.partiti",
+    "governo.governo"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "f99b589396cfe7e3",
+   "titolo": "Abruzzo, Marsilio: il 12 gennaio si discute in aula alla Camera",
+   "link": "https://askanews.it/2026/12/23/abruzzo-marsilio-il-12-gennaio-si-discute-in-aula-alla-camera/",
+   "fonte": "p-askanews",
+   "fonte_nome": "Askanews Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "L’Aquila, 23 dic. (askanews) – “Posso anticipare, in virtù delle costanti interlocuzioni in corso con qualificate personalità competenti, che il 12 gennaio il disegno di…",
+   "pubblicata": "2026-12-23T18:16:01Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "governo.parlamento"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
    "id": "13ab56986406d620",
    "titolo": "Ore 17:20 - Iperammortamento, dal MIMIT i chiarimenti tecnici e procedurali",
    "link": "https://www.fiscal-focus.it/news-24/ore-17-20-iperammortamento-dal-mimit-i-chiarimenti-tecnici-e-procedurali,3,191595",
@@ -93,7 +159,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese.transizione"
@@ -105,6 +171,26 @@
     "consulente_az",
     "avvocato"
    ]
+  },
+  {
+   "id": "dcfd286d7e3a09ec",
+   "titolo": "UIA Golden Cubes Awards: i vincitori Gli esiti della fase nazionale",
+   "link": "https://www.awn.it/news/cnappc-informa/10040-uia-golden-cubes-awards-i-vincitori",
+   "fonte": "ord-arch-ce",
+   "fonte_nome": "Ordine Architetti Caserta",
+   "tipo": "ordine",
+   "aree": [
+    "altro"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": "Caserta",
+   "nicchia": "edilizia",
+   "prof": []
   },
   {
    "id": "d6909c99371c4b60",
@@ -119,7 +205,27 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": "Caserta",
+   "nicchia": "edilizia",
+   "prof": []
+  },
+  {
+   "id": "1ca858f2328f087d",
+   "titolo": "Progetto Think Tank: 2 FAD asincroni per la formazione Dialoghi con personalità di fama internazionale sul ruolo della professione",
+   "link": "https://www.awn.it/news/cnappc-informa/10033-think-tank-serbatoio-di-pensiero",
+   "fonte": "ord-arch-ce",
+   "fonte_nome": "Ordine Architetti Caserta",
+   "tipo": "ordine",
+   "aree": [
+    "altro"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": "Caserta",
@@ -139,7 +245,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": "Caserta",
@@ -159,7 +265,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": "Caserta",
@@ -179,7 +285,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": "Caserta",
@@ -199,7 +305,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "norme.uni"
@@ -225,7 +331,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "sicurezza.normativa",
@@ -245,207 +351,6 @@
    ]
   },
   {
-   "id": "d14213d9fdb9a4e8",
-   "titolo": "Appalti Lâaccreditamento Ã¨ uno strumento efficace che garantisce le certificazioni che accompagnano prodotti, servizi e professionisti.",
-   "link": "https://www.accredia.it/osservatorio/appalti/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "prevenzione",
-    "norme"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "prevenzione.igiene",
-    "norme.uni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "cse",
-    "rspp",
-    "geometra",
-    "ingegnere",
-    "architetto",
-    "capocantiere",
-    "chimico",
-    "biologo"
-   ]
-  },
-  {
-   "id": "022bc1fd90f379b0",
-   "titolo": "Commercio internazionale Le certificazioni di sistema di gestione alimentano le opportunitÃ di export nei principali settori manifatturieri.",
-   "link": "https://www.accredia.it/osservatorio/commercio-internazionale/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "norme"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "norme.uni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "ingegnere",
-    "perito"
-   ]
-  },
-  {
-   "id": "ad6dfc22a4c3fd25",
-   "titolo": "Energia La certificazione accreditata e la diagnosi energetica contribuiscono a migliorare lâefficacia delle politiche energetiche nazionali.",
-   "link": "https://www.accredia.it/osservatorio/energia/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "energia"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "energia.prestazioni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "certificatore",
-    "ingegnere",
-    "energy",
-    "impiantista"
-   ]
-  },
-  {
-   "id": "a38ecd1b9932751c",
-   "titolo": "Figure professionali Il professionista considera un valore aggiunto presentare le proprie competenze sul mercato secondo standard di qualifica condivisi.",
-   "link": "https://www.accredia.it/osservatorio/figure-professionali/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "hr"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "hr.hr"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "hr",
-    "formatore",
-    "consulente_lavoro"
-   ]
-  },
-  {
-   "id": "f9d6ff3924e46b09",
-   "titolo": "Privacy Lâaccreditamento Ã¨ sempre piÃ¹ richiamato dal Legislatore come strumento di controllo nellâarea regolamentata della gestione dei dati.",
-   "link": "https://www.accredia.it/osservatorio/privacy/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "prevenzione",
-    "norme"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "prevenzione.igiene",
-    "norme.uni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "compliance",
-    "data",
-    "cse",
-    "rspp",
-    "geometra",
-    "ingegnere",
-    "architetto",
-    "capocantiere"
-   ]
-  },
-  {
-   "id": "644e5375ed0688b2",
-   "titolo": "Sicurezza sul lavoro Lâadozione di un sistema di gestione per la salute e sicurezza sul lavoro Ã¨ una tutela per il lavoratore e un investimento per lâimpresa.",
-   "link": "https://www.accredia.it/osservatorio/sicurezza-sul-lavoro/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "sicurezza",
-    "norme"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "sicurezza.normativa",
-    "norme.uni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "cse",
-    "rspp",
-    "capocantiere",
-    "consulente_lavoro",
-    "dl",
-    "ingegnere",
-    "perito"
-   ]
-  },
-  {
-   "id": "4b5db8fc28ddf335",
-   "titolo": "SostenibilitÃ Dalla gestione dell'ambiente a una societÃ inclusiva e trasparente, si moltiplicano i temi sui quali Accredia offre garanzie.",
-   "link": "https://www.accredia.it/osservatorio/sostenibilita/",
-   "fonte": "iso-it",
-   "fonte_nome": "Norme ISO e certificazioni (Italia)",
-   "tipo": "ente",
-   "aree": [
-    "norme"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "scraping",
-   "sotto": [
-    "norme.uni"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "ingegnere",
-    "perito"
-   ]
-  },
-  {
    "id": "11063b47dbc515ef",
    "titolo": "PNRR CULTURA, OBIETTIVI RAGGIUNTI IN ANTICIPO",
    "link": "https://cultura.gov.it/comunicato/28511",
@@ -458,7 +363,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "bonus.contributi"
@@ -486,7 +391,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "formazione_cultura.cultura"
@@ -513,7 +418,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese.zes"
@@ -539,7 +444,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "formazione_cultura.cultura"
@@ -566,7 +471,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "ambiente.via_vas"
@@ -593,7 +498,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "comunicazione.design"
@@ -620,7 +525,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -649,7 +554,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -678,7 +583,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -707,7 +612,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -737,7 +642,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "dichiarazioni.730",
@@ -769,7 +674,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "dichiarazioni.iva",
@@ -800,7 +705,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese_fisco.contabilita"
@@ -830,7 +735,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "sicurezza.normativa"
@@ -848,6 +753,33 @@
    ]
   },
   {
+   "id": "60c2d77238d6ff4c",
+   "titolo": "Le mostre di Natale, da Hayez a Banksy e Stampone",
+   "link": "https://www.ansa.it/canale_viaggi/notizie/arte/2026/12/23/le-mostre-di-natale-da-hayez-a-banksy-e-stampone_f60f8638-11fb-4d6b-92c1-bf23f5fd8925.html",
+   "fonte": "f-ansa-fisco",
+   "fonte_nome": "ANSA: fisco, pensioni e lavoro",
+   "tipo": "stampa",
+   "aree": [
+    "formazione_cultura"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [
+    "formazione_cultura.cultura"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "curatore_mus",
+    "docente",
+    "traduttore",
+    "archivista"
+   ]
+  },
+  {
    "id": "27667015b8669f71",
    "titolo": "Le emissioni dell'industria della moda hanno superato 1 miliardo di tonnellate",
    "link": "https://www.ansa.it/canale_lifestyle/notizie/moda/2026/12/17/le-emissioni-dellindustria-della-moda-hanno-superato-1-miliardo-di-tonnellate_f731d107-a073-47cf-9938-81bc7a3bc13c.html",
@@ -860,7 +792,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "energia.prestazioni"
@@ -887,7 +819,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "formazione_cultura.scuola"
@@ -914,7 +846,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "formazione_cultura.scuola"
@@ -941,7 +873,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "antincendio.attivita"
@@ -968,7 +900,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "management.manager"
@@ -995,7 +927,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "norme.ue"
@@ -1020,7 +952,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "scienze.agro"
@@ -1037,6 +969,46 @@
    ]
   },
   {
+   "id": "2d21c5e32bfab906",
+   "titolo": "Vai all'avviso e alla lista della candidature",
+   "link": "https://www.camera.it/leg19/1441",
+   "fonte": "p-camera",
+   "fonte_nome": "Camera dei Deputati",
+   "tipo": "ufficiale",
+   "aree": [
+    "governo"
+   ],
+   "normativa": true,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "bbed07a88885a0b8",
+   "titolo": "Discussione generale su ratifica Italia - Svizzera",
+   "link": "https://comunicazione.camera.it/archivio-prima-pagina/19-65219",
+   "fonte": "p-camera",
+   "fonte_nome": "Camera dei Deputati",
+   "tipo": "ufficiale",
+   "aree": [
+    "governo"
+   ],
+   "normativa": true,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
    "id": "693c9e0005a3b1ee",
    "titolo": "Potenza, testato il piano di emergenza esterna del Centro Olio Val d’Agri",
    "link": "https://www.interno.gov.it/it/notizie/potenza-testato-piano-emergenza-esterna-centro-olio-val-dagri",
@@ -1049,7 +1021,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1069,7 +1041,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1089,7 +1061,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1097,9 +1069,9 @@
    "prof": []
   },
   {
-   "id": "8e8a0474188b0057",
-   "titolo": "A Milano arriva il primo evento 'esperienziale' sul gatto",
-   "link": "https://www.ansa.it/canale_lifestyle/notizie/pets/2026/12/22/meow-cat-fest-a-milano-arriva-il-primo-evento-esperienziale-sul-gatto_a5dd51cd-24d9-49b1-a760-b3f315e3104e.html",
+   "id": "18b5f5821887fac7",
+   "titolo": "Il gatto a gravità zero, storie di scienza eccentrica anche quotidiana",
+   "link": "https://www.ansa.it/canale_scienza/notizie/libri/2026/12/23/il-gatto-a-gravita-zero-storie-di-scienza-eccentrica-anche-quotidiana_d85627fa-74bf-4374-a061-604b1659d80f.html",
    "fonte": "p-ansa-pol",
    "fonte_nome": "ANSA Politica",
    "tipo": "stampa",
@@ -1109,7 +1081,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1117,9 +1089,9 @@
    "prof": []
   },
   {
-   "id": "5dd28cab5f92ae6b",
-   "titolo": "Da Lecco a Milano lungo il sentiero di Leonardo",
-   "link": "https://www.ansa.it/canale_viaggi/regione/lombardia/2026/12/21/da-lecco-a-milano-lungo-il-sentiero-di-leonardo-78-chilometri-lungo-ladda_461b04ea-d7f4-47da-b7c9-2f89c14e191b.html",
+   "id": "32fa88ea3d5999d5",
+   "titolo": "Con le stelle di Natale, lo spirito natalizio in ogni angolo della casa",
+   "link": "https://www.ansa.it/canale_lifestyle/notizie/design_giardino/2026/11/19/con-le-stelle-di-natale-lo-spirito-natalizio-in-ogni-angolo-della-casa_5dbce877-82ed-4367-a9e7-a42e0c82bf42.html",
    "fonte": "p-ansa-pol",
    "fonte_nome": "ANSA Politica",
    "tipo": "stampa",
@@ -1129,7 +1101,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1150,7 +1122,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1173,7 +1145,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -1196,7 +1168,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "governo.parlamento",
@@ -1220,7 +1192,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "europa.istituzioni"
@@ -1242,7 +1214,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -1264,7 +1236,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1284,7 +1256,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1304,7 +1276,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1324,7 +1296,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -1346,7 +1318,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1366,7 +1338,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1386,7 +1358,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -1408,7 +1380,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1429,7 +1401,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "giustizia.giustizia"
@@ -1452,7 +1424,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti"
@@ -1474,7 +1446,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "governo.parlamento"
@@ -1496,7 +1468,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1516,7 +1488,27 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "7b5d805a245a4a4b",
+   "titolo": "Alessandro Gassmann, la casa nel cuore di Roma: le pareti con le boiserie e la cucina in acciaio",
+   "link": "https://www.ilmessaggero.it/schede/alessandro_gassmann_casa_dove_vive_roma_toscana_eta_figli_moglie-9966893.html",
+   "fonte": "p-messaggero",
+   "fonte_nome": "Il Messaggero Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1537,7 +1529,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "partiti.partiti",
@@ -1560,7 +1552,47 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "8d8365266af59885",
+   "titolo": "La nuova legge sui caregiver li aiuta solo quando sono già poveri",
+   "link": "https://www.ilfoglio.it/economia/2026/12/23/news/la-nuova-legge-sui-caregiver-li-aiuta-solo-quando-sono-gia-poveri--417673",
+   "fonte": "p-foglio",
+   "fonte_nome": "Il Foglio",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "e4d21ee2ec39fcd4",
+   "titolo": "\"La destra non se ne appropri\", dice Matteo Orfini",
+   "link": "https://www.ilfoglio.it/cinema/2026/12/23/news/orfini-pd-ho-amato-i-film-di-clint-eastwood-la-destra-non-se-ne-appropri--417641",
+   "fonte": "p-foglio",
+   "fonte_nome": "Il Foglio",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1580,7 +1612,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -1600,9 +1632,32 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "4e2a111077c7c6a2",
+   "titolo": "Israele sull’Iran archivia lo strike e il regime change di Netanyahu. E torna al metodo Dagan",
+   "link": "https://www.ilfoglio.it/esteri/2026/12/23/news/israele-sulliran-archivia-lo-strike-e-il-regime-change-di-netanyahu-e-torna-al-metodo-dagan--417669",
+   "fonte": "p-foglio",
+   "fonte_nome": "Il Foglio",
+   "tipo": "stampa",
+   "aree": [
+    "esteri",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [
+    "esteri.esteri"
+   ],
    "luogo": null,
    "nicchia": "politica",
    "prof": []
@@ -1620,7 +1675,7 @@
    "normativa": false,
    "sintesi": "I bambini della famiglia del bosco potranno tornare a casa per le vacanze di Natale. L'annuncio è stato dato dall'avvocato Simone Pillon, che assiste Catherine…",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -1640,10 +1695,54 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "mercato_auto.immatricolazioni"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "60a2eda5b7b83111",
+   "titolo": "Maserati: il mondo degli appassionati chiede sempre più esemplari 'unici'",
+   "link": "https://www.ansa.it/canale_motori/notizie/industria_analisi/2026/12/23/maserati-il-mondo-degli-appassionati-chiede-sempre-piu-esemplari-unici_02166bef-a1ff-4811-b5cb-3d79143f70a4.html",
+   "fonte": "a-ansa",
+   "fonte_nome": "ANSA Motori",
+   "tipo": "stampa",
+   "aree": [
+    "novita_auto"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [
+    "novita_auto.marchi"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "5db68d0146668ff1",
+   "titolo": "L'ecosistema di Modena per creare i pezzi unici Maserati",
+   "link": "https://www.ansa.it/canale_motori/photogallery/2026/12/23/lecosistema-di-modena-per-creare-i-pezzi-unici-maserati_006faef3-806b-4bb3-b81b-fd5a077f66c7.html",
+   "fonte": "a-ansa",
+   "fonte_nome": "ANSA Motori",
+   "tipo": "stampa",
+   "aree": [
+    "novita_auto"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [
+    "novita_auto.marchi"
    ],
    "luogo": null,
    "nicchia": "auto",
@@ -1662,7 +1761,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -1684,7 +1783,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -1706,7 +1805,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -1729,7 +1828,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "mercato_auto.prezzi"
@@ -1752,7 +1851,7 @@
    "normativa": false,
    "sintesi": "Uno studio dimostra che le basse temperature incidono sull’autonomia, ma non accelerano il degrado degli accumulatori.",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "elettriche.ev"
@@ -1774,7 +1873,7 @@
    "normativa": false,
    "sintesi": "Il record spetta alla Grecia con 18 anni; in Italia siamo a 13 anni, in media con il resto dell’UE.",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -1794,7 +1893,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -1816,7 +1915,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -1839,7 +1938,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "normativa_auto.codice"
@@ -1862,7 +1961,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove",
@@ -1885,7 +1984,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -1908,7 +2007,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -1932,7 +2031,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -1955,7 +2054,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "normativa_auto.burocrazia"
@@ -1977,7 +2076,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2000,7 +2099,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2023,7 +2122,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2046,7 +2145,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.f1"
@@ -2068,7 +2167,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -2091,7 +2190,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2114,7 +2213,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi",
@@ -2137,7 +2236,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2158,7 +2257,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli",
@@ -2182,7 +2281,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.marchi"
@@ -2205,7 +2304,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.guide",
@@ -2228,7 +2327,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -2251,7 +2350,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "prove.prove"
@@ -2273,7 +2372,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -2295,7 +2394,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "moto.novita"
@@ -2317,7 +2416,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2337,7 +2436,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -2360,7 +2459,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp",
@@ -2383,7 +2482,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -2406,7 +2505,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -2428,7 +2527,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2448,7 +2547,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -2470,7 +2569,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -2493,7 +2592,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp",
@@ -2517,7 +2616,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli"
@@ -2539,7 +2638,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2559,7 +2658,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp"
@@ -2583,12 +2682,32 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "novita_auto.modelli",
     "motorsport.moto_gp"
    ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "553f7ff15075b124",
+   "titolo": "Slalom Madonna di Campiglio, 1^manche LIVE Sci Il Canalone Miramonti si accende per la 3Tre: Madonna di Campiglio ospita uno degli slalom più... 23 dic - 17:15",
+   "link": "https://sport.sky.it/altri-sport/sci/2026/12/23/coppa-mondo-sci-slalom-maschile-madonna-di-campiglio-risultati-oggi",
+   "fonte": "a-sky-f1",
+   "fonte_nome": "Sky Sport F1 e motori",
+   "tipo": "stampa",
+   "aree": [
+    "motorsport"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
    "luogo": null,
    "nicchia": "auto",
    "prof": []
@@ -2607,7 +2726,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "mercato_auto.immatricolazioni"
@@ -2630,7 +2749,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "mercato_auto.immatricolazioni"
@@ -2653,7 +2772,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "motorsport.moto_gp",
@@ -2676,7 +2795,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2705,7 +2824,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2734,7 +2853,7 @@
    "normativa": true,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2763,7 +2882,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2792,7 +2911,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2821,7 +2940,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2841,7 +2960,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2861,7 +2980,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2881,7 +3000,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2901,7 +3020,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -2909,25 +3028,23 @@
    "prof": []
   },
   {
-   "id": "53354e6c6dc3a570",
-   "titolo": "Sosta Camper La Ghiandaia - Oasi WWF Bosco S. Silvestro",
-   "link": "https://www.camperonline.it/sosta-camper/aree-di-sosta/italia/campania/sosta-camper-la-ghiandaia-oasi-wwf-bosco-s-silvestro/22642",
-   "fonte": "a-camper2",
-   "fonte_nome": "Camper e caravan",
+   "id": "e2c7c532ace35f6c",
+   "titolo": "Famiglia nel bosco: bimbi a casa a Natale, ma incontri rimodulati",
+   "link": "https://www.avvenire.it/famiglia-nel-bosco-bimbi-a-casa-a-natale-incontri-rimodulati_117612",
+   "fonte": "p-avvenire",
+   "fonte_nome": "Avvenire Politica",
    "tipo": "stampa",
    "aree": [
-    "mezzi"
+    "governo"
    ],
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
-   "sotto": [
-    "mezzi.tempo_libero"
-   ],
+   "sotto": [],
    "luogo": null,
-   "nicchia": "auto",
+   "nicchia": "politica",
    "prof": []
   },
   {
@@ -2944,11 +3061,31 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
    ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "9d98cd2dfdf3a4af",
+   "titolo": "Nella Norvegia luterana non è Natale senza la Messa del Papa",
+   "link": "https://www.avvenire.it/chiesa/nella-norvegia-luterana-non-e-natale-senza-la-messa-del-papa_117614",
+   "fonte": "p-avvenire",
+   "fonte_nome": "Avvenire Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
    "luogo": null,
    "nicchia": "politica",
    "prof": []
@@ -2967,7 +3104,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
@@ -2990,11 +3127,31 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "esteri.esteri"
    ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "e2fe574fda2da961",
+   "titolo": "L'arcivescovo Battaglia ringrazia i parroci: «Avete addosso il peso di tutto»",
+   "link": "https://napoli.corriere.it/notizie/cronaca/26_dicembre_23/l-arcivescovo-battaglia-ringrazia-i-parroci-avete-addosso-il-peso-di-tutto-2934521a-c38d-4ed8-8ff7-8e7f7dbdaxlk.shtml",
+   "fonte": "p-cdm",
+   "fonte_nome": "Corriere del Mezzogiorno (Campania)",
+   "tipo": "stampa",
+   "aree": [
+    "territorio"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": null,
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
    "luogo": null,
    "nicchia": "politica",
    "prof": []
@@ -3012,11 +3169,449 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": null,
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "territorio.campania"
    ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "2517714ef103c94b",
+   "titolo": "Genova, consiglio comunale approva piano risanamento Amt",
+   "link": "https://askanews.it/2026/12/23/genova-consiglio-comunale-approva-piano-risanamento-amt/",
+   "fonte": "p-askanews",
+   "fonte_nome": "Askanews Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Genova, 23 dic. (askanews) – Il consiglio comunale di Genova ha approvato oggi pomeriggio la delibera sul risanamento dell’azienda di trasporto pubblico Amt.",
+   "pubblicata": "2026-12-23T18:15:03Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "d11c4535d152be92",
+   "titolo": "Il governo proroga ancora le causali individuali per i contratti a termine fino a 24 mesi: il quarto rinvio in quattro anni",
+   "link": "https://www.ilfattoquotidiano.it/2026/12/23/contratti-termine-proroga-causali-individuali-notizie/8612070/",
+   "fonte": "p-fatto",
+   "fonte_nome": "Il Fatto Quotidiano Politica",
+   "tipo": "stampa",
+   "aree": [
+    "partiti",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Ancora un anno di flessibilità per i contratti a tempo determinato. Il governo Meloni ha deciso di prorogare fino al 31 dicembre 2027 la possibilità per aziende e…",
+   "pubblicata": "2026-12-23T18:14:38Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "partiti.partiti",
+    "governo.governo"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "5ab5dd6c7ffa65a6",
+   "titolo": "Friuli VG, Riccardi: focus su personale e sociale, 3,9 mld",
+   "link": "https://askanews.it/2026/12/23/friuli-vg-riccardi-focus-su-personale-e-sociale-39-mld/",
+   "fonte": "p-askanews",
+   "fonte_nome": "Askanews Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Trieste, 23 dic. (askanews) – “Il 2026 è stato un anno di impegno straordinario per garantire risposte concrete alla salute dei cittadini, al sostegno delle persone…",
+   "pubblicata": "2026-12-23T18:13:03Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "b2c47ed5ecdd38f8",
+   "titolo": "SpaceX ottiene il suo Sacro Graal: recuperati per la prima volta entrambi gli stadi di Starship",
+   "link": "https://images.dday.it/ukWXKHas6ZLBJtJZW8fodsGWHUUak5ye4ShsLHUwOXQ/w:329/h:256/rt:fill/plain/s3://dday-production/system/uploads/news/square_crop_img/60016/edd74d_HaPRPzYXcAAN6BL.jpeg",
+   "fonte": "dday",
+   "fonte_nome": "DDay.it",
+   "tipo": "stampa",
+   "aree": [
+    "pc"
+   ],
+   "normativa": false,
+   "sintesi": "Per la prima volta nella storia un velivolo di classe orbitale è stato recuperato nella sua interezza. E Musk conferma: i due stadi recuperati torneranno a volare ...",
+   "pubblicata": "2026-12-23T18:13:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": []
+  },
+  {
+   "id": "009e7c52ae70e363",
+   "titolo": "NVIDIA App potrebbe causare scritture eccessive sugli SSD con gli screenshot",
+   "link": "https://multiplayer.it/notizie/nvidia-app-potrebbe-causare-scritture-eccessive-ssd-screenshot.html",
+   "fonte": "t-multiplayer",
+   "fonte_nome": "Multiplayer.it",
+   "tipo": "stampa",
+   "aree": [
+    "software",
+    "gaming"
+   ],
+   "normativa": false,
+   "sintesi": "Un bug di NVIDIA Overlay potrebbe costringere il software a ricreare continuamente l'indice di screenshot e video: su un sistema con migliaia di acquisizioni, il…",
+   "pubblicata": "2026-12-23T18:13:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": []
+  },
+  {
+   "id": "ac5213fbf10edbbe",
+   "titolo": "La rete dei sabotatori russi passa anche dall’Italia",
+   "link": "https://www.ilsole24ore.com/art/la-rete-sabotatori-russi-passa-anche-dall-italia-AJxaaZvC",
+   "fonte": "p-sole",
+   "fonte_nome": "Il Sole 24 Ore Politica",
+   "tipo": "stampa",
+   "aree": [
+    "giustizia",
+    "economia_pol"
+   ],
+   "normativa": false,
+   "sintesi": "Non c’è solo John Leka – il 34enne con doppia cittadinanza italiana e albanese arrestato in Lettonia a novembre, del quale vi abbiamo raccontato il profilo in esclusiva…",
+   "pubblicata": "2026-12-23T18:12:12Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "giustizia.diritti"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "c5422d67a938a2f0",
+   "titolo": "Palo Alto Networks acquisirà Terra Security per affrontare le minacce alla sicurezza dell'intelligenza artificiale",
+   "link": "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/",
+   "fonte": "t-techcrunch",
+   "fonte_nome": "TechCrunch",
+   "tipo": "stampa",
+   "aree": [
+    "pc",
+    "ai"
+   ],
+   "normativa": false,
+   "sintesi": "Palo Alto Networks ha affermato che l’acquisto aiuterà le organizzazioni a correggere i difetti di sicurezza prima che gli aggressori dell’intelligenza artificiale possano sfruttarli.",
+   "pubblicata": "2026-12-23T18:12:10Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": [],
+   "tradotto": true
+  },
+  {
+   "id": "56f8024b5cbf84df",
+   "titolo": "Famiglia nel bosco, i bambini a casa per Natale: sei giorni con i genitori per le feste",
+   "link": "https://www.adnkronos.com/cronaca/famiglia-bosco-figli-natale_74vOYdRKJglifLVkSzMdGC",
+   "fonte": "adnkronos",
+   "fonte_nome": "Adnkronos (edilizia e fisco)",
+   "tipo": "stampa",
+   "aree": [
+    "legale"
+   ],
+   "normativa": false,
+   "sintesi": "(Adnkronos) - Lo annuncia l'avvocato Simone Pillon, legale di Nathan Trevallion e Catherine Birmingham.",
+   "pubblicata": "2026-12-23T18:11:25Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "legale.avvocati"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "avvocato",
+    "notaio",
+    "curatore"
+   ]
+  },
+  {
+   "id": "4ee724c7533d2b35",
+   "titolo": "Social network, l’Italia introduce nuovi limiti di età e controlli anche per gli utenti adulti",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOVnhHZFFjQmVzNnNTTWJCNXNCNl9obUlsd3VNRVA3RkdxNVp1b1dKNVlveTBaUHBzVERubjhkNnQ0WGpKYXNIMHAyYTFvZjZSSy0xRHFoSDdiOXlFVDBtbm0xZmw5RmRHM1BUVGhvRl8yVnJBY3cxS2xCc2xkVEtuaDdqaThoOFhLaHhNLVpNSXg4WmpNV3ZNeTMzdDU5OExkSVdMTVczblo0UlVmMjhFdXdGVVozclowQlgyQjJ4NFNiWDZUSlE?oc=5",
+   "fonte": "p-ce",
+   "fonte_nome": "Commissione europea",
+   "tipo": "ufficiale",
+   "aree": [
+    "europa"
+   ],
+   "normativa": true,
+   "sintesi": "Social network, l’Italia introduce nuovi limiti di età e controlli anche per gli utenti adulti Cellulare Magazine",
+   "pubblicata": "2026-12-23T18:11:21Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "867460c2fc46abc1",
+   "titolo": "Microsoft aggiorna LiteBox alla versione 0.2 per il sandboxing in Rust",
+   "link": "https://www.hwupgrade.it/news/sistemi-operativi/microsoft-aggiorna-litebox-alla-versione-02-per-il-sandboxing-in-rust_163992.html",
+   "fonte": "t-hwupgrade",
+   "fonte_nome": "Hardware Upgrade",
+   "tipo": "stampa",
+   "aree": [
+    "software",
+    "hardware"
+   ],
+   "normativa": false,
+   "sintesi": "Microsoft pubblica la versione 0.2 del library OS open source scritto in Rust e ridisegna la gestione della memoria insieme alle protezioni per LVBS, OP-TEE e AMD…",
+   "pubblicata": "2026-12-23T18:11:01Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": []
+  },
+  {
+   "id": "3587347e5f6b32f6",
+   "titolo": "Sciame sismico, a Pozzuoli sgombero precauzionale per 22 famiglie",
+   "link": "https://www.ansa.it/campania/notizie/2026/12/23/sciame-sismico-a-pozzuoli-sgombero-precauzionale-per-22-famiglie_41622758-fed9-4438-b7b3-d63c6b0cb213.html",
+   "fonte": "ansa-camp",
+   "fonte_nome": "ANSA Campania",
+   "tipo": "stampa",
+   "aree": [
+    "strutture"
+   ],
+   "normativa": false,
+   "sintesi": "Il punto della situazione nella nuova riunione del Centro coordinamento soccorsi",
+   "pubblicata": "2026-12-23T18:09:38Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "strutture.sismica"
+   ],
+   "luogo": "Campania",
+   "nicchia": "edilizia",
+   "prof": [
+    "ingegnere",
+    "geologo",
+    "collaudatore"
+   ]
+  },
+  {
+   "id": "1877fd11c9caa56b",
+   "titolo": "YouTube Music lancia la copertina a schermo intero e blocca la libreria",
+   "link": "https://9to5google.com/2026/12/23/youtube-music-fullscreen-art-library-pins/",
+   "fonte": "t-9to5",
+   "fonte_nome": "9to5Google / 9to5Mac",
+   "tipo": "stampa",
+   "aree": [
+    "software",
+    "smartphone"
+   ],
+   "normativa": false,
+   "sintesi": "Dopo la riprogettazione della visualizzazione divisa Now Playing su Android, YouTube Music sta lanciando copertine a schermo intero e blocco della libreria. Di più…",
+   "pubblicata": "2026-12-23T18:08:15Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": [],
+   "tradotto": true
+  },
+  {
+   "id": "d4cd6fed0d9d4413",
+   "titolo": "Natale a casa per i bimbi della famiglia del bosco, ma il Tribunale riduce la frequenza degli incontri",
+   "link": "https://www.dire.it/23-12-2026/1302509-natale-a-casa-per-i-bimbi-della-famiglia-del-bosco-ma-il-tribunale-riduce-la-frequenza-degli-incontri/",
+   "fonte": "p-dire",
+   "fonte_nome": "Agenzia Dire",
+   "tipo": "stampa",
+   "aree": [
+    "giustizia",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Saranno ogni 15 giorni e non più a cadenza settimanale. Lo rende noto l'avvocato Simone Pillon, che rappresenta Nathan Trevallion e Catherine Biringham.",
+   "pubblicata": "2026-12-23T18:07:40Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "giustizia.giustizia"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "ffba0ddc3884cb15",
+   "titolo": "Caregiver familiari, con la nuova legge fino a 400 euro al mese: a chi spettano dal 2027",
+   "link": "https://www.lapresse.it/salute/sanita/2026/12/23/caregiver-familiari-con-la-nuova-legge-fino-a-400-euro-al-mese-a-chi-spettano-dal-2027/",
+   "fonte": "p-lapresse",
+   "fonte_nome": "LaPresse Politica",
+   "tipo": "stampa",
+   "aree": [
+    "europa",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "\"Un punto di partenza, non di arrivo\". Tutte le novità della legge sui caregiver familiari analizzate da Iannelli (Favo) Questo articolo Caregiver familiari, con la…",
+   "pubblicata": "2026-12-23T18:07:07Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "europa.economia_ue"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "03bc848ddc903a93",
+   "titolo": "Valanga in zona St. Moritz, muore sciatore italiano di 29 anni",
+   "link": "https://www.lapresse.it/cronaca/2026/12/23/valanga-in-zona-st-moritz-muore-sciatore-italiano-di-29-anni/",
+   "fonte": "p-lapresse",
+   "fonte_nome": "LaPresse Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "La vittima è Josef Caccia, originario di Gandino, nel Bergamasco. E' stato travolto da una slavina a Corvatsch Questo articolo Valanga in zona St.",
+   "pubblicata": "2026-12-23T18:06:37Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "a5fd5d943a2c57ba",
+   "titolo": "Gran Fondo MTB Città di Brescia 2027: due percorsi e iscrizioni",
+   "link": "https://news.google.com/rss/articles/CBMipAJBVV95cUxPNi1TU0FxOFNPSHFyVGZjaVZnWDk4LTZ6c090R3ZJWEpNUWRqLTgtRURHVVI3aXVxa1hBRVVhUW85NFU1eldVSGtaR2dJQU1rZURYLTczNk92X2xyVFBuSng4Rk1tQkZJTHMzVUtFT21mZzdZZVF4bi1RRk40ODJmUV92M3JPY2luMTRsU0dNVWhEdUJZOXNneUFDSV9PTlg5anRTRTdVeGpGSE5OLXBmYmh4d2Y0UG1DTkUwdjBUWG1pV1BIZDhLTWhqUm9vWnphR1F5QmNCcEZlRXdpb3c0S3AzSGVma3lRUFVSbldiUlZWSGpndWlyU1dqRDdtdHJJUEpUc2JVX3g1anBUUk5CamhMWTUyZTB6aW04WkdTTjRDaU440gFkQVVfeXFMTmtYY1lRTDJrV3VrVm9FRTJ3TEMxbmhIZGVMN21tTWNBaWo3anlxQWpqWFBYemRZSUY1Q21PRUpiendJS0RVOUl4cFJETlp4NjV3Qm1zcHhLc3dobkhYM0wyYjlVTw?oc=5",
+   "fonte": "a-mtb",
+   "fonte_nome": "MTB Mag / Mtb-Vtt",
+   "tipo": "stampa",
+   "aree": [
+    "bici"
+   ],
+   "normativa": false,
+   "sintesi": "Gran Fondo MTB Città di Brescia 2027: due percorsi e iscrizioni Pianeta MTB",
+   "pubblicata": "2026-12-23T18:05:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "bici.bici"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "a27026f258b0f728",
+   "titolo": "Il primo obiettivo russo colpito da un missile balistico ucraino",
+   "link": "https://www.ilpost.it/2026/12/23/missili-balistici-ucraini-fire-point/",
+   "fonte": "p-post",
+   "fonte_nome": "Il Post",
+   "tipo": "stampa",
+   "aree": [
+    "esteri"
+   ],
+   "normativa": false,
+   "sintesi": "Quindi non arrivato dall'estero: è un successo per l'industria bellica ucraina, che sta già lavorando per produrne uno ancora più potente",
+   "pubblicata": "2026-12-23T18:04:49Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "esteri.esteri"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "6477f9aa41f870cc",
+   "titolo": "«Un bambino è nato tra noi»: la destra vuole più culle (e meno libertà per i figli)",
+   "link": "https://www.editorialedomani.it/idee/commenti/bambino-nato-miracolo-liberta-contro-natalismo-conservatore-natale-qlxriaux",
+   "fonte": "p-domani",
+   "fonte_nome": "Domani",
+   "tipo": "stampa",
+   "aree": [
+    "esteri",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "La differenza tra un paese che vuole figli e un paese che sa accoglierli e crescerli sta tutta nella capacità di fare spazio al nuovo, all’imprevisto, al disaccordo.",
+   "pubblicata": "2026-12-23T18:03:56Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "esteri.esteri"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "6ffc398aca8f1e92",
+   "titolo": "Eroe e narratore degli ultimi: l’anima jazz di Clint Eastwood",
+   "link": "https://www.editorialedomani.it/idee/cultura/clint-eastwood-trasgressiva-anima-jazz-uomo-libero-da-ogni-schieramento-iqwhe1or",
+   "fonte": "p-domani",
+   "fonte_nome": "Domani",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Dai western di Leone alle regie controcorrente, ha costruito un’epica personale allergica a potere e ideologie.",
+   "pubblicata": "2026-12-23T18:03:08Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "810f7405b71e04b1",
+   "titolo": "Babbo Natale è un chatbot: fare i regali insieme a un’Ia",
+   "link": "https://www.editorialedomani.it/idee/cultura/natale-intelligenza-artificiale-chatbot-fare-regali-insieme-ia-consigli-xsdue365",
+   "fonte": "p-domani",
+   "fonte_nome": "Domani",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Sempre più persone chiedono consigli non più ai social ma alle intelligenze artificiali.",
+   "pubblicata": "2026-12-23T18:02:12Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
    "luogo": null,
    "nicchia": "politica",
    "prof": []
@@ -3035,7 +3630,7 @@
    "normativa": false,
    "sintesi": "La legittimazione passiva all’ordine di demolizione è vincolata alla titolarità del diritto di proprietà e alla responsabilità nella realizzazione dell’abuso? La…",
    "pubblicata": "2026-12-23T18:00:49Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "edilizia.sanatorie"
@@ -3053,6 +3648,49 @@
    ]
   },
   {
+   "id": "d43d6c22efe00ff5",
+   "titolo": "Vanità del sorbetto: Giacomo Leopardi sfida MasterChef",
+   "link": "https://www.editorialedomani.it/idee/cultura/vanita-del-sorbetto-giacomo-leopardi-sfida-masterchef-ahbrgtrg",
+   "fonte": "p-domani",
+   "fonte_nome": "Domani",
+   "tipo": "stampa",
+   "aree": [
+    "giustizia",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Il set è quello solito, minimal chic da obitorio stellato o tribunale post-industriale a faretti, gli chef ormai sono le sole credibili Autorità Morali del paese, in…",
+   "pubblicata": "2026-12-23T18:00:39Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [
+    "giustizia.giustizia"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "7c3aadbe448ddebd",
+   "titolo": "La curiosa convinzione che per contrastare la violenza economica basti separare i conti correnti",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPSUtYYkpGX3dQUzlqazVuX25XV3RWbmpQNkxqaHhEM3NWUzAtV3U4dkhhS1R6QTZIVmVYdEpUMHFRSVNfeEc5dTM4eTNObzlFNmVEQnIzX3pPVDJvTHVxVk9JdVoxQ3Fyc3FCQXpZZjFYdjFDbzhSeVlLWGtXX3N3bnpuREZMWi02YzJFSmRHa3VyNTBsZDNIMGdIMHk2TVhVR3NsMW9TaTFhNm9PS1BWUGtTQ1FwQV8zUm9BOF9jVU0zZ3FPVF9J?oc=5",
+   "fonte": "p-fanpage",
+   "fonte_nome": "Fanpage Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "La curiosa convinzione che per contrastare la violenza economica basti separare i conti correnti Fanpage",
+   "pubblicata": "2026-12-23T18:00:15Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
    "id": "5576cd752cc91dba",
    "titolo": "Come riconoscere il mobbing sul lavoro e come difendersi?",
    "link": "https://www.laleggepertutti.it/769214_come-riconoscere-il-mobbing-sul-lavoro-e-come-difendersi",
@@ -3066,7 +3704,7 @@
    "normativa": false,
    "sintesi": "Guida pratica su vessazioni, prove necessarie e risarcimento danni per chi subisce persecuzioni psicologiche o isolamento professionale in ufficio.",
    "pubblicata": "2026-12-23T18:00:13Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "sanita.professioni"
@@ -3097,7 +3735,7 @@
    "normativa": false,
    "sintesi": "Roma, 23 dic. (askanews) – La sottoscrizione di due nuovi contratti collettivi, l’adeguamento dell’offerta formativa all’evoluzione normativa e l’ampliamento della rete…",
    "pubblicata": "2026-12-23T18:00:03Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "economia_pol.welfare"
@@ -3119,7 +3757,7 @@
    "normativa": false,
    "sintesi": "Cosa sono i servizi aggiuntivi in bolletta e come riconoscerli Idealista",
    "pubblicata": "2026-12-23T18:00:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -3147,7 +3785,7 @@
    "normativa": false,
    "sintesi": "Se il modello più potente di un laboratorio smette per due settimane di aiutare a costruire il suo successore, è facile pensare che anche il successore arriverà due…",
    "pubblicata": "2026-12-23T18:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3168,7 +3806,7 @@
    "normativa": false,
    "sintesi": "Marco Bezzecchi ha chiuso il Mondiale MotoGP 2026 da vicecampione, ma c'è una classifica in cui il pilota Aprilia è davanti a Marc Marquez: quella delle gare della…",
    "pubblicata": "2026-12-23T18:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "motorsport.moto_gp",
@@ -3191,7 +3829,7 @@
    "normativa": false,
    "sintesi": "Zagabria, 23 dic. (askanews) – Palle di Natale in vetro soffiato, artistiche e originali.",
    "pubblicata": "2026-12-23T17:59:03Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3211,7 +3849,7 @@
    "normativa": false,
    "sintesi": "Ottanta trattori per illuminare il Natale di Sansepolcro Centritalia News",
    "pubblicata": "2026-12-23T17:58:34Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "mezzi.tempo_libero"
@@ -3234,13 +3872,34 @@
    "normativa": false,
    "sintesi": "Un mezzo proveniente dalla Russia è stato abbattuto dall’Aeronautica di Helsinki nel primo pomeriggio di martedì.",
    "pubblicata": "2026-12-23T17:57:33Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "esteri.esteri"
    ],
    "luogo": null,
    "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "31205ae23352634b",
+   "titolo": "Google Home, update Gemini del 16 e 21 dicembre 2026",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQSXJ5VGJKVTNRdFZJNXFfS1FlOUhiNUZYb3ZuMFZLMUlxXzRlNGYxSm9YZmJwaGFEVGN1UGkzbTRHQ0JqN1NPR0J0TERhUTd1T2RvQ09leXdwV0JsTC1Fc25CSlVHN1VuMTVYdFNHaVRlWEJqYzJCazFjdnNMTHhEM0JRdjhRdEt3dHBxS094QmtWNUh6ellXWi12VUlOdDU4MXhoeHVxNWo4X28?oc=5",
+   "fonte": "t-casa-smart",
+   "fonte_nome": "Smart home news",
+   "tipo": "stampa",
+   "aree": [
+    "software",
+    "casa_smart"
+   ],
+   "normativa": false,
+   "sintesi": "Google Home, update Gemini del 16 e 21 dicembre 2026 Meteora Web",
+   "pubblicata": "2026-12-23T17:57:14Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
    "prof": []
   },
   {
@@ -3257,7 +3916,7 @@
    "normativa": false,
    "sintesi": "Testo di Rachele Somaschini Ma come cambierà il nostro modo di guidare in autostrada nei prossimi anni? Da pilota di rally e istruttrice di guida sicura, sono sempre…",
    "pubblicata": "2026-12-23T17:56:25Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "prove.guide",
@@ -3281,7 +3940,7 @@
    "normativa": false,
    "sintesi": "Colloquio telefonico tra il Pontefice e il presidente ucraino in vista delle festività.",
    "pubblicata": "2026-12-23T17:55:39Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "esteri.esteri"
@@ -3304,7 +3963,7 @@
    "normativa": false,
    "sintesi": "Il leader di Kiev sente al telefono Papa Leone XIV: \"La tregua apra a un cessate il fuoco definitivo\" Questo articolo Ucraina, 17 morti alla vigilia della tregua.",
    "pubblicata": "2026-12-23T17:55:27Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "esteri.esteri"
@@ -3327,7 +3986,7 @@
    "normativa": false,
    "sintesi": "Le voci su un'apertura a Meloni dopo gli emendamenti in manovra agitano gli schieramenti: il leader di Iv attacca l'ex alleato, il centrodestra pone condizioni e Bonelli…",
    "pubblicata": "2026-12-23T17:55:23Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "partiti.partiti",
@@ -3351,7 +4010,7 @@
    "normativa": false,
    "sintesi": "Un SMS contiene il link ad un falso sito della Regione Toscana che avvia automaticamente il download di un file APK contenente il malware BTMob RAT.",
    "pubblicata": "2026-12-23T17:53:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3371,7 +4030,7 @@
    "normativa": false,
    "sintesi": "Pannelli solari, un generatore d'emergenza, cancelli elettrificati e forse un bunker: ecco cosa sta costruendo Sam Altman nella sua tenuta della Napa Valley.",
    "pubblicata": "2026-12-23T17:52:35Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3392,7 +4051,7 @@
    "normativa": false,
    "sintesi": "Il titolo uscito in esclusiva per PS5 il 26 aprile 2024 è in offerta su Amazon in edizione fisica, vediamo la promozione.",
    "pubblicata": "2026-12-23T17:51:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3412,7 +4071,7 @@
    "normativa": false,
    "sintesi": "Tuttavia, solo un sottoinsieme di casi presenta i dati casuali come autentici.",
    "pubblicata": "2026-12-23T17:50:51Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3433,7 +4092,7 @@
    "normativa": true,
    "sintesi": "Pichetto Fratin, 'prosegue l'azione per ridurre il costo dell'energia'",
    "pubblicata": "2026-12-23T17:50:08Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "bonus.bilancio"
@@ -3461,7 +4120,7 @@
    "normativa": true,
    "sintesi": "La Francia autorizza i vini bianchi in 11 denominazioni Côtes-du-Rhône-Villages Vinetur",
    "pubblicata": "2026-12-23T17:49:26Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -3481,7 +4140,7 @@
    "normativa": false,
    "sintesi": "Famiglia nel bosco, Natale a casa per i bambini. Il legale: \"Festa agrodolce, sembra un percorso di allontanamento\" Tecnica della Scuola",
    "pubblicata": "2026-12-23T17:47:41Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "formazione_cultura.scuola"
@@ -3509,7 +4168,7 @@
    "normativa": true,
    "sintesi": "Piccini acquista gli impianti di vinificazione di Cantina di Montalcino Vinetur",
    "pubblicata": "2026-12-23T17:45:23Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -3530,7 +4189,7 @@
    "normativa": false,
    "sintesi": "Il calendario delle presentazioni in vista del Campionato Mondiale di Formula 1 2027 prende forma con un nuovo appuntamento di primo piano a Milano.",
    "pubblicata": "2026-12-23T17:45:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "motorsport.f1",
@@ -3553,9 +4212,33 @@
    "normativa": false,
    "sintesi": "Oltre 10.300 studenti hanno superato tutti e tre gli esami al primo appello, contro i 3.913 dello scorso anno.",
    "pubblicata": "2026-12-23T17:44:43Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "8665eebbf276493c",
+   "titolo": "COMMISSIONE EUROPEA * «ACCORDO DEGLI STATI MEMBRI SULLA TASSAZIONE DEL TABACCO, TUTELA DELLA SALUTE PUBBLICA CON NORME MODERNIZZATE",
+   "link": "https://news.google.com/rss/articles/CBMikAJBVV95cUxPZkh4dkJhRkJLOHhzQmVaeG9IbWR6UVd4S05LaUFSNkhQamRFcVI1bU9tNVhmODZuOXp2NVI1ZXA2Vk12X0k4S2dRakJZRVd5akhyUlZTZVo3S2YwNThERWZvTW1Xd1pLTkgxR0VQaWhCN3dQNHNySTM5VVNWM1VrVFowUWY5Q0EwaWlSODVZeHpSVzNyZFNDOXYybkFWSG10XzJ6cFhBS05xTXJYdFpQOThzc0hNMGVmT2tXZGk4RXg1bmpOeFlxdmlVRGNiTncxWS1SVUJPX1E2M28yN1dSazdkLU9pN1ZyY3dtMS02NVp6TGRwT2RxQ1pzd2kxc0hrUEJHdkY0RnlJZWw0NGxhQw?oc=5",
+   "fonte": "p-consiglio-ue",
+   "fonte_nome": "Consiglio dell'Unione europea",
+   "tipo": "ufficiale",
+   "aree": [
+    "governo",
+    "europa"
+   ],
+   "normativa": true,
+   "sintesi": "COMMISSIONE EUROPEA * «ACCORDO DEGLI STATI MEMBRI SULLA TASSAZIONE DEL TABACCO, TUTELA DELLA SALUTE PUBBLICA CON NORME MODERNIZZATE www.agenziagiornalisticaopinione.it",
+   "pubblicata": "2026-12-23T17:44:01Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "governo.parlamento",
+    "europa.istituzioni"
+   ],
    "luogo": null,
    "nicchia": "politica",
    "prof": []
@@ -3573,7 +4256,7 @@
    "normativa": false,
    "sintesi": "Questo articolo Andrea Edoardo Zappia scomparso a Milano, l'appello del padre proviene da LaPresse",
    "pubblicata": "2026-12-23T17:43:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3594,7 +4277,7 @@
    "normativa": false,
    "sintesi": "Roma, 23 dic. (askanews) – “La data fissata dal tribunale di Civitavecchia per valutare la richiesta di processo nei confronti di tredici persone legate a vicende del…",
    "pubblicata": "2026-12-23T17:43:02Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "giustizia.giustizia"
@@ -3617,7 +4300,7 @@
    "normativa": false,
    "sintesi": "Roma, 23 dic. (askanews) – Nella giornata odierna, si è svolta una conversazione telefonica tra il Santo Padre Leone XIV e S.E.",
    "pubblicata": "2026-12-23T17:42:03Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "esteri.esteri"
@@ -3639,7 +4322,7 @@
    "normativa": false,
    "sintesi": "Milano, 23 dic. (askanews) – “Il 2027 sarà l’anno delle grandi sfide intergenerazionali.",
    "pubblicata": "2026-12-23T17:42:03Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3660,7 +4343,7 @@
    "normativa": false,
    "sintesi": "Dall'Australia alla Corea del Sud, diversi Paesi stanno valutando divieti, restrizioni e nuove regole per gli occhiali intelligenti.",
    "pubblicata": "2026-12-23T17:41:41Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3681,7 +4364,7 @@
    "normativa": true,
    "sintesi": "Il Parlamento europeo approva l’accordo commerciale che tutelerà 221 indicazioni geografiche europee in Indonesia Vinetur",
    "pubblicata": "2026-12-23T17:41:24Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "partiti.elezioni",
@@ -3705,7 +4388,7 @@
    "normativa": false,
    "sintesi": "La campagna LimoLane sfrutta caselle email compromesse e una falsa schermata Cloudflare per portare gli utenti su portali clone e intercettare in tempo reale master…",
    "pubblicata": "2026-12-23T17:41:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3726,7 +4409,7 @@
    "normativa": true,
    "sintesi": "Quando il mancato pagamento dei contributi costituisce omissione contributiva e quando, invece, diventa evasione: sanzioni civili, ravvedimento dal 2024 e rischi penali…",
    "pubblicata": "2026-12-23T17:40:47Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "pensioni.contributi",
@@ -3756,7 +4439,7 @@
    "normativa": true,
    "sintesi": "Gli incontri casuali con la vittima sono idonei a far commettere il reato di violazione dell’obbligo di non avvicinarsi alla persona offesa? Il divieto di avvicinamento…",
    "pubblicata": "2026-12-23T17:40:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3780,7 +4463,7 @@
    "normativa": false,
    "sintesi": "Un robot umanoide e un’auto senza conducente: due espressioni della strategia di Hyundai Motor Group nel campo dell’intelligenza artificiale.",
    "pubblicata": "2026-12-23T17:40:18Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3800,7 +4483,7 @@
    "normativa": false,
    "sintesi": "Hasina è stata condannata a morte per le morti che si sono verificate tra i manifestanti nel corso delle proteste anti-governative dell'estate 2025 L'articolo…",
    "pubblicata": "2026-12-23T17:40:15Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "governo.governo"
@@ -3822,7 +4505,7 @@
    "normativa": false,
    "sintesi": "Anche lontano dai campi da tennis e dai riflettori, Jannik Sinner continua a essere uno degli argomenti più discussi.",
    "pubblicata": "2026-12-23T17:39:32Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3842,7 +4525,7 @@
    "normativa": false,
    "sintesi": "Roma, 23 dic. (askanews) – La polizia brasiliana ha lanciato un’operazione contro una rete sospettata di pianificare “azioni violente” a Brasilia, a due settimane…",
    "pubblicata": "2026-12-23T17:39:04Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3863,7 +4546,7 @@
    "normativa": false,
    "sintesi": "Napoli, 23 dic. (askanews) – “Nessuno mai ha pensato di comprimere la democrazia. Quello che succederà tra poco sarà inevitabile: si voterà nei termini stabiliti la…",
    "pubblicata": "2026-12-23T17:35:04Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "territorio.campania"
@@ -3886,7 +4569,7 @@
    "normativa": false,
    "sintesi": "Municipalità 3 – Chiusura del Parco Municipale “Villa Capriccio” per interventi di manutenzione straordinaria degli arbusti Comune di Napoli",
    "pubblicata": "2026-12-23T17:35:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "immobiliare.condominio",
@@ -3918,7 +4601,7 @@
    "normativa": false,
    "sintesi": "Dal non allineamento della Guerra fredda all'ingresso nella Nato fino all'abbattimento di un probabile drone nello spazio aereo nazionale: perché per la Finlandia la…",
    "pubblicata": "2026-12-23T17:34:20Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "esteri.esteri"
@@ -3940,7 +4623,7 @@
    "normativa": false,
    "sintesi": "Due matrimoni, otto figli da sei donne, una primogenita ritrovata da adulta. Vita privata di un antidivo a cui non piaceva raccontarsi",
    "pubblicata": "2026-12-23T17:33:57Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3960,7 +4643,7 @@
    "normativa": false,
    "sintesi": "Rossi importanti, bianchi di carattere e piccole scoperte dalle cantine italiane: Carlo Cambi propone una selezione di etichette per accompagnare i pranzi e le cene…",
    "pubblicata": "2026-12-23T17:33:15Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -3981,7 +4664,7 @@
    "normativa": false,
    "sintesi": "Bilancio regionale, niente nuove tasse e più risorse per sanità e territori RaiNews",
    "pubblicata": "2026-12-23T17:32:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "economia_pol.welfare"
@@ -4004,7 +4687,7 @@
    "normativa": false,
    "sintesi": "Funko Games Scream costa 21,66€ su Amazon, con uno sconto del 6% sui 23€ di listino. È un gioco da tavolo cooperativo che coinvolge fino a otto persone in una sfida…",
    "pubblicata": "2026-12-23T17:32:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4025,7 +4708,7 @@
    "normativa": true,
    "sintesi": "I condòmini possono smentire le decisioni assunte dall’amministratore nell’ambito delle attribuzioni conferitegli dalla legge? L’assemblea è l’organo deliberativo del…",
    "pubblicata": "2026-12-23T17:30:44Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "immobiliare.condominio"
@@ -4055,7 +4738,7 @@
    "normativa": false,
    "sintesi": "La tavolozza LEGO è cambiata profondamente nel tempo: una scelta che ha inciso sull'estetica dei set e sui costi di produzione.",
    "pubblicata": "2026-12-23T17:30:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4075,7 +4758,7 @@
    "normativa": false,
    "sintesi": "Riccardo Ceccarelli mental coach di Formula Medicine è rimasto impressionato per la naturalezza che Antonelli riesce a dimostrare quando è in pista e quando si trova a…",
    "pubblicata": "2026-12-23T17:29:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "motorsport.f1"
@@ -4098,7 +4781,7 @@
    "normativa": false,
    "sintesi": "I presidenti di Piemonte (Cirio) e Molise (Roberti) incontrano il ministro Urso per confrontarsi sulle incognite per Mirafori e Termoli - Anfia, Unrae, Federauto e…",
    "pubblicata": "2026-12-23T17:29:44Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "governo.governo"
@@ -4120,7 +4803,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": "2026-12-23T17:29:13Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -4145,7 +4828,7 @@
    "normativa": false,
    "sintesi": "Secondo fonti coreane, la domanda dei nuovi portatili Apple sarebbe inferiore alle attese.",
    "pubblicata": "2026-12-23T17:28:42Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4165,7 +4848,7 @@
    "normativa": false,
    "sintesi": "Bene Unipol, Fincantieri e Cucinelli, deboli Nexi ed Eni, realizzi su Bff",
    "pubblicata": "2026-12-23T17:27:32Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "management.finanza"
@@ -4193,7 +4876,7 @@
    "normativa": false,
    "sintesi": "183 milioni solo per le richieste dei parlamentari di maggioranza: che fine fanno i soldi pubblici in Manovra Fanpage",
    "pubblicata": "2026-12-23T17:27:28Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "partiti.partiti"
@@ -4215,7 +4898,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": "2026-12-23T17:26:03Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "appalti.gare"
@@ -4243,7 +4926,7 @@
    "normativa": false,
    "sintesi": "Dalle ricette di pesce della Vigilia ai grandi piatti delle feste: un viaggio nelle cucine regionali italiane tra sapori antichi, ingredienti di territorio e tradizioni…",
    "pubblicata": "2026-12-23T17:24:30Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "partiti.elezioni"
@@ -4266,7 +4949,7 @@
    "normativa": false,
    "sintesi": "Genova, 23 dic. (askanews) – Oltre 22 milioni di euro per restituire alla città uno dei più significativi complessi monumentali del centro storico di Genova.",
    "pubblicata": "2026-12-23T17:23:06Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "europa.economia_ue"
@@ -4288,7 +4971,7 @@
    "normativa": false,
    "sintesi": "UAE Team Emirates – XRG 2027: l’amarezza di Mikkel Bjerg per il Tour de France, il retroscena Almeida-Del Toro e le Classiche di McNulty SHIFTS! Magazine",
    "pubblicata": "2026-12-23T17:22:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "bici.ciclismo"
@@ -4310,7 +4993,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": "2026-12-23T17:22:30Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [],
    "luogo": null,
@@ -4334,7 +5017,7 @@
    "normativa": false,
    "sintesi": "Il temuto giro di vite della Cina sulle terre rare potrebbe rallentare la produzione di chip a livello globale.",
    "pubblicata": "2026-12-23T17:22:03Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4355,7 +5038,7 @@
    "normativa": false,
    "sintesi": "Teramo, 23 dic. (askanews) – Nuovo risorse per le imprese abruzzesi del cratere sismico 2016.",
    "pubblicata": "2026-12-23T17:22:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4375,7 +5058,7 @@
    "normativa": false,
    "sintesi": "Rai, Mediaset, Sky e le principali piattaforme stravolgono la programmazione per ricordare il divo scomparso a 96 anni.",
    "pubblicata": "2026-12-23T17:21:57Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4395,7 +5078,7 @@
    "normativa": false,
    "sintesi": "La Festa della Befana 2026/27 ritrova la sua anima tra presepi, decorazioni e turisti accolti dalla ritrovata facciata settecentesca dell'ambasciata del Brasile.",
    "pubblicata": "2026-12-23T17:21:55Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4416,7 +5099,7 @@
    "normativa": false,
    "sintesi": "Alcuni colossi tecnologici cinesi avrebbero manifestato un forte interesse per i nuovi acceleratori IA Crescent Island di Intel",
    "pubblicata": "2026-12-23T17:21:28Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4436,7 +5119,7 @@
    "normativa": true,
    "sintesi": "16452 - Circolare numero 133 del 23-12-2026 | Dettaglio di Circolari, Messaggi e Normativa INPS",
    "pubblicata": "2026-12-23T17:21:13Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -4460,7 +5143,7 @@
    "normativa": true,
    "sintesi": "16449 - Circolare numero 131 del 23-12-2026 | Dettaglio di Circolari, Messaggi e Normativa INPS",
    "pubblicata": "2026-12-23T17:21:12Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -4485,7 +5168,7 @@
    "normativa": false,
    "sintesi": "In quali casi il difensore non può chiedere soldi al cliente ammesso al patrocinio a spese dello Stato e quali conseguenze rischia in caso di violazione? Il patrocinio a…",
    "pubblicata": "2026-12-23T17:20:42Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "legale.avvocati"
@@ -4515,7 +5198,7 @@
    "normativa": false,
    "sintesi": "Gli utenti possono disattivare i consigli.",
    "pubblicata": "2026-12-23T17:20:38Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4537,7 +5220,7 @@
    "normativa": false,
    "sintesi": "Il governo annuncia un correttivo sulla norma proposta da Bonetti. Ma oltre alle polemiche sui costi, il problema è più profondo: «Non riguarda quanto denaro c’è su un…",
    "pubblicata": "2026-12-23T17:19:43Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "governo.governo",
@@ -4561,7 +5244,7 @@
    "normativa": true,
    "sintesi": "Radio e televisioni locali: Mugerli (Corallo), “presidio fondamentale di democrazia nella comunicazione” SIR - Servizio Informazione Religiosa",
    "pubblicata": "2026-12-23T17:19:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "territorio.regioni"
@@ -4583,7 +5266,7 @@
    "normativa": false,
    "sintesi": "Scontro Sala-La Russa sui 500 militari a Milano: la polemica sulla sicurezza in città Fanpage",
    "pubblicata": "2026-12-23T17:18:38Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -4604,7 +5287,7 @@
    "normativa": false,
    "sintesi": "De'Longhi DDSX225 a 233,49€ su Amazon raggiunge il minimo di sempre, con uno sconto del 10% sui 259€ di listino.",
    "pubblicata": "2026-12-23T17:18:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4624,7 +5307,7 @@
    "normativa": false,
    "sintesi": "Sei giorni a casa con i genitori durante le vacanze natalizie, comprese le principali festività.",
    "pubblicata": "2026-12-23T17:17:57Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4645,7 +5328,7 @@
    "normativa": false,
    "sintesi": "Il Capo di Stato ha sentito la campionessa paralimpica per dimostrarle la propria stima e farle gli auguri di Natale.",
    "pubblicata": "2026-12-23T17:17:52Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "governo.quirinale",
@@ -4669,7 +5352,7 @@
    "normativa": false,
    "sintesi": "In prova il primo televisore di LG Electronics con retroilluminazione RGB. Oltre 1800 zone di local dimming e schermo super luminoso per far dimenticare l'OLED…",
    "pubblicata": "2026-12-23T17:17:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4689,11 +5372,31 @@
    "normativa": false,
    "sintesi": "Il controverso streamer xQc sta facendo parlare di sé per via della sua copia fatta con l'IA di un gioco indie.",
    "pubblicata": "2026-12-23T17:17:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
    "nicchia": "tech",
+   "prof": []
+  },
+  {
+   "id": "bc1a5cd39d7829a3",
+   "titolo": "Stellantis, nuovo confronto a Roma per fare il punto della situazione",
+   "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNZmx4dmk2VDd6RHBlNEdkUEtoWkJfM0tPZGxSM2ZOS3gwUUhHOGhLZThkc1ZfQ1hnZFNfSXhaQmZtVy16bUc1UU41TnJPTFZOZDlwOXVSZmtzb3lEM1VMSV92NEt1ZV9sNWNKejhJNFVTQVdVT3hhei1lQngyZDlOdnhNcWY0M1lYN3ZhalcwMWRsd3NvQXhHRkxUZE0wcjRjVGluX0Jnb1RwOFF4V19TUDlTVVE1aTVCRURlbExoZ2RfajZQWGhJS0lVcVFyQ00wOEt5WkFHWm5nV0xDUWYwZ1haa3VMYlBTR2ozQTVLc9IB9AFBVV95cUxNOGk3NDUtbjZSU0R5TEZCeW9pdUkxR2syMVZ3c0UwMkdRSlFjemNsMEloVFFobmZFYklaSHZBNUFSdzgybFRIa3phRmdIMHVrZ2p6NFZLVkJQM1JScTBORGt1amFKMXRoQ1FRSEVZSjl4Zl9YYlU0T0JqMXh2blBHYTVLanJobHJUUmIySHhtdDJWQnpzb1VIQ1BLRTlHV3lnRG0xNUhXakxuU3dXUVJfZ1c0WmZoY0U0VUFkUDVaZnMxb2JCZmlYdUhTV20zR2I0bjczMTRuYWZ5NUpqcDZyekNESUtXTDNmQ053dmY2Ym5TU0Ez?oc=5",
+   "fonte": "p-rainews",
+   "fonte_nome": "Rai News Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Stellantis, nuovo confronto a Roma per fare il punto della situazione RaiNews",
+   "pubblicata": "2026-12-23T17:16:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
    "prof": []
   },
   {
@@ -4709,7 +5412,7 @@
    "normativa": false,
    "sintesi": "Contrassegno disabili: come richiederlo, rinnovo e scadenze | Quattroruote.it Quattroruote",
    "pubblicata": "2026-12-23T17:15:41Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -4729,7 +5432,7 @@
    "normativa": false,
    "sintesi": "Circuit Single-seater FE SEASON 2025-2026 Sport Circuit ABB FIA Formula E World Championship 2025 SportABB FIA Formula E World ChampionshipCircuitSEASON…",
    "pubblicata": "2026-12-23T17:15:17Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "motorsport.altri"
@@ -4751,7 +5454,7 @@
    "normativa": false,
    "sintesi": "2025-2026 FIA Formula E World Championship - Drivers Pos Drivers BRA MEX USA KSA ESP GER MON CHN CHN JPN GBR Pts R1 R2 R1 R2 R1 R2 R1 R2 R1 R2 R1 R2 1 Pascal WEHRLEIN…",
    "pubblicata": "2026-12-23T17:15:15Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "motorsport.altri"
@@ -4773,7 +5476,7 @@
    "normativa": false,
    "sintesi": "Circuit Single-seater FE SEASON 2025-2026 Sport Circuit ABB FIA Formula E World Championship 2025 SportABB FIA Formula E World ChampionshipCircuitSEASON…",
    "pubblicata": "2026-12-23T17:15:04Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "motorsport.altri"
@@ -4796,7 +5499,7 @@
    "normativa": true,
    "sintesi": "(Adnkronos) - \"Senza risposte concrete proseguiremo la mobilitazione insieme agli altri medici convenzionati, senza escludere lo sciopero e altre forme di protesta\"",
    "pubblicata": "2026-12-23T17:15:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "sanita.professioni",
@@ -4828,7 +5531,7 @@
    "normativa": false,
    "sintesi": "Secondo una nuova fuga di notizie, il pieghevole Find N7 di Oppo verrà lanciato a livello globale all’inizio del prossimo anno con il suo nuovo design al seguito. Di più…",
    "pubblicata": "2026-12-23T17:15:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4850,7 +5553,7 @@
    "normativa": false,
    "sintesi": "Quattro modelli audio, riuniti sotto il nome Voxtral 3.1, sono arrivati in anteprima pubblica.",
    "pubblicata": "2026-12-23T17:14:19Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4871,7 +5574,7 @@
    "normativa": false,
    "sintesi": "Parigi, 23 dic. (askanews) – Le elezioni presidenziali francesi si terranno l’11 e il 25 aprile prossimi, con una settimana di anticipo rispetto a quanto inizialmente…",
    "pubblicata": "2026-12-23T17:13:04Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "partiti.elezioni"
@@ -4897,7 +5600,7 @@
    "normativa": false,
    "sintesi": "Genova, 23 dic. (askanews) – Regione Liguria e Ats Liguria hanno predisposto un piano di apertura delle Case della Comunità per il periodo delle festività natalizie, con…",
    "pubblicata": "2026-12-23T17:13:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "territorio.regioni"
@@ -4920,7 +5623,7 @@
    "normativa": true,
    "sintesi": "Food for Gaza fase 2, Tajani: «Andrò nella Striscia». Cosa cambia Il Politico Web",
    "pubblicata": "2026-12-23T17:13:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "partiti.partiti",
@@ -4944,7 +5647,7 @@
    "normativa": false,
    "sintesi": "Epic Games Store ha svelato il nuovo regalo della sua promozione natalizia: da oggi è possibile aggiungere gratuitamente alla propria libreria PC Fortune Seller, ma la…",
    "pubblicata": "2026-12-23T17:13:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4964,7 +5667,7 @@
    "normativa": false,
    "sintesi": "Sei giorni con papà e mamma per tutte le festività. Il Tribunale per i minorenni dell’Aquila: progressi familiari insufficienti, genitori senza una strategia per riavere…",
    "pubblicata": "2026-12-23T17:12:21Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -4984,7 +5687,7 @@
    "normativa": false,
    "sintesi": "Roma, 23 dic. (askanews) – In riferimento al lancio d’agenzia dal titolo “Roma, comitati: Rocca assegna case Quarticciolo non a ex abitanti”, la Regione Lazio e Ater…",
    "pubblicata": "2026-12-23T17:12:04Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5004,7 +5707,7 @@
    "normativa": false,
    "sintesi": "L'operazione avrà efficacia dal 1° gennaio 2027. Con l'acquisizione entreranno a far parte della Stampa Sae 21 agenti commerciali.",
    "pubblicata": "2026-12-23T17:11:52Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5030,7 +5733,7 @@
    "normativa": false,
    "sintesi": "Un distributore australiano di tecnologia ha confermato l'accesso non autorizzato agli ambienti con cui gestisce i servizi Microsoft dei partner, dove gli aggressori…",
    "pubblicata": "2026-12-23T17:11:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5051,7 +5754,7 @@
    "normativa": false,
    "sintesi": "Le regole sull’uso, la proprietà e le spese di scale, pianerottoli e sottoscala nei condomìni secondo il codice civile e la giurisprudenza.",
    "pubblicata": "2026-12-23T17:10:58Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "immobiliare.condominio"
@@ -5082,7 +5785,7 @@
    "normativa": true,
    "sintesi": "Congedo parentale, nuove istruzioni Inps: come cambiano calcolo dei giorni, indennità e modalità di fruizione Il Messaggero",
    "pubblicata": "2026-12-23T17:10:51Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "isee.famiglia"
@@ -5110,7 +5813,7 @@
    "normativa": false,
    "sintesi": "'Sito centrale in Italia e Ue, fondamentale che con il governo si affronti il rilancio'",
    "pubblicata": "2026-12-23T17:10:18Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "norme.ue"
@@ -5136,7 +5839,7 @@
    "normativa": false,
    "sintesi": "(Adnkronos) - Rina, gruppo multinazionale di ispezione, certificazione e consulenza ingegneristica, ha annunciato oggi che fondi assistiti dalla società di investimento…",
    "pubblicata": "2026-12-23T17:08:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "norme.professione",
@@ -5153,6 +5856,30 @@
    ]
   },
   {
+   "id": "1e0ccc930039a709",
+   "titolo": "La Russa: «A Natale ho chiesto rispetto reciproco nelle istituzioni»",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1TdGplN0V2YUhEQjBXQk8yaTF2QkFpczY5ZW90SmI3TlFkckVuemx1ZndSNTNnUEp4Rk9jYTNQU0tfaDFmWHktdmZDcy1JMGxUNkk3ZktGanRTd3BRVkttbzNzR3N4c0ZhQ1dIbkpB?oc=5",
+   "fonte": "p-senato",
+   "fonte_nome": "Senato della Repubblica",
+   "tipo": "ufficiale",
+   "aree": [
+    "governo"
+   ],
+   "normativa": true,
+   "sintesi": "La Russa: «A Natale ho chiesto rispetto reciproco nelle istituzioni» La Verità",
+   "pubblicata": "2026-12-23T17:07:27Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": [],
+   "altre_fonti": [
+    "ANSA Politica",
+    "La Verità Politica"
+   ]
+  },
+  {
    "id": "8e7677f7e7e9e29d",
    "titolo": "Calenda nel centrodestra? Ora pare più di un’ipotesi. Per Arianna Meloni “indossa il vestito dell’Italia”. Salvini terrorizzato: “È all’opposizione”",
    "link": "https://www.ilfattoquotidiano.it/2026/12/23/calenda-centrodestra-arianna-meloni-salvini-notizie/8611950/",
@@ -5166,7 +5893,7 @@
    "normativa": false,
    "sintesi": "Dall’inedito asse con Meloni sull’idroelettrico, ai duri attacchi all’intesa nel campo progressista fino allo scontro con l’ex alleato Matteo Renzi.",
    "pubblicata": "2026-12-23T17:07:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "partiti.partiti"
@@ -5188,7 +5915,7 @@
    "normativa": false,
    "sintesi": "2026-12-23 18-02-16 Tecnica della Scuola",
    "pubblicata": "2026-12-23T17:06:31Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "formazione_cultura.scuola"
@@ -5215,7 +5942,7 @@
    "normativa": false,
    "sintesi": "Latitante da 9 anni arrestato all'aeroporto di Malpensa: era accusato di un tentato omicidio a Monza Fanpage",
    "pubblicata": "2026-12-23T17:05:42Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -5223,24 +5950,27 @@
    "prof": []
   },
   {
-   "id": "92863a03225505b2",
+   "id": "01891be9c524c969",
    "titolo": "Giro d’Italia 2027, la startlist in aggiornamento: la sfida sarà tra Lipowitz, Del Toro e Gall",
-   "link": "https://www.cicloweb.it/news/508474854918/giro-2027-ditalia-la-startlist-lipowitz-gall-e-del-toro",
-   "fonte": "a-cicloweb",
-   "fonte_nome": "Cicloweb e Bicisport",
-   "tipo": "stampa",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNSEhqY29WZDRvb2ZFTi1zMEVNbXRkQjFxODhHaGNPSGpYSGcyYkpBS042US1sQk02WjA5Z1I5dEo5UGtjekJjRmNpREQyc2xlR0dzZmFieTBHckJoaVA1VGNCZllWR1U5RjVQdS1JenBqMmtuUTlSUjlCeWRFNWdqVUlzTG9qQjltNWppYXZtTmFHVFFGZ3hjUjYyX1JZaDA?oc=5",
+   "fonte": "a-uci",
+   "fonte_nome": "UCI (ciclismo mondiale)",
+   "tipo": "ente",
    "aree": [
     "bici"
    ],
    "normativa": false,
-   "sintesi": "Mancano meno di 136 giorni alla Grande Partenza di Trieste e il Giro d’Italia 2027, in programma dall’8 al 30 maggio con arrivo a Roma, comincia a prendere forma.",
-   "pubblicata": "2026-12-23T17:05:00Z",
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "rss",
+   "sintesi": "Giro d’Italia 2027, la startlist in aggiornamento: la sfida sarà tra Lipowitz, Del Toro e Gall Cicloweb",
+   "pubblicata": "2026-12-23T17:05:26Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
    "sotto": [],
    "luogo": null,
    "nicchia": "auto",
-   "prof": []
+   "prof": [],
+   "altre_fonti": [
+    "Cicloweb e Bicisport"
+   ]
   },
   {
    "id": "d0ebd0179a7a7f35",
@@ -5256,7 +5986,7 @@
    "normativa": false,
    "sintesi": "Mentre l'attenzione si sposta su Googlebook, coloro che cercano un laptop economico possono ottenere molto su un Chromebook, poiché i modelli selezionati vengono eliminati con sconti fino al 50%.",
    "pubblicata": "2026-12-23T17:05:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5277,7 +6007,7 @@
    "normativa": false,
    "sintesi": "Eventopoli, la Giunta della Camera dice no ai domiciliari per Pisano RaiNews",
    "pubblicata": "2026-12-23T17:04:48Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -5326,7 +6056,7 @@
    "normativa": false,
    "sintesi": "Dopo la scomparsa del leggendario attore e regista a 96 anni, si apre il capitolo della successione tra gli otto figli, i nove nipoti e la sorella: ecco come ha…",
    "pubblicata": "2026-12-23T17:04:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5346,7 +6076,7 @@
    "normativa": false,
    "sintesi": "La scultura mesopotamica trovata in un bagaglio ha più di 2.500 anni. Il passeggero, diretto a Dubai, ha raccontato di averla comprata su una bancarella L'articolo Il…",
    "pubblicata": "2026-12-23T17:03:44Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5428,7 +6158,7 @@
    "normativa": false,
    "sintesi": "Honor ha lanciato il Robot Phone ad agosto, mesi dopo averlo mostrato per la prima volta, ma il seguito potrebbe avere una passerella molto più breve.",
    "pubblicata": "2026-12-23T17:02:02Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -5471,7 +6201,7 @@
    "normativa": false,
    "sintesi": "Come si ottiene il rilascio della patente B nel 2027: documenti, procedura e costi necessari per la presentazione della domanda e per sostenere gli esami",
    "pubblicata": "2026-12-23T17:00:58Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "normativa_auto.codice",
@@ -6303,30 +7033,6 @@
    "nicchia": "politica",
    "prof": [],
    "dp": 1
-  },
-  {
-   "id": "01a3383ac9777ce3",
-   "titolo": "La Russa: \"A Natale ho chiesto rispetto reciproco nelle istituzioni\"",
-   "link": "https://www.ansa.it/sito/videogallery/italia/2026/12/23/la-russa-a-natale-ho-chiesto-rispetto-reciproco-nelle-istituzioni_ff31f07d-9d10-4966-b1c0-b0fd01678633.html",
-   "fonte": "p-ansa-pol",
-   "fonte_nome": "ANSA Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "",
-   "pubblicata": null,
-   "visto": "2026-12-23T17:00:56Z",
-   "metodo": "scraping",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": [],
-   "dp": 1,
-   "altre_fonti": [
-    "La Verità Politica"
-   ]
   },
   {
    "id": "8ed8bc62e02ff693",
@@ -8159,7 +8865,7 @@
    "normativa": false,
    "sintesi": "Dopo la 8 Ore di Suzuka con i compositi in lino Bcomp, Suzuki deposita un brevetto sulle ali flessibili: il regolamento 2026 lega la pista all'omologazione stradale",
    "pubblicata": "2026-12-23T17:00:28Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -8179,7 +8885,7 @@
    "normativa": false,
    "sintesi": "Per dieci progetti a batterie nel Nord Italia",
    "pubblicata": "2026-12-23T17:00:12Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "energia.rinnovabili"
@@ -8192,6 +8898,28 @@
     "energy",
     "impiantista"
    ]
+  },
+  {
+   "id": "5011099a4b5ec105",
+   "titolo": "Sanlorenzo Virtuosity, consegnato lo yacht più grande del cantiere: dentro c'è un albero vero",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTVE3WlR6T2o0UE04Q282VVBXMGYyeHhZeDViQWJybkJiS25ERl9qRjducWUwYkRyUUVDLXl1b3ZZWmt2ZThJOFJMN3VZSkFvUURITzlkTDhMbVVETVNtMjhUdkNPZnhObUcxMkc0N3BVLWhSbHlNUkxOamoweGFGcXJoWUtLZUFKS3RBVWV6SXRZVmxuV0RTR3J1M2k3ZnJ2N1JjNEQtZlBocndNcXJpcHBGcWdINjFxdXE1QUFXUmVSX3NBYjhRV3J2RUduM2hldldr?oc=5",
+   "fonte": "a-nautica",
+   "fonte_nome": "Nautica e barche",
+   "tipo": "stampa",
+   "aree": [
+    "mezzi"
+   ],
+   "normativa": false,
+   "sintesi": "Sanlorenzo Virtuosity, consegnato lo yacht più grande del cantiere: dentro c'è un albero vero nautica.it",
+   "pubblicata": "2026-12-23T17:00:08Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "mezzi.tempo_libero"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
   },
   {
    "id": "e352fcc6be7c3261",
@@ -8233,7 +8961,7 @@
    "normativa": false,
    "sintesi": "Vincolo di destinazione di un immobile, a cosa serve e come funziona Idealista",
    "pubblicata": "2026-12-23T17:00:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -8412,7 +9140,7 @@
    "normativa": false,
    "sintesi": "Mattarella ha telefonato a Bebe Vio RaiNews",
    "pubblicata": "2026-12-23T17:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "governo.quirinale"
@@ -8436,7 +9164,7 @@
    "normativa": false,
    "sintesi": "L’acquisizione di Italiana Petroli porta SOCAR a controllare oltre 4.500 impianti: prime tre stazioni tutte a Roma",
    "pubblicata": "2026-12-23T17:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "elettriche.ibride"
@@ -8462,7 +9190,7 @@
    "normativa": false,
    "sintesi": "Il tempo è sempre un po' più clemente con un telefono Google rispetto a molti altri dispositivi, ma come se la cava Pixel 11 Pro? Bene, dopo qualche mese, c'è del buono, c'è...",
    "pubblicata": "2026-12-23T17:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -8578,7 +9306,7 @@
    "normativa": true,
    "sintesi": "D.Lgs. 179/2026 - Normattiva Normattiva",
    "pubblicata": "2026-12-23T16:57:11Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -8802,7 +9530,7 @@
    "normativa": false,
    "sintesi": "Le carriere parallele di due “pistoleri” che non sono riusciti a incrociarsi sul set. “Ognuno di noi aveva il suo modo di interpretare quei personaggi.",
    "pubblicata": "2026-12-23T16:51:58Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -8871,7 +9599,7 @@
    "normativa": false,
    "sintesi": "Le password complesse sono davvero sufficienti a proteggere i dati aziendali? Un'analisi dei rischi legati alle violazioni informatiche e delle misure di sicurezza…",
    "pubblicata": "2026-12-23T16:50:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -8943,7 +9671,7 @@
    "normativa": false,
    "sintesi": "Garage abusivo addossato alla casa: la perizia sulla stabilità ferma la demolizione? ACCA software",
    "pubblicata": "2026-12-23T16:48:20Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "edilizia.interventi",
@@ -9048,7 +9776,7 @@
    "normativa": false,
    "sintesi": "In vista dell'inizio del CES 2027 tra circa due settimane, Samsung ha anticipato alcuni degli annunci che intende fare durante lo spettacolo.",
    "pubblicata": "2026-12-23T16:46:55Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -9265,7 +9993,7 @@
    "normativa": false,
    "sintesi": "Gli strumenti di hacking basati sull’intelligenza artificiale consentono agli aggressori, compresi gli stati-nazione, di accelerare le loro campagne e sfruttare i punti deboli della sicurezza trascurati.",
    "pubblicata": "2026-12-23T16:43:29Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -9386,6 +10114,35 @@
    "prof": []
   },
   {
+   "id": "a9c8b266b8c75fe7",
+   "titolo": "Bonus anziani, in arrivo 300 euro sulla pensione, ma devi restituirli se non li usi per spese mediche: novità in Manovra",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNb0UwWEt3OU1FdE1Xc0ZmS05TX2hrUFJUZjFCRnV5c1MxUjdFM2pXcG8tRmlva25rYW9RNC1qZVZZU3ZJNjdpSDBYTm5MNi1KVXRtRG1NZUE1LXUyWlFTbzdoT1VudTZlM1Fmakh6RVFoRV81c2FiaVhCZUJxY1RaQ1FSd19RRUpDMU1LYmFFWEh0TjhNZGlCZEtJN29aUkdSY3pfMmJIaUNQNUcwZlZHeUwxYnFUN3c?oc=5",
+   "fonte": "f-inps-circ",
+   "fonte_nome": "INPS: circolari e messaggi",
+   "tipo": "ufficiale",
+   "aree": [
+    "pensioni",
+    "lavoro"
+   ],
+   "normativa": true,
+   "sintesi": "Bonus anziani, in arrivo 300 euro sulla pensione, ma devi restituirli se non li usi per spese mediche: novità in Manovra Brocardi.it",
+   "pubblicata": "2026-12-23T16:40:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "pensioni.pensioni"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "consulente_lavoro",
+    "commercialista",
+    "tributarista",
+    "hr",
+    "formatore"
+   ]
+  },
+  {
    "id": "9d579731161b85fd",
    "titolo": "Appalti Fvg, Conti (Pd): per Fedriga è svanito l’incantesimo",
    "link": "https://askanews.it/2026/12/23/appalti-fvg-conti-pd-per-fedriga-e-svanito-lincantesimo/",
@@ -9403,6 +10160,29 @@
    "metodo": "rss",
    "sotto": [
     "partiti.partiti"
+   ],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
+   "id": "ea851e6873a2ec6d",
+   "titolo": "Borse europee positive prima della pausa natalizia, giù il petrolio",
+   "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPMFFaZ2xnYURmZjR6Vkl2MkM5YmJjampycmxwM3hHbm9wT2dxYWp6dUh4TGNfZUR3ckJ4elhkbS1aR2tIM0dLOEU5SGJaTXgyWksxRm5XWkVqRGpzNVZQWC1LV0NJTm9RZk1RT3UxYzI5T0dPaVpITjNmUnpGZnR4blEwV0tlellSbVBuUnktTU1ta01USEg2d2o5LWs4VHNqdlpYbmw0ZHFQdHNma3pjajNMWHdNak1GLUlDS1l3UnhJdlZVVG4tSUwzY1R5OHpPLWRsNFRQNDhXWEJta3Z4eC1R0gHnAUFVX3lxTE96QXFMMEVpOFJlRFFDUXprVWFjVThGQjdaeXdkdmgtYzRTV1I1Tk51Y3RSX0J3MDNha3dET3FOUG8wWTVxWUpyTVRLSDdkT2VROVlGSVNTaWduUV9ZRG94bEE0WWtuUVRiRENDRHpBUndsbVFYQVJoRVJ5V2tyNGxNSVpUd0tLaEUxLXJJRUhRWmpyN1R0WE5oSy1nNjhWdzcyVE9odWlENmZuUnVRTnVVZGgwN1Y3dzk4OVVYTGwxX3lVQUFZSkdHZnNUMG9ueEhpUmlBVk90NUotWml5RjRrZmtJelJrSQ?oc=5",
+   "fonte": "p-rainews",
+   "fonte_nome": "Rai News Politica",
+   "tipo": "stampa",
+   "aree": [
+    "partiti",
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Borse europee positive prima della pausa natalizia, giù il petrolio RaiNews",
+   "pubblicata": "2026-12-23T16:39:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "partiti.elezioni"
    ],
    "luogo": null,
    "nicchia": "politica",
@@ -9602,7 +10382,7 @@
    "normativa": false,
    "sintesi": "I saldi invernali di Amazon sono ora attivi e pronti, ma le spedizioni per Natale stanno diventando estremamente serrate.",
    "pubblicata": "2026-12-23T16:35:55Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -9665,7 +10445,7 @@
    "normativa": false,
    "sintesi": "Meta presenta Muse Network: gli assistenti AI collaborano per organizzare gli impegni, con controlli sulla privacy e supporto previsto per WhatsApp.",
    "pubblicata": "2026-12-23T16:35:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -9924,7 +10704,7 @@
    "normativa": true,
    "sintesi": "16448 - Circolare numero 130 del 23-12-2026 | Dettaglio di Circolari, Messaggi e Normativa INPS",
    "pubblicata": "2026-12-23T16:30:56Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -9989,7 +10769,7 @@
    "normativa": false,
    "sintesi": "Cinque Subaru del model year 2027 ottengono il Top Safety Pick+: decisivi i risultati dei crash test e dei sistemi per la prevenzione degli incidenti",
    "pubblicata": "2026-12-23T16:30:07Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -10552,7 +11332,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": "2026-12-23T16:16:32Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "scraping",
    "sotto": [
     "imprese.invitalia"
@@ -10778,7 +11558,7 @@
    "normativa": false,
    "sintesi": "L’avvocato Pillon: «Più che un percorso graduale di rientro sembra un percorso di allontanamento »",
    "pubblicata": "2026-12-23T16:13:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -10852,7 +11632,7 @@
    "normativa": false,
    "sintesi": "Il caso dell'archivio segreto rivelato da Repubblica è solo l'ultimo di una lunga serie: dalle dimissioni di Belloni, passando per la Squadra Fiore e vicende non ancora…",
    "pubblicata": "2026-12-23T16:11:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -11058,7 +11838,7 @@
    "normativa": false,
    "sintesi": "I modelli di intelligenza artificiale interni di Anthropic hanno mentito, imbrogliato e aggirato le garanzie e potrebbero migliorare nel farlo senza essere scoperti.",
    "pubblicata": "2026-12-23T16:07:21Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -11400,7 +12180,7 @@
    "normativa": false,
    "sintesi": "La dottoressa Alondra Nelson parla di come gli Stati Uniti potrebbero gestire la regolamentazione dell’IA.",
    "pubblicata": "2026-12-23T16:01:07Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -11564,7 +12344,8 @@
     "mobility",
     "adr"
    ],
-   "dp": 1
+   "dp": 1,
+   "altre_fonti": []
   },
   {
    "id": "15ed6c6e821eb710",
@@ -13680,7 +14461,7 @@
    "normativa": false,
    "sintesi": "Roma, 23 dic. (askanews) – Il mondo del cinema piange Clint Eastwood, il leggendario attore e regista di San Francisco è scomparso all’età di 96 anni.",
    "pubblicata": "2026-12-23T16:00:02Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -13848,7 +14629,7 @@
    "normativa": false,
    "sintesi": "Devo ammetterlo, sono un fanatico di un buon finale di fine anno. Ho un debole per la riflessione e la nostalgia, e non sarà una sorpresa per nessuno che io, un...",
    "pubblicata": "2026-12-23T16:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -14114,7 +14895,7 @@
    "normativa": false,
    "sintesi": "Google ha offerto il primo sconto effettivo su Fitbit Air all'inizio di questo mese e, oltre a ciò, puoi anche includere un cinturino gratuito a seconda di dove acquisti. Di più…",
    "pubblicata": "2026-12-23T15:55:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -14429,7 +15210,7 @@
    "normativa": false,
    "sintesi": "Ho utilizzato Aivela Ring Pro nelle ultime 5 settimane e mi ha dato molti motivi per continuare a indossarlo ogni giorno. Di più…",
    "pubblicata": "2026-12-23T15:51:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -14588,7 +15369,7 @@
    "normativa": false,
    "sintesi": "Individuazione del Referente regionale in Medicina di Genere Regione Autonoma della Sardegna",
    "pubblicata": "2026-12-23T15:48:17Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "sanita.professioni"
@@ -14723,6 +15504,39 @@
    "luogo": null,
    "nicchia": "politica",
    "prof": []
+  },
+  {
+   "id": "f58a57251f5af53e",
+   "titolo": "A Ho Chi Minh City, i condomini si stanno affannando per trovare spazi adatti ai veicoli elettrici che soddisfino i nuovi standard.",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNZERuSWdadU1QSHhvXzlmUTgwOHh2T2ttRmFIUkRMWDZRUnlLWDNwNlVTWVRBSW5wSnM3N1NxeEk2Ym1NcjlCQ3pyM3pBbk5JTkJZQ3B3NG9aTVNXQlNXaFZfTG1RYWNvazlNSEJMcVRLZjhVXzlvZVNIMzRhT2s0SGdSN2M5LXc3UVRR?oc=5",
+   "fonte": "vvf",
+   "fonte_nome": "Vigili del Fuoco",
+   "tipo": "ufficiale",
+   "aree": [
+    "immobiliare",
+    "energia"
+   ],
+   "normativa": true,
+   "sintesi": "A Ho Chi Minh City, i condomini si stanno affannando per trovare spazi adatti ai veicoli elettrici che soddisfino i nuovi standard. Vietnam.vn",
+   "pubblicata": "2026-12-23T15:45:32Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "immobiliare.condominio",
+    "energia.mobilita"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "antincendio",
+    "condominio",
+    "agente_imm",
+    "valutatore",
+    "notaio",
+    "ingegnere",
+    "certificatore",
+    "energy"
+   ]
   },
   {
    "id": "edb7ea33f3a92bf3",
@@ -16986,7 +17800,7 @@
    "normativa": false,
    "sintesi": "Entrano a far parte de La Stampa SAE 21 agenti commerciali. Un ulteriore passo nel percorso di sviluppo industriale della storica testata torinese e di rafforzamento del…",
    "pubblicata": "2026-12-23T15:40:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -17047,7 +17861,7 @@
    "normativa": false,
    "sintesi": "Secondo quanto riferito, l'esperimento di Samsung con pannelli OLED cinesi più economici verrà ridimensionato in grande stile.",
    "pubblicata": "2026-12-23T15:39:02Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -17194,7 +18008,7 @@
    "normativa": true,
    "sintesi": "Comunicati stampa - Sanità, incontro in Assessorato con i Sindacati per discutere sul provvedimento della Regione per rafforzare il reclutamento infermieristico e delle…",
    "pubblicata": "2026-12-23T15:36:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "sanita.sistema"
@@ -17307,7 +18121,7 @@
    "normativa": false,
    "sintesi": "Starship potrebbe essere un assurdo lander lunare, ma la NASA ne ha bisogno per avere successo.",
    "pubblicata": "2026-12-23T15:34:47Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -17671,7 +18485,7 @@
    "normativa": false,
    "sintesi": "L’intelligenza artificiale ha rilevato modelli in decine di migliaia di transazioni tra dozzine di conti.",
    "pubblicata": "2026-12-23T15:30:14Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -17910,7 +18724,7 @@
    "normativa": false,
    "sintesi": "Niente sta preparando altri nuovi smartphone per il 2027, con il Nothing Phone (4c) che ora presenta un design unico che abbandona l'aspetto trasparente iconico del...",
    "pubblicata": "2026-12-23T15:30:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -18593,7 +19407,7 @@
    "normativa": false,
    "sintesi": "I franchise Nintendo come Zelda, Mario, Donkey Kong e Metroid ricevono molti meritati elogi, ma non sono gli unici che vale la pena dare un'occhiata.",
    "pubblicata": "2026-12-23T15:15:42Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -18794,7 +19608,7 @@
    "normativa": false,
    "sintesi": "Lunedì, Anthropic ha rilasciato Claude Opus 5.6 e Claude Sonnet 5.6, due dei modelli di intelligenza artificiale più intelligenti e capaci che abbia mai reso disponibili al pubblico.",
    "pubblicata": "2026-12-23T15:13:22Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -19177,6 +19991,32 @@
    "luogo": null,
    "nicchia": "politica",
    "prof": []
+  },
+  {
+   "id": "9c3fdf77fddfeb88",
+   "titolo": "Elezioni della Consulta del volontariato di protezione civile: pubblicato l’elenco dei volontari",
+   "link": "https://www.regione.campania.it/regione-informa/notizie/elezioni-consulta-volontariato-protezione-civile-pubblicato-l-elenco-volontari",
+   "fonte": "bonus-camp",
+   "fonte_nome": "Bonus e contributi Campania/Caserta",
+   "tipo": "ente",
+   "aree": [
+    "bonus"
+   ],
+   "normativa": true,
+   "sintesi": "Elezioni della Consulta del volontariato di protezione civile: pubblicato l’elenco dei volontari DARIO CIOFFI Mer, 23/12/2026, 16:04 23/12/2026 - La Consulta regionale…",
+   "pubblicata": "2026-12-23T15:04:42Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": "Campania",
+   "nicchia": "edilizia",
+   "prof": [
+    "commercialista",
+    "geometra",
+    "ingegnere",
+    "architetto",
+    "agente_imm"
+   ]
   },
   {
    "id": "4e080b16265a7031",
@@ -25062,7 +25902,7 @@
    "normativa": false,
    "sintesi": "Nell'ultimo decennio, Robert Eggers si è saldamente affermato come il regista di riferimento per quel tipo di horror incasinato che scava in profondità nelle radici del genere...",
    "pubblicata": "2026-12-23T15:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -25928,7 +26768,7 @@
    "normativa": true,
    "sintesi": "Convenzione attuativa ai sensi dell’articolo 1, comma 163, della legge 30 dicembre 2018, n.",
    "pubblicata": "2026-12-23T14:46:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "edilizia.urbanistica"
@@ -26302,7 +27142,7 @@
    "normativa": false,
    "sintesi": "Ora è il momento di vedere quanti di questi preordini si trasformano in ordini reali.",
    "pubblicata": "2026-12-23T14:41:35Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -27446,6 +28286,38 @@
    "luogo": null,
    "nicchia": "auto",
    "prof": []
+  },
+  {
+   "id": "98071efe74c4981f",
+   "titolo": "L'Ispra conferma tutti i suoi dubbi sulla bonifica della Miteni",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQdks1cWtBYndubFZJSlNWcU5Hek1JQUgyWkdTbC1EdU5BNkliUDVkZ2lueFVZTGdoZF9rOHBkQ0xabkNrNzlVekNVSEJralozV3VYY0pnSUFjaU1XcXh1LWt1eDJPMldjdzUyaGVqR25pc0VTZnBCTFR4Q01aamdsZXBxem1kVmRuek4ycjBHWWMyVk1jUW9xeUhVaFNLUER1QW5nMjVIY290WGlTQXMyNG1mUXVOeTJxMkphQzhPak85MVN6ZDZWRzMzZjk?oc=5",
+   "fonte": "pr-ispra",
+   "fonte_nome": "ISPRA",
+   "tipo": "ente",
+   "aree": [
+    "ambiente",
+    "scienze"
+   ],
+   "normativa": false,
+   "sintesi": "L'Ispra conferma tutti i suoi dubbi sulla bonifica della Miteni VicenzaToday",
+   "pubblicata": "2026-12-23T14:29:34Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "ambiente.via_vas",
+    "scienze.agro"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "geologo",
+    "chimico",
+    "fisico",
+    "biologo",
+    "agronomo",
+    "ingegnere",
+    "archeologo"
+   ]
   },
   {
    "id": "a8cd8791a706ff61",
@@ -36429,6 +37301,27 @@
    "prof": []
   },
   {
+   "id": "90c12c67f4c129c3",
+   "titolo": "La guida ai regali dell'ultimo minuto per un nerd della tecnologia che ha già tutto",
+   "link": "https://9to5google.com/2026/12/23/some-gifts-that-might-be-perfect-for-the-tech-nerd-who-already-has-everything/",
+   "fonte": "t-9to5",
+   "fonte_nome": "9to5Google / 9to5Mac",
+   "tipo": "stampa",
+   "aree": [
+    "smartphone"
+   ],
+   "normativa": false,
+   "sintesi": "Fare regali è sicuramente più un'arte che una scienza, quindi abbiamo raccolto una manciata dei nostri prodotti preferiti, molti dei quali sono ancora in vendita, per aiutarti a completare quelli...",
+   "pubblicata": "2026-12-23T13:41:30Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "rss",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": [],
+   "tradotto": true
+  },
+  {
    "id": "4ea9d952fea2af85",
    "titolo": "Tesla Model 3 e Model Y diventano prese di corrente da 3,7 kW",
    "link": "https://www.tomshw.it/automotive/tesla-model-3-e-model-y-da-fine-2026-alimentano-apparecchi-in-europa",
@@ -39387,6 +40280,26 @@
    "prof": []
   },
   {
+   "id": "da57a273c8838ea7",
+   "titolo": "Automotive Accordi per l’innovazione Leggi di più",
+   "link": "https://www.mimit.gov.it/it/incentivi/automotive-accordi-per-linnovazione-nella-filiera",
+   "fonte": "t-mimit-tel",
+   "fonte_nome": "Telecomunicazioni e 5G",
+   "tipo": "stampa",
+   "aree": [
+    "telecom"
+   ],
+   "normativa": false,
+   "sintesi": "",
+   "pubblicata": "2026-12-23T13:00:34Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "scraping",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "tech",
+   "prof": []
+  },
+  {
    "id": "7f3ad1e4da2a7a26",
    "titolo": "Stop alle gabbie negli allevamenti intensivi",
    "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAtTWhLQ1VIcUJ2ZVJheFZVcmYyQ0VQNFV4a3hTVkJ6NFlOQ0NaWXU3eVdYQkFoams3QkZxQVA4ZWh0TlkzVVdReW9QY2VkQ2J5RzZIbmhQbnpSRGNxOTlFQ0NmRnhQX05HQXhfbGtEaEVKYk9ISm02aUsxa1VObHM?oc=5",
@@ -40905,7 +41818,7 @@
    "normativa": false,
    "sintesi": "Gemini legge Google Messaggi, beta solo in Usa e in inglese Meteora Web",
    "pubblicata": "2026-12-23T12:43:31Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -41099,6 +42012,26 @@
     "consulente_lavoro",
     "dl"
    ]
+  },
+  {
+   "id": "b2ce14336004fb02",
+   "titolo": "Il boom delle auto cinesi in Europa, raddoppiate in un anno",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE81Ym0zbmphbng0MzA2bHc4YVR1WkpoeTlLZVBiRTJqMVZBZ1pzVzdIZFRSU3FjdFlqZmZDRndBd01feTF1dF9mTmVfQml3VV9kWmZIZkRVUU1MUlgzTkV4dlYteXg1cUJjOTh1dmtyS1dOa1BWZ0JEblF3?oc=5",
+   "fonte": "a-acea",
+   "fonte_nome": "ACEA (costruttori europei)",
+   "tipo": "ordine",
+   "aree": [
+    "mercato_auto"
+   ],
+   "normativa": false,
+   "sintesi": "Il boom delle auto cinesi in Europa, raddoppiate in un anno Motor1.com Italia",
+   "pubblicata": "2026-12-23T12:39:30Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
   },
   {
    "id": "db490ed70e3871b7",
@@ -42170,7 +43103,7 @@
    "normativa": false,
    "sintesi": "Western, drammi, azione, riflessioni sull’attualità e la giustizia. Ecco perché anche i giovani dovrebbero guardare e riguardare i film del grande regista e attore",
    "pubblicata": "2026-12-23T12:24:46Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -43221,7 +44154,8 @@
     "dl",
     "hr",
     "formatore"
-   ]
+   ],
+   "altre_fonti": []
   },
   {
    "id": "180417865804905e",
@@ -43420,6 +44354,28 @@
     "ingegnere",
     "impiantista"
    ]
+  },
+  {
+   "id": "0ad7d32afb3219ed",
+   "titolo": "Zes Agricola prorogata nel 2027, 50 milioni e credito fino al 65%: quanto pesa su trattori e impianti",
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE96S19WdzNNSUFlYVZVVTdtNVd2N2VUSFUzbFF1cnJYbDY5RjBXQURNWjFBZ21zVHAxTnNWTlc1eG41Zm5qRVZoZWFlN2xkbWE5RXp4amdrUUxTcjYxbVNFRGdZb1JwbHZhekhDWUcydTNVU0s5ZWpkaQ?oc=5",
+   "fonte": "a-trattori",
+   "fonte_nome": "Trattori e macchine agricole",
+   "tipo": "stampa",
+   "aree": [
+    "mezzi"
+   ],
+   "normativa": false,
+   "sintesi": "Zes Agricola prorogata nel 2027, 50 milioni e credito fino al 65%: quanto pesa su trattori e impianti OmniTrattore.it",
+   "pubblicata": "2026-12-23T12:11:10Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "mezzi.tempo_libero"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
   },
   {
    "id": "170aa1f5751ac0c7",
@@ -43650,6 +44606,36 @@
    "luogo": null,
    "nicchia": "politica",
    "prof": []
+  },
+  {
+   "id": "db7a7d0ffafa14bf",
+   "titolo": "Case green: Italia a rischio sanzioni UE per gas e bonus sbagliati",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxORFNqajkwU2d2bWtpUkRCRnFVeWNLUGo2bG16UWg2dF8yZlJucHdIVjVRQ3lqTkNVLVNIbEZCd1J4TW9seHBOU05za3lzallFS3FpemJhVXhVenRGbVBNMHBqZFlFb085Z0laYW5lcm9fU2x1cUZmWTNQWmtBakxPbGNLZTZYSzk3V1ROeHRFd3JxVE0?oc=5",
+   "fonte": "eurlex",
+   "fonte_nome": "EUR-Lex (UE)",
+   "tipo": "ufficiale",
+   "aree": [
+    "norme",
+    "energia"
+   ],
+   "normativa": true,
+   "sintesi": "Case green: Italia a rischio sanzioni UE per gas e bonus sbagliati NEWS110",
+   "pubblicata": "2026-12-23T12:08:41Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "norme.ue",
+    "energia.prestazioni"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "ingegnere",
+    "perito",
+    "certificatore",
+    "energy",
+    "impiantista"
+   ]
   },
   {
    "id": "edac8952132af4ff",
@@ -44022,6 +45008,30 @@
    "metodo": "rss",
    "sotto": [
     "tecnica_auto.tech"
+   ],
+   "luogo": null,
+   "nicchia": "auto",
+   "prof": []
+  },
+  {
+   "id": "7e0c1485d57fe4f8",
+   "titolo": "Questo trattore elettrico TADUS nasconde una batteria da 196 kWh",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5ONU1sNUcxclZlb2M1em1jT0RISF96VVBXdTA1bjY5V3FiRGxwLVBDclk5NmZ0VTJTQWtuaVh0RUhOQkt4WE50UHZ3UkhsVXMtUU5PRnRjcGFyN0t0MGVjRC1mU3ZaclRGVzZSX21GTzhfbjNqYlppenpBUk8?oc=5",
+   "fonte": "a-agricoli",
+   "fonte_nome": "Trattori e macchine agricole",
+   "tipo": "stampa",
+   "aree": [
+    "elettriche",
+    "mezzi"
+   ],
+   "normativa": false,
+   "sintesi": "Questo trattore elettrico TADUS nasconde una batteria da 196 kWh OmniTrattore.it",
+   "pubblicata": "2026-12-23T12:03:31Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "elettriche.ev",
+    "mezzi.tempo_libero"
    ],
    "luogo": null,
    "nicchia": "auto",
@@ -45978,7 +46988,7 @@
    "normativa": false,
    "sintesi": "Tutti i prezzi italiani delle nuove Genesis, SUV e berline Motor1.com Italia",
    "pubblicata": "2026-12-23T11:52:01Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "mercato_auto.prezzi"
@@ -46369,7 +47379,7 @@
    "normativa": true,
    "sintesi": "RETE UNICA FEDERALE: conclusione interventi di cybersecurity accesso iscritti e tirocinanti. ordinefarmacistibaribat.it",
    "pubblicata": "2026-12-23T11:47:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -47259,7 +48269,7 @@
    "normativa": false,
    "sintesi": "Tabelle ACI 2027 in Gazzetta, come cambia il fringe benefit dell’auto Money.it",
    "pubblicata": "2026-12-23T11:33:40Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -47994,7 +49004,7 @@
    "normativa": false,
    "sintesi": "Sonic Racing: CrossWorlds apre gli aggiornamenti videogiochi 23 dicembre con Evangelion absolutegamer",
    "pubblicata": "2026-12-23T11:25:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -48014,7 +49024,7 @@
    "normativa": false,
    "sintesi": "Diplomi e lauree falsi per scalare le graduatorie: a Caserta arrestato il capo dell’organizzazione Cronache della Campania",
    "pubblicata": "2026-12-23T11:24:26Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "formazione_cultura.scuola"
@@ -49050,7 +50060,7 @@
    "normativa": true,
    "sintesi": "Diabete, pressione alta e anticoagulanti al brindisi delle feste: le 4 aree da gestire per proteggere cuore, glicemia e salute mentale My-personaltrainer",
    "pubblicata": "2026-12-23T11:14:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -49521,7 +50531,7 @@
    "normativa": false,
    "sintesi": "Il flop di Montanari: debiti e maxi perdite il Giornale",
    "pubblicata": "2026-12-23T11:10:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -51612,7 +52622,7 @@
    "normativa": true,
    "sintesi": "Mattarella e Crosetto, gli auguri di Natale ai militari italiani in missione GazzettaSarda.com",
    "pubblicata": "2026-12-23T10:57:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "esteri.difesa",
@@ -57999,6 +59009,26 @@
    "sotto": [],
    "luogo": null,
    "nicchia": "tech",
+   "prof": []
+  },
+  {
+   "id": "6c1deede3ee206b4",
+   "titolo": "Droga del palloncino, è allarme (bipartisan)",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOUFFEb3B2SWZfTURvclBMcVZDbDlUdG51WE05VHdpSy1TTVA2cUtqNnBoM29LTUdtQ3ZXUk16TkdaVTdZOG1pdy1qMXFka2U1NGYtSHhfYnoxMUQyek9IS1drNkJlVG9qS2Zid3VsTklYWUxMd3J1ZENHd3pwdGJNVTNHM0dJaVBu?oc=5",
+   "fonte": "p-giornale",
+   "fonte_nome": "Il Giornale Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Droga del palloncino, è allarme (bipartisan) il Giornale",
+   "pubblicata": "2026-12-23T10:03:14Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
    "prof": []
   },
   {
@@ -66121,7 +67151,8 @@
     "geologo",
     "collaudatore"
    ],
-   "dp": 1
+   "dp": 1,
+   "altre_fonti": []
   },
   {
    "id": "68f011f38548d179",
@@ -73043,7 +74074,7 @@
    "normativa": false,
    "sintesi": "Tommaso Nencini lascia il ciclismo su strada ma non la bicicletta: \"A breve novità\" InBici",
    "pubblicata": "2026-12-23T08:39:08Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "bici.ciclismo"
@@ -87301,7 +88332,7 @@
    "normativa": false,
    "sintesi": "Specialized Turbo Levo Gen 4 (2027): prestazioni estreme ma sfruttabili realmente da tutti? Ciclonline.com",
    "pubblicata": "2026-12-23T06:45:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "tecnica_auto.motori"
@@ -91974,6 +93005,26 @@
    "altre_fonti": []
   },
   {
+   "id": "d6b77eaa670ec351",
+   "titolo": "Partita Iva online per artisti e professionisti: ecco come funziona",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNQjBmWGtCdE1tWGppYktzOGxyNFN4R2wwcm5wdl90aEFETEpjMlRQU0pQQzRxUk5lSFM2NjUzYUhuZXNkSEdjUjFOY0V3VzRqY21UNVRRcmc3cmh1dGMtb1Y2VDVBRmo0YnhhR3pHVHF2U2JLcFlzcHRlNE5JTUp3ekt4SHIzWS0xbmQxa1ZHUWswa2RmY3FxWDltWXM0d2hyUkNZbFZGZi1sZWFt?oc=5",
+   "fonte": "p-giornale",
+   "fonte_nome": "Il Giornale Politica",
+   "tipo": "stampa",
+   "aree": [
+    "governo"
+   ],
+   "normativa": false,
+   "sintesi": "Partita Iva online per artisti e professionisti: ecco come funziona il Giornale",
+   "pubblicata": "2026-12-23T06:00:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [],
+   "luogo": null,
+   "nicchia": "politica",
+   "prof": []
+  },
+  {
    "id": "51cd24dd1bab8533",
    "titolo": "La smart più piccola torna protagonista, Roma la accoglie così",
    "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5RMWlpUWdUWW4zMS1iUExMQnpDbHc4c1dwNkhLdW1MZ1lXendRMnFLbU10Yl9SNktkTVhXczdESTNQYUNkLWZWOXJuSXV3YjhJRjc4ZmFacVZ6NGVFTU52cXh6YXN4WndlUWd3Ug?oc=5",
@@ -93369,7 +94420,7 @@
    "normativa": true,
    "sintesi": "Igiene alimentare: chi controlla, e che cosa contesta P. M. I. Servizi S. R. L.",
    "pubblicata": "2026-12-23T05:16:23Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [],
    "luogo": null,
@@ -98946,6 +99997,37 @@
    "prof": []
   },
   {
+   "id": "da6b1f52b10f7b0d",
+   "titolo": "Raccolta differenziata dei rifiuti, l’Emilia-Romagna con l’80,3% è per il secondo anno consecutivo la prima regione in Italia - Regione Emilia-Romagna",
+   "link": "https://news.google.com/rss/articles/CBMirwJBVV95cUxORjhTRy1nMGJCQVVOZkdaT1AtQ0Rhb21Ja2hlMjFxTjU5S1E5UDg3dVNUdGwtUVRqeHZPWkQ0RXJTODFUanZsN2dOc2hZdjQ3UFNrRDdVRlJaOUlrZDNfNFpHQ3hhNFdpMDNsSTRQUjVvcW1pZ2ZmdGJyc2ltb3NVOG9Qdi1pSzBvRnA4SGZnYWJ5OFJ6V2NrUS1XYmR2dTVZenJnVXlzMFlraEFWaVpjaTR4TmRCRUxWblZmUERKM0dCS3NWOEtEb3VYVGJISGs5Q29CcV8zNXpJNjl5RGxKWWNnOUlpS3BMMDhCZWpzQV9FOEN6UEo0bWRDM3lzeVZKaE1YNU9UWU5OWlVyYVFjdkh0OTJFdWV0Sm9haGI2R0J4RnVkeGF6dTBzelVfeG8?oc=5",
+   "fonte": "pr-ispra",
+   "fonte_nome": "ISPRA",
+   "tipo": "ente",
+   "aree": [
+    "ambiente",
+    "scienze"
+   ],
+   "normativa": false,
+   "sintesi": "Raccolta differenziata dei rifiuti, l’Emilia-Romagna con l’80,3% è per il secondo anno consecutivo la prima regione in Italia Regione Emilia-Romagna - Ambiente",
+   "pubblicata": "2026-12-23T01:02:00Z",
+   "visto": "2026-12-23T18:15:22Z",
+   "metodo": "gnews",
+   "sotto": [
+    "ambiente.terre_rifiuti"
+   ],
+   "luogo": null,
+   "nicchia": "edilizia",
+   "prof": [
+    "geologo",
+    "chimico",
+    "fisico",
+    "biologo",
+    "agronomo",
+    "ingegnere",
+    "archeologo"
+   ]
+  },
+  {
    "id": "05fca2ef90b089f5",
    "titolo": "Abitare il Paese, dalle esperienze nelle scuole al lancio della nona edizione: «Mappare opportunità,... L'evento il 13 novembre a Roma Le esperienze sviluppate in tutta Italia da architetti, docenti e st...",
    "link": "https://www.awn.it/86-istituzione-1/10205-abitare-il-paese-dalle-esperienze-nelle-scuole-al-lancio-della-nona-edizione-mappare-opportunita-coltivare-i-talenti",
@@ -101395,7 +102477,7 @@
    "normativa": false,
    "sintesi": "Un'anteprima più approfondita di come gli artisti possono utilizzare l'intelligenza artificiale per creare e perfezionare animazioni completamente modificabili.",
    "pubblicata": "2026-12-23T00:00:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -115714,7 +116796,7 @@
    "normativa": false,
    "sintesi": "Dopo ampi problemi diffusi sulla piattaforma Xbox in queste ore, con un blocco generale ai server che impedisce in molti casi di utilizzare i videogiochi della propria…",
    "pubblicata": "2026-12-22T19:23:10Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [],
    "luogo": null,
@@ -119092,7 +120174,7 @@
    "normativa": true,
    "sintesi": "MILLEPROROGHE – Via libera del CdM, Anief propone sette modifiche: riguardano personale Ata, docenti di religione, precari, concorsi, dipendenti Afam, Università…",
    "pubblicata": "2026-12-22T18:24:39Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "formazione_cultura.scuola",
@@ -123482,7 +124564,7 @@
    "normativa": false,
    "sintesi": "Primo piano | Per Natale i docenti chiedono stipendi migliori: il nostro sondaggio Tecnica della Scuola",
    "pubblicata": "2026-12-22T17:29:39Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "gnews",
    "sotto": [
     "formazione_cultura.scuola",
@@ -131475,7 +132557,7 @@
    "normativa": false,
    "sintesi": "Roma, 22 dic. (askanews) – Il Senato accademico dell’Università del Salento nella seduta del 18 dicembre ha bocciato la proposta di conferire la laurea honoris causa a…",
    "pubblicata": "2026-12-22T16:06:04Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "governo.parlamento",
@@ -136205,7 +137287,7 @@
    "normativa": false,
    "sintesi": "Scoperta una targa al Vomero per il giornalista e scrittore",
    "pubblicata": "2026-12-22T15:40:20Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "comunicazione.media"
@@ -138753,7 +139835,7 @@
    "normativa": false,
    "sintesi": "",
    "pubblicata": "2026-12-22T15:17:00Z",
-   "visto": "2026-12-23T18:00:50Z",
+   "visto": "2026-12-23T18:15:22Z",
    "metodo": "rss",
    "sotto": [
     "governo.quirinale",
@@ -142231,1141 +143313,6 @@
    "nicchia": "tech",
    "prof": [],
    "tradotto": true
-  },
-  {
-   "id": "1a9793a72b343114",
-   "titolo": "Steam Next Fest: Valve vieta gli eventi alternativi di demo",
-   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPaE01Qkx3cmZndVRkd1FITjJQd25OeWZkM0pRQU5TWE54YWxYMndQV2g2cnhSNm9FY0c0RENmQ1EwTE40bC1PYmxQR1FjaHhabUd1amRlcUlfTkd4Y1pnbDJHSWNXNHVGRkdpV3IySkZPaHpjZHRHV1o1bUxWNVAwR1h2RE1VVlFR?oc=5",
-   "fonte": "t-prezzi-gaming",
-   "fonte_nome": "Offerte gaming",
-   "tipo": "stampa",
-   "aree": [
-    "gaming",
-    "offerte"
-   ],
-   "normativa": false,
-   "sintesi": "Steam Next Fest: Valve vieta gli eventi alternativi di demo absolutegamer",
-   "pubblicata": "2026-12-22T15:00:00Z",
-   "visto": "2026-12-22T16:00:55Z",
-   "metodo": "gnews",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "44087c0bbe4eb92d",
-   "titolo": "Campo largo, «Modello Toscana» già al capolinea?",
-   "link": "https://www.laverita.info/sinistra-a-pezzi/renzi-toscana-giani",
-   "fonte": "p-verita",
-   "fonte_nome": "La Verità Politica",
-   "tipo": "stampa",
-   "aree": [
-    "partiti",
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Caos in Regione: l’unico assessore della Casa riformista ammicca al Pd, poi ritratta. Renzi minaccia l’uscita di Italia viva dalla maggioranza.",
-   "pubblicata": "2026-12-22T15:00:00Z",
-   "visto": "2026-12-22T16:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "partiti.partiti"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "aae69e34d653fcf8",
-   "titolo": "Socar debutta in Italia: inaugurate a Roma le prime tre stazioni di servizio",
-   "link": "https://www.motorbox.com/auto/magazine/socar-in-italia-inaugurate-tre-stazioni-di-servizio-a-roma",
-   "fonte": "a-motorbox",
-   "fonte_nome": "Motorbox",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "A pochi mesi dall'acquisizione del 99,82% del capitale di Italiana Petroli, Socar (State Oil Company of the Republic of Azerbaijan) compie un nuovo passo nel mercato…",
-   "pubblicata": "2026-12-22T15:00:00Z",
-   "visto": "2026-12-22T19:39:54Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": [],
-   "altre_fonti": [
-    "ANSA Motori",
-    "Automoto.it"
-   ]
-  },
-  {
-   "id": "d60b05923b357cae",
-   "titolo": "L’auto europea parla cinese. Stellantis perde terreno e si aggrappa a Leapmotor",
-   "link": "https://www.editorialedomani.it/fatti/dati-immatricolazioni-dossier-acea-europa-auto-cinesi-stellantis-leapmotor-hg2fprsf",
-   "fonte": "p-domani",
-   "fonte_nome": "Domani",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Secondo il rapporto di Acea le immatricolazioni crescono, ma a guadagnare quote sono i marchi del Dragone, trainati dall’elettrico.",
-   "pubblicata": "2026-12-22T14:59:55Z",
-   "visto": "2026-12-22T16:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "aa64d93ccda6b731",
-   "titolo": "Controlli ad Alto impatto ad Asti: 607 persone identificate e 10 mila euro di sanzioni",
-   "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOdi1XTWRIalAwU0lROHdveUhuOXk5YmtQLUcySktQamxXWnBOTmJyaHJhWjd5djBwSkdOaW1xckYtbUtNU1EtUnZYUngtYXRtcFZYb3cxS1ZQV0hhNEV1UlhXN3pZcUZ6RTFERVlGZi10OV9jZUluLW9WNkZGaXhpNUFnRGtINGEwTWZYcFhYSGRKamNGZ1ZicUFsSklwS2dwNXo1MktwamxQLWM2eFo2UkxmemM1b1pEUkhrR0NxMV9SY3dvOWlwUHhmLTQxU2Zka3EwZHRiLUNkTmZiUnhyWFVJZHpBdEZTcVVmTmllVEVPR1NPSFHSAfYBQVVfeXFMTnYtV01kSGpQMFNJUTh3b3lIbjl5OWJrUC1HMkpLUGpsV1pwTk5icmhyYVo3eXYwcEpHTmltcXJGLW1LTVNRLVJ2WFJ4LWF0bXBWWG93MUtWUFdIYTRFdVJYVzd6WXFGekUxREVZRmYtdDlfY2VJbi1vVjZGRml4aTVBZ0RrSDRhME1mWHBYWEhkSmpjRmdWYnFBbEpJcEtncDV6NTJLcGpsUC1jNnhaNlJMZnpjNW9aRFJIa0dDcTFfUmN3bzlpcFB4Zi00MVNmZGtxMGR0Yi1DZE5mYlJ4clhVSWR6QXRGU3FVZk5pZVRFT0dTT0hR?oc=5",
-   "fonte": "a-polstrada",
-   "fonte_nome": "Polizia Stradale",
-   "tipo": "ufficiale",
-   "aree": [
-    "normativa_auto"
-   ],
-   "normativa": true,
-   "sintesi": "Controlli ad Alto impatto ad Asti: 607 persone identificate e 10 mila euro di sanzioni La voce di Asti",
-   "pubblicata": "2026-12-22T14:59:35Z",
-   "visto": "2026-12-22T17:17:43Z",
-   "metodo": "gnews",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": [],
-   "altre_fonti": []
-  },
-  {
-   "id": "b9bb84e6b2e89a41",
-   "titolo": "SwitchBot Lock Ultra Max Vision Pro Combo e Keypad Vision Pro rendono qualsiasi porta smart",
-   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNYXVWYWU2dlZPQ0wyc05ZRWlGeFY1TEVpNzlQTEtnQlVVY2hvelFtUXhUSUxQUVMwcGI2VE0wZ1lUNFFwbkUyRTlBWUxCblAwc29XZVhMTGZjWXUtY3ZlRk5EaUFqSDJZVk10UUFsVjlfMGJTblVlMzkyYjE2WjN2bG5oa1h4N19lamlvUnRBazFxTUUyVm41Snd3MWZydS1aTEV2bERFazlDcWtvZ2tSZjZDME4?oc=5",
-   "fonte": "t-casa-smart",
-   "fonte_nome": "Smart home news",
-   "tipo": "stampa",
-   "aree": [
-    "casa_smart"
-   ],
-   "normativa": false,
-   "sintesi": "SwitchBot Lock Ultra Max Vision Pro Combo e Keypad Vision Pro rendono qualsiasi porta smart TecnoAndroid",
-   "pubblicata": "2026-12-22T14:59:33Z",
-   "visto": "2026-12-22T18:00:50Z",
-   "metodo": "gnews",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "30fd6fdcf435de7d",
-   "titolo": "Omicidio Nebbia, 'scissionista' punito col sangue: niente giudizio abbreviato per o'mucill",
-   "link": "https://www.casertanews.it/cronaca/processo-omicidio-nebbia-costituzione-parti-civili-no-rito-abbreviato-martucci.html",
-   "fonte": "p-casertanews",
-   "fonte_nome": "Casertanews e Caserta politica",
-   "tipo": "stampa",
-   "aree": [
-    "territorio"
-   ],
-   "normativa": false,
-   "sintesi": "Ammesse le parti civili ad esclusione di Luigi fratello della vittima",
-   "pubblicata": "2026-12-22T14:59:27Z",
-   "visto": "2026-12-23T11:00:56Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "2d2a8440419dafbf",
-   "titolo": "L’auto europea parla cinese. Stellantis perde terreno e si aggrappa a Leapmotor",
-   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPN29YdGdDYXRxLUVTZktIZFc1WklHVVhiME5wY2wtelA4VDloZS1hU2dZTWVGdHZTanEtdDEtcjRveG9yQVRvcGljRGxQelBteWhOOV9KRnprR05meWZsdHRJTm5xemtFckFaWV9yN1BKb21VMDVlS3JQa3ZzX1ppRzBxUHVXN1FhTHBTbnNEWk1pd0c1ODJ0OEc1ZFdKb0JpZ19NdnhneE52TU8yRXBPNWdab0VJUHlQMVpXVFd3?oc=5",
-   "fonte": "a-acea",
-   "fonte_nome": "ACEA (costruttori europei)",
-   "tipo": "ordine",
-   "aree": [
-    "novita_auto",
-    "mercato_auto"
-   ],
-   "normativa": false,
-   "sintesi": "L’auto europea parla cinese. Stellantis perde terreno e si aggrappa a Leapmotor Domani",
-   "pubblicata": "2026-12-22T14:59:00Z",
-   "visto": "2026-12-22T16:00:55Z",
-   "metodo": "gnews",
-   "sotto": [
-    "novita_auto.marchi",
-    "mercato_auto.industria"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "bfa3c27b341506dc",
-   "titolo": "BYD si avvicina alla Formula 1, la scelta ora è tra Racing Bulls o i motori per Williams",
-   "link": "https://www.tuttotech.net/news/2026/12/22/byd-formula-1-racing-bulls-williams.html",
-   "fonte": "t-tuttotech",
-   "fonte_nome": "TuttoTech",
-   "tipo": "stampa",
-   "aree": [
-    "hardware"
-   ],
-   "normativa": false,
-   "sintesi": "BYD valuterebbe l'acquisto di Racing Bulls o una partnership motoristica con Williams per debuttare in Formula 1 nel 2030, con l'arrivo dei motori V8.",
-   "pubblicata": "2026-12-22T14:58:36Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "7d3888bb61a53d3b",
-   "titolo": "Malore alla Camera per la vicepresidente Ascani mentre dirige i lavori sulla manovra",
-   "link": "https://www.ilfattoquotidiano.it/2026/12/22/malore-ascani-camera-manovra-notizie/8610757/",
-   "fonte": "p-fatto",
-   "fonte_nome": "Il Fatto Quotidiano Politica",
-   "tipo": "stampa",
-   "aree": [
-    "economia_pol",
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Lieve malore alla Camera per la vicepresidente di turno, la dem Anna Ascani, che stava dirigendo i lavori sulla manovra.",
-   "pubblicata": "2026-12-22T14:58:33Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "economia_pol.manovra"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "5822c8adc9128d7c",
-   "titolo": "De Nora partcipa a un progetto da 150 Mw sull'idrogeno in Spagna",
-   "link": "https://www.ansa.it/sito/notizie/economia/2026/12/22/de-nora-partcipa-a-un-progetto-da-150-mw-sullidrogeno-in-spagna_3f8bf642-bde8-4c25-98d8-c7da1508ff06.html",
-   "fonte": "ansa-eco",
-   "fonte_nome": "ANSA Economia",
-   "tipo": "stampa",
-   "aree": [
-    "energia"
-   ],
-   "normativa": false,
-   "sintesi": "Valore complessivo della commessa compreso tra 15 e 20 milioni",
-   "pubblicata": "2026-12-22T14:58:16Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "energia.rinnovabili"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "ingegnere",
-    "certificatore",
-    "energy",
-    "impiantista"
-   ]
-  },
-  {
-   "id": "b4c41cab67b969c8",
-   "titolo": "F1 | Alpine, la A527 sarà svelata il 17 febbraio: addio al rosa, spazio al nero e oro di Gucci",
-   "link": "https://it.motorsport.com/f1/news/f1-alpine-la-a527-sara-svelata-il-17-febbraio-addio-al-rosa-spazio-al-nero-e-oro-di-gucci/10884419/",
-   "fonte": "a-omnicorse",
-   "fonte_nome": "Omnicorse",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto",
-    "motorsport"
-   ],
-   "normativa": false,
-   "sintesi": "Alpine presenterà la nuova A527 il 17 febbraio a Milano, in occasione dell'evento organizzato dalla F1 nella città della moda.",
-   "pubblicata": "2026-12-22T14:57:25Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "novita_auto.modelli",
-    "motorsport.f1"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "c64084fe88c7551b",
-   "titolo": "Volvo, mai così tante novità: 13 modelli in arrivo entro il 2030",
-   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5BdE93eHBxSEZfWEFDYU9kNnN1cXZ1OVpwUjdhWm5PNFJKdnpiQnFQMGRZQ1k5amtqaHI3Vi1oWUlvSzRfekhwaldEdnNEY0xBdTJMVWJ4dEdHUGFsQmFhNkVMWHoyR1pVQU0tSlhjek9aWjBP?oc=5",
-   "fonte": "a-motor1",
-   "fonte_nome": "Motor1 Italia",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "Volvo, mai così tante novità: 13 modelli in arrivo entro il 2030 Motor1.com Italia",
-   "pubblicata": "2026-12-22T14:57:11Z",
-   "visto": "2026-12-23T00:23:28Z",
-   "metodo": "gnews",
-   "sotto": [
-    "novita_auto.modelli"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "31481f0fdc67aa1b",
-   "titolo": "Pubblicato in GU il bando Inail ISI 2026",
-   "link": "https://ance.it/2026/12/pubblicato-in-gu-il-bando-inail-isi-2026/",
-   "fonte": "pr-ance",
-   "fonte_nome": "ANCE (costruttori)",
-   "tipo": "ordine",
-   "aree": [
-    "sicurezza",
-    "cantiere"
-   ],
-   "normativa": true,
-   "sintesi": "Pubblicato, in Gazzetta ufficiale, il nuovo bando ISI 2026 dell’Inail che finanzia progetti in materia di salute e sicurezza sul lavoro.",
-   "pubblicata": "2026-12-22T14:56:54Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "sicurezza.normativa"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "dl",
-    "cse",
-    "capocantiere",
-    "contabile",
-    "muratore",
-    "saldatore",
-    "impiantista",
-    "macchine"
-   ],
-   "altre_fonti": [
-    "ANCE",
-    "INAIL (video)"
-   ]
-  },
-  {
-   "id": "8cde7d5e37ce1071",
-   "titolo": "Cinema, stile e talento: i 10 attori italiani protagonisti del 2026 – FOTO",
-   "link": "https://www.lapresse.it/gossip/2026/12/22/10-attori-italiani-protagonisti-del-2026-foto/",
-   "fonte": "p-lapresse",
-   "fonte_nome": "LaPresse Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Gli interpreti che hanno conquistato pubblico e critica, distinguendosi per talento, carisma e personalità.",
-   "pubblicata": "2026-12-22T14:55:44Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "430fc2708e1de229",
-   "titolo": "Frutta rossa nella notte più lunga: la Yalda in Italia dei giovani iraniani",
-   "link": "https://www.editorialedomani.it/idee/cultura/frutta-rossa-nella-notte-piu-lunga-la-yalda-in-italia-dei-giovani-iraniani-i0tb1c25",
-   "fonte": "p-domani",
-   "fonte_nome": "Domani",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "La Yalda, la festa persiana del solstizio d’inverno, per Zahra ha il sapore asprigno dell’uva e quello aromatico della zuppa di sua nonna.",
-   "pubblicata": "2026-12-22T14:55:34Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "285dd1b51794f588",
-   "titolo": "Stipendio su conto cointestato, vale anche per la pensione? Il dietrofront e cosa cambia tra i docenti di scuole statali e paritarie",
-   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9WeGdQTW9yUUx1N1BVcDZYU1JidHRWSUJfTVdtbTBlVl9TNUZvU2pDNGFxRlppUGxKNlZUOXJTajluMUxBcThNOWs5TTQ0TDk5cjhHSDRKYi1VcGdVbnJaYmhuUVREVDduZkwzVTFoZ0h3cTViOEVrXzBkYTY2QQ?oc=5",
-   "fonte": "pr-scuola",
-   "fonte_nome": "Orizzonte Scuola e Tecnica della Scuola",
-   "tipo": "stampa",
-   "aree": [
-    "formazione_cultura"
-   ],
-   "normativa": false,
-   "sintesi": "Stipendio su conto cointestato, vale anche per la pensione? Il dietrofront e cosa cambia tra i docenti di scuole statali e paritarie Tecnica della Scuola",
-   "pubblicata": "2026-12-22T14:55:27Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "gnews",
-   "sotto": [
-    "formazione_cultura.scuola"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "docente",
-    "traduttore",
-    "archivista",
-    "curatore_mus"
-   ]
-  },
-  {
-   "id": "fd6f99e032902e65",
-   "titolo": "MAQA cambia target e rifà il negozio online per ristoranti, bar e delivery",
-   "link": "https://www.adnkronos.com/immediapress/maqa-cambia-target-e-rifa-il-negozio-online-per-ristoranti-bar-e-delivery_5tgSrAsCt0kLaIKwE2s1QP",
-   "fonte": "adnkronos",
-   "fonte_nome": "Adnkronos (edilizia e fisco)",
-   "tipo": "stampa",
-   "aree": [
-    "digitale"
-   ],
-   "normativa": false,
-   "sintesi": "(Adnkronos) - L’e-commerce napoletano di packaging e monouso riorganizza il sito attorno al lavoro dei locali.",
-   "pubblicata": "2026-12-22T14:55:24Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "digitale.sviluppo"
-   ],
-   "luogo": "Campania",
-   "nicchia": "edilizia",
-   "prof": [
-    "ux",
-    "sviluppatore",
-    "data",
-    "cyber",
-    "digitale"
-   ]
-  },
-  {
-   "id": "79476cd77f6d990f",
-   "titolo": "Cosa fare a Capodanno 2027 a Torino?",
-   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQTGJrV0s1al9fLXp1c2ZFMWI2VWhHNWVESFNuYUFtUUs4RnpXcE5iTGhLUlpHbElDaHZ5Qm5kVUpBaGh6UGUtelV4d1ZDUm1xZHBhRms3M2xkVG8yVmt4V0ZQRUpaOUY1c1drakRORXFMM2NOZWxRa2xlUFhYZnp5REw2cXpqWElNc1JzNXRLTQ?oc=5",
-   "fonte": "pr-immobiliare-news",
-   "fonte_nome": "Immobiliare.it e Idealista News",
-   "tipo": "stampa",
-   "aree": [
-    "immobiliare"
-   ],
-   "normativa": false,
-   "sintesi": "Cosa fare a Capodanno 2027 a Torino? Immobiliare.it",
-   "pubblicata": "2026-12-22T14:55:23Z",
-   "visto": "2026-12-22T22:00:50Z",
-   "metodo": "gnews",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "agente_imm",
-    "condominio",
-    "valutatore",
-    "facility",
-    "mutui",
-    "notaio"
-   ]
-  },
-  {
-   "id": "4d026bf11e4758cc",
-   "titolo": "Bonus nuovi nati 2027: 1.000 euro anche per i nati dal 1° gennaio, requisiti e domanda",
-   "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9yaDhaV1BUTzVZSXQwQThjYTcyWTYxQU1FSi0waWhJVGMyd3l2TGZLR3dXRTRNcGFxelk1RDZ0U3laN05LRGVmVFRoSDZLeUFtdXMxU1V4TmYxNnhCZkhr?oc=5",
-   "fonte": "f-normattiva",
-   "fonte_nome": "Normattiva (leggi e decreti vigenti)",
-   "tipo": "ufficiale",
-   "aree": [
-    "norme"
-   ],
-   "normativa": true,
-   "sintesi": "Bonus nuovi nati 2027: 1.000 euro anche per i nati dal 1° gennaio, requisiti e domanda Ti Consiglio",
-   "pubblicata": "2026-12-22T14:55:20Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "gnews",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "avvocato",
-    "commercialista",
-    "ingegnere",
-    "perito"
-   ]
-  },
-  {
-   "id": "65c6ba3ed7d79c55",
-   "titolo": "Intervento alla sede del Comando Operativo di Vertice Interforze in occasione del collegamento in videoconferenza per rivolgere gli auguri ai contingenti militari italiani impegnati",
-   "link": "https://news.google.com/rss/articles/CBMioAJBVV95cUxQb0h3V0lGbC1pYlNhQW1wdG9XMTVkNVUzUDRncnFfRWlCQjd0aTlHc2JLY0lPcWd0alhiMFpOS0UtZGs3VFM3UFhPMFhsVlpBX2xnUEdtYXAzemlwMjgzamozNndZQS1xMEEyeXFDclB6TVdLM1YzdXBnQXZEM005TWZoRVJucG9pSkw5NGJkSWFvdVF1bHVWcWdHYlBWUnZpOXV6RUFQQ1dFdGc1VUtsUGdWbVF4bFJDTnd0ZndKYk9kek5jTW5zcnRvQW1kcF9zOGZnUkxzcEFVcmt2VEtiT0RCTTdUSmlvRGFlVnFWR0VKTkh0YzR1U0paWTA4dXhpRmgwaDIxdzJ2dUUtV19PVXFoZFlqTHNmUnBOcWt6NnY?oc=5",
-   "fonte": "p-quirinale",
-   "fonte_nome": "Quirinale",
-   "tipo": "ufficiale",
-   "aree": [
-    "esteri",
-    "governo"
-   ],
-   "normativa": true,
-   "sintesi": "Intervento alla sede del Comando Operativo di Vertice Interforze in occasione del collegamento in videoconferenza per rivolgere gli auguri ai contingenti militari…",
-   "pubblicata": "2026-12-22T14:55:09Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "gnews",
-   "sotto": [
-    "esteri.esteri"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": [],
-   "altre_fonti": []
-  },
-  {
-   "id": "dac31affff938186",
-   "titolo": "Ok definitivo al registro orfani femminicidi: approvato all'unanimità al Senato",
-   "link": "https://www.tgcom24.mediaset.it/politica/registro-orfani-femminicidi-legge-voto-unanime-senato_120430204-202602k.shtml",
-   "fonte": "p-tgcom",
-   "fonte_nome": "TGCom24 Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo",
-    "giustizia"
-   ],
-   "normativa": false,
-   "sintesi": "Il ddl è stato approvato dalla commissione Giustizia in sede deliberante",
-   "pubblicata": "2026-12-22T14:55:05Z",
-   "visto": "2026-12-23T15:43:24Z",
-   "metodo": "rss",
-   "sotto": [
-    "governo.parlamento",
-    "giustizia.giustizia"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "f0dad07c3c3f128a",
-   "titolo": "Mattarella al Covi: \"Insidie sempre nuove, serve integrazione interforze\"",
-   "link": "https://www.lapresse.it/politica/2026/12/22/mattarella-al-covi-insidie-sempre-nuove-serve-integrazione-interforze/",
-   "fonte": "p-lapresse",
-   "fonte_nome": "LaPresse Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Questo articolo Mattarella al Covi: \"Insidie sempre nuove, serve integrazione interforze\" proviene da LaPresse",
-   "pubblicata": "2026-12-22T14:53:56Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "governo.quirinale"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": [],
-   "altre_fonti": []
-  },
-  {
-   "id": "0590ec5f6918e46f",
-   "titolo": "OpenAi Voyager, quanto costa non restare indietro?",
-   "link": "https://formiche.net/2026/12/openai-voyager-quanto-costa-non-restare-indietro/",
-   "fonte": "p-formiche",
-   "fonte_nome": "Formiche",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "OpenAI ha lanciato un programma chiamato Voyager che permette ad aziende e organizzazioni di ricerca di accedere in anticipo alle capacità più avanzate dell’IA, in…",
-   "pubblicata": "2026-12-22T14:53:31Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "ac07618696156b03",
-   "titolo": "Sei condanne per la morte di Maradona: 10 anni al neurochirurgo Leopoldo Luque",
-   "link": "https://www.lastampa.it/esteri/2026/12/22/news/sei_condanne_per_la_morte_di_maradona_10_anni_al_neurochirurgo_leopoldo_luque-15834786/",
-   "fonte": "p-stampa",
-   "fonte_nome": "La Stampa Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo",
-    "giustizia"
-   ],
-   "normativa": false,
-   "sintesi": "I giudici lo hanno ritenuto colpevole di omicidio semplice con dolo eventuale per omissione.",
-   "pubblicata": "2026-12-22T14:53:00Z",
-   "visto": "2026-12-22T16:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": [],
-   "altre_fonti": [
-    "Askanews Politica"
-   ]
-  },
-  {
-   "id": "933fbe9f3ca09bbf",
-   "titolo": "Il dopo Guterres all'Onu è un rebus, il portavoce: \"Ho perso molti soldi scommettendo\"",
-   "link": "https://www.lastampa.it/esteri/2026/12/22/video/onu_guterres_nuovo_presidente-15834790/",
-   "fonte": "p-stampa",
-   "fonte_nome": "La Stampa Politica",
-   "tipo": "stampa",
-   "aree": [
-    "esteri",
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "L'incertezza sulla successione di António Guterres alla guida delle Nazioni Unite diventa lo spunto per una battuta di Stéphane Dujarric, portavoce dell'Onu.",
-   "pubblicata": "2026-12-22T14:53:00Z",
-   "visto": "2026-12-22T17:00:57Z",
-   "metodo": "rss",
-   "sotto": [
-    "esteri.esteri"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "4aeba5b0f20882cb",
-   "titolo": "Eolico in crescita del 70% a novembre, in calo idroelettrico e fotovoltaico",
-   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOeTVkcFhNUU1ZMVBHRlo3VXlYRXpfQVFrZ05iNmNuVTltT2J4elRYeTlxbWdXZF9GZ3RNMTBLYmo4cWpyeGUxRDNOUEozSWEtMjRway1OazNzNFgxR3NSdXBkOVlnTENQcnRPMFFNakFEVGtpNE1tV0MzOWNnWURnQjFqR0k2SGd1bVFZUTZ6V0hpTGdBQ18wc3NxTTZsdjQxd3JRcVAyYWU?oc=5",
-   "fonte": "pr-terna",
-   "fonte_nome": "Terna e reti elettriche",
-   "tipo": "ente",
-   "aree": [
-    "energia"
-   ],
-   "normativa": false,
-   "sintesi": "Eolico in crescita del 70% a novembre, in calo idroelettrico e fotovoltaico QualEnergia.it",
-   "pubblicata": "2026-12-22T14:52:56Z",
-   "visto": "2026-12-23T18:00:50Z",
-   "metodo": "gnews",
-   "sotto": [
-    "energia.rinnovabili"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "energy",
-    "certificatore",
-    "ingegnere",
-    "impiantista"
-   ],
-   "altre_fonti": [
-    "QualEnergia e rinnovabili"
-   ]
-  },
-  {
-   "id": "fbd53352f69817a7",
-   "titolo": "A Lusciano apre il Centro del Riuso: oggetti usati a chi ne ha bisogno",
-   "link": "https://www.casertanews.it/attualita/lusciano-centro-riuso-inaugurazione-via-cimabue.html",
-   "fonte": "p-casertanews",
-   "fonte_nome": "Casertanews e Caserta politica",
-   "tipo": "stampa",
-   "aree": [
-    "territorio"
-   ],
-   "normativa": false,
-   "sintesi": "Non si tratta di un punto di raccolta tradizionale: accanto allo spazio fisico, il progetto prevede anche una presenza digitale",
-   "pubblicata": "2026-12-22T14:52:49Z",
-   "visto": "2026-12-23T11:00:56Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "574ab60632a50201",
-   "titolo": "I dati personali sono un pagamento? Il fisco italiano chiede l’IVA anche a Spotify, TikTok e Google",
-   "link": "https://images.dday.it/lg_25qadNr7gwZbnjo6OVFioeQnh_0Eg-tnyah4cJhA/w:329/h:256/rt:fill/plain/s3://dday-production/system/uploads/news/square_crop_img/60005/0beac1_gdf_thumb.jpg",
-   "fonte": "dday",
-   "fonte_nome": "DDay.it",
-   "tipo": "stampa",
-   "aree": [
-    "hardware",
-    "pc"
-   ],
-   "normativa": false,
-   "sintesi": "L’indagine si allarga dopo Meta, X e LinkedIn. La tesi è che l’accesso gratuito alle piattaforme comporti uno scambio economicamente rilevante: servizi in cambio di dati…",
-   "pubblicata": "2026-12-22T14:52:00Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "2f33c5377dad3cc6",
-   "titolo": "Freenow regala a una Rsa per anziani la magia delle luci di Natale a Roma",
-   "link": "https://www.ansa.it/sito/notizie/economia/2026/12/22/freenow-regala-a-una-rsa-per-anziani-la-magia-delle-luci-di-natale_53e71b9d-819f-4776-bfe8-883cf6409fe9.html",
-   "fonte": "ansa-eco",
-   "fonte_nome": "ANSA Economia",
-   "tipo": "stampa",
-   "aree": [
-    "prevenzione"
-   ],
-   "normativa": false,
-   "sintesi": "Per gli ospiti una serata accompagnati dai tassisti in giro per la città",
-   "pubblicata": "2026-12-22T14:51:55Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "prevenzione.igiene"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "cse",
-    "rspp",
-    "geometra",
-    "ingegnere",
-    "architetto",
-    "capocantiere",
-    "chimico",
-    "biologo"
-   ]
-  },
-  {
-   "id": "77946516ae9a8d7f",
-   "titolo": "The Legend of Zelda: ecco il primo trailer del film live action",
-   "link": "https://www.spaziogames.it/notizie/the-legend-of-zelda-link-e-zelda-in-carne-e-ossa-nel",
-   "fonte": "t-spaziogames",
-   "fonte_nome": "SpazioGames",
-   "tipo": "stampa",
-   "aree": [
-    "gaming",
-    "hardware",
-    "smartphone"
-   ],
-   "normativa": false,
-   "sintesi": "Link e Zelda si mostrano nel primo trailer del film live-action di The Legend of Zelda.",
-   "pubblicata": "2026-12-22T14:51:51Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": [],
-   "altre_fonti": [
-    "Ars Technica",
-    "AndroidWorld",
-    "TV e audio"
-   ]
-  },
-  {
-   "id": "3af7ab298b966f50",
-   "titolo": "Globe 5.80 Transat: ORIGAMI vince in doppio, Freestone tra i solitari",
-   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPa0xiZkR2ZFdlSlRjZElUZzVtZWdWaVNfWnFTSmJoVjhlbDJKRDJCNERyY3kxZC10dG9LYVZzNDhldjN0ZEhpb2d0Tk03VnBMOXdtSHZNM09GbUNpQUxmMURSak5TOU9uaVlEQWdDd3J4R2UxUS1femFrX0Q4dFBTMmJvUHc2YVo5bExLaGh2dC1hYm16WDJwcF9LaFZRVEIyNnNlRE9oME5mdzJRQUpROEJKRXk2UW5tZmJLdjBaSVJlb1RSOWw4dXZn?oc=5",
-   "fonte": "a-nautica",
-   "fonte_nome": "Nautica e barche",
-   "tipo": "stampa",
-   "aree": [
-    "mezzi"
-   ],
-   "normativa": false,
-   "sintesi": "Globe 5.80 Transat: ORIGAMI vince in doppio, Freestone tra i solitari Nautica Report",
-   "pubblicata": "2026-12-22T14:51:22Z",
-   "visto": "2026-12-22T17:17:43Z",
-   "metodo": "gnews",
-   "sotto": [
-    "mezzi.tempo_libero"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "10ceb557816ef90f",
-   "titolo": "Natale, regista Armondo Linus Acosta a Roma per progetto Christ Mass",
-   "link": "https://askanews.it/2026/12/22/natale-regista-armondo-linus-acosta-a-roma-per-progetto-christ-mass/",
-   "fonte": "p-askanews",
-   "fonte_nome": "Askanews Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Roma, 22 dic. (askanews) – In occasione delle festività natalizie, Fra Michele Pellegrini, parroco di Santa Dorotea, e il visionario filmmaker americano Armondo Linus…",
-   "pubblicata": "2026-12-22T14:51:05Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "618da62bc5a119c7",
-   "titolo": "PSWloader: la ISO ufficiale di Windows 11 si avvia nativamente su PlayStation 5",
-   "link": "https://www.hwupgrade.it/news/sistemi-operativi/pswloader-la-iso-ufficiale-di-windows-11-si-avvia-nativamente-su-playstation-5_163908.html",
-   "fonte": "t-hwupgrade",
-   "fonte_nome": "Hardware Upgrade",
-   "tipo": "stampa",
-   "aree": [
-    "pc",
-    "hardware"
-   ],
-   "normativa": false,
-   "sintesi": "Il payload open source creato da mr-Native inizializza un firmware UEFI su PlayStation 5 modificate per avviare la ISO originale di Windows 11 su SSD M.2 o USB…",
-   "pubblicata": "2026-12-22T14:51:01Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "9d6e3d446c84b5c2",
-   "titolo": "Isochimica Avellino, si apre uno spiraglio per risarcimenti agli ex operai",
-   "link": "https://www.ansa.it/campania/notizie/2026/12/22/isochimica-avellino-si-apre-uno-spiraglio-per-risarcimenti-agli-ex-operai_64c10ff4-67e8-4c5a-8d8a-19063a0d8576.html",
-   "fonte": "ansa-camp",
-   "fonte_nome": "ANSA Campania",
-   "tipo": "stampa",
-   "aree": [
-    "cantiere",
-    "appalti"
-   ],
-   "normativa": false,
-   "sintesi": "Rfi offre disponibilità a valutare le richieste per chiudere giudizio civile",
-   "pubblicata": "2026-12-22T14:50:32Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "cantiere.maestranze",
-    "appalti.opere"
-   ],
-   "luogo": "Campania",
-   "nicchia": "edilizia",
-   "prof": [
-    "dl",
-    "cse",
-    "capocantiere",
-    "contabile",
-    "collaudatore",
-    "bim",
-    "muratore",
-    "macchine"
-   ]
-  },
-  {
-   "id": "27e0fa4922c182ca",
-   "titolo": "Lo strano «censimento» di Borgo Mezzanone",
-   "link": "https://www.ilpost.it/2026/12/22/borgo-mezzanone-censimento-migranti-caporali/",
-   "fonte": "p-post",
-   "fonte_nome": "Il Post",
-   "tipo": "stampa",
-   "aree": [
-    "giustizia"
-   ],
-   "normativa": false,
-   "sintesi": "Nella baraccopoli foggiana per due giorni la polizia ha chiuso gli ingressi e fatto controlli sui migranti, segnando le baracche con delle croci",
-   "pubblicata": "2026-12-22T14:50:26Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [
-    "giustizia.diritti"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "e01597fc1ccd9ecf",
-   "titolo": "La nuova Alfa Romeo Stelvio continua i test",
-   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPcHVHMmNHY29NWkRzWjUtU3FsV0NrWVM2WG1MRDV5OE1Zd01CWFdmYno5WTl0Z2Z6dzVQTEc0Z0RzY1VCblpudDJIMld6cndLX3RYWXh0OW9yNzJIODVtZHJwZDR3dXl2VWl5UzdzMTd2Y09xamNyWEViWG1IenN1cF9zMjVPX3c?oc=5",
-   "fonte": "a-motor1",
-   "fonte_nome": "Motor1 Italia",
-   "tipo": "stampa",
-   "aree": [
-    "novita_auto"
-   ],
-   "normativa": false,
-   "sintesi": "La nuova Alfa Romeo Stelvio continua i test Motor1.com Italia",
-   "pubblicata": "2026-12-22T14:50:21Z",
-   "visto": "2026-12-23T00:10:39Z",
-   "metodo": "gnews",
-   "sotto": [
-    "novita_auto.marchi"
-   ],
-   "luogo": null,
-   "nicchia": "auto",
-   "prof": []
-  },
-  {
-   "id": "87b9d4c529c79160",
-   "titolo": "Trump con Eisenkot in Florida: “Netanyahu sta cercando di sabotare il nuovo governo. Nessun piano immediato per l’Iran”",
-   "link": "https://www.repubblica.it/esteri/2026/12/22/news/eisenkot_incontro_trump_usa_iran_gaza-425818364/",
-   "fonte": "t-repubblica-tech",
-   "fonte_nome": "Repubblica Tecnologia",
-   "tipo": "stampa",
-   "aree": [
-    "ai"
-   ],
-   "normativa": false,
-   "sintesi": "Il premier israeliano è arrivato negli Stati Uniti per ricostruire il rapporto tra i due Paesi",
-   "pubblicata": "2026-12-22T14:50:17Z",
-   "visto": "2026-12-23T05:00:53Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "a821d4cdb7fdc830",
-   "titolo": "Trump con Eisenkot in Florida: “Netanyahu sta cercando di sabotare il nuovo governo”",
-   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPVnZWMXRoQzFZc1dDX2dkTlY4ejVQaHVJd3BlQlFsYkROUTBhZWZRZ0J5b0FJejJXeXhVYTllVlpLMFpIbGJMSWk3b2huS3ppaTRTMWRrelJHV1NwMTZ1VVhzY1pJR3hLbnMzLUN2Wnk2QmVjZHV4a0o0MkxZQU9waEdrZ0owVzVITk9kSnR1QzdtN2hNdlJVNWVkUlFpdw?oc=5",
-   "fonte": "p-repubblica",
-   "fonte_nome": "la Repubblica Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo",
-    "esteri"
-   ],
-   "normativa": false,
-   "sintesi": "Trump con Eisenkot in Florida: “Netanyahu sta cercando di sabotare il nuovo governo” la Repubblica",
-   "pubblicata": "2026-12-22T14:50:17Z",
-   "visto": "2026-12-23T07:17:41Z",
-   "metodo": "gnews",
-   "sotto": [
-    "governo.governo",
-    "esteri.esteri"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": [],
-   "altre_fonti": [
-    "La Stampa Politica"
-   ]
-  },
-  {
-   "id": "fe573aa4a1278066",
-   "titolo": "Stipendio su conto cointestato vietato dalla Manovra 2027: cosa cambia da luglio e perché la norma sarà rivista",
-   "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9iNktyVWdIZGtPWlNoMDgwQmZOZGFzR01XUzI1Y01sZHF4X190WHVHS3owRElfVUE4OHNNYWJmVm43d3RveG1ZLVI0eGVqa3FFUnJQSDBkNm5PYlFwdHhhSzhKV2dYWUNqSlR3?oc=5",
-   "fonte": "f-wk",
-   "fonte_nome": "Wolters Kluwer Italia",
-   "tipo": "stampa",
-   "aree": [
-    "bonus",
-    "dichiarazioni"
-   ],
-   "normativa": true,
-   "sintesi": "Stipendio su conto cointestato vietato dalla Manovra 2027: cosa cambia da luglio e perché la norma sarà rivista Fiscomania",
-   "pubblicata": "2026-12-22T14:50:16Z",
-   "visto": "2026-12-22T19:14:42Z",
-   "metodo": "gnews",
-   "sotto": [
-    "bonus.bilancio"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "commercialista",
-    "avvocato",
-    "tributarista",
-    "geometra",
-    "ingegnere",
-    "architetto",
-    "agente_imm",
-    "consulente_lavoro"
-   ]
-  },
-  {
-   "id": "d0359a3bfc6322ab",
-   "titolo": "Australian Open, 16 azzurri nelle qualificazioni",
-   "link": "https://askanews.it/2026/12/22/australian-open-16-azzurri-nelle-qualificazioni/",
-   "fonte": "p-askanews",
-   "fonte_nome": "Askanews Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Roma, 22 dic. (askanews) – Pubblicate le entry-list dellle qualificazioni del prossimo Australian Open, primo Slam del 2027 che cominceranno lunedì 11 gennaio sui campi…",
-   "pubblicata": "2026-12-22T14:50:03Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "3b2e4fc2c2473973",
-   "titolo": "Anthropic scopre un problema inatteso: la burocrazia degli agenti IA",
-   "link": "https://www.tomshw.it/hardware/gli-agenti-claude-di-anthropic-chiedono-61435-permessi-in-un-giorno",
-   "fonte": "tomshw",
-   "fonte_nome": "Tom's Hardware Italia",
-   "tipo": "stampa",
-   "aree": [
-    "ai",
-    "pc"
-   ],
-   "normativa": false,
-   "sintesi": "Gli agenti Claude di Anthropic hanno generato 61.435 richieste di autorizzazione in una sola giornata.",
-   "pubblicata": "2026-12-22T14:50:00Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "tech",
-   "prof": []
-  },
-  {
-   "id": "d05ceb5ce82458d7",
-   "titolo": "\"È una nuova manovra fiscale, non una riduzione delle tasse. Ritiratela\"",
-   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOM2Z3eGo2T05fUUNqUFF4Q09vZ2RkT2puTnQ1akFHQlV3anFCbDVWV1NxTl9jbFUwdUJGVGFKMmZObUF0ZFpRTS1MeDBJZkFKNERnVnROeGxSN3dUbnAzVlY4RFBHeURndkhjVWljMi1wVjZkVERwLUFSVGtzUlpBRUtHOE1VVlg4V20xTFMxSGJtWC1nQ2xrUXN4QW05b05Ccy1HamF4bk5acjRaRmdLcHlrRHg1OUVnUFE?oc=5",
-   "fonte": "f-fiscotoday",
-   "fonte_nome": "Fisco Today",
-   "tipo": "stampa",
-   "aree": [
-    "bonus",
-    "dichiarazioni"
-   ],
-   "normativa": true,
-   "sintesi": "\"È una nuova manovra fiscale, non una riduzione delle tasse. Ritiratela\" PerugiaToday",
-   "pubblicata": "2026-12-22T14:49:37Z",
-   "visto": "2026-12-22T22:00:50Z",
-   "metodo": "gnews",
-   "sotto": [
-    "bonus.bilancio"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "commercialista",
-    "geometra",
-    "ingegnere",
-    "architetto",
-    "agente_imm",
-    "tributarista",
-    "consulente_lavoro"
-   ]
-  },
-  {
-   "id": "af730733877ca07a",
-   "titolo": "Concorso docenti: quanto vale il voto di laurea o di abilitazione?",
-   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNalY3bXZfbktCMm5JTlgwc1VFN1haUXZlTm9KQjJPVDFscy1FT3A5OTdEV3A1Y091OE5QRlJOWVRxaVExbllXLUN0MnBqc1UtSldsdHlwdVVYcllDamRPRGVpTXl4c2kxaERXczlRV1VPVFBOQmotTzRfaG45REI3SjdyTmhkQV9kNERXZ29lTWtuc3duSENPMnVwZ3FvVjA?oc=5",
-   "fonte": "pr-scuola",
-   "fonte_nome": "Orizzonte Scuola e Tecnica della Scuola",
-   "tipo": "stampa",
-   "aree": [
-    "formazione_cultura",
-    "norme"
-   ],
-   "normativa": false,
-   "sintesi": "Concorso docenti: quanto vale il voto di laurea o di abilitazione? Tecnica della Scuola",
-   "pubblicata": "2026-12-22T14:49:34Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "gnews",
-   "sotto": [
-    "formazione_cultura.scuola",
-    "norme.professione"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "docente",
-    "traduttore",
-    "archivista",
-    "curatore_mus",
-    "ingegnere",
-    "perito"
-   ]
-  },
-  {
-   "id": "77996543e4ebab3f",
-   "titolo": "Borsa Italiana è aperta il 24 dicembre 2026, la vigilia di Natale?",
-   "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBXdFVGYlQ0TWJuWGt0Q0J1NW0zRjN0WWtVdHE2XzJ0eEdtbnlxem1hel9OUFYwVFZ1X2ZTMkwwSzZqaVlEeWYtS0s0SGxvbl9XRkFBTEIzRFFFSVh3TFJIRFRCQ2JZS2o5U1lDdnBDTjFycmJUcVJn?oc=5",
-   "fonte": "f-money",
-   "fonte_nome": "Money.it: fisco e pensioni",
-   "tipo": "stampa",
-   "aree": [
-    "management",
-    "pensioni"
-   ],
-   "normativa": false,
-   "sintesi": "Borsa Italiana è aperta il 24 dicembre 2026, la vigilia di Natale? Money.it",
-   "pubblicata": "2026-12-22T14:49:26Z",
-   "visto": "2026-12-22T18:00:50Z",
-   "metodo": "gnews",
-   "sotto": [
-    "management.finanza"
-   ],
-   "luogo": null,
-   "nicchia": "edilizia",
-   "prof": [
-    "manager",
-    "consulente_az",
-    "compliance",
-    "finanziario",
-    "consulente_lavoro",
-    "commercialista",
-    "tributarista"
-   ]
-  },
-  {
-   "id": "f6d6bdd430771f9a",
-   "titolo": "Del Vecchio vende per 52 milioni di euro il palazzo di via Turati a Milano e compra il ristorante La Briciola a Brera",
-   "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNdERaaFpRUlRNWVcyWEtFc21tN2pXXzNaeTVoMUJPTzc0U0FxV1JKNmRvTEZ2WmJyLVV1TWpaVFBGcF9VUzkwb3VFRUgyRFlxNzVLbExWdmJmQTl2amhuME03em1aNVFzQlZZUkkzVkxYekVERUZ1VXJLR1lydm9UdlAyai1vaVdHZTQxclh1WTVDazNMdDU3N0RXWV9rSnA3UDl5Y0dVYzRVa3Nsc25yRWdrSVQ4YnNrQmxrM3BoR2gxQnF0a25iZlk3RDFnWE0xYWpBREFELTJab3NaaEhyUnZ3?oc=5",
-   "fonte": "p-fanpage",
-   "fonte_nome": "Fanpage Politica",
-   "tipo": "stampa",
-   "aree": [
-    "europa",
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Del Vecchio vende per 52 milioni di euro il palazzo di via Turati a Milano e compra il ristorante La Briciola a Brera Fanpage",
-   "pubblicata": "2026-12-22T14:49:14Z",
-   "visto": "2026-12-22T15:00:55Z",
-   "metodo": "gnews",
-   "sotto": [
-    "europa.economia_ue"
-   ],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
-  },
-  {
-   "id": "2310956cdac197a7",
-   "titolo": "Lanciano un frigorifero dal balcone e si schianta in strada, la denuncia sui social",
-   "link": "https://www.lastampa.it/cronaca/2026/12/22/video/peschici_frigorifero_video-15834768/",
-   "fonte": "p-stampa",
-   "fonte_nome": "La Stampa Politica",
-   "tipo": "stampa",
-   "aree": [
-    "governo"
-   ],
-   "normativa": false,
-   "sintesi": "Un frigorifero scaraventato dal balcone di un'abitazione finisce in strada. È accaduto a Peschici, sul Gargano, in provincia di Foggia.",
-   "pubblicata": "2026-12-22T14:49:00Z",
-   "visto": "2026-12-22T17:17:43Z",
-   "metodo": "rss",
-   "sotto": [],
-   "luogo": null,
-   "nicchia": "politica",
-   "prof": []
   }
  ]
 }
