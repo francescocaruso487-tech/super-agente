@@ -1,973 +1,7 @@
 {
-"aggiornato": "2026-12-22T21:25:16+00:00",
+"aggiornato": "2026-12-23T01:17:44+00:00",
 "luogo": "Caserta",
 "giorni": {
-"2026-12-22": {
-"data": "2026-12-22",
-"giorno_settimana": "martedì",
-"settimana": 52,
-"giorno_anno": 356,
-"giorni_alla_fine_anno": 9,
-"festivita": [],
-"astro": {
-"alba": "07:24",
-"tramonto": "16:37",
-"durata": "9 ore e 12 minuti",
-"sorge_luna": "14:47",
-"tramonta_luna": "05:37",
-"fase": "Gibbosa crescente (quasi piena)",
-"illuminazione": 96,
-"eta_giorni": 13.4
-},
-"stagione": {
-"frutta": [
-"arance",
-"clementine",
-"kiwi",
-"mandarini",
-"mele",
-"pere",
-"pompelmo",
-"limoni"
-],
-"verdura": [
-"broccoli",
-"carciofi",
-"cavolfiore",
-"cavolo",
-"cicoria",
-"finocchi",
-"radicchio",
-"verza",
-"zucca"
-]
-},
-"nome_mese": "Dicembre deriva da decem (dieci): era il decimo e ultimo mese del calendario romano.",
-"costituzione": {
-"articolo": "Art. 78",
-"testo": "Le Camere deliberano lo stato di guerra e conferiscono al Governo i poteri necessari.",
-"fonte": "Normattiva"
-},
-"santi": [
-{
-"nome": "Santa Francesca Saverio Cabrini, vergine, fondatrice delle Missionarie del S. Cuore di Gesù",
-"testo": "Aveva capito che la modernità sarebbe stata contrassegnata da enormi flussi migratori e da persone in fuga verso la pace e un futuro migliore e di loro si prese cura. E’ Santa Francesca Saverio Cabrini nelle parole di Francesco.",
-"link": "https://www.vaticannews.va/it/santo-del-giorno/12/22/santa-francesca-saverio-cabrini--vergine--fondatrice-delle-missi.html"
-}
-],
-"accadde": [
-{
-"anno": 244,
-"testo": "Nascita di Diocleziano, futuro imperatore romano dal 284 al 305 e promotore della divisione dell’impero con la Tetrarchia di Diocleziano"
-},
-{
-"anno": 362,
-"testo": "Martirio di San Flaviano di Montefiascone durante il regno di Giuliano l’Apostata, ultimo imperatore romano pagano che tentò di riportare in auge la tradizione religiosa storica"
-},
-{
-"anno": 1135,
-"testo": "Dopo la morte di re Enrico I, il nipote Stefano di Blois attraversò la Manica e venne riconosciuto Re d’Inghilterra da parte dei nobili normanni, a discapito della legittima erede, l’imperatrice Matilde"
-},
-{
-"anno": 1216,
-"testo": "Con la bolla Religiosam vitam Papa Onorio III conferma la fondazione dell'ordine dei Domenicani"
-},
-{
-"anno": 1248,
-"testo": "Reconquista: Siviglia viene liberata dalla dominazione dei musulmani Almohadi a seguito di quindici mesi d'assedio da parte di Ferdinando III di Castiglia"
-},
-{
-"anno": 1522,
-"testo": "Termina dopo sei mesi l'Assedio di Rodi, che viene conquistata dall'Impero ottomano"
-},
-{
-"anno": 1775,
-"testo": "Viene fondata la Marina Militare statunitense"
-},
-{
-"anno": 1790,
-"testo": "Una tempesta di eccezionale potenza devasta l'Inghilterra occidentale"
-},
-{
-"anno": 1798,
-"testo": "Ferdinando IV fugge da Napoli all'arrivo delle truppe di Napoleone Bonaparte"
-},
-{
-"anno": 1807,
-"testo": "L'Embargo Act, che vieta il commercio con tutte le nazioni straniere, viene approvato dal Congresso degli Stati Uniti, su pressione del presidente Thomas Jefferson"
-},
-{
-"anno": 1809,
-"testo": "Il Non-Intercourse Act, che annulla l'Embargo Act nei confronti di tutte le nazioni straniere, tranne Regno Unito e Francia, viene approvato dal Congresso degli Stati Uniti"
-},
-{
-"anno": 1849,
-"testo": "L'esecuzione di Fëdor Michajlovič Dostoevskij viene cancellata all'ultimo istante"
-},
-{
-"anno": 1864,
-"testo": "Guerra di secessione americana: Savannah (Georgia) cede alle truppe del generale William Tecumseh Sherman"
-},
-{
-"anno": 1885,
-"testo": "Ito Hirobumi, un samurai, diventa il 1º primo ministro del Giappone"
-},
-{
-"anno": 1894,
-"testo": "In Francia scoppia l'affare Dreyfus."
-},
-{
-"anno": 1894,
-"testo": "Affare Dreyfus: Alfred Dreyfus, accusato di spionaggio a favore della Germania, viene condannato per alto tradimento"
-},
-{
-"anno": 1914,
-"testo": "Prima guerra mondiale: inizio della Battaglia di Sarikamis dove la Terza Armata ottomana avvia un’offensiva invernale contro i russi sul Caucaso"
-},
-{
-"anno": 1917,
-"testo": "Prima guerra mondiale: si apre la conferenza di pace tra la Russia bolscevica e gli Imperi centrali; le trattative porteranno alla pace di Brest-Litovsk"
-},
-{
-"anno": 1940,
-"testo": "Seconda guerra mondiale: Himara, in Albania, è conquistata dall'esercito greco a danno del Regio Esercito"
-},
-{
-"anno": 1940,
-"testo": "Winston Churchill chiede al popolo italiano di destituire Benito Mussolini"
-},
-{
-"anno": 1941,
-"testo": "Seconda guerra mondiale: sull'isola di Wake la guarnigione statunitense si arrende ai soldati giapponesi"
-},
-{
-"anno": 1942,
-"testo": "Seconda guerra mondiale: Adolf Hitler firma l'ordine di sviluppo dei razzi V2"
-},
-{
-"anno": 1944,
-"testo": "Seconda guerra mondiale: durante la battaglia del Bulge le truppe tedesche chiedono la resa delle truppe statunitensi a Bastogne, in Belgio"
-},
-{
-"anno": 1944,
-"testo": "Seconda guerra mondiale: Võ Nguyên Giáp fonda il Quân Đội Nhân Dân Việt Nam (Armata Popolare Vietnamita) per combattere contro i giapponesi"
-},
-{
-"anno": 1947,
-"testo": "L'Assemblea Costituente approva la Costituzione della Repubblica Italiana."
-},
-{
-"anno": 1947,
-"testo": "Italia: l'Assemblea Costituente approva la Costituzione della Repubblica Italiana"
-},
-{
-"anno": 1953,
-"testo": "Primo viaggio di crociera del transatlantico italiano Andrea Doria, diretto verso New York"
-},
-{
-"anno": 1971,
-"testo": "Un gruppo di medici e giornalisti fonda a Parigi Medici senza frontiere"
-},
-{
-"anno": 1974,
-"testo": "Grande Comore, Anjouan e Mohéli votano per diventare la nazione indipendente delle Comore. Mayotte rimane sotto amministrazione francese"
-},
-{
-"anno": 1975,
-"testo": "Il volo TWA 842 in arrivo da New York si schianta durante un atterraggio d'emergenza (dovuto alla fitta nebbia) a Milano Malpensa, spezzandosi in due. Nessuna delle 125 persone a bordo perde la vita; tra i passeggeri vi è anche Luciano Pavarotti."
-},
-{
-"anno": 1979,
-"testo": "Dopo quattro mesi nelle mani dell'Anonima sarda, vengono liberati Dori Ghezzi e Fabrizio De André."
-},
-{
-"anno": 1980,
-"testo": "Vengono emesse le condanne per i responsabili dello Scandalo delle partite truccate. Milan e Lazio vengono retrocesse in Serie B, altre squadre vengono pesantemente penalizzate e molti giocatori, tra cui Paolo Rossi, vengono squalificati o radiati"
-},
-{
-"anno": 1986,
-"testo": "alle ore 7.20 inizia la prima puntata di Unomattina su Rai 1, condotta da Elisabetta Gardini e Piero Badaloni, in collaborazione con il TG1"
-},
-{
-"anno": 1989,
-"testo": "La Porta di Brandeburgo, a Berlino, riapre dopo quasi trent'anni."
-},
-{
-"anno": 1989,
-"testo": "A Berlino la Porta di Brandeburgo riapre dopo quasi 30 anni, terminando definitivamente la divisione tra Germania Est e Germania Ovest"
-},
-{
-"anno": 1989,
-"testo": "Dopo una settimana di dimostrazioni sanguinose, Ion Iliescu diventa presidente della Romania, ponendo fine alla dittatura comunista di Nicolae Ceaușescu"
-},
-{
-"anno": 1990,
-"testo": "Lech Wałęsa giura come presidente della Polonia."
-},
-{
-"anno": 1993,
-"testo": "Alina Castro, figlia di Fidel Castro, fugge da Cuba per raggiungere gli Stati Uniti"
-},
-{
-"anno": 1997,
-"testo": "Il regista statunitense Woody Allen sposa la ventisettenne Soon-yi Previn, figlia adottiva coreana di Mia Farrow, all'epoca convivente di Allen: il matrimonio solleva aspre polemiche nei rotocalchi scandalistici"
-},
-{
-"anno": 1997,
-"testo": "Chiapas: un gruppo paramilitare messicano massacra una comunità indigena nell'ora della messa: muoiono quarantacinque persone, tra cui quattro donne incinte"
-},
-{
-"anno": 2000,
-"testo": "Una bomba artigianale esplode fuori dalla sede del quotidiano Il manifesto di Roma; l'unico ferito è lo stesso attentatore, Andrea Insabato, militante vicino agli ambienti neofascisti di Terza Posizione."
-},
-{
-"anno": 2001,
-"testo": "Burhanuddin Rabbani, leader politico dell'Alleanza del Nord, consegna il potere in Afghanistan al governo provvisorio guidato dal presidente Hamid Karzai"
-},
-{
-"anno": 2003,
-"testo": "Pubblicata la prima versione di MySQL 5.0"
-},
-{
-"anno": 2003,
-"testo": "Viene completata la costruzione del transatlantico britannico Queen Mary 2, all’epoca il più grande per stazza e ancora oggi in funzione"
-},
-{
-"anno": 2018,
-"testo": "Negli Stati Uniti inizia lo Shutdown più lungo della storia del Paese che terminerà il 25 gennaio 2019"
-},
-{
-"anno": 2020,
-"testo": "Il presidente eletto degli Stati Uniti Joe Biden riceve, in diretta televisiva, la prima dose del vaccino contro il COVID-19, un atto di sensibilizzazione nella pandemia"
-}
-],
-"sport": [],
-"ricorrenze": [
-"Indonesia - Giorno della mamma[4]",
-"Cuba - Festa degli insegnanti[5]",
-"Zimbabwe - Giorno dellʼunità[6]",
-"Santi Cheremone di Nilopoli e compagni, martiri",
-"Santi Demetrio, Onorato e Floro di Ostia, martiri",
-"San Felice II di Metz, vescovo",
-"San Flaviano di Montefiascone, martire",
-"Santa Francesca Saverio Cabrini, vergine, Patrona di tutti gli emigranti[7]",
-"Sant'Ischirione, martire",
-"Santi Martiri di Rhaitu",
-"Santi Martiri di Via Labicana",
-"Sant'Onorato di Tolosa, prete",
-"Sant'Ungero di Utrecht, vescovo",
-"Beato Ottone da Tolosa, martire mercedario",
-"Beato Tommaso Holland, sacerdote gesuita, martire",
-"Lari Permarini al Portico di Minucio",
-"Ludi Saturnali, sesto giorno",
-"Ludi del Sole, quarto e ultimo giorno"
-],
-"nati": [
-{
-"anno": 244,
-"nome": "Diocleziano",
-"descr": "imperatore romano (r. 284-305)"
-},
-{
-"anno": 1095,
-"nome": "Ruggero II di Sicilia",
-"descr": "duca di Puglia e Calabria e conte di Sicilia, poi re di Sicilia (r. 1130-1154)"
-},
-{
-"anno": 1178,
-"nome": "Antoku",
-"descr": "imperatore giapponese"
-},
-{
-"anno": 1183,
-"nome": "Chagatai",
-"descr": "generale e condottiero mongolo"
-},
-{
-"anno": 1300,
-"nome": "Khutughtu Khan",
-"descr": "imperatore cinese"
-},
-{
-"anno": 1459,
-"nome": "Şehzade Cem",
-"descr": "principe ottomano e pretendente al trono"
-},
-{
-"anno": 1550,
-"nome": "Cesare Cremonini",
-"descr": "filosofo italiano (1550-1631)"
-},
-{
-"anno": 1569,
-"nome": "Étienne Martellange",
-"descr": "architetto francese"
-},
-{
-"anno": 1591,
-"nome": "Tommaso Dingli",
-"descr": "architetto maltese"
-},
-{
-"anno": 1639,
-"nome": "Jean Racine",
-"descr": "drammaturgo e scrittore francese"
-},
-{
-"anno": 1666,
-"nome": "Guru Gobind Singh",
-"descr": "guru del sikhismo (1666-1708)"
-},
-{
-"anno": 1694,
-"nome": "Hermann Samuel Reimarus",
-"descr": "filosofo tedesco"
-},
-{
-"anno": 1696,
-"nome": "James Edward Oglethorpe",
-"descr": "generale e filantropo inglese"
-},
-{
-"anno": 1723,
-"nome": "Karl Friedrich Abel",
-"descr": "compositore e gambista tedesco"
-},
-{
-"anno": 1765,
-"nome": "Johann Friedrich Pfaff",
-"descr": "matematico tedesco"
-},
-{
-"anno": 1805,
-"nome": "John Obadiah Westwood",
-"descr": "entomologo e archeologo britannico"
-},
-{
-"anno": 1807,
-"nome": "Johan Sebastian Welhaven",
-"descr": "poeta norvegese"
-},
-{
-"anno": 1819,
-"nome": "Franz Abt",
-"descr": "compositore e direttore d'orchestra tedesco"
-},
-{
-"anno": 1819,
-"nome": "Ossian Bonnet",
-"descr": "matematico francese"
-},
-{
-"anno": 1850,
-"nome": "Victoriano Huerta",
-"descr": "militare e politico messicano"
-},
-{
-"anno": 1853,
-"nome": "Teresa Carreño",
-"descr": "pianista,soprano,compositrice e direttrice d'orchestra venezuelana (1853-1917)"
-},
-{
-"anno": 1853,
-"nome": "Evgraf Stepanovič Fëdorov",
-"descr": "matematico e mineralogista russo"
-},
-{
-"anno": 1853,
-"nome": "Sarada Devi",
-"descr": "consorte del mistico Ramakrishna"
-},
-{
-"anno": 1856,
-"nome": "Frank Kellogg",
-"descr": "politico e diplomatico statunitense"
-},
-{
-"anno": 1858,
-"nome": "Giacomo Puccini",
-"descr": "compositore italiano (1858-1924)"
-},
-{
-"anno": 1862,
-"nome": "Connie Mack",
-"descr": "giocatore di baseball statunitense"
-},
-{
-"anno": 1865,
-"nome": "Charles Sands",
-"descr": "golfista e tennista statunitense"
-},
-{
-"anno": 1868,
-"nome": "Jaan Tõnisson",
-"descr": "politico, editore e avvocato estone"
-},
-{
-"anno": 1869,
-"nome": "Dmitrij Fëdorovič Egorov",
-"descr": "matematico russo"
-},
-{
-"anno": 1869,
-"nome": "Edwin Arlington Robinson",
-"descr": "poeta statunitense"
-},
-{
-"anno": 1872,
-"nome": "Camille Guérin",
-"descr": "microbiologo e veterinario francese"
-},
-{
-"anno": 1874,
-"nome": "Franz Schmidt",
-"descr": "musicista austriaco"
-},
-{
-"anno": 1876,
-"nome": "Filippo Tommaso Marinetti",
-"descr": "poeta, scrittore e romanziere italiano (1876-1944)"
-},
-{
-"anno": 1878,
-"nome": "Myer Prinstein",
-"descr": "lunghista, triplista e velocista statunitense (1878-1925)"
-},
-{
-"anno": 1883,
-"nome": "Marcus Hurley",
-"descr": "pistard statunitense"
-},
-{
-"anno": 1883,
-"nome": "Edgard Varèse",
-"descr": "compositore francese"
-},
-{
-"anno": 1885,
-"nome": "Deems Taylor",
-"descr": "compositore e critico musicale statunitense"
-},
-{
-"anno": 1887,
-"nome": "Srinivasa Ramanujan",
-"descr": "matematico indiano"
-},
-{
-"anno": 1889,
-"nome": "George Hutson",
-"descr": "atleta britannico"
-},
-{
-"anno": 1892,
-"nome": "Hermann Noordung",
-"descr": "ingegnere austriaco"
-},
-{
-"anno": 1894,
-"nome": "Edwin Linkomies",
-"descr": "politico finlandese"
-},
-{
-"anno": 1898,
-"nome": "Vladimir Aleksandrovič Fok",
-"descr": "fisico sovietico"
-},
-{
-"anno": 1899,
-"nome": "Gustaf Gründgens",
-"descr": "attore e regista tedesco"
-},
-{
-"anno": 1900,
-"nome": "Marc Allégret",
-"descr": "regista e sceneggiatore francese"
-},
-{
-"anno": 1901,
-"nome": "André Kostelanetz",
-"descr": "direttore d'orchestra e arrangiatore russo"
-},
-{
-"anno": 1903,
-"nome": "Haldan Keffer Hartline",
-"descr": "fisiologo statunitense"
-},
-{
-"anno": 1905,
-"nome": "Pierre Brasseur",
-"descr": "attore francese"
-},
-{
-"anno": 1905,
-"nome": "Pierre Levegh",
-"descr": "pilota automobilistico francese"
-},
-{
-"anno": 1905,
-"nome": "Kenneth Rexroth",
-"descr": "poeta statunitense"
-},
-{
-"anno": 1907,
-"nome": "Peggy Ashcroft",
-"descr": "attrice britannica (1907-1991)"
-},
-{
-"anno": 1909,
-"nome": "Patricia Hayes",
-"descr": "attrice inglese (1909-1998)"
-},
-{
-"anno": 1911,
-"nome": "Danny O'Dea",
-"descr": "attore britannico"
-},
-{
-"anno": 1912,
-"nome": "Lady Bird Johnson",
-"descr": "first lady statunitense (1912-2007)"
-},
-{
-"anno": 1913,
-"nome": "Giorgio Oberweger",
-"descr": "discobolo e militare italiano (1913-1998)"
-},
-{
-"anno": 1915,
-"nome": "Barbara Billingsley",
-"descr": "attrice statunitense"
-},
-{
-"anno": 1915,
-"nome": "Phillip Glasier",
-"descr": "fotografo britannico"
-},
-{
-"anno": 1917,
-"nome": "Gene Rayburn",
-"descr": "presentatore televisivo statunitense"
-},
-{
-"anno": 1921,
-"nome": "Dimitri Fampas",
-"descr": "chitarrista greco"
-},
-{
-"anno": 1921,
-"nome": "Hawkshaw Hawkins",
-"descr": "musicista, cantante, autore di canzoni"
-},
-{
-"anno": 1922,
-"nome": "Ruth Roman",
-"descr": "attrice statunitense (1922-1999)"
-}
-],
-"morti": [
-{
-"anno": 1100,
-"nome": "Bretislao II di Boemia",
-"descr": "duca di Boemia"
-},
-{
-"anno": 1115,
-"nome": "Olav Magnusson di Norvegia",
-"descr": "re di Norvegia (r. 1103-1115)"
-},
-{
-"anno": 1419,
-"nome": "Antipapa Giovanni XXIII",
-"descr": "cardinale e vescovo cattolico italiano, antipapa dal 1410 al 1415"
-},
-{
-"anno": 1554,
-"nome": "Il Moretto",
-"descr": "pittore italiano"
-},
-{
-"anno": 1572,
-"nome": "François Clouet",
-"descr": "pittore francese"
-},
-{
-"anno": 1603,
-"nome": "Mehmet III",
-"descr": "sultano ottomano (r. 1595-1603)"
-},
-{
-"anno": 1641,
-"nome": "Massimiliano di Béthune",
-"descr": "politico francese"
-},
-{
-"anno": 1646,
-"nome": "Pietro Mogila",
-"descr": "vescovo ortodosso e santo moldavo"
-},
-{
-"anno": 1660,
-"nome": "André Tacquet",
-"descr": "matematico olandese"
-},
-{
-"anno": 1666,
-"nome": "Guercino",
-"descr": "pittore italiano (1591-1666)"
-},
-{
-"anno": 1767,
-"nome": "John Newbery",
-"descr": "scrittore e editore britannico"
-},
-{
-"anno": 1788,
-"nome": "Percivall Pott",
-"descr": "chirurgo britannico"
-},
-{
-"anno": 1828,
-"nome": "William Hyde Wollaston",
-"descr": "chimico e fisico britannico"
-},
-{
-"anno": 1853,
-"nome": "Manuel María Lombardini",
-"descr": "politico e generale messicano"
-},
-{
-"anno": 1867,
-"nome": "Jean Victor Poncelet",
-"descr": "matematico e ingegnere francese"
-},
-{
-"anno": 1870,
-"nome": "Gustavo Adolfo Bécquer",
-"descr": "poeta e scrittore spagnolo"
-},
-{
-"anno": 1880,
-"nome": "George Eliot",
-"descr": "scrittrice britannica (1819–1880)"
-},
-{
-"anno": 1891,
-"nome": "Paul de Lagarde",
-"descr": "filosofo, armenologo, professore universitario, scrittore, coptologo, teologo"
-},
-{
-"anno": 1899,
-"nome": "Dwight L. Moody",
-"descr": "editore statunitense"
-},
-{
-"anno": 1902,
-"nome": "Richard von Krafft-Ebing",
-"descr": "psichiatra e neurologo tedesco"
-},
-{
-"anno": 1917,
-"nome": "Francesca Saverio Cabrini",
-"descr": "religiosa e missionaria italiana, santa della Chiesa cattolica"
-},
-{
-"anno": 1919,
-"nome": "Hermann Weingärtner",
-"descr": "ginnasta tedesco"
-},
-{
-"anno": 1924,
-"nome": "Karl Denke",
-"descr": "serial killer tedesco (1860-1924)"
-},
-{
-"anno": 1939,
-"nome": "Ma Rainey",
-"descr": "cantante statunitense (1886-1939)"
-},
-{
-"anno": 1940,
-"nome": "Nathanael West",
-"descr": "scrittore statunitense"
-},
-{
-"anno": 1942,
-"nome": "Franz Boas",
-"descr": "antropologo americano di origini tedesche (1858-1942)"
-},
-{
-"anno": 1943,
-"nome": "Beatrix Potter",
-"descr": "scrittrice, illustratrice e naturalista inglese"
-},
-{
-"anno": 1944,
-"nome": "Harry Langdon",
-"descr": "attore, regista e produttore cinematografico statunitense"
-},
-{
-"anno": 1950,
-"nome": "Frederick Freake",
-"descr": "giocatore di polo inglese"
-},
-{
-"anno": 1957,
-"nome": "Frank George Woollard",
-"descr": "ingegnere"
-},
-{
-"anno": 1959,
-"nome": "Gilda Gray",
-"descr": "ballerina e attrice polacca"
-},
-{
-"anno": 1960,
-"nome": "Ninian Comper",
-"descr": "architetto britannico (1864-1960)"
-},
-{
-"anno": 1969,
-"nome": "Enrique Peñaranda del Castillo",
-"descr": "politico boliviano"
-},
-{
-"anno": 1971,
-"nome": "Godfried Bomans",
-"descr": "scrittore olandese"
-},
-{
-"anno": 1974,
-"nome": "Carlos Alberto Sacheri",
-"descr": "filosofo argentino (1933-1974)"
-},
-{
-"anno": 1979,
-"nome": "Darryl F. Zanuck",
-"descr": "produttore cinematografico statunitense"
-},
-{
-"anno": 1985,
-"nome": "D. Boon",
-"descr": "cantante, compositore e chitarrista statunitense"
-},
-{
-"anno": 1986,
-"nome": "Mary Burchell",
-"descr": "romanziera britannica"
-},
-{
-"anno": 1986,
-"nome": "David Penhaligon",
-"descr": "politico britannico"
-},
-{
-"anno": 1987,
-"nome": "Luca Prodan",
-"descr": "musicista italiano"
-},
-{
-"anno": 1988,
-"nome": "Chico Mendes",
-"descr": "sindacalista, politico e ambientalista brasiliano"
-},
-{
-"anno": 1989,
-"nome": "Samuel Beckett",
-"descr": "scrittore, drammaturgo e poeta irlandese (1906-1989)"
-},
-{
-"anno": 1992,
-"nome": "Frederick William Franz",
-"descr": "predicatore statunitense"
-},
-{
-"anno": 1993,
-"nome": "Don DeFore",
-"descr": "attore statunitense"
-},
-{
-"anno": 1995,
-"nome": "Butterfly McQueen",
-"descr": "attrice statunitense"
-},
-{
-"anno": 1995,
-"nome": "James Meade",
-"descr": "economista britannico"
-},
-{
-"anno": 1997,
-"nome": "Sebastian Arcos Bergnes",
-"descr": "politico cubano"
-},
-{
-"anno": 2001,
-"nome": "Ovidiu Iacov",
-"descr": "calciatore rumeno"
-},
-{
-"anno": 2002,
-"nome": "Desmond Hoyte",
-"descr": "politico guyanese"
-},
-{
-"anno": 2002,
-"nome": "Joe Strummer",
-"descr": "cantautore, chitarrista e attore britannico"
-},
-{
-"anno": 2004,
-"nome": "Doug Ault",
-"descr": "giocatore di baseball statunitense"
-},
-{
-"anno": 2006,
-"nome": "Elena Muchina",
-"descr": "ginnasta sovietica"
-},
-{
-"anno": 2006,
-"nome": "Galina Ivanovna Ustvol'skaja",
-"descr": "compositrice russa"
-},
-{
-"anno": 2009,
-"nome": "Albert Scanlon",
-"descr": "calciatore inglese (1935-2009)"
-},
-{
-"anno": 2010,
-"nome": "Fred Foy",
-"descr": "attore statunitense"
-},
-{
-"anno": 2012,
-"nome": "Chuck Cherundolo",
-"descr": "giocatore di football americano statunitense"
-},
-{
-"anno": 2012,
-"nome": "Ryan Freel",
-"descr": "giocatore di baseball statunitense"
-},
-{
-"anno": 2013,
-"nome": "Oscar Peer",
-"descr": "scrittore svizzero"
-},
-{
-"anno": 2014,
-"nome": "Christine Cavanaugh",
-"descr": "attrice statunitense"
-},
-{
-"anno": 2014,
-"nome": "Joe Cocker",
-"descr": "cantante britannico (1944-2014)"
-}
-],
-"frase": {
-"testo": "Il male si diffonde col vento. La Verità è capace di viaggiare controvento.",
-"autore": "Paramahansa Yogananda"
-},
-"parola": {
-"parola": "anello",
-"testo": "anello con diamante anello m (pl.: anelli) cerchietto di metallo nobile o meno, da indossare al dito in qualità di ornamento Ha tre anelli per mano (geometria) insieme di punti del piano compresi tra due cerchi concentrici (matematica) struttura algebrica composta da un insieme A su cui sono definite due operazioni binarie, chiamate somma e prodotto, indicate rispettivamente con + e -, che godono di proprietà simili a quelle dei numeri interi Continua a leggere la voce...",
-"link": "https://it.wiktionary.org/wiki/anello"
-},
-"modo": {
-"espressione": "andare in piazza",
-"significati": [
-"partecipare a manifestazioni pubbliche"
-],
-"link": "https://it.wiktionary.org/wiki/andare_in_piazza"
-},
-"comune": {
-"nome": "Contrada (Italia)",
-"descr": "comune italiano",
-"testo": "Contrada è un comune italiano di 3 105 abitanti della provincia di Avellino in Campania.",
-"link": "https://it.wikipedia.org/wiki/Contrada_(Italia)"
-},
-"latino": {
-"latino": "Barba virile decus, et sine barba pecus.",
-"traduzione": "La barba è decoro dell'uomo e chi è senza barba è pecoro.",
-"autore": null
-},
-"latparola": {
-"latino": "conceptio",
-"tipo": "sostantivo",
-"significati": [
-"insieme, raccolta"
-],
-"origine": null,
-"derivati": [
-"concezione"
-],
-"collegati": [],
-"v": 2,
-"link": "https://it.wiktionary.org/wiki/conceptio"
-},
-"vangelo": {
-"v": 3,
-"letture": [
-{
-"tipo": "Prima lettura",
-"titolo": "Anna ringrazia per la nascita di Samuèle.",
-"introduzione": "Dal primo libro di Samuèle",
-"riferimento": "1Sam 1,24-28",
-"link_testo": "https://www.bibbiaedu.it/CEI2008/at/1Sam/1/?sel=1,24-28"
-}
-],
-"giorno": "Feria propria del 22 Dicembre",
-"riferimento": "Lc 1,46-55",
-"evangelista": "Luca",
-"titolo": "Grandi cose ha fatto per me l'Onnipotente.",
-"link_testo": "https://www.bibbiaedu.it/CEI2008/nt/Lc/1/?sel=1,46-55",
-"link_liturgia": "https://www.chiesacattolica.it/liturgia-del-giorno/?data-liturgia=20261222",
-"riveduta": [
-[
-46,
-"E Maria disse: \"L’anima mia magnifica il Signore,"
-],
-[
-47,
-"e lo spirito mio esulta in Dio mio Salvatore,"
-],
-[
-48,
-"poich’egli ha riguardato alla bassezza della sua ancella. Perché ecco, d’ora innanzi tutte le età mi chiameranno beata,"
-],
-[
-49,
-"poiché il Potente mi ha fatto grandi cose. Santo è il suo nome"
-],
-[
-50,
-"e la sua misericordia è d’età in età per quelli che lo temono."
-],
-[
-51,
-"Egli ha operato potentemente col suo braccio ha disperso quelli ch’eran superbi ne’ pensieri del cuor loro;"
-],
-[
-52,
-"ha tratto giù dai troni i potenti, ed ha innalzato gli umili;"
-],
-[
-53,
-"ha ricolmato di beni i famelici, e ha rimandati a vuoto i ricchi."
-],
-[
-54,
-"Ha soccorso Israele, suo servitore, ricordandosi della misericordia"
-],
-[
-55,
-"di cui avea parlato ai nostri padri, verso Abramo e verso la sua progenie in perpetuo\"."
-]
-]
-}
-},
 "2026-12-23": {
 "data": "2026-12-23",
 "giorno_settimana": "mercoledì",
@@ -1949,8 +983,15 @@
 "descr": "teologo e presbitero belga"
 }
 ],
-"frase": null,
-"parola": null,
+"frase": {
+"testo": "Se dunque presenti la tua offerta sull'altare e lì ti ricordi che tuo fratello ha qualche cosa contro di te, lascia lì il tuo dono davanti all'altare e va' prima a riconciliarti con il tuo fratello e poi torna ad offrire il tuo dono.",
+"autore": "Gesù"
+},
+"parola": {
+"parola": "aquilone",
+"testo": "aquilone m (pl.: aquiloni) giocattolo costituito, nella sua forma più semplice, da una leggera intelaiatura ricoperta generalmente di carta, in modo da formare un'ampia superficie portante capace di sostenersi nell'aria grazie all'azione del vento (geometria) quadrilatero che presenta due coppie di lati congruenti che sono adiacenti. Le due diagonali si intersecano ortogonalmente, le due coppie di angoli opposti costituiscono coppie di angoli congruenti e la diagonale tra i…",
+"link": "https://it.wiktionary.org/wiki/aquilone"
+},
 "modo": {
 "espressione": "fare notizia",
 "significati": [
@@ -8011,6 +7052,890 @@
 [
 35,
 "(e a te stessa una spada trapasserà l’anima), affinché i pensieri di molti cuori sieno rivelati."
+]
+]
+}
+},
+"2026-12-30": {
+"data": "2026-12-30",
+"giorno_settimana": "mercoledì",
+"settimana": 53,
+"giorno_anno": 364,
+"giorni_alla_fine_anno": 1,
+"festivita": [],
+"astro": {
+"alba": "07:27",
+"tramonto": "16:42",
+"durata": "9 ore e 15 minuti",
+"sorge_luna": null,
+"tramonta_luna": "11:16",
+"fase": "Ultimo quarto",
+"illuminazione": 54,
+"eta_giorni": 21.4
+},
+"stagione": {
+"frutta": [
+"arance",
+"clementine",
+"kiwi",
+"mandarini",
+"mele",
+"pere",
+"pompelmo",
+"limoni"
+],
+"verdura": [
+"broccoli",
+"carciofi",
+"cavolfiore",
+"cavolo",
+"cicoria",
+"finocchi",
+"radicchio",
+"verza",
+"zucca"
+]
+},
+"nome_mese": "Dicembre deriva da decem (dieci): era il decimo e ultimo mese del calendario romano.",
+"costituzione": {
+"articolo": "Art. 86",
+"testo": "Le funzioni del Presidente della Repubblica, in ogni caso che egli non possa adempierle, sono esercitate dal Presidente del Senato.\nIn caso di impedimento permanente o di morte o di dimissioni del Presidente della Repubblica, il Presidente della Camera dei deputati indice la elezione del nuovo Presidente della Repubblica entro quindici giorni, salvo il maggior termine previsto se le Camere sono sciolte o manca meno di tre mesi alla loro cessazione.",
+"fonte": "Normattiva"
+},
+"santi": [
+{
+"nome": "San Felice I, papa",
+"testo": "Sacerdote romano, Papa dal 269 al 274, fa celebrare le Messe sopra le tombe che custodivano le reliquie dei martiri cristiani. Difende con forza la dottrina sulla Trinità di Dio e sull'Incarnazione del Verbo.",
+"link": null
+}
+],
+"accadde": [
+{
+"anno": 1066,
+"testo": "Massacro di Granada, molti ebrei vengono uccisi dai musulmani."
+},
+{
+"anno": 1230,
+"testo": "Miracolo dell'apparizione del sangue di Cristo nella chiesa di Sant'Ambrogio a Firenze"
+},
+{
+"anno": 1460,
+"testo": "Guerra delle due rose: il Duca di York viene sconfitto nella battaglia di Wakefield"
+},
+{
+"anno": 1797,
+"testo": "Papa Pio VI pubblica la bolla Christi Ecclesiae, su alcune modifiche, dettate dalla pericolosità dei tempi, per la preparazione del conclave che deve eleggere il nuovo papa"
+},
+{
+"anno": 1853,
+"testo": "Acquisto di Gadsen: gli Stati Uniti acquistano terreno dal Messico per facilitare la costruzione di una ferrovia a sud-ovest"
+},
+{
+"anno": 1880,
+"testo": "Il Transvaal diventa una repubblica e Paul Kruger è il suo primo presidente"
+},
+{
+"anno": 1896,
+"testo": "José Rizal viene giustiziato da un plotone d'esecuzione a Manila"
+},
+{
+"anno": 1897,
+"testo": "Il Natal si annette lo Zululand"
+},
+{
+"anno": 1903,
+"testo": "L'incendio del teatro Iroquois di Chicago provoca 600 morti"
+},
+{
+"anno": 1922,
+"testo": "Viene costituita l'Unione delle Repubbliche Socialiste Sovietiche."
+},
+{
+"anno": 1924,
+"testo": "Edwin Hubble annuncia che gran parte delle nebulose, prima osservate con telescopi meno potenti, non facevano parte della nostra galassia come si credeva, ma erano esse stesse galassie fuori dalla nostra Via Lattea."
+},
+{
+"anno": 1927,
+"testo": "La linea Ginza, la più vecchia linea metropolitana dell'Asia, apre a Tokyo"
+},
+{
+"anno": 1940,
+"testo": "La California apre la sua prima freeway: la Arroyo Seco Parkway"
+},
+{
+"anno": 1943,
+"testo": "Subhas Chandra Bose issa la bandiera dell'indipendenza indiana a Port Blair"
+},
+{
+"anno": 1944,
+"testo": "Re Giorgio II di Grecia dichiara una reggenza, lasciando il trono vacante"
+},
+{
+"anno": 1947,
+"testo": "Re Michele di Romania abdica"
+},
+{
+"anno": 1953,
+"testo": "Il primo televisore a colori viene messo in vendita al prezzo di circa 1.175 dollari"
+},
+{
+"anno": 1965,
+"testo": "Ferdinand Marcos diventa presidente delle Filippine"
+},
+{
+"anno": 1968,
+"testo": "Frank Sinatra incide My Way."
+},
+{
+"anno": 1972,
+"testo": "Gli Stati Uniti d'America interrompono i pesanti bombardamenti nel Vietnam del Nord."
+},
+{
+"anno": 1972,
+"testo": "Guerra del Vietnam: gli Stati Uniti interrompono i pesanti bombardamenti del Vietnam del Nord"
+},
+{
+"anno": 1987,
+"testo": "Papa Giovanni Paolo II pubblica la lettera enciclica Sollicitudo rei socialis, nel ventesimo anniversario della Populorum progressio di papa Paolo VI"
+},
+{
+"anno": 1993,
+"testo": "Israele e Santa Sede stabiliscono relazioni diplomatiche."
+},
+{
+"anno": 1993,
+"testo": "Israele e il Vaticano stabiliscono relazioni diplomatiche"
+},
+{
+"anno": 1996,
+"testo": "I tagli al bilancio proposti da Benjamin Netanyahu innescano la protesta di 250.000 lavoratori che bloccano tutti i servizi di Israele"
+},
+{
+"anno": 1997,
+"testo": "In Algeria il Gruppo Islamico Armato (GIA) uccide 400 persone in quattro villaggi"
+},
+{
+"anno": 2000,
+"testo": "Una serie di bombe esplode nel giro di poche ore in diversi punti della metropolitana di Manila (Filippine) uccidendo 22 persone e ferendone un centinaio"
+},
+{
+"anno": 2004,
+"testo": "Argentina: 175 morti e oltre 800 feriti nell'incendio in una discoteca di Buenos Aires. Causa del rogo il lancio di un petardo"
+},
+{
+"anno": 2006,
+"testo": "Saddam Hussein viene impiccato per crimini contro l'umanità."
+},
+{
+"anno": 2006,
+"testo": "L'ex-dittatore dell'Iraq Saddam Hussein viene giustiziato mediante impiccagione"
+},
+{
+"anno": 2011,
+"testo": "A Samoa e Tokelau, a causa del passaggio dei due Stati a ovest della linea del cambiamento di data, il 30 dicembre 2011 è stato abolito"
+}
+],
+"sport": [],
+"ricorrenze": [
+"Religiose Cristianesimo: Sant'Anisio di Tessalonica, vescovo",
+"Sant'Egwin di Evesham, vescovo",
+"Sant'Ermete di Vidin, martire",
+"Sant'Eugenio di Milano, vescovo",
+"San Felice I, papa",
+"Santi Filetero ed Eubioto, martiri",
+"San Geremaro di Fly, abate di Flay",
+"San Giocondo di Aosta, vescovo",
+"San Lorenzo da Frazzanò, monaco",
+"San Perpetuo di Tours, vescovo",
+"San Raniero dell'Aquila, vescovo",
+"San Ruggero di Canne, vescovo",
+"San Savino di Assisi, vescovo",
+"Beati Bernardo de Rebolledo e Giovanni de Luna, martiri mercedari",
+"Beata Eugenia Ravasco, monaca, fondatrice delle Figlie dei Sacri Cuori di Gesù e di Maria",
+"Beato Giovanni Maria Boccardo, sacerdote, fondatore delle Povere figlie di San Gaetano",
+"Beata Margherita Colonna, monaca",
+"Natale del divo Tito"
+],
+"nati": [
+{
+"anno": 39,
+"nome": "anni 30",
+"descr": "decennio"
+},
+{
+"anno": 1371,
+"nome": "Basilio I di Russia",
+"descr": "gran principe di Moscovia (r. 1389-1425)"
+},
+{
+"anno": 1642,
+"nome": "Vincenzo da Filicaja",
+"descr": "poeta italiano"
+},
+{
+"anno": 1673,
+"nome": "Ahmed III",
+"descr": "sultano ottomano (r. 1703-1730)"
+},
+{
+"anno": 1678,
+"nome": "William Croft",
+"descr": "compositore e organista inglese"
+},
+{
+"anno": 1722,
+"nome": "Charles Yorke",
+"descr": "politico inglese"
+},
+{
+"anno": 1724,
+"nome": "Louis Jean François Lagrenée",
+"descr": "pittore francese"
+},
+{
+"anno": 1760,
+"nome": "Charles Sapinaud",
+"descr": "militare francese"
+},
+{
+"anno": 1819,
+"nome": "Theodor Fontane",
+"descr": "farmacista, scrittore e poeta tedesco"
+},
+{
+"anno": 1819,
+"nome": "John W. Geary",
+"descr": "politico statunitense"
+},
+{
+"anno": 1842,
+"nome": "Osman Hamdi Bey",
+"descr": "archeologo e pittore ottomano"
+},
+{
+"anno": 1849,
+"nome": "John Milne",
+"descr": "geologo britannico"
+},
+{
+"anno": 1851,
+"nome": "Asa Griggs Candler",
+"descr": "imprenditore statunitense"
+},
+{
+"anno": 1853,
+"nome": "André Messager",
+"descr": "compositore e direttore d'orchestra francese"
+},
+{
+"anno": 1857,
+"nome": "Sylvio Lazzari",
+"descr": "compositore francese (1857-1944)"
+},
+{
+"anno": 1869,
+"nome": "Stephen Leacock",
+"descr": "umorista, scrittore, scrittore di racconti, politologo, economista"
+},
+{
+"anno": 1873,
+"nome": "Al Smith",
+"descr": "politico statunitense"
+},
+{
+"anno": 1878,
+"nome": "William Aberhart",
+"descr": "politico canadese"
+},
+{
+"anno": 1879,
+"nome": "Ramana Maharshi",
+"descr": "mistico indiano"
+},
+{
+"anno": 1883,
+"nome": "Lester Patrick",
+"descr": "hockeista su ghiaccio canadese"
+},
+{
+"anno": 1884,
+"nome": "Hideki Tōjō",
+"descr": "militare e politico giapponese"
+},
+{
+"anno": 1886,
+"nome": "Austin Osman Spare",
+"descr": "disegnatore inglese"
+},
+{
+"anno": 1887,
+"nome": "Kanaiyalal Maneklal Munshi",
+"descr": "politico indiano"
+},
+{
+"anno": 1890,
+"nome": "Adolfo Ruiz Cortines",
+"descr": "politico messicano"
+},
+{
+"anno": 1897,
+"nome": "Alfredo Bracchi",
+"descr": "paroliere e regista italiano (1897-1976)"
+},
+{
+"anno": 1899,
+"nome": "Helge Ingstad",
+"descr": "esploratore, avvocato e politico norvegese"
+},
+{
+"anno": 1904,
+"nome": "Dmitrij Borisovič Kabalevskij",
+"descr": "compositore sovietico (1904-1986)"
+},
+{
+"anno": 1905,
+"nome": "Daniil Charms",
+"descr": "scrittore, poeta e drammaturgo sovietico"
+},
+{
+"anno": 1906,
+"nome": "Alziro Bergonzo",
+"descr": "architetto e pittore italiano (1906-1997)"
+},
+{
+"anno": 1906,
+"nome": "Carol Reed",
+"descr": "regista britannico (1906-1976)"
+},
+{
+"anno": 1910,
+"nome": "Paul Bowles",
+"descr": "scrittore e compositore statunitense"
+},
+{
+"anno": 1911,
+"nome": "Jeanette Nolan",
+"descr": "attrice e doppiatrice statunitense (1911–1998)"
+},
+{
+"anno": 1919,
+"nome": "David Willcocks",
+"descr": "direttore di coro, organista e compositore britannico"
+},
+{
+"anno": 1921,
+"nome": "Rashid Karame",
+"descr": "politico libanese"
+},
+{
+"anno": 1922,
+"nome": "Jane Langton",
+"descr": "Scrittrice statunitense"
+},
+{
+"anno": 1924,
+"nome": "Yvonne Brill",
+"descr": "scienziata canadese"
+},
+{
+"anno": 1925,
+"nome": "Ian MacNaughton",
+"descr": "produttore cinematografico, regista e attore inglese"
+},
+{
+"anno": 1926,
+"nome": "Stan Tracey",
+"descr": "pianista, compositore, musicista jazz (1926-2013)"
+},
+{
+"anno": 1927,
+"nome": "Jan Kubicek",
+"descr": "fotografo ceco"
+},
+{
+"anno": 1928,
+"nome": "Bo Diddley",
+"descr": "cantante e chitarrista statunitense"
+},
+{
+"anno": 1930,
+"nome": "Roy Yorke Calne",
+"descr": "chirurgo britannico (1930-2024)"
+},
+{
+"anno": 1930,
+"nome": "Elmira Minita Gordon",
+"descr": "politica beliziana (1930-2021)"
+},
+{
+"anno": 1930,
+"nome": "Tu Youyou",
+"descr": "scienziato cinese, premio Nobel"
+},
+{
+"anno": 1931,
+"nome": "Skeeter Davis",
+"descr": "cantautrice statunitense"
+},
+{
+"anno": 1931,
+"nome": "Frank Torre",
+"descr": "giocatore di baseball statunitense"
+},
+{
+"anno": 1933,
+"nome": "Timité Bassori",
+"descr": "scrittore e regista ivoriano"
+},
+{
+"anno": 1934,
+"nome": "John N. Bahcall",
+"descr": "fisico statunitense"
+},
+{
+"anno": 1934,
+"nome": "Joseph Bologna",
+"descr": "attore statunitense (1934-2017)"
+},
+{
+"anno": 1934,
+"nome": "Tony Serra",
+"descr": "avvocato statunitense"
+},
+{
+"anno": 1934,
+"nome": "Del Shannon",
+"descr": "cantautore e produttore discografico statunitense (1934-1990)"
+},
+{
+"anno": 1934,
+"nome": "Russ Tamblyn",
+"descr": "attore e ballerino statunitense"
+},
+{
+"anno": 1935,
+"nome": "Omar Bongo",
+"descr": "politico gabonese"
+},
+{
+"anno": 1935,
+"nome": "Sandy Koufax",
+"descr": "giocatore di baseball statunitense"
+},
+{
+"anno": 1935,
+"nome": "Jack Riley",
+"descr": "attore statunitense (1935-2016)"
+},
+{
+"anno": 1937,
+"nome": "Gordon Banks",
+"descr": "calciatore inglese (1937-2019)"
+},
+{
+"anno": 1937,
+"nome": "John Hartford",
+"descr": "violinista, suonatore di banjo e compositore statunitense"
+},
+{
+"anno": 1937,
+"nome": "Jim Marshall",
+"descr": "giocatore di football americano statunitense (1937-2025)"
+},
+{
+"anno": 1937,
+"nome": "Paul Stookey",
+"descr": "cantante e musicista statunitense"
+},
+{
+"anno": 1938,
+"nome": "Ron Wolf",
+"descr": "dirigente sportivo statunitense"
+},
+{
+"anno": 1939,
+"nome": "Felix Pappalardi",
+"descr": "cantante, bassista e produttore discografico statunitense"
+}
+],
+"morti": [
+{
+"anno": 274,
+"nome": "papa Felice I",
+"descr": "26° vescovo di Roma e papa della Chiesa cattolica dal 269 al 274"
+},
+{
+"anno": 717,
+"nome": "Egwin di Evesham",
+"descr": "monaco inglese"
+},
+{
+"anno": 1115,
+"nome": "Teodorico II di Lorena",
+"descr": "duca di Lorena"
+},
+{
+"anno": 1331,
+"nome": "Bernardo Gui",
+"descr": "vescovo cattolico e scrittore francese"
+},
+{
+"anno": 1435,
+"nome": "Bona di Berry",
+"descr": "contessa consorte di Savoia"
+},
+{
+"anno": 1436,
+"nome": "Ludovico III del Palatinato",
+"descr": "elettore del Palatinato (r. 1410-1436)"
+},
+{
+"anno": 1525,
+"nome": "Jacob Fugger",
+"descr": "banchiere tedesco"
+},
+{
+"anno": 1572,
+"nome": "Galeazzo Alessi",
+"descr": "architetto italiano"
+},
+{
+"anno": 1573,
+"nome": "Giambattista Giraldi Cinzio",
+"descr": "letterato, poeta e drammaturgo italiano"
+},
+{
+"anno": 1591,
+"nome": "papa Innocenzo IX",
+"descr": "230° vescovo di Roma e papa della Chiesa cattolica da novembre a dicembre del 1591"
+},
+{
+"anno": 1606,
+"nome": "Heinrich Bunting",
+"descr": "teologo e cartografo tedesco"
+},
+{
+"anno": 1640,
+"nome": "Giovanni Francesco Régis",
+"descr": "sacerdote e gesuita francese"
+},
+{
+"anno": 1643,
+"nome": "Giovanni Baglione",
+"descr": "pittore italiano"
+},
+{
+"anno": 1644,
+"nome": "Jean Baptiste van Helmont",
+"descr": "chimico, fisiologo e medico fiammingo"
+},
+{
+"anno": 1662,
+"nome": "Ferdinando Carlo d'Austria",
+"descr": "nobile austriaco"
+},
+{
+"anno": 1777,
+"nome": "Massimiliano III di Baviera",
+"descr": "elettore di Baviera (r. 1745-1777)"
+},
+{
+"anno": 1788,
+"nome": "Francesco Zuccarelli",
+"descr": "pittore italiano"
+},
+{
+"anno": 1879,
+"nome": "Manuel de Araújo Pôrto Alegre",
+"descr": "politico brasiliano"
+},
+{
+"anno": 1896,
+"nome": "José Rizal",
+"descr": "patriota filippino"
+},
+{
+"anno": 1906,
+"nome": "Josephine Butler",
+"descr": "femminista e riformatrice sociale britannica che lottò per porre fine alla prostituzione minorile"
+},
+{
+"anno": 1908,
+"nome": "Thomas-Alfred Bernier",
+"descr": "politico canadese"
+},
+{
+"anno": 1916,
+"nome": "Grigorij Rasputin",
+"descr": "religioso, politico e mistico russo, consigliere privato dei Romanov (1869-1916)"
+},
+{
+"anno": 1928,
+"nome": "Jean Collas",
+"descr": "rugbista a 15 e tiratore di fune francese"
+},
+{
+"anno": 1941,
+"nome": "El Lissitzky",
+"descr": "pittore, fotografo e tipografo russo"
+},
+{
+"anno": 1944,
+"nome": "Romain Rolland",
+"descr": "scrittore e drammaturgo francese (1866-1944)"
+},
+{
+"anno": 1947,
+"nome": "Han van Meegeren",
+"descr": "pittore e falsario olandese (1889-1947)"
+},
+{
+"anno": 1947,
+"nome": "Alfred North Whitehead",
+"descr": "filosofo e matematico britannico"
+},
+{
+"anno": 1954,
+"nome": "Eugenio Ferdinando Pio d'Asburgo-Teschen",
+"descr": "militare austriaco"
+},
+{
+"anno": 1967,
+"nome": "Vincent Massey",
+"descr": "avvocato, diplomatico e politico canadese"
+},
+{
+"anno": 1968,
+"nome": "Trygve Lie",
+"descr": "1º segretario generale delle Nazioni Unite"
+},
+{
+"anno": 1970,
+"nome": "Sonny Liston",
+"descr": "pugile statunitense (1932-1970)"
+},
+{
+"anno": 1971,
+"nome": "Jo Cals",
+"descr": "politico olandese"
+},
+{
+"anno": 1979,
+"nome": "Richard Rodgers",
+"descr": "musicista, compositore e paroliere statunitense"
+},
+{
+"anno": 1986,
+"nome": "Era Bell Thompson",
+"descr": "giornalista statunitense"
+},
+{
+"anno": 1988,
+"nome": "Julij Markovič Daniėl'",
+"descr": "scrittore russo"
+},
+{
+"anno": 1988,
+"nome": "Isamu Noguchi",
+"descr": "scultore, architetto e designer statunitense"
+},
+{
+"anno": 1992,
+"nome": "Romeo Muller",
+"descr": "sceneggiatore statunitense"
+},
+{
+"anno": 1993,
+"nome": "Giuseppe Occhialini",
+"descr": "fisico italiano (1907-1993)"
+},
+{
+"anno": 1994,
+"nome": "Dmitrij Dmitrievič Ivanenko",
+"descr": "fisico"
+},
+{
+"anno": 1996,
+"nome": "Lew Ayres",
+"descr": "attore statunitense"
+},
+{
+"anno": 1997,
+"nome": "Shinichi Hoshi",
+"descr": "scrittore di fantascienza giapponese"
+},
+{
+"anno": 1999,
+"nome": "Fritz Leonhardt",
+"descr": "ingegnere tedesco"
+},
+{
+"anno": 1999,
+"nome": "Des Renford",
+"descr": "nuotatore australiano"
+},
+{
+"anno": 1999,
+"nome": "Sarah Knauss",
+"descr": "supercentenaria statunitense (1880-1999)"
+},
+{
+"anno": 2000,
+"nome": "Julius J. Epstein",
+"descr": "sceneggiatore statunitense"
+},
+{
+"anno": 2002,
+"nome": "Mary Brian",
+"descr": "attrice statunitense"
+},
+{
+"anno": 2002,
+"nome": "Eleanor J. Gibson",
+"descr": "psicologa statunitense"
+},
+{
+"anno": 2002,
+"nome": "Mary Wesley",
+"descr": "scrittrice britannica"
+},
+{
+"anno": 2003,
+"nome": "John Gregory Dunne",
+"descr": "scrittore, sceneggiatore e giornalista statunitense (1932-2003)"
+},
+{
+"anno": 2004,
+"nome": "Artie Shaw",
+"descr": "clarinettista e sassofonista statunitense"
+},
+{
+"anno": 2005,
+"nome": "Rona Jaffe",
+"descr": "romanziera"
+},
+{
+"anno": 2006,
+"nome": "Saddam Hussein",
+"descr": "politico e militare iracheno (1937–2006)"
+},
+{
+"anno": 2006,
+"nome": "Michel Plasse",
+"descr": "hockeista su ghiaccio canadese"
+},
+{
+"anno": 2009,
+"nome": "Rowland S. Howard",
+"descr": "musicista australiano"
+},
+{
+"anno": 2009,
+"nome": "Abdurrahman Wahid",
+"descr": "politico indonesiano"
+},
+{
+"anno": 2010,
+"nome": "Bobby Farrell",
+"descr": "cantante e ballerino olandese"
+},
+{
+"anno": 2012,
+"nome": "Philip Coppens",
+"descr": "scrittore e giornalista belga (1971-2012)"
+},
+{
+"anno": 2012,
+"nome": "Rita Levi-Montalcini",
+"descr": "neurologa italiana (1909-2012)"
+},
+{
+"anno": 2012,
+"nome": "Carl Woese",
+"descr": "biologo statunitense"
+},
+{
+"anno": 2013,
+"nome": "José María Maguregi",
+"descr": "calciatore e allenatore di calcio spagnolo (1934-2013)"
+}
+],
+"frase": null,
+"parola": null,
+"modo": {
+"espressione": "fare bella figura",
+"significati": [
+"farsi giudicare favorevolmente"
+],
+"link": "https://it.wiktionary.org/wiki/fare_bella_figura"
+},
+"comune": {
+"nome": "Ferla",
+"descr": "comune italiano",
+"testo": "Ferla è un comune italiano di 2 199 abitanti del libero consorzio comunale di Siracusa in Sicilia.",
+"link": "https://it.wikipedia.org/wiki/Ferla"
+},
+"latino": {
+"latino": "Cogito ergo sum.",
+"traduzione": "Penso dunque sono.",
+"autore": "Cartesio"
+},
+"latparola": {
+"latino": "limitatio",
+"tipo": "sostantivo",
+"significati": [
+"delimitazione, demarcazione, determinazione"
+],
+"origine": "dal verbo limito, con il suffisso -tio",
+"derivati": [
+"limitazione"
+],
+"collegati": [],
+"v": 2,
+"link": "https://it.wiktionary.org/wiki/limitatio"
+},
+"vangelo": {
+"v": 3,
+"letture": [
+{
+"tipo": "Prima lettura",
+"titolo": "Chi fa la volontà di Dio rimane in eterno.",
+"introduzione": "Dalla prima lettera di san Giovanni apostolo",
+"riferimento": "1Gv 2,12-17",
+"link_testo": "https://www.bibbiaedu.it/CEI2008/nt/1Gv/2/?sel=2,12-17"
+},
+{
+"tipo": "Salmo responsoriale",
+"riferimento": "Sal 95 (96)",
+"ritornello": "Gloria nei cieli e gioia sulla terra."
+}
+],
+"giorno": "30 DICEMBRE – SESTO GIORNO FRA L'OTTAVA DI NATALE",
+"riferimento": "Lc 2,36-40",
+"evangelista": "Luca",
+"titolo": "Anna parlava del bambino a quanti aspettavano la redenzione.",
+"link_testo": "https://www.bibbiaedu.it/CEI2008/nt/Lc/2/?sel=2,36-40",
+"link_liturgia": "https://www.chiesacattolica.it/liturgia-del-giorno/?data-liturgia=20261230",
+"riveduta": [
+[
+36,
+"V’era anche Anna, profetessa, figliuola di Fanuel, della tribù di Aser, la quale era molto attempata. Dopo esser vissuta col marito sette anni dalla sua verginità,"
+],
+[
+37,
+"era rimasta vedova ed avea raggiunto gli ottantaquattro anni. Ella non si partiva mai dal tempio, servendo a Dio notte e giorno con digiuni ed orazioni."
+],
+[
+38,
+"Sopraggiunta in quell’istessa ora, lodava anch’ella Iddio e parlava del bambino a tutti quelli che aspettavano la redenzione di Gerusalemme."
+],
+[
+39,
+"E come ebbero adempiuto tutte le prescrizioni della legge del Signore, tornarono in Galilea, a Nazaret, loro città."
+],
+[
+40,
+"E il bambino cresceva e si fortificava, essendo ripieno di sapienza; e la grazia di Dio era sopra lui."
 ]
 ]
 }
