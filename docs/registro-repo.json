@@ -250,6 +250,17 @@
    "npm": "svg-to-pdfkit",
    "licenza": "MIT",
    "da": "v443"
+  },
+  {
+   "id": "ol-ext",
+   "nome": "Dividi la particella (idea da ol-ext)",
+   "uso": "Sulla mappa: una linea divide la particella e le due superfici si vedono subito; anche «stacca 500 m²»",
+   "tipo": "idea",
+   "stato": "parziale",
+   "parte": "Solo l'idea della linea che divide; il taglio lo abbiamo scritto noi. Resta da scegliere il mirino per disegnare col dito",
+   "repo": "Viglino/ol-ext",
+   "licenza": "CeCILL-B/BSD-3",
+   "da": "v461"
   }
  ],
  "scartate": [
@@ -595,12 +606,6 @@
    "repo": "protomaps/go-pmtiles",
    "giudizio": "Da provare",
    "nota": "Lo strumento che ritaglia il file di mappa: lo userebbe il bot, non il telefono. Licenza libera (BSD-3). Ha senso solo insieme a PMTiles.",
-   "da": "2026-12-25"
-  },
-  {
-   "repo": "Viglino/ol-ext",
-   "giudizio": "Idea",
-   "nota": "Aggiunte per OpenLayers, il motore della nostra mappa. La licenza, controllata, è libera (CeCILL-B/BSD-3). Tutto insieme pesa circa 700 KB: si riprendono solo due idee, il mirino per disegnare col dito e la linea che divide una particella (il suo taglio vale solo per le linee: per le aree lo scriviamo noi).",
    "da": "2026-12-25"
   },
   {
