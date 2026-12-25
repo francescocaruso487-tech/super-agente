@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-25T02:59:58Z",
+ "aggiornato": "2026-12-25T03:11:13Z",
  "notizie": [
   {
    "id": "4f42a0e7e4da6152",
@@ -24,22 +24,11 @@
    "dub": ""
   },
   {
-   "id": "726d880a3b9c1abb",
-   "t": "Monolocale in vendita in Via Giorgio e Guido Paglia, 27, Sant'Alessandro, Bergamo",
-   "s": "Monolocale in vendita in Via Giorgio e Guido Paglia, 27, Sant'Alessandro, Bergamo Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE85MDFFck93c0M4cERfV0NuTkZIUWpqengyNHpNSjlDUEkwZ0lrNGtIWUhjWThpX3BqQjNpbUJvemx5dFl1X1k5anFXc29nb01aRFpYMHFB?oc=5",
-   "f": "Immobiliare.it e Idealista News",
-   "d": "2026-12-25",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "d306a9035e4aa85d",
-   "t": "Quadrilocale all'asta in Via Rocca di Mezzo, Cortina d'Ampezzo, Roma",
-   "s": "Quadrilocale all'asta in Via Rocca di Mezzo, Cortina d'Ampezzo, Roma Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ZNzgtNEJFZ3JOMTBMSjZxb0VnV0Z1SUZCazNzdVRzYU4xSGl5NDhuSDNHTmVwVjJUYTdqVktFR2E0SFN5S1BDVTd4UmwwNjNRamdNN25R?oc=5",
-   "f": "Immobiliare.it e Idealista News",
+   "id": "dcfd286d7e3a09ec",
+   "t": "UIA Golden Cubes Awards: i vincitori Gli esiti della fase nazionale",
+   "s": "",
+   "u": "https://www.awn.it/news/cnappc-informa/10040-uia-golden-cubes-awards-i-vincitori",
+   "f": "Ordine Architetti Caserta",
    "d": "2026-12-25",
    "uff": false,
    "l": "",
@@ -50,6 +39,17 @@
    "t": "UIA: Call for Projects Atlante degli ambienti di apprendimento Le candidature entro il 15 aprile",
    "s": "",
    "u": "https://www.awn.it/news/cnappc-informa/10038-uia-call-for-projects-atlante-degli-ambienti-di-apprendimento",
+   "f": "Ordine Architetti Caserta",
+   "d": "2026-12-25",
+   "uff": false,
+   "l": "Caserta",
+   "dub": ""
+  },
+  {
+   "id": "1ca858f2328f087d",
+   "t": "Progetto Think Tank: 2 FAD asincroni per la formazione Dialoghi con personalità di fama internazionale sul ruolo della professione",
+   "s": "",
+   "u": "https://www.awn.it/news/cnappc-informa/10033-think-tank-serbatoio-di-pensiero",
    "f": "Ordine Architetti Caserta",
    "d": "2026-12-25",
    "uff": false,
@@ -149,6 +149,17 @@
    "t": "Pensioni, da Quota 64 alla rivalutazione: tutte le novità della Legge di Bilancio 2027",
    "s": "",
    "u": "https://www.informazionefiscale.it/pensioni-legge-bilancio-2027-cosa-cambia-ultime-novita",
+   "f": "Informazione Fiscale",
+   "d": "2026-12-25",
+   "uff": true,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "8d6f099ba3b4e871",
+   "t": "Bando ISI INAIL 2026: nuovi contributi a fondo perduto per la sicurezza",
+   "s": "",
+   "u": "https://www.informazionefiscale.it/bando-ISI-INAIL-2026-contributi-sicurezza-avviso-pdf",
    "f": "Informazione Fiscale",
    "d": "2026-12-25",
    "uff": true,
@@ -409,6 +420,28 @@
    "dub": ""
   },
   {
+   "id": "726d880a3b9c1abb",
+   "t": "Monolocale in vendita in Via Giorgio e Guido Paglia, 27, Sant'Alessandro, Bergamo",
+   "s": "Monolocale in vendita in Via Giorgio e Guido Paglia, 27, Sant'Alessandro, Bergamo Idealista",
+   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE85MDFFck93c0M4cERfV0NuTkZIUWpqengyNHpNSjlDUEkwZ0lrNGtIWUhjWThpX3BqQjNpbUJvemx5dFl1X1k5anFXc29nb01aRFpYMHFB?oc=5",
+   "f": "Immobiliare.it e Idealista News",
+   "d": "2026-12-25",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "d306a9035e4aa85d",
+   "t": "Quadrilocale all'asta in Via Rocca di Mezzo, Cortina d'Ampezzo, Roma",
+   "s": "Quadrilocale all'asta in Via Rocca di Mezzo, Cortina d'Ampezzo, Roma Idealista",
+   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ZNzgtNEJFZ3JOMTBMSjZxb0VnV0Z1SUZCazNzdVRzYU4xSGl5NDhuSDNHTmVwVjJUYTdqVktFR2E0SFN5S1BDVTd4UmwwNjNRamdNN25R?oc=5",
+   "f": "Immobiliare.it e Idealista News",
+   "d": "2026-12-25",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
    "id": "aec8828e26562ba3",
    "t": "Bilocale all'asta in Corso Umberto I, 9, Centro, Mondragone",
    "s": "Bilocale all'asta in Corso Umberto I, 9, Centro, Mondragone Idealista",
@@ -417,17 +450,6 @@
    "d": "2026-12-25",
    "uff": false,
    "l": "Caserta",
-   "dub": ""
-  },
-  {
-   "id": "dc0e0f7568c2fb2d",
-   "t": "Appartamento all'asta in Calle Seconda de la Fava, 2157, Castello, Venezia",
-   "s": "Appartamento all'asta in Calle Seconda de la Fava, 2157, Castello, Venezia Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9XSW5mdmJQV0hlMFBKcTRIeENBdjZuYWVUQ0gwOGpKNDRhY1M4RWVkVEhfNFZUN1pqeVFyTnpyUnlhSG5MNXUwZU5jNVdnbDNielJPbGFR?oc=5",
-   "f": "Immobiliare.it e Idealista News",
-   "d": "2026-12-25",
-   "uff": false,
-   "l": "",
    "dub": ""
   },
   {
@@ -2735,17 +2757,6 @@
    "s": "(Adnkronos) - «Parcheggia dietro al SUV rosso». Un semplice comando vocale per individuare uno spazio di sosta e avviare autonomamente la manovra di parcheggio.",
    "u": "https://www.adnkronos.com/motori/bosch-e-microsoft-al-ces-2027_5PjhSn5PO1ok0eUj7uzpVH",
    "f": "Adnkronos (edilizia e fisco)",
-   "d": "2026-12-24",
-   "uff": true,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "aba9e58aef2a43bc",
-   "t": "Milleproroghe 2027: sanità, PMI, scuola e Carta docente",
-   "s": "Milleproroghe 2027: sanità, PMI, scuola e Carta docente Sbircia la Notizia Magazine",
-   "u": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOZndpUTNQUE11VUkzd2pSSkVmcHZaNjBfdnVMVUJ2ZzhrN1RUNzUxaGNKTlFQNHJZR01pWkFnZ0FjUFNnTXZ5TXZ6SzJuSUZDQ05IQzNFVTRVem1jSFJ0cUMwSk1KZGJPU3lLakZ1Sm1ZeTdpQU12Z1c4MWZmNkRzMjQ3YkRMVE9GZzV4Y1puak95Y1BMd2dzZTlBdzdVZTVWUlE?oc=5",
-   "f": "Gazzetta Ufficiale: leggi, decreti e concorsi",
    "d": "2026-12-24",
    "uff": true,
    "l": "",
