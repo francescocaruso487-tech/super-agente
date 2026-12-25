@@ -492,6 +492,78 @@
    "motivo": "C'è già nell'app",
    "nota": "Richiedeva jsPDF; si usa svg-to-pdfkit (MIT, piccolo) insieme a PDFKit: schema dei locali in PDF nitido (v443).",
    "da": "2026-12-19"
+  },
+  {
+   "repo": "maplibre/maplibre-agent-skills",
+   "motivo": "Non serve",
+   "nota": "Istruzioni per programmare con MapLibre, un altro motore di mappe. L'app usa OpenLayers e funziona. Licenza libera (MIT).",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "artembobkin/ImmersiveMap",
+   "motivo": "Non serve",
+   "nota": "Motore di mappe solo per iPhone, iPad e Mac: sul tuo Samsung non gira. Licenza libera (MIT).",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "qgis2web/qgis2web",
+   "motivo": "Serve un server o un computer",
+   "nota": "Aggiunta per il programma QGIS su computer, licenza GPL-2.0. Idea da ricordare: una mappa da mandare al cliente come pagina che si apre col dito.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "maplibre/martin",
+   "motivo": "Serve un server o un computer",
+   "nota": "Programma da tenere acceso su un server per distribuire mappe. Licenza libera (Apache/MIT), ma un server gratis sempre acceso non c'è.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "maptiler/tileserver-gl",
+   "motivo": "Serve un server o un computer",
+   "nota": "Come Martin: distribuisce mappe da un server. La licenza, controllata, è libera (BSD-2), ma non cambia il giudizio.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "go-spatial/tegola",
+   "motivo": "Serve un server o un computer",
+   "nota": "Come Martin: server di mappe che di solito legge da un database. Licenza libera (MIT).",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "3liz/QgisCadastrePlugin",
+   "motivo": "Serve un server o un computer",
+   "nota": "Catasto francese dentro QGIS su computer, licenza GPL-2.0: non legge i dati italiani.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "maplibre/flutter-maplibre-gl",
+   "motivo": "Non serve",
+   "nota": "Pezzo per app costruite con Flutter; la tua è una web app con guscio Android. La licenza, controllata, è libera (BSD).",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "rOpenSpain/CatastRo",
+   "motivo": "Non serve",
+   "nota": "Legge il catasto spagnolo dal linguaggio R, licenza GPL-2.0. Per l'Italia l'app usa già i dati dell'Agenzia delle Entrate.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "tumic0/GPXSee",
+   "motivo": "C'è già nell'app",
+   "nota": "Programma a parte per vedere tracce GPS, licenza GPL-3.0. L'app legge già GPX, KML e GeoJSON e registra le tracce. Esiste anche come app Android separata.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "zornade/visura-api",
+   "motivo": "Dati dei clienti",
+   "nota": "Entra da solo nel portale SISTER con le tue credenziali SPID e salva su disco le pagine lette, intestatari compresi. Vuole un server acceso; gli autori stessi avvertono che può violare le condizioni di SISTER. Licenza AGPL-3.0.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "maplibre/flutter-maplibre",
+   "motivo": "Non serve",
+   "nota": "Come l'altro pezzo per Flutter: la tua app non è fatta così. La licenza, controllata, è libera (BSD).",
+   "da": "2026-12-25"
   }
  ],
  "valutate": [
@@ -512,6 +584,30 @@
    "giudizio": "Da provare",
    "nota": "Provato in isolamento il 19/12: converte l'IFC di esempio (414 KB) in 87 KB in 0,3 secondi; il codice vero pesa circa 1,2 MB (i 31 MB del pacchetto sono quasi tutti file di servizio). Non è collegato al visore: serve un IFC pesante dal telefono per vedere se conviene (idea: convertire una volta e riaprire all'istante).",
    "da": "2026-12-19"
+  },
+  {
+   "repo": "protomaps/PMTiles",
+   "giudizio": "Da provare",
+   "nota": "Una mappa intera in un solo file, senza server. La licenza, controllata, è libera (BSD-3) e il lettore è piccolo (circa 20 KB). Servirebbe per una mappa stradale della provincia senza internet. Prima conviene il catasto senza internet, che si fa con i dati già nell'app.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "protomaps/go-pmtiles",
+   "giudizio": "Da provare",
+   "nota": "Lo strumento che ritaglia il file di mappa: lo userebbe il bot, non il telefono. Licenza libera (BSD-3). Ha senso solo insieme a PMTiles.",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "Viglino/ol-ext",
+   "giudizio": "Idea",
+   "nota": "Aggiunte per OpenLayers, il motore della nostra mappa. La licenza, controllata, è libera (CeCILL-B/BSD-3). Tutto insieme pesa circa 700 KB: si riprendono solo due idee, il mirino per disegnare col dito e la linea che divide una particella (il suo taglio vale solo per le linee: per le aree lo scriviamo noi).",
+   "da": "2026-12-25"
+  },
+  {
+   "repo": "edcfoshan/polygon-txt",
+   "giudizio": "Idea",
+   "nota": "Programma cinese per computer che trasforma i file dei confini (Shapefile) in elenchi di punti e viceversa. Licenza libera (MIT). Idea utile: aprire nella mappa gli Shapefile, che oggi l'app non legge, ed esportare l'elenco dei vertici.",
+   "da": "2026-12-25"
   }
  ],
  "in_arrivo": []
