@@ -95,6 +95,8 @@
     const src = new ol.source.Vector(); try { src.addFeatures(gj().readFeatures({ type: "FeatureCollection", features: salvati() }, { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" })); } catch (e) { /* vuoto */ }
     const lay = new ol.layer.Vector({ source: src, zIndex: 11, style: stileD }); m.addLayer(lay); D = { src, lay, draw: null, mod: null, snap: null, tipo: "" }; src.on("changefeature", salvaD); src.on("addfeature", salvaD); src.on("removefeature", salvaD); return true;
   }
+  // forme arrivate da un altro strumento (v461: le due parti di «Dividi la particella»); pts = [[lat, lon], …]
+  function aggiungi(pts, prop) { if (!iniziaD()) return false; const f = new ol.Feature(api().G.poligono(pts)); f.setProperties(prop || {}); D.src.addFeature(f); return true; }
   function salvaD() { if (!D) return; try { W("mappa_disegni", gj().writeFeaturesObject(D.src.getFeatures(), { dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" }).features); } catch (e) { /* niente */ } }
   function fermaD() { const a = api(), m = a && a.map && a.map(); if (!m || !D) return; [D.draw, D.mod, D.snap].forEach((i) => { if (i) m.removeInteraction(i); }); D.draw = D.mod = D.snap = null; D.tipo = ""; const b = $("#md-bar"); if (b) b.remove(); misuraD(); }
   const attivo = () => !!(D && (D.draw || D.mod));
@@ -133,5 +135,5 @@
     const P = window.Popup; const url = { google: `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=driving`, waze: `https://waze.com/ul?ll=${la},${lo}&navigate=yes`, piedi: `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=walking` };
     const s = P ? await P.scelta({ titolo: "Portami lì", voci: [{ id: "google", nome: "Google Maps", nota: "in auto" }, { id: "waze", nome: "Waze", nota: "in auto" }, { id: "piedi", nome: "A piedi", nota: "Google Maps" }] }) : "google"; if (s && url[s]) window.open(url[s], "_blank", "noopener");
   }
-  window.MappaCatasto = { scarica, riferimento, coordGeometra, disegna, portami, decodifica, riga, mgrs, daWgs, aWgs, attivo, fermaD, tolte, chiudi, ATTREZZI: [["scarica", "Scarica le particelle", "quelle che vedi, in GeoJSON, KML o CSV"], ["riferimento", "Riferimento catastale", "il codice nazionale letto in chiaro"], ["coordGeometra", "Coordinate da geometra", "Gauss-Boaga, UTM ETRF89/ED50, MGRS"], ["disegna", "Disegna", "aree, linee, cerchi, rettangoli, a mano, con punti trascinabili"], ["portami", "Portami lì", "navigazione in auto o a piedi verso il centro"]] };
+  window.MappaCatasto = { scarica, riferimento, coordGeometra, disegna, aggiungi, portami, decodifica, riga, mgrs, daWgs, aWgs, attivo, fermaD, tolte, chiudi, ATTREZZI: [["scarica", "Scarica le particelle", "quelle che vedi, in GeoJSON, KML o CSV"], ["riferimento", "Riferimento catastale", "il codice nazionale letto in chiaro"], ["coordGeometra", "Coordinate da geometra", "Gauss-Boaga, UTM ETRF89/ED50, MGRS"], ["disegna", "Disegna", "aree, linee, cerchi, rettangoli, a mano, con punti trascinabili"], ["portami", "Portami lì", "navigazione in auto o a piedi verso il centro"]] };
 })();

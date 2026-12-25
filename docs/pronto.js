@@ -16,6 +16,8 @@
     R.push({ id: "app", ok: sw && nShell > 20, t: "L'app funziona senza internet", d: sw ? `${nShell} file già sul telefono` : "Non ancora installata: apri l'app con internet e tocca «Prepara l'app»." });
     let nm = 0; try { nm = "caches" in window ? (await (await caches.open("mappa-offline")).keys()).length : 0; } catch (e) { /* niente */ }
     R.push({ id: "mappe", ok: nm > 0, t: "Mappe della zona di lavoro", d: nm ? `${nm.toLocaleString("it-IT")} immagini salvate` : "Nessuna zona salvata: apri la mappa, avvicinati al cantiere e premi «Zona offline»." });
+    const cat = window.CatastoTel ? Object.values(window.CatastoTel.elenco()) : [];
+    R.push({ id: "catasto", ok: cat.length > 0, t: "Catasto senza internet", d: cat.length ? `Particelle di ${cat.map((x) => x.n).join(", ")}` : "Nessun Comune salvato: si salva insieme alla «Zona senza internet» della mappa." });
     const att = J("loc_attivi", []);
     R.push({ id: "ia", ok: Array.isArray(att) && att.length > 0, t: "IA sul telefono", d: att && att.length ? `${att.length} modell${att.length === 1 ? "o attivo" : "i attivi"}` : "Nessun modello attivo: senza internet i tecnici non rispondono. Scaricane uno dal Gestore IA." });
     const voci = window.speechSynthesis ? speechSynthesis.getVoices().filter((v) => /^it/i.test(v.lang)).length : 0, piper = window.VocePiper && window.VocePiper.installata && window.VocePiper.installata();

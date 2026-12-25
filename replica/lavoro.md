@@ -1685,3 +1685,12 @@ Francesco: «facciamo un controllo completo, se qualche repo è stato aggiornato
 - **APK**: lettore di file 9.0.0 (facoltativo reinstallare).
 - Prove nuove: `replica/test/fonti_ferme_bot.py`, `e2e/librerie_rinnovo.py`.
 - Controlli fatti: tutta la serie di prove (184 sul codice di partenza, 82 rifatte sul nuovo) senza rosse; revisione separata (2 errori trovati e corretti: nome del Presidente, atti persi dopo un guasto).
+
+## v461 — 25/12/2026 — catasto senza internet e «Dividi la particella»
+Scelta di Francesco («A e B») dopo i 16 repo di mappe. Nessuna libreria nuova, nessun codice copiato.
+- **Catasto senza internet** (`docs/mappa-catasto-tel.js`, `window.CatastoTel`): «Zona senza internet» salva anche i confini delle particelle dei Comuni della zona (da `docs/data/catasto`, 104 Comuni). Senza rete, o se il servizio dell'Agenzia è fermo o più lento di 12 s, `disegnaTelefono` in mappa.js le disegna dal telefono e il tocco le riconosce. Solo particelle: niente fabbricati, acque e strade. Le zone già salvate si completano da sole aprendo la mappa con la rete.
+- **Dividi la particella** (`docs/mappa-dividi.js`, `window.MappaDividi`): linea con due tocchi (aggancio agli spigoli), superfici A e B in diretta, «stacca X m²», ±1 m, ±1°, 90°, metà, superficie della visura; schema nel Faldone, da mandare o tra i disegni. Indicativo, non è un frazionamento. Avviso se dentro la particella ce n'è un'altra (i dati hanno solo il contorno esterno).
+- Corretto un difetto già presente: «Carico il catasto…» restava fisso perché `icone.js` toglie la clessidra dal testo. REGOLA: mai cercare un'emoji dentro `textContent`.
+- Chiavi: `mappa_cat_tel` (solo sul telefono, si ricostruisce); in `mappa_off_zone` i campi `com`, `man`, `tr`. Cache `catasto-telefono`.
+- Prova nuova: `e2e/mappa_dividi_offline.py`.
+- Controlli fatti: tutte le prove della mappa, offline, pronto, funzioni, indietro, prestazioni, popup, conferma_elimina, modo_modifica, tutto_italiano, fogli_larghezza, guardie e controlli_base verdi; ESLint ok. Revisione separata: 2 da correggere (con rete debole una zona risultava completa senza catasto; avviso «Carico…» fisso) e 7 dubbi, tutti sistemati. Non provato sul telefono vero né col servizio vero dell'Agenzia (bloccato dal container).

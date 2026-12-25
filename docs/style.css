@@ -2140,3 +2140,6 @@ body.gd-aperto #gd-fab{display:none}
 #gd-bolla .gd-b-a{margin-top:5px;color:var(--mute)}
 #guarda-ov .gd-reg{margin:8px 0;padding-left:21px;font-size:calc(13px*var(--ts,1));color:var(--mute)}
 #gd-bolla{pointer-events:none}
+/* v461 dividi la particella */
+.mdv-r{display:flex;flex-wrap:wrap;gap:8px}.mdv-r .ass-in{flex:1 1 150px;min-width:0;min-height:44px}.mdv-r .mini{flex:1 1 auto;min-height:44px}
+.mp-avviso.tel{top:165px;width:max-content;max-width:78vw;text-align:center}

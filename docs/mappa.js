@@ -73,11 +73,19 @@
   const fogDi = (fo) => { const m = /^([A-Z]?)(\d{4})(.)(.)$/.exec(fo || "") || []; return { sez: m[1] || "", n: +(m[2] || 0), all: m[3] || "", sv: m[4] || "" }; };
   const nomeFoglio = (fo) => { const f = fogDi(fo); return `${f.sez ? "sez. " + f.sez + " · " : ""}foglio ${f.n}${f.all && f.all !== "0" ? " (allegato " + f.all + ")" : ""}`; };
   const chiave = (sez, f, p) => `${sez || ""}${+f}|${String(p).toUpperCase()}`;
+  // v461: dalla rete; se manca o è lentissima, la copia salvata sul telefono con la zona (mappa-catasto-tel.js)
+  async function datiComune(cod) {
+    const CT = window.CatastoTel, rete = fetch(`data/catasto/${cod}.json`).then((r) => (r.ok ? r.json() : null)).then((d) => (d && d.p ? d : null)).catch(() => null);
+    if (!CT || !CT.elenco()[cod]) return rete;
+    if (!navigator.onLine) return (await CT.leggi(cod)) || rete;
+    const d = await Promise.race([rete, new Promise((ok) => setTimeout(() => ok(null), 6000))]);
+    if (d) { CT.rinfresca(cod, d); return d; }
+    return (await CT.leggi(cod)) || rete;
+  }
   async function indice(cod) {
     if (idx[cod] !== undefined) return idx[cod];
     try {
-      const r = await fetch(`data/catasto/${cod}.json`); if (!r.ok) throw new Error("no");
-      const d = await r.json(); if (!d.p) throw new Error("vuoto");
+      const d = await datiComune(cod); if (!d) { if (!navigator.onLine) return null; throw new Error("no"); } // senza rete non si ricorda il «no»: col segnale si riprova
       const P = d.p.map(([fo, num, fl]) => {
         let y = d.o[0], x = d.o[1]; const pts = []; const b = [90, 180, -90, -180];
         for (let i = 0; i < fl.length; i += 2) { y += fl[i]; x += fl[i + 1]; const la = y / d.q, lo = x / d.q; pts.push([la, lo]); if (la < b[0]) b[0] = la; if (lo < b[1]) b[1] = lo; if (la > b[2]) b[2] = la; if (lo > b[3]) b[3] = lo; }
@@ -118,7 +126,7 @@
     for (const s of sem.slice(0, 3)) {
       try { const d = await omiJson(`richiesta=6&codcom=${cod}&semestre=${s}`); const F = (d.dat || {}).features || []; if (F.length) { const zon = await omiJson(`richiesta=3&codcom=${cod}`).catch(() => []); return (omiCache[cod] = { sem: s, F, zon }); } } catch (e) {}
     }
-    return (omiCache[cod] = { sem: null, F: [], zon: [] });
+    const vuoto = { sem: null, F: [], zon: [] }; if (sem.length) omiCache[cod] = vuoto; return vuoto; // senza risposta (es. senza rete) si riprova la prossima volta
   }
   function zonaInPunto(Z, la, lo) {
     for (const f of Z.F) { const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []; for (const pg of polys) { if (dentro([la, lo], pg[0].map(([x, y]) => [y, x])) && !pg.slice(1).some((h) => dentro([la, lo], h.map(([x, y]) => [y, x])))) return f.properties || {}; } }
@@ -138,8 +146,10 @@
 
   // ---------- geocodifica (OpenStreetMap Nominatim, uso leggero) ----------
   async function geocodifica(q) { const r = await fetch(`${NOM}search?format=json&limit=1&countrycodes=it&q=${encodeURIComponent(q)}`, { headers: { "Accept-Language": "it" } }); const d = await r.json(); return d[0] ? { la: +d[0].lat, lo: +d[0].lon, nome: d[0].display_name } : null; }
+  const comuneGiaLetto = (la, lo) => { for (const ix of Object.values(idx)) if (ix && la >= ix.B[0] && la <= ix.B[2] && lo >= ix.B[1] && lo <= ix.B[3] && ix.P.some((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts))) return [ix.n, ix.c]; return null; };
   async function comuneInPunto(la, lo) {
-    for (const ix of Object.values(idx)) if (ix && la >= ix.B[0] && la <= ix.B[2] && lo >= ix.B[1] && lo <= ix.B[3] && ix.P.some((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts))) return [ix.n, ix.c];
+    const g = comuneGiaLetto(la, lo); if (g) return g;
+    if (!navigator.onLine && window.CatastoTel) { for (const cod of CatastoTel.nellaVista([la, lo, la, lo])) await indice(cod); return comuneGiaLetto(la, lo) || CatastoTel.comuneNelPunto(la, lo); }
     try { const r = await fetch(`${NOM}reverse?format=json&zoom=10&lat=${la}&lon=${lo}`, { headers: { "Accept-Language": "it" } }); const a = (await r.json()).address || {}; return await comuneDaNome(a.city || a.town || a.village || a.municipality || ""); } catch (e) { return null; }
   }
 
@@ -154,10 +164,32 @@
   // ---------- disegno ----------
   const STRATI = { part: ["CP.CadastralParcel"], fabb: ["fabbricati"], fogli: ["CP.CadastralZoning"], acque: ["acque"], strade: ["strade"] }; // v410: anche acque e strade del catasto (livelli del servizio WMS dell'Agenzia delle Entrate)
   const NUMERI = ["codice_plla", "simbolo_graffa"]; // v408: numero e graffa della particella si accendono a parte (impostazione «mappa_num», di base accesi)
+  // 📵 v461 catasto senza internet: se manca la rete o il servizio dell'Agenzia non risponde, le particelle si disegnano dai confini salvati sul telefono
+  let guasto = 0, telN = 0, tLento = null, tRiprova = null;
+  const senzaCatasto = () => !navigator.onLine || Date.now() - guasto < 60000;
+  function segnaGuasto() { guasto = Date.now(); clearTimeout(tRiprova); tRiprova = setTimeout(() => { if (map && !document.hidden) aggiornaWms(); }, 61000); disegnaTelefono(); }
+  async function disegnaTelefono() {
+    const giro = ++telN, via = () => { G.pulisci("catTel"); const a = $("#mp-avviso"); if (a) a.classList.remove("tel"); }; if (!map) return;
+    if ((navigator.onLine && !guasto) || !strati.part || G.zoom() < ZMIN - 0.01) return via();
+    const B = G.bbox(), CT = window.CatastoTel, tocca = (b) => b[2] >= B[0] && b[0] <= B[2] && b[3] >= B[1] && b[1] <= B[3];
+    let cods = new Set([...Object.keys(idx).filter((c) => idx[c] && tocca(idx[c].B)), ...(CT ? CT.nellaVista(B) : [])]);
+    if (!cods.size && navigator.onLine && CT) cods = new Set((await CT.comuniIn(B) || []).map((x) => x[1])); // il servizio è fermo ma la rete c'è: i confini si prendono dall'app
+    const IX = []; for (const c of cods) { const ix = await indice(c); if (ix) IX.push(ix); }
+    if (giro !== telN || !map) return;
+    const P = IX.flatMap((ix) => ix.P.filter((p) => tocca(p.b))), av = $("#mp-avviso");
+    if (!P.length) { via(); if (!navigator.onLine && av) { av.classList.remove("errore"); av.textContent = "Senza internet: qui il catasto non è salvato"; } return; }
+    if (!G.S.catTel) { G.S.catTel = new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: 5, declutter: true, opacity: (ls.get("mappa_opa", {}).cat ?? 0.9) }); map.addLayer(G.S.catTel); }
+    const num = ls.get("mappa_num", true) && G.zoom() >= 17, riga = new ol.style.Stroke({ color: "#9f1239", width: 1.4 }), solo = new ol.style.Style({ stroke: riga }), bianco = new ol.style.Stroke({ color: "#fff", width: 3 }), nero = new ol.style.Fill({ color: "#4c0519" });
+    const F = P.slice(0, 5000).map((p) => { const f = new ol.Feature(G.poligono(p.pts)); f.setStyle(num ? new ol.style.Style({ stroke: riga, text: new ol.style.Text({ text: String(p.num), font: "600 12px system-ui, sans-serif", fill: nero, stroke: bianco }) }) : solo); return f; });
+    const src = G.S.catTel.getSource(); src.clear(true); src.addFeatures(F); if (img && senzaCatasto()) img.setVisible(false); // passato un minuto si riprova il servizio: le particelle restano finché non risponde
+    if (av) { av.classList.remove("errore"); av.classList.add("tel"); av.textContent = `${navigator.onLine ? "Servizio del catasto fermo" : "Senza internet"}: particelle del ${String(IX[0].d || "").split("-").reverse().join("/")}, senza fabbricati`; }
+  }
+  // torna o va via la rete mentre la mappa è aperta
+  ["online", "offline"].forEach((ev) => window.addEventListener(ev, () => { if (ev === "online") Object.keys(idx).forEach((c) => { if (!idx[c]) delete idx[c]; }); if (!map) return; if (ev === "online") { guasto = 0; const a = $("#mp-avviso"); if (a) a.textContent = ""; map.getLayers().getArray().forEach((l) => { if (l instanceof ol.layer.Tile) l.getSource().refresh(); }); } aggiornaWms(); }));
   function aggiornaWms() {
     if (!map) return;
     const z = G.zoom(), av = $("#mp-avviso");
-    if (av && (z < ZMIN - 0.01 || !/^(⏳|Il servizio)/.test(av.textContent))) { av.classList.remove("errore"); av.textContent = z < ZMIN - 0.01 ? "Avvicinati per vedere le particelle" : ""; }
+    if (av && (z < ZMIN - 0.01 || !/Carico il catasto|^(Il servizio|Servizio|Senza internet)/.test(av.textContent))) { av.classList.remove("errore"); av.textContent = z < ZMIN - 0.01 ? "Avvicinati per vedere le particelle" : ""; }
     const L = Object.keys(STRATI).filter((k) => strati[k]).flatMap((k) => STRATI[k]); if (strati.part && ls.get("mappa_num", true)) L.push(...NUMERI);
     if (!img) {
       if (!ol.proj.get("EPSG:4258")) { const p = new ol.proj.Projection({ code: "EPSG:4258", units: "degrees", axisOrientation: "neu", extent: [-180, -90, 180, 90], global: true }); ol.proj.addProjection(p); ol.proj.addEquivalentProjections([ol.proj.get("EPSG:4326"), p]); ol.proj.addCoordinateTransforms(p, ol.proj.get("EPSG:3857"), (c) => ol.proj.fromLonLat(c), (c) => ol.proj.toLonLat(c)); }
@@ -165,12 +197,13 @@
         source: new ol.source.ImageWMS({ url: WMS, projection: "EPSG:4258", ratio: 1, serverType: "mapserver", params: { LAYERS: L.join(","), FORMAT: "image/png", TRANSPARENT: true, VERSION: "1.3.0", STYLES: "" } }) });
       // v455: indicatore di caricamento e di errore sul catasto (prima non si capiva se stava caricando o se il servizio non rispondeva)
       let inCorso = 0; const src = img.getSource(), av2 = () => $("#mp-avviso");
-      src.on("imageloadstart", () => { inCorso++; const a = av2(); if (a && G.zoom() >= ZMIN - 0.01) { a.classList.remove("errore"); a.textContent = "⏳ Carico il catasto dell'Agenzia delle Entrate…"; } });
-      src.on("imageloadend", () => { inCorso = Math.max(0, inCorso - 1); const a = av2(); if (a && !inCorso && /^⏳ Carico il catasto/.test(a.textContent)) a.textContent = ""; });
-      src.on("imageloaderror", () => { inCorso = Math.max(0, inCorso - 1); const a = av2(); if (a) { a.classList.add("errore"); a.textContent = "Il servizio del catasto non risponde o è lento: riprova tra poco (muovi un poco la mappa)."; } });
+      src.on("imageloadstart", () => { inCorso++; clearTimeout(tLento); tLento = setTimeout(() => { if (map && inCorso) segnaGuasto(); }, 12000); const a = av2(); if (a && G.zoom() >= ZMIN - 0.01) { a.classList.remove("errore"); a.textContent = "⏳ Carico il catasto dell'Agenzia delle Entrate…"; } });
+      src.on("imageloadend", () => { inCorso = Math.max(0, inCorso - 1); if (!inCorso) clearTimeout(tLento); if (guasto) { guasto = 0; const x = av2(); if (x) x.textContent = ""; if (map) { img.setVisible(Object.keys(STRATI).some((k) => strati[k])); disegnaTelefono(); } } const a = av2(); if (a && !inCorso && /Carico il catasto/.test(a.textContent)) a.textContent = ""; });
+      src.on("imageloaderror", () => { inCorso = Math.max(0, inCorso - 1); const a = av2(); if (a) { a.classList.add("errore"); a.textContent = "Il servizio del catasto non risponde o è lento: riprova tra poco (muovi un poco la mappa)."; } if (map) segnaGuasto(); });
       map.addLayer(img);
     } else img.getSource().updateParams({ LAYERS: L.join(",") });
-    img.setVisible(L.length > 0);
+    img.setVisible(L.length > 0 && navigator.onLine && !(senzaCatasto() && G.S.catTel && G.S.catTel.getSource().getFeatures().length));
+    disegnaTelefono();
   }
   // 🛰️ foto aerea e ⚠️ pericolosità frane/alluvioni: strati accesi e spenti dai bottoni
   function applicaStrati() {
@@ -210,10 +243,10 @@
   // pannello in basso: si chiude con ✕ (o col tasto indietro), si riduce con ▾ e si riduce da solo quando sposti la mappa
   // volo morbido verso un punto (rispetta «riduci movimento»)
   function vola(la, lo, z) { if (!map) return; const v = map.getView(), ridotto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; if (ridotto) return G.vai(la, lo, z); v.animate({ center: G.da(la, lo), zoom: z != null ? z : v.getZoom(), duration: 700 }); }
-  function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
+  function pannello(html, lungo) { const el = $("#mp-info"); if (!el) return; if (window.MappaDividi && !/data-mdv/.test(html || "")) window.MappaDividi.chiudi(); el.classList.remove("ridotto"); el.classList.toggle("lungo", !!lungo); el.scrollTop = 0; el.innerHTML = html ? `<div class="mp-info-bar"><button class="mini" data-mp="riduci" aria-label="Riduci o apri le informazioni">▾</button><button class="mini" data-mp="chiudi-info" aria-label="Chiudi le informazioni">✕</button></div>` + html : ""; el.hidden = !html; }
   function riduci(si) { const el = $("#mp-info"); if (!el || el.hidden) return; const r = si == null ? !el.classList.contains("ridotto") : si; el.classList.toggle("ridotto", r); const b = $("[data-mp=riduci]", el); if (b) b.textContent = r ? "▴" : "▾"; }
   // v453: «Indietro» e ✕ tolgono ANCHE la particella evidenziata (prima restava selezionata fino alla chiusura della mappa)
-  function deseleziona() { const c = !!(sel || ultimo); G.pulisci("sel"); G.pulisci("conf"); G.pulisci("ombra"); G.pulisci("omi"); sel = null; ultimo = null; omiL = null; return c; }
+  function deseleziona() { if (window.MappaDividi) window.MappaDividi.chiudi(); const c = !!(sel || ultimo); G.pulisci("sel"); G.pulisci("conf"); G.pulisci("ombra"); G.pulisci("omi"); sel = null; ultimo = null; omiL = null; return c; }
   function chiudiInfo() { const el = $("#mp-info"); if (!el || el.hidden) return false; deseleziona(); if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } pannello(""); return true; }
   // le «date vere» valgono solo per il punto dove sono state cercate: cambiando punto (o chiudendo la mappa) si tolgono
   function scordaDateVere() { DV.L = null; DV.punto = null; if (AN.anni) AN.anni = AN.anni.filter((x) => !x.vera); if (AN.scelto && AN.scelto.startsWith("dv")) { AN.scelto = ""; if (map) mettiAnno(); } }
@@ -238,7 +271,7 @@
         <small>Superficie grafica ≈ ${fmt(m.area)} m² · perimetro ≈ ${fmt(m.per)} m <i>(misura indicativa dalla mappa, non è la superficie catastale)</i></small>`;
       if (sub) h += `<small>ℹ️ Il subalterno è un'unità dentro il fabbricato: sulla mappa si vede la particella; il sub si verifica in visura o nell'elaborato planimetrico.</small>`;
     } else {
-      h += `<b>📍 ${esc(comune || "Punto scelto")}</b><small>${info.noIdx ? "Questo comune non è ancora pronto per riconoscere le particelle al tocco: leggi il numero sulla mappa. " + (info.chiesto === "ok" || info.chiesto === "già" ? "Ho chiesto di prepararlo: sarà pronto entro circa un'ora." : "") : "Qui non c'è una particella (strada, acqua o fuori mappa)."}</small>`;
+      h += `<b>📍 ${esc(comune || "Punto scelto")}</b><small>${info.noIdx && !navigator.onLine ? "Senza internet: il catasto di questo Comune non è salvato sul telefono. Con la rete, salva la «Zona senza internet»." : info.noIdx ? "Questo comune non è ancora pronto per riconoscere le particelle al tocco: leggi il numero sulla mappa. " + (info.chiesto === "ok" || info.chiesto === "già" ? "Ho chiesto di prepararlo: sarà pronto entro circa un'ora." : "") : "Qui non c'è una particella (strada, acqua o fuori mappa)."}</small>`;
     }
     h += `<div id="mp-piani"></div><div id="mp-omi"><small>⏳ Cerco la zona OMI…</small></div><div id="mp-ris"><small>⏳ Controllo frane e alluvioni…</small></div><div id="mp-punto"></div><div id="mp-app"></div><div class="mp-az"><button class="pop-btn" data-mp="scheda">🧭 Scheda completa: vincoli, rischi e fasce</button>`;
     if (P && P.length) {
@@ -247,7 +280,7 @@
       if (ctx.nuova) h += `<button class="pop-btn" data-mp="nuova">➕ Apri una pratica qui</button>`;
       h += `<button class="pop-btn sec" data-mp="copia">📋 Copia i dati</button>`;
     }
-    if (P && P.length) h += `<button class="pop-btn sec" data-mp="confini">👥 Confinanti e capacità del lotto</button>`;
+    if (P && P.length) h += `<button class="pop-btn sec" data-mp="confini">👥 Confinanti e capacità del lotto</button><button class="pop-btn sec" data-mp="dividi">📐 Dividi la particella</button>`;
     h += `<button class="pop-btn sec" data-mp="sole">☀️ Sole e fotovoltaico</button><button class="pop-btn sec" data-mp="ombre">🌗 Ombre e sole nelle ore del giorno</button>`;
     if (ctx.appunto) h += `<button class="pop-btn sec" data-mp="appunto">📝 Appunto qui</button>`;
     if (ctx.punto) h += `<button class="pop-btn${P && P.length ? " sec" : ""}" data-mp="punto">📌 Salva questo punto nella pratica</button>`;
@@ -265,7 +298,7 @@
     if (cod) {
       const Z = await zoneOmi(cod), z = Z.F.length ? zonaInPunto(Z, la, lo) : null, el = $("#mp-omi");
       if (!el || ultimo !== info) return;
-      if (!z) { el.innerHTML = `<small>Zona OMI: non trovata per questo punto.</small>`; return; }
+      if (!z) { el.innerHTML = `<small>${navigator.onLine ? "Zona OMI: non trovata per questo punto." : "Zona OMI e quotazioni: servono internet."}</small>`; return; }
       const zd = (Z.zon || []).find((x) => x.ZONA === z.zona) || {};
       info.omi = { zona: z.zona, nome: zd.DIZIONE || "", fascia: zd.FASCIA || "", sem: Z.sem };
       el.innerHTML = `<small>🏷️ Zona OMI <b>${esc(z.zona)}</b> ${esc(zd.DIZIONE || "")} · semestre ${esc(String(Z.sem).slice(0, 4))}/${esc(String(Z.sem).slice(4))} · ⏳ quotazioni…</small>`;
@@ -276,7 +309,7 @@
   }
 
   // ---------- estratto vettoriale (dati CC BY dell'indice: si può salvare come immagine) ----------
-  function estrattoSVG(info) {
+  function estrattoSVG(info, div) { // div = ipotesi di divisione: le due parti colorate al posto della particella
     const ix = idx[info.cod]; if (!ix || !info.P) return null;
     const S = info.P.reduce((a, p) => [Math.min(a[0], p.b[0]), Math.min(a[1], p.b[1]), Math.max(a[2], p.b[2]), Math.max(a[3], p.b[3])], [90, 180, -90, -180]);
     const la0 = (S[0] + S[2]) / 2, kx = 111320 * Math.cos((la0 * Math.PI) / 180), ky = 110540;
@@ -290,13 +323,13 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W + 90}" viewBox="0 0 ${W} ${W + 90}" font-family="Arial">
       <rect width="100%" height="100%" fill="#fff"/><g clip-path="url(#c)"><clipPath id="c"><rect width="${W}" height="${W}"/></clipPath>
       ${V.filter((p) => !info.P.includes(p)).map((p) => poly(p, 'fill="none" stroke="#64748b" stroke-width="1.2"')).join("")}
-      ${info.P.map((p) => poly(p, 'fill="#fed7aa" stroke="#ea580c" stroke-width="3"')).join("")}
-      ${V.filter((p) => !info.P.includes(p)).map((p) => lab(p, false)).join("")}${info.P.map((p) => lab(p, true)).join("")}</g>
+      ${div ? div.parti.map((x) => poly(x, `fill="${x.col}" fill-opacity=".35" stroke="${x.col}" stroke-width="3"`)).join("") : info.P.map((p) => poly(p, 'fill="#fed7aa" stroke="#ea580c" stroke-width="3"')).join("")}
+      ${V.filter((p) => !info.P.includes(p)).map((p) => lab(p, false)).join("")}${div ? div.parti.filter((x) => x.scritta).map((x) => `<text x="${X(x.c[1]).toFixed(0)}" y="${Y(x.c[0]).toFixed(0)}" font-size="19" font-weight="700" text-anchor="middle" fill="#0f172a" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(x.scritta)}</text>`).join("") : info.P.map((p) => lab(p, true)).join("")}</g>
       <rect x="0.5" y="0.5" width="${W - 1}" height="${W - 1}" fill="none" stroke="#0f172a"/>
       <g transform="translate(${W - 50},50)"><polygon points="0,-30 10,8 0,0 -10,8" fill="#0f172a"/><text y="26" text-anchor="middle" font-size="16" font-weight="700">N</text></g>
       <g transform="translate(20,${W - 24})"><rect width="${sw.toFixed(0)}" height="8" fill="#0f172a"/><text y="-6" font-size="13">${scala} m</text></g>
       <text x="16" y="${W + 30}" font-size="18" font-weight="700">${esc(info.comune || "")} – ${esc(nomeFoglio(info.P[0].fo))} – particella ${esc(info.P[0].num)}${info.sub ? " – sub " + esc(info.sub) : ""}</text>
-      <text x="16" y="${W + 54}" font-size="13">Superficie grafica ≈ ${fmt(info.area || 0)} m² (indicativa). Estratto non ufficiale, solo orientativo.</text>
+      <text x="16" y="${W + 54}" font-size="13">${div ? esc(div.testo) + ". Indicativa, non è un frazionamento." : `Superficie grafica ≈ ${fmt(info.area || 0)} m² (indicativa). Estratto non ufficiale, solo orientativo.`}</text>
       <text x="16" y="${W + 76}" font-size="12" fill="#475569">Fonte: Agenzia delle Entrate – cartografia catastale (CC BY 4.0), dati del ${esc(ix.d)} · elaborato il ${oggi}</text></svg>`;
   }
   function svgInPng(svg, scala = 2) { return new Promise((ok, ko) => { const im = new Image(), u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width * scala; c.height = im.height * scala; const g = c.getContext("2d"); g.scale(scala, scala); g.drawImage(im, 0, 0); URL.revokeObjectURL(u); c.toBlob((b) => ok({ blob: b, w: c.width, h: c.height }), "image/png"); }; im.onerror = ko; im.src = u; }); }
@@ -344,7 +377,7 @@
     if (ix) { const p = ix.P.find((p) => la >= p.b[0] && la <= p.b[2] && lo >= p.b[1] && lo <= p.b[3] && dentro([la, lo], p.pts)); if (p) P = ix.P.filter((q) => q.fo === p.fo && q.num === p.num); }
     if (P) evidenzia(P); else { G.pulisci("sel"); sel = null; }
     const info = { P, cod: c[1], comune: ix ? titolo(ix.n) : c[0], la, lo, noIdx: !ix };
-    if (!ix) info.chiesto = await chiediComune(c[1]);
+    if (!ix && navigator.onLine) info.chiesto = await chiediComune(c[1]);
     mostra(info); disegnaOmi();
   }
 
@@ -643,13 +676,13 @@
       <div class="mp-attr">Confini © ISTAT/openpolis (CC BY 4.0) · Carburanti © MIMIT (IODL 2.0) · Catasto e OMI © Agenzia delle Entrate (CC BY 4.0) · Frane e alluvioni © ISPRA IdroGEO · Mappa © OpenStreetMap · Satellite © Esri, Maxar · Foto storiche © Esri Wayback, Geoportale Nazionale (MASE) · Sentinel-2 © Copernicus</div>`;
     document.body.appendChild(el); MP.aperta = true;
     try { await caricaOL(); } catch (e) { $("#mp-map").innerHTML = `<p class="mp-msg">Non riesco a caricare la mappa: controlla la connessione.</p>`; return; }
-    G.S = {}; img = null; satL = null; risL = []; io = null; segui = false; stoL = null; AN.scelto = ""; AN.conf = false;
+    G.S = {}; guasto = 0; clearTimeout(tLento); img = null; satL = null; risL = []; io = null; segui = false; stoL = null; AN.scelto = ""; AN.conf = false;
     map = new ol.Map({ target: "mp-map", pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) /* v455: sul S25 (schermo 3,4×) l'immagine del catasto era di oltre 3 milioni di punti: ora un quarto, molto più veloce */, layers: [new ol.layer.Tile({ source: new ol.source.OSM({ attributions: [] }), zIndex: 0 })],
       view: new ol.View({ center: ol.proj.fromLonLat([12.5, 41.9]), zoom: 6, maxZoom: 21, constrainRotation: false, enableRotation: true }),
       controls: [new ol.control.Zoom(), new ol.control.Rotate({ autoHide: true, label: "⬆", tipLabel: "Riporta il nord in alto" }), new ol.control.ScaleLine({ units: "metric" })] });
     aggiornaWms(); applicaStrati(); if (window.MappaGis) window.MappaGis.applica(map, G);
-    map.on("moveend", aggiornaWms);
-    map.on("singleclick", (e) => { if (window.MappaGesti && window.MappaGesti.bloccato()) return; if (window.MappaCatasto && window.MappaCatasto.attivo()) return; const [la, lo] = G.a(e.coordinate); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
+    map.on("moveend", aggiornaWms); if (window.CatastoTel) setTimeout(() => { if (map && !document.hidden) CatastoTel.completa(); }, 5000);
+    map.on("singleclick", (e) => { if (window.MappaGesti && window.MappaGesti.bloccato()) return; if (window.MappaCatasto && window.MappaCatasto.attivo()) return; const [la, lo] = G.a(e.coordinate); if (window.MappaDividi && window.MappaDividi.attivo()) return window.MappaDividi.punto(la, lo); if (mis) return puntoMisura(la, lo); const ft = map.forEachFeatureAtPixel(e.pixel, (f) => (f.get("prat") || f.get("foto") || f.get("app") || f.get("carb") || f.get("ricar") ? f : null), { hitTolerance: 10 }); if (ft) return ft.get("carb") || ft.get("ricar") ? schedaTer(ft) : segnaposto(ft); tocco(la, lo); });
     map.on("pointerdrag", () => { riduci(true); if (segui) { segui = false; chipQui(); } });
     avviaGps(); disegnaPratiche(); disegnaFoto(); disegnaAppunti(); disegnaTerritorio();
     el.addEventListener("click", clic);
@@ -665,7 +698,7 @@
     else { const g = ls.get("mappa_vista", null); if (g) { G.vai(g[0], g[1], g[2]); map.getView().setRotation(g[3] || 0); } if (opz.gps !== false) dovSono(!!g); }
     map.on("moveend", () => { if (strati.confini) regioniVista(); if (!map) return; const c = G.centro(); ls.put("mappa_vista", [c[0], c[1], G.zoom(), map.getView().getRotation()]); });
   }
-  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; scordaDateVere(); cam = null; fermaGps(); if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
+  function chiudi() { const el = $("#mappa-sheet"); if (!el) return false; if (window.MappaDividi) window.MappaDividi.chiudi(); clearTimeout(tLento); clearTimeout(tRiprova); scordaDateVere(); cam = null; fermaGps(); if (map) { map.setTarget(null); map = null; } img = sel = omiL = null; mis = null; G.S = {}; el.remove(); MP.aperta = false; return true; }
   // 📍 posizione del telefono: puntino blu che segue mentre la mappa è aperta. Dallo Studio (e nelle pratiche
   // senza luogo) la mappa parte da qui; se il GPS non risponde resta l'ultimo punto guardato
   function avviaGps() {
@@ -740,16 +773,21 @@
     // tetto di spazio scelto in «Mappe senza internet»: si tolgono le immagini più vecchie
     const K = await c.keys(), troppe = K.length + U.length - conf.cap; if (troppe > 0) for (const k of K.slice(0, troppe)) await c.delete(k);
     for (let i = 0; i < U.length; i += 6) { await Promise.all(U.slice(i, i + 6).map((u) => fetch(u, { mode: "cors" }).then((r) => { if (r.ok) { ok++; return c.put(u, r); } }).catch(() => {}))); b.textContent = `⏳ ${Math.round(((i + 6) / U.length) * 100)}%`; }
-    b.disabled = false; b.textContent = ok ? "📥 Zona salvata ✓" : "📥 Non riuscito";
-    if (ok) { const Z = zoneOff(); Z.push({ id: "z" + Date.now().toString(36), box, z0, z1, n: ok, tot: U.length, d: Date.now(), det: conf.det }); ls.put("mappa_off_zone", Z.slice(-40)); }
-    msg(ok ? `Salvate ${ok} immagini del satellite: senza internet le vedi con «🛰️ Satellite». Le zone salvate si vedono e si tolgono da Altro → Mappe senza internet.` : "Non sono riuscito a salvare la zona: riprova con internet.");
+    // v461: insieme alle foto anche i confini delle particelle dei Comuni della zona
+    b.textContent = "⏳ Catasto…"; let cat = { ok: [], mancano: [], errore: true };
+    try { if (window.CatastoTel) { const m = [(la1 + la2) / 2, (lo1 + lo2) / 2]; const inZ = await CatastoTel.comuniIn(box); cat = await CatastoTel.salvaZona(box, inZ && inZ.length ? null : await comuneInPunto(m[0], m[1])); cat.ok.forEach(([, c]) => { if (!idx[c]) delete idx[c]; }); } } catch (x) { /* resta la foto */ }
+    for (const [, cod] of cat.mancano) chiediComune(cod);
+    b.disabled = false; b.textContent = ok || cat.ok.length ? "📥 Zona salvata ✓" : "📥 Non riuscito";
+    if (ok || cat.ok.length) { const Z = zoneOff(); Z.push({ id: "z" + Date.now().toString(36), box, z0, z1, n: ok, tot: U.length, d: Date.now(), det: conf.det, ...(cat.errore ? {} : { com: cat.ok.map((x) => x[1]), man: cat.mancano.map((x) => x[1]), tr: Date.now() }) }); ls.put("mappa_off_zone", Z.slice(-40)); }
+    const tCat = (cat.ok.length ? ` Salvato anche il catasto di ${cat.ok.map((x) => x[0]).join(", ")}: senza internet le particelle si vedono e si toccano.` : "") + (cat.mancano.length ? ` Il catasto di ${cat.mancano.map((x) => x[0]).join(", ")} non è ancora pronto: l'ho chiesto, risalva la zona tra un'ora.` : "") + (cat.errore ? " Una parte del catasto non si è scaricata: riprovo da solo quando riapri la mappa con la rete." : "");
+    msg(ok || cat.ok.length ? `Salvate ${ok} immagini del satellite: senza internet le vedi con «🛰️ Satellite».${tCat} Le zone salvate si vedono e si tolgono da Altro → Mappe senza internet.` : "Non sono riuscito a salvare la zona: riprova con internet.");
   }
   // toglie una zona, ma non le immagini che servono anche a un'altra zona salvata
   async function togliZonaOff(id) {
     const Z = zoneOff(), z = Z.find((x) => x.id === id); if (!z) return 0;
     const altre = new Set(Z.filter((x) => x.id !== id).flatMap((x) => urlsZona(x.box, x.z0, x.z1))), c = await caches.open("mappa-offline"); let n = 0;
     for (const u of urlsZona(z.box, z.z0, z.z1)) if (!altre.has(u) && await c.delete(u)) n++;
-    ls.put("mappa_off_zone", Z.filter((x) => x.id !== id)); return n;
+    const resta = zoneOff().filter((x) => x.id !== id); ls.put("mappa_off_zone", resta); if (window.CatastoTel) await CatastoTel.tieni(resta); return n;
   }
   // ---------- 📐 tavola di inquadramento (idea 3): territorio, dettaglio ed estratto catastale in una pagina ----------
   async function fotoSat(cla, clo, lato, W) {
@@ -830,6 +868,13 @@
       const sua = [...p.pts, p.pts[0]], lato = Math.max(latoSu(sua, mie), ...mie.map((L) => latoSu(L, [sua])));
       if (lato < 0.8) return; const f = fogDi(p.fo), k = `${f.sez}|${f.n}|${p.num}`, o = out.get(k); if (o) { o.lato = Math.max(o.lato, lato); o.P.push(p); } else out.set(k, { foglio: f.n, sez: f.sez, part: p.num, lato, P: [p] }); });
     return [...out.values()].sort((a, b) => b.lato - a.lato);
+  }
+  // ✂️ v461 dividi la particella (mappa-dividi.js): qui solo i ganci con la mappa
+  function dividi() {
+    if (!window.MappaDividi || !map || !ultimo || !ultimo.P || !ultimo.P.length) return false;
+    if (mis) { G.pulisci("mis"); mis = null; const ch = $("[data-mp=misura].chip"); if (ch) ch.classList.remove("on"); } G.pulisci("conf"); G.pulisci("ombra"); G.pulisci("sel");
+    return window.MappaDividi.avvia(ultimo, { G, pannello, msg, faldone: ctx.faldone || null, torna: (I) => { evidenzia(I.P); mostra(I); }, dentro: ((idx[ultimo.cod] || {}).P || []).filter((p) => ultimo.P.some((q) => q !== p && q.fo === p.fo && p.b[0] >= q.b[0] && p.b[1] >= q.b[1] && p.b[2] <= q.b[2] && p.b[3] <= q.b[3] && dentro(G.a(G.poligono(p.pts).getInteriorPoint().getCoordinates()), q.pts))).map((p) => p.num), risoluzione: () => { const c = G.centro(); return (map.getView().getResolution() || 1) * Math.cos((c[0] * Math.PI) / 180); },
+      schema: async (I, d) => { const svg = estrattoSVG(I, d); return svg ? svgInPng(svg) : null; } });
   }
   function mostraConfini(I) {
     let C = confinantiDi(I); G.pulisci("conf");
@@ -919,6 +964,7 @@
     if (az === "indietro-punto" && ultimo) { mostra(ultimo); return; }
     if (az === "riduci") { riduci(); return; }
     if (az === "confini" && ultimo) { mostraConfini(ultimo); return; }
+    if (az === "dividi") { dividi(); return; }
     if (az === "ombre" && ultimo) { mostraOmbre(ultimo); return; }
     if (az === "omb-tutto" && ultimo) { OMB.tutto = !OMB.tutto; mostraOmbre(ultimo); return; }
     if (az === "date-vere") { cercaDateVere(); return; }
@@ -1032,6 +1078,7 @@
   MP.indietro = () => chiudiInfo() || deseleziona() || chiudi();
   Object.assign(MP, { ridisegnaIo: () => disegnaIo(), _io: () => (G.S.io ? G.S.io.getSource().getFeatures().length : 0), deseleziona, particellaInPunto, centroParticella, comuneEsigla, localizza, indirizzoNelTesto, apri, chiudi, leggi, cerca, _tocco: (la, lo) => (mis ? puntoMisura(la, lo) : tocco(la, lo)), _sel: () => (G.S.sel ? G.S.sel.getSource().getFeatures().length : 0), _ruota: (r) => map && map.getView().setRotation(r), _vista: () => map && { z: G.zoom(), r: map.getView().getRotation(), wms: !!(img && img.getVisible()) }, _idx: idx, _indice: indice, _estrattoSVG: () => (ultimo ? estrattoSVG(ultimo) : null), _ultimo: () => ultimo, _spilli: () => (G.S.prat ? G.S.prat.getSource().getFeatures().length : 0), _spilliApp: () => (G.S.app ? G.S.app.getSource().getFeatures().length : 0) });
   MP.zoneOffline = { elenco: zoneOff, conf: OFFC, setConf: (c) => ls.put("mappa_off_conf", Object.assign(OFFC(), c)), togli: togliZonaOff, urls: urlsZona };
+  Object.assign(MP, { dividi, avviso: (t) => msg(t), _catTel: () => (G.S.catTel ? G.S.catTel.getSource().getFeatures().length : 0) });
   MP._map = () => map; MP._schedaTer = schedaTer; // per le prove automatiche
   window.Mappa = MP;
 })();

@@ -17,7 +17,7 @@
     { id: "mie", n: "I miei dati", k: ["prat", "foto"] }
   ];
   const ATTREZZI = [["misura", "Misura", "distanze e superfici toccando i punti"], ["cammina", "Rilievo camminando", "segna il confine mentre cammini"], ["giro", "Giro sopralluoghi", "le pratiche da visitare, con i percorsi"],
-    ["offline", "Zona senza internet", "scarica la mappa di una zona"], ["gis", "Fonti e file", "GPX, KML, GeoJSON, CSV, servizi WMS e WFS, percorsi su strada"]];
+    ["offline", "Zona senza internet", "satellite e particelle di una zona, sul telefono"], ["gis", "Fonti e file", "GPX, KML, GeoJSON, CSV, servizi WMS e WFS, percorsi su strada"]];
   const OPA0 = { cat: 0.9, sat: 1, ris: 0.55 };
   const classica = () => J("mappa_ui", "nuova") === "classica";
   const S = { aperto: "" };
@@ -59,7 +59,7 @@
     }).join("") + `<div class="mu-g"><b>Dove sono</b><div class="mu-r"><span>Cono di direzione (dove guarda il telefono)</span><button class="mu-sw${J("mappa_cono", true) ? " on" : ""}" role="switch" aria-checked="${J("mappa_cono", true)}" aria-label="Cono di direzione" data-mu-cono></button></div></div><div class="mu-g"><button class="mini" data-mu-reset>Resetta la mappa</button><small class="ass-nota">Spegne tutti gli strati, rimette trasparenze e numeri come all'inizio e riporta il nord in alto.</small></div>`;
   }
   function corpoAttrezzi() {
-    const nuovi = [...(window.MappaAttrezzi ? window.MappaAttrezzi.ATTREZZI : []), ...(window.MappaGesti ? window.MappaGesti.ATTREZZI : []), ...(window.MappaMia ? window.MappaMia.ATTREZZI : []), ...(window.MappaStrumenti ? window.MappaStrumenti.ATTREZZI : []), ...(window.MappaCatasto ? window.MappaCatasto.ATTREZZI : [])].map(([k, n, d]) => `<button class="mu-t" data-mu-fn="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("");
+    const nuovi = [...(window.MappaAttrezzi ? window.MappaAttrezzi.ATTREZZI : []), ...(window.MappaGesti ? window.MappaGesti.ATTREZZI : []), ...(window.MappaMia ? window.MappaMia.ATTREZZI : []), ...(window.MappaStrumenti ? window.MappaStrumenti.ATTREZZI : []), ...(window.MappaCatasto ? window.MappaCatasto.ATTREZZI : []), ...(window.MappaDividi ? window.MappaDividi.ATTREZZI : [])].map(([k, n, d]) => `<button class="mu-t" data-mu-fn="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("");
     const P = ATTREZZI.filter(([k]) => $(`#mappa-sheet [data-mp="${k}"]`)).map(([k, n, d]) => `<button class="mu-t" data-mu-az="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join("") + nuovi;
     const at = $("#mappa-sheet .mp-attr");
     return `<div class="mu-g mu-gr">${P}</div><div class="mu-g"><b>Da dove arrivano i dati</b><small class="ass-nota">${at ? esc(at.textContent) : ""}</small></div>
@@ -86,7 +86,7 @@
   const vociBarra = () => (window.MappaMia ? window.MappaMia.barra() : BARRA0);
   const nomeVoce = (k) => (window.MappaMia && window.MappaMia.VOCI[k]) || { strati: "Strati", attrezzi: "Attrezzi", qui: "Dove sono", misura: "Misura" }[k] || k;
   const barraHtml = () => vociBarra().map((k) => `<button class="mu-b" data-mu-b="${k}" aria-label="${nomeVoce(k)}">${svg(k)}<span>${nomeVoce(k)}</span></button>`).join("");
-  const chiamaFn = (k) => { for (const N of ["MappaAttrezzi", "MappaGesti", "MappaMia", "MappaStrumenti", "MappaCatasto"]) { const O = window[N]; if (O && typeof O[k] === "function") return O[k](); } };
+  const chiamaFn = (k) => { for (const N of ["MappaAttrezzi", "MappaGesti", "MappaMia", "MappaStrumenti", "MappaCatasto", "MappaDividi"]) { const O = window[N]; if (O && typeof O[k] === "function") return O[k](); } };
   function ricostruisci() {
     const bar = $("#mu-bar"); if (!bar) return; bar.innerHTML = barraHtml();
     const st = $("#mu-strip"); if (st) { const pos = J("mappa_striscia_pos", "alto"); st.classList.toggle("mu-pos-destra", pos === "destra"); st.classList.toggle("mu-pos-sinistra", pos === "sinistra"); }

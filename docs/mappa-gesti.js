@@ -99,6 +99,8 @@
     ["Disegna", "Scegli area, linea, rettangolo, cerchio, a mano o punto; «Modifica» sposta i vertici (si agganciano). Misura in diretta; «Manda» esporta in GeoJSON."],
     ["Particelle dell'area", "Avvicinati finché vedi le particelle, poi scarica quelle sullo schermo in GeoJSON, KML o CSV."],
     ["Coordinate da geometra", "Gauss-Boaga, UTM ETRF89/ED50 e MGRS del centro; oppure scrivi Est e Nord e vai al punto."],
+    ["Dividi la particella", "Tocca una particella e premi «Dividi la particella»: due tocchi mettono la linea, oppure scrivi quanti m² staccare. Le superfici si leggono subito; lo schema va nel Faldone o si manda."],
+    ["Catasto senza internet", "Salva la «Zona senza internet»: oltre al satellite restano sul telefono i confini delle particelle. Senza segnale si vedono e si toccano (non i fabbricati)."],
     ["Portami lì", "Apre Google Maps o Waze con la strada fino al centro della mappa (o al punto del tocco lungo)."],
     ["Traccia GPS", "Inizia a registrare, cammina, ferma: la traccia si salva e si manda in GPX."],
   ];

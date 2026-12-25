@@ -670,10 +670,10 @@ NON FATTI e perché: catalogo «gratuito» al posto del modello fisso Requesty (
 - DA CONTROLLARE dopo il 25/1/2027: riapertura dei dati aperti della Camera (votazioni, proposte, capigruppo fermi al 6/12). Possibile alternativa pubblica: `dati.camera.it/eli-dl-lab` (forma dei dati diversa, da adattare).
 - NON RISOLVIBILE da qui: pagine che bloccano i robot (albo di Caserta, portale sismica, GSE) o non rispondono (Castel Morrone, Casagiove, Vigili del Fuoco): non si aggirano.
 
-## 25/12 — 16 repo di mappe e catasto (valutati, in attesa della scelta di Francesco)
+## 25/12 — 16 repo di mappe e catasto (valutati; Francesco ha scelto A e B)
 Esiti uno per uno in `docs/registro-repo.json`: 12 scartati, 4 valutati (PMTiles, go-pmtiles, ol-ext, polygon-txt). Nessun codice copiato.
-- PROPOSTA A (consigliata): **catasto senza internet**. Oggi «Zona senza internet» salva solo il satellite e le particelle arrivano come immagini dal servizio AdE; i confini però sono già in `docs/data/catasto/*.json` (104 Comuni): salvare anche il Comune e disegnarli da lì quando manca il segnale. Nessuna libreria nuova.
-- PROPOSTA B: **dividi la particella**: linea di taglio con le due superfici in diretta, o «stacca X m²» (idea ol-ext; il taglio dei poligoni va scritto da noi). Indicativo, non sostituisce il frazionamento.
+- **FATTO v461** (da provare sul telefono) A: **catasto senza internet**. Oggi «Zona senza internet» salva solo il satellite e le particelle arrivano come immagini dal servizio AdE; i confini però sono già in `docs/data/catasto/*.json` (104 Comuni): salvare anche il Comune e disegnarli da lì quando manca il segnale. Nessuna libreria nuova.
+- **FATTO v461** (da provare sul telefono) B: **dividi la particella**: linea di taglio con le due superfici in diretta, o «stacca X m²» (idea ol-ext; il taglio dei poligoni va scritto da noi). Indicativo, non sostituisce il frazionamento.
 - PROPOSTA C: **Shapefile nella mappa** (.zip con shp/dbf/prj, per esempio strati di un PUC) ed elenco dei vertici in CSV/TXT (idea polygon-txt).
 - PROPOSTA D: **mirino per disegnare** col dito senza coprire il punto (idea ol-ext TouchCursor).
 - PIÙ AVANTI: mappa stradale offline della provincia con PMTiles + OpenLayers (lettore circa 20 KB, BSD-3; file preparato dal bot con go-pmtiles; citare OpenStreetMap). Corregge le voci 10 e 37 dell'11/12: ora libreria e licenza sono verificate. Da misurare il peso del file.
