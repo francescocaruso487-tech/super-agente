@@ -1,28 +1,28 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2026-12-26T06:00:37Z",
+  "ok_il": "2026-12-26T06:11:54Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-24T07:11:08Z",
   "falliti": 0
  },
  "governo": {
   "ok": true,
-  "ok_il": "2026-12-26T06:00:42Z",
+  "ok_il": "2026-12-26T06:12:00Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-22T17:27:15Z",
   "falliti": 0
  },
  "deputati": {
   "ok": true,
-  "ok_il": "2026-12-26T06:03:49Z",
+  "ok_il": "2026-12-26T06:16:00Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-24T11:37:05Z",
   "falliti": 0
  },
  "segretari": {
   "ok": true,
-  "ok_il": "2026-12-26T06:03:53Z",
+  "ok_il": "2026-12-26T06:16:06Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-10T08:55:36Z",
   "falliti": 0
@@ -31,7 +31,7 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2026-12-26T06:03:53Z",
+  "ultimo_tentativo": "2026-12-26T06:16:06Z",
   "falliti": 529,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
@@ -39,7 +39,7 @@
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2026-12-26T06:03:49Z",
+  "ultimo_tentativo": "2026-12-26T06:16:00Z",
   "falliti": 529,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
@@ -47,7 +47,7 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2026-12-26T06:03:53Z",
+  "ultimo_tentativo": "2026-12-26T06:16:06Z",
   "falliti": 529,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
@@ -56,6 +56,6 @@
   "ultimo_tentativo": "2026-12-17T08:14:01Z",
   "errore": null,
   "falliti": 0,
-  "ok_il": "2026-12-26T06:00:40Z"
+  "ok_il": "2026-12-26T06:11:55Z"
  }
 }
