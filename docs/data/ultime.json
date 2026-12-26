@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-26T15:48:52Z",
+ "aggiornato": "2026-12-26T15:59:40Z",
  "notizie": [
   {
    "id": "4f42a0e7e4da6152",
@@ -54,6 +54,28 @@
    "d": "2026-12-26",
    "uff": false,
    "l": "Caserta",
+   "dub": ""
+  },
+  {
+   "id": "be1248294b111966",
+   "t": "Leggi di più su: Adempimento dell'obbligazione tributaria",
+   "s": "",
+   "u": "https://www.fiscooggi.it/portale/glossario?parola=Adempimento dell'obbligazione tributaria",
+   "f": "Fisco Oggi (rivista Agenzia Entrate)",
+   "d": "2026-12-26",
+   "uff": true,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "a29bc644b39ac6f0",
+   "t": "Nuova norma ISO 9001:2026, la qualitÃ come leva di competitivitÃ e fiducia",
+   "s": "",
+   "u": "https://www.accredia.it/comunicazione/notizie/nuova-norma-iso-90012026-la-qualita-come-leva-di-competitivita-e-fiducia/",
+   "f": "Norme ISO e certificazioni (Italia)",
+   "d": "2026-12-26",
+   "uff": true,
+   "l": "",
    "dub": ""
   },
   {
@@ -189,6 +211,17 @@
    "dub": ""
   },
   {
+   "id": "d3d8065c1b9c55a8",
+   "t": "Versamento contributi previdenziali: modifiche dal 23 dicembre",
+   "s": "",
+   "u": "https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.12.versamento-contributi-previdenziali-modifiche-dal-23-dicembre.html",
+   "f": "INPS (prassi e messaggi)",
+   "d": "2026-12-26",
+   "uff": true,
+   "l": "",
+   "dub": ""
+  },
+  {
    "id": "8681a85131411c83",
    "t": "Video I nostri nuovi piani di servizio: EcoCare | Schneider...",
    "s": "",
@@ -288,11 +321,88 @@
    "dub": ""
   },
   {
-   "id": "d16818a58c0f9aac",
-   "t": "Comunicati Stampa COMUNICATO STAMPA: PRESIDENTE MARIO BRAGA «LA FORMAZIONE ARRIVI NELLE AZIENDE»",
+   "id": "55d9678c4522c1b5",
+   "t": "Riscossione dei canoni di locazione ed accettazione di eredità",
    "s": "",
-   "u": "https://www.peritiagrari.it/area-comunicazione/comunicati-stampa/1442-comunicato-stampa-presidente-mario-braga-«la-formazione-arrivi-nelle-aziende».html",
-   "f": "Periti Agrari",
+   "u": "https://www.confedilizia.it/riscossione-dei-canoni-di-locazione-ed-accettazione-di-eredita/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "ff1d04ed9d9bca46",
+   "t": "Confedilizia: dal 2027 il tasso di interesse legale sale al 3,4%",
+   "s": "",
+   "u": "https://www.confedilizia.it/confedilizia-dal-2027-il-tasso-di-interesse-legale-sale-al-34/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "053da2f0e76fb297",
+   "t": "Entro il 16 dicembre il versamento del saldo Imu 2026",
+   "s": "",
+   "u": "https://www.confedilizia.it/entro-il-16-dicembre-il-versamento-del-saldo-imu-2026/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "708bab8c425aa1e4",
+   "t": "Gli affitti nella manovra, articolo su ItaliaOggi",
+   "s": "",
+   "u": "https://www.confedilizia.it/gli-affitti-nella-manovra-articolo-su-italiaoggi/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": true,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "918b4979ee119d00",
+   "t": "Confedilizia a Palazzo Chigi: apprezzamento per la manovra, riconosciuto il ruolo della proprietà",
+   "s": "",
+   "u": "https://www.confedilizia.it/confedilizia-a-palazzo-chigi-apprezzamento-per-la-manovra-riconosciuto-il-ruolo-della-proprieta/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": true,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "36dbcbde968d4293",
+   "t": "Affordable Housing Act: a Bruxelles il confronto sulle politiche abitative europee",
+   "s": "",
+   "u": "https://www.confedilizia.it/oggi-a-bruxelles-il-confronto-sullaffordable-housing-act/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "8faeca1c4622d522",
+   "t": "Parliamo di… Condominio e procedure esecutive",
+   "s": "",
+   "u": "https://www.confedilizia.it/parliamo-di-condominio-e-procedure-esecutive/",
+   "f": "Confedilizia (proprietari)",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "2ee29b51b293a0ad",
+   "t": "Approfondimenti di temi trattati su Confedilizia notizie",
+   "s": "",
+   "u": "https://www.confedilizia.it/approfondimenti-di-temi-trattati-su-confedilizia-notizie/",
+   "f": "Confedilizia (proprietari)",
    "d": "2026-12-26",
    "uff": false,
    "l": "",
@@ -713,6 +823,17 @@
    "f": "Comune di Venezia.",
    "d": "2026-12-26",
    "uff": true,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "1f74853a0669128c",
+   "t": "Spid, un gestore chiude e le identità sono già revocate: chi deve rifarlo e quali gestori restano gratis",
+   "s": "Spid, un gestore chiude e le identità sono già revocate: chi deve rifarlo e quali gestori restano gratis Businessonline.it",
+   "u": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPa1ZxU3UyalRlZlUyamwyNXR4b0NMandyZTUtcjlmRWlmZDNEOW1fWGFjemZGS3c4cUhEV3p3Z2dmWUR2VzJneFZNdk9GaGJZWVY0LUlMX3RlMzd5NzFGZDBtZmZlXzgwcUY3Tm1CczRJR29iSmtzVmdxRWRyZVJvQkRwWHE1czhjVmxaQmY1S3NDd0lrNk9iNXFaYUNxZ0x2a2hCX0ZZRkZCZndLQ28wWFdKX3JmNUhyR0dsT19Xbmk3SVhSTWUyMi02REktc3pfeUlTTzlWWl82TVktWmZBYzlYdEZnc0RP?oc=5",
+   "f": "TeamSystem (software e novità normative)",
+   "d": "2026-12-26",
+   "uff": false,
    "l": "",
    "dub": ""
   },
@@ -1883,6 +2004,17 @@
    "dub": ""
   },
   {
+   "id": "9f0df14f45e39222",
+   "t": "Garage all'asta in Via Vincenzo Monti s.n.c, Robecchetto con Induno",
+   "s": "Garage all'asta in Via Vincenzo Monti s.n.c, Robecchetto con Induno Idealista",
+   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5JS1pjQTNtc1NwNWc1NTN1b3hJckNJR3MwUXZldnlvOWN0d3Iwem5kUHpjc3pZSUlwb1pBdWw4T2N2dEJERWktRG1CUk5TeWVEcUEwS2JR?oc=5",
+   "f": "Immobiliare.it e Idealista News",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
    "id": "ada7450b308d4284",
    "t": "Attacco informatico a Nexi: perché il furto dei CVV è rilevante",
    "s": "L'attacco informatico a Nexi ha coinvolto dati di carte relativi a circa 42 mila transazioni, anche i codici di sicurezza (CVV) in alcuni casi.",
@@ -2323,6 +2455,17 @@
    "dub": ""
   },
   {
+   "id": "66fcebe4dd74a384",
+   "t": "Meno provvedimenti, più parole: quanto pesa l’incertezza del diritto",
+   "s": "Meno provvedimenti, più parole: quanto pesa l’incertezza del diritto Cassa Forense News",
+   "u": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPVl83dzlHWDdxeVROcGRUMVZwdUpucGZ4QWVmbGhfSmxYM0tIR2hNVjlha1Z6Nnh0MnN6a01aRGwyLTh6U3NRX1lNdVBrVWJSZmNCdGdtMTRSeUE4VjlXRi1yZ19uTi14dlBKQlNZSUtrVmpjQVh5bFZhbmtyUEJRNVpqMmtMbndiVEQ5NzhBTEhwSGwyMWtCcGFjMWptekxmSGc?oc=5",
+   "f": "Cassa Forense",
+   "d": "2026-12-26",
+   "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
    "id": "357e5ffc8918f460",
    "t": "I creditori di mio marito possono pignorare la nostra casa comune?",
    "s": "In comunione legale il pignoramento colpisce l’intero bene ma il coniuge non debitore ha diritto alla metà del ricavato;",
@@ -2341,6 +2484,17 @@
    "f": "Ingenio",
    "d": "2026-12-26",
    "uff": false,
+   "l": "",
+   "dub": ""
+  },
+  {
+   "id": "a5d661a24b2d5745",
+   "t": "15 libri di architettura e ingegneria pubblicati nel 2026",
+   "s": "15 libri di architettura e ingegneria pubblicati nel 2026 Ingenio",
+   "u": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNaGlaWWNxRGlqY2VuUXN1LTVoQWZCREI2UXJNVWhNdlgwSGNyR0xmZVZmbkItcm9iUVQzd19zNjZFVjRxVnVFSnI4VlF3V3JLOWliQXI2Tm1aZ1k3QkVfS0tsVXNIUVN0R1pZSGV1YVRtdzg3QVZVZFFtYWtHOEE5cHFmTXNMZzVtTXBydkFSd2ZTYTUxbnI2ZHc0STJXNkJGOHh1bERRUXpKTERzSU5nVWEzcEt6UERnM3M0bw?oc=5",
+   "f": "Ingenio",
+   "d": "2026-12-26",
+   "uff": true,
    "l": "",
    "dub": ""
   },
@@ -2605,149 +2759,6 @@
    "f": "Bonus: Il Sole 24 Ore (casa e fisco)",
    "d": "2026-12-26",
    "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "f117414cf0b4fbe6",
-   "t": "Usufrutto e rendite, dal 2027 cambiano i coefficienti, cosa succede a donazioni e nuda proprietà",
-   "s": "Usufrutto e rendite, dal 2027 cambiano i coefficienti, cosa succede a donazioni e nuda proprietà Money.it",
-   "u": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQVG1jS20yVFp3dm5nek4taFU3S28zSXN3R1ZzaXlGcHV6MGJEeWpvY3o4S3BfS3IyLVJYSFRrVzEzNExVZUN1enB0bGFZRzRUY0FkczRmdlFRaHFUelotTVhQWVd3cmJVUHFEZFBqSWpaQmE0WEJUaWhmLXpGdzQ3U3ZxYXROWUJBYjJzMGc3VTV6cF9CaEZEVXpjYUdLbG5JeUJnUWN0RjNRdnBrMFl2akVvTURXUQ?oc=5",
-   "f": "Money.it: fisco e pensioni",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "3fb7b277231bf20a",
-   "t": "Educazione civica in diretta, pace, guerra e cittadinanza e intelligenza artificiale in classe: rivedi i due incontri del 2026/27",
-   "s": "Educazione civica in diretta, pace, guerra e cittadinanza e intelligenza artificiale in classe: rivedi i due incontri del 2026/27 Tecnica della Scuola",
-   "u": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOalEzQWE3RDNqWlVDWmJxNnhpN2V2TTVOejM5MW9aZ1Y4Z2pXN1k2eUVQcWFKaXJYQkxLTlg0NENMZF84LVNCVV9RY0V2SWc4cFlaNnYyRWxqeDh3VU5NVEdGSFQ4Zk8yU2YxcWcyTExnVk5UeVozdEdMemFuYW1aanQ2YTV4Y3hERmk3Um1EU0gyLVlCaVZPazFnblZPbGhUMFFvTGVjY2dfazgyZTRDaUhzUFJGVWMzd3NWbXhnMlJQSHRBYVd6UHBRU3daZVpTS0lxc1k3dTV2NV92R2lLTnJrSmlCcEg5QndwLXFfd3J0UQ?oc=5",
-   "f": "Orizzonte Scuola e Tecnica della Scuola",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "0e0c5e384df4d965",
-   "t": "Corso datore di lavoro : Corso di formazione per datore di cantiere nel settore edile: tutte le novità 0VHwbD",
-   "s": "Corso datore di lavoro : Corso di formazione per datore di cantiere nel settore edile: tutte le novità 0VHwbD P. M. I. Servizi S. R. L.",
-   "u": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQOTFFTGdjNl9PRlVjYjJVVTlETUo5M3lzNHhycnRmcmVoQ1V4SzlwbHhjQUt5RDRQVGtweU94MlJwbHBSNU8wRGpYTE5FanVIQmFXckdMQUJheXpZc3V6SEJDNlZMa0NyRDQwSFQ4ekhMUXk3QnhGdTRPNG9aV1FVa01najRDN3NTRy1ZYWNFb2NoZ2Y4S3dBTUhmV0FaZDA1bnhQVERhdnh3U0hTN3VvWThUMnl4UzY2STFJNXVhRmowd1AtdXNSVXJULUZWdGF5SXpjZDNxdTJOWHM?oc=5",
-   "f": "Conferenza Stato-Regioni: sicurezza e prevenzione",
-   "d": "2026-12-26",
-   "uff": true,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "72c7d3c0ca527310",
-   "t": "Terremoto in Indonesia oggi, scossa di magnitudo 5.5 sull'isola Sulawesi",
-   "s": "(Adnkronos) - Il suo epicentro si trovava a 201 chilometri (125 miglia) a nord della città di Palu, non sono segnalati vittime né danni",
-   "u": "https://www.adnkronos.com/internazionale/esteri/terremoto-indonesia-oggi-sulawesi_pXTXhucV8cy0MRjfaf3GS",
-   "f": "Adnkronos (edilizia e fisco)",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "0c114d2aa71629e6",
-   "t": "Chi paga la TARI in caso di affitto: il proprietario o l’inquilino?",
-   "s": "La TARI spetta all’inquilino che occupa l’immobile, non al proprietario: se quest’ultimo ha già pagato, l’inquilino non deve versarla di nuovo ma rischia la san",
-   "u": "https://www.laleggepertutti.it/791328_chi-paga-la-tari-in-caso-di-affitto-il-proprietario-o-linquilino",
-   "f": "La Legge per Tutti",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "83d5eb5231261234",
-   "t": "L'amministratore risponde dei maggiori oneri causati dal ritardo colposo nel recupero delle quote",
-   "s": "L'amministratore risponde dei maggiori oneri causati dal ritardo colposo nel recupero delle quote Condominio web",
-   "u": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPR1FUanBlamZva2JwRG9rQzlpcWFHaW5oVFlpNTFzbnRuRDVaSERNcnBnVmxhVzJJbmxNVlNRdXVvd0JFOFV6ZmMzcWRQRkZRdFpsQVAzUUIwdVN6TTF2QWkxbDdjRmk2cXNQeGRKd0htbWtRR3FLd21DdFVPZkJkNHFVcGlmVEQxdFpaemJ3Z0RmSmZ3cVhFbGx3b2hpTzg4SFVJdVl0YkVqZ1NCME9xZ05LYw?oc=5",
-   "f": "ANACI (amministratori di condominio)",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "decf179e13c970bc",
-   "t": "Locale all'asta in Via delle Rivare s.n.c, Mesola",
-   "s": "Locale all'asta in Via delle Rivare s.n.c, Mesola Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBwOWNtWEZqODB6ZnhsQVl0dUhJMHJRWllfOWszb09IYVhKUXBfTlpRTnRQRTlodS1LbU9RX21GRUtyd0RpWEtBT2VXYkMycnZPRm5HRFdn?oc=5",
-   "f": "Immobiliare.it e Idealista News",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "124408257be9225a",
-   "t": "Appartamento all'asta in Viale Generale Carlo Alberto Dalla Chiesa, 18, Pietragalla",
-   "s": "Appartamento all'asta in Viale Generale Carlo Alberto Dalla Chiesa, 18, Pietragalla Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9hRUdUNF9lNEZJYnZrWVo5alQxNUtDZmYxWHBqaXRIZGRBc0hfVjlHbGFaLXhJSTRSckhrWjdvX2d1RklNTjVEUlNvWlJZbmR6Y1FrYTFn?oc=5",
-   "f": "Immobiliare.it e Idealista News",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "ebca2f20d6d53f98",
-   "t": "Cantina all'asta in Via del Seminario, 13, Centro, Pescia",
-   "s": "Cantina all'asta in Via del Seminario, 13, Centro, Pescia Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE53eHQ3OGpvc0hwOVU5eTI5MUFwanNfU2R6RU5XTFp4N1poUW9TV1RrZ0FhRS1PMkF6cmJTNzdxdmloYmkwa3B5Ty1UWTY1eHVBeDlfamxB?oc=5",
-   "f": "Immobiliare.it e Idealista News",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "0d73e882901e3fee",
-   "t": "Locale all'asta in Via Giorgio La Pira, 99 b, Castel Maggiore",
-   "s": "Locale all'asta in Via Giorgio La Pira, 99 b, Castel Maggiore Idealista",
-   "u": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1IZTkwTUFORUQzeEZncHJvVUxKcnFIbUVzLUVkSjJmMzhGdVg2U0dwUVktZE44bDVuUzRUNEJIeU12VmM5LWFBbkdaam5lTXZyY2JRamFR?oc=5",
-   "f": "Immobiliare.it e Idealista News",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "56cb8a087fe60a20",
-   "t": "Nuovo Codice doganale UE novit e scadenze",
-   "s": "Dal Data Hub al regime Trust and Check: nuovi obblighi per le imprese, controlli doganali e novità per l’e-commerce",
-   "u": "https://www.fiscoetasse.com/approfondimenti/17593-nuovo-codice-doganale-ue-novita-e-scadenze.html",
-   "f": "Fisco e Tasse",
-   "d": "2026-12-26",
-   "uff": true,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "f9539ed78108a314",
-   "t": "Inps, interessi legali al 3,40% dal 1° gennaio 2027",
-   "s": "",
-   "u": "https://www.consulentidellavoro.it/home/storico-articoli/20105-inps-interessi-legali-al-3-40-dal-1-gennaio-2027",
-   "f": "Consulenti del Lavoro",
-   "d": "2026-12-26",
-   "uff": false,
-   "l": "",
-   "dub": ""
-  },
-  {
-   "id": "9b28e4800a415e60",
-   "t": "“InformaClienti”: le novità normative e di prassi di dicembre",
-   "s": "",
-   "u": "https://www.consulentidellavoro.it/siti-istituzionali/fs/informaclienti/20111-informaclienti-le-novita-normative-e-di-prassi-di-dicembre",
-   "f": "Consulenti del Lavoro",
-   "d": "2026-12-26",
-   "uff": true,
    "l": "",
    "dub": ""
   }
