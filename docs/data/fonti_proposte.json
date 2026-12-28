@@ -1,152 +1,6 @@
 {
- "aggiornato": "2026-12-22T12:03:04Z",
+ "aggiornato": "2026-12-28T13:40:13Z",
  "proposte": [
-  {
-   "dominio": "vaticannews.va",
-   "nome": "Vatican News",
-   "conteggio": 23,
-   "aree": [
-    "strutture"
-   ],
-   "esempi": [
-    "Il Papa: camminare insieme per far fiorire i deserti della città",
-    "Il Papa: i giuristi custodiscano norme capaci di limitare la forza e difendere i vulnerabili",
-    "“I Colori di Matteo”, dalla storia di una mamma un progetto di inclusione a Roma"
-   ],
-   "d": "2026-12-10"
-  },
-  {
-   "dominio": "portale.fnomceo.it",
-   "nome": "FNOMCeO",
-   "conteggio": 21,
-   "aree": [
-    "sanita"
-   ],
-   "esempi": [
-    "Titoli sanitari conseguiti nei Paesi terzi, soddisfazione di FNOMCeO e CAO nazionale per il documento approvato dalla XIV Commissione della Camera",
-    "Pubblicità sanitaria, FNOMCeO e CAO nazionale: “Le scelte di cura non siano condizionate da offerte e promozioni”",
-    "FNOMCeO, un vademecum per i giovani Medici e Odontoiatri"
-   ],
-   "d": "2026-12-10"
-  },
-  {
-   "dominio": "scuolainforma.news",
-   "nome": "Scuolainforma",
-   "conteggio": 15,
-   "aree": [
-    "formazione_cultura",
-    "legale"
-   ],
-   "esempi": [
-    "Contratto scuola 2025-2027, cosa cambierà per docenti e ATA? Le anticipazioni",
-    "CCNL Scuola 2025/27, le novità della bozza ARAN: gite pagate, part-time al 25% e nuove regole per supplenti e ATA",
-    "Rinnovo contratto scuola 2025-2027, Anief: \"le nostre priorità e richieste\""
-   ],
-   "d": "2026-12-10"
-  },
-  {
-   "dominio": "mondosanita.it",
-   "nome": "Mondosanità",
-   "conteggio": 14,
-   "aree": [
-    "strutture",
-    "sanita"
-   ],
-   "esempi": [
-    "Far viaggiare gli algoritmi, non i dati: Italia e Francia laboratorio della sanità europea",
-    "Come si lavano i denti i dentisti? Lo studio su 1.316 professionisti e le differenze nell’uso del fluoro",
-    "Polipi nasali, più sollievo con la chirurgia: perché i test del respiro raccontano un’altra storia"
-   ],
-   "d": "2026-12-10"
-  },
-  {
-   "dominio": "edilizia.com",
-   "nome": "Edilizia.com",
-   "conteggio": 14,
-   "aree": [
-    "bonus",
-    "cantiere"
-   ],
-   "esempi": [
-    "Patente a crediti: punti aggiuntivi, rinnovi e scadenze nei chiarimenti INL",
-    "Bonus ristrutturazione 2027: aliquote, lavori ammessi e requisiti",
-    "Bonus bagno 2027: lavori ammessi, aliquote e requisiti"
-   ],
-   "d": "2026-12-10"
-  },
-  {
-   "dominio": "mediasetinfinity.mediaset.it",
-   "nome": "Mediaset Infinity",
-   "conteggio": 26,
-   "aree": [
-    "strutture",
-    "energia"
-   ],
-   "esempi": [
-    "Drive Up: Volkswagen Golf e T-Roc si rinnovano, nuove motorizzazioni per restare al passo con i tempi Video",
-    "Drive Up: Volkswagen T-Roc hybrid, nuova motorizzazione e consumi contenuti Video",
-    "Drive Up: Volkswagen T-Roc R, accorgimenti estetici con un'anima dinamica Video"
-   ],
-   "d": "2026-12-16"
-  },
-  {
-   "dominio": "borsaitaliana.it",
-   "nome": "Borsa Italiana",
-   "conteggio": 25,
-   "aree": [
-    "strutture",
-    "energia"
-   ],
-   "esempi": [
-    "New York: nuovo spunto rialzista per T-Mobile US",
-    "New York: nuovo spunto rialzista per T-Mobile US",
-    "Borse europee in calo, pesano i timori sul settore AI"
-   ],
-   "d": "2026-12-16"
-  },
-  {
-   "dominio": "figc.it",
-   "nome": "FIGC",
-   "conteggio": 20,
-   "aree": [
-    "strutture"
-   ],
-   "esempi": [
-    "Carlo Antonio Galliera, il predestinato tra i pali: “Mentre gli altri palleggiavano, io mi tuffavo”",
-    "Sorteggiati i gironi dell’Europeo: Italia nel Gruppo A con Croazia, Svezia e Ungheria",
-    "Doppio test match con il Portogallo il 16 e 18 dicembre: i convocati di Giovanni Costantino"
-   ],
-   "d": "2026-12-16"
-  },
-  {
-   "dominio": "it.euronews.com",
-   "nome": "Euronews.com",
-   "conteggio": 20,
-   "aree": [
-    "strutture"
-   ],
-   "esempi": [
-    "Iea: nel 2027 la domanda globale di petrolio sotto i livelli del 2025",
-    "Euro in calo contro dollaro, sterlina e yen mentre i debiti pesano sull'Ue",
-    "Clima, i 10 Paesi rifugio secondo GCS: 9 sono in Europa"
-   ],
-   "d": "2026-12-16"
-  },
-  {
-   "dominio": "lanazione.it",
-   "nome": "La Nazione",
-   "conteggio": 17,
-   "aree": [
-    "sanita",
-    "formazione_cultura"
-   ],
-   "esempi": [
-    "Il cane di Tassignano trova casa. È esposto alla sezione archeologica",
-    "Sos medici di famiglia e di guardia: in Toscana oltre 400 posti scoperti",
-    "Sos medici di famiglia. Restano scoperti 43 posti in tutta la provincia"
-   ],
-   "d": "2026-12-16"
-  },
   {
    "dominio": "mutui.it",
    "nome": "Mutui.it",
@@ -359,6 +213,150 @@
     "Tassazione sostitutiva sui rinnovi contrattuali: ulteriori chiarimenti"
    ],
    "d": "2026-12-22"
+  },
+  {
+   "dominio": "news.pmiservizi.it",
+   "nome": "P. M. I. Servizi S. R. L.",
+   "conteggio": 32,
+   "aree": [
+    "sicurezza"
+   ],
+   "esempi": [
+    "Corso datore di lavoro : Il nuovo accordo Stato-Regioni e l'obbligo dei corsi di sicurezza Modulo Aggiuntivo Cantieri Edili 6 ore yQf9xx",
+    "Corso datore di lavoro : perito turistico Coordinamento delle misure di sicurezza nei cantieri: l'importanza della documentazione wbBds9",
+    "Obblighi formativi per i datori di lavoro: le nuove prospettive della formazione"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "mutuionline.it",
+   "nome": "MutuiOnline.it",
+   "conteggio": 13,
+   "aree": [
+    "immobiliare"
+   ],
+   "esempi": [
+    "Le 3 notizie sui mutui da non perdere a novembre 2026: tassi BCE, mutuo variabile e agevolazioni per i giovani",
+    "La FED alza i tassi: cosa succede alle rate dei mutui in Italia?",
+    "Mutui più cari dopo il rialzo BCE: fino a 32mila euro in meno con la stessa rata"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "ilgiornaledigitale.it",
+   "nome": "Il Giornale Digitale",
+   "conteggio": 13,
+   "aree": [
+    "digitale"
+   ],
+   "esempi": [
+    "Leapmotor T03 a 15.900 euro: offerta fino al 31 dicembre",
+    "Nuova Fiat Doblò 2027: come sarà il nuovo modello? Info e foto",
+    "Nuova Fiat Grizzly: ordini dal 5 gennaio, lancio ad aprile"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "supplychainitaly.it",
+   "nome": "Supply Chain Italy",
+   "conteggio": 12,
+   "aree": [
+    "trasporti"
+   ],
+   "esempi": [
+    "La logistica (+10,5%) spinge verso l’alto i prezzi dei servizi alle imprese (+5%) in Italia",
+    "Poste Italiane gestirà la logistica di Open Fiber dal 2027",
+    "Gwm sceglie la logistica di Arcese per i suoi ricambi"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "ilgiornaledellalogistica.it",
+   "nome": "Il Giornale della Logistica",
+   "conteggio": 11,
+   "aree": [
+    "trasporti"
+   ],
+   "esempi": [
+    "Logistica etica: da principio a modello industriale",
+    "Intervista a Marco Cantagallo, SCM e Procurement EMEA FITESA",
+    "DHL Global Forwarding e Sinotrans: intesa sulla project logistics"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "logisticamente.it",
+   "nome": "Logisticamente",
+   "conteggio": 11,
+   "aree": [
+    "trasporti"
+   ],
+   "esempi": [
+    "Global Summit Logistics &amp; Manufacturing 2026: oltre 3.000 incontri one-to-one",
+    "La logistica di Babbo Natale: come consegnare i regali senza magia?",
+    "Pizzoli investe in produzione, logistica e magazzini"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "mysolution.it",
+   "nome": "MySolution",
+   "conteggio": 10,
+   "aree": [
+    "dichiarazioni",
+    "immobiliare"
+   ],
+   "esempi": [
+    "Agenzia Entrate: Proroga disattivazione credenziali Sister al 31/07/2027",
+    "Regime forfetario 2027: pianificazione, rischi e novità fiscali",
+    "Tassazione incrementi retributivi: chiarimenti Agenzia Entrate 2026"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "ecnews.it",
+   "nome": "EC News",
+   "conteggio": 10,
+   "aree": [
+    "dichiarazioni",
+    "energia"
+   ],
+   "esempi": [
+    "Autoliquidazione INAIL: nuove aliquote bonus e scadenze per il 2027 - EC News - Area lavoro",
+    "Rassegna settimanale delle principali novità per i commercialisti | 23–29 novembre 2026 - EC News - Area fiscale",
+    "Rassegna settimanale delle principali novità per i commercialisti | 14 dicembre – 20 dicembre 2026"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "fiscomania.com",
+   "nome": "Fiscomania",
+   "conteggio": 10,
+   "aree": [
+    "dichiarazioni",
+    "bonus"
+   ],
+   "esempi": [
+    "Regime impatriati stesso datore: 3, 6 o 7 anni?",
+    "Liquidazione IVA di gruppo: garanzie, esoneri e sanzioni",
+    "Società estera come sostituto d’imposta in Italia: obblighi e facoltà"
+   ],
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "studiomadera.it",
+   "nome": "Studio Madera",
+   "conteggio": 9,
+   "aree": [
+    "immobiliare",
+    "bonus"
+   ],
+   "esempi": [
+    "Opere strutturali: interventi non soggetti al genio civile 2027 sismica",
+    "Obbligo aggiornamento catastale superbonus e bonus ordinari",
+    "Bonus mobili e elettrodomestici guida e novità 2027"
+   ],
+   "d": "2026-12-28"
   }
  ],
  "rifiutate": [],
@@ -516,6 +514,62 @@
    "id": "auto-comune-palermo",
    "come": "pubblica",
    "d": "2026-12-22"
+  },
+  {
+   "dominio": "comune.modena.it",
+   "nome": "Comune di Modena",
+   "id": "auto-comune-modena",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "patrimonioculturale.regione.emilia-romagna.it",
+   "nome": "Patrimonio Culturale Emilia Romagna",
+   "id": "auto-patrimonioculturale-regione-em",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "comune.quartu.ca.it",
+   "nome": "Comune di Quartu",
+   "id": "auto-comune-quartu-ca",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "comune.milano.it",
+   "nome": "Comune di Milano",
+   "id": "auto-comune-milano",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "regione.lombardia.it",
+   "nome": "Regione Lombardia",
+   "id": "auto-regione-lombardia",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "comune.rivadelgarda.tn.it",
+   "nome": "Comune di Riva del Garda",
+   "id": "auto-comune-rivadelgarda-tn",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "comune.monza.it",
+   "nome": "Comune di Monza",
+   "id": "auto-comune-monza",
+   "come": "pubblica",
+   "d": "2026-12-28"
+  },
+  {
+   "dominio": "comune.mirano.ve.it",
+   "nome": "Comune di Mirano",
+   "id": "auto-comune-mirano-ve",
+   "come": "pubblica",
+   "d": "2026-12-28"
   }
  ]
 }

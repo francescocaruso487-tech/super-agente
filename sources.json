@@ -9546,6 +9546,156 @@
       "filtra": true,
       "auto": "pubblica",
       "aggiunta": "2026-12-22"
+    },
+    {
+      "id": "auto-comune-modena",
+      "nome": "Comune di Modena",
+      "tipo": "ente",
+      "home": "https://comune.modena.it/",
+      "aree": [
+        "formazione_cultura",
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.modena.it",
+        "site:comune.modena.it nuovi",
+        "site:comune.modena.it makeitmodena"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-patrimonioculturale-regione-em",
+      "nome": "Patrimonio Culturale Emilia Romagna",
+      "tipo": "ente",
+      "home": "https://patrimonioculturale.regione.emilia-romagna.it/",
+      "aree": [
+        "formazione_cultura"
+      ],
+      "gnews": [
+        "site:patrimonioculturale.regione.emilia-romagna.it",
+        "site:patrimonioculturale.regione.emilia-romagna.it biblioteca",
+        "site:patrimonioculturale.regione.emilia-romagna.it lettura"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-comune-quartu-ca",
+      "nome": "Comune di Quartu",
+      "tipo": "ente",
+      "home": "https://comune.quartu.ca.it/",
+      "aree": [
+        "formazione_cultura",
+        "strutture"
+      ],
+      "gnews": [
+        "site:comune.quartu.ca.it",
+        "site:comune.quartu.ca.it complimenti",
+        "site:comune.quartu.ca.it sindaco"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-comune-milano",
+      "nome": "Comune di Milano",
+      "tipo": "ente",
+      "home": "https://comune.milano.it/",
+      "aree": [
+        "strutture",
+        "energia"
+      ],
+      "gnews": [
+        "site:comune.milano.it",
+        "site:comune.milano.it intitolazioni",
+        "site:comune.milano.it dedicati"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-regione-lombardia",
+      "nome": "Regione Lombardia",
+      "tipo": "ente",
+      "home": "https://regione.lombardia.it/",
+      "aree": [
+        "energia",
+        "formazione_cultura"
+      ],
+      "gnews": [
+        "site:regione.lombardia.it",
+        "site:regione.lombardia.it bando",
+        "site:regione.lombardia.it riconoscilo"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-comune-rivadelgarda-tn",
+      "nome": "Comune di Riva del Garda",
+      "tipo": "ente",
+      "home": "https://comune.rivadelgarda.tn.it/",
+      "aree": [
+        "formazione_cultura"
+      ],
+      "gnews": [
+        "site:comune.rivadelgarda.tn.it",
+        "site:comune.rivadelgarda.tn.it notizie",
+        "site:comune.rivadelgarda.tn.it novità"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-comune-monza",
+      "nome": "Comune di Monza",
+      "tipo": "ente",
+      "home": "https://comune.monza.it/",
+      "aree": [
+        "strutture",
+        "formazione_cultura"
+      ],
+      "gnews": [
+        "site:comune.monza.it",
+        "site:comune.monza.it uffici",
+        "site:comune.monza.it servizi"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
+    },
+    {
+      "id": "auto-comune-mirano-ve",
+      "nome": "Comune di Mirano",
+      "tipo": "ente",
+      "home": "https://comune.mirano.ve.it/",
+      "aree": [
+        "formazione_cultura",
+        "energia"
+      ],
+      "gnews": [
+        "site:comune.mirano.ve.it",
+        "site:comune.mirano.ve.it gioco",
+        "site:comune.mirano.ve.it cantoni"
+      ],
+      "gnews_when": "30d",
+      "filtra": true,
+      "auto": "pubblica",
+      "aggiunta": "2026-12-28"
     }
   ]
 }
