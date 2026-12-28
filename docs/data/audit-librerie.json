@@ -1,5 +1,5 @@
 {
- "data": "2026-12-21T16:53:24Z",
+ "data": "2026-12-28T17:52:26Z",
  "errore": "",
  "pdf_senza_difesa": [],
  "librerie": [
@@ -41,33 +41,29 @@
   },
   {
    "nota": "",
-   "nome": "proj4 (coordinate)",
-   "npm": "proj4",
-   "versione": "2.23.0",
-   "ultima": "2.23.0",
+   "nome": "svg-to-pdfkit (disegni nei PDF)",
+   "npm": "svg-to-pdfkit",
+   "versione": "0.1.8",
+   "ultima": "0.1.8",
    "vulnerabilita": [],
    "indietro": false
   },
   {
-   "nota": "Le correzioni (0.19.3 e successive) esistono solo sul sito di SheetJS, non su npm. Rischio solo con un file Excel costruito ad arte: i file si leggono sul telefono e non vanno online.",
+   "nota": "",
+   "nome": "proj4 (coordinate)",
+   "npm": "proj4",
+   "versione": "2.23.0",
+   "ultima": "2.23.1",
+   "vulnerabilita": [],
+   "indietro": true
+  },
+  {
+   "nota": "Dalla v460 è la 0.20.3 presa dal sito ufficiale di SheetJS (cdn.sheetjs.com): le due falle della 0.18.5 non ci sono più. Su npm la libreria è ferma alla 0.18.5: le versioni nuove si guardano solo sul sito.",
    "nome": "SheetJS (Excel)",
    "npm": "xlsx",
-   "versione": "0.18.5",
+   "versione": "0.20.3",
    "ultima": "0.18.5",
-   "vulnerabilita": [
-    {
-     "titolo": "Prototype Pollution in sheetJS",
-     "gravita": "high",
-     "versioni": "<0.19.3",
-     "link": "https://github.com/advisories/GHSA-4r6h-8v6p-xvw6"
-    },
-    {
-     "titolo": "SheetJS Regular Expression Denial of Service (ReDoS)",
-     "gravita": "high",
-     "versioni": "<0.20.2",
-     "link": "https://github.com/advisories/GHSA-5pgg-2g8v-p4x9"
-    }
-   ],
+   "vulnerabilita": [],
    "indietro": false
   },
   {
@@ -110,7 +106,7 @@
    "nota": "",
    "nome": "Tesseract (lettura scansioni)",
    "npm": "tesseract.js",
-   "versione": null,
+   "versione": "7.0.0",
    "ultima": "7.0.0",
    "vulnerabilita": [],
    "indietro": false
@@ -121,6 +117,114 @@
    "npm": "web-ifc",
    "versione": "0.0.81",
    "ultima": "0.0.81",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: android",
+   "npm": "@capacitor/android",
+   "versione": "9.2.0",
+   "ultima": "9.2.1",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: app",
+   "npm": "@capacitor/app",
+   "versione": "9.0.0",
+   "ultima": "9.0.3",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: browser",
+   "npm": "@capacitor/browser",
+   "versione": "9.0.0",
+   "ultima": "9.0.3",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: cli",
+   "npm": "@capacitor/cli",
+   "versione": "9.2.0",
+   "ultima": "9.2.1",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: core",
+   "npm": "@capacitor/core",
+   "versione": "9.2.0",
+   "ultima": "9.2.1",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: filesystem",
+   "npm": "@capacitor/filesystem",
+   "versione": "9.0.0",
+   "ultima": "9.0.0",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: local-notifications",
+   "npm": "@capacitor/local-notifications",
+   "versione": "9.0.0",
+   "ultima": "9.0.1",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: preferences",
+   "npm": "@capacitor/preferences",
+   "versione": "9.0.2",
+   "ultima": "9.0.3",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: share",
+   "npm": "@capacitor/share",
+   "versione": "9.0.2",
+   "ultima": "9.0.3",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: file-picker",
+   "npm": "@capawesome/capacitor-file-picker",
+   "versione": "9.0.0",
+   "ultima": "9.0.0",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: share-target",
+   "npm": "@capgo/capacitor-share-target",
+   "versione": "9.0.0",
+   "ultima": "9.0.0",
+   "vulnerabilita": [],
+   "indietro": false
+  },
+  {
+   "nota": "Dentro l'app Android: si aggiorna quando si costruisce un APK nuovo.",
+   "nome": "App Android: speech-recognition",
+   "npm": "@capgo/capacitor-speech-recognition",
+   "versione": "9.0.1",
+   "ultima": "9.0.1",
    "vulnerabilita": [],
    "indietro": false
   }
