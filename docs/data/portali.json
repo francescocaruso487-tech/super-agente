@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-22T17:36:12+00:00",
+ "aggiornato": "2026-12-28T14:48:42+00:00",
  "punto_di_prova": [
   41.0742,
   14.3328
@@ -12,7 +12,7 @@
    "ok": true,
    "cors": false,
    "stato": 200,
-   "ms": 1013,
+   "ms": 1122,
    "nota": "",
    "campione": "<?xml version='1.0' encoding=\"UTF-8\" standalone=\"no\" ?> <WMS_Capabilities version=\"1.3.0\" xmlns=\"http://www.opengis.net/wms\" xmlns:sld=\"http://www.opengis.net/sld\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:ms=\"http://mapserver.gis.umn.edu/mapserver\" xmlns:inspire_common=\"http://inspire.ec.europa.eu/schemas/common/1.0\" xmlns:inspire_vs=\"http://inspire.ec.europa.eu/schemas/inspire_vs/1.0\" xsi:schemaLocation=\"http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_cap"
   },
@@ -23,7 +23,7 @@
    "ok": true,
    "cors": true,
    "stato": 200,
-   "ms": 1432,
+   "ms": 937,
    "nota": "",
    "campione": "[{\"SEMESTRE\":\"20261\"},{\"SEMESTRE\":\"20252\"},{\"SEMESTRE\":\"20251\"},{\"SEMESTRE\":\"20242\"},{\"SEMESTRE\":\"20241\"},{\"SEMESTRE\":\"20232\"},{\"SEMESTRE\":\"20231\"},{\"SEMESTRE\":\"20222\"},{\"SEMESTRE\":\"20221\"},{\"SEMESTRE\":\"20212\"},{\"SEMESTRE\":\"20211\"},{\"SEMESTRE\":\"20202\"},{\"SEMESTRE\":\"20201\"},{\"SEMESTRE\":\"20192\"},{\"SEMESTRE\":\"20191\"},{\"SEMESTRE\":\"20182\"},{\"SEMESTRE\":\"20181\"},{\"SEMESTRE\":\"20172\"},{\"SEMESTRE\":\"20171\"},{\"SEMESTRE\":\"20162\"},{\"SEMESTRE\":\"20161\"}]"
   },
@@ -34,7 +34,7 @@
    "ok": false,
    "cors": true,
    "stato": 200,
-   "ms": 1122,
+   "ms": 980,
    "nota": "",
    "campione": "{\"results\":[]}"
   },
@@ -43,11 +43,10 @@
    "nome": "ISPRA – pericolosità idraulica",
    "url": "https://sinacloud.isprambiente.it/arcgisina/rest/services/Alluvioni/Aree_pericolosita_idraulica_/MapServer/identify",
    "ok": false,
-   "cors": true,
-   "stato": 200,
-   "ms": 914,
-   "nota": "",
-   "campione": "{\"results\":[]}"
+   "cors": false,
+   "stato": null,
+   "ms": null,
+   "nota": "HTTPSConnectionPool(host='sinacloud.isprambiente.it', port=443): Read timed out. (read timeout=40)"
   },
   {
    "id": "regione",
@@ -56,9 +55,9 @@
    "ok": true,
    "cors": true,
    "stato": 200,
-   "ms": 1017,
+   "ms": 1326,
    "nota": "",
-   "campione": "{\"results\":[{\"layerId\":1,\"layerName\":\"Confini Regione (ISTAT 2024)\",\"displayFieldName\":\"DEN_REG\",\"value\":\"Campania\",\"attributes\":{\"objectid\":\"1\",\"Shape\":\"Polygon\",\"COD_RIP\":\"4\",\"COD_REG\":\"15\",\"DEN_REG\":\"Campania\",\"Shape_Leng\":\"1146956,91918\",\"Shape_Length\":\"1146956,919181\",\"Shape_Area\":\"13675693350,851812\"}},{\"layerId\":3,\"layerName\":\"ASL Campania\",\"displayFieldName\":\"asl\",\"value\":\"CE 1\",\"attributes\":{\"OBJECTID\":\"4\",\"Shape\":\"Polygon\",\"gid\":\"4\",\"asl\":\"CE 1\",\"shape_leng\":\"362014,988861\",\"Shape_Length\":\"362014,988861\",\"Shape_Area\":\"1623540058,686585\"}},{\"layerId\":5,\"layerName\":\"Carta dell'uso agri"
+   "campione": "{\"results\":[{\"layerId\":1,\"layerName\":\"Confini Regione (ISTAT 2024)\",\"displayFieldName\":\"DEN_REG\",\"value\":\"Campania\",\"attributes\":{\"objectid\":\"1\",\"Shape\":\"Polygon\",\"COD_RIP\":\"4\",\"COD_REG\":\"15\",\"DEN_REG\":\"Campania\",\"Shape_Leng\":\"1146956.91918\",\"Shape_Length\":\"1146956.919181\",\"Shape_Area\":\"13675693350.851812\"}},{\"layerId\":3,\"layerName\":\"ASL Campania\",\"displayFieldName\":\"asl\",\"value\":\"CE 1\",\"attributes\":{\"OBJECTID\":\"4\",\"Shape\":\"Polygon\",\"gid\":\"4\",\"asl\":\"CE 1\",\"shape_leng\":\"362014.988861\",\"Shape_Length\":\"362014.988861\",\"Shape_Area\":\"1623540058.686585\"}},{\"layerId\":5,\"layerName\":\"Carta dell'uso agri"
   },
   {
    "id": "regione_ctr",
@@ -67,7 +66,7 @@
    "ok": true,
    "cors": true,
    "stato": 200,
-   "ms": 759,
+   "ms": 873,
    "nota": "",
    "campione": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <WMS_Capabilities version=\"1.3.0\" xmlns=\"http://www.opengis.net/wms\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:esri_wms=\"http://www.esri.com/wms\" xsi:schemaLocation=\"http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://www.esri.com/wms https://geomaps.regione.campania.it/federated/services/Amministrativo/CTR2020/MapServer/WMSServer?version=1.3.0%26service=WMS%26request=GetSchemaExtension\"> <Service> <Name><![CDATA[WMS]]></Name> <Title><![CDATA[CTR 2020 Regione Campania]]></Title>"
   },
@@ -78,7 +77,7 @@
    "ok": true,
    "cors": true,
    "stato": 200,
-   "ms": 1093,
+   "ms": 1453,
    "nota": "",
    "campione": "{\"displayFieldName\":\"id\",\"fieldAliases\":{\"ag\":\"ag\",\"lat\":\"lat\",\"lon\":\"lon\"},\"fields\":[{\"name\":\"ag\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"ag\"},{\"name\":\"lat\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lat\"},{\"name\":\"lon\",\"type\":\"esriFieldTypeDouble\",\"alias\":\"lon\"}],\"features\":[{\"attributes\":{\"ag\":0.12989999999999999,\"lat\":41.126300000000001,\"lon\":14.3285}},{\"attributes\":{\"ag\":0.12540000000000001,\"lat\":41.106400000000001,\"lon\":14.301600000000001}},{\"attributes\":{\"ag\":0.12939999999999999,\"lat\":41.106200000000001,\"lon\":14.3283}},{\"attributes\":{\"ag\":0.13350000000000001,\"lat\":41.106000000000002,\"lon\":14.3"
   },
@@ -89,7 +88,7 @@
    "ok": false,
    "cors": true,
    "stato": 200,
-   "ms": 106,
+   "ms": 143,
    "nota": "",
    "campione": "{\"elevation\":[78.0]}"
   },
@@ -97,22 +96,23 @@
    "id": "osm2",
    "nome": "OpenStreetMap – Overpass di riserva",
    "url": "https://overpass.private.coffee/api/interpreter",
-   "ok": true,
+   "ok": false,
    "cors": true,
-   "stato": 200,
-   "ms": 1575,
+   "stato": 504,
+   "ms": 1114,
    "nota": "",
-   "campione": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\" lang=\"en\"/> <title>OSM3S Response</title> </head> <body> <p>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</p> <p><strong style=\"color:#FF0000\">Error</strong>: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Uni"
+   "campione": "<?xml version=\"1.0\" encoding=\"UTF-8\"?> <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\"> <html xmlns=\"http://www.w3.org/1999/xhtml\" xml:lang=\"en\" lang=\"en\"> <head> <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\" lang=\"en\"/> <title>OSM3S Response</title> </head> <body> <p>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</p> <p><strong style=\"color:#FF0000\">Error</strong>: runtime error: The server is probably too busy to handle your request. Please wait"
   },
   {
    "id": "osm",
    "nome": "OpenStreetMap – Overpass (fiumi, cimiteri, ferrovie, strade)",
    "url": "https://overpass-api.de/api/interpreter",
-   "ok": false,
-   "cors": false,
-   "stato": null,
-   "ms": null,
-   "nota": "HTTPSConnectionPool(host='overpass-api.de', port=443): Read timed out. (read timeout=40)"
+   "ok": true,
+   "cors": true,
+   "stato": 200,
+   "ms": 774,
+   "nota": "",
+   "campione": "{ \"version\": 0.6, \"generator\": \"Overpass API via overpass-rust v.0.3.7\", \"osm3s\": { \"timestamp_osm_base\": \"2026-12-28T14:47:07Z\", \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\" }, \"elements\": [ ] } "
   },
   {
    "id": "pvgis",
@@ -121,7 +121,7 @@
    "ok": true,
    "cors": false,
    "stato": 200,
-   "ms": 1557,
+   "ms": 1376,
    "nota": "",
    "campione": "<!DOCTYPE html> <html lang=\"en\" dir=\"ltr\" prefix=\"og: https://ogp.me/ns#\"> <head> <meta charset=\"utf-8\" /> <meta name=\"description\" content=\"This service is temporarily unavailable until 4 January.\" /> <meta name=\"keywords\" content=\"applied sciences\" /> <link rel=\"canonical\" href=\"https://joint-research-centre.ec.europa.eu/temporary-unavailability-services_en\" /> <meta name=\"robots\" content=\"noindex, nofollow\" /> <meta property=\"og:determiner\" content=\"auto\" /> <meta property=\"og:site_name\" content=\"Joint Research Centre\" /> <meta property=\"og:type\" content=\"website\" /> <meta property=\"o"
   },
@@ -132,7 +132,7 @@
    "ok": true,
    "cors": true,
    "stato": 200,
-   "ms": 138,
+   "ms": 243,
    "nota": "",
    "campione": "{ \"12718\": { \"itemID\": \"b98f2696e07a47f19695e3c57eded357\", \"itemTitle\": \"World Imagery (Wayback 2026-12-17)\", \"itemURL\": \"https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/{level}/{row}/{col}\", \"metadataLayerUrl\": \"https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer\", \"metadataLayerItemID\": \"ed91bbd76baa4adb96c7c2d0429e9fc4\", \"layerIdentifier\": \"WB_2026_R12\" }, \"3692\": { \"itemID\": \"83b1b21c156f4c62a6dc0d9"
   },
@@ -143,9 +143,9 @@
    "ok": true,
    "cors": true,
    "stato": 200,
-   "ms": 462,
+   "ms": 495,
    "nota": "",
-   "campione": "{\"place_id\":80128181,\"licence\":\"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright\",\"osm_type\":\"relation\",\"osm_id\":41056,\"lat\":\"41.0720517\",\"lon\":\"14.3312907\",\"class\":\"boundary\",\"type\":\"administrative\",\"place_rank\":16,\"importance\":0.6040489298506678,\"addresstype\":\"city\",\"name\":\"Caserta\",\"display_name\":\"Caserta, Campania, Italia\",\"address\":{\"city\":\"Caserta\",\"county\":\"Caserta\",\"ISO3166-2-lvl6\":\"IT-CE\",\"state\":\"Campania\",\"ISO3166-2-lvl4\":\"IT-72\",\"country\":\"Italia\",\"country_code\":\"it\"},\"boundingbox\":[\"41.0433004\",\"41.1324725\",\"14.2786202\",\"14.4347421\"]}"
+   "campione": "{\"place_id\":80664628,\"licence\":\"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright\",\"osm_type\":\"relation\",\"osm_id\":41056,\"lat\":\"41.0720517\",\"lon\":\"14.3312907\",\"class\":\"boundary\",\"type\":\"administrative\",\"place_rank\":16,\"importance\":0.6040489298506678,\"addresstype\":\"city\",\"name\":\"Caserta\",\"display_name\":\"Caserta, Campania, Italia\",\"address\":{\"city\":\"Caserta\",\"county\":\"Caserta\",\"ISO3166-2-lvl6\":\"IT-CE\",\"state\":\"Campania\",\"ISO3166-2-lvl4\":\"IT-72\",\"country\":\"Italia\",\"country_code\":\"it\"},\"boundingbox\":[\"41.0433004\",\"41.1324725\",\"14.2786202\",\"14.4347421\"]}"
   },
   {
    "id": "sitap_https",
