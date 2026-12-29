@@ -1,5 +1,5 @@
 {
-"aggiornato": "2026-12-28T14:54:19Z",
+"aggiornato": "2026-12-29T14:01:50Z",
 "errori": 2,
 "voci": [
 {
@@ -97,30 +97,31 @@
 },
 {
 "fonte": "npm",
-"nome": "hyparquet",
-"url": "https://www.npmjs.com/package/hyparquet",
-"descr": "Parquet file parser for JavaScript",
-"stelle": 1819,
+"nome": "unpdf",
+"url": "https://www.npmjs.com/package/unpdf",
+"descr": "PDF extraction and rendering across all JavaScript runtimes",
+"stelle": 6319,
 "licenza": "MIT",
-"agg": "2026-12-21",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
 "aree": [
-"BIM e 3D"
+"PDF, documenti e ricerca"
 ],
-"nuovo": true,
+"nuovo": false,
 "salute": 100,
-"utile": 55,
+"utile": 63,
 "perche": [
-"gira nel browser, come l'app"
+"gira nel browser, come l'app",
+"riguarda PDF"
 ],
-"voto": 71,
+"voto": 76,
 "classe": "A",
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-21",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -130,7 +131,7 @@
 "nome": "ShaikhWarsi/free-ai-tools",
 "url": "https://github.com/ShaikhWarsi/free-ai-tools",
 "descr": "Curated list of free and low cost AI tools, LLM APIs, IDEs, agents, and infrastructure for building real AI apps",
-"stelle": 1165,
+"stelle": 1168,
 "licenza": "MIT",
 "agg": "2026-12-27",
 "lingua": "TypeScript",
@@ -156,32 +157,32 @@
 }
 },
 {
-"fonte": "GitHub",
-"nome": "hyzyla/pdfium",
-"url": "https://github.com/hyzyla/pdfium",
-"descr": "Typescript wrapper for the PDFium library, works in browser and node.js",
-"stelle": 201,
+"fonte": "npm",
+"nome": "@capacitor-community/text-to-speech",
+"url": "https://www.npmjs.com/package/@capacitor-community/text-to-speech",
+"descr": "Capacitor plugin for synthesizing speech from text.",
+"stelle": 78,
 "licenza": "MIT",
-"agg": "2026-12-03",
-"lingua": "TypeScript",
-"creato": "2023-06-09",
+"agg": "2026-12-25",
+"lingua": "JavaScript",
+"creato": "",
 "libera": true,
 "aree": [
-"PDF, documenti e ricerca"
+"Voce"
 ],
 "nuovo": true,
 "salute": 80,
 "utile": 63,
 "perche": [
 "gira nel browser, come l'app",
-"riguarda PDF"
+"riguarda voce"
 ],
 "voto": 69,
 "classe": "A",
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-03",
+"agg": "2026-12-25",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -251,41 +252,10 @@
 },
 {
 "fonte": "npm",
-"nome": "unpdf",
-"url": "https://www.npmjs.com/package/unpdf",
-"descr": "PDF extraction and rendering across all JavaScript runtimes",
-"stelle": 6306,
-"licenza": "MIT",
-"agg": "2026-12-12",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"PDF, documenti e ricerca"
-],
-"nuovo": false,
-"salute": 90,
-"utile": 63,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda PDF"
-],
-"voto": 72,
-"classe": "A",
-"tec": {
-"licenza": "MIT",
-"dove": "nel browser del telefono",
-"agg": "2026-12-12",
-"peso": "",
-"cosa_si_prende": "integrarlo (prova isolata prima)"
-}
-},
-{
-"fonte": "npm",
 "nome": "react-pdf",
 "url": "https://www.npmjs.com/package/react-pdf",
 "descr": "Display PDFs in your React app as easily as if they were images.",
-"stelle": 4431,
+"stelle": 4388,
 "licenza": "MIT",
 "agg": "2026-11-14",
 "lingua": "JavaScript",
@@ -440,7 +410,7 @@
 "nome": "orionsheep/wordlink",
 "url": "https://github.com/orionsheep/wordlink",
 "descr": "AI-powered vocabulary learning — a fine-tuned 1.5B model (SFT+DPO) that runs offline in your browser. Live: wordlink.lifeplayertribe.com",
-"stelle": 510,
+"stelle": 511,
 "licenza": "MIT",
 "agg": "2026-12-16",
 "lingua": "TypeScript",
@@ -471,7 +441,7 @@
 "nome": "@google-cloud/speech",
 "url": "https://www.npmjs.com/package/@google-cloud/speech",
 "descr": "Cloud Speech Client Library for Node.js",
-"stelle": 495,
+"stelle": 489,
 "licenza": "Apache-2.0",
 "agg": "2026-12-17",
 "lingua": "JavaScript",
@@ -502,7 +472,7 @@
 "nome": "SimplePDF/simplepdf-embed",
 "url": "https://github.com/SimplePDF/simplepdf-embed",
 "descr": "PDF editor in the browser – add text, checkboxes, pictures, signatures to PDF files. Merge, rotate PDF pages – iframe, script and React component",
-"stelle": 408,
+"stelle": 409,
 "licenza": "MIT",
 "agg": "2026-12-27",
 "lingua": "TypeScript",
@@ -564,7 +534,7 @@
 "nome": "jammaru/sakutto",
 "url": "https://github.com/jammaru/sakutto",
 "descr": "A browser extension for easy on-device translation with a local LLM (PLaMo). Private, free, no server needed.",
-"stelle": 349,
+"stelle": 350,
 "licenza": "MIT",
 "agg": "2026-12-28",
 "lingua": "TypeScript",
@@ -592,12 +562,43 @@
 },
 {
 "fonte": "npm",
+"nome": "@silurus/ooxml",
+"url": "https://www.npmjs.com/package/@silurus/ooxml",
+"descr": "Browser-based OOXML viewer (docx/xlsx/pptx) — Rust/WASM parser + Canvas renderer",
+"stelle": 284,
+"licenza": "MIT",
+"agg": "2026-12-28",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"BIM e 3D"
+],
+"nuovo": false,
+"salute": 90,
+"utile": 63,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda Excel"
+],
+"voto": 72,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-28",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
+},
+{
+"fonte": "npm",
 "nome": "@deepseek-ai/dsh-experimental-client-ui-voice-input",
 "url": "https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-client-ui-voice-input",
 "descr": "Record speech and insert editable text into the conversation draft",
-"stelle": 263,
+"stelle": 265,
 "licenza": "MIT",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -616,7 +617,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -626,9 +627,9 @@
 "nome": "@deepseek-ai/dsh-experimental-api-speech-to-text",
 "url": "https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-api-speech-to-text",
 "descr": "Authenticated experimental speech transcription for browser clients",
-"stelle": 262,
+"stelle": 264,
 "licenza": "MIT",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -647,7 +648,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -657,9 +658,9 @@
 "nome": "@deepseek-ai/dsh-experimental-voice-input-bundle",
 "url": "https://www.npmjs.com/package/@deepseek-ai/dsh-experimental-voice-input-bundle",
 "descr": "Experimental voice input with DeepSeek cloud recognition through a DeepSeek account or API key, and optional local SenseVoice",
-"stelle": 262,
+"stelle": 264,
 "licenza": "MIT",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -677,7 +678,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -687,7 +688,7 @@
 "nome": "arbazsiddiqui/voxlock",
 "url": "https://github.com/arbazsiddiqui/voxlock",
 "descr": "The best performing voice isolator there is. Keeps the caller's voice and removes the other voices in the room before speech-to-text hears them. Open source, streaming, runs on CPU and in the browser. pip install voxlock",
-"stelle": 238,
+"stelle": 239,
 "licenza": "Apache-2.0",
 "agg": "2026-12-25",
 "lingua": "Python",
@@ -718,7 +719,7 @@
 "nome": "baseline-browser-mapping",
 "url": "https://www.npmjs.com/package/baseline-browser-mapping",
 "descr": "A library for obtaining browser versions with their maximum supported Baseline feature set and Widely Available status.",
-"stelle": 117492,
+"stelle": 117119,
 "licenza": "Apache-2.0",
 "agg": "2026-12-20",
 "lingua": "JavaScript",
@@ -748,7 +749,7 @@
 "nome": "mnfst/llm-gateway",
 "url": "https://github.com/mnfst/llm-gateway",
 "descr": "Open Source LLM Gateway 🦚",
-"stelle": 7729,
+"stelle": 7731,
 "licenza": "MIT",
 "agg": "2026-12-28",
 "lingua": "TypeScript",
@@ -774,43 +775,13 @@
 }
 },
 {
-"fonte": "npm",
-"nome": "firebase",
-"url": "https://www.npmjs.com/package/firebase",
-"descr": "Firebase JavaScript library for web and Node.js",
-"stelle": 7212,
-"licenza": "Apache-2.0",
-"agg": "2026-12-14",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"BIM e 3D"
-],
-"nuovo": false,
-"salute": 100,
-"utile": 55,
-"perche": [
-"gira nel browser, come l'app"
-],
-"voto": 71,
-"classe": "A",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "nel browser del telefono",
-"agg": "2026-12-14",
-"peso": "",
-"cosa_si_prende": "integrarlo (prova isolata prima)"
-}
-},
-{
 "fonte": "GitHub",
 "nome": "nejib1/Free-LLM",
 "url": "https://github.com/nejib1/Free-LLM",
-"descr": "93 free LLM API providers & 580+ free models — free AI API keys with rate limits & no-card options, verified daily. Gemini, Groq, NVIDIA NIM, OpenRouter, DeepSeek, Qwen… + Free-LLM Router: one OpenAI/Anthropic endpoint w",
-"stelle": 1486,
+"descr": "92 free LLM API providers & 570+ free models — free AI API keys with rate limits & no-card options, verified daily. Gemini, Groq, NVIDIA NIM, OpenRouter, DeepSeek, Qwen… + Free-LLM Router: one OpenAI/Anthropic endpoint w",
+"stelle": 1496,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "2026-02-13",
 "libera": true,
@@ -828,7 +799,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "leggero",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -838,7 +809,7 @@
 "nome": "@formatjs/intl-listformat",
 "url": "https://www.npmjs.com/package/@formatjs/intl-listformat",
 "descr": "Formats JS list in a i18n-safe way",
-"stelle": 1376,
+"stelle": 1372,
 "licenza": "MIT",
 "agg": "2026-12-18",
 "lingua": "JavaScript",
@@ -870,7 +841,7 @@
 "descr": "OpenLayers - Cesium integration",
 "stelle": 1165,
 "licenza": "BSD-2-Clause",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "TypeScript",
 "creato": "2014-07-11",
 "libera": true,
@@ -888,7 +859,7 @@
 "tec": {
 "licenza": "BSD-2-Clause",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -959,7 +930,7 @@
 "nome": "marswangyang/personal-ai-memory",
 "url": "https://github.com/marswangyang/personal-ai-memory",
 "descr": "A local-first Chrome extension that passively captures ChatGPT, Gemini, Claude, Grok, Perplexity conversations into a private memory graph. Features in-browser Hybrid RAG (Vector + BM25), semantic search, and 100% privac",
-"stelle": 73,
+"stelle": 74,
 "licenza": "Apache-2.0",
 "agg": "2026-12-06",
 "lingua": "TypeScript",
@@ -1085,7 +1056,7 @@
 "nome": "expo-speech-recognition",
 "url": "https://www.npmjs.com/package/expo-speech-recognition",
 "descr": "Speech Recognition for React Native Expo projects",
-"stelle": 691,
+"stelle": 692,
 "licenza": "MIT",
 "agg": "2026-12-06",
 "lingua": "JavaScript",
@@ -1116,7 +1087,7 @@
 "nome": "web-ifc",
 "url": "https://www.npmjs.com/package/web-ifc",
 "descr": "ifc loading on the web",
-"stelle": 251,
+"stelle": 256,
 "licenza": "MPL-2.0",
 "agg": "2026-11-23",
 "lingua": "JavaScript",
@@ -1138,6 +1109,37 @@
 "licenza": "MPL-2.0",
 "dove": "nel browser del telefono",
 "agg": "2026-11-23",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
+},
+{
+"fonte": "GitHub",
+"nome": "hyzyla/pdfium",
+"url": "https://github.com/hyzyla/pdfium",
+"descr": "Typescript wrapper for the PDFium library, works in browser and node.js",
+"stelle": 201,
+"licenza": "MIT",
+"agg": "2026-12-03",
+"lingua": "TypeScript",
+"creato": "2023-06-09",
+"libera": true,
+"aree": [
+"PDF, documenti e ricerca"
+],
+"nuovo": false,
+"salute": 80,
+"utile": 63,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda PDF"
+],
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-03",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -1175,41 +1177,10 @@
 },
 {
 "fonte": "npm",
-"nome": "@convex-dev/agent",
-"url": "https://www.npmjs.com/package/@convex-dev/agent",
-"descr": "Convex component for AI agents with persistent chat threads, tool calling, streaming, and RAG.",
-"stelle": 184,
-"licenza": "Apache-2.0",
-"agg": "2026-12-16",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"PDF, documenti e ricerca"
-],
-"nuovo": false,
-"salute": 80,
-"utile": 63,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda ricerca nei documenti"
-],
-"voto": 69,
-"classe": "A",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "nel browser del telefono",
-"agg": "2026-12-16",
-"peso": "",
-"cosa_si_prende": "integrarlo (prova isolata prima)"
-}
-},
-{
-"fonte": "npm",
 "nome": "@google-cloud/text-to-speech",
 "url": "https://www.npmjs.com/package/@google-cloud/text-to-speech",
 "descr": "Cloud Text-to-Speech API client for Node.js",
-"stelle": 184,
+"stelle": 186,
 "licenza": "Apache-2.0",
 "agg": "2026-12-17",
 "lingua": "JavaScript",
@@ -1236,11 +1207,42 @@
 }
 },
 {
+"fonte": "npm",
+"nome": "@convex-dev/agent",
+"url": "https://www.npmjs.com/package/@convex-dev/agent",
+"descr": "Convex component for AI agents with persistent chat threads, tool calling, streaming, and RAG.",
+"stelle": 177,
+"licenza": "Apache-2.0",
+"agg": "2026-12-16",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"PDF, documenti e ricerca"
+],
+"nuovo": false,
+"salute": 80,
+"utile": 63,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda ricerca nei documenti"
+],
+"voto": 69,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-16",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
+},
+{
 "fonte": "GitHub",
 "nome": "vergil-lai/img-text-selection",
 "url": "https://github.com/vergil-lai/img-text-selection",
 "descr": "Select and copy text and table cells directly from images with in-browser OCR. JavaScript & TypeScript library for React, Vue and vanilla JS. Powered by WebGPU and WebAssembly. No image uploads required. 让图片中的文字和表格单元格可直接",
-"stelle": 108,
+"stelle": 111,
 "licenza": "MIT",
 "agg": "2026-12-19",
 "lingua": "TypeScript",
@@ -1298,37 +1300,6 @@
 }
 },
 {
-"fonte": "npm",
-"nome": "@capacitor-community/speech-recognition",
-"url": "https://www.npmjs.com/package/@capacitor-community/speech-recognition",
-"descr": "A native plugin for speech recognition",
-"stelle": 83,
-"licenza": "MIT",
-"agg": "2026-12-14",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"Voce"
-],
-"nuovo": false,
-"salute": 80,
-"utile": 63,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda voce"
-],
-"voto": 69,
-"classe": "A",
-"tec": {
-"licenza": "MIT",
-"dove": "nel browser del telefono",
-"agg": "2026-12-14",
-"peso": "",
-"cosa_si_prende": "integrarlo (prova isolata prima)"
-}
-},
-{
 "fonte": "GitHub",
 "nome": "LocalMode-AI/LocalMode",
 "url": "https://github.com/LocalMode-AI/LocalMode",
@@ -1364,9 +1335,9 @@
 "nome": "@deepseek-ai/dsh-speech-to-text-deepseek",
 "url": "https://www.npmjs.com/package/@deepseek-ai/dsh-speech-to-text-deepseek",
 "descr": "DeepSeek speech recognition through the /v1/tools/asr API, authenticated by the DeepSeek account or API key",
-"stelle": 66,
+"stelle": 77,
 "licenza": "MIT",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -1385,7 +1356,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -1488,9 +1459,9 @@
 "nome": "apify/crawlee",
 "url": "https://github.com/apify/crawlee",
 "descr": "Crawlee—A web scraping and browser automation library for Node.js to build reliable crawlers. In JavaScript and TypeScript. Extract data for AI, LLMs, RAG, or GPTs. Download HTML, PDF, JPG, PNG, and other files from webs",
-"stelle": 26865,
+"stelle": 26875,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "TypeScript",
 "creato": "2016-08-26",
 "libera": true,
@@ -1511,7 +1482,69 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
+},
+{
+"fonte": "Hugging Face",
+"nome": "danyalmalik/Whisper-Large-v3-Turbo-ONNX-WebGPU",
+"url": "https://huggingface.co/danyalmalik/Whisper-Large-v3-Turbo-ONNX-WebGPU",
+"descr": "Modello · automatic-speech-recognition",
+"stelle": 0,
+"licenza": "MIT",
+"agg": "",
+"lingua": "",
+"creato": "2026-12-06",
+"libera": true,
+"aree": [
+"Voce"
+],
+"nuovo": true,
+"salute": 44,
+"utile": 73,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda voce",
+"modello pronto per il browser"
+],
+"voto": 63,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "npm",
+"nome": "firebase",
+"url": "https://www.npmjs.com/package/firebase",
+"descr": "Firebase JavaScript library for web and Node.js",
+"stelle": 7194,
+"licenza": "Apache-2.0",
+"agg": "2026-12-14",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"BIM e 3D"
+],
+"nuovo": false,
+"salute": 90,
+"utile": 55,
+"perche": [
+"gira nel browser, come l'app"
+],
+"voto": 67,
+"classe": "A",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-14",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -1521,7 +1554,7 @@
 "nome": "livekit-client",
 "url": "https://www.npmjs.com/package/livekit-client",
 "descr": "JavaScript/TypeScript client SDK for LiveKit",
-"stelle": 3943,
+"stelle": 3936,
 "licenza": "Apache-2.0",
 "agg": "2026-12-08",
 "lingua": "JavaScript",
@@ -1581,9 +1614,9 @@
 "nome": "Wendystar0628/AI-All-Round-Bench",
 "url": "https://github.com/Wendystar0628/AI-All-Round-Bench",
 "descr": "AI全能测评 | AI All-Round Bench: a benchmark suite evaluating AI coding agents on autonomous, end-to-end tasks under uniform conditions. Live: AI Decathlon (13 scored tasks in formal proof, performance engineering, algorithm",
-"stelle": 761,
+"stelle": 810,
 "licenza": "MIT",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "2026-10-24",
 "libera": true,
@@ -1601,7 +1634,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -1643,7 +1676,7 @@
 "descr": "Minimalist web-searching platform with an AI assistant that runs directly from your browser. Demo: https://felladrin-minisearch.hf.space",
 "stelle": 619,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "TypeScript",
 "creato": "2023-10-14",
 "libera": true,
@@ -1661,7 +1694,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "leggero",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -1701,7 +1734,7 @@
 "nome": "@wllama/wllama",
 "url": "https://www.npmjs.com/package/@wllama/wllama",
 "descr": "WebAssembly binding for llama.cpp - Enabling on-browser LLM inference",
-"stelle": 21,
+"stelle": 22,
 "licenza": "MIT",
 "agg": "2026-12-16",
 "lingua": "JavaScript",
@@ -1732,9 +1765,9 @@
 "nome": "guaardvark/guaardvark",
 "url": "https://github.com/guaardvark/guaardvark",
 "descr": "Self-hosted AI studio on your own GPU: chat with your files (RAG), screen and browser agents, coding swarms, LoRA training, an MCP server for Claude Code and Cursor, and local video, image, music and voice generation. No",
-"stelle": 440,
+"stelle": 443,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2026-03-11",
 "libera": true,
@@ -1754,7 +1787,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "integrarlo (prova isolata prima)"
 }
@@ -1764,7 +1797,7 @@
 "nome": "jsonc-parser",
 "url": "https://www.npmjs.com/package/jsonc-parser",
 "descr": "Scanner and parser for JSON with comments.",
-"stelle": 49796,
+"stelle": 49395,
 "licenza": "MIT",
 "agg": "2024-06-24",
 "lingua": "JavaScript",
@@ -1826,7 +1859,7 @@
 "nome": "pdf-parse",
 "url": "https://www.npmjs.com/package/pdf-parse",
 "descr": "Pure TypeScript, cross-platform module for extracting text, images, and tabular data from PDFs. Run directly in your browser or in Node!",
-"stelle": 5580,
+"stelle": 5557,
 "licenza": "Apache-2.0",
 "agg": "2025-10-20",
 "lingua": "JavaScript",
@@ -1857,7 +1890,7 @@
 "nome": "@react-pdf/pdfkit",
 "url": "https://www.npmjs.com/package/@react-pdf/pdfkit",
 "descr": "A PDF generation library for Node.js",
-"stelle": 2654,
+"stelle": 2702,
 "licenza": "MIT",
 "agg": "2026-08-14",
 "lingua": "JavaScript",
@@ -1888,7 +1921,7 @@
 "nome": "pmtiles",
 "url": "https://www.npmjs.com/package/pmtiles",
 "descr": "PMTiles archive decoder for browsers",
-"stelle": 1311,
+"stelle": 1321,
 "licenza": "BSD-3-Clause",
 "agg": "2026-08-10",
 "lingua": "JavaScript",
@@ -1919,7 +1952,7 @@
 "nome": "@embedpdf/pdfium",
 "url": "https://www.npmjs.com/package/@embedpdf/pdfium",
 "descr": "PDFium WebAssembly for the web platform. This package provides a powerful JavaScript interface to PDFium, enabling high-quality PDF rendering and manipulation directly in web applications.",
-"stelle": 691,
+"stelle": 690,
 "licenza": "MIT",
 "agg": "2026-09-16",
 "lingua": "JavaScript",
@@ -1947,41 +1980,10 @@
 },
 {
 "fonte": "npm",
-"nome": "expo-speech",
-"url": "https://www.npmjs.com/package/expo-speech",
-"descr": "Provides text-to-speech functionality.",
-"stelle": 483,
-"licenza": "MIT",
-"agg": "2026-11-11",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"Voce"
-],
-"nuovo": false,
-"salute": 68,
-"utile": 63,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda voce"
-],
-"voto": 65,
-"classe": "A",
-"tec": {
-"licenza": "MIT",
-"dove": "nel browser del telefono",
-"agg": "2026-11-11",
-"peso": "",
-"cosa_si_prende": "integrarlo (prova isolata prima)"
-}
-},
-{
-"fonte": "npm",
 "nome": "microsoft-cognitiveservices-speech-sdk",
 "url": "https://www.npmjs.com/package/microsoft-cognitiveservices-speech-sdk",
 "descr": "Microsoft Cognitive Services Speech SDK for JavaScript",
-"stelle": 342,
+"stelle": 338,
 "licenza": "MIT",
 "agg": "2026-10-21",
 "lingua": "JavaScript",
@@ -2074,7 +2076,7 @@
 "nome": "@mlc-ai/web-llm",
 "url": "https://www.npmjs.com/package/@mlc-ai/web-llm",
 "descr": "Hardware accelerated language model chats on browsers",
-"stelle": 103,
+"stelle": 104,
 "licenza": "Apache-2.0",
 "agg": "2026-11-17",
 "lingua": "JavaScript",
@@ -2102,10 +2104,41 @@
 },
 {
 "fonte": "npm",
+"nome": "@capacitor-community/speech-recognition",
+"url": "https://www.npmjs.com/package/@capacitor-community/speech-recognition",
+"descr": "A native plugin for speech recognition",
+"stelle": 85,
+"licenza": "MIT",
+"agg": "2026-12-14",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"Voce"
+],
+"nuovo": false,
+"salute": 70,
+"utile": 63,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda voce"
+],
+"voto": 65,
+"classe": "A",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-14",
+"peso": "",
+"cosa_si_prende": "integrarlo (prova isolata prima)"
+}
+},
+{
+"fonte": "npm",
 "nome": "@convex-dev/rag",
 "url": "https://www.npmjs.com/package/@convex-dev/rag",
 "descr": "Convex component for RAG: chunk and embed documents, then run semantic search to build LLM context.",
-"stelle": 83,
+"stelle": 82,
 "licenza": "Apache-2.0",
 "agg": "2026-12-02",
 "lingua": "JavaScript",
@@ -2136,7 +2169,7 @@
 "nome": "@thatopen/components",
 "url": "https://www.npmjs.com/package/@thatopen/components",
 "descr": "Collection of core functionalities to author BIM apps.",
-"stelle": 53,
+"stelle": 54,
 "licenza": "MIT",
 "agg": "2026-12-08",
 "lingua": "JavaScript",
@@ -2229,9 +2262,9 @@
 "nome": "strelov1/freehire",
 "url": "https://github.com/strelov1/freehire",
 "descr": "Free, open-source search engine for tech jobs from company career boards. Crawlers, API, MCP server, web app and browser extension.",
-"stelle": 4240,
+"stelle": 4271,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Go",
 "creato": "2026-06-07",
 "libera": true,
@@ -2250,7 +2283,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -2260,7 +2293,7 @@
 "nome": "jnMetaCode/agency-orchestrator",
 "url": "https://github.com/jnMetaCode/agency-orchestrator",
 "descr": "🚀 One sentence → your one-person company of AI experts → complete deliverable in minutes. 276 CN + 184 EN + 5 more languages (ko/ru/pt-BR/id/ar) · zero-code YAML · auto-verified acceptance · Web Studio / Desktop / Docker",
-"stelle": 2598,
+"stelle": 2600,
 "licenza": "Apache-2.0",
 "agg": "2026-12-25",
 "lingua": "TypeScript",
@@ -2349,41 +2382,10 @@
 },
 {
 "fonte": "npm",
-"nome": "@capacitor-mlkit/document-scanner",
-"url": "https://www.npmjs.com/package/@capacitor-mlkit/document-scanner",
-"descr": "Capacitor plugin for ML Kit Document Scanner on Android.",
-"stelle": 10,
-"licenza": "Apache-2.0",
-"agg": "2026-12-14",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"PDF, documenti e ricerca"
-],
-"nuovo": false,
-"salute": 74,
-"utile": 58,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda scanner"
-],
-"voto": 64,
-"classe": "B",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "nel browser del telefono",
-"agg": "2026-12-14",
-"peso": "",
-"cosa_si_prende": "adattare l'idea al nostro codice"
-}
-},
-{
-"fonte": "npm",
 "nome": "@ifc-lite/load-trace",
 "url": "https://www.npmjs.com/package/@ifc-lite/load-trace",
 "descr": "Dependency-free load-trace spans: performance.measure plus a per-load, cross-thread span tree with worker clock alignment and Chrome-trace export",
-"stelle": 9,
+"stelle": 10,
 "licenza": "MPL-2.0",
 "agg": "2026-12-15",
 "lingua": "JavaScript",
@@ -2414,7 +2416,7 @@
 "nome": "@fugood/node-whisper-wasm",
 "url": "https://www.npmjs.com/package/@fugood/node-whisper-wasm",
 "descr": "Browser WASM module for whisper.node",
-"stelle": 6,
+"stelle": 7,
 "licenza": "MIT",
 "agg": "2026-12-28",
 "lingua": "JavaScript",
@@ -2566,12 +2568,43 @@
 },
 {
 "fonte": "npm",
+"nome": "@huggingface/transformers-structured-output",
+"url": "https://www.npmjs.com/package/@huggingface/transformers-structured-output",
+"descr": "Dependency-free constrained generation for Transformers.js",
+"stelle": 0,
+"licenza": "Apache-2.0",
+"agg": "2026-12-28",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": false,
+"salute": 74,
+"utile": 58,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda IA nel browser"
+],
+"voto": 64,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-28",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "npm",
 "nome": "@tanstack-ai-browser/transformers-js",
 "url": "https://www.npmjs.com/package/@tanstack-ai-browser/transformers-js",
 "descr": "TanStack AI adapter for Transformers.js models running in the browser on WebGPU, or on a server",
 "stelle": 0,
 "licenza": "MIT",
-"agg": "2026-12-24",
+"agg": "2026-12-28",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -2590,7 +2623,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-24",
+"agg": "2026-12-28",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -2628,12 +2661,43 @@
 },
 {
 "fonte": "npm",
+"nome": "@workglow/huggingface-transformers",
+"url": "https://www.npmjs.com/package/@workglow/huggingface-transformers",
+"descr": "HuggingFace Transformers.js provider for @workglow/ai.",
+"stelle": 0,
+"licenza": "Apache-2.0",
+"agg": "2026-12-21",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": false,
+"salute": 74,
+"utile": 58,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda IA nel browser"
+],
+"voto": 64,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-21",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "npm",
 "nome": "@tanstack-ai-browser/wllama",
 "url": "https://www.npmjs.com/package/@tanstack-ai-browser/wllama",
 "descr": "TanStack AI adapter for GGUF models running in the browser with wllama (llama.cpp in WebAssembly)",
 "stelle": 0,
 "licenza": "MIT",
-"agg": "2026-12-24",
+"agg": "2026-12-28",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -2652,7 +2716,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-24",
+"agg": "2026-12-28",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -2757,7 +2821,7 @@
 "descr": "Plugin. Voice for Hands for Bots: pluggable speech-to-text and text-to-speech (browser or cloud), push-to-talk, hands-free and barge-in.",
 "stelle": 0,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -2776,7 +2840,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -2786,7 +2850,7 @@
 "nome": "@google-cloud/firestore",
 "url": "https://www.npmjs.com/package/@google-cloud/firestore",
 "descr": "Firestore Client Library for Node.js",
-"stelle": 7313,
+"stelle": 7281,
 "licenza": "Apache-2.0",
 "agg": "2026-11-10",
 "lingua": "JavaScript",
@@ -2816,7 +2880,7 @@
 "nome": "@webgpu/types",
 "url": "https://www.npmjs.com/package/@webgpu/types",
 "descr": "This package defines Typescript types (`.d.ts`) for the upcoming [WebGPU standard](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status).",
-"stelle": 7019,
+"stelle": 7022,
 "licenza": "BSD-3-Clause",
 "agg": "2026-09-19",
 "lingua": "JavaScript",
@@ -2879,7 +2943,7 @@
 "descr": "The headless Chrome/Chromium driver on top of Puppeteer. Take screenshots, generate PDFs, extract text and HTML with a production-ready API.",
 "stelle": 1850,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "2017-09-06",
 "libera": true,
@@ -2899,7 +2963,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -2909,7 +2973,7 @@
 "nome": "@capgo/capacitor-document-scanner",
 "url": "https://www.npmjs.com/package/@capgo/capacitor-document-scanner",
 "descr": "Capacitor plugin to scan document iOS and Android",
-"stelle": 39,
+"stelle": 38,
 "licenza": "MPL-2.0",
 "agg": "2026-12-06",
 "lingua": "JavaScript",
@@ -3195,7 +3259,7 @@
 "nome": "@foliojs-fork/pdfkit",
 "url": "https://www.npmjs.com/package/@foliojs-fork/pdfkit",
 "descr": "A PDF generation library for Node.js",
-"stelle": 914,
+"stelle": 917,
 "licenza": "MIT",
 "agg": "2025-01-01",
 "lingua": "JavaScript",
@@ -3226,7 +3290,7 @@
 "nome": "@types/dom-speech-recognition",
 "url": "https://www.npmjs.com/package/@types/dom-speech-recognition",
 "descr": "TypeScript definitions for dom-speech-recognition",
-"stelle": 771,
+"stelle": 759,
 "licenza": "MIT",
 "agg": "2026-06-12",
 "lingua": "JavaScript",
@@ -3445,7 +3509,7 @@
 "nome": "@mapbox/point-geometry",
 "url": "https://www.npmjs.com/package/@mapbox/point-geometry",
 "descr": "a point geometry with transforms",
-"stelle": 7465,
+"stelle": 7610,
 "licenza": "ISC",
 "agg": "2024-07-16",
 "lingua": "JavaScript",
@@ -3471,11 +3535,41 @@
 }
 },
 {
+"fonte": "GitHub",
+"nome": "dkaraush/tinyasr",
+"url": "https://github.com/dkaraush/tinyasr",
+"descr": "Lightweight speech recognition library and collection of quantized INT4 models bringing competitive, multilingual ASR accuracy at a tiny download size (~30–38 MiB per model) for 75 languages to every device — mobile, des",
+"stelle": 4709,
+"licenza": "Apache-2.0",
+"agg": "2026-12-29",
+"lingua": "HTML",
+"creato": "2026-11-09",
+"libera": true,
+"aree": [
+"Voce"
+],
+"nuovo": false,
+"salute": 100,
+"utile": 38,
+"perche": [
+"riguarda voce"
+],
+"voto": 60,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "2026-12-29",
+"peso": "leggero",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
 "fonte": "npm",
 "nome": "stats-gl",
 "url": "https://www.npmjs.com/package/stats-gl",
 "descr": "[![Version](https://img.shields.io/npm/v/stats-gl?style=flat&colorA=000000&colorB=000000)](https://www.npmjs.com/package/stats-gl) [![Version](https://img.shields.io/npm/dw/stats-gl?style=flat&colorA=000000&colorB=000000",
-"stelle": 2640,
+"stelle": 2624,
 "licenza": "MIT",
 "agg": "2026-07-10",
 "lingua": "JavaScript",
@@ -3535,7 +3629,7 @@
 "nome": "@google/model-viewer",
 "url": "https://www.npmjs.com/package/@google/model-viewer",
 "descr": "Easily display interactive 3D models on the web and in AR!",
-"stelle": 494,
+"stelle": 492,
 "licenza": "Apache-2.0",
 "agg": "2026-10-09",
 "lingua": "JavaScript",
@@ -3556,38 +3650,6 @@
 "licenza": "Apache-2.0",
 "dove": "nel browser del telefono",
 "agg": "2026-10-09",
-"peso": "",
-"cosa_si_prende": "adattare l'idea al nostro codice"
-}
-},
-{
-"fonte": "npm",
-"nome": "ppu-paddle-ocr",
-"url": "https://www.npmjs.com/package/ppu-paddle-ocr",
-"descr": "Lightweight, probably the fastest PaddleOCR SDK in TypeScript. Runs anywhere JavaScript runs: Node.js, Bun, Deno, mobile react-native, web worker, web browsers, and browser extensions. Docker & CLI supported. The officia",
-"stelle": 27,
-"licenza": "MIT",
-"agg": "2026-12-14",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"PDF, documenti e ricerca"
-],
-"nuovo": false,
-"salute": 74,
-"utile": 53,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda lettura di documenti (OCR)",
-"chiede un server (docker)"
-],
-"voto": 60,
-"classe": "B",
-"tec": {
-"licenza": "MIT",
-"dove": "nel browser del telefono",
-"agg": "2026-12-14",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -3619,6 +3681,37 @@
 "licenza": "MIT",
 "dove": "nel browser del telefono",
 "agg": "2026-11-17",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "npm",
+"nome": "@capacitor-mlkit/document-scanner",
+"url": "https://www.npmjs.com/package/@capacitor-mlkit/document-scanner",
+"descr": "Capacitor plugin for ML Kit Document Scanner on Android.",
+"stelle": 10,
+"licenza": "Apache-2.0",
+"agg": "2026-12-14",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"PDF, documenti e ricerca"
+],
+"nuovo": false,
+"salute": 64,
+"utile": 58,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda scanner"
+],
+"voto": 60,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2026-12-14",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -3783,7 +3876,7 @@
 "nome": "@firecrawl/pdf-inspector",
 "url": "https://www.npmjs.com/package/@firecrawl/pdf-inspector",
 "descr": "Fast PDF classification and text extraction. Detect text-based vs scanned PDFs, extract text by region with quality checks. Native Rust performance via napi-rs.",
-"stelle": 91,
+"stelle": 90,
 "licenza": "MIT",
 "agg": "2026-12-03",
 "lingua": "JavaScript",
@@ -3815,7 +3908,7 @@
 "nome": "@gutenye/ocr-common",
 "url": "https://www.npmjs.com/package/@gutenye/ocr-common",
 "descr": "Guten OCR is a high accurate text detection (OCR) Javascript/Typescript library that runs on Node.js, Browser, React Native and C++. Based on PaddleOCR and ONNX runtime",
-"stelle": 20,
+"stelle": 21,
 "licenza": "MIT",
 "agg": "2026-09-19",
 "lingua": "JavaScript",
@@ -3846,9 +3939,9 @@
 "nome": "apify/crawlee-python",
 "url": "https://github.com/apify/crawlee-python",
 "descr": "Crawlee—A web scraping and browser automation library for Python to build reliable crawlers. Extract structured data with LLMs via Pydantic AI, or control the browser in natural language with Stagehand. Works with Beauti",
-"stelle": 9746,
+"stelle": 9752,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2024-01-10",
 "libera": true,
@@ -3867,7 +3960,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -3877,7 +3970,7 @@
 "nome": "react-scanner",
 "url": "https://www.npmjs.com/package/react-scanner",
 "descr": "Extract React components and props usage from code.",
-"stelle": 152,
+"stelle": 153,
 "licenza": "MIT",
 "agg": "2024-10-04",
 "lingua": "JavaScript",
@@ -3908,7 +4001,7 @@
 "nome": "react-speech-recognition",
 "url": "https://www.npmjs.com/package/react-speech-recognition",
 "descr": "Speech recognition for your React app",
-"stelle": 138,
+"stelle": 136,
 "licenza": "MIT",
 "agg": "2025-04-29",
 "lingua": "JavaScript",
@@ -3939,7 +4032,7 @@
 "nome": "kokoro-js",
 "url": "https://www.npmjs.com/package/kokoro-js",
 "descr": "High-quality text-to-speech for the web",
-"stelle": 130,
+"stelle": 133,
 "licenza": "Apache-2.0",
 "agg": "2025-05-03",
 "lingua": "JavaScript",
@@ -3970,7 +4063,7 @@
 "nome": "react-native-document-scanner-plugin",
 "url": "https://www.npmjs.com/package/react-native-document-scanner-plugin",
 "descr": "A React Native plugin that lets you scan documents using Android and iOS",
-"stelle": 91,
+"stelle": 94,
 "licenza": "MIT",
 "agg": "2026-01-02",
 "lingua": "JavaScript",
@@ -4064,7 +4157,7 @@
 "descr": "Standalone 3D model renderer plugin for File Viewer powered by Three.js loaders and OrbitControls.",
 "stelle": 3,
 "licenza": "Apache-2.0",
-"agg": "2026-12-23",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -4082,7 +4175,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "nel browser del telefono",
-"agg": "2026-12-23",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -4181,6 +4274,38 @@
 }
 },
 {
+"fonte": "npm",
+"nome": "ppu-paddle-ocr",
+"url": "https://www.npmjs.com/package/ppu-paddle-ocr",
+"descr": "Lightweight, probably the fastest PaddleOCR SDK in TypeScript. Runs anywhere JavaScript runs: Node.js, Bun, Deno, mobile react-native, web worker, web browsers, and browser extensions. Docker & CLI supported. The officia",
+"stelle": 28,
+"licenza": "MIT",
+"agg": "2026-12-14",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"PDF, documenti e ricerca"
+],
+"nuovo": false,
+"salute": 64,
+"utile": 53,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda lettura di documenti (OCR)",
+"chiede un server (docker)"
+],
+"voto": 57,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-12-14",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
 "fonte": "GitHub",
 "nome": "xeokit/xeokit-bim-viewer",
 "url": "https://github.com/xeokit/xeokit-bim-viewer",
@@ -4248,7 +4373,7 @@
 "nome": "@gutenye/ocr-models",
 "url": "https://www.npmjs.com/package/@gutenye/ocr-models",
 "descr": "Guten OCR is a high accurate text detection (OCR) Javascript/Typescript library that runs on Node.js, Browser, React Native and C++. Based on PaddleOCR and ONNX runtime",
-"stelle": 37,
+"stelle": 38,
 "licenza": "MIT",
 "agg": "2024-05-20",
 "lingua": "JavaScript",
@@ -4307,12 +4432,12 @@
 },
 {
 "fonte": "npm",
-"nome": "@litertjs/core",
-"url": "https://www.npmjs.com/package/@litertjs/core",
-"descr": "LiteRT.js package",
-"stelle": 17,
+"nome": "@mediapipe/tasks-genai",
+"url": "https://www.npmjs.com/package/@mediapipe/tasks-genai",
+"descr": "MediaPipe GenAI Tasks",
+"stelle": 15,
 "licenza": "Apache-2.0",
-"agg": "2026-10-22",
+"agg": "2026-10-25",
 "lingua": "JavaScript",
 "creato": "",
 "libera": true,
@@ -4330,8 +4455,8 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "nel browser del telefono",
-"agg": "2026-10-22",
-"peso": "leggero",
+"agg": "2026-10-25",
+"peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
 },
@@ -4455,68 +4580,6 @@
 "licenza": "MIT",
 "dove": "nel browser del telefono",
 "agg": "2026-10-13",
-"peso": "",
-"cosa_si_prende": "adattare l'idea al nostro codice"
-}
-},
-{
-"fonte": "npm",
-"nome": "@xsai-transformers/transcription",
-"url": "https://www.npmjs.com/package/@xsai-transformers/transcription",
-"descr": "Transformers.js wrapper makes it easy to use with xsai",
-"stelle": 1,
-"licenza": "MIT",
-"agg": "2026-10-13",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 52,
-"utile": 58,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda IA nel browser"
-],
-"voto": 56,
-"classe": "B",
-"tec": {
-"licenza": "MIT",
-"dove": "nel browser del telefono",
-"agg": "2026-10-13",
-"peso": "",
-"cosa_si_prende": "adattare l'idea al nostro codice"
-}
-},
-{
-"fonte": "npm",
-"nome": "@huggingface/transformers-structured-output",
-"url": "https://www.npmjs.com/package/@huggingface/transformers-structured-output",
-"descr": "Dependency-free constrained generation for Transformers.js",
-"stelle": 0,
-"licenza": "Apache-2.0",
-"agg": "2026-10-27",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 52,
-"utile": 58,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda IA nel browser"
-],
-"voto": 56,
-"classe": "B",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "nel browser del telefono",
-"agg": "2026-10-27",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -4647,9 +4710,9 @@
 "nome": "open-free-llm-api/awesome-freellm-apis",
 "url": "https://github.com/open-free-llm-api/awesome-freellm-apis",
 "descr": "250+ free LLM APIs & free API keys from 21 providers — synced daily, probed every 3 days, manually reviewed. Real rate limits, credit-card status & OpenAI-compatible endpoints for Gemini, NVIDIA NIM, Groq, OpenRouter. On",
-"stelle": 7103,
+"stelle": 7122,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "",
 "creato": "2026-05-10",
 "libera": true,
@@ -4665,7 +4728,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "da verificare",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "leggero",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -4675,7 +4738,7 @@
 "nome": "protomaps/PMTiles",
 "url": "https://github.com/protomaps/PMTiles",
 "descr": "Pyramids of map tiles in a single file on static storage",
-"stelle": 3343,
+"stelle": 3342,
 "licenza": "NOASSERTION",
 "agg": "2026-12-21",
 "lingua": "TypeScript",
@@ -4769,9 +4832,9 @@
 "nome": "bytedance/deer-flow",
 "url": "https://github.com/bytedance/deer-flow",
 "descr": "An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take ",
-"stelle": 86981,
+"stelle": 87351,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2025-05-07",
 "libera": true,
@@ -4790,41 +4853,9 @@
 "tec": {
 "licenza": "MIT",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
-}
-},
-{
-"fonte": "GitHub",
-"nome": "fullbleed-engine/fullbleed-official",
-"url": "https://github.com/fullbleed-engine/fullbleed-official",
-"descr": "HTML to PDF in Python, JavaScript, Go, Rust and C#. Generate invoices, reports and variable-data print runs offline. Deterministic layout, bundled fonts and a standalone CLI. MIT licensed.",
-"stelle": 184,
-"licenza": "MIT",
-"agg": "2026-12-28",
-"lingua": "Rust",
-"creato": "2026-02-11",
-"libera": true,
-"aree": [
-"PDF, documenti e ricerca"
-],
-"nuovo": true,
-"salute": 80,
-"utile": 31,
-"perche": [
-"serve un programma sul computer: non entra nel telefono",
-"riguarda PDF",
-"funziona sul telefono, senza internet"
-],
-"voto": 48,
-"classe": "B",
-"tec": {
-"licenza": "MIT",
-"dove": "serve un computer o un server",
-"agg": "2026-12-28",
-"peso": "leggero",
-"cosa_si_prende": "adattare l'idea al nostro codice"
 }
 },
 {
@@ -4832,9 +4863,9 @@
 "nome": "erdemozkan/vlc-live-subs",
 "url": "https://github.com/erdemozkan/vlc-live-subs",
 "descr": "Live translated subtitles for any stream or video in VLC, made offline on your own computer. Whisper + TranslateGemma-4B / NLLB-200, up to 3 languages at once. macOS, Windows, Linux. User manual: MANUAL.md",
-"stelle": 108,
+"stelle": 190,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Rust",
 "creato": "2026-12-09",
 "libera": true,
@@ -4854,8 +4885,40 @@
 "tec": {
 "licenza": "MIT",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "GitHub",
+"nome": "fullbleed-engine/fullbleed-official",
+"url": "https://github.com/fullbleed-engine/fullbleed-official",
+"descr": "HTML to PDF in Python, JavaScript, Go, Rust and C#. Generate invoices, reports and variable-data print runs offline. Deterministic layout, bundled fonts and a standalone CLI. MIT licensed.",
+"stelle": 184,
+"licenza": "MIT",
+"agg": "2026-12-29",
+"lingua": "Rust",
+"creato": "2026-02-11",
+"libera": true,
+"aree": [
+"PDF, documenti e ricerca"
+],
+"nuovo": true,
+"salute": 80,
+"utile": 31,
+"perche": [
+"serve un programma sul computer: non entra nel telefono",
+"riguarda PDF",
+"funziona sul telefono, senza internet"
+],
+"voto": 48,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-29",
+"peso": "leggero",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
 },
@@ -4987,7 +5050,7 @@
 "nome": "ol-pmtiles",
 "url": "https://www.npmjs.com/package/ol-pmtiles",
 "descr": "PMTiles sources for OpenLayers",
-"stelle": 9,
+"stelle": 8,
 "licenza": "BSD-3-Clause",
 "agg": "2025-02-21",
 "lingua": "JavaScript",
@@ -5170,37 +5233,6 @@
 },
 {
 "fonte": "npm",
-"nome": "@liaocm/web-llm-default-export",
-"url": "https://www.npmjs.com/package/@liaocm/web-llm-default-export",
-"descr": "Fork of web-llm where index.ts has default export",
-"stelle": 0,
-"licenza": "Apache-2.0",
-"agg": "2025-02-04",
-"lingua": "JavaScript",
-"creato": "",
-"libera": true,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 44,
-"utile": 58,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda IA nel browser"
-],
-"voto": 53,
-"classe": "B",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "nel browser del telefono",
-"agg": "2025-02-04",
-"peso": "",
-"cosa_si_prende": "adattare l'idea al nostro codice"
-}
-},
-{
-"fonte": "npm",
 "nome": "web-llm.js",
 "url": "https://www.npmjs.com/package/web-llm.js",
 "descr": "web-llm js package",
@@ -5226,6 +5258,37 @@
 "licenza": "MIT",
 "dove": "nel browser del telefono",
 "agg": "2023-05-22",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "npm",
+"nome": "@liaocm/web-llm-default-export",
+"url": "https://www.npmjs.com/package/@liaocm/web-llm-default-export",
+"descr": "Fork of web-llm where index.ts has default export",
+"stelle": 0,
+"licenza": "Apache-2.0",
+"agg": "2025-02-04",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": false,
+"salute": 44,
+"utile": 58,
+"perche": [
+"gira nel browser, come l'app",
+"riguarda IA nel browser"
+],
+"voto": 53,
+"classe": "B",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "nel browser del telefono",
+"agg": "2025-02-04",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -5448,38 +5511,6 @@
 }
 },
 {
-"fonte": "Hugging Face",
-"nome": "danyalmalik/Whisper-Medium-ONNX-WebGPU",
-"url": "https://huggingface.co/danyalmalik/Whisper-Medium-ONNX-WebGPU",
-"descr": "Modello · automatic-speech-recognition",
-"stelle": 0,
-"licenza": "Apache-2.0",
-"agg": "",
-"lingua": "",
-"creato": "2026-12-06",
-"libera": true,
-"aree": [
-"Voce"
-],
-"nuovo": false,
-"salute": 44,
-"utile": 58,
-"perche": [
-"gira nel browser, come l'app",
-"riguarda voce",
-"modello pronto per il browser"
-],
-"voto": 53,
-"classe": "B",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "nel browser del telefono",
-"agg": "",
-"peso": "",
-"cosa_si_prende": "adattare l'idea al nostro codice"
-}
-},
-{
 "fonte": "npm",
 "nome": "webtalk",
 "url": "https://www.npmjs.com/package/webtalk",
@@ -5515,9 +5546,9 @@
 "nome": "artembobkin/ImmersiveMap",
 "url": "https://github.com/artembobkin/ImmersiveMap",
 "descr": "Native Swift 6 + Metal map rendering engine for SwiftUI. Globe and flat vector-tile maps from PMTiles, online or offline, with labels, SwiftUI annotations and pins, on iOS and macOS.",
-"stelle": 303,
+"stelle": 308,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Swift",
 "creato": "2026-05-25",
 "libera": true,
@@ -5537,7 +5568,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -5670,7 +5701,7 @@
 "nome": "Arthur-Ficial/apfel",
 "url": "https://github.com/Arthur-Ficial/apfel",
 "descr": "The free AI already on your Mac. CLI tool, OpenAI-compatible server, and interactive chat — all on-device via Apple Intelligence. No API keys, no cloud, no downloads.",
-"stelle": 6682,
+"stelle": 6681,
 "licenza": "MIT",
 "agg": "2026-12-28",
 "lingua": "Swift",
@@ -5701,9 +5732,9 @@
 "nome": "maplibre/martin",
 "url": "https://github.com/maplibre/martin",
 "descr": "Blazing fast and lightweight PostGIS, MBtiles and PMtiles tile server, tile generation, and mbtiles tooling.",
-"stelle": 4157,
+"stelle": 4158,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Rust",
 "creato": "2017-09-30",
 "libera": true,
@@ -5722,7 +5753,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -5734,7 +5765,7 @@
 "descr": "Open, self-hosted, IFC-native AEC platform: web BIM viewer + modeling, a ~100-module GC portal (RFIs, pay apps, CPM, construction accounting — double-entry GL/WIP → QuickBooks, e-sign), AI assist, IDS authoring, estimati",
 "stelle": 158,
 "licenza": "MIT",
-"agg": "2026-12-16",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2026-06-14",
 "libera": true,
@@ -5755,7 +5786,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "serve un computer o un server",
-"agg": "2026-12-16",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -5797,7 +5828,7 @@
 "nome": "A9T9/RPA",
 "url": "https://github.com/A9T9/RPA",
 "descr": "Browser and desktop automation with an MCP server for AI assistants. Record macros or write JavaScript to automate websites, extract data, and control desktop apps with OCR and image recognition.",
-"stelle": 2127,
+"stelle": 2128,
 "licenza": "NOASSERTION",
 "agg": "2026-12-24",
 "lingua": "TypeScript",
@@ -5859,9 +5890,9 @@
 "nome": "usemoss/moss",
 "url": "https://github.com/usemoss/moss",
 "descr": "Low-latency LLM inference with built-in retrieval for voice, web, and long-running agents. Python, TypeScript, and an OpenAI-compatible API.",
-"stelle": 6395,
+"stelle": 6390,
 "licenza": "BSD-2-Clause",
-"agg": "2026-12-21",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2025-10-04",
 "libera": true,
@@ -5879,7 +5910,7 @@
 "tec": {
 "licenza": "BSD-2-Clause",
 "dove": "serve un computer o un server",
-"agg": "2026-12-21",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -5889,9 +5920,9 @@
 "nome": "gptme/gptme",
 "url": "https://github.com/gptme/gptme",
 "descr": "Your agent in your terminal, equipped with local tools: writes code, uses the terminal, browses the web. Make your own persistent autonomous agent on top!",
-"stelle": 4603,
+"stelle": 4604,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2023-03-24",
 "libera": true,
@@ -5909,7 +5940,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -5921,7 +5952,7 @@
 "descr": "Native Rust inference engine for running AI models locally: embeddings, reranking, classification, translation, speech to text, text to speech and LLM chat, on the CPU or any GPU, from Python, C#, Go, C++, Rust and the b",
 "stelle": 53,
 "licenza": "Apache-2.0",
-"agg": "2026-12-25",
+"agg": "2026-12-29",
 "lingua": "Rust",
 "creato": "2025-08-25",
 "libera": true,
@@ -5941,7 +5972,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "serve un computer o un server",
-"agg": "2026-12-25",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -5972,6 +6003,36 @@
 "licenza": "MIT",
 "dove": "nel browser del telefono",
 "agg": "2026-02-24",
+"peso": "",
+"cosa_si_prende": "adattare l'idea al nostro codice"
+}
+},
+{
+"fonte": "npm",
+"nome": "terra-draw-openlayers-adapter",
+"url": "https://www.npmjs.com/package/terra-draw-openlayers-adapter",
+"descr": "Terra Draw Adapter to OpenLayers",
+"stelle": 1,
+"licenza": "MIT",
+"agg": "2026-05-07",
+"lingua": "JavaScript",
+"creato": "",
+"libera": true,
+"aree": [
+"Mappe e catasto"
+],
+"nuovo": false,
+"salute": 44,
+"utile": 50,
+"perche": [
+"gira nel browser, come l'app"
+],
+"voto": 48,
+"classe": "B",
+"tec": {
+"licenza": "MIT",
+"dove": "nel browser del telefono",
+"agg": "2026-05-07",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -6165,43 +6226,12 @@
 },
 {
 "fonte": "GitHub",
-"nome": "Yash159357/BlyFt",
-"url": "https://github.com/Yash159357/BlyFt",
-"descr": "Brevity is a real-time news app that delivers concise updates with infinite scrolling, personalized feeds, and category browsing. Features include search, sharing, news chatbot, notifications, text-to-speech, tutorials, ",
-"stelle": 43,
-"licenza": "MIT",
-"agg": "2026-12-23",
-"lingua": "Dart",
-"creato": "2025-03-15",
-"libera": true,
-"aree": [
-"Voce"
-],
-"nuovo": true,
-"salute": 74,
-"utile": 23,
-"perche": [
-"serve un programma sul computer: non entra nel telefono",
-"riguarda voce"
-],
-"voto": 41,
-"classe": "C",
-"tec": {
-"licenza": "MIT",
-"dove": "serve un computer o un server",
-"agg": "2026-12-23",
-"peso": "",
-"cosa_si_prende": "studiarlo, forse più avanti"
-}
-},
-{
-"fonte": "GitHub",
 "nome": "casdoor/casdoor",
 "url": "https://github.com/casdoor/casdoor",
 "descr": "An open-source Agent-first Identity and Access Management (IAM) /LLM MCP & agent gateway and auth server with web UI supporting OpenClaw, MCP, OAuth, OIDC, SAML, CAS, LDAP, SCIM, WebAuthn, TOTP, MFA, Face ID, Google Work",
-"stelle": 15179,
+"stelle": 15189,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Go",
 "creato": "2020-10-22",
 "libera": true,
@@ -6220,7 +6250,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -6230,9 +6260,9 @@
 "nome": "maximhq/bifrost",
 "url": "https://github.com/maximhq/bifrost",
 "descr": "Open-source, high-performance AI gateway that works as your LLM gateway, MCP gateway and agent gateway. One OpenAI-compatible API for 10,000+ models, with failover, load balancing, semantic caching, virtual keys, budgets",
-"stelle": 10720,
+"stelle": 10735,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Go",
 "creato": "2025-03-19",
 "libera": true,
@@ -6250,7 +6280,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "adattare l'idea al nostro codice"
 }
@@ -6354,7 +6384,7 @@
 "nome": "open-subs/opensubs",
 "url": "https://github.com/open-subs/opensubs",
 "descr": "Subtitle any video without uploading it. Whisper, translation, styling and burn-in — all local, in the browser, on the desktop, or from the command line.",
-"stelle": 200,
+"stelle": 201,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-22",
 "lingua": "TypeScript",
@@ -6416,9 +6446,9 @@
 "nome": "openobserve/openobserve",
 "url": "https://github.com/openobserve/openobserve",
 "descr": "Open source observability platform for logs, metrics, traces, RUM (web, android, ios), Session replay, pipelines, SLO and LLM observability. A sophisticated, simple and highly performant alternative to Datadog, Splunk, a",
-"stelle": 23530,
+"stelle": 23548,
 "licenza": "AGPL-3.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "TypeScript",
 "creato": "2023-02-02",
 "libera": false,
@@ -6437,7 +6467,7 @@
 "tec": {
 "licenza": "AGPL-3.0",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -6447,9 +6477,9 @@
 "nome": "Natively-AI-assistant/natively-cluely-ai-assistant",
 "url": "https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant",
 "descr": "Natively: open-source real-time AI meeting assistant, interview copilot and note taker for Mac and Windows. No bot in the call. Free with your own API keys (BYOK) or local models. Best alternative to Cluely, Final Round ",
-"stelle": 3618,
+"stelle": 3622,
 "licenza": "NOASSERTION",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "2026-01-27",
 "libera": false,
@@ -6468,7 +6498,7 @@
 "tec": {
 "licenza": "NOASSERTION",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -6478,9 +6508,9 @@
 "nome": "google-ai-edge/litert-samples",
 "url": "https://github.com/google-ai-edge/litert-samples",
 "descr": "LiteRT and LiteRT-LM sample apps, model recipes, agent skills and utilities.",
-"stelle": 531,
+"stelle": 532,
 "licenza": "Apache-2.0",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2024-05-14",
 "libera": true,
@@ -6498,7 +6528,7 @@
 "tec": {
 "licenza": "Apache-2.0",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "leggero",
 "cosa_si_prende": "scartarlo"
 }
@@ -6508,7 +6538,7 @@
 "nome": "protomaps/go-pmtiles",
 "url": "https://github.com/protomaps/go-pmtiles",
 "descr": "Single-file executable tool for working with PMTiles archives",
-"stelle": 657,
+"stelle": 659,
 "licenza": "BSD-3-Clause",
 "agg": "2026-12-01",
 "lingua": "Go",
@@ -6572,7 +6602,7 @@
 "descr": "Cross-platform on-device LLM inference for Dart & Flutter: GGUF via llama.cpp and LiteRT-LM on Android, iOS, macOS, Windows, Linux and web.",
 "stelle": 99,
 "licenza": "MIT",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Dart",
 "creato": "2026-01-28",
 "libera": true,
@@ -6591,7 +6621,7 @@
 "tec": {
 "licenza": "MIT",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "leggero",
 "cosa_si_prende": "studiarlo, forse più avanti"
 }
@@ -6633,7 +6663,7 @@
 "nome": "royalpriest/pipeline-os",
 "url": "https://github.com/royalpriest/pipeline-os",
 "descr": "Unix pipes for web apps: small sandboxed apps with typed inputs and outputs, chained in your browser. Turn a long video into captioned Shorts without uploading it.",
-"stelle": 56,
+"stelle": 62,
 "licenza": "NOASSERTION",
 "agg": "2026-12-22",
 "lingua": "TypeScript",
@@ -6696,7 +6726,7 @@
 "nome": "ispras/dedoc",
 "url": "https://github.com/ispras/dedoc",
 "descr": "Dedoc is a library (service) for automate documents parsing and bringing to a uniform format. It automatically extracts content, logical structure, tables, and meta information from textual electronic documents. (Parse d",
-"stelle": 741,
+"stelle": 742,
 "licenza": "Apache-2.0",
 "agg": "2026-12-03",
 "lingua": "Python",
@@ -6753,12 +6783,43 @@
 },
 {
 "fonte": "GitHub",
+"nome": "Yash159357/BlyFt",
+"url": "https://github.com/Yash159357/BlyFt",
+"descr": "Brevity is a real-time news app that delivers concise updates with infinite scrolling, personalized feeds, and category browsing. Features include search, sharing, news chatbot, notifications, text-to-speech, tutorials, ",
+"stelle": 43,
+"licenza": "MIT",
+"agg": "2026-12-23",
+"lingua": "Dart",
+"creato": "2025-03-15",
+"libera": true,
+"aree": [
+"Voce"
+],
+"nuovo": false,
+"salute": 74,
+"utile": 23,
+"perche": [
+"serve un programma sul computer: non entra nel telefono",
+"riguarda voce"
+],
+"voto": 41,
+"classe": "C",
+"tec": {
+"licenza": "MIT",
+"dove": "serve un computer o un server",
+"agg": "2026-12-23",
+"peso": "",
+"cosa_si_prende": "studiarlo, forse più avanti"
+}
+},
+{
+"fonte": "GitHub",
 "nome": "Abolfazlrwm/sokhan",
 "url": "https://github.com/Abolfazlrwm/sokhan",
 "descr": "Persian speech-to-text in your browser or on your own server. Transcribe voice messages, export subtitles, and integrate with Telegram or MCP.",
 "stelle": 44,
 "licenza": "NOASSERTION",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2026-11-13",
 "libera": false,
@@ -6778,7 +6839,7 @@
 "tec": {
 "licenza": "NOASSERTION",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -6788,9 +6849,9 @@
 "nome": "@syncfusion/ej2-pdf-data-extract",
 "url": "https://www.npmjs.com/package/@syncfusion/ej2-pdf-data-extract",
 "descr": "This repository provides advanced support for data extraction from PDF documents",
-"stelle": 38,
+"stelle": 39,
 "licenza": "SEE LICENSE IN license",
-"agg": "2026-12-23",
+"agg": "2026-12-29",
 "lingua": "JavaScript",
 "creato": "",
 "libera": false,
@@ -6810,7 +6871,7 @@
 "tec": {
 "licenza": "SEE LICENSE IN license",
 "dove": "nel browser del telefono",
-"agg": "2026-12-23",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -6970,9 +7031,9 @@
 "nome": "langfuse/langfuse",
 "url": "https://github.com/langfuse/langfuse",
 "descr": "🪢 Open source AI engineering platform: AI Gateway, agent observability, evals, and prompt/skill management, built on OpenTelemetry. One open platform for every AI call and every agent. Self-host or use Langfuse Cloud.",
-"stelle": 39144,
+"stelle": 39181,
 "licenza": "NOASSERTION",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "TypeScript",
 "creato": "2023-05-18",
 "libera": false,
@@ -6992,7 +7053,7 @@
 "tec": {
 "licenza": "NOASSERTION",
 "dove": "nel browser del telefono",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -7096,7 +7157,7 @@
 "nome": "unclecode/crawl4ai",
 "url": "https://github.com/unclecode/crawl4ai",
 "descr": "Official Crawl4AI Cloud: a hosted web scraping, extraction, and search API for AI agents. Free API key, 1,000 credits a month, no card. Fully open source: this repo is the Apache-2.0 crawler that powers it, and you can s",
-"stelle": 89531,
+"stelle": 89563,
 "licenza": "Apache-2.0",
 "agg": "2026-12-25",
 "lingua": "Python",
@@ -7127,7 +7188,7 @@
 "nome": "xeokit/xeokit-sdk",
 "url": "https://github.com/xeokit/xeokit-sdk",
 "descr": "3D BIM IFC Viewer SDK for AEC engineering applications. Open Source JavaScript Toolkit based on pure WebGL for top performance, real-world coordinates and full double precision",
-"stelle": 979,
+"stelle": 980,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-21",
 "lingua": "HTML",
@@ -7154,42 +7215,11 @@
 }
 },
 {
-"fonte": "GitHub",
-"nome": "dkaraush/tinyasr",
-"url": "https://github.com/dkaraush/tinyasr",
-"descr": "Lightweight speech recognition library and collection of quantized INT4 models bringing competitive, multilingual ASR accuracy at a tiny download size (~30–38 MiB per model) for 75 languages to every device — mobile, des",
-"stelle": 2458,
-"licenza": "GPL-3.0",
-"agg": "2026-12-23",
-"lingua": "HTML",
-"creato": "2026-11-09",
-"libera": false,
-"aree": [
-"Voce"
-],
-"nuovo": false,
-"salute": 60,
-"utile": 18,
-"perche": [
-"riguarda voce",
-"licenza da controllare"
-],
-"voto": 33,
-"classe": "D",
-"tec": {
-"licenza": "GPL-3.0",
-"dove": "da verificare",
-"agg": "2026-12-23",
-"peso": "leggero",
-"cosa_si_prende": "scartarlo"
-}
-},
-{
 "fonte": "npm",
 "nome": "lunr-languages",
 "url": "https://www.npmjs.com/package/lunr-languages",
 "descr": "A a collection of languages stemmers and stopwords for Lunr Javascript library",
-"stelle": 333,
+"stelle": 328,
 "licenza": "MPL-1.1",
 "agg": "2026-11-01",
 "lingua": "JavaScript",
@@ -7529,10 +7559,10 @@
 "fonte": "GitHub",
 "nome": "ExtractPDF4J/ExtractPDF4J",
 "url": "https://github.com/ExtractPDF4J/ExtractPDF4J",
-"descr": "Java PDF table extraction & OCR library. Extract structured tables from text-based and scanned PDFs using stream, lattice (OpenCV-style grid detection), and hybrid parsing.",
+"descr": "Java PDF extraction and document intelligence library | OCR, table extraction, handwriting recognition, scanned PDFs, layout analysis, semantic extraction, CSV, JSON and Excel.",
 "stelle": 490,
 "licenza": "NOASSERTION",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "lingua": "Java",
 "creato": "2025-08-14",
 "libera": false,
@@ -7552,7 +7582,7 @@
 "tec": {
 "licenza": "NOASSERTION",
 "dove": "serve un computer o un server",
-"agg": "2026-12-26",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -7564,7 +7594,7 @@
 "descr": "Flutter plugin for MapLibre: vendor‑neutral vector & raster maps on Android, iOS and Web, with custom styles, offline regions, GeoJSON layers and PMTiles (fork of flutter-mapbox-gl)",
 "stelle": 390,
 "licenza": "NOASSERTION",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Dart",
 "creato": "2021-03-06",
 "libera": false,
@@ -7585,7 +7615,7 @@
 "tec": {
 "licenza": "NOASSERTION",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "",
 "cosa_si_prende": "scartarlo"
 }
@@ -7626,38 +7656,6 @@
 "fonte": "Hugging Face",
 "nome": "eduardoworrel/SmolLM3-3B-ContractNLI-CLINC-SIB-ONNX-transformersjs-S1S2",
 "url": "https://huggingface.co/eduardoworrel/SmolLM3-3B-ContractNLI-CLINC-SIB-ONNX-transformersjs-S1S2",
-"descr": "Modello · text-generation",
-"stelle": 0,
-"licenza": "cc-by-sa-4.0",
-"agg": "",
-"lingua": "",
-"creato": "2026-11-17",
-"libera": false,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 4,
-"utile": 37,
-"perche": [
-"gira nel browser, come l'app",
-"modello pronto per il browser",
-"licenza da controllare"
-],
-"voto": 25,
-"classe": "D",
-"tec": {
-"licenza": "cc-by-sa-4.0",
-"dove": "nel browser del telefono",
-"agg": "",
-"peso": "",
-"cosa_si_prende": "scartarlo"
-}
-},
-{
-"fonte": "Hugging Face",
-"nome": "eduardoworrel/Qwen3-1.7B-ContractNLI-CLINC-SIB-ONNX-transformersjs-S1S2",
-"url": "https://huggingface.co/eduardoworrel/Qwen3-1.7B-ContractNLI-CLINC-SIB-ONNX-transformersjs-S1S2",
 "descr": "Modello · text-generation",
 "stelle": 0,
 "licenza": "cc-by-sa-4.0",
@@ -7754,9 +7752,9 @@
 "nome": "BerriAI/litellm",
 "url": "https://github.com/BerriAI/litellm",
 "descr": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI,",
-"stelle": 66287,
+"stelle": 66356,
 "licenza": "NOASSERTION",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "lingua": "Python",
 "creato": "2023-07-27",
 "libera": false,
@@ -7775,7 +7773,7 @@
 "tec": {
 "licenza": "NOASSERTION",
 "dove": "serve un computer o un server",
-"agg": "2026-12-28",
+"agg": "2026-12-29",
 "peso": "leggero",
 "cosa_si_prende": "scartarlo"
 }
@@ -7785,7 +7783,7 @@
 "nome": "QuantumNous/new-api",
 "url": "https://github.com/QuantumNous/new-api",
 "descr": "Open-source AI gateway. Self-hosted LLM gateway with OpenAI-, Claude- and Gemini-compatible APIs, model routing, access control, usage tracking and cost accounting.",
-"stelle": 54328,
+"stelle": 54395,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-28",
 "lingua": "Go",
@@ -7817,7 +7815,7 @@
 "nome": "khoj-ai/khoj",
 "url": "https://github.com/khoj-ai/khoj",
 "descr": "Your private AI second brain. Get answers from the web and your docs. Build custom agents, schedule automations, do deep research. Turn any online or local LLM into your personal AI (gpt, claude, gemini, deepseek, kimi)",
-"stelle": 38556,
+"stelle": 38566,
 "licenza": "AGPL-3.0",
 "agg": "2026-12-20",
 "lingua": "Python",
@@ -7848,7 +7846,7 @@
 "nome": "TykTechnologies/tyk",
 "url": "https://github.com/TykTechnologies/tyk",
 "descr": "Open Source API and AI Gateway supporting REST, GraphQL, TCP, gRPC and MCP (Model Context Protocol)",
-"stelle": 10921,
+"stelle": 10922,
 "licenza": "NOASSERTION",
 "agg": "2026-12-24",
 "lingua": "Go",
@@ -8029,36 +8027,6 @@
 },
 {
 "fonte": "Hugging Face",
-"nome": "weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
-"url": "https://huggingface.co/weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
-"descr": "Modello · text-generation",
-"stelle": 0,
-"licenza": "Apache-2.0",
-"agg": "",
-"lingua": "",
-"creato": "2026-03-03",
-"libera": true,
-"aree": [
-"IA sul telefono"
-],
-"nuovo": false,
-"salute": 44,
-"utile": 0,
-"perche": [
-"modello da 80 miliardi: troppo grande per il telefono"
-],
-"voto": 15,
-"classe": "D",
-"tec": {
-"licenza": "Apache-2.0",
-"dove": "da verificare",
-"agg": "",
-"peso": "modello grande",
-"cosa_si_prende": "scartarlo"
-}
-},
-{
-"fonte": "Hugging Face",
 "nome": "weblab-LLM-M/Ramen-PinPointTuning-Positive-Qwen3-30B-A3B-Instruct-2507",
 "url": "https://huggingface.co/weblab-LLM-M/Ramen-PinPointTuning-Positive-Qwen3-30B-A3B-Instruct-2507",
 "descr": "Modello · text-generation",
@@ -8119,6 +8087,36 @@
 },
 {
 "fonte": "Hugging Face",
+"nome": "weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
+"url": "https://huggingface.co/weblab-LLM-M/Ramen-GSPO-Qwen3-Next-80B-A3B-Instruct",
+"descr": "Modello · text-generation",
+"stelle": 0,
+"licenza": "Apache-2.0",
+"agg": "",
+"lingua": "",
+"creato": "2026-03-03",
+"libera": true,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": false,
+"salute": 44,
+"utile": 0,
+"perche": [
+"modello da 80 miliardi: troppo grande per il telefono"
+],
+"voto": 15,
+"classe": "D",
+"tec": {
+"licenza": "Apache-2.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "modello grande",
+"cosa_si_prende": "scartarlo"
+}
+},
+{
+"fonte": "Hugging Face",
 "nome": "888rok/Qwen3.8-27B-OBLITERATED-Q3_K_M-wllama-split",
 "url": "https://huggingface.co/888rok/Qwen3.8-27B-OBLITERATED-Q3_K_M-wllama-split",
 "descr": "Modello · ",
@@ -8153,7 +8151,7 @@
 "nome": "maplibre/flutter-maplibre",
 "url": "https://github.com/maplibre/flutter-maplibre",
 "descr": "Permissive and performant vector and raster maps with wide styling support powered by MapLibre SDKs.",
-"stelle": 184,
+"stelle": 185,
 "licenza": "NOASSERTION",
 "agg": "2026-12-26",
 "lingua": "Dart",
@@ -8245,6 +8243,36 @@
 "fonte": "Hugging Face",
 "nome": "jabuticaba-ai/jabuticaba-privacidade-3b-transformersjs",
 "url": "https://huggingface.co/jabuticaba-ai/jabuticaba-privacidade-3b-transformersjs",
+"descr": "Modello · text-generation",
+"stelle": 0,
+"licenza": "gpl-3.0",
+"agg": "",
+"lingua": "",
+"creato": "2026-12-06",
+"libera": false,
+"aree": [
+"IA sul telefono"
+],
+"nuovo": true,
+"salute": 4,
+"utile": 2,
+"perche": [
+"licenza da controllare"
+],
+"voto": 3,
+"classe": "D",
+"tec": {
+"licenza": "gpl-3.0",
+"dove": "da verificare",
+"agg": "",
+"peso": "",
+"cosa_si_prende": "scartarlo"
+}
+},
+{
+"fonte": "Hugging Face",
+"nome": "jabuticaba-ai/jabuticaba-privacidade-1.7b-transformersjs",
+"url": "https://huggingface.co/jabuticaba-ai/jabuticaba-privacidade-1.7b-transformersjs",
 "descr": "Modello · text-generation",
 "stelle": 0,
 "licenza": "gpl-3.0",
@@ -8397,9 +8425,9 @@
 "kingrishabdugar/fizzdoc",
 "gutenye/ocr",
 "decision-labs/geoai.js",
-"hyparquet",
+"unpdf",
 "ShaikhWarsi/free-ai-tools",
-"hyzyla/pdfium",
+"@capacitor-community/text-to-speech",
 "ainoya/chrome-extension-web-transcriptor-ai",
 "pdfkit"
 ],
@@ -8442,9 +8470,9 @@
 },
 {
 "nome": "huggingface/transformers.js",
-"versione": "4.3.2",
-"data": "2026-10-28",
-"url": "https://github.com/huggingface/transformers.js/releases/tag/4.3.2"
+"versione": "4.4.0",
+"data": "2026-12-28",
+"url": "https://github.com/huggingface/transformers.js/releases/tag/4.4.0"
 },
 {
 "nome": "kentucky-ai/opentakeoff",
@@ -8490,9 +8518,9 @@
 },
 {
 "nome": "pbakaus/impeccable",
-"versione": "ext-v1.5.8",
+"versione": "skill-v4.13.22",
 "data": "2026-12-28",
-"url": "https://github.com/pbakaus/impeccable/releases/tag/ext-v1.5.8"
+"url": "https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.22"
 },
 {
 "nome": "proj4js/proj4js",
@@ -8520,9 +8548,9 @@
 },
 {
 "nome": "xenova/transformers.js",
-"versione": "4.3.2",
-"data": "2026-10-28",
-"url": "https://github.com/huggingface/transformers.js/releases/tag/4.3.2"
+"versione": "4.4.0",
+"data": "2026-12-28",
+"url": "https://github.com/huggingface/transformers.js/releases/tag/4.4.0"
 }
 ],
 "visti": [
@@ -8540,6 +8568,7 @@
 "Hugging Face:NoriResearch/llm-web-scrapers-sample",
 "Hugging Face:danyalmalik/Whisper-Base-ONNX-WebGPU",
 "Hugging Face:danyalmalik/Whisper-Large-v3-ONNX-WebGPU",
+"Hugging Face:danyalmalik/Whisper-Large-v3-Turbo-ONNX-WebGPU",
 "Hugging Face:danyalmalik/Whisper-Medium-ONNX-WebGPU",
 "Hugging Face:danyalmalik/Whisper-Small-ONNX-WebGPU",
 "Hugging Face:danyalmalik/Whisper-Tiny-ONNX-WebGPU",
@@ -8555,6 +8584,7 @@
 "Hugging Face:jabuticaba-ai/jabuticaba-contratos-0.6b-transformersjs",
 "Hugging Face:jabuticaba-ai/jabuticaba-contratos-1.7b-transformersjs",
 "Hugging Face:jabuticaba-ai/jabuticaba-contratos-3b-transformersjs",
+"Hugging Face:jabuticaba-ai/jabuticaba-privacidade-1.7b-transformersjs",
 "Hugging Face:jabuticaba-ai/jabuticaba-privacidade-3b-transformersjs",
 "Hugging Face:kittypdf/RMBG-1.4-transformersjs",
 "Hugging Face:linhshaney112/webchat-llm",
@@ -8663,6 +8693,7 @@
 "npm:@browser-ai/web-llm",
 "npm:@browser-ai/wllama",
 "npm:@capacitor-community/speech-recognition",
+"npm:@capacitor-community/text-to-speech",
 "npm:@capacitor-mlkit/document-scanner",
 "npm:@capgo/capacitor-document-scanner",
 "npm:@capgo/capacitor-speech-recognition",
@@ -8709,6 +8740,7 @@
 "npm:@mapbox/point-geometry",
 "npm:@mastra/rag",
 "npm:@mcp-b/aec-components",
+"npm:@mediapipe/tasks-genai",
 "npm:@mlc-ai/web-llm",
 "npm:@mlc-ai/web-tokenizers",
 "npm:@nodetool-ai/transformers-js-nodes",
@@ -8880,13 +8912,15 @@
 "braedonsaunders/bidwright": "2026-12-25",
 "decision-labs/geoai.js": "2026-12-26",
 "Hugging Face:jabuticaba-ai/jabuticaba-privacidade-3b-transformersjs": "2026-12-26",
-"npm:hyparquet": "2026-12-26",
 "npm:@agentix-e/log-parser-webllm": "2026-12-27",
 "npm:scribe.js-ocr": "2026-12-27",
 "npm:@ifc-lite/viewer-core": "2026-12-27",
 "erdemozkan/vlc-live-subs": "2026-12-27",
 "Hugging Face:wlsdyd5373/jinyong-persona-qwen3.5-4b-wllama": "2026-12-28",
-"npm:@litertjs/core": "2026-12-28",
-"npm:@deepseek-ai/dsh-experimental-voice-input-bundle": "2026-12-28"
+"npm:@deepseek-ai/dsh-experimental-voice-input-bundle": "2026-12-28",
+"Hugging Face:jabuticaba-ai/jabuticaba-privacidade-1.7b-transformersjs": "2026-12-29",
+"npm:@mediapipe/tasks-genai": "2026-12-29",
+"Hugging Face:danyalmalik/Whisper-Large-v3-Turbo-ONNX-WebGPU": "2026-12-29",
+"npm:@capacitor-community/text-to-speech": "2026-12-29"
 }
 }
