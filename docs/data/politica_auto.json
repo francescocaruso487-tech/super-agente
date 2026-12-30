@@ -89,15 +89,15 @@
    }
   ],
   "link": "https://www.camera.it/leg19/46",
-  "aggiornato": "2026-12-30T06:39:11Z"
+  "aggiornato": "2026-12-30T13:09:43Z"
  },
  "deputati": {
   "totale": 399,
-  "aggiornato": "2026-12-30T06:42:43Z"
+  "aggiornato": "2026-12-30T13:11:03Z"
  },
  "segretari": {
   "totale": 10,
-  "aggiornato": "2026-12-30T06:42:47Z"
+  "aggiornato": "2026-12-30T13:11:06Z"
  },
  "votazioni": {
   "totale": 30,
@@ -216,7 +216,7 @@
   ],
   "link": "https://www.governo.it/it/ministri-e-sottosegretari",
   "fonte": "governo.it",
-  "aggiornato": "2026-12-30T06:39:13Z"
+  "aggiornato": "2026-12-30T13:09:45Z"
  },
  "capigruppo": {
   "totale": 8,
@@ -227,8 +227,8 @@
   "aggiornato": "2026-12-06T13:48:12Z"
  },
  "senato": {
-  "totale": 205,
-  "maggioranza_soglia": 103,
+  "totale": 203,
+  "maggioranza_soglia": 102,
   "gruppi": [
    {
     "sigla": "M5S",
@@ -268,7 +268,7 @@
    {
     "sigla": "NM",
     "nome": "Civici d'Italia - Noi Moderati - MAIE",
-    "n": 8,
+    "n": 7,
     "blocco": "magg",
     "colore": "#7dd3fc"
    },
@@ -289,7 +289,7 @@
    {
     "sigla": "Lega",
     "nome": "Lega",
-    "n": 30,
+    "n": 29,
     "blocco": "magg",
     "colore": "#0d9488"
    }
@@ -297,6 +297,6 @@
   "link": "https://www.senato.it/composizione/gruppi-parlamentari/riepilogo-della-composizione",
   "fonte": "dati aperti del Senato",
   "nota": "Il totale comprende i senatori a vita. Letto in automatico (dati aperti del Senato), controllato sui gruppi principali e sul totale dei seggi.",
-  "aggiornato": "2026-12-30T06:39:11Z"
+  "aggiornato": "2026-12-30T13:09:44Z"
  }
 }
