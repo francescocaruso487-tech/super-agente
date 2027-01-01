@@ -1,28 +1,28 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2027-01-01T01:26:06Z",
+  "ok_il": "2027-01-01T08:11:06Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-28T13:10:27Z",
   "falliti": 0
  },
  "governo": {
   "ok": true,
-  "ok_il": "2027-01-01T01:26:08Z",
+  "ok_il": "2027-01-01T08:11:09Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-22T17:27:15Z",
   "falliti": 0
  },
  "deputati": {
   "ok": true,
-  "ok_il": "2027-01-01T01:27:31Z",
+  "ok_il": "2027-01-01T08:13:25Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-31T06:10:54Z",
   "falliti": 0
  },
  "segretari": {
   "ok": true,
-  "ok_il": "2027-01-01T01:27:32Z",
+  "ok_il": "2027-01-01T08:13:27Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-10T08:55:36Z",
   "falliti": 0
@@ -31,24 +31,24 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-01T07:09:57Z",
-  "falliti": 723,
+  "ultimo_tentativo": "2027-01-01T08:13:27Z",
+  "falliti": 724,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-01T07:09:57Z",
-  "falliti": 723,
+  "ultimo_tentativo": "2027-01-01T08:13:25Z",
+  "falliti": 724,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-01T07:09:57Z",
-  "falliti": 723,
+  "ultimo_tentativo": "2027-01-01T08:13:27Z",
+  "falliti": 724,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "senato": {
@@ -56,6 +56,6 @@
   "ultimo_tentativo": "2026-12-17T08:14:01Z",
   "errore": null,
   "falliti": 0,
-  "ok_il": "2027-01-01T01:26:06Z"
+  "ok_il": "2027-01-01T08:11:06Z"
  }
 }
