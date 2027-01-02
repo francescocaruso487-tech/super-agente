@@ -1,10 +1,10 @@
 {
  "camera": {
-  "ok": false,
-  "ok_il": "2027-01-01T19:12:40Z",
-  "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.camera.it/leg19/46",
+  "ok": true,
+  "ok_il": "2027-01-02T01:34:30Z",
+  "errore": null,
   "ultimo_tentativo": "2027-01-01T22:18:44Z",
-  "falliti": 1
+  "falliti": 0
  },
  "governo": {
   "ok": true,
@@ -31,24 +31,24 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T01:11:34Z",
-  "falliti": 746,
+  "ultimo_tentativo": "2027-01-02T01:34:31Z",
+  "falliti": 747,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T01:11:34Z",
-  "falliti": 746,
+  "ultimo_tentativo": "2027-01-02T01:34:31Z",
+  "falliti": 747,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T01:11:34Z",
-  "falliti": 746,
+  "ultimo_tentativo": "2027-01-02T01:34:31Z",
+  "falliti": 747,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "senato": {
