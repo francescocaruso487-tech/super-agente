@@ -1,14 +1,14 @@
 {
  "camera": {
   "ok": true,
-  "ok_il": "2027-01-02T06:33:24Z",
+  "ok_il": "2027-01-02T13:14:40Z",
   "errore": null,
   "ultimo_tentativo": "2027-01-01T22:18:44Z",
   "falliti": 0
  },
  "governo": {
   "ok": true,
-  "ok_il": "2027-01-02T06:34:16Z",
+  "ok_il": "2027-01-02T13:14:42Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-22T17:27:15Z",
   "falliti": 0
@@ -22,7 +22,7 @@
  },
  "segretari": {
   "ok": true,
-  "ok_il": "2027-01-02T06:35:28Z",
+  "ok_il": "2027-01-02T13:14:44Z",
   "errore": null,
   "ultimo_tentativo": "2026-12-10T08:55:36Z",
   "falliti": 0
@@ -31,24 +31,24 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T12:10:26Z",
-  "falliti": 761,
+  "ultimo_tentativo": "2027-01-02T13:14:44Z",
+  "falliti": 762,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T12:10:26Z",
-  "falliti": 761,
+  "ultimo_tentativo": "2027-01-02T13:14:42Z",
+  "falliti": 762,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T12:10:26Z",
-  "falliti": 761,
+  "ultimo_tentativo": "2027-01-02T13:14:44Z",
+  "falliti": 762,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "senato": {
@@ -56,6 +56,6 @@
   "ultimo_tentativo": "2026-12-17T08:14:01Z",
   "errore": null,
   "falliti": 0,
-  "ok_il": "2027-01-02T06:33:24Z"
+  "ok_il": "2027-01-02T13:14:41Z"
  }
 }
