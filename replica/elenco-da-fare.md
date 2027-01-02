@@ -678,3 +678,19 @@ Esiti uno per uno in `docs/registro-repo.json`: 12 scartati, 4 valutati (PMTiles
 - PROPOSTA D: **mirino per disegnare** col dito senza coprire il punto (idea ol-ext TouchCursor).
 - PIÙ AVANTI: mappa stradale offline della provincia con PMTiles + OpenLayers (lettore circa 20 KB, BSD-3; file preparato dal bot con go-pmtiles; citare OpenStreetMap). Corregge le voci 10 e 37 dell'11/12: ora libreria e licenza sono verificate. Da misurare il peso del file.
 - IDEA: mappa interattiva da mandare al cliente (da qgis2web), senza dati personali.
+
+## 2/1/2027 — Tecnigo (tecnigo.it) e OpenBot: cosa prendere (solo idee, nessuna ancora scelta)
+Tecnigo Studio è un gestionale a pagamento per studi tecnici italiani: lette 24 pagine pubbliche, non provato da dentro; prezzi non pubblicati. Confronto fatto sul codice della v461.
+- PROPOSTA T1: **rate della parcella** (acconto, alla presentazione, saldo) legate alle fasi, con «da chiedere» e «fattura da fare». Oggi solo pattuito, incassato e da incassare (`contiPratica`).
+- PROPOSTA T2: **preventivo che il cliente accetta dal suo link**, con data e testo accettato e sollecito se non risponde. Oggi la pagina del cliente (`/c/`, `paginaCliente`) mostra fase e documenti e riceve file, ma non ha preventivo né accettazione.
+- PROPOSTA T3: **pratica nuova da più documenti insieme** (visura, atto, incarico, PEC): proposta unica da confermare. Oggi si legge un documento alla volta dentro una pratica già aperta (`salvaOCR`).
+- PROPOSTA T4: **chi sta bloccando** (io, cliente, ente, cantiere) a colori sulla linea del tempo, e date successive che scalano in giorni lavorativi. Oggi fasi «Attendo il cliente» e «Inviata», e spostamento proposto solo per le date scadute.
+- PROPOSTA T5: **parcella DM 17/06/2016 calcolata con la formula**, senza IA. Oggi la forbice la propone l'IA. Parametri da prendere dal testo ufficiale del decreto.
+- PROPOSTA T6: **modelli Word di Francesco** riempiti con i dati della pratica, con avviso dei dati mancanti.
+- PICCOLE T7: scadenza dei documenti ricevuti (carta d'identità, delega); margine che toglie anche le ore lavorate (ore e margine oggi separati).
+- GIÀ PRESENTI: firma col dito, solleciti, documenti caricati dal cliente (Tecnigo non li accetta), bot Telegram con vocali, foto e file, carta intestata, moduli PDF compilati, documenti da chiedere, modelli di pratica.
+- SCARTATE: pagamenti online (commissioni), più utenti e permessi (lavora da solo), WhatsApp Business (Telegram c'è già).
+- OpenBot (openbot-hub/openbot): non si installa nell'app (programma per PC o server, licenza non commerciale). Francesco (2/1) vuole le sue idee come bot dentro l'app:
+  - PROPOSTA O1: incarichi con un tecnico responsabile e Archivia. Ferma e Riprendi ci sono già (`orchestra.js`).
+  - PROPOSTA O2: tecnici che si rifanno vivi prima delle scadenze con il lavoro già preparato. Oggi il buongiorno su Telegram elenca le scadenze dei 3 giorni dopo.
+  - PROPOSTA O3: passaggio di documenti tra tecnici. Oggi negli Incarichi passano solo i testi dei risultati.

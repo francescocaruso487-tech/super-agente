@@ -613,6 +613,12 @@
    "giudizio": "Idea",
    "nota": "Programma cinese per computer che trasforma i file dei confini (Shapefile) in elenchi di punti e viceversa. Licenza libera (MIT). Idea utile: aprire nella mappa gli Shapefile, che oggi l'app non legge, ed esportare l'elenco dei vertici.",
    "da": "2026-12-25"
+  },
+  {
+   "repo": "openbot-hub/openbot",
+   "giudizio": "Idea",
+   "nota": "Programma per computer o server che fa lavorare insieme più agenti. Non si può mettere dentro l'app e la licenza vieta l'uso per lavoro. Idee utili da rifare a modo nostro: un tecnico responsabile per ogni incarico, tecnici che si rifanno vivi prima delle scadenze, documenti passati da un tecnico all'altro. Letta la pagina del progetto, non il codice.",
+   "da": "2027-01-02"
   }
  ],
  "in_arrivo": []
