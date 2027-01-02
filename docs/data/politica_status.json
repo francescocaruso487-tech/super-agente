@@ -14,11 +14,11 @@
   "falliti": 0
  },
  "deputati": {
-  "ok": false,
-  "ok_il": "2027-01-01T20:28:58Z",
-  "errore": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.camera.it/deputati/elenco?leg=19&lettera=A",
+  "ok": true,
+  "ok_il": "2027-01-02T03:11:43Z",
+  "errore": null,
   "ultimo_tentativo": "2027-01-01T22:19:47Z",
-  "falliti": 1
+  "falliti": 0
  },
  "segretari": {
   "ok": true,
@@ -31,24 +31,24 @@
   "ok": false,
   "ok_il": "2026-12-06T13:48:05Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T02:10:44Z",
-  "falliti": 749,
+  "ultimo_tentativo": "2027-01-02T03:11:58Z",
+  "falliti": 750,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "capigruppo": {
   "ok": false,
   "ok_il": "2026-12-06T13:36:33Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T02:10:44Z",
-  "falliti": 749,
+  "ultimo_tentativo": "2027-01-02T03:11:58Z",
+  "falliti": 750,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "proposte": {
   "ok": false,
   "ok_il": "2026-12-06T13:48:12Z",
   "errore": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027",
-  "ultimo_tentativo": "2027-01-02T02:10:44Z",
-  "falliti": 749,
+  "ultimo_tentativo": "2027-01-02T03:11:58Z",
+  "falliti": 750,
   "manutenzione": "la Camera ha sospeso i dati aperti per manutenzione; riapertura annunciata entro il 25 gennaio 2027"
  },
  "senato": {
